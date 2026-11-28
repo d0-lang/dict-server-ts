@@ -29,20 +29,20 @@
 # Wiktionary's `ir` conjunction and particle ("also, even", `ir ... ir`
 # "both ... and") are left out: a reader of everyday Latvian doesn't meet them,
 # and they took second place in the popover of one of the commonest words.
-ir	AUX	form of būt: is, are: it's big (tas ir liels) → būt | there is, there are: there's a shop here (te ir veikals) | with a dative, has: I have a dog (man ir suns) | with a past participle, has done: has written (ir uzrakstījis)
-nav	AUX	form of būt: is not, are not → būt | there is no, there are no: there's no time (nav laika) | with a dative, has no: I have no money (man nav naudas) | with a past participle, hasn't done (nav redzējis)
+ir	AUX	form of būt: is, are: it's big (tas ir liels) → būt | there is, there are: there's a shop here (te ir veikals) | with a dative, has: I have a dog (man ir suns) | with a past participle, has done: has written (ir uzrakstījis) | with a jā- verb, must: I have to work (man ir jāstrādā)
+nav	AUX	form of būt: is not, are not → būt | there is no, there are no: there's no time (nav laika) | with a dative, has no: I have no money (man nav naudas) | with a past participle, hasn't done (nav redzējis) | with a jā- verb, needn't: you don't have to wait (tev nav jāgaida)
 esmu	AUX	form of būt: am: I'm at home (esmu mājās) → būt | with a past participle, have done: I have seen (esmu redzējis)
 esi	AUX	form of būt: are, to one person: you're at home (tu esi mājās) → būt | have done: you have been (esi bijis)
 esam	AUX	form of būt: are: we're here (mēs esam šeit) → būt | have done: we have seen (esam redzējuši)
 esat	AUX	form of būt: are, to several people or politely to one → būt | have done
 neesmu	AUX	form of būt: am not → būt | haven't done: I haven't seen it (neesmu redzējis)
-bija	AUX	form of būt: was, were → būt | there was, there were | with a dative, had: I had a car (man bija mašīna) | with a past participle, had done (bija aizgājis)
+bija	AUX	form of būt: was, were → būt | there was, there were | with a dative, had: I had a car (man bija mašīna) | with a past participle, had done (bija aizgājis) | with a jā- verb, had to: we had to wait (mums bija jāgaida)
 biju	AUX	form of būt: was: I was at home (biju mājās) → būt | had done (biju aizmirsis)
 biji	AUX	form of būt: were, to one person → būt
 bijām	AUX	form of būt: were: we were there (mēs bijām tur) → būt
 bijāt	AUX	form of būt: were, to several people or politely to one → būt
 nebija	AUX	form of būt: was not, were not → būt | there was no, there were no | had no: I had no time (man nebija laika)
-būs	AUX	form of būt: will be: it will be cold (būs auksts) → būt | there will be | will have done (būs aizgājis)
+būs	AUX	form of būt: will be: it will be cold (būs auksts) → būt | there will be | will have done (būs aizgājis) | with a jā- verb, will have to: you'll have to wait (tev būs jāgaida)
 būšu	AUX	form of būt: will be: I'll be at home (būšu mājās) → būt
 būsi	AUX	form of būt: will be, to one person → būt
 būsim	AUX	form of būt: will be: we'll be there (būsim tur) → būt
@@ -50,7 +50,7 @@ būsiet/būsit	AUX	form of būt: will be, to several people or politely to one �
 nebūs	AUX	form of būt: will not be → būt | there will be no
 būtu	AUX	form of būt: would be: it would be good (būtu labi) → būt | would have done (būtu izdarījis) | with jā- and a verb, would have to: it would have to be done (būtu jāizdara)
 nebūtu	AUX	form of būt: would not be → būt | would not have done | wouldn't have to (nebūtu jā-)
-jābūt	AUX	form of būt: must be, has to be: it must be ready (jābūt gatavam) → būt
+jābūt	AUX	form of būt: must be, has to be: it must be ready (tam ir jābūt gatavam) → būt
 bijis/bijusi/bijuši/bijušas	AUX	form of būt: been: has been (ir bijis), has been there (ir bijusi tur) → būt
 
 ## Forms of varēt, gribēt and others Wiktionary sends elsewhere

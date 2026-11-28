@@ -244,7 +244,7 @@ features = { Participle = "Conv" }
 gloss = "-ot form of"
 
 # The debitive: jā + the present's third person, "must" (`jārunā` "must
-# speak", `man jāiet` "I must go"); it doesn't change. A form of the verb,
+# speak", `man ir jāstrādā` "I have to work"); it doesn't change. A form of the verb,
 # not a word: it shows the verb, with the `deb` label saying what jā- does. From the table's row,
 # else the headword line's last present form, which is the third person
 # (`palieku`, `paliec`, `paliek`); a line with the first person only (`-u`)
