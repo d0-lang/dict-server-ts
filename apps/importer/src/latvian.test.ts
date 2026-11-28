@@ -43,6 +43,20 @@ const LINES = [
     ],
     senses: [{ glosses: ["to begin, to start"] }],
   },
+  // A verb split over two dump lines, each with its own rows.
+  {
+    word: "mazgāt",
+    pos: "verb",
+    forms: [row("mazgā", "indicative", "present", "second-person", "singular")],
+    senses: [{ glosses: ["to wash"] }],
+  },
+  {
+    word: "mazgāt",
+    pos: "verb",
+    etymology_number: 2,
+    forms: [row("mazgāja", "indicative", "past", "singular", "third-person")],
+    senses: [{ glosses: ["to wash"] }],
+  },
   {
     word: "beigt",
     pos: "verb",
@@ -228,6 +242,17 @@ describe("Latvian import", () => {
       ]);
       // the verb keeps its own forms
       assert.deepStrictEqual(entriesOf(db, "sāka"), ["sākt VERB"]);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("spells a reflexive from every line of its verb", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      // -jies after a vowel (not `mazgāies`)
+      assert.deepStrictEqual(entriesOf(db, "mazgājies"), ["mazgāties VERB"]);
+      assert.deepStrictEqual(entriesOf(db, "mazgāies"), []);
+      // from the second line
+      assert.deepStrictEqual(entriesOf(db, "mazgājās"), ["mazgāties VERB"]);
     }).pipe(Effect.scoped),
   );
 

@@ -25,7 +25,8 @@ historicalStages = []
 # `beidzās`, `mainās` and `izveidojās` had no entry (about 400 corpus words of
 # r0, 174 word types). Each verb with a table gets "reflexive of sākt" with the
 # verb's meanings, where the dump has no reflexive of its own. The suffix
-# replaces the person ending: -u > -os (`sāku`, `sākos`), -i > -ies, the
+# replaces the person ending (a second person ending in a long vowel or o
+# takes -jies: `runā`, `runājies`): -u > -os (`sāku`, `sākos`), -i > -ies, the
 # third person's -a > -ās (`sāka`, `sākās`), a long vowel takes -jas
 # (`runā`, `runājas`), a bare stem -as (`sāk`, `sākas`); plurals and other
 # persons add -ies (`sākam`, `sākamies`); the future -s > -sies, the
@@ -38,6 +39,9 @@ infinitive = { ending = "t", reflexive = "ties" }
 rules = [
   { tags = ["first-person", "singular"], ending = "u", reflexive = "os" },
   { tags = ["second-person", "singular"], ending = "i", reflexive = "ies" },
+  { tags = ["second-person", "singular"], ending = "ā", reflexive = "ājies" },
+  { tags = ["second-person", "singular"], ending = "ē", reflexive = "ējies" },
+  { tags = ["second-person", "singular"], ending = "o", reflexive = "ojies" },
   { tags = ["second-person", "singular"], ending = "", reflexive = "ies" },
   { tags = ["first-person", "plural"], ending = "", reflexive = "ies" },
   { tags = ["second-person", "plural"], ending = "", reflexive = "ies" },

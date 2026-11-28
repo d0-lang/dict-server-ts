@@ -504,12 +504,46 @@ export const makeWriter = (
    * the forms no other word has (`beigas` "the end" stays the noun's). Before
    * the derived meanings are copied, which fill in the verb's meaning.
    */
+  /**
+   * Spelled entries one per `keyOf`, with the forms of all: a verb split over
+   * several dump lines gives one candidate per line, each with its own table
+   * rows. Candidates of another base (`from`) are left out.
+   */
+  const mergedByKey = (
+    entries: ReadonlyArray<ImportEntry>,
+    keyOf: (entry: ImportEntry) => string,
+  ): ReadonlyArray<readonly [string, ImportEntry]> => {
+    const byLemma = new Map<string, ImportEntry>();
+    for (const entry of entries) {
+      const key = keyOf(entry);
+      const first = byLemma.get(key);
+      if (first === undefined) {
+        byLemma.set(key, entry);
+        continue;
+      }
+      const from = first.spelledFrom;
+      if (from?.base !== entry.spelledFrom?.base) continue;
+      byLemma.set(key, {
+        ...first,
+        forms: [...new Set([...first.forms, ...entry.forms])],
+        ...(from === undefined
+          ? {}
+          : {
+              spelledFrom: {
+                ...from,
+                plain: [...from.plain, ...entry.spelledFrom!.plain],
+              },
+            }),
+      });
+    }
+    return [...byLemma];
+  };
+
   const writeSuffixReflexives = sqlite.transaction(() => {
-    const seen = new Set<string>();
-    for (const entry of suffixReflexives) {
-      const key = lookupKey(entry.lemma);
-      if (seen.has(key) || hasEntry(key)) continue;
-      seen.add(key);
+    for (const [key, entry] of mergedByKey(suffixReflexives, (e) =>
+      lookupKey(e.lemma),
+    )) {
+      if (hasEntry(key)) continue;
       writeEntry({
         ...entry,
         forms: entry.forms.filter((form) => !hasForm(form)),
@@ -603,13 +637,10 @@ export const makeWriter = (
    * takes them from the base, whose entry would otherwise show beside it.
    */
   const writeDerivedWords = sqlite.transaction(() => {
-    const seen = new Set<string>();
-    for (const entry of spelledWords) {
+    for (const [key, entry] of mergedByKey(spelledWords, (e) =>
+      e.formsOnly === true ? e.forms[0]! : lookupKey(e.lemma),
+    )) {
       const from = entry.spelledFrom!;
-      const key =
-        entry.formsOnly === true ? entry.forms[0]! : lookupKey(entry.lemma);
-      if (seen.has(key)) continue;
-      seen.add(key);
       if (entry.formsOnly !== true && hasEntry(key)) {
         relabel(entry, key);
         continue;

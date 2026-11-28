@@ -78,7 +78,7 @@ Gates from `../corpus/eval/out/lv/<run>/gate`, sample drawn at r0 and reused (`s
 | r7 | `derivedWords`, `declensions`, `negationPrefix`, `lai` lines (not judged yet) | | | | 84.3% |
 
 - **r0** judged in two goes: the first stopped at 200 items on the 5-hour usage limit, after the caption repairs.
-- **r0 → r2 diff** (gate sample, 343 changes): 285 better, 66 same, 16 worse; the worse ones are read above.
+- **r0 → r2 diff** (gate sample, 343 changes): 272 better, 57 same, 14 worse; the worse ones are read above.
 - **r2 → r3** (18 changes): 17 better, 1 worse (`netiek galā`), fixed in r4.
 - **False positives** (`../corpus/eval/out/lv/false-positives.jsonl`, 7): plurals and cases read as their singular (`putnu`, `vietām`, `miljoniem`, `Lielu`, `gados`, `latvieši`), and the definite comparative as the comparative (`lielākais`).
 - **Borrowed and colloquial words:** the judge leaves out foreign words (15 random items not counted: English inside Latvian sentences). Of the 342 missing random words, about 20 are slang, abbreviations or tech borrowings (`knapi`, `sūdīgi`, `šmuce`, `parkings`, `suši`, `PVN`, `MHz`, `UDP`); leaving them out would move the random gate by about 2 points, not to a pass.
