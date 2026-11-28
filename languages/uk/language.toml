@@ -1,8 +1,8 @@
 #:schema ../../spec/language.schema.json
 # Ukrainian. Started from Russian's record and checked against the Ukrainian
 # dump (data/raw/uk.jsonl, 60,297 lines) and corpus; settings left out take
-# their defaults (spec/language.schema.json). The profile and iteration log are
-# in profile.md.
+# their defaults (spec/language.schema.json). Why, where not said here, is in
+# profile.md.
 
 code = "uk"
 name = "Ukrainian"

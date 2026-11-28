@@ -12,7 +12,9 @@ Imported from: kaikki.org raw dump, extracted <!-- YYYY-MM-DD -->
 <!-- Paste the figures from the "Gates:" lines of `bun eval/score.ts`: "<n>% of <items>" and "<n>% without the <k> missing words". -->
 
 False positives added: <!-- count, and the kinds; in false-positives.jsonl -->
-Words with no entry: <!-- the "common words without an entry" line, and what goes on the hand-patch list -->
+Words with no entry: <!-- the "common words without an entry" line, and which got grammar lines -->
+Benchmarks: <!-- tier 2: recall and false positives per type, segment precision, before and after; delete otherwise -->
+What got worse: <!-- and why it stays -->
 Other languages' lookups: <!-- "N of M lookups change" per language, or none -->
 
 **Checked**

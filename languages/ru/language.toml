@@ -1,6 +1,6 @@
 #:schema ../../spec/language.schema.json
 # Russian. Settings left out take their defaults (spec/language.schema.json).
-# The profile and iteration log are in profile.md.
+# Why, where not said here, is in profile.md.
 
 code = "ru"
 name = "Russian"
