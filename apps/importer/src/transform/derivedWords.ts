@@ -146,3 +146,31 @@ export const declinedForms = (
     ...new Set(rule.endings.map((ending) => lookupKey(stem + ending))),
   ].filter((form) => form !== key);
 };
+
+const PERSONS = ["first-person", "second-person", "third-person"];
+
+/**
+ * The keys of the base's plain forms: those with a person, the conditional,
+ * the infinitive, and the headword line's present and past. A spelled word
+ * spelled like one (`izveidotu` "would create", also a case of the participle
+ * `izveidots`) shows beside the base, never instead of it.
+ */
+export const plainForms = (
+  rows: ReadonlyArray<WiktextractForm>,
+): ReadonlyArray<string> => [
+  ...new Set(
+    rows
+      .filter((row) => {
+        const tags = row.tags ?? [];
+        if (PERSONS.some((person) => tags.includes(person))) return true;
+        if (tags.includes("participle")) return false;
+        return (
+          tags.includes("conditional") ||
+          tags.includes("infinitive") ||
+          (row.source === undefined &&
+            (tags.includes("present") || tags.includes("past")))
+        );
+      })
+      .map((row) => lookupKey(cleanWord(row.form))),
+  ),
+];

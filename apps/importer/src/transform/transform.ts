@@ -15,6 +15,7 @@ import {
 import {
   declinedForms,
   derivedWords,
+  plainForms,
   type DerivationBase,
   type SpelledWord,
 } from "./derivedWords.ts";
@@ -85,6 +86,21 @@ export type ImportEntry = {
   readonly degreeForms?: ReadonlyArray<DegreeForm>;
   /** The headword's grammar as a UD feature string (`Gender=Masc`), for nouns and verbs. */
   readonly features?: string;
+  /**
+   * For a word `derivedWords` spelled (`izmantojot`), its base as shown
+   * (`izmantot`), its part of speech, and the features the rule gives: the
+   * base gives up the word's forms, and a dump entry for the word that names
+   * the base gets the features.
+   */
+  readonly spelledFrom?: {
+    readonly base: string;
+    readonly pos: string;
+    readonly features?: string;
+    /** The base's forms it keeps showing (`plainForms`). */
+    readonly plain: ReadonlyArray<string>;
+  };
+  /** Found by `forms` only, not by its lemma (`derivedWords.showsBase`: `palikt` with `deb`, by `jāpaliek`). */
+  readonly formsOnly?: true;
   /** For a reflexive entry (`bawić się`), the verb it belongs to (`bawić`). */
   readonly reflexiveOf?: string;
   /**
@@ -110,6 +126,12 @@ export type DerivedSense = {
   readonly gloss: string;
   /** `lookupKey`s of the base words, in source order. */
   readonly bases: ReadonlyArray<string>;
+  /**
+   * How the base's meanings are added: a sense per meaning after the gloss
+   * (the default), one sense with the short ones (`brief`), or the meanings
+   * as they are (`same`). See `derivedWords.meanings`.
+   */
+  readonly style?: "brief" | "same";
 };
 
 /**
@@ -1052,34 +1074,44 @@ export const transformEntry = (
   const ofVerb = `reflexive of ${shownLemma}`;
   // A spelled word's entry: the rule's gloss and the base's meanings.
   const spelledEntry = (word: SpelledWord, base: string): ImportEntry => {
-    const gloss = `${word.rule.gloss} ${base}`;
+    const { rule } = word;
+    const gloss = `${rule.gloss} ${base}`;
     const {
       features: _features,
       scriptForms: _scriptForms,
       bareLemma: _bareLemma,
       ...entry
     } = makeEntry(
-      [{ glosses: [gloss], see: [] }],
-      [{ gloss, bases: [lookupKey(base)] }],
+      // The base is a link unless the entry shows the base itself.
+      [{ glosses: [gloss], see: rule.meanings === "same" ? [] : [base] }],
+      rule.meanings === "link"
+        ? []
+        : [{ gloss, bases: [lookupKey(base)], style: rule.meanings }],
     );
     const own = formatFeatures(
       Object.fromEntries(
-        Object.entries(word.rule.features).map(([name, value]) => [
-          name,
-          [value],
-        ]),
+        Object.entries(rule.features).map(([name, value]) => [name, [value]]),
       ),
     );
     return {
       ...entry,
-      lemma: word.lemma,
-      pos: word.rule.pos as UdPos,
-      sourcePos: word.rule.pos.toLowerCase(),
+      lemma: rule.showsBase ? base : word.lemma,
+      pos: rule.pos as UdPos,
+      sourcePos: rule.pos.toLowerCase(),
       pronunciations: [],
-      forms: word.forms,
+      forms: rule.showsBase
+        ? [lookupKey(word.lemma), ...word.forms]
+        : word.forms,
       verbalNouns: [],
       degreeForms: [],
       participleForms: [],
+      spelledFrom: {
+        base,
+        pos: rule.of,
+        ...(own !== undefined ? { features: own } : {}),
+        plain: plainForms(raw.forms ?? []),
+      },
+      ...(rule.showsBase ? { formsOnly: true as const } : {}),
       ...(own !== undefined ? { features: own } : {}),
     };
   };
@@ -1123,8 +1155,8 @@ export const transformEntry = (
       ? {
           suffixReflexive: {
             ...makeEntry(
-              [{ glosses: [ofVerb], see: [] }],
-              [{ gloss: ofVerb, bases: [lemmaKey] }],
+              [{ glosses: [ofVerb], see: [shownLemma] }],
+              [{ gloss: ofVerb, bases: [lemmaKey], style: "brief" }],
             ),
             lemma: reflexiveSpelled.lemma,
             forms: reflexiveSpelled.forms,

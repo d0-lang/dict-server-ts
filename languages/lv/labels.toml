@@ -12,8 +12,33 @@ text = "Feminine nouns take feminine adjectives and participles: liela māja, vi
 [vn]
 text = "A noun made from a verb, like English -ing: it names the action. runāt \"to speak\" gives runāšana \"speaking\", ierasties \"to arrive\" gives ierašanās \"arrival\". -šana declines like a feminine noun in -a (runāšanas, runāšanu, runāšanā); -šanās, from a verb in -ties, has few forms (-šanās, -šanos). What it acts on is in the genitive: grāmatas lasīšana \"reading a book\"."
 
-[ptcp]
-text = "A form of a verb used like an adjective or an adverb. The ending tells which: -ošs who or which is doing (runājošs cilvēks \"a speaking person\"); -ams, -āms which is being done or can be done (lasāma grāmata \"a readable book\"); -ts done (uzrakstīta vēstule \"a written letter\"); -is, -usi having done (atbraukušais viesis \"the guest who has arrived\"); -dams, -dama while doing, of the subject (viņš gāja dziedādams \"he walked along singing\"); -ot while doing (ejot mājās \"while going home\"), or what someone is said to do (viņš esot slims \"he is said to be ill\"). The first four decline like adjectives, with definite forms in -ais, -ā (runājošais)."
+["-ošs"]
+name = "present active participle"
+text = "Who or which is doing it: runājošs cilvēks \"a speaking person\", augoša ekonomika \"a growing economy\". It declines like an adjective (runājošā, runājošie)."
+
+["-ams"]
+name = "present passive participle"
+text = "Which is being done, or can or must be done: lasāma grāmata \"a readable book\", ēdamas sēnes \"edible mushrooms\". Some verbs take -āms (darāms). It declines like an adjective."
+
+["-ts"]
+name = "past passive participle"
+text = "Done: uzrakstīta vēstule \"a written letter\". With tikt it makes the passive (tika uzcelts \"was built\"), with būt a finished state (ir izdarīts \"has been done\"). It declines like an adjective."
+
+["-is"]
+name = "past active participle"
+text = "Having done it: atbraukušais viesis \"the guest who has arrived\". With būt it makes the perfect: esmu bijis \"I have been\", ir noticis \"has happened\". Feminine -usi, plural -uši, -ušas."
+
+["-dams"]
+name = "half-participle"
+text = "While doing it, said of the subject: viņš gāja dziedādams \"he walked along singing\". It agrees with the subject: -dama for a woman, -dami and -damas in the plural."
+
+["-ot"]
+name = "adverbial participle"
+text = "While doing it, or by doing it: ejot mājās \"while going home\", izmantojot blenderi \"using a blender\". Also what someone is said to do: viņš esot slims \"he is said to be ill\"."
+
+["-tājs"]
+name = "agent noun"
+text = "Who or what does it: uzvarēt \"to win\" gives uzvarētājs \"winner\", skatīties \"to watch\" gives skatītājs \"viewer\". For a woman -tāja (skatītāja)."
 
 [dim]
 text = "A diminutive: the word for something small, or said with affection. zupa \"soup\" gives zupiņa, upe \"river\" upīte, brālis \"brother\" brālītis, galds \"table\" galdiņš. Common in speech and with children, where it often means no more than the plain word, said warmly. The endings are -iņš, -iņa, -ītis, -īte."

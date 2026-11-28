@@ -1,3 +1,4 @@
+import { FormSource } from "@dict/core/schema";
 import { assert, describe, it } from "@effect/vitest";
 import { Database } from "bun:sqlite";
 import { Effect } from "effect";
@@ -36,6 +37,9 @@ const LINES = [
       row("sāks", "future", "indicative", "singular", "third-person"),
       row("sākam", "first-person", "indicative", "plural", "present"),
       row("sācis", "active", "conditional", "participle", "past"),
+      row("sāktu", "conditional", "present"),
+      row("sākts", "participle", "passive", "past"),
+      row("sākdams", "error-unrecognized-form", "participle"),
     ],
     senses: [{ glosses: ["to begin, to start"] }],
   },
@@ -64,6 +68,13 @@ const LINES = [
     senses: [{ glosses: ["to laugh"] }],
   },
   { word: "es", pos: "pron", senses: [{ glosses: ["I"] }] },
+  {
+    word: "sākdams",
+    pos: "verb",
+    senses: [
+      { glosses: ["beginning; adverbial present active participle of sākt"] },
+    ],
+  },
   // Most verb pages have only the headword line's present and past.
   {
     word: "palikt",
@@ -148,7 +159,7 @@ const entriesOf = (db: Database, form: string) =>
   db
     .query<{ lemma: string; pos: string }, [string]>(
       `SELECT e.lemma, e.pos FROM forms f JOIN entries e ON e.id = f.entry_id
-       WHERE f.form = ? ORDER BY e.id`,
+       WHERE f.form = ? AND f.source <> ${FormSource.Spelled} ORDER BY e.id`,
     )
     .all(form)
     .map((r) => `${r.lemma} ${r.pos}`);
@@ -157,7 +168,8 @@ const glossesOf = (db: Database, lemma: string) =>
   db
     .query<{ glosses: string }, [string]>(
       `SELECT s.glosses FROM senses s JOIN entries e ON e.id = s.entry_id
-       WHERE e.lemma = ? ORDER BY s.idx`,
+       WHERE e.lemma = ? AND coalesce(e.features, '') NOT LIKE '%Mood=%'
+       ORDER BY s.idx`,
     )
     .all(lemma)
     .flatMap((r) => JSON.parse(r.glosses) as Array<string>);
@@ -168,6 +180,33 @@ const featuresOf = (db: Database, lemma: string) =>
       "SELECT features FROM entries WHERE lemma = ?",
     )
     .get(lemma)?.features;
+
+/** What a lookup of `form` shows of each entry's grammar. */
+const featuresByForm = (db: Database, form: string) =>
+  db
+    .query<{ features: string | null }, [string]>(
+      `SELECT e.features FROM forms f JOIN entries e ON e.id = f.entry_id
+       WHERE f.form = ? AND f.source <> ${FormSource.Spelled} ORDER BY e.id`,
+    )
+    .all(form)
+    .map((r) => r.features);
+
+const spelledRows = (db: Database, form: string) =>
+  db
+    .query<{ n: number }, [string]>(
+      `SELECT count(*) AS n FROM forms
+       WHERE form = ? AND source = ${FormSource.Spelled}`,
+    )
+    .get(form)!.n;
+
+const seeOf = (db: Database, lemma: string) =>
+  db
+    .query<{ see: string }, [string]>(
+      `SELECT s.see FROM senses s JOIN entries e ON e.id = s.entry_id
+       WHERE e.lemma = ? AND s.see IS NOT NULL ORDER BY s.idx`,
+    )
+    .all(lemma)
+    .flatMap((r) => JSON.parse(r.see) as Array<string>);
 
 describe("Latvian import", () => {
   it.effect("spells a verb's reflexive from its table, with its meaning", () =>
@@ -236,9 +275,10 @@ describe("Latvian import", () => {
           assert.deepStrictEqual(entriesOf(db, form), ["palicis ADJ"], form);
         }
         assert.deepStrictEqual(glossesOf(db, "palicis"), [
-          "past active participle (having done) of palikt: to remain",
+          "-is form of palikt: to remain",
         ]);
-        assert.strictEqual(featuresOf(db, "palicis"), "VerbForm=Part");
+        assert.strictEqual(featuresOf(db, "palicis"), "Participle=PastAct");
+        assert.deepStrictEqual(seeOf(db, "palicis"), ["palikt"]);
         assert.deepStrictEqual(entriesOf(db, "paliekoša"), ["paliekošs ADJ"]);
         assert.deepStrictEqual(entriesOf(db, "paliktā"), ["palikts ADJ"]);
         assert.deepStrictEqual(entriesOf(db, "palikdama"), ["palikdams VERB"]);
@@ -256,7 +296,7 @@ describe("Latvian import", () => {
       assert.deepStrictEqual(entriesOf(db, "runātāja"), ["runātājs NOUN"]);
       assert.deepStrictEqual(entriesOf(db, "zupiņu"), ["zupiņa NOUN"]);
       assert.deepStrictEqual(glossesOf(db, "zupiņa"), [
-        "diminutive (small or dear) of zupa: soup",
+        "diminutive of zupa: soup",
       ]);
       assert.strictEqual(featuresOf(db, "zupiņa"), "Degree=Dim|Gender=Fem");
       assert.deepStrictEqual(entriesOf(db, "rociņa"), ["rociņa NOUN"]);
@@ -267,18 +307,44 @@ describe("Latvian import", () => {
     }).pipe(Effect.scoped),
   );
 
-  it.effect("spells the debitive from the present's third person", () =>
+  it.effect("shows the verb for its debitive, labelled", () =>
     Effect.gen(function* () {
       const db = yield* imported;
-      assert.deepStrictEqual(entriesOf(db, "jāpaliek"), ["jāpaliek VERB"]);
-      assert.deepStrictEqual(glossesOf(db, "jāpaliek"), [
-        "must, has to (debitive) of palikt: to remain",
-      ]);
-      assert.strictEqual(featuresOf(db, "jāpaliek"), "Mood=Nec");
-      assert.deepStrictEqual(entriesOf(db, "jārunā"), ["jārunā VERB"]);
-      // not from a first person (`jādzirdu`)
+      // from the present's third person, not the first (`jādzirdu`)
+      assert.deepStrictEqual(entriesOf(db, "jāpaliek"), ["palikt VERB"]);
+      assert.deepStrictEqual(featuresByForm(db, "jāpaliek"), ["Mood=Nec"]);
+      assert.deepStrictEqual(entriesOf(db, "jārunā"), ["runāt VERB"]);
       assert.deepStrictEqual(entriesOf(db, "jādzirdu"), []);
+      // the verb itself doesn't get the label
+      assert.deepStrictEqual(featuresByForm(db, "palikt"), [null]);
     }).pipe(Effect.scoped),
+  );
+
+  it.effect("shows a spelled word in place of its verb", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      // the verb's table lists `sākts`; the row stays for phrase matching
+      assert.deepStrictEqual(entriesOf(db, "sākts"), ["sākts ADJ"]);
+      assert.strictEqual(spelledRows(db, "sākts"), 1);
+      // `sāktu` is the verb's conditional as well, so the verb stays
+      assert.deepStrictEqual(entriesOf(db, "sāktu"), [
+        "sākt VERB",
+        "sākts ADJ",
+      ]);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect(
+    "labels the dump's own participle entry, with the short sense",
+    () =>
+      Effect.gen(function* () {
+        const db = yield* imported;
+        assert.deepStrictEqual(entriesOf(db, "sākdams"), ["sākdams VERB"]);
+        assert.deepStrictEqual(glossesOf(db, "sākdams"), [
+          "-dams form of sākt: to begin, to start",
+        ]);
+        assert.strictEqual(featuresOf(db, "sākdams"), "Participle=Semi");
+      }).pipe(Effect.scoped),
   );
 
   it.effect("spells comparatives an adjective's page lacks", () =>

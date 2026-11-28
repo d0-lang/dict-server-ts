@@ -18,11 +18,17 @@ export const FEATURES = {
   Subcat: ["Tran", "Intr"],
   AdjClass: ["Na"],
   // Words spelled from another by a rule (`import.derivedWords`): a verbal
-  // noun, a participle (UD's `VerbForm`), a diminutive (UD's `Degree=Dim`).
-  VerbForm: ["Vnoun", "Part"],
+  // noun (UD's `VerbForm`), a diminutive (UD's `Degree=Dim`).
+  VerbForm: ["Vnoun"],
   Degree: ["Dim"],
   // Latvian's debitive, jā + the present (`jāiet` "must go"): UD's `Mood=Nec`.
   Mood: ["Nec"],
+  // Not UD's, which splits a participle over `VerbForm`, `Tense` and `Voice`:
+  // which participle, as one label. `Semi`: Baltic half-participles, which
+  // agree with the subject (Latvian `-dams`); `Conv`: adverbial ones (`-ot`).
+  Participle: ["PresAct", "PresPass", "PastAct", "PastPass", "Semi", "Conv"],
+  // Not UD's: a noun made from a verb for who does it (Latvian `-tājs`).
+  Derivation: ["Agent"],
 } as const;
 
 export type FeatureName = keyof typeof FEATURES;
@@ -46,9 +52,15 @@ export const FEATURE_LABELS: Readonly<Record<string, string>> = {
   Intr: "vi",
   Na: "na-adj",
   Vnoun: "vn",
-  Part: "ptcp",
   Dim: "dim",
   Nec: "deb",
+  PresAct: "pres act ptcp",
+  PresPass: "pres pass ptcp",
+  PastAct: "past act ptcp",
+  PastPass: "past pass ptcp",
+  Semi: "semi ptcp",
+  Conv: "conv",
+  Agent: "agent",
 };
 
 /**

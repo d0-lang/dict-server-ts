@@ -68,6 +68,7 @@ describe("language records", () => {
     assert.strictEqual(language.elision, false);
     assert.deepStrictEqual(language.headword, {
       labels: ["Gender", "Animacy", "Aspect", "Number"],
+      labelSpellings: {},
       otherSpellings: false,
     });
   });

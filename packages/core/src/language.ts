@@ -34,6 +34,8 @@ const FeatureName = Schema.Literals([
   "VerbForm",
   "Degree",
   "Mood",
+  "Participle",
+  "Derivation",
 ]);
 
 const Import = doc(
@@ -210,9 +212,23 @@ const Import = doc(
               Schema.String,
               'The new word\'s sense, before the base\'s lemma, to which the base\'s meanings are added ("verbal noun of" gives "verbal noun of runāt: to speak").',
             ),
+            meanings: orDefault(
+              doc(
+                Schema.Literals(["brief", "link", "same"]),
+                "How the base's meaning shows. `brief`: one sense, the gloss and the base's short meanings, at most three of five words or fewer, brackets left out (\"-ot form of izmantot: to use, to utilise, to employ\"). `link`: the gloss alone (\"one who does it, from uzvarēt\"). `same`: the base's senses as they are, for a form that means what its base means (`showsBase`). With `brief` and `link` the base's lemma is a link.",
+              ),
+              "brief",
+            ),
+            showsBase: orDefault(
+              doc(
+                Schema.Boolean,
+                "The entry shows the base's headword, found only by the spelled word: a form with its own label rather than a word (Latvian debitive `jāpaliek` shows `palikt` with `deb`).",
+              ),
+              false,
+            ),
           }),
         ),
-        "Words spelled from another word by a regular rule, which Wiktionary has few pages for: Latvian verbal nouns (`runāšana` from `runāt`), participles from a verb's table (`runājošs`, `runājis`), diminutives (`zupiņa` from `zupa`). Each gets an entry of its own, with its features as labels and the base's meanings, where the dump has none, found by the forms no other entry has. A rule fits a word of part of speech `of` (and `gender`) whose `row` or lemma ends in `ending`.",
+        "Words spelled from another word by a regular rule, which Wiktionary has few pages for: Latvian verbal nouns (`runāšana` from `runāt`), participles from a verb's table (`runājošs`, `runājis`), diminutives (`zupiņa` from `zupa`). Each gets an entry of its own, with its features as labels and the base's meanings (`meanings`), where the dump has none, found by the forms no other entry has; the base gives those forms up, so it doesn't show twice. Where the dump has the word and its glosses name the base (`domādams` \"participle of domāt\"), that entry gets the features. A rule fits a word of part of speech `of` (and `gender`) whose `row` or lemma ends in `ending`.",
       ),
       [],
     ),
@@ -801,6 +817,13 @@ const Headword = doc(
         "Grammar features shown as labels next to the headword (`f`, `anim`, `pf`), in this order. Features an article already shows are left out.",
       ),
       ["Gender", "Animacy", "Aspect", "Number"],
+    ),
+    labelSpellings: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'How this language writes a feature value\'s label, where the shared one (`packages/core/src/features.ts`) doesn\'t suit its learners: Latvian names participles by their ending (`{ PresAct = "-ošs", Conv = "-ot" }`). `labels.toml` explains them under these spellings.',
+      ),
+      {},
     ),
     otherSpellings: orDefault(
       doc(

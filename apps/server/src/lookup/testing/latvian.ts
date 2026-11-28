@@ -24,7 +24,7 @@ export const latvian = dictionary([
     ["palikušas"],
     ["past active participle (having done) of palikt: to remain"],
     "adj",
-    "VerbForm=Part",
+    "Participle=PastAct",
   ],
   [
     "runāšana",

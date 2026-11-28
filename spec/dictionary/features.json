@@ -7,9 +7,18 @@
     "VerbClass": ["Godan", "Ichidan", "Irreg"],
     "Subcat": ["Tran", "Intr"],
     "AdjClass": ["Na"],
-    "VerbForm": ["Vnoun", "Part"],
+    "VerbForm": ["Vnoun"],
     "Degree": ["Dim"],
-    "Mood": ["Nec"]
+    "Mood": ["Nec"],
+    "Participle": [
+      "PresAct",
+      "PresPass",
+      "PastAct",
+      "PastPass",
+      "Semi",
+      "Conv"
+    ],
+    "Derivation": ["Agent"]
   },
   "pos": ["NOUN", "VERB"],
   "tags": {
@@ -41,8 +50,14 @@
     "Intr": "vi",
     "Na": "na-adj",
     "Vnoun": "vn",
-    "Part": "ptcp",
     "Dim": "dim",
-    "Nec": "deb"
+    "Nec": "deb",
+    "PresAct": "pres act ptcp",
+    "PresPass": "pres pass ptcp",
+    "PastAct": "past act ptcp",
+    "PastPass": "past pass ptcp",
+    "Semi": "semi ptcp",
+    "Conv": "conv",
+    "Agent": "agent"
   }
 }

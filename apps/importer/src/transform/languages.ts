@@ -141,6 +141,8 @@ export type DerivedWordRule = {
   readonly pos: string;
   readonly features: Readonly<Record<string, string>>;
   readonly gloss: string;
+  readonly meanings: "brief" | "link" | "same";
+  readonly showsBase: boolean;
 };
 
 /**

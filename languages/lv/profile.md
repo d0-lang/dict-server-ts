@@ -93,6 +93,12 @@ Gates from `../corpus/eval/out/lv/<run>/gate`, sample drawn at r0 and reused (`s
 
   Debitives (`jāpaliek` "must stay", 900 entries) and participles of verbs with a table were found before, as forms of the verb; they now say what they are. Spelled entries get labels (`vn`, `ptcp`, `deb`, `dim`) explained in `labels.toml`. Every derived sense repeats its opening before each of the base's meanings (`comparative of vienkāršs: common`, `…: simple`): issue #122, for every language.
 
+- **r8, popover style after the user read r7's** (103,273 words found, none lost against r7):
+  - one short sense per spelled word, linking the base ("-ot form of izmantot: to use, to utilise, to employ"); the debitive shows the verb with `deb`; agent nouns only the link;
+  - a label per participle, by its ending (`-ošs`, `-ams`, `-is`, `-ts`, `-dams`, `-ot`), and `-tājs`; Wiktionary's own participle and verbal-noun entries get the same label and sense;
+  - the verb no longer shows beside its spelled form (`forms.source` `Spelled`, which phrase matching still counts: the first try deleted the rows and lost `ņēmis vērā`), unless the form is also the verb's own (`izveidotu` "would create" is a case of `izveidots` too);
+  - `-ams` from the table's `-dams` row fixed; no `-tu` for tableless verbs (the conditional).
+
 **Tier 1 verdict:** the common gates pass. The random gate fails on missing words alone (91.5% without them, against 87.5%): Latvian needs hand patches or a better source, not rules.
 
 ## Tier 2 candidates

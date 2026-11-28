@@ -1,3 +1,4 @@
+import { formatFeatures, parseFeatures } from "@dict/core/features";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
 import {
@@ -288,7 +289,9 @@ export const makeWriter = (
         features ?? null,
         JSON.stringify([entry.page]),
       );
-      insertForm.run(lookupKey(entry.lemma), state.id, FormSource.Lemma);
+      if (entry.formsOnly !== true) {
+        insertForm.run(lookupKey(entry.lemma), state.id, FormSource.Lemma);
+      }
       if (entry.bareLemma !== undefined) {
         insertForm.run(lookupKey(entry.bareLemma), state.id, FormSource.Lemma);
       }
@@ -501,31 +504,143 @@ export const makeWriter = (
    * the forms no other word has (`beigas` "the end" stays the noun's). Before
    * the derived meanings are copied, which fill in the verb's meaning.
    */
-  const writeSpelled = (
-    entries: ReadonlyArray<ImportEntry>,
-    count: "suffixReflexives" | "derivedWords",
-  ) =>
-    sqlite.transaction(() => {
-      const seen = new Set<string>();
-      for (const entry of entries) {
-        const key = lookupKey(entry.lemma);
-        if (seen.has(key) || hasEntry(key)) continue;
-        seen.add(key);
-        writeEntry({
-          ...entry,
-          forms: entry.forms.filter((form) => !hasForm(form)),
-        });
-        counts[count]++;
-      }
-    })();
-  const writeSuffixReflexives = () =>
-    writeSpelled(suffixReflexives, "suffixReflexives");
+  const writeSuffixReflexives = sqlite.transaction(() => {
+    const seen = new Set<string>();
+    for (const entry of suffixReflexives) {
+      const key = lookupKey(entry.lemma);
+      if (seen.has(key) || hasEntry(key)) continue;
+      seen.add(key);
+      writeEntry({
+        ...entry,
+        forms: entry.forms.filter((form) => !hasForm(form)),
+      });
+      counts.suffixReflexives++;
+    }
+  });
+
+  /** The entries a spelled word's base is: its lemma, with the rule's part of speech. */
+  const baseIds = (base: string, pos: string): ReadonlyArray<number> =>
+    sqlite
+      .query<{ id: number }, [string, number, string]>(
+        `SELECT e.id FROM forms f JOIN entries e ON e.id = f.entry_id
+         WHERE f.form = ? AND f.source = ? AND e.pos = ?`,
+      )
+      .all(lookupKey(base), FormSource.Lemma, pos)
+      .map((row) => row.id);
+  /** Whether an entry other than `ids` has the form. */
+  const hasFormBesides = (form: string, ids: ReadonlyArray<number>): boolean =>
+    sqlite
+      .query<{ id: number }, [string]>(
+        "SELECT entry_id AS id FROM forms WHERE form = ?",
+      )
+      .all(form)
+      .some((row) => !ids.includes(row.id));
+  const ownEntries = sqlite.query<
+    { id: number; features: string | null; glosses: string },
+    [string, number]
+  >(
+    `SELECT e.id, e.features, group_concat(s.glosses, ' ') AS glosses
+     FROM forms f JOIN entries e ON e.id = f.entry_id
+     JOIN senses s ON s.entry_id = e.id
+     WHERE f.form = ? AND f.source = ? GROUP BY e.id`,
+  );
+  const setFeatures = sqlite.prepare(
+    "UPDATE entries SET features = ? WHERE id = ?",
+  );
+  const deleteSenses = sqlite.prepare("DELETE FROM senses WHERE entry_id = ?");
+  /** Forms spelled words take from their bases, marked once every link has added its forms. */
+  const taken: Array<{
+    form: string;
+    ids: ReadonlyArray<number>;
+    plain: ReadonlyArray<string>;
+  }> = [];
+
+  /**
+   * The dump's own entry for a spelled word, if its glosses name the base
+   * (`domādams` "… participle of domāt"): it gets the rule's label and short
+   * sense, and takes the word from the base.
+   */
+  const relabel = (entry: ImportEntry, key: string) => {
+    const from = entry.spelledFrom!;
+    if (from.features === undefined) return;
+    const names = new RegExp(
+      `(participle|verbal noun|noun)\\b.* of ${from.base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^\\p{L}]|$)`,
+      "u",
+    );
+    for (const own of ownEntries.all(key, FormSource.Lemma)) {
+      // Beside its gender, unless it has these already.
+      const has = parseFeatures(own.features);
+      const add = parseFeatures(from.features);
+      if (Object.keys(add).every((name) => name in has)) continue;
+      if (!names.test(own.glosses)) continue;
+      setFeatures.run(formatFeatures({ ...add, ...has })!, own.id);
+      counts.senses -= deleteSenses.run(own.id).changes;
+      const senses = derivedByEntry.get(own.id) ?? new Map();
+      senses.clear();
+      entry.senses.forEach(({ glosses, see }, idx) => {
+        insertSense.run(
+          own.id,
+          idx,
+          JSON.stringify(glosses),
+          see.length > 0 ? JSON.stringify(see) : null,
+        );
+        counts.senses++;
+      });
+      for (const sense of entry.derived) senses.set(sense.gloss, sense);
+      derivedByEntry.set(own.id, senses);
+      taken.push({
+        form: key,
+        ids: baseIds(from.base, from.pos),
+        plain: from.plain,
+      });
+    }
+  };
+
   /**
    * Words spelled from another (`derivedWords`: `runāšana` "verbal noun of
-   * runāt"), the same way, after the reflexives, which may be their bases
-   * (`sākšanās` of `sākties`).
+   * runāt"), after the reflexives, which may be their bases (`sākšanās` of
+   * `sākties`). Each is written with the forms no word but its base has, and
+   * takes them from the base, whose entry would otherwise show beside it.
    */
-  const writeDerivedWords = () => writeSpelled(spelledWords, "derivedWords");
+  const writeDerivedWords = sqlite.transaction(() => {
+    const seen = new Set<string>();
+    for (const entry of spelledWords) {
+      const from = entry.spelledFrom!;
+      const key =
+        entry.formsOnly === true ? entry.forms[0]! : lookupKey(entry.lemma);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (entry.formsOnly !== true && hasEntry(key)) {
+        relabel(entry, key);
+        continue;
+      }
+      const bases = baseIds(from.base, from.pos);
+      const forms = entry.forms.filter((form) => !hasFormBesides(form, bases));
+      if (entry.formsOnly === true && forms.length === 0) continue;
+      writeEntry({ ...entry, forms });
+      for (const form of [key, ...forms]) {
+        taken.push({ form, ids: bases, plain: from.plain });
+      }
+      counts.derivedWords++;
+    }
+  });
+
+  const markSpelled = sqlite.prepare(
+    `UPDATE forms SET source = ${FormSource.Spelled}
+     WHERE form = ? AND entry_id = ? AND source != ${FormSource.Lemma}`,
+  );
+  /**
+   * Mark the forms spelled words took from their bases, after every pass that
+   * adds forms (a dump page for `jāiet`, "debitive of iet", links it to its
+   * verb): lookups skip them, phrase matching keeps them. A plain form of the
+   * base (`izveidotu` "would create") stays.
+   */
+  const markTakenForms = sqlite.transaction(() => {
+    for (const { form, ids, plain } of taken) {
+      if (plain.includes(form)) continue;
+      for (const id of ids) markSpelled.run(form, id);
+    }
+  });
 
   /** What the passes in `passes/` work with. */
   const ctx: WriterContext = {
@@ -575,6 +690,7 @@ export const makeWriter = (
     addParticipleForms(ctx);
     // After every form spelled so, which decide what has an entry of its own.
     if (!otherScript) addRedirects(ctx);
+    markTakenForms();
     // Then the steps that need every form in place (and `replaceGrammarWords`
     // the links, to tell which rows only the fallback added).
     sqlite.transaction(() => {

@@ -156,6 +156,7 @@ const rankedIds = (
     .query<{ id: number }, [string, number, number, number, number, number]>(
       `SELECT f.entry_id AS id FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND (?3 = 1 OR f.source <> ${FormSource.Abbreviation})
+         AND f.source <> ${FormSource.Spelled}
          AND ${notAnAcronym("?1", "?2", `(?3 = 1 OR o.source <> ${FormSource.Abbreviation})`)}
        ORDER BY
          CASE

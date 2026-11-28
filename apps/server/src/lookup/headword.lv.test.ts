@@ -12,7 +12,7 @@ const labels = (word: string) =>
 describe("Latvian headwords", () => {
   it("labels a spelled word with what it is, before its gender", () => {
     assert.deepStrictEqual(labels("zupiņu"), [["zupiņa", ["dim", "f"]]]);
-    assert.deepStrictEqual(labels("palikušas"), [["palicis", ["ptcp"]]]);
+    assert.deepStrictEqual(labels("palikušas"), [["palicis", ["-is"]]]);
     assert.deepStrictEqual(labels("runāšanas"), [["runāšana", ["vn", "f"]]]);
   });
 });
