@@ -47,6 +47,8 @@ export type ImportStats = {
   readonly grammarReplaced: number;
   /** Reflexive verbs spelled from a verb's table (`reflexiveSuffix`: `sākties`). */
   readonly suffixReflexives: number;
+  /** Words spelled from another by a rule (`derivedWords`: `runāšana`, `zupiņa`). */
+  readonly derivedWords: number;
   /** Abbreviations also reachable without their period (`bzw` -> `bzw.`). */
   readonly abbreviations: number;
   /** Forms also indexed with an optional letter written plainly (`все` -> `всё`). */

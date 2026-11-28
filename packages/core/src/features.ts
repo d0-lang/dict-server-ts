@@ -17,6 +17,12 @@ export const FEATURES = {
   VerbClass: ["Godan", "Ichidan", "Irreg"],
   Subcat: ["Tran", "Intr"],
   AdjClass: ["Na"],
+  // Words spelled from another by a rule (`import.derivedWords`): a verbal
+  // noun, a participle (UD's `VerbForm`), a diminutive (UD's `Degree=Dim`).
+  VerbForm: ["Vnoun", "Part"],
+  Degree: ["Dim"],
+  // Latvian's debitive, jā + the present (`jāiet` "must go"): UD's `Mood=Nec`.
+  Mood: ["Nec"],
 } as const;
 
 export type FeatureName = keyof typeof FEATURES;
@@ -39,6 +45,10 @@ export const FEATURE_LABELS: Readonly<Record<string, string>> = {
   Tran: "vt",
   Intr: "vi",
   Na: "na-adj",
+  Vnoun: "vn",
+  Part: "ptcp",
+  Dim: "dim",
+  Nec: "deb",
 };
 
 /**

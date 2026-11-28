@@ -6,7 +6,10 @@
     "Number": ["Ptan"],
     "VerbClass": ["Godan", "Ichidan", "Irreg"],
     "Subcat": ["Tran", "Intr"],
-    "AdjClass": ["Na"]
+    "AdjClass": ["Na"],
+    "VerbForm": ["Vnoun", "Part"],
+    "Degree": ["Dim"],
+    "Mood": ["Nec"]
   },
   "pos": ["NOUN", "VERB"],
   "tags": {
@@ -36,6 +39,10 @@
     "Irreg": "irregular",
     "Tran": "vt",
     "Intr": "vi",
-    "Na": "na-adj"
+    "Na": "na-adj",
+    "Vnoun": "vn",
+    "Part": "ptcp",
+    "Dim": "dim",
+    "Nec": "deb"
   }
 }

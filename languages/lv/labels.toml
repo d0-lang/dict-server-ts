@@ -8,3 +8,15 @@ text = "Masculine nouns take masculine adjectives and participles: liels galds, 
 [f]
 text = "Feminine nouns take feminine adjectives and participles: liela māja, viņa ir bijusi. Most end in -a or -e; a few in -s (sirds, pils)."
 
+
+[vn]
+text = "A noun made from a verb, like English -ing: it names the action. runāt \"to speak\" gives runāšana \"speaking\", ierasties \"to arrive\" gives ierašanās \"arrival\". -šana declines like a feminine noun in -a (runāšanas, runāšanu, runāšanā); -šanās, from a verb in -ties, has few forms (-šanās, -šanos). What it acts on is in the genitive: grāmatas lasīšana \"reading a book\"."
+
+[ptcp]
+text = "A form of a verb used like an adjective or an adverb. The ending tells which: -ošs who or which is doing (runājošs cilvēks \"a speaking person\"); -ams, -āms which is being done or can be done (lasāma grāmata \"a readable book\"); -ts done (uzrakstīta vēstule \"a written letter\"); -is, -usi having done (atbraukušais viesis \"the guest who has arrived\"); -dams, -dama while doing, of the subject (viņš gāja dziedādams \"he walked along singing\"); -ot while doing (ejot mājās \"while going home\"), or what someone is said to do (viņš esot slims \"he is said to be ill\"). The first four decline like adjectives, with definite forms in -ais, -ā (runājošais)."
+
+[dim]
+text = "A diminutive: the word for something small, or said with affection. zupa \"soup\" gives zupiņa, upe \"river\" upīte, brālis \"brother\" brālītis, galds \"table\" galdiņš. Common in speech and with children, where it often means no more than the plain word, said warmly. The endings are -iņš, -iņa, -ītis, -īte."
+
+[deb]
+text = "The debitive: jā + the verb's present third person means must, has to. It doesn't change for the person; who must is in the dative: man jāiet \"I must go\", viņam jāstrādā \"he has to work\". What must be done is in the nominative: man jālasa grāmata \"I must read a book\". With būt for other tenses: bija jāiet \"had to go\", būs jāiet \"will have to go\"; with nav: nav jāiet \"needn't go\"."

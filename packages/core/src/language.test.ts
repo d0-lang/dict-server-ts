@@ -26,6 +26,8 @@ describe("language records", () => {
     assert.deepStrictEqual(language.import, {
       historicalStages: [],
       standardPronNotes: [],
+      derivedWords: [],
+      declensions: [],
       untrustedFormTags: [],
       ownEntryForms: [],
       pointerWords: [],

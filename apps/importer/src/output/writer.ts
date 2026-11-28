@@ -68,6 +68,8 @@ export type WriterCounts = {
   grammarReplaced: number;
   /** reflexive verbs spelled from a verb's table (`reflexiveSuffix`) */
   suffixReflexives: number;
+  /** words spelled from another by a rule (`derivedWords`) */
+  derivedWords: number;
   /** abbreviations also reachable without their period */
   abbreviations: number;
   /** forms also reachable with an optional letter written plainly */
@@ -192,6 +194,7 @@ export const makeWriter = (
     grammarEntries: 0,
     grammarReplaced: 0,
     suffixReflexives: 0,
+    derivedWords: 0,
     abbreviations: 0,
     letterVariants: 0,
     unspacedAbbreviations: 0,
@@ -204,6 +207,8 @@ export const makeWriter = (
   const laterEntries: Array<ImportEntry> = [];
   /** Reflexives spelled from a verb's table (`sākties`), written after the dump where the word has none. */
   const suffixReflexives: Array<ImportEntry> = [];
+  /** Words spelled from another by `derivedWords` (`runāšana`), written after the reflexives where the word has none. */
+  const spelledWords: Array<ImportEntry> = [];
   const verbalNouns: Array<{ form: string; entryId: number }> = [];
   const participleForms: Array<{ form: string; entryId: number }> = [];
   /** entry id -> gloss -> its derived sense */
@@ -438,6 +443,7 @@ export const makeWriter = (
         readonly laterEntry?: ImportEntry;
         readonly reflexiveEntries?: ReadonlyArray<ImportEntry>;
         readonly suffixReflexive?: ImportEntry;
+        readonly derivedWords?: ReadonlyArray<ImportEntry>;
         readonly formOf: ReadonlyArray<FormOfLink>;
         readonly redirect?: Redirect;
         readonly formOfSounds?: TransformResult["formOfSounds"];
@@ -460,6 +466,7 @@ export const makeWriter = (
         if (item.suffixReflexive !== undefined) {
           suffixReflexives.push(item.suffixReflexive);
         }
+        for (const entry of item.derivedWords ?? []) spelledWords.push(entry);
         writeLinks(item.formOf);
       }
     },
@@ -494,19 +501,31 @@ export const makeWriter = (
    * the forms no other word has (`beigas` "the end" stays the noun's). Before
    * the derived meanings are copied, which fill in the verb's meaning.
    */
-  const writeSuffixReflexives = sqlite.transaction(() => {
-    const seen = new Set<string>();
-    for (const entry of suffixReflexives) {
-      const key = lookupKey(entry.lemma);
-      if (seen.has(key) || hasEntry(key)) continue;
-      seen.add(key);
-      writeEntry({
-        ...entry,
-        forms: entry.forms.filter((form) => !hasForm(form)),
-      });
-      counts.suffixReflexives++;
-    }
-  });
+  const writeSpelled = (
+    entries: ReadonlyArray<ImportEntry>,
+    count: "suffixReflexives" | "derivedWords",
+  ) =>
+    sqlite.transaction(() => {
+      const seen = new Set<string>();
+      for (const entry of entries) {
+        const key = lookupKey(entry.lemma);
+        if (seen.has(key) || hasEntry(key)) continue;
+        seen.add(key);
+        writeEntry({
+          ...entry,
+          forms: entry.forms.filter((form) => !hasForm(form)),
+        });
+        counts[count]++;
+      }
+    })();
+  const writeSuffixReflexives = () =>
+    writeSpelled(suffixReflexives, "suffixReflexives");
+  /**
+   * Words spelled from another (`derivedWords`: `runāšana` "verbal noun of
+   * runāt"), the same way, after the reflexives, which may be their bases
+   * (`sākšanās` of `sākties`).
+   */
+  const writeDerivedWords = () => writeSpelled(spelledWords, "derivedWords");
 
   /** What the passes in `passes/` work with. */
   const ctx: WriterContext = {
@@ -540,6 +559,7 @@ export const makeWriter = (
     // Words that depend on others, which may come later in the dump.
     restoreHistoricalEntries();
     writeSuffixReflexives();
+    writeDerivedWords();
     // The word in the other script is a lemma before any link resolves, so a
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);

@@ -54,3 +54,15 @@ name = "intransitive"
 
 ["na-adj"]
 name = "na-adjective"
+
+[vn]
+name = "verbal noun"
+
+[ptcp]
+name = "participle"
+
+[dim]
+name = "diminutive"
+
+[deb]
+name = "debitive"

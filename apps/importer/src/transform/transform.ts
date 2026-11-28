@@ -2,6 +2,7 @@ import {
   featuresOfTags,
   FEATURE_POS,
   formatFeatures,
+  parseFeatures,
 } from "@dict/core/features";
 import { hiragana } from "@dict/core/kana";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
@@ -11,6 +12,12 @@ import {
   isLaterVariety,
   type LanguageRules,
 } from "./languages.ts";
+import {
+  declinedForms,
+  derivedWords,
+  type DerivationBase,
+  type SpelledWord,
+} from "./derivedWords.ts";
 import { toUdPos } from "./pos.ts";
 import {
   grammarPointerTarget,
@@ -152,6 +159,12 @@ export type TransformResult = {
    * with the forms no other entry has.
    */
   readonly suffixReflexive?: ImportEntry;
+  /**
+   * Words spelled from this one by `rules.derivedWords` (`runāšana`, "verbal
+   * noun of runāt"), and from its suffix reflexive: written only if the dump
+   * gives the word no entry, with the forms no other entry has.
+   */
+  readonly derivedWords?: ReadonlyArray<ImportEntry>;
   readonly formOf: ReadonlyArray<FormOfLink>;
   /** Distinct parent glosses of this line, to spot new templates across words. */
   readonly parentGlosses: ReadonlyArray<string>;
@@ -898,7 +911,6 @@ export const transformEntry = (
     (form) => added === "" || spellsWord(form),
   );
   const collected = collectForms(rules, lemma, rawForms, raw.pos);
-  const { participles } = collected;
   const forms =
     added === ""
       ? collected.forms
@@ -922,6 +934,14 @@ export const transformEntry = (
     }
   }
   const features = lineFeatures(rules, raw, toUdPos(raw.pos));
+  // A page without a table (`arhitektūra`) gets the forms `declensions`
+  // spells, kept, like declined participles, only where no other entry has them.
+  const participles = [
+    ...collected.participles,
+    ...(collected.forms.length === 0
+      ? declinedForms(rules, lemma, toUdPos(raw.pos), parseFeatures(features))
+      : []),
+  ];
   const scriptForms = [
     ...new Set(
       (raw.forms ?? [])
@@ -1030,7 +1050,71 @@ export const transformEntry = (
       ? suffixReflexive(rules, lemma, raw.forms ?? [], raw.pos)
       : undefined;
   const ofVerb = `reflexive of ${shownLemma}`;
+  // A spelled word's entry: the rule's gloss and the base's meanings.
+  const spelledEntry = (word: SpelledWord, base: string): ImportEntry => {
+    const gloss = `${word.rule.gloss} ${base}`;
+    const {
+      features: _features,
+      scriptForms: _scriptForms,
+      bareLemma: _bareLemma,
+      ...entry
+    } = makeEntry(
+      [{ glosses: [gloss], see: [] }],
+      [{ gloss, bases: [lookupKey(base)] }],
+    );
+    const own = formatFeatures(
+      Object.fromEntries(
+        Object.entries(word.rule.features).map(([name, value]) => [
+          name,
+          [value],
+        ]),
+      ),
+    );
+    return {
+      ...entry,
+      lemma: word.lemma,
+      pos: word.rule.pos as UdPos,
+      sourcePos: word.rule.pos.toLowerCase(),
+      pronunciations: [],
+      forms: word.forms,
+      verbalNouns: [],
+      degreeForms: [],
+      participleForms: [],
+      ...(own !== undefined ? { features: own } : {}),
+    };
+  };
+  const bases: ReadonlyArray<readonly [DerivationBase, string]> =
+    senses.groups.size === 0
+      ? []
+      : [
+          [
+            {
+              lemma,
+              pos: toUdPos(raw.pos),
+              features: parseFeatures(features),
+              rows: raw.forms ?? [],
+            },
+            shownLemma,
+          ],
+          ...(reflexiveSpelled === undefined
+            ? []
+            : [
+                [
+                  {
+                    lemma: reflexiveSpelled.lemma,
+                    pos: "VERB",
+                    features: {},
+                    rows: [],
+                  },
+                  reflexiveSpelled.lemma,
+                ] as const,
+              ]),
+        ];
+  const spelled = bases.flatMap(([base, shown]) =>
+    derivedWords(rules, base).map((word) => spelledEntry(word, shown)),
+  );
   return {
+    ...(spelled.length > 0 ? { derivedWords: spelled } : {}),
     entry:
       senses.groups.size > 0
         ? makeEntry([...senses.senses(), ...laterSenses.senses()], derived)
