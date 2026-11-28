@@ -74,6 +74,8 @@ Gates from `../corpus/eval/out/lv/<run>/gate`, sample drawn at r0 and reused (`s
 | r2 | `reflexiveSuffix` | 97.7 / 97.7 | 95.3 / 96.1 | 59.2 / 91.5 | 83.3% |
 | r3 | lines the r2 judge found missing; 7 false positives | 98.9 / 98.9 | 97.0 / 97.2 | 59.2 / 91.5 | 83.3% |
 | r4 | `netiek galā` phrase restored | 98.9 / 98.9 | 97.2 / 97.4 | 59.2 / 91.5 | 83.3% |
+| r5 | 7 videos re-repaired by Gemini (corpus change, same dictionary; not judged) | | | | 83.3% |
+| r7 | `derivedWords`, `declensions`, `negationPrefix`, `lai` lines (not judged yet) | | | | 84.3% |
 
 - **r0** judged in two goes: the first stopped at 200 items on the 5-hour usage limit, after the caption repairs.
 - **r0 → r2 diff** (gate sample, 343 changes): 285 better, 66 same, 16 worse; the worse ones are read above.
@@ -81,11 +83,23 @@ Gates from `../corpus/eval/out/lv/<run>/gate`, sample drawn at r0 and reused (`s
 - **False positives** (`../corpus/eval/out/lv/false-positives.jsonl`, 7): plurals and cases read as their singular (`putnu`, `vietām`, `miljoniem`, `Lielu`, `gados`, `latvieši`), and the definite comparative as the comparative (`lielākais`).
 - **Borrowed and colloquial words:** the judge leaves out foreign words (15 random items not counted: English inside Latvian sentences). Of the 342 missing random words, about 20 are slang, abbreviations or tech borrowings (`knapi`, `sūdīgi`, `šmuce`, `parkings`, `suši`, `PVN`, `MHz`, `UDP`); leaving them out would move the random gate by about 2 points, not to a pass.
 
+- **r5:** Haiku had barely changed 7 videos' captions (6–30 edits each); Gemini's repairs (66–186 edits, mostly case endings and misheard names) replaced them. Words found didn't move (102,125 → 102,119). A test on 200 r4 items (100 Haiku passed, 100 failed) agreed on 188: Gemini knew Latvian better (Latgalian, mishearings), but passed three real faults (`apraksta` given only the noun, `māku`, `bijušajām`). Haiku stays the judge: its errors go towards failing, which the review of failing common words catches.
+- **r5 → r7:** 1,119 more words found, of 17,325 lowercase words without an entry at r5:
+  - diminutives 360 (`maziņa`, `kastītes`, `bumbiņas`, `zupiņa`);
+  - `ne-` split 330 (`neatceros`, `nepatīk`, `nesanāca`);
+  - nouns without a table, declined (148 with comparatives): `patvēruma`, `arhitektūras`, `akcijas`; comparatives `vienkāršāk`, `ievērojamākajām`;
+  - verbal nouns 127 (`izslēgšanas`, `atgriešanos`), few because most of their verbs (`tērzēt`, `svinēt`) have no page;
+  - participles 116 (`pieraduši`, `palikušas`), agent nouns 49 (`uzvarētāju`).
+
+  Debitives (`jāpaliek` "must stay", 900 entries) and participles of verbs with a table were found before, as forms of the verb; they now say what they are. Spelled entries get labels (`vn`, `ptcp`, `deb`, `dim`) explained in `labels.toml`. Every derived sense repeats its opening before each of the base's meanings (`comparative of vienkāršs: common`, `…: simple`): issue #122, for every language.
+
 **Tier 1 verdict:** the common gates pass. The random gate fails on missing words alone (91.5% without them, against 87.5%): Latvian needs hand patches or a better source, not rules.
 
 ## Tier 2 candidates
 
-- Negated verb forms (`nepatīk`, `nenotiek`): a prefix setting next to `reflexiveSuffix`.
-- The debitive (`jā-`) and the perfect's tense in the popover.
+- Negated verb forms: done in r7 (`negationPrefix`). Phrases with a negated verb (below) still need it in the phrase matcher.
+- The debitive: done in r7. The perfect's tense in the popover is not.
+- `-ējs` agent nouns of first-conjugation verbs (`braucējs`, `nesējs`), which change their stem.
+- Diminutives in other suffixes (`māte` -> `māmiņa`, `suns` -> `sunītis`), and of nouns in -e with -iņa (`zeme` -> `zemīte`, but `upe` -> `upīte`).
 - Compounds (`[compounds]`), with the segments benchmark.
 - Phrases with a negated verb (`neņēma vērā`), which need the negated form to reach the verb.
