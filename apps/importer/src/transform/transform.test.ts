@@ -25,13 +25,15 @@ const glossesOf = (result: ReturnType<typeof transformEntry>) =>
   result.entry?.senses.map((s) => s.glosses);
 
 describe("transformEntry", () => {
-  it("keeps real senses, groups nested ones, and skips archaic and Middle Polish ones", () => {
+  it("keeps real senses, groups nested ones, and skips senses out of use", () => {
     const result = transformEntry(
       pl,
       entry({
         senses: [
           { glosses: ["silver nitrate"], tags: ["inanimate"] },
           { glosses: ["light grey colour"], tags: ["archaic"] },
+          { glosses: ["salt"], tags: ["obsolete"] },
+          { glosses: ["dated word"], tags: ["dated"] },
           { glosses: ["stone"], tags: ["Middle", "Polish"] },
           { glosses: ["colour", "light lilac colour"] },
           { glosses: ["silver nitrate"] },
@@ -40,10 +42,12 @@ describe("transformEntry", () => {
     );
     assert.deepStrictEqual(glossesOf(result), [
       ["silver nitrate"],
+      ["dated word"],
       ["colour", "light lilac colour"],
     ]);
     assert.deepStrictEqual(result.skippedSenses, {
       archaic: 1,
+      obsolete: 1,
       "historical-stage": 1,
       "other-variety": 0,
       "no-gloss": 0,

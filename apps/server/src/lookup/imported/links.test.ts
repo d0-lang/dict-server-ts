@@ -144,6 +144,83 @@ describe("importWiktextract", () => {
     }).pipe(Effect.scoped),
   );
 
+  it.effect("shows an out-of-use word only where nothing else answers", () =>
+    Effect.gen(function* () {
+      const dir = yield* tempDir;
+      const input = join(dir, "pl.jsonl");
+      const line = (
+        word: string,
+        pos: string,
+        senses: ReadonlyArray<object>,
+        forms: ReadonlyArray<string> = [],
+      ) =>
+        JSON.stringify({
+          word,
+          pos,
+          lang_code: "pl",
+          senses,
+          forms: forms.map((form) => ({ form, source: "declension" })),
+        });
+      const sense = (gloss: string, ...tags: ReadonlyArray<string>) => ({
+        glosses: [gloss],
+        tags,
+      });
+      yield* Effect.promise(() =>
+        writeFile(
+          input,
+          [
+            line("na", "prep", [sense("on")]),
+            line("na", "intj", [sense("take it!", "obsolete")], ["naści"]),
+            line("dwa", "num", [sense("two")], ["dwóch"]),
+            // a link goes to the living word, not an old one spelled alike
+            line("dwa", "noun", [sense("a pair", "obsolete")]),
+            line("dwiema", "noun", [
+              {
+                glosses: ["instrumental of dwa"],
+                tags: ["form-of"],
+                form_of: [{ word: "dwa" }],
+              },
+            ]),
+            line("dwaj", "num", [sense("twain", "obsolete")], ["dwóch", "dwu"]),
+            line("sędzia", "noun", [sense("judge", "archaic")], ["sędziego"]),
+            // an old spelling still reaches its word
+            line("ow", "pron", [
+              {
+                glosses: ["obsolete form of ów"],
+                tags: ["alt-of", "obsolete"],
+                alt_of: [{ word: "ów" }],
+              },
+            ]),
+            line("ów", "pron", [sense("that")]),
+            // an archaic phrase isn't brought back, an obsolete one stays
+            line("na dwa", "adv", [sense("in two", "archaic")]),
+            line("na ów", "adv", [sense("on that", "obsolete")]),
+          ].join("\n"),
+        ),
+      );
+      const out = join(dir, "pl_en.sqlite");
+      yield* importWiktextract({ lang: "pl", input, out, grammar: [] });
+      const db = yield* openDictionary(out);
+      const senses = (word: string) =>
+        findEntriesByForm(db, word).map((e) => [
+          e.lemma,
+          ...e.senses.map((s) => s.glosses[0]),
+        ]);
+
+      assert.deepStrictEqual(senses("na"), [["na", "on"]]);
+      // a form only the out-of-use entry has
+      assert.deepStrictEqual(senses("naści"), [["na", "take it!"]]);
+      assert.deepStrictEqual(senses("dwóch"), [["dwa", "two"]]);
+      assert.deepStrictEqual(senses("dwiema"), [["dwa", "two"]]);
+      assert.deepStrictEqual(senses("dwu"), [["dwaj", "twain"]]);
+      assert.deepStrictEqual(senses("dwaj"), [["dwaj", "twain"]]);
+      assert.deepStrictEqual(senses("sędziego"), [["sędzia", "judge"]]);
+      assert.deepStrictEqual(senses("ow"), [["ów", "that"]]);
+      assert.deepStrictEqual(senses("na dwa"), []);
+      assert.deepStrictEqual(senses("na ów"), [["na ów", "on that"]]);
+    }).pipe(Effect.scoped),
+  );
+
   it.effect("says an agent noun's opening alone, and links the base", () =>
     Effect.gen(function* () {
       const dir = yield* tempDir;

@@ -170,9 +170,10 @@ export const FormSource = {
    */
   Redirect: 6,
   /**
-   * a form of the entry that a word spelled from it shows instead
-   * (`derivedWords`: `izmantojot` on `izmantot`): lookups of the form skip
-   * this row, phrase matching counts it, so `ņēmis vērā` finds `ņemt vērā`
+   * a form of the entry that another entry shows instead, a word spelled from
+   * it (`derivedWords`: `izmantojot` on `izmantot`) or, for an entry of only
+   * out-of-use senses, any other with the form: lookups of the form skip this
+   * row, phrase matching counts it, so `ņēmis vērā` finds `ņemt vērā`
    */
   Spelled: 7,
 } as const;

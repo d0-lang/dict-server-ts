@@ -151,6 +151,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     numerals,
     (rules.otherScriptTags ?? []).length > 0,
     rules,
+    rules.analyzed,
   );
   const tally = makeTally();
 
@@ -260,6 +261,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     formOfLinks: writer.counts.formOfLinks,
     formOfUnresolved: formOf.unresolved,
     historicalEntries: writer.counts.historicalEntries,
+    outOfUseEntries: writer.counts.outOfUseEntries,
     derivedCopied: writer.counts.derivedCopied,
     derivedBare: writer.counts.derivedBare,
     degreeMerged: writer.counts.degreeMerged,

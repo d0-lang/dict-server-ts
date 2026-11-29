@@ -34,6 +34,7 @@ import {
   isVerbalNounForm,
   keepForm,
   languagePointerTarget,
+  isKeptWhenAlone,
   skipSense,
   seeTargets,
   type Degree,
@@ -105,6 +106,8 @@ export type ImportEntry = {
   readonly conjugates?: true;
   /** Of a spelled reflexive: forms it gets even when another entry has them. */
   readonly sharedForms?: ReadonlyArray<string>;
+  /** Of an out-of-use entry: none of its senses is obsolete (`outOfUseEntries`). */
+  readonly archaicOnly?: true;
   /** For a reflexive entry (`bawić się`), the verb it belongs to (`bawić`). */
   readonly reflexiveOf?: string;
   /**
@@ -170,6 +173,12 @@ export type TransformResult = {
    * only senses belong to a historical stage (`książę`).
    */
   readonly historicalEntry?: ImportEntry;
+  /**
+   * Entries of the line's out-of-use senses alone (`судья`, tagged archaic),
+   * the reflexive ones apart: written only where they are part of no other
+   * entry, for the forms nothing else has (`isKeptWhenAlone`).
+   */
+  readonly outOfUseEntries?: ReadonlyArray<ImportEntry>;
   /**
    * An entry of only `varieties.later` senses (`著` "famous", Taiwanese
    * Mandarin), written after the whole dump so it ranks after the word's
@@ -536,6 +545,17 @@ type SenseOutcome =
     }
   | { readonly kind: "gloss"; readonly gloss: string };
 
+/** A sense that only links to another word, without an entry of its own. */
+const isPureLink = (
+  rules: LanguageRules,
+  lemma: string,
+  sense: WiktextractSense,
+): boolean => {
+  if (!isLinkSense(rules, lemma, sense)) return false;
+  const gloss = senseGloss(sense);
+  return gloss === undefined || !isOwnEntryGloss(gloss, rules.ownEntryForms);
+};
+
 const classifySense = (
   rules: LanguageRules,
   lemma: string,
@@ -545,6 +565,15 @@ const classifySense = (
   const reason = skipSense(rules, tags);
   if (reason !== undefined) return { kind: "skip", reason };
   const gloss = senseGloss(sense);
+  // A phrase keeps its obsolete senses: its words answer it anyway, and the
+  // sentence finds it by them (`ломберный стол`).
+  if (
+    tags.includes("obsolete") &&
+    !lemma.includes(" ") &&
+    !isPureLink(rules, lemma, sense)
+  ) {
+    return { kind: "skip", reason: "obsolete" };
+  }
   if (isLinkSense(rules, lemma, sense)) {
     const links = [...(sense.form_of ?? []), ...(sense.alt_of ?? [])].map(
       (link) => ({ word: cleanTarget(link.word) }),
@@ -796,6 +825,7 @@ export const transformEntry = (
       parentGlosses: [],
       skippedSenses: {
         archaic: 0,
+        obsolete: 0,
         "historical-stage": 0,
         "other-variety": 0,
         "no-gloss": 0,
@@ -818,6 +848,7 @@ export const transformEntry = (
     : lemma + added;
   const skippedSenses: Record<SkippedSenseReason, number> = {
     archaic: 0,
+    obsolete: 0,
     "historical-stage": 0,
     "other-variety": 0,
     "no-gloss": 0,
@@ -826,6 +857,11 @@ export const transformEntry = (
   const formOf: Array<FormOfLink> = [];
   const senses = makeSenseGroups();
   const historicalSenses = makeSenseGroups();
+  /** particle (`undefined` for the bare word) -> its out-of-use senses */
+  const outOfUse = new Map<
+    string | undefined,
+    { senses: ReturnType<typeof makeSenseGroups>; obsolete: boolean }
+  >();
   /** `varieties.later` senses, after the others. */
   const laterSenses = makeSenseGroups();
   const parentGlosses = new Set<string>();
@@ -857,9 +893,23 @@ export const transformEntry = (
         skippedSenses[outcome.reason]++;
         if (!isLinkSense(rules, lemma, sense)) {
           senses.add(livingParents(rules, sense));
-          if (outcome.reason === "historical-stage") {
+        }
+        if (outcome.reason === "historical-stage") {
+          if (!isLinkSense(rules, lemma, sense)) {
             historicalSenses.add(glossPath(rules, sense));
           }
+        } else if (
+          isKeptWhenAlone(rules, outcome.reason) &&
+          !isPureLink(rules, lemma, sense)
+        ) {
+          // A reflexive's old sense is no meaning of the bare verb.
+          const old = outOfUse.get(particle) ?? {
+            senses: makeSenseGroups(),
+            obsolete: false,
+          };
+          old.obsolete ||= outcome.reason === "obsolete";
+          old.senses.add(glossPath(rules, sense));
+          outOfUse.set(particle, old);
         }
         break;
       }
@@ -1020,6 +1070,18 @@ export const transformEntry = (
       : [],
   );
   const withReflexive = reflexiveEntries.length > 0 ? { reflexiveEntries } : {};
+  const outOfUseEntries = [...outOfUse].flatMap(
+    ([particle, old]): ReadonlyArray<ImportEntry> =>
+      old.senses.groups.size === 0
+        ? []
+        : [
+            {
+              ...makeEntry(old.senses.senses(), [], particle),
+              ...(old.obsolete ? {} : { archaicOnly: true as const }),
+            },
+          ],
+  );
+  const withOutOfUse = outOfUseEntries.length > 0 ? { outOfUseEntries } : {};
 
   if (
     senses.groups.size === 0 &&
@@ -1052,6 +1114,7 @@ export const transformEntry = (
       ...(historicalSenses.groups.size > 0
         ? { historicalEntry: makeEntry(historicalSenses.senses(), []) }
         : {}),
+      ...withOutOfUse,
       formOf: dedupeLinks([...formOf, ...tableLinks]),
       parentGlosses: [...parentGlosses],
       skippedSenses,
@@ -1185,6 +1248,7 @@ export const transformEntry = (
       ? { laterEntry: makeEntry(laterSenses.senses(), derived) }
       : {}),
     ...withReflexive,
+    ...withOutOfUse,
     formOf: links,
     parentGlosses: [...parentGlosses],
     skippedSenses,

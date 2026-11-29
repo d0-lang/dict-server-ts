@@ -92,13 +92,13 @@ export const resolveFormOf = ({
       `INSERT OR IGNORE INTO forms (form, entry_id, source)
        SELECT p.form, f.entry_id, ${FormSource.FormOf}
        FROM form_of_pending p
-       JOIN forms f ON f.form = p.lemma AND f.source = ${FormSource.Lemma}
+       JOIN lemma_rows f ON f.form = p.lemma
        JOIN entries e ON e.id = f.entry_id
        WHERE ${where} AND ((p.pointer = 0 AND (
            e.source_pos = p.source_pos
            OR NOT EXISTS (
-             SELECT 1 FROM forms f2 JOIN entries e2 ON e2.id = f2.entry_id
-             WHERE f2.form = p.lemma AND f2.source = ${FormSource.Lemma}
+             SELECT 1 FROM lemma_rows f2 JOIN entries e2 ON e2.id = f2.entry_id
+             WHERE f2.form = p.lemma
                AND e2.source_pos = p.source_pos
            )
          ))
@@ -114,7 +114,10 @@ export const resolveFormOf = ({
   // spellings gets both targets.
   sqlite.run(`CREATE TEMP TABLE unreached AS
     SELECT DISTINCT form FROM form_of_pending p
-    WHERE p.marked = 1 AND NOT EXISTS (SELECT 1 FROM forms f WHERE f.form = p.form)`);
+    WHERE p.marked = 1 AND NOT EXISTS (
+      SELECT 1 FROM forms f
+      WHERE f.form = p.form AND f.entry_id NOT IN (SELECT id FROM out_of_use)
+    )`);
   added += resolveLinks(
     "p.marked = 1 AND p.form IN (SELECT form FROM unreached)",
   );

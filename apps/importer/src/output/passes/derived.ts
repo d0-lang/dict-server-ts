@@ -228,12 +228,9 @@ export const copyDerivedMeanings = ({
   derivedByEntry,
   naming,
 }: WriterContext) => {
-  const entriesOf = sqlite.query<
-    { id: number; source_pos: string },
-    [string, number]
-  >(
-    `SELECT e.id, e.source_pos FROM forms f JOIN entries e ON e.id = f.entry_id
-     WHERE f.form = ? AND f.source = ? ORDER BY e.id`,
+  const entriesOf = sqlite.query<{ id: number; source_pos: string }, [string]>(
+    `SELECT e.id, e.source_pos FROM lemma_rows f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ? ORDER BY e.id`,
   );
   // A verb that only exists as reflexive (`wydarzyć się`) still explains its
   // verbal noun (`wydarzenie`): its entry has the bare verb as a form.
@@ -292,7 +289,7 @@ export const copyDerivedMeanings = ({
       return NONE;
     };
 
-    const own = entriesOf.all(word, FormSource.Lemma);
+    const own = entriesOf.all(word);
     const all =
       own.length > 0 ? own : reflexiveOf.all(word, FormSource.Inflection);
     if (all.length === 0) {

@@ -36,6 +36,8 @@ export type LanguageRules = {
   readonly articles?: Language["headword"]["articles"];
   /** `context.reflexiveParticles`: a sense may name a reflexive verb without its particle. */
   readonly reflexiveParticles?: ReadonlyArray<string>;
+  /** The language has `context.analyzer`, whose lookups read every forms row. */
+  readonly analyzed?: boolean;
   /**
    * Form tags that mark a misparsed table in this language's data, so the row
    * is dropped. Per language: Polish adjective tables carry
@@ -162,6 +164,7 @@ export const importRules = (language: Language): LanguageRules => ({
   optionalLetters: language.optionalLetters,
   articles: language.headword.articles,
   reflexiveParticles: language.context.reflexiveParticles,
+  analyzed: language.context.analyzer !== undefined,
 });
 
 export const languagePair = (rules: LanguageRules): string =>

@@ -49,6 +49,8 @@ export type WriterCounts = {
   formOfLinks: number;
   /** entries kept although all their senses belong to a historical stage */
   historicalEntries: number;
+  /** entries of out-of-use senses alone, for words nothing else answers */
+  outOfUseEntries: number;
   /** derived senses that got the meaning of their base */
   derivedCopied: number;
   /** derived senses left as a bare gloss, because no meaning was found */
@@ -122,6 +124,8 @@ export const makeWriter = (
   otherScript = false,
   /** How the language writes a word a sense names (`copyDerivedMeanings`). */
   naming: Naming = {},
+  /** The server reads the language with an analyzer (`yieldToOtherEntries`). */
+  analyzed = false,
 ) => {
   const sqlite = db.$client;
   sqlite.run(`CREATE TEMP TABLE form_of_pending (
@@ -187,6 +191,7 @@ export const makeWriter = (
     pronunciations: 0,
     formOfLinks: 0,
     historicalEntries: 0,
+    outOfUseEntries: 0,
     derivedCopied: 0,
     derivedBare: 0,
     degreeMerged: 0,
@@ -206,6 +211,8 @@ export const makeWriter = (
   let lastId = 0;
   const byKey = new Map<string, EntryState>();
   const historicalEntries: Array<ImportEntry> = [];
+  /** Entries of out-of-use senses (`TransformResult.outOfUseEntries`). */
+  const outOfUseEntries: Array<ImportEntry> = [];
   /** Entries of only `varieties.later` senses, written after the dump. */
   const laterEntries: Array<ImportEntry> = [];
   /** Reflexives spelled from a verb's table (`sākties`), written after the dump where the word has none. */
@@ -270,10 +277,13 @@ export const makeWriter = (
 
   /** `lookupKey`s of the verbs whose page has a present tense. */
   const conjugating = new Set<string>();
+  /** Lines with the same key are one entry. */
+  const entryKey = (entry: ImportEntry) =>
+    `${entry.lemma}\u0000${entry.sourcePos}\u0000${entry.etymology}\u0000${grammarOf(entry) ?? ""}`;
   const writeEntry = (entry: ImportEntry) => {
     if (entry.conjugates === true) conjugating.add(lookupKey(entry.lemma));
     const features = grammarOf(entry);
-    const key = `${entry.lemma}\u0000${entry.sourcePos}\u0000${entry.etymology}\u0000${features ?? ""}`;
+    const key = entryKey(entry);
     let state = byKey.get(key);
     if (state === undefined) {
       state = {
@@ -449,6 +459,7 @@ export const makeWriter = (
         readonly entry: ImportEntry | undefined;
         readonly historicalEntry?: ImportEntry;
         readonly laterEntry?: ImportEntry;
+        readonly outOfUseEntries?: ReadonlyArray<ImportEntry>;
         readonly reflexiveEntries?: ReadonlyArray<ImportEntry>;
         readonly suffixReflexive?: ImportEntry;
         readonly derivedWords?: ReadonlyArray<ImportEntry>;
@@ -470,6 +481,7 @@ export const makeWriter = (
         if (item.historicalEntry !== undefined) {
           historicalEntries.push(item.historicalEntry);
         }
+        outOfUseEntries.push(...(item.outOfUseEntries ?? []));
         if (item.laterEntry !== undefined) laterEntries.push(item.laterEntry);
         if (item.suffixReflexive !== undefined) {
           suffixReflexives.push(item.suffixReflexive);
@@ -494,6 +506,106 @@ export const makeWriter = (
     );
     for (const entry of missing) writeEntry(entry);
     counts.historicalEntries = missing.length;
+  });
+
+  // Entries of out-of-use senses: they answer what nothing else does.
+  // `archaic`: none of the senses is obsolete.
+  sqlite.run(
+    "CREATE TEMP TABLE out_of_use (id INTEGER PRIMARY KEY, archaic INTEGER NOT NULL)",
+  );
+
+  // The lemma rows links and derived words follow: an out-of-use entry's
+  // only where no other entry is the word.
+  sqlite.run(`CREATE TEMP VIEW lemma_rows AS
+    SELECT form, entry_id FROM forms AS own
+    WHERE source = ${FormSource.Lemma} AND (
+      entry_id NOT IN (SELECT id FROM out_of_use) OR NOT EXISTS (
+        SELECT 1 FROM forms other
+        WHERE other.form = own.form AND other.source = ${FormSource.Lemma}
+          AND other.entry_id NOT IN (SELECT id FROM out_of_use)
+      )
+    )`);
+
+  /**
+   * Write the out-of-use entries that are no part of another entry, whose
+   * living senses replace their old ones. Not a reflexive whose bare verb has
+   * an entry, nor an archaic phrase or reflexive, which sentences would newly
+   * match. A line not written still gives its word's entry its table: one
+   * word's lines may hold its forms on the old one (`administrować`).
+   */
+  const writeOutOfUseEntries = sqlite.transaction(() => {
+    const written: Array<ImportEntry> = [];
+    const tables: Array<ImportEntry> = [];
+    // Sorted before any is written, so lines of one old word stay together.
+    for (const entry of outOfUseEntries) {
+      const verb = entry.reflexiveOf;
+      if (byKey.has(entryKey(entry))) tables.push(entry);
+      else if (verb !== undefined && hasEntry(lookupKey(verb))) {
+        const bare = { ...entry, lemma: verb };
+        if (byKey.has(entryKey(bare))) tables.push(bare);
+      } else if (!(entry.archaicOnly === true && entry.lemma.includes(" "))) {
+        written.push(entry);
+      }
+    }
+    const last = lastId;
+    for (const entry of written) writeEntry(entry);
+    const insert = sqlite.prepare(
+      `INSERT INTO out_of_use VALUES (?1, ?2)
+       ON CONFLICT (id) DO UPDATE SET archaic = min(archaic, ?2)`,
+    );
+    for (const entry of written) {
+      insert.run(
+        byKey.get(entryKey(entry))!.id,
+        entry.archaicOnly === true ? 1 : 0,
+      );
+    }
+    counts.outOfUseEntries = lastId - last;
+    for (const entry of tables) {
+      writeEntry({ ...entry, senses: [], derived: [] });
+    }
+  });
+
+  /**
+   * Once every form is in: out-of-use entries keep only those nothing else
+   * has. Polish `na` shows only the preposition, not the obsolete
+   * interjection, and `zwei` not the obsolete `zween`.
+   *
+   * An obsolete entry of a spaced language that keeps a form of its own marks
+   * the shared ones `Spelled`, so phrase matching reads them as before
+   * (`души не чаю` is `чаять`'s, though `чаю` is also tea's). Else they are
+   * deleted: an analyzer's lookups read every row, and an archaic entry, new
+   * to the file, mustn't match sentences (`sposób … się` as `sposobić się`).
+   */
+  const yieldToOtherEntries = sqlite.transaction(() => {
+    sqlite.run(`CREATE TEMP TABLE shared AS
+      SELECT own.form AS form, own.entry_id AS entry_id, out_of_use.archaic AS archaic
+      FROM out_of_use CROSS JOIN forms own ON own.entry_id = out_of_use.id
+      WHERE EXISTS (
+        SELECT 1 FROM forms other
+        WHERE other.form = own.form
+          AND other.entry_id NOT IN (SELECT id FROM out_of_use)
+      )`);
+    sqlite.run("CREATE INDEX temp.shared_rows ON shared (entry_id, form)");
+    if (!analyzed) {
+      sqlite.run(
+        `UPDATE forms SET source = ${FormSource.Spelled}
+         WHERE (form, entry_id) IN (
+           SELECT form, entry_id FROM shared
+           WHERE archaic = 0 AND EXISTS (
+             SELECT 1 FROM forms f
+             WHERE f.entry_id = shared.entry_id AND NOT EXISTS (
+               SELECT 1 FROM shared s
+               WHERE s.form = f.form AND s.entry_id = f.entry_id
+             )
+           )
+         )`,
+      );
+    }
+    sqlite.run(
+      `DELETE FROM forms WHERE source <> ${FormSource.Spelled}
+         AND (form, entry_id) IN (SELECT form, entry_id FROM shared)`,
+    );
+    sqlite.run("DROP TABLE shared");
   });
 
   const hasForm = (form: string): boolean =>
@@ -760,6 +872,7 @@ export const makeWriter = (
     sqlite.transaction(() => laterEntries.forEach(writeEntry))();
     // Words that depend on others, which may come later in the dump.
     restoreHistoricalEntries();
+    writeOutOfUseEntries();
     writeSuffixReflexives();
     writeDerivedWords();
     addSharedForms();
@@ -778,6 +891,7 @@ export const makeWriter = (
     addParticipleForms(ctx);
     // After every form spelled so, which decide what has an entry of its own.
     if (!otherScript) addRedirects(ctx);
+    yieldToOtherEntries();
     markTakenForms();
     // Then the steps that need every form in place (and `replaceGrammarWords`
     // the links, to tell which rows only the fallback added).
@@ -793,6 +907,8 @@ export const makeWriter = (
     })();
     sqlite.run("DROP TABLE form_of_pending");
     sqlite.run("DROP TABLE form_of_sounds");
+    sqlite.run("DROP VIEW lemma_rows");
+    sqlite.run("DROP TABLE out_of_use");
     sqlite.run("DROP INDEX forms_entry_tmp");
     return { added, unresolved };
   };
