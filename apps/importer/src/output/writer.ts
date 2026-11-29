@@ -582,6 +582,10 @@ export const makeWriter = (
     "UPDATE entries SET features = ? WHERE id = ?",
   );
   const deleteSenses = sqlite.prepare("DELETE FROM senses WHERE entry_id = ?");
+  const sensesOf = sqlite.query<
+    { glosses: string; see: string | null },
+    [number]
+  >("SELECT glosses, see FROM senses WHERE entry_id = ? ORDER BY idx");
   /** Forms spelled words take from their bases, marked once every link has added its forms. */
   const taken: Array<{
     form: string;
@@ -591,8 +595,9 @@ export const makeWriter = (
 
   /**
    * The dump's own entry for a spelled word, if its glosses name the base
-   * (`domādams` "… participle of domāt"): it gets the rule's label and short
-   * sense, and takes the word from the base.
+   * (`domādams` "… participle of domāt"): it gets the rule's label, the
+   * rule's short sense in place of those glosses (a meaning of its own stays:
+   * `esošs` "current"), and the rule's forms, and takes them from the base.
    */
   const relabel = (entry: ImportEntry, key: string) => {
     const from = entry.spelledFrom!;
@@ -608,25 +613,39 @@ export const makeWriter = (
       if (Object.keys(add).every((name) => name in has)) continue;
       if (!names.test(own.glosses)) continue;
       setFeatures.run(formatFeatures({ ...add, ...has })!, own.id);
-      counts.senses -= deleteSenses.run(own.id).changes;
-      const senses = derivedByEntry.get(own.id) ?? new Map();
-      senses.clear();
-      entry.senses.forEach(({ glosses, see }, idx) => {
-        insertSense.run(
-          own.id,
-          idx,
-          JSON.stringify(glosses),
-          see.length > 0 ? JSON.stringify(see) : null,
-        );
-        counts.senses++;
+      const short = entry.senses.map(({ glosses, see }) => ({
+        glosses: JSON.stringify(glosses),
+        see: see.length > 0 ? JSON.stringify(see) : null,
+      }));
+      const rows = sensesOf.all(own.id);
+      const first = rows.findIndex((row) => names.test(row.glosses));
+      const kept = rows.flatMap((row, i) => {
+        if (i === first) return short;
+        return names.test(row.glosses) ? [] : [row];
       });
+      deleteSenses.run(own.id);
+      kept.forEach((row, idx) => {
+        insertSense.run(own.id, idx, row.glosses, row.see);
+      });
+      counts.senses += kept.length - rows.length;
+      const senses = derivedByEntry.get(own.id) ?? new Map();
+      for (const row of rows) {
+        if (names.test(row.glosses)) {
+          senses.delete((JSON.parse(row.glosses) as Array<string>)[0]!);
+        }
+      }
       for (const sense of entry.derived) senses.set(sense.gloss, sense);
       derivedByEntry.set(own.id, senses);
-      taken.push({
-        form: key,
-        ids: baseIds(from.base, from.pos),
-        plain: from.plain,
-      });
+      const bases = baseIds(from.base, from.pos);
+      const forms = entry.forms.filter(
+        (form) => !hasFormBesides(form, [...bases, own.id]),
+      );
+      for (const form of forms) {
+        insertForm.run(form, own.id, FormSource.Inflection);
+      }
+      for (const form of [key, ...forms]) {
+        taken.push({ form, ids: bases, plain: from.plain });
+      }
     }
   };
 

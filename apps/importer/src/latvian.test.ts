@@ -89,6 +89,15 @@ const LINES = [
       { glosses: ["beginning; adverbial present active participle of sākt"] },
     ],
   },
+  // A dump page for a participle with a meaning of its own, and no forms.
+  {
+    word: "palikdams",
+    pos: "verb",
+    senses: [
+      { glosses: ["remaining; adverbial present active participle of palikt"] },
+      { glosses: ["left over"] },
+    ],
+  },
   // Most verb pages have only the headword line's present and past.
   {
     word: "palikt",
@@ -369,6 +378,21 @@ describe("Latvian import", () => {
           "-dams form of sākt: to begin, to start",
         ]);
         assert.strictEqual(featuresOf(db, "sākdams"), "Participle=Semi");
+      }).pipe(Effect.scoped),
+  );
+
+  it.effect(
+    "keeps the other senses of a dump participle, and gives it its forms",
+    () =>
+      Effect.gen(function* () {
+        const db = yield* imported;
+        assert.deepStrictEqual(glossesOf(db, "palikdams"), [
+          "-dams form of palikt: to remain",
+          "left over",
+        ]);
+        for (const form of ["palikdama", "palikdami", "palikdamas"]) {
+          assert.deepStrictEqual(entriesOf(db, form), ["palikdams VERB"], form);
+        }
       }).pipe(Effect.scoped),
   );
 

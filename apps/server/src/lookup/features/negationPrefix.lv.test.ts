@@ -28,6 +28,11 @@ describe("negation prefix", () => {
     assert.deepStrictEqual(lemmas(latvian, "lv_en", "neto"), []);
   });
 
+  it("splits no word off an empty prefix", () => {
+    const language = { ...languageOf("lv_en"), negationPrefix: "" };
+    assert.deepStrictEqual(lookupWord(latvian, language, "xyzzy").entries, []);
+  });
+
   it("splits no word in a language without the setting", () => {
     assert.strictEqual(languageOf("ru_en").negationPrefix, undefined);
   });

@@ -30,7 +30,8 @@ export const negatedResult = (
   if (prefix === undefined || whole.entries.length > 0) return undefined;
   const key = lookupKey(word);
   const prefixKey = lookupKey(prefix);
-  if (!key.startsWith(prefixKey)) return undefined;
+  // An empty prefix would split a word into itself, without end.
+  if (prefixKey === "" || !key.startsWith(prefixKey)) return undefined;
   const slices = surfaceSlices(word, [prefixKey, key.slice(prefixKey.length)]);
   if (slices === undefined) return undefined;
   const [written, rest] = slices as [string, string];

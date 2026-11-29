@@ -37,7 +37,7 @@ Corpus: `../corpus/lv`, 53 texts, 125,921 words, gathered 2026-11-28.
 - **forms of būt** glossed only as forms (`ir` "third-person singular present indicative of būt"). They are `AUX` lines with what they do with another word: there is (`te ir veikals`), has (`man ir suns`), the perfect (`ir uzrakstījis`), "would be" (`būtu`), "must be" (`jābūt`).
 - **the passive auxiliary** `tikt`: Wiktionary gives "to arrive at", so `tiek izmantots` "is used" read as "arrives". An `AUX` line for its forms, and one for `netiek`, `netika`, which comes first.
 - **ranking:** `var` opened on `varš` "copper", and `varam`, `redzam`, `ejam` on their adverbial participles before the verb. Lines for the forms.
-- **senses Wiktionary lacks:** `ja` "yes, right" (spoken), `jau` as a particle, `kāds` "some, a certain", `pats` "very, the same" (`pašā apakšā`, `tas pats`), `cik` "as … as", `tūlīt` "in a moment", `klāt` "here, in addition", `protams` "of course" (Wiktionary has only a participle), `apmēram` "about", `pagaidām` "for now".
+- **senses Wiktionary lacks:** `jau` as a particle, `kāds` "some, a certain", `pats` "very, the same" (`pašā apakšā`, `tas pats`), `cik` "as … as", `tūlīt` "in a moment", `klāt` "here, in addition", `protams` "of course" (Wiktionary has only a participle), `apmēram` "about", `pagaidām` "for now".
 - **set phrases English Wiktionary lacks:** `lai gan`, `vai nu`, `tajā skaitā`, `starp citu`, `no vienas puses`, `katrā ziņā`, `tikt galā`, `ņemt vērā`, `lielākā daļa`, `it īpaši`, `ik pa`, `kaut kas`.
 - **fillers and abbreviations:** `ā`, `ē`, `mhm`, `okei`, `vot`, `paga` opened on a letter or nothing; `u.c.`, `t.i.`, `piem.`, `utt.`, `g.`, `gs.`, `km`, `kg`.
 
@@ -46,8 +46,8 @@ Without a reader, the classified diffs were the review (Log). Every "worse" was 
 ## Structure
 
 - **Reflexives:** suffixes, not particles (see Coverage). `import.reflexive` and `context.reflexiveParticles` stay off.
-- **Negation** is a prefix on the verb (`ne` + `sāk` = `nesāk`), and tables give only the negated infinitive (`nesākt`), so negated forms reach nothing unless Wiktionary has a page (`nezinu`, `nevar`). About 30 corpus word types are left (`nepatīk`, `nenotiek`, `negribās`, `nepietiek`). A tier-2 candidate: the same kind of setting as `reflexiveSuffix`, for verb forms with a prefix. Negation no longer changes case in everyday Latvian, so `context.negation` stays off.
-- **Debitive** (`jāsāk` "must begin"): the table forms reach the verb, but the popover doesn't say "must" (2 partly-understood items). Tier 2.
+- **Negation** is a prefix on the verb (`ne` + `sāk` = `nesāk`), and tables give only the negated infinitive (`nesākt`), so a negated form has no entry unless Wiktionary has a page (`nezinu`, `nevar`). **Fixed** in r7: `negationPrefix` shows such a word as `ne` and the rest (`nepatīk`, `nenotiek`). Negation no longer changes case in everyday Latvian, so `context.negation` stays off.
+- **Debitive** (`jāsāk` "must begin"): the table forms reached the verb, but the popover didn't say "must" (2 partly-understood items). **Fixed** in r7 and r8: the verb shows with the label `deb`.
 - **Compounds** are written as one word (`rupjmaize`, `ārpakalpojumi`) and mostly missing. No `[compounds]` table yet: tier 2, with the segments benchmark.
 - **Not relevant:** no verb bracket or separable particles; no articles.
 

@@ -115,6 +115,19 @@ describe("findEntriesByForm ranking", () => {
     );
   });
 
+  it("doesn't let a spelled row, which no lookup shows, hide an acronym", () => {
+    assert.deepStrictEqual(
+      ranked(
+        [
+          ["ONU", "PROPN", "name", "onu", FormSource.Lemma],
+          ["onus", "NOUN", "noun", "onu", FormSource.Spelled],
+        ],
+        "onu",
+      ),
+      ["ONU PROPN"],
+    );
+  });
+
   it("puts letters and one-letter letter names after the word", () => {
     assert.deepStrictEqual(
       ranked(

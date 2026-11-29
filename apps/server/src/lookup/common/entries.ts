@@ -157,7 +157,7 @@ const rankedIds = (
       `SELECT f.entry_id AS id FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND (?3 = 1 OR f.source <> ${FormSource.Abbreviation})
          AND f.source <> ${FormSource.Spelled}
-         AND ${notAnAcronym("?1", "?2", `(?3 = 1 OR o.source <> ${FormSource.Abbreviation})`)}
+         AND ${notAnAcronym("?1", "?2", `(?3 = 1 OR o.source <> ${FormSource.Abbreviation}) AND o.source <> ${FormSource.Spelled}`)}
        ORDER BY
          CASE
            WHEN ?2 = ${CaseClass.AllCaps} THEN e.case_class <> ${CaseClass.AllCaps}
