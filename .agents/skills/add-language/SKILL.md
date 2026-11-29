@@ -76,7 +76,7 @@ The corpus repo is private because many texts are under copyright. Never copy it
 |---|---|
 | The language's settings | `languages/<lang>/language.toml`, one comment per value saying why. Keys and defaults: `spec/language.schema.json` |
 | Grammar words, irregular forms, abbreviations, set phrases English Wiktionary lacks | `languages/<lang>/grammar.tsv`, written by hand |
-| The profile and the iteration log | `languages/<lang>/profile.md` |
+| The profile: decisions and their reasons | `languages/<lang>/profile.md` |
 | What its labels mean (`/v1/get-labels`) | `languages/<lang>/labels.toml`, a `text` per label the language shows; names default to `languages/labels.<target>.toml` |
 | The context benchmark's verified cases | `languages/<lang>/gold/context.jsonl`. Generated sentences, not corpus text, so they belong in the repo |
 | Benchmark results per run | `apps/server/eval/out/<lang>/bench/<run>/` (ignored by git) |
@@ -99,7 +99,16 @@ A new setting goes in the `Language` schema (`packages/core/src/language.ts`). G
 
 ### 2. Profile
 
-Write `languages/<lang>/profile.md`. Base every point on counts from the dictionary file and the corpus, with your language knowledge as interpretation, not as the source. Every point ends in a decision: fixed (how), a data gap (it goes on the hand-patch list), or not relevant (why). Don't keep findings that lead nowhere.
+Write `languages/<lang>/profile.md`. Base every point on counts from the dictionary file and the corpus, with your language knowledge as interpretation, not as the source. Every point ends in a decision: fixed (how), a data gap (a known limit), or not relevant (why). Don't keep findings that lead nowhere.
+
+The profile is a record of decisions, not a diary. Keep it to about 60 lines, the phrase type definitions (tier 2) aside:
+
+- the tier, one line with the latest gates (and benchmarks), and where the corpus falls short;
+- each setting or rule: what was decided, why, and what was tried and rejected. Don't repeat a reason `language.toml` already comments;
+- the grammar file's traps (order, lines that replace a sense);
+- known limits.
+
+Rounds, run tables, diffs, other languages' results and dictionary counts that no decision rests on go in the PR description (see Results). Replace what is out of date instead of adding below it.
 
 Check at least:
 
@@ -143,7 +152,7 @@ bun eval/score.ts --dir eval/out/<lang>/<run>/gate
   - **common:** the 1,000 most widely used words, spoken and written weighed equally, names left out. The top 100 get up to 3 sentences.
     - **grammar** words: any entry that isn't a noun, verb or adjective (`и`, `по`, `уже`, `нибудь`).
     - **content** words: only noun, verb or adjective entries.
-    - words with **no entry** at all: reported on a line of their own, with no gate. They are gaps in the data (Ukrainian `класно`, `реально`), not lookups, and go on the hand-patch list.
+    - words with **no entry** at all: reported on a line of their own, with no gate. They are gaps in the data (Ukrainian `класно`, `реально`), not lookups.
   - **random:** 1,000 more words, half spoken and half written.
 
 ### 4. Gates
@@ -156,7 +165,7 @@ bun eval/score.ts --dir eval/out/<lang>/<run>/gate
 
 The judge itself is noisy: re-judging the same German popovers from scratch moved a gate by about a point. So the gates leave that much room rather than asking for 100%.
 
-`score.ts` gives every gate two figures: all counted items, and the same without the judge's `missing_word` misses, words the dictionary has no entry for. The gate passes on the first. Report both: the second says what lookups do with the data there is, the first also how much of the language English Wiktionary covers. Ukrainian, with 38k entries against Russian's 62k, ended tier 1 at 80.6% random words, 93.8% without missing words. When the random gate fails on missing words alone, the language needs hand patches, not rules: say so and stop.
+`score.ts` gives every gate two figures: all counted items, and the same without the judge's `missing_word` misses, words the dictionary has no entry for. The gate passes on the first. Report both: the second says what lookups do with the data there is, the first also how much of the language English Wiktionary covers. Ukrainian, with 38k entries against Russian's 62k, ended tier 1 at 80.6% random words, 93.8% without missing words. When the random gate fails on missing words alone, the language needs hand patches, not rules: say so and stop. Only common words Wiktionary lacks get one, as a grammar-file line.
 
 A beginner meets the common words first, so they mustn't get lost there. You read every failing common word yourself (or a stronger model does), and so does the user, if they read the language:
 
@@ -170,7 +179,7 @@ A beginner meets the common words first, so they mustn't get lost there. You rea
 - **Not a miss:** a word whose meaning here comes from another word the reader can click is understood when its popover gives its own meaning (`mit` in `mit … rechnen`: the reader clicks `rechnen`). The judge prompt says so.
 - **Not counted:** foreign words, names and transcription slips (the judge's `foreign_word`, `name` and `transcription_error`), and words inside URLs (`logo.de`). `score.ts` lists them: skim the list for a real miss with a wrong label.
 - **A false positive** (the judge's error: the meaning is there, or another word carries it): add it to `../corpus/eval/out/<lang>/false-positives.jsonl` with the reason (`{"word", "sentence", "reason", "by"}`). It then doesn't count, and every report lists it. Never mark a real miss to pass a gate. When false positives of one kind pile up, fix the judge prompt instead. Russian examples: a plural read as its singular (`тысячи`); comparatives shown as "comparative degree of хороший: good", which is how the dictionary labels them.
-- **Tier 2, not tier 1:** a phrase the matcher can't place yet (a verb phrase whose rest is an adverb, coordination, long gaps), and senses English Wiktionary lacks (the hand-patch list). Tier 1 is the popover giving the word its own meaning.
+- **Tier 2, not tier 1:** a phrase the matcher can't place yet (a verb phrase whose rest is an adverb, coordination, long gaps), and senses English Wiktionary lacks (a known limit). Tier 1 is the popover giving the word its own meaning.
 
 ### 5. Iterate on tier 1
 
@@ -231,7 +240,7 @@ A positive passes when an entry with `lemma` comes before the clicked word's own
 
 **Segments benchmark** (compounding languages only; `bun run bench:segments --lang <lang> --run <run>`): it reads the entries in `data/raw/<lang>.jsonl` whose etymology is a compound (`Kind` + `-er-` + `Garten`), splits each word with its own entry set aside, and compares the parts with the etymology. The headline number is precision: how many of the splits made are right. No LLM is involved.
 
-Record both baselines in the profile's log.
+Record both baselines in the PR description.
 
 ### 3. Hill-climb
 
@@ -243,7 +252,7 @@ One change per iteration:
 4. **Collect and diff the corpus**, for every language the change touches (tier 1, step 5). Every "worse" needs a fix or an explanation.
 5. **Review the code** with a fresh subagent that gets only the diff and the problem it solves. It checks for correctness and overfitting: special cases shaped around the example, word lists, rules that only work on the benchmark.
 6. **Accept or revert.** If accepted, add two or three hand-written unit tests (see Where things go): one case the rule fixes, and one nearby case it must not break. Never turn benchmark cases into unit tests: some are wrong, and data updates would break them.
-7. **Log** the iteration in the profile: the change, the benchmark numbers before and after, the corpus diff, and what got worse.
+7. **Log** the iteration in the commit message: the change, the benchmark numbers before and after, the corpus diff, and what got worse. A decision it settles goes in the profile.
 
 Run the judge after a group of accepted changes, not every iteration.
 
@@ -258,7 +267,7 @@ Stop when all of these hold:
 
 There are no absolute targets yet. Record per-type recall, false positives and segment precision, so later languages can be compared.
 
-Words English Wiktionary lacks go on the profile's hand-patch list. Never file anything with Wiktionary or wiktextract based on models alone.
+Common words English Wiktionary lacks get grammar-file lines; name the other gaps under the profile's known limits. Never file anything with Wiktionary or wiktextract based on models alone.
 
 ## Calibration and support tiers
 
@@ -274,15 +283,6 @@ Benchmarks built by models are only as good as the models' knowledge of the lang
 |---|---|---|---|
 | Russian (generated by Haiku, verified by Haiku) | 57 | 56 (98%); the one miss was an unnatural sentence, not a wrong label | 2026-11-05 |
 
-## Report
+## Results
 
-Write an HTML report in `docs/` (Russian's is `docs/ru-report.html`) when a tier ends, tier 1 included: when tier 1 is all that was asked, the report is its result. It contains:
-
-- the profile summary and the tier;
-- the gates before and after, each with both figures (with and without missing words), and the judge scores;
-- the baseline and final benchmarks per type (tier 2 only);
-- the accepted rules, with their unit tests;
-- what got worse, and why it stays;
-- the false positives and the hand-patch list.
-
-Quote only dictionary phrases and generated sentences, never corpus text.
+The PR description is the report: don't write report files. When a tier ends, tier 1 included, fill in `.github/PULL_REQUEST_TEMPLATE/language.md`, and keep it as short as the template. Quote only dictionary phrases and generated sentences, never corpus text.

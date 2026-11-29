@@ -518,7 +518,7 @@ export const keepForm = (
   if (word === "" || word === "-" || word === "—") return false;
   // "będę robił", "bym robił": multi-word forms of a single-word lemma are not
   // indexed, to keep the index small. Each word still resolves on its own, but a
-  // tokenizer sending the whole span finds nothing (see docs/importer-notes.md).
+  // tokenizer sending the whole span finds nothing.
   if (hasWhitespace(word) && !hasWhitespace(lemma)) return false;
   if (word.startsWith("-") || word.includes("(")) return false;
   const tags = form.tags ?? [];
