@@ -1,4 +1,5 @@
 import type { Database, Statement } from "bun:sqlite";
+import type { LanguageRules } from "../../transform/languages.ts";
 import type { Degree } from "../../transform/rules.ts";
 import type { DerivedSense } from "../../transform/transform.ts";
 import type { WriterCounts } from "../writer.ts";
@@ -16,6 +17,9 @@ export type Redirect = {
   readonly form: string;
   readonly targets: ReadonlyArray<string>;
 };
+
+/** What a sense needs to write another word as `see` shows it. */
+export type Naming = Pick<LanguageRules, "articles" | "reflexiveParticles">;
 
 export type WriterContext = {
   readonly sqlite: Database;
@@ -37,6 +41,7 @@ export type WriterContext = {
   readonly verbChainsThroughEntries: boolean;
   /** Soft redirects spell the word in the other script: lemmas, wherever they point (`otherScriptTags`). */
   readonly otherScript: boolean;
+  readonly naming: Naming;
   /** entry id -> gloss -> its derived sense */
   readonly derivedByEntry: ReadonlyMap<
     number,

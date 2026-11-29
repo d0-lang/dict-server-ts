@@ -137,10 +137,60 @@ describe("importWiktextract", () => {
       assert.deepStrictEqual(senses("księcia"), [["książę", "prince"]]);
       // several etymologies: all of them are copied
       assert.deepStrictEqual(senses("balik"), [
-        ["balik", "diminutive of bal: dance", "diminutive of bal: log"],
+        ["balik", "diminutive of bal: dance; log"],
       ]);
       assert.strictEqual(stats.historicalEntries, 1);
       assert.strictEqual(stats.derivedBare, 1);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("says an agent noun's opening alone, and links the base", () =>
+    Effect.gen(function* () {
+      const dir = yield* tempDir;
+      const input = join(dir, "pl.jsonl");
+      const line = (word: string, pos: string, gloss: string, base?: string) =>
+        JSON.stringify({
+          word,
+          pos,
+          lang_code: "pl",
+          senses: [
+            {
+              glosses: [gloss],
+              ...(base === undefined
+                ? {}
+                : { tags: ["form-of"], form_of: [{ word: base }] }),
+            },
+          ],
+        });
+      yield* Effect.promise(() =>
+        writeFile(
+          input,
+          [
+            line("biegać", "verb", "to run"),
+            line("biegacz", "noun", "agent noun of biegać", "biegać"),
+            line("bieganie", "noun", "verbal noun of biegać", "biegać"),
+            // its base has no entry, only a link to one
+            line("bieżeć", "verb", "alternative form of biegać", "biegać"),
+            line("bieżenie", "noun", "verbal noun of bieżeć", "bieżeć"),
+          ].join("\n"),
+        ),
+      );
+      const out = join(dir, "pl_en.sqlite");
+      yield* importWiktextract({ lang: "pl", input, out, grammar: [] });
+      const db = yield* openDictionary(out);
+      const senses = (word: string) =>
+        findEntriesByForm(db, word).flatMap((e) => e.senses);
+
+      assert.deepStrictEqual(senses("biegacz"), [
+        { glosses: ["agent noun of biegać"], see: ["biegać"] },
+      ]);
+      assert.deepStrictEqual(senses("bieganie"), [
+        { glosses: ["verbal noun of biegać: to run"], see: ["biegać"] },
+      ]);
+      // the meanings come from a word the gloss doesn't name: no link
+      assert.deepStrictEqual(senses("bieżenie"), [
+        { glosses: ["verbal noun of bieżeć: to run"] },
+      ]);
     }).pipe(Effect.scoped),
   );
 
@@ -222,7 +272,15 @@ describe("importWiktextract", () => {
         ]);
         // the pointer is left out of the copy, and the group stays one sense
         assert.deepStrictEqual(senses("królik"), [
-          ["królik", [{ glosses: ["diminutive of król: king; royal couple"] }]],
+          [
+            "królik",
+            [
+              {
+                glosses: ["diminutive of król: king; royal couple"],
+                see: ["król"],
+              },
+            ],
+          ],
         ]);
         // a target with no entry gets no link
         assert.deepStrictEqual(senses("grządka"), [
@@ -240,7 +298,7 @@ describe("importWiktextract", () => {
         ]);
         // words that only point at each other still return something
         assert.strictEqual(senses("sam").length, 2);
-        assert.strictEqual(stats.seeLinks, 5);
+        assert.strictEqual(stats.seeLinks, 6);
       }).pipe(Effect.scoped),
   );
 
@@ -591,7 +649,7 @@ describe("importWiktextract", () => {
           findEntriesByForm(db, "wydarzenie")[0]?.senses.map(
             (s) => s.glosses[0],
           ),
-          ["verbal noun of wydarzyć: to happen"],
+          ["verbal noun of wydarzyć się: to happen"],
         );
       }),
   );

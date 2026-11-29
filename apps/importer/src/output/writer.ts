@@ -15,7 +15,7 @@ import type {
   ImportEntry,
   TransformResult,
 } from "../transform/transform.ts";
-import type { Redirect, WriterContext } from "./passes/context.ts";
+import type { Naming, Redirect, WriterContext } from "./passes/context.ts";
 import { addRedirects } from "./passes/redirects.ts";
 import { addDegreeForms, settleDegreeEntries } from "./passes/degrees.ts";
 import { copyDerivedMeanings } from "./passes/derived.ts";
@@ -120,6 +120,8 @@ export const makeWriter = (
   numerals: ReadonlyArray<NumeralEntry> = [],
   /** The language is written in two scripts (`otherScriptTags`): soft redirects are lemmas. */
   otherScript = false,
+  /** How the language writes a word a sense names (`copyDerivedMeanings`). */
+  naming: Naming = {},
 ) => {
   const sqlite = db.$client;
   sqlite.run(`CREATE TEMP TABLE form_of_pending (
@@ -741,6 +743,7 @@ export const makeWriter = (
     participlesSharedWithOwn,
     verbChainsThroughEntries,
     otherScript,
+    naming,
     derivedByEntry,
     degreeFormsByEntry,
   };

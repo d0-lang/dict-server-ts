@@ -216,7 +216,7 @@ const Import = doc(
             meanings: orDefault(
               doc(
                 Schema.Literals(["brief", "link", "same"]),
-                "How the base's meaning shows. `brief`: one sense, the gloss and the base's short meanings, at most three of five words or fewer, brackets left out (\"-ot form of izmantot: to use, to utilise, to employ\"). `link`: the gloss alone (\"one who does it, from uzvarēt\"). `same`: the base's senses as they are, for a form that means what its base means (`showsBase`). With `brief` and `link` the base's lemma is a link.",
+                "How the base's meaning shows. `brief`: one sense, the gloss and the base's short meanings, at most three of five words or fewer, brackets left out, as for every derived sense of the dump (\"-ot form of izmantot: to use, to utilise, to employ\"). `link`: the gloss alone (\"one who does it, from uzvarēt\"). `same`: the base's senses as they are, for a form that means what its base means (`showsBase`). With `brief` and `link` the base's lemma is a link.",
               ),
               "brief",
             ),

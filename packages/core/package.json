@@ -10,6 +10,7 @@
     "./DictionaryDb": "./src/DictionaryDb.ts",
     "./language": "./src/language.ts",
     "./features": "./src/features.ts",
+    "./headword": "./src/headword.ts",
     "./labels": "./src/labels.ts"
   },
   "dependencies": {

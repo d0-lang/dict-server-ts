@@ -131,11 +131,10 @@ export type DerivedSense = {
   /** `lookupKey`s of the base words, in source order. */
   readonly bases: ReadonlyArray<string>;
   /**
-   * How the base's meanings are added: a sense per meaning after the gloss
-   * (the default), one sense with the short ones (`brief`), or the meanings
-   * as they are (`same`). See `derivedWords.meanings`.
+   * The base's meanings as they are, instead of one sense with the gloss and
+   * the short ones. See `derivedWords.meanings`.
    */
-  readonly style?: "brief" | "same";
+  readonly style?: "same";
 };
 
 /**
@@ -1094,7 +1093,13 @@ export const transformEntry = (
       [{ glosses: [gloss], see: rule.meanings === "same" ? [] : [base] }],
       rule.meanings === "link"
         ? []
-        : [{ gloss, bases: [lookupKey(base)], style: rule.meanings }],
+        : [
+            {
+              gloss,
+              bases: [lookupKey(base)],
+              ...(rule.meanings === "same" ? { style: rule.meanings } : {}),
+            },
+          ],
     );
     const own = formatFeatures(
       Object.fromEntries(
@@ -1164,7 +1169,7 @@ export const transformEntry = (
           suffixReflexive: {
             ...makeEntry(
               [{ glosses: [ofVerb], see: [shownLemma] }],
-              [{ gloss: ofVerb, bases: [lemmaKey], style: "brief" }],
+              [{ gloss: ofVerb, bases: [lemmaKey] }],
             ),
             lemma: reflexiveSpelled.lemma,
             forms: reflexiveSpelled.forms,

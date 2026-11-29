@@ -150,6 +150,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     rules.verbChainsThroughEntries ?? false,
     numerals,
     (rules.otherScriptTags ?? []).length > 0,
+    rules,
   );
   const tally = makeTally();
 

@@ -77,8 +77,7 @@ describe("importWiktextract", () => {
         [
           "później",
           "later, afterwards",
-          "comparative degree of późno: late",
-          "comparative degree of późno: at a late hour",
+          "comparative degree of późno: late; at a late hour",
         ],
       ]);
       assert.deepStrictEqual(senses("lepiej"), [

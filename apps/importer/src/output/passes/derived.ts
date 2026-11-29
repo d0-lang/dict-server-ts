@@ -1,34 +1,215 @@
+import { parseFeatures } from "@dict/core/features";
+import { headwordArticle } from "@dict/core/headword";
+import { lookupKey, withoutStress } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import { isDegreeGloss, isPointerGloss } from "../../transform/rules.ts";
 import type { WriterContext } from "./context.ts";
 import { MAX_CHAIN_STEPS } from "./context.ts";
 
-/** Most short meanings a `brief` derived sense shows, and most words in each. */
+/** Most short meanings a derived sense shows, and most words in each. */
 const BRIEF_MEANINGS = 3;
 const BRIEF_WORDS = 5;
+/** Words past which a first gloss with nothing short is cut to its first part. */
+const LONG_GLOSS_WORDS = 12;
 
 /**
- * The base's short meanings for a `brief` sense: the parts of its glosses
- * between commas and semicolons, brackets left out, of at most five words,
- * the first three (`to use, to utilise, to employ`). Empty when none is short.
+ * A comma part that only qualifies the meaning before it, or opens a
+ * description ("especially of the face", "Specifically, a clear spirit").
+ */
+const QUALIFIER =
+  /^(?:especially|specifically|particularly|usually|typically|often|sometimes|generally|chiefly|mostly|also|or|and|but|which|who|whose|where|including|such as|by extension|hence|thus|in particular|etc|e\.g\.|i\.e\.)(?![\p{L}-])/iu;
+
+/** `text` without its brackets, nested ones too. */
+const withoutBrackets = (text: string): string => {
+  const next = text.replace(/\([^()]*\)|\[[^[\]]*\]/g, " ");
+  return next === text
+    ? text
+        .replace(/\s+/g, " ")
+        .replace(/ (?=[,;:.])/g, "")
+        .trim()
+    : withoutBrackets(next);
+};
+
+/** A comma that is no part of a number (`1,000`). */
+const COMMA = String.raw`,(?!\d{3})`;
+
+/**
+ * The short meanings at the start of a part between semicolons: its comma
+ * parts until one has more than five words or only qualifies. Later parts of a
+ * description aren't meanings ("a town in Ascoli Piceno, Marche" is no
+ * "Marche").
+ */
+const shortParts = (segment: string): ReadonlyArray<string> => {
+  const parts: Array<string> = [];
+  for (const part of segment.split(new RegExp(COMMA))) {
+    const text = part.trim().replace(/\.$/, "");
+    if (
+      text === "" ||
+      text.split(" ").length > BRIEF_WORDS ||
+      QUALIFIER.test(text)
+    ) {
+      break;
+    }
+    parts.push(text);
+  }
+  return parts;
+};
+
+const wordCount = (text: string) => text.split(" ").length;
+
+/** A first gloss with nothing short: whole, or a long one up to its first comma. */
+const firstGloss = (text: string): string => {
+  const head = text.split(new RegExp(`${COMMA}|;`))[0]!.trim();
+  return wordCount(text) > LONG_GLOSS_WORDS && wordCount(head) > BRIEF_WORDS
+    ? head
+    : text.replace(/\.$/, "");
+};
+
+/**
+ * What a derived sense says its base means: up to three short meanings. A
+ * semicolon starts another meaning, in a gloss as between the base's senses;
+ * the first of each comes before the second of any, with the punctuation kept
+ * (`to use, to utilise, to employ`; `castle; lock`). The base's first gloss is
+ * its usual meaning, so it stays when nothing in it is short (`to give a cold
+ * to somebody; to overchill`), a long one up to its first comma (`a title or
+ * form of address for a woman; madam`).
  */
 export const briefMeanings = (meanings: ReadonlyArray<string>): string => {
-  const parts: Array<string> = [];
-  for (const meaning of meanings) {
-    for (const part of meaning.replace(/\([^()]*\)/g, " ").split(/[,;]/)) {
-      const text = part.replace(/\s+/g, " ").trim();
-      if (text === "" || text.split(" ").length > BRIEF_WORDS) continue;
-      if (!parts.includes(text)) parts.push(text);
-      if (parts.length === BRIEF_MEANINGS) return parts.join(", ");
+  const groups = meanings.flatMap((meaning, i) => {
+    const text = withoutBrackets(meaning);
+    const short = text.split(";").map(shortParts);
+    return i === 0 && short.every((parts) => parts.length === 0)
+      ? [[firstGloss(text || meaning)]]
+      : short;
+  });
+  const chosen = groups.map(() => [] as Array<string>);
+  const seen = new Set<string>();
+  const longest = Math.max(0, ...groups.map((parts) => parts.length));
+  for (let i = 0; i < longest && seen.size < BRIEF_MEANINGS; i++) {
+    groups.forEach((parts, group) => {
+      const part = parts[i];
+      if (part === undefined || seen.size >= BRIEF_MEANINGS) return;
+      if (seen.has(part)) return;
+      seen.add(part);
+      chosen[group]!.push(part);
+    });
+  }
+  return chosen
+    .filter((parts) => parts.length > 0)
+    .map((parts) => parts.join(", "))
+    .join("; ");
+};
+
+/** An agent noun's opening says what it means ("agent noun of fahren"). */
+const AGENT_NOUN = /^(?:\S+\s+)?agent noun of\b/i;
+
+/**
+ * `as` between `before` and `after`, which may already hold the punctuation it
+ * starts or ends with (the hyphen of `-eur`, the period of `п. п.`).
+ */
+const replaced = (before: string, as: string, after: string): string => {
+  const lead = /^[^\p{L}\p{M}\p{N}]*/u.exec(as)![0];
+  const tail = /[^\p{L}\p{M}\p{N}]*$/u.exec(as)![0];
+  return [
+    before.endsWith(lead)
+      ? before.slice(0, before.length - lead.length)
+      : before,
+    as,
+    after.startsWith(tail) ? after.slice(tail.length) : after,
+  ].join("");
+};
+
+/** Words at the even indexes, what separates them at the odd ones. */
+const wordsAndGaps = (text: string) => text.split(/([^\p{L}\p{M}\p{N}]+)/u);
+
+/**
+ * `opening` with the words spelling `name` (stress marks and case aside)
+ * written as `as`; as it is when they differ from `as` only in capitals.
+ */
+const rewriteName = (
+  opening: string,
+  name: string,
+  as: string,
+  spelled: (word: string) => string = lookupKey,
+): string | undefined => {
+  const wanted = wordsAndGaps(name)
+    .filter((word, i) => i % 2 === 0 && word !== "")
+    .map(spelled);
+  const parts = wordsAndGaps(opening);
+  // The base follows the kind ("diminutive of"), whose words aren't it.
+  const of = parts.indexOf("of");
+  for (let start = of + 1; start < parts.length; start++) {
+    if (
+      start % 2 === 0 &&
+      wanted.length > 0 &&
+      wanted.every((word, k) => spelled(parts[start + 2 * k] ?? "") === word)
+    ) {
+      const end = start + 2 * wanted.length - 1;
+      const written = replaced(
+        parts.slice(0, start).join(""),
+        as,
+        parts.slice(end).join(""),
+      );
+      return written.toLowerCase() === opening.toLowerCase()
+        ? opening
+        : written;
     }
   }
-  return parts.join(", ");
+  return undefined;
+};
+
+/** The base a derived sense links: its lemma, and its headword. */
+type Link = { readonly lemma: string; readonly headword: string };
+
+/**
+ * The opening with the base written as its headword (`diminutive of das
+ * Feuer`, `verbal noun of uwziąć się`), or undefined when it doesn't name the
+ * base. A client links the words of a sense that spell the `see` word, and
+ * the whole sense when none do, so a base the opening doesn't name isn't
+ * linked.
+ */
+export const nameBase = (
+  opening: string,
+  { lemma, headword }: Link,
+  particles: ReadonlyArray<string> = [],
+): string | undefined => {
+  const words = lemma.split(" ");
+  const bare =
+    words.length > 1 && particles.includes(words.at(-1)!)
+      ? [words.slice(0, -1).join(" ")]
+      : [];
+  for (const name of [headword, lemma, ...bare]) {
+    const named = rewriteName(opening, name, headword);
+    if (named !== undefined) return named;
+  }
+  return undefined;
+};
+
+/**
+ * The base to link of those spelled like it: the one the opening writes just
+ * so (`вене́ц` "crown", not `ве́нец` "Viennese"; `Anglais` the person, not
+ * `anglais`), else with the same capitals, stress marks aside, else the first.
+ */
+export const pickLink = (
+  opening: string,
+  links: ReadonlyArray<Link>,
+): Link | undefined => {
+  const writtenAs = (spelled: (word: string) => string) =>
+    links.find(
+      ({ lemma }) => rewriteName(opening, lemma, lemma, spelled) !== undefined,
+    );
+  return writtenAs((word) => word) ?? writtenAs(withoutStress) ?? links[0];
 };
 
 /** Meanings copied from a base word, and the entries they were read from. */
 type Meanings = {
   readonly meanings: ReadonlyArray<string>;
   readonly from: ReadonlyArray<number>;
+  /**
+   * The entries `see` may link, best first: the base's, or those of the word
+   * it is only a link to.
+   */
+  readonly links?: ReadonlyArray<Link>;
 };
 const NONE: Meanings = { meanings: [], from: [] };
 
@@ -45,6 +226,7 @@ export const copyDerivedMeanings = ({
   insertSense,
   addPages,
   derivedByEntry,
+  naming,
 }: WriterContext) => {
   const entriesOf = sqlite.query<
     { id: number; source_pos: string },
@@ -74,6 +256,23 @@ export const copyDerivedMeanings = ({
         glosses: JSON.parse(row.glosses) as Array<string>,
         see: row.see,
       }));
+  const headOf = sqlite.query<
+    { lemma: string; pos: string; features: string | null },
+    [number]
+  >("SELECT lemma, pos, features FROM entries WHERE id = ?");
+  const linkOf = (id: number): Link => {
+    const { lemma, pos, features } = headOf.get(id)!;
+    const article = headwordArticle(
+      naming.articles,
+      lemma,
+      pos,
+      parseFeatures(features),
+    );
+    return {
+      lemma,
+      headword: article === undefined ? lemma : `${article} ${lemma}`,
+    };
+  };
   const linkTargets = sqlite.query<{ lemma: string }, [string]>(
     "SELECT lemma FROM form_of_pending WHERE form = ?",
   );
@@ -101,6 +300,7 @@ export const copyDerivedMeanings = ({
     }
     const samePos = all.filter((e) => e.source_pos === sourcePos);
     const otherPos = all.filter((e) => e.source_pos !== sourcePos);
+    const links = [...samePos, ...otherPos].map((entry) => linkOf(entry.id));
     for (const group of [samePos, otherPos]) {
       const from: Array<number> = [];
       const meanings = group.flatMap((entry) => {
@@ -115,7 +315,7 @@ export const copyDerivedMeanings = ({
         return own;
       });
       if (meanings.length > 0)
-        return { meanings: [...new Set(meanings)], from };
+        return { meanings: [...new Set(meanings)], from, links };
       const viaChain = follow(
         group.flatMap((entry) =>
           [...(derivedByEntry.get(entry.id)?.values() ?? [])].flatMap(
@@ -123,7 +323,7 @@ export const copyDerivedMeanings = ({
           ),
         ),
       );
-      if (viaChain.meanings.length > 0) return viaChain;
+      if (viaChain.meanings.length > 0) return { ...viaChain, links };
     }
     return NONE;
   };
@@ -138,35 +338,42 @@ export const copyDerivedMeanings = ({
       const gloss = row.glosses[0]!;
       const sense = derived.get(gloss);
       if (sense === undefined) return [row];
-      const meanings = sense.bases.flatMap((base) => {
-        const found = meaningsOf(base, sourcePos, new Set());
-        found.from.forEach((id) => from.add(id));
-        return found.meanings;
-      });
+      const found = sense.bases.map((base) =>
+        meaningsOf(base, sourcePos, new Set()),
+      );
+      found.forEach((base) => base.from.forEach((id) => from.add(id)));
+      const meanings = found.flatMap((base) => base.meanings);
       if (meanings.length === 0) {
         counts.derivedBare++;
         return [row];
       }
       counts.derivedCopied++;
-      const prefix = gloss.replace(/[\s.,;:]+$/, "");
       if (sense.style === "same") {
         return meanings.map((meaning) => ({ glosses: [meaning], see: null }));
       }
-      if (sense.style === "brief") {
-        const brief = briefMeanings(meanings);
-        return [
-          {
-            glosses: [brief === "" ? prefix : `${prefix}: ${brief}`],
-            see: row.see,
-          },
-        ];
+      // One sense: the opening once, then a little of what the base means.
+      // The base is a link for the rest.
+      let opening = gloss.replace(/[\s.,;:]+$/, "");
+      const see: Array<string> = [];
+      for (const { links = [] } of found) {
+        const link = pickLink(opening, links);
+        if (link === undefined || see.includes(link.lemma)) continue;
+        const named = nameBase(opening, link, naming.reflexiveParticles);
+        if (named === undefined) continue;
+        opening = named;
+        see.push(link.lemma);
       }
-      // Every meaning of the base, comparatives too: its first is often not
-      // the one meant (`крупнейших` "largest", not "coarsest").
-      return meanings.map((meaning) => ({
-        glosses: [`${prefix}: ${meaning}`],
-        see: null,
-      }));
+      return [
+        {
+          glosses: [
+            AGENT_NOUN.test(opening)
+              ? opening
+              : `${opening}: ${briefMeanings(meanings)}`,
+          ],
+          // Not the row's own: subsense synonyms the brief text leaves out.
+          see: see.length > 0 ? JSON.stringify(see) : null,
+        },
+      ];
     });
     // The word's own senses before its comparative ones (`później` "later"
     // before "comparative of późno").
