@@ -1,3 +1,6 @@
+import { parseFeatures } from "@dict/core/features";
+import { headwordArticle } from "@dict/core/headword";
+import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import { isDegreeGloss, isPointerGloss } from "../../transform/rules.ts";
 import type { WriterContext } from "./context.ts";
@@ -6,6 +9,8 @@ import { MAX_CHAIN_STEPS } from "./context.ts";
 /** Most short meanings a derived sense shows, and most words in each. */
 const BRIEF_MEANINGS = 3;
 const BRIEF_WORDS = 5;
+/** Words past which a first gloss with nothing short is cut to its first part. */
+const LONG_GLOSS_WORDS = 12;
 
 /**
  * A comma part that only qualifies the meaning before it, or opens a
@@ -48,20 +53,31 @@ const shortParts = (segment: string): ReadonlyArray<string> => {
   return parts;
 };
 
+const wordCount = (text: string) => text.split(" ").length;
+
+/** A first gloss with nothing short: whole, or a long one up to its first comma. */
+const firstGloss = (text: string): string => {
+  const head = text.split(/[,;]/)[0]!.trim();
+  return wordCount(text) > LONG_GLOSS_WORDS && wordCount(head) > BRIEF_WORDS
+    ? head
+    : text.replace(/\.$/, "");
+};
+
 /**
  * What a derived sense says its base means: up to three short meanings. A
  * semicolon starts another meaning, in a gloss as between the base's senses;
  * the first of each comes before the second of any, with the punctuation kept
  * (`to use, to utilise, to employ`; `castle; lock`). The base's first gloss is
- * its usual meaning, so it stays whole when nothing in it is short (`to give
- * a cold to somebody; to overchill`).
+ * its usual meaning, so it stays when nothing in it is short (`to give a cold
+ * to somebody; to overchill`), a long one up to its first comma (`a title or
+ * form of address for a woman; madam`).
  */
 export const briefMeanings = (meanings: ReadonlyArray<string>): string => {
   const groups = meanings.flatMap((meaning, i) => {
     const text = withoutBrackets(meaning);
     const short = text.split(";").map(shortParts);
     return i === 0 && short.every((parts) => parts.length === 0)
-      ? [[(text || meaning).replace(/\.$/, "")]]
+      ? [[firstGloss(text || meaning)]]
       : short;
   });
   const chosen = groups.map(() => [] as Array<string>);
@@ -85,15 +101,67 @@ export const briefMeanings = (meanings: ReadonlyArray<string>): string => {
 /** An agent noun's opening says what it means ("agent noun of fahren"). */
 const AGENT_NOUN = /^(?:\S+\s+)?agent noun of\b/i;
 
+/** Words at the even indexes, what separates them at the odd ones. */
+const wordsAndGaps = (text: string) => text.split(/([^\p{L}\p{M}\p{N}]+)/u);
+
+/** `opening` with the words spelling `name` (stress marks and case aside) written as `as`. */
+const rewriteName = (
+  opening: string,
+  name: string,
+  as: string,
+): string | undefined => {
+  const wanted = wordsAndGaps(name)
+    .filter((word, i) => i % 2 === 0 && word !== "")
+    .map(lookupKey);
+  const parts = wordsAndGaps(opening);
+  // The base follows the kind ("diminutive of"), whose words aren't it.
+  const of = parts.indexOf("of");
+  for (let start = of + 1; start < parts.length; start++) {
+    if (
+      start % 2 === 0 &&
+      wanted.length > 0 &&
+      wanted.every((word, k) => lookupKey(parts[start + 2 * k] ?? "") === word)
+    ) {
+      const end = start + 2 * wanted.length - 1;
+      return [...parts.slice(0, start), as, ...parts.slice(end)].join("");
+    }
+  }
+  return undefined;
+};
+
+/** The base a derived sense links: its lemma, and its headword. */
+type Link = { readonly lemma: string; readonly headword: string };
+
+/**
+ * The opening with the base written as its headword (`diminutive of das
+ * Feuer`, `verbal noun of uwziąć się`), or undefined when it doesn't name the
+ * base. A client links the words of a sense that spell the `see` word, and
+ * the whole sense when none do, so a base the opening doesn't name isn't
+ * linked.
+ */
+export const nameBase = (
+  opening: string,
+  { lemma, headword }: Link,
+  particles: ReadonlyArray<string> = [],
+): string | undefined => {
+  const words = lemma.split(" ");
+  const bare =
+    words.length > 1 && particles.includes(words.at(-1)!)
+      ? [words.slice(0, -1).join(" ")]
+      : [];
+  for (const name of [headword, lemma, ...bare]) {
+    const named = rewriteName(opening, name, headword);
+    if (named !== undefined) return named;
+  }
+  return undefined;
+};
+
 /** Meanings copied from a base word, and the entries they were read from. */
 type Meanings = {
   readonly meanings: ReadonlyArray<string>;
   readonly from: ReadonlyArray<number>;
-  /**
-   * The lemma `see` links: the base's, or of the word it is only a link to
-   * when it has no entry.
-   */
-  readonly link?: string;
+  /** The base `see` may link, or the word it is only a link to. */
+  readonly link?: Link;
 };
 const NONE: Meanings = { meanings: [], from: [] };
 
@@ -110,6 +178,7 @@ export const copyDerivedMeanings = ({
   insertSense,
   addPages,
   derivedByEntry,
+  naming,
 }: WriterContext) => {
   const entriesOf = sqlite.query<
     { id: number; source_pos: string },
@@ -139,9 +208,23 @@ export const copyDerivedMeanings = ({
         glosses: JSON.parse(row.glosses) as Array<string>,
         see: row.see,
       }));
-  const lemmaOf = sqlite.query<{ lemma: string }, [number]>(
-    "SELECT lemma FROM entries WHERE id = ?",
-  );
+  const headOf = sqlite.query<
+    { lemma: string; pos: string; features: string | null },
+    [number]
+  >("SELECT lemma, pos, features FROM entries WHERE id = ?");
+  const linkOf = (id: number): Link => {
+    const { lemma, pos, features } = headOf.get(id)!;
+    const article = headwordArticle(
+      naming.articles,
+      lemma,
+      pos,
+      parseFeatures(features),
+    );
+    return {
+      lemma,
+      headword: article === undefined ? lemma : `${article} ${lemma}`,
+    };
+  };
   const linkTargets = sqlite.query<{ lemma: string }, [string]>(
     "SELECT lemma FROM form_of_pending WHERE form = ?",
   );
@@ -169,7 +252,7 @@ export const copyDerivedMeanings = ({
     }
     const samePos = all.filter((e) => e.source_pos === sourcePos);
     const otherPos = all.filter((e) => e.source_pos !== sourcePos);
-    const link = lemmaOf.get((samePos[0] ?? otherPos[0]!).id)!.lemma;
+    const link = linkOf((samePos[0] ?? otherPos[0]!).id);
     for (const group of [samePos, otherPos]) {
       const from: Array<number> = [];
       const meanings = group.flatMap((entry) => {
@@ -222,8 +305,15 @@ export const copyDerivedMeanings = ({
       }
       // One sense: the opening once, then a little of what the base means.
       // The base is a link for the rest.
-      const opening = gloss.replace(/[\s.,;:]+$/, "");
-      const links = [...new Set(found.flatMap(({ link }) => link ?? []))];
+      let opening = gloss.replace(/[\s.,;:]+$/, "");
+      const see: Array<string> = [];
+      for (const { link } of found) {
+        if (link === undefined || see.includes(link.lemma)) continue;
+        const named = nameBase(opening, link, naming.reflexiveParticles);
+        if (named === undefined) continue;
+        opening = named;
+        see.push(link.lemma);
+      }
       return [
         {
           glosses: [
@@ -231,7 +321,8 @@ export const copyDerivedMeanings = ({
               ? opening
               : `${opening}: ${briefMeanings(meanings)}`,
           ],
-          see: row.see ?? (links.length > 0 ? JSON.stringify(links) : null),
+          // Not the row's own: subsense synonyms the brief text leaves out.
+          see: see.length > 0 ? JSON.stringify(see) : null,
         },
       ];
     });

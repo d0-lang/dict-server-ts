@@ -32,6 +32,10 @@ export type LanguageRules = {
    * `plain`, ranked after the forms really spelled that way.
    */
   readonly optionalLetters?: ReadonlyArray<readonly [string, string]>;
+  /** `headword.articles`: the derived pass writes them where a sense names a noun. */
+  readonly articles?: Language["headword"]["articles"];
+  /** `context.reflexiveParticles`: a sense may name a reflexive verb without its particle. */
+  readonly reflexiveParticles?: ReadonlyArray<string>;
   /**
    * Form tags that mark a misparsed table in this language's data, so the row
    * is dropped. Per language: Polish adjective tables carry
@@ -156,6 +160,8 @@ export const importRules = (language: Language): LanguageRules => ({
   target: language.target,
   ...language.import,
   optionalLetters: language.optionalLetters,
+  articles: language.headword.articles,
+  reflexiveParticles: language.context.reflexiveParticles,
 });
 
 export const languagePair = (rules: LanguageRules): string =>

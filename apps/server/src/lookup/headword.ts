@@ -7,6 +7,7 @@ import {
   type FeatureName,
   type Features,
 } from "@dict/core/features";
+import { headwordArticle } from "@dict/core/headword";
 import type { Language } from "@dict/core/language";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
@@ -32,24 +33,6 @@ const valuesIn = (features: Features, name: FeatureName) =>
     (value) => features[name]?.includes(value) === true,
   );
 
-/** The article(s) a noun's lemma starts with (`der/das`), or undefined. */
-const articleOf = (
-  articles: NonNullable<Language["headword"]["articles"]>,
-  features: Features,
-): string | undefined => {
-  if (
-    features.Number?.includes("Ptan") === true &&
-    articles.Ptan !== undefined
-  ) {
-    return articles.Ptan;
-  }
-  const genders = valuesIn(features, "Gender").flatMap((gender) => {
-    const article = articles[gender as keyof typeof articles];
-    return article === undefined ? [] : [article];
-  });
-  return genders.length > 0 ? [...new Set(genders)].join("/") : undefined;
-};
-
 export const headwordOf = (
   language: Language,
   lemma: string,
@@ -58,14 +41,7 @@ export const headwordOf = (
 ): Headword => {
   const features = parseFeatures(featureText);
   const { articles, labels, labelSpellings } = language.headword;
-  // A lemma may already start with one (`die Alten`, `der wahre Jakob`).
-  const hasArticle =
-    articles !== undefined &&
-    Object.values(articles).some((a) => lemma.startsWith(`${a} `));
-  const article =
-    articles !== undefined && pos === "NOUN" && !hasArticle
-      ? articleOf(articles, features)
-      : undefined;
+  const article = headwordArticle(articles, lemma, pos, features);
   // An article shows the gender, and for plural-only nouns their number.
   const shown = labels.filter(
     (name) => article === undefined || (name !== "Gender" && name !== "Number"),
@@ -89,8 +65,9 @@ export const headwordOf = (
 };
 
 /**
- * The headwords a `see` word stands for: those of its entries, of `pos`
- * first. A word with two headwords (`der See`, `die See`) gives both.
+ * The headwords a `see` word stands for: those of its entries, the ones
+ * spelled exactly so first (the verb `fahren`, not the noun `Fahren`), then
+ * those of `pos`. A word with two headwords (`der See`, `die See`) gives both.
  */
 const seeHeadwords = (
   db: DictionaryDb,
@@ -109,8 +86,10 @@ const seeHeadwords = (
     )
     .all(key, FormSource.Lemma)
     .filter((row) => lookupKey(row.lemma) === key);
-  const samePos = rows.filter((row) => row.pos === pos);
-  const heads = (samePos.length > 0 ? samePos : rows).map(
+  const exact = rows.filter((row) => row.lemma === word);
+  const spelled = exact.length > 0 ? exact : rows;
+  const samePos = spelled.filter((row) => row.pos === pos);
+  const heads = (samePos.length > 0 ? samePos : spelled).map(
     (row) => headwordOf(language, row.lemma, row.pos, row.features).lemma,
   );
   return heads.length > 0 ? [...new Set(heads)] : [word];

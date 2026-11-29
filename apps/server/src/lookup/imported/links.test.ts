@@ -187,8 +187,9 @@ describe("importWiktextract", () => {
       assert.deepStrictEqual(senses("bieganie"), [
         { glosses: ["verbal noun of biegać: to run"], see: ["biegać"] },
       ]);
+      // the meanings come from a word the gloss doesn't name: no link
       assert.deepStrictEqual(senses("bieżenie"), [
-        { glosses: ["verbal noun of bieżeć: to run"], see: ["biegać"] },
+        { glosses: ["verbal noun of bieżeć: to run"] },
       ]);
     }).pipe(Effect.scoped),
   );
@@ -648,7 +649,7 @@ describe("importWiktextract", () => {
           findEntriesByForm(db, "wydarzenie")[0]?.senses.map(
             (s) => s.glosses[0],
           ),
-          ["verbal noun of wydarzyć: to happen"],
+          ["verbal noun of wydarzyć się: to happen"],
         );
       }),
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { briefMeanings } from "./derived.ts";
+import { briefMeanings, nameBase } from "./derived.ts";
 
 describe("briefMeanings", () => {
   it("takes up to three short meanings", () => {
@@ -50,7 +50,47 @@ describe("briefMeanings", () => {
     );
   });
 
+  it("cuts a long first gloss at its first comma", () => {
+    expect(
+      briefMeanings([
+        "a title or form of address for a woman, formerly for a married woman and now for any",
+        "madam",
+      ]),
+    ).toBe("a title or form of address for a woman; madam");
+  });
+
   it("does not split a number", () => {
     expect(briefMeanings(["1,000 grams"])).toBe("1,000 grams");
+  });
+});
+
+describe("nameBase", () => {
+  const link = (lemma: string, headword = lemma) => ({ lemma, headword });
+
+  it("writes the base as its headword", () => {
+    expect(nameBase("diminutive of Feuer", link("Feuer", "das Feuer"))).toBe(
+      "diminutive of das Feuer",
+    );
+    expect(nameBase("verbal noun of грати (hraty)", link("гра́ти"))).toBe(
+      "verbal noun of гра́ти (hraty)",
+    );
+    expect(nameBase("verbal noun of uwziąć", link("uwziąć się"), ["się"])).toBe(
+      "verbal noun of uwziąć się",
+    );
+  });
+
+  it("leaves a headword already written", () => {
+    expect(
+      nameBase("diminutive of das Feuer", link("Feuer", "das Feuer")),
+    ).toBe("diminutive of das Feuer");
+  });
+
+  it("is undefined for a base the opening doesn't name", () => {
+    expect(
+      nameBase("abbreviation of Mesdames", link("madame")),
+    ).toBeUndefined();
+    expect(
+      nameBase("female equivalent of maniaco", link("maníaco")),
+    ).toBeUndefined();
   });
 });
