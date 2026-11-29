@@ -30,7 +30,7 @@ export type WriterContext = {
   /** Add Wiktionary pages to those an entry credits (`entries.pages`), after its own. */
   readonly addPages: (id: number, pages: Iterable<string>) => void;
   readonly optionalLetters: ReadonlyArray<readonly [string, string]>;
-  /** Whether `key` is the lemma of an entry. */
+  /** Whether `key` is the lemma of an entry that isn't out of use. */
   readonly hasEntry: (key: string) => boolean;
   readonly verbalNouns: ReadonlyArray<{ form: string; entryId: number }>;
   /** Declined participles, indexed only where no other entry has the form. */

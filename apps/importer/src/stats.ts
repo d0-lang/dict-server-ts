@@ -13,6 +13,7 @@ export type ImportStats = {
   readonly senses: number;
   readonly skippedSenses: {
     archaic: number;
+    obsolete: number;
     historicalStage: number;
     otherVariety: number;
     noGloss: number;
@@ -30,6 +31,8 @@ export type ImportStats = {
   readonly formOfLinks: number;
   readonly formOfUnresolved: number;
   readonly historicalEntries: number;
+  /** Entries of out-of-use senses alone, for words nothing else answers. */
+  readonly outOfUseEntries: number;
   readonly derivedCopied: number;
   readonly derivedBare: number;
   /** Comparative-only entries folded into the same word's other entry. */
@@ -74,6 +77,7 @@ export const makeTally = () => ({
   droppedForms: 0,
   skippedSenses: {
     archaic: 0,
+    obsolete: 0,
     historicalStage: 0,
     otherVariety: 0,
     noGloss: 0,
@@ -94,6 +98,7 @@ export const tallyResult = (tally: Tally, result: TransformResult) => {
     tally.linesWithoutEntry++;
   }
   tally.skippedSenses.archaic += result.skippedSenses.archaic;
+  tally.skippedSenses.obsolete += result.skippedSenses.obsolete;
   tally.skippedSenses.historicalStage +=
     result.skippedSenses["historical-stage"];
   tally.skippedSenses.otherVariety += result.skippedSenses["other-variety"];

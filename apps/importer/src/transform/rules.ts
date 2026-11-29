@@ -20,9 +20,12 @@ const SKIPPED_SENSE_TAGS = ["archaic", "no-gloss"] as const;
 /**
  * `historical-stage` is our own label for a match on the language's
  * `historicalStages`, unrelated to wiktextract's `historical` tag.
+ * `obsolete` drops meanings only, never a link to another word: an old
+ * spelling still reaches its word.
  */
 export type SkippedSenseReason =
   | (typeof SKIPPED_SENSE_TAGS)[number]
+  | "obsolete"
   | "historical-stage"
   | "other-variety"
   | "placeholder";
@@ -89,6 +92,18 @@ const HEADWORD_FORM_TAGS: {
     "noun-from-verb",
   ]),
 };
+
+/**
+ * Whether a skipped sense is kept for a word nothing else answers
+ * (`outOfUseEntries`): an obsolete one, and an archaic one except where the
+ * language has an analyzer, which would read an old phrase written without
+ * spaces (`をして`) into every sentence.
+ */
+export const isKeptWhenAlone = (
+  language: LanguageRules,
+  reason: SkippedSenseReason,
+): boolean =>
+  reason === "obsolete" || (reason === "archaic" && language.analyzed !== true);
 
 /** Why a sense with these tags is dropped, or undefined when it is kept. */
 export const skipSense = (

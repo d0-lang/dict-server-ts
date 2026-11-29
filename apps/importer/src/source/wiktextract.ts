@@ -1,4 +1,5 @@
 import { Exit, Schema } from "effect";
+import { withoutLeakedTags } from "./leakedTags.ts";
 
 /**
  * The subset of a raw wiktextract JSONL line the importer reads. Unknown keys
@@ -8,6 +9,9 @@ import { Exit, Schema } from "effect";
  */
 
 const Tags = Schema.optionalKey(Schema.Array(Schema.String));
+
+/** Wiktionary category names; only read to check a tag (`leakedTags.ts`). */
+const Categories = Schema.optionalKey(Schema.Array(Schema.Unknown));
 
 const WordLink = Schema.Struct({
   word: Schema.String,
@@ -19,6 +23,7 @@ export const WiktextractSense = Schema.Struct({
   /** Same path with its labels, like "(obsolete) ...", when any level has one. */
   raw_glosses: Schema.optionalKey(Schema.Array(Schema.String)),
   tags: Tags,
+  categories: Categories,
   /** `[text, target]` pairs for the whole path; targets look like `dom#Polish`. */
   links: Schema.optionalKey(Schema.Array(Schema.Array(Schema.String))),
   /** `form-of` senses point at their lemma here ("domu" -> "dom"). */
@@ -59,13 +64,19 @@ export const WiktextractEntry = Schema.Struct({
     Schema.Union([Schema.Number, Schema.String]),
   ),
   senses: Schema.optionalKey(Schema.Array(WiktextractSense)),
+  categories: Categories,
   forms: Schema.optionalKey(Schema.Array(WiktextractForm)),
   /** A soft redirect's targets: the page only points at these words (Japanese kana -> kanji). */
   redirects: Schema.optionalKey(Schema.Array(Schema.String)),
   sounds: Schema.optionalKey(Schema.Array(WiktextractSound)),
   /** The headword line's templates (`ja-verb-suru` for a Japanese する-verb). */
   head_templates: Schema.optionalKey(
-    Schema.Array(Schema.Struct({ name: Schema.String })),
+    Schema.Array(
+      Schema.Struct({
+        name: Schema.String,
+        args: Schema.optionalKey(Schema.Unknown),
+      }),
+    ),
   ),
 });
 export type WiktextractEntry = typeof WiktextractEntry.Type;
@@ -111,5 +122,5 @@ export const parseLine = (
     return "other-language"; // the code only appeared nested (e.g. in translations)
   }
   const decoded = decodeEntry(value);
-  return Exit.isSuccess(decoded) ? decoded.value : "invalid";
+  return Exit.isSuccess(decoded) ? withoutLeakedTags(decoded.value) : "invalid";
 };

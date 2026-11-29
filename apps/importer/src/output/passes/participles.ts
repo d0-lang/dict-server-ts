@@ -37,6 +37,7 @@ export const addParticipleForms = ({
      SELECT DISTINCT p.form, p.entry_id, ${FormSource.Inflection} FROM participle_pending p
      WHERE NOT EXISTS (
        SELECT 1 FROM forms f WHERE f.form = p.form
+         AND f.entry_id NOT IN (SELECT id FROM out_of_use)
          AND f.entry_id NOT IN (SELECT q.entry_id FROM participle_pending q WHERE q.form = p.form)
          ${
            participlesSharedWithOwn

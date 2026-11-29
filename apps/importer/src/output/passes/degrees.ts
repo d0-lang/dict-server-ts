@@ -30,9 +30,10 @@ export const settleDegreeEntries = ({
     { lemma: string; pos: string; pages: string | null },
     [number]
   >("SELECT lemma, pos, pages FROM entries WHERE id = ?");
+  // An out-of-use entry only where no other is the word (`lemma_rows`).
   const lemmaEntries = sqlite.query<{ id: number; pos: string }, [string]>(
-    `SELECT e.id, e.pos FROM forms f JOIN entries e ON e.id = f.entry_id
-     WHERE f.form = ? AND f.source = ${FormSource.Lemma} AND e.source_pos <> '${GRAMMAR_SOURCE_POS}' ORDER BY e.id`,
+    `SELECT e.id, e.pos FROM lemma_rows f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ? AND e.source_pos <> '${GRAMMAR_SOURCE_POS}' ORDER BY e.id`,
   );
   const hasInflection = sqlite.query<{ n: number }, [string, number]>(
     `SELECT count(*) AS n FROM forms WHERE form = ? AND entry_id = ? AND source = ${FormSource.Inflection}`,
@@ -54,10 +55,13 @@ export const settleDegreeEntries = ({
     );
   };
 
+  // Not out-of-use entries: their senses join no living entry.
   const candidates = sqlite
     .query<{ id: number }, []>(
       `SELECT DISTINCT entry_id AS id FROM senses
-       WHERE glosses LIKE '%comparative%of%' OR glosses LIKE '%superlative%of%' ORDER BY entry_id`,
+       WHERE (glosses LIKE '%comparative%of%' OR glosses LIKE '%superlative%of%')
+         AND entry_id NOT IN (SELECT id FROM out_of_use)
+       ORDER BY entry_id`,
     )
     .all()
     .map((row) => row.id);

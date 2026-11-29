@@ -54,8 +54,9 @@ describe("importWiktextract", () => {
       assert.strictEqual(stats.languageLines, 17); // the English line is dropped
       assert.strictEqual(stats.entries, 12);
       // pies x3: the dog and its untagged "cop" line merge, the inanimate
-      // "chaff stick" is another word; robić x2 -> one entry
-      assert.strictEqual(stats.mergedLines, 2);
+      // "chaff stick" is another word; robić x2 -> one entry, and the
+      // archaic line of lapis gives its entry its table
+      assert.strictEqual(stats.mergedLines, 3);
       assert.strictEqual(stats.linesWithoutEntry, 3); // domu, człowieki, kolera
       assert.strictEqual(stats.forms.formOf, 1);
       assert.strictEqual(stats.skippedSenses.archaic, 1);

@@ -40,7 +40,12 @@ const DEFAULT_BATCH_SIZE = 1000;
 
 /** The reading a line's entry got, whichever entry it made. */
 const resultReading = (result: TransformResult): string | undefined =>
-  [result.entry, result.laterEntry, result.historicalEntry]
+  [
+    result.entry,
+    result.laterEntry,
+    result.historicalEntry,
+    ...(result.outOfUseEntries ?? []),
+  ]
     .find((entry) => entry !== undefined)
     ?.pronunciations.find((p) => p.kind === "reading")?.value;
 
@@ -151,6 +156,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     numerals,
     (rules.otherScriptTags ?? []).length > 0,
     rules,
+    rules.analyzed,
   );
   const tally = makeTally();
 
@@ -260,6 +266,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     formOfLinks: writer.counts.formOfLinks,
     formOfUnresolved: formOf.unresolved,
     historicalEntries: writer.counts.historicalEntries,
+    outOfUseEntries: writer.counts.outOfUseEntries,
     derivedCopied: writer.counts.derivedCopied,
     derivedBare: writer.counts.derivedBare,
     degreeMerged: writer.counts.degreeMerged,

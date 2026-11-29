@@ -36,7 +36,7 @@ One SQLite file per language pair, `data/<source>_<target>.sqlite` (e.g. `data/r
   - `LetterVariant`: a form spelled another common way: an optional letter written plainly (`все` for `всё`), or an abbreviation without its spaces (`z.B.`).
   - `Degree`: a declined comparative or superlative that isn't its base plus an ending (`größte`, `beste`, `jüngeren`), on the entry for that degree (`größten`, `besten`, `jünger`). The form is also an `Inflection` of the base, which ranks first.
   - `Redirect`: a kana spelling whose Wiktionary page only points at its lemmas in kanji (a Japanese soft redirect: `つまり` → `詰まり`), for a word with no entry of its own. It is the word itself, so lookups rank it with `Lemma`.
-  - `Spelled`: a form of the entry that a word spelled from it shows instead (`import.derivedWords`: `izmantojot` is a form of `izmantot`, and an entry of its own). A lookup of the form skips this row; phrase matching counts it, so `ņēmis vērā` finds `ņemt vērā`.
+  - `Spelled`: a form of the entry that another entry shows instead: a word spelled from it (`import.derivedWords`: `izmantojot` is a form of `izmantot`, and an entry of its own), or, for an entry of only out-of-use senses, any other entry with the form. A lookup of the form skips this row; phrase matching counts it, so `ņēmis vērā` finds `ņemt vērā`.
 
 ## Normalization
 

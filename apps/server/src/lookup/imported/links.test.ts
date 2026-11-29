@@ -15,6 +15,18 @@ const tempDir = Effect.acquireRelease(
 const lemmas = (db: Parameters<typeof findEntriesByForm>[0], word: string) =>
   findEntriesByForm(db, word).map((e) => `${e.lemma}/${e.pos}`);
 
+/** A sense as an extract has it: one tagged out of use says so in its label. */
+const labelled = (sense: {
+  glosses: ReadonlyArray<string>;
+  tags: ReadonlyArray<string>;
+  [key: string]: unknown;
+}) => {
+  const tag = sense.tags.find((t) => t === "obsolete" || t === "archaic");
+  return tag === undefined
+    ? sense
+    : { ...sense, raw_glosses: [`(${tag}) ${sense.glosses[0]}`] };
+};
+
 describe("importWiktextract", () => {
   it.effect("gives derived words self-contained entries", () =>
     Effect.gen(function* () {
@@ -141,6 +153,158 @@ describe("importWiktextract", () => {
       ]);
       assert.strictEqual(stats.historicalEntries, 1);
       assert.strictEqual(stats.derivedBare, 1);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("shows an out-of-use word only where nothing else answers", () =>
+    Effect.gen(function* () {
+      const dir = yield* tempDir;
+      const input = join(dir, "pl.jsonl");
+      const line = (
+        word: string,
+        pos: string,
+        senses: ReadonlyArray<object>,
+        forms: ReadonlyArray<string> = [],
+      ) =>
+        JSON.stringify({
+          word,
+          pos,
+          lang_code: "pl",
+          senses,
+          forms: forms.map((form) => ({ form, source: "declension" })),
+        });
+      const sense = (gloss: string, ...tags: ReadonlyArray<string>) =>
+        labelled({ glosses: [gloss], tags });
+      yield* Effect.promise(() =>
+        writeFile(
+          input,
+          [
+            line("na", "prep", [sense("on")]),
+            line("na", "intj", [sense("take it!", "obsolete")], ["naści"]),
+            line("dwa", "num", [sense("two")], ["dwóch"]),
+            // a link goes to the living word, not an old one spelled alike
+            line("dwa", "noun", [sense("a pair", "obsolete")]),
+            line("dwiema", "noun", [
+              {
+                glosses: ["instrumental of dwa"],
+                tags: ["form-of"],
+                form_of: [{ word: "dwa" }],
+              },
+            ]),
+            line("dwaj", "num", [sense("twain", "obsolete")], ["dwóch", "dwu"]),
+            line("sędzia", "noun", [sense("judge", "archaic")], ["sędziego"]),
+            // an old spelling still reaches its word
+            line("ow", "pron", [
+              {
+                glosses: ["obsolete form of ów"],
+                tags: ["alt-of", "obsolete"],
+                alt_of: [{ word: "ów" }],
+              },
+            ]),
+            line("ów", "pron", [sense("that")]),
+            // an archaic phrase isn't brought back, an obsolete one stays
+            line("na dwa", "adv", [sense("in two", "archaic")]),
+            line("na ów", "adv", [sense("on that", "obsolete")]),
+          ].join("\n"),
+        ),
+      );
+      const out = join(dir, "pl_en.sqlite");
+      yield* importWiktextract({ lang: "pl", input, out, grammar: [] });
+      const db = yield* openDictionary(out);
+      const senses = (word: string) =>
+        findEntriesByForm(db, word).map((e) => [
+          e.lemma,
+          ...e.senses.map((s) => s.glosses[0]),
+        ]);
+
+      assert.deepStrictEqual(senses("na"), [["na", "on"]]);
+      // a form only the out-of-use entry has
+      assert.deepStrictEqual(senses("naści"), [["na", "take it!"]]);
+      assert.deepStrictEqual(senses("dwóch"), [["dwa", "two"]]);
+      assert.deepStrictEqual(senses("dwiema"), [["dwa", "two"]]);
+      assert.deepStrictEqual(senses("dwu"), [["dwaj", "twain"]]);
+      assert.deepStrictEqual(senses("dwaj"), [["dwaj", "twain"]]);
+      assert.deepStrictEqual(senses("sędziego"), [["sędzia", "judge"]]);
+      assert.deepStrictEqual(senses("ow"), [["ów", "that"]]);
+      assert.deepStrictEqual(senses("na dwa"), []);
+      assert.deepStrictEqual(senses("na ów"), [["na ów", "on that"]]);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("lets an old entry change nothing of a living one", () =>
+    Effect.gen(function* () {
+      const dir = yield* tempDir;
+      const input = join(dir, "ru.jsonl");
+      const line = (word: string, pos: string, ...senses: Array<object>) =>
+        JSON.stringify({ word, pos, lang_code: "ru", senses });
+      const sense = (gloss: string, ...tags: ReadonlyArray<string>) =>
+        labelled({ glosses: [gloss], tags });
+      yield* Effect.promise(() =>
+        writeFile(
+          input,
+          [
+            line("елка", "noun", sense("spruce")),
+            // its plain spelling is the living word's
+            line("ёлка", "noun", sense("old tree", "obsolete")),
+            line("добрый", "adj", sense("kind")),
+            // an old comparative joins no living entry
+            line("добрее", "adj", sense("very kind")),
+            JSON.stringify({
+              word: "добрее",
+              pos: "adj",
+              lang_code: "ru",
+              etymology_number: 2,
+              senses: [
+                sense(
+                  "comparative degree of добрый",
+                  "obsolete",
+                  "comparative",
+                ),
+              ],
+            }),
+            // a chain of links goes past an old word to the living one
+            line("ветхо", "adj", sense("old meaning", "archaic")),
+            line("ветхо", "adj", {
+              glosses: ["dative of добрый"],
+              tags: ["form-of"],
+              form_of: [{ word: "добрый" }],
+            }),
+            line("ветхому", "adj", {
+              glosses: ["dative of ветхо"],
+              tags: ["form-of"],
+              form_of: [{ word: "ветхо" }],
+            }),
+            // a living abbreviation keeps its spelling without the period
+            line("сев.", "adj", sense("northern")),
+            line("сев", "noun", sense("an old measure", "archaic")),
+            // an obsolete pointer worded as one still links
+            line(
+              "добру",
+              "adj",
+              labelled({
+                glosses: ["old dative of добрый"],
+                tags: ["obsolete"],
+                links: [["добрый", "добрый#Russian"]],
+              }),
+            ),
+          ].join("\n"),
+        ),
+      );
+      const out = join(dir, "ru_en.sqlite");
+      yield* importWiktextract({ lang: "ru", input, out, grammar: [] });
+      const db = yield* openDictionary(out);
+      const senses = (word: string) =>
+        findEntriesByForm(db, word).map((e) => [
+          e.lemma,
+          ...e.senses.map((s) => s.glosses[0]),
+        ]);
+
+      assert.deepStrictEqual(senses("елка"), [["елка", "spruce"]]);
+      assert.deepStrictEqual(senses("ёлка"), [["ёлка", "old tree"]]);
+      assert.deepStrictEqual(senses("добрее"), [["добрее", "very kind"]]);
+      assert.deepStrictEqual(senses("добру"), [["добрый", "kind"]]);
+      assert.deepStrictEqual(senses("ветхому"), [["добрый", "kind"]]);
+      assert.deepStrictEqual(senses("сев"), [["сев.", "northern"]]);
     }).pipe(Effect.scoped),
   );
 
@@ -517,11 +681,12 @@ describe("importWiktextract", () => {
           senses: ReadonlyArray<object>,
           extra: object = {},
         ) => JSON.stringify({ word, pos, lang_code: "de", senses, ...extra });
-        const alt = (target: string, ...tags: Array<string>) => ({
-          glosses: [`alternative form of ${target}`],
-          tags: ["alt-of", "alternative", ...tags],
-          alt_of: [{ word: target }],
-        });
+        const alt = (target: string, ...tags: Array<string>) =>
+          labelled({
+            glosses: [`alternative form of ${target}`],
+            tags: ["alt-of", "alternative", ...tags],
+            alt_of: [{ word: target }],
+          });
         yield* Effect.promise(() =>
           writeFile(
             input,
