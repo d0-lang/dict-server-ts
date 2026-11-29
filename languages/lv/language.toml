@@ -55,7 +55,9 @@ rules = [
   { tags = ["debitive"], ending = "ā", reflexive = "ājas" },
   { tags = ["debitive"], ending = "o", reflexive = "ojas" },
   { tags = ["debitive"], ending = "", reflexive = "as" },
-  { tags = ["conditional", "present"], ending = "tu", reflexive = "tos" },
+  # kept though the participle in -ts has the same spelling: `gribētos` is
+  # read as "would like" (gribēties) first
+  { tags = ["conditional", "present"], ending = "tu", reflexive = "tos", keepsShared = true },
   { tags = ["participle", "active", "past"], ending = "is", reflexive = "ies" },
   { tags = ["participle"], ending = "dams", reflexive = "damies" },
   { tags = ["participle"], ending = "ot", reflexive = "oties" },
@@ -217,6 +219,9 @@ gloss = "-dams form of"
 kind = "dams participle"
 of = "VERB"
 ending = "t"
+# not -st, whose stem may end in z before -dams (`mest`, `mezdams`): the
+# infinitive doesn't tell, and pages without a table don't say
+unlessEnding = ["st"]
 lemma = "dams"
 endings = ["dams", "dama", "dami", "damas"]
 pos = "VERB"

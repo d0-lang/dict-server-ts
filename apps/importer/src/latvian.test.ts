@@ -98,6 +98,37 @@ const LINES = [
       { glosses: ["left over"] },
     ],
   },
+  // Without a table, `-st` doesn't tell whether -dams follows an s or a z.
+  { word: "grūst", pos: "verb", senses: [{ glosses: ["to push"] }] },
+  // `ceļot` "to travel" is a verb of its own, and also `celt`'s -ot form.
+  {
+    word: "celt",
+    pos: "verb",
+    forms: [row("ceļot", "error-unrecognized-form", "participle")],
+    senses: [{ glosses: ["to lift"] }],
+  },
+  {
+    word: "ceļot",
+    pos: "verb",
+    forms: [head("ceļoju", "present"), head("ceļoju", "past")],
+    senses: [{ glosses: ["to travel"] }],
+  },
+  {
+    word: "ceļot",
+    pos: "verb",
+    senses: [
+      { glosses: ["lifting; adverbial present active participle of celt"] },
+    ],
+  },
+  // An -ot page of the dump: other words are spelled from it too, but it
+  // conjugates nothing of its own.
+  {
+    word: "paliekot",
+    pos: "verb",
+    senses: [
+      { glosses: ["remaining; adverbial present active participle of palikt"] },
+    ],
+  },
   // Most verb pages have only the headword line's present and past.
   {
     word: "palikt",
@@ -394,6 +425,41 @@ describe("Latvian import", () => {
           assert.deepStrictEqual(entriesOf(db, form), ["palikdams VERB"], form);
         }
       }).pipe(Effect.scoped),
+  );
+
+  it.effect(
+    "gives a reflexive its conditional, before the participle spelled alike",
+    () =>
+      Effect.gen(function* () {
+        const db = yield* imported;
+        // `sāktos` "would begin", and a case of `sākts` "begun"
+        assert.deepStrictEqual(entriesOf(db, "sāktos"), [
+          "sākties VERB",
+          "sākts ADJ",
+        ]);
+      }).pipe(Effect.scoped),
+  );
+
+  it.effect("spells no -dams for a verb in -st without a table", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      assert.deepStrictEqual(entriesOf(db, "grūsdams"), []);
+      // its other spelled words stay
+      assert.deepStrictEqual(entriesOf(db, "grūšana"), ["grūšana NOUN"]);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("doesn't label a verb of its own as a participle", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      assert.include(glossesOf(db, "ceļot"), "to travel");
+      // a participle's own page is still labelled
+      assert.strictEqual(featuresOf(db, "paliekot"), "Participle=Conv");
+      assert.deepStrictEqual(
+        featuresByForm(db, "ceļot").filter((features) => features !== null),
+        [],
+      );
+    }).pipe(Effect.scoped),
   );
 
   it.effect("spells comparatives an adjective's page lacks", () =>

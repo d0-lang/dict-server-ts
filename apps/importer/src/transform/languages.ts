@@ -81,6 +81,7 @@ export type LanguageRules = {
       readonly tags: ReadonlyArray<string>;
       readonly ending: string;
       readonly reflexive: string;
+      readonly keepsShared?: boolean;
     }>;
   };
   /** Reflexive senses become an entry with the particle before or after the lemma (`bawić się`). */

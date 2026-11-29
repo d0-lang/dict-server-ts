@@ -266,7 +266,10 @@ export const makeWriter = (
     }
   };
 
+  /** `lookupKey`s of the verbs whose page has a present tense. */
+  const conjugating = new Set<string>();
   const writeEntry = (entry: ImportEntry) => {
+    if (entry.conjugates === true) conjugating.add(lookupKey(entry.lemma));
     const features = grammarOf(entry);
     const key = `${entry.lemma}\u0000${entry.sourcePos}\u0000${entry.etymology}\u0000${features ?? ""}`;
     let state = byKey.get(key);
@@ -526,6 +529,12 @@ export const makeWriter = (
       byLemma.set(key, {
         ...first,
         forms: [...new Set([...first.forms, ...entry.forms])],
+        sharedForms: [
+          ...new Set([
+            ...(first.sharedForms ?? []),
+            ...(entry.sharedForms ?? []),
+          ]),
+        ],
         ...(from === undefined
           ? {}
           : {
@@ -539,15 +548,25 @@ export const makeWriter = (
     return [...byLemma];
   };
 
+  /** Reflexives' forms that other words may have too (`keepsShared`). */
+  const sharedForms: Array<{ lemma: string; form: string }> = [];
   const writeSuffixReflexives = sqlite.transaction(() => {
     for (const [key, entry] of mergedByKey(suffixReflexives, (e) =>
       lookupKey(e.lemma),
     )) {
       if (hasEntry(key)) continue;
+      // Shared forms wait for the spelled words: one the reflexive had by
+      // then would keep its participle from the form.
+      const shared = new Set(entry.sharedForms ?? []);
       writeEntry({
         ...entry,
-        forms: entry.forms.filter((form) => !hasForm(form)),
+        forms: entry.forms.filter(
+          (form) => !shared.has(form) && !hasForm(form),
+        ),
       });
+      for (const form of shared) {
+        sharedForms.push({ lemma: entry.lemma, form });
+      }
       counts.suffixReflexives++;
     }
   });
@@ -570,10 +589,10 @@ export const makeWriter = (
       .all(form)
       .some((row) => !ids.includes(row.id));
   const ownEntries = sqlite.query<
-    { id: number; features: string | null; glosses: string },
+    { id: number; pos: string; features: string | null; glosses: string },
     [string, number]
   >(
-    `SELECT e.id, e.features, group_concat(s.glosses, ' ') AS glosses
+    `SELECT e.id, e.pos, e.features, group_concat(s.glosses, ' ') AS glosses
      FROM forms f JOIN entries e ON e.id = f.entry_id
      JOIN senses s ON s.entry_id = e.id
      WHERE f.form = ? AND f.source = ? GROUP BY e.id`,
@@ -612,6 +631,9 @@ export const makeWriter = (
       const add = parseFeatures(from.features);
       if (Object.keys(add).every((name) => name in has)) continue;
       if (!names.test(own.glosses)) continue;
+      // A verb that conjugates is a word of its own (`ceļot` "to travel",
+      // also `celt`'s -ot form): it isn't labelled as one of them.
+      if (own.pos === "VERB" && conjugating.has(key)) continue;
       setFeatures.run(formatFeatures({ ...add, ...has })!, own.id);
       const short = entry.senses.map(({ glosses, see }) => ({
         glosses: JSON.stringify(glosses),
@@ -675,6 +697,18 @@ export const makeWriter = (
     }
   });
 
+  /**
+   * The forms reflexives get whatever else has them (`gribētos` "would like",
+   * also a case of `gribēts`), once the spelled words have theirs.
+   */
+  const addSharedForms = sqlite.transaction(() => {
+    for (const { lemma, form } of sharedForms) {
+      for (const id of baseIds(lemma, "VERB")) {
+        insertForm.run(form, id, FormSource.Inflection);
+      }
+    }
+  });
+
   const markSpelled = sqlite.prepare(
     `UPDATE forms SET source = ${FormSource.Spelled}
      WHERE form = ? AND entry_id = ? AND source != ${FormSource.Lemma}`,
@@ -725,6 +759,7 @@ export const makeWriter = (
     restoreHistoricalEntries();
     writeSuffixReflexives();
     writeDerivedWords();
+    addSharedForms();
     // The word in the other script is a lemma before any link resolves, so a
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);

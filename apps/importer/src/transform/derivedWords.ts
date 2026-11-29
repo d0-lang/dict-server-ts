@@ -65,7 +65,8 @@ const spell = (
   }
   const source =
     rule.row === undefined
-      ? base.lemma.endsWith(rule.ending)
+      ? base.lemma.endsWith(rule.ending) &&
+        !rule.unlessEnding.some((end) => base.lemma.endsWith(end))
         ? base.lemma
         : undefined
       : rowOf(base.rows, rule.row, rule.ending, {

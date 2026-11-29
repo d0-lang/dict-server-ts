@@ -80,9 +80,10 @@ const Import = doc(
                 tags: strings,
                 ending: Schema.String,
                 reflexive: Schema.String,
+                keepsShared: Schema.optionalKey(Schema.Boolean),
               }),
             ),
-            "Each table row with all of `tags` that ends in `ending` gives the reflexive form with `reflexive` in its place; the first rule that fits a row applies, and an empty `ending` adds `reflexive` (`sākam` + `ies`). A row no rule fits gives none.",
+            "Each table row with all of `tags` that ends in `ending` gives the reflexive form with `reflexive` in its place; the first rule that fits a row applies, and an empty `ending` adds `reflexive` (`sākam` + `ies`). A row no rule fits gives none. With `keepsShared`, the reflexive gets the form even when another entry has it: Latvian `gribētos` would like is also a case of the participle `gribēts`.",
           ),
         }),
         'A reflexive verb is the verb with a suffix (Latvian `sākt` "to begin", `sākties` "to begin, intransitive": `sākās`, `sākas`; Lithuanian works alike), and Wiktionary has a page for few of them. A verb with a table and no reflexive entry in the dump gets one, "reflexive of sākt" with the verb\'s meanings, found by the forms the rules spell from its table that no other entry has.',
@@ -149,7 +150,7 @@ const Import = doc(
             unlessEnding: orDefault(
               doc(
                 strings,
-                "Endings that keep a row from fitting: Latvian's third person present never ends in `u`, so a headword line that lists only the first person (`runāju`) gives no debitive.",
+                "Endings that keep a row, or for a rule without `row` the lemma, from fitting: Latvian's third person present never ends in `u`, so a headword line that lists only the first person (`runāju`) gives no debitive. Without a table, a Latvian `-st` verb gives no -dams, whose stem may take z (`mest`, `mezdams`).",
               ),
               [],
             ),

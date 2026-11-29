@@ -105,6 +105,8 @@ Gates from `../corpus/eval/out/lv/<run>/gate`, sample drawn at r0 and reused (`s
 - **False positives at r9** (3): `pat` beside a `ne-` verb, `viņa` "his", the letters `A B C`.
 - **Words shown twice:** a line with `/` spellings for a word Wiktionary has (`spēle` "game") shows both entries on those spellings: issue #129.
 
+- **r13, a reader's answers on CodeRabbit's Latvian findings** (not judged): `gribētos` is first `gribēties` "would like" (`keepsShared` on the reflexive conditional, and participles rank after a form's other words); no `-dams` is spelled for a `-st` verb without a table, whose `z` can't be read off the infinitive (`test`, `grūst`, `pirst`: Wiktionary gives `??`). Against Wiktionary's tables the rules without one give `-ot` and `-ts` of 1st-conjugation verbs right every time, `-is` 231 of 235, `-dams` 199 of 238. `ēdams` "edible" stays a word of its own without a participle label, and `ceļot` "to travel" no longer carries `celt`'s `-ot` label.
+
 **Tier 1 verdict:** the common gates pass. The random gate fails on missing words alone (91.0% without them, against 87.5%): Latvian needs hand patches or a better source, not rules.
 
 ## Tier 2 candidates

@@ -101,6 +101,10 @@ export type ImportEntry = {
   };
   /** Found by `forms` only, not by its lemma (`derivedWords.showsBase`: `palikt` with `deb`, by `jāpaliek`). */
   readonly formsOnly?: true;
+  /** A verb whose page has a present tense of its own: no participle page has one. */
+  readonly conjugates?: true;
+  /** Of a spelled reflexive: forms it gets even when another entry has them. */
+  readonly sharedForms?: ReadonlyArray<string>;
   /** For a reflexive entry (`bawić się`), the verb it belongs to (`bawić`). */
   readonly reflexiveOf?: string;
   /**
@@ -1005,6 +1009,10 @@ export const transformEntry = (
     ...(particle !== undefined ? { reflexiveOf: shownLemma } : {}),
     ...(added !== "" ? { bareLemma: lemma } : {}),
     ...(scriptForms.length > 0 ? { scriptForms } : {}),
+    ...(toUdPos(raw.pos) === "VERB" &&
+    (raw.forms ?? []).some((form) => form.tags?.includes("present"))
+      ? { conjugates: true as const }
+      : {}),
   });
 
   const reflexiveEntries = [...reflexive].flatMap(([particle, own]) =>
@@ -1160,6 +1168,7 @@ export const transformEntry = (
             ),
             lemma: reflexiveSpelled.lemma,
             forms: reflexiveSpelled.forms,
+            sharedForms: reflexiveSpelled.shared,
             pronunciations: [],
             verbalNouns: [],
             degreeForms: [],
@@ -1191,7 +1200,12 @@ export const suffixReflexive = (
   forms: ReadonlyArray<WiktextractForm>,
   pos: string,
 ):
-  | { readonly lemma: string; readonly forms: ReadonlyArray<string> }
+  | {
+      readonly lemma: string;
+      readonly forms: ReadonlyArray<string>;
+      /** Those of `forms` the reflexive gets even when another entry has them. */
+      readonly shared: ReadonlyArray<string>;
+    }
   | undefined => {
   const spec = rules.reflexiveSuffix;
   if (spec === undefined || !lemma.endsWith(spec.infinitive.ending)) {
@@ -1200,6 +1214,7 @@ export const suffixReflexive = (
   const reflexiveLemma =
     lemma.slice(0, lemma.length - spec.infinitive.ending.length) +
     spec.infinitive.reflexive;
+  const shared: Array<string> = [];
   const spelled = forms.flatMap((form) => {
     if (
       form.source === undefined ||
@@ -1212,18 +1227,18 @@ export const suffixReflexive = (
     const rule = spec.rules.find(
       (r) => r.tags.every((t) => tags.includes(t)) && word.endsWith(r.ending),
     );
-    return rule === undefined
-      ? []
-      : [
-          lookupKey(
-            word.slice(0, word.length - rule.ending.length) + rule.reflexive,
-          ),
-        ];
+    if (rule === undefined) return [];
+    const reflexive = lookupKey(
+      word.slice(0, word.length - rule.ending.length) + rule.reflexive,
+    );
+    if (rule.keepsShared === true) shared.push(reflexive);
+    return [reflexive];
   });
   const key = lookupKey(reflexiveLemma);
   return {
     lemma: reflexiveLemma,
     forms: [...new Set(spelled)].filter((form) => form !== key),
+    shared: [...new Set(shared)].filter((form) => form !== key),
   };
 };
 
