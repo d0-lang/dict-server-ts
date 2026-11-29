@@ -104,15 +104,19 @@ const AGENT_NOUN = /^(?:\S+\s+)?agent noun of\b/i;
 /** Words at the even indexes, what separates them at the odd ones. */
 const wordsAndGaps = (text: string) => text.split(/([^\p{L}\p{M}\p{N}]+)/u);
 
-/** `opening` with the words spelling `name` (stress marks and case aside) written as `as`. */
+/**
+ * `opening` with the words spelling `name` (stress marks and case aside)
+ * written as `as`; as it is when they differ from `as` only in capitals.
+ */
 const rewriteName = (
   opening: string,
   name: string,
   as: string,
+  spelled: (word: string) => string = lookupKey,
 ): string | undefined => {
   const wanted = wordsAndGaps(name)
     .filter((word, i) => i % 2 === 0 && word !== "")
-    .map(lookupKey);
+    .map(spelled);
   const parts = wordsAndGaps(opening);
   // The base follows the kind ("diminutive of"), whose words aren't it.
   const of = parts.indexOf("of");
@@ -120,9 +124,12 @@ const rewriteName = (
     if (
       start % 2 === 0 &&
       wanted.length > 0 &&
-      wanted.every((word, k) => lookupKey(parts[start + 2 * k] ?? "") === word)
+      wanted.every((word, k) => spelled(parts[start + 2 * k] ?? "") === word)
     ) {
       const end = start + 2 * wanted.length - 1;
+      if (parts.slice(start, end).join("").toLowerCase() === as.toLowerCase()) {
+        return opening;
+      }
       return [...parts.slice(0, start), as, ...parts.slice(end)].join("");
     }
   }
@@ -156,12 +163,28 @@ export const nameBase = (
   return undefined;
 };
 
+/**
+ * The base to link of those spelled like it: the one the opening writes with
+ * the same capitals (`Anglais` the person, not `anglais`), else the first.
+ */
+export const pickLink = (
+  opening: string,
+  links: ReadonlyArray<Link>,
+): Link | undefined =>
+  links.find(
+    ({ lemma }) =>
+      rewriteName(opening, lemma, lemma, (word) => word) !== undefined,
+  ) ?? links[0];
+
 /** Meanings copied from a base word, and the entries they were read from. */
 type Meanings = {
   readonly meanings: ReadonlyArray<string>;
   readonly from: ReadonlyArray<number>;
-  /** The base `see` may link, or the word it is only a link to. */
-  readonly link?: Link;
+  /**
+   * The entries `see` may link, best first: the base's, or those of the word
+   * it is only a link to.
+   */
+  readonly links?: ReadonlyArray<Link>;
 };
 const NONE: Meanings = { meanings: [], from: [] };
 
@@ -252,7 +275,7 @@ export const copyDerivedMeanings = ({
     }
     const samePos = all.filter((e) => e.source_pos === sourcePos);
     const otherPos = all.filter((e) => e.source_pos !== sourcePos);
-    const link = linkOf((samePos[0] ?? otherPos[0]!).id);
+    const links = [...samePos, ...otherPos].map((entry) => linkOf(entry.id));
     for (const group of [samePos, otherPos]) {
       const from: Array<number> = [];
       const meanings = group.flatMap((entry) => {
@@ -267,7 +290,7 @@ export const copyDerivedMeanings = ({
         return own;
       });
       if (meanings.length > 0)
-        return { meanings: [...new Set(meanings)], from, link };
+        return { meanings: [...new Set(meanings)], from, links };
       const viaChain = follow(
         group.flatMap((entry) =>
           [...(derivedByEntry.get(entry.id)?.values() ?? [])].flatMap(
@@ -275,7 +298,7 @@ export const copyDerivedMeanings = ({
           ),
         ),
       );
-      if (viaChain.meanings.length > 0) return { ...viaChain, link };
+      if (viaChain.meanings.length > 0) return { ...viaChain, links };
     }
     return NONE;
   };
@@ -307,7 +330,8 @@ export const copyDerivedMeanings = ({
       // The base is a link for the rest.
       let opening = gloss.replace(/[\s.,;:]+$/, "");
       const see: Array<string> = [];
-      for (const { link } of found) {
+      for (const { links = [] } of found) {
+        const link = pickLink(opening, links);
         if (link === undefined || see.includes(link.lemma)) continue;
         const named = nameBase(opening, link, naming.reflexiveParticles);
         if (named === undefined) continue;

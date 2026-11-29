@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { briefMeanings, nameBase } from "./derived.ts";
+import { briefMeanings, nameBase, pickLink } from "./derived.ts";
 
 describe("briefMeanings", () => {
   it("takes up to three short meanings", () => {
@@ -83,6 +83,22 @@ describe("nameBase", () => {
     expect(
       nameBase("diminutive of das Feuer", link("Feuer", "das Feuer")),
     ).toBe("diminutive of das Feuer");
+  });
+
+  it("keeps the opening's capitals", () => {
+    expect(nameBase("abbreviation of Don", link("don"))).toBe(
+      "abbreviation of Don",
+    );
+  });
+
+  it("links the base written with the same capitals", () => {
+    const links = [link("anglais"), link("Anglais")];
+    expect(pickLink("female equivalent of Anglais", links)?.lemma).toBe(
+      "Anglais",
+    );
+    expect(pickLink("female equivalent of ANGLAIS", links)?.lemma).toBe(
+      "anglais",
+    );
   });
 
   it("is undefined for a base the opening doesn't name", () => {
