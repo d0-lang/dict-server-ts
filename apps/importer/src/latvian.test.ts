@@ -31,17 +31,35 @@ const LINES = [
   {
     word: "sākas",
     pos: "noun",
-    senses: [{ glosses: ["origin"], tags: ["archaic"] }],
+    senses: [
+      {
+        glosses: ["origin"],
+        raw_glosses: ["(archaic) origin"],
+        tags: ["archaic"],
+      },
+    ],
   },
   {
     word: "sākties",
     pos: "verb",
-    senses: [{ glosses: ["to take after"], tags: ["archaic"] }],
+    senses: [
+      {
+        glosses: ["to take after"],
+        raw_glosses: ["(archaic) to take after"],
+        tags: ["archaic"],
+      },
+    ],
   },
   {
     word: "zupiņa",
     pos: "noun",
-    senses: [{ glosses: ["broth"], tags: ["obsolete"] }],
+    senses: [
+      {
+        glosses: ["broth"],
+        raw_glosses: ["(obsolete) broth"],
+        tags: ["obsolete"],
+      },
+    ],
   },
   {
     word: "sākt",

@@ -1,4 +1,5 @@
 import { Exit, Schema } from "effect";
+import { withoutLeakedTags } from "./leakedTags.ts";
 
 /**
  * The subset of a raw wiktextract JSONL line the importer reads. Unknown keys
@@ -65,7 +66,12 @@ export const WiktextractEntry = Schema.Struct({
   sounds: Schema.optionalKey(Schema.Array(WiktextractSound)),
   /** The headword line's templates (`ja-verb-suru` for a Japanese する-verb). */
   head_templates: Schema.optionalKey(
-    Schema.Array(Schema.Struct({ name: Schema.String })),
+    Schema.Array(
+      Schema.Struct({
+        name: Schema.String,
+        args: Schema.optionalKey(Schema.Unknown),
+      }),
+    ),
   ),
 });
 export type WiktextractEntry = typeof WiktextractEntry.Type;
@@ -111,5 +117,5 @@ export const parseLine = (
     return "other-language"; // the code only appeared nested (e.g. in translations)
   }
   const decoded = decodeEntry(value);
-  return Exit.isSuccess(decoded) ? decoded.value : "invalid";
+  return Exit.isSuccess(decoded) ? withoutLeakedTags(decoded.value) : "invalid";
 };

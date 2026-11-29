@@ -15,6 +15,18 @@ const tempDir = Effect.acquireRelease(
 const lemmas = (db: Parameters<typeof findEntriesByForm>[0], word: string) =>
   findEntriesByForm(db, word).map((e) => `${e.lemma}/${e.pos}`);
 
+/** A sense as an extract has it: one tagged out of use says so in its label. */
+const labelled = (sense: {
+  glosses: ReadonlyArray<string>;
+  tags: ReadonlyArray<string>;
+  [key: string]: unknown;
+}) => {
+  const tag = sense.tags.find((t) => t === "obsolete" || t === "archaic");
+  return tag === undefined
+    ? sense
+    : { ...sense, raw_glosses: [`(${tag}) ${sense.glosses[0]}`] };
+};
+
 describe("importWiktextract", () => {
   it.effect("gives derived words self-contained entries", () =>
     Effect.gen(function* () {
@@ -161,10 +173,8 @@ describe("importWiktextract", () => {
           senses,
           forms: forms.map((form) => ({ form, source: "declension" })),
         });
-      const sense = (gloss: string, ...tags: ReadonlyArray<string>) => ({
-        glosses: [gloss],
-        tags,
-      });
+      const sense = (gloss: string, ...tags: ReadonlyArray<string>) =>
+        labelled({ glosses: [gloss], tags });
       yield* Effect.promise(() =>
         writeFile(
           input,
@@ -227,10 +237,8 @@ describe("importWiktextract", () => {
       const input = join(dir, "ru.jsonl");
       const line = (word: string, pos: string, ...senses: Array<object>) =>
         JSON.stringify({ word, pos, lang_code: "ru", senses });
-      const sense = (gloss: string, ...tags: ReadonlyArray<string>) => ({
-        glosses: [gloss],
-        tags,
-      });
+      const sense = (gloss: string, ...tags: ReadonlyArray<string>) =>
+        labelled({ glosses: [gloss], tags });
       yield* Effect.promise(() =>
         writeFile(
           input,
@@ -270,11 +278,15 @@ describe("importWiktextract", () => {
             line("сев.", "adj", sense("northern")),
             line("сев", "noun", sense("an old measure", "archaic")),
             // an obsolete pointer worded as one still links
-            line("добру", "adj", {
-              glosses: ["old dative of добрый"],
-              tags: ["obsolete"],
-              links: [["добрый", "добрый#Russian"]],
-            }),
+            line(
+              "добру",
+              "adj",
+              labelled({
+                glosses: ["old dative of добрый"],
+                tags: ["obsolete"],
+                links: [["добрый", "добрый#Russian"]],
+              }),
+            ),
           ].join("\n"),
         ),
       );
@@ -669,11 +681,12 @@ describe("importWiktextract", () => {
           senses: ReadonlyArray<object>,
           extra: object = {},
         ) => JSON.stringify({ word, pos, lang_code: "de", senses, ...extra });
-        const alt = (target: string, ...tags: Array<string>) => ({
-          glosses: [`alternative form of ${target}`],
-          tags: ["alt-of", "alternative", ...tags],
-          alt_of: [{ word: target }],
-        });
+        const alt = (target: string, ...tags: Array<string>) =>
+          labelled({
+            glosses: [`alternative form of ${target}`],
+            tags: ["alt-of", "alternative", ...tags],
+            alt_of: [{ word: target }],
+          });
         yield* Effect.promise(() =>
           writeFile(
             input,
