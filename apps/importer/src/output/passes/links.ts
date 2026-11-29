@@ -104,9 +104,8 @@ export const resolveFormOf = ({
          ))
          OR (p.pointer = 1 AND e.source_pos = p.source_pos AND NOT EXISTS (
            SELECT 1 FROM forms reached
-           JOIN forms target ON target.entry_id = reached.entry_id
-           WHERE reached.form = p.form
-             AND target.form = p.lemma AND target.source = ${FormSource.Lemma}
+           JOIN lemma_rows target ON target.entry_id = reached.entry_id
+           WHERE reached.form = p.form AND target.form = p.lemma
          )))`,
     ).changes;
   let added = resolveLinks("p.marked = 0");

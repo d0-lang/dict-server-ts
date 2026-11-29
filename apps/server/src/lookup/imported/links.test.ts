@@ -221,6 +221,64 @@ describe("importWiktextract", () => {
     }).pipe(Effect.scoped),
   );
 
+  it.effect("lets an old entry change nothing of a living one", () =>
+    Effect.gen(function* () {
+      const dir = yield* tempDir;
+      const input = join(dir, "ru.jsonl");
+      const line = (word: string, pos: string, ...senses: Array<object>) =>
+        JSON.stringify({ word, pos, lang_code: "ru", senses });
+      const sense = (gloss: string, ...tags: ReadonlyArray<string>) => ({
+        glosses: [gloss],
+        tags,
+      });
+      yield* Effect.promise(() =>
+        writeFile(
+          input,
+          [
+            line("елка", "noun", sense("spruce")),
+            // its plain spelling is the living word's
+            line("ёлка", "noun", sense("old tree", "obsolete")),
+            line("добрый", "adj", sense("kind")),
+            // an old comparative joins no living entry
+            line("добрее", "adj", sense("very kind")),
+            JSON.stringify({
+              word: "добрее",
+              pos: "adj",
+              lang_code: "ru",
+              etymology_number: 2,
+              senses: [
+                sense(
+                  "comparative degree of добрый",
+                  "obsolete",
+                  "comparative",
+                ),
+              ],
+            }),
+            // an obsolete pointer worded as one still links
+            line("добру", "adj", {
+              glosses: ["old dative of добрый"],
+              tags: ["obsolete"],
+              links: [["добрый", "добрый#Russian"]],
+            }),
+          ].join("\n"),
+        ),
+      );
+      const out = join(dir, "ru_en.sqlite");
+      yield* importWiktextract({ lang: "ru", input, out, grammar: [] });
+      const db = yield* openDictionary(out);
+      const senses = (word: string) =>
+        findEntriesByForm(db, word).map((e) => [
+          e.lemma,
+          ...e.senses.map((s) => s.glosses[0]),
+        ]);
+
+      assert.deepStrictEqual(senses("елка"), [["елка", "spruce"]]);
+      assert.deepStrictEqual(senses("ёлка"), [["ёлка", "old tree"]]);
+      assert.deepStrictEqual(senses("добрее"), [["добрее", "very kind"]]);
+      assert.deepStrictEqual(senses("добру"), [["добрый", "kind"]]);
+    }).pipe(Effect.scoped),
+  );
+
   it.effect("says an agent noun's opening alone, and links the base", () =>
     Effect.gen(function* () {
       const dir = yield* tempDir;

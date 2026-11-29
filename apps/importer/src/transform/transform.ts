@@ -106,6 +106,8 @@ export type ImportEntry = {
   readonly conjugates?: true;
   /** Of a spelled reflexive: forms it gets even when another entry has them. */
   readonly sharedForms?: ReadonlyArray<string>;
+  /** `features` are final: no earlier line's grammar is taken over. */
+  readonly settledFeatures?: true;
   /** Of an out-of-use entry: none of its senses is obsolete (`outOfUseEntries`). */
   readonly archaicOnly?: true;
   /** For a reflexive entry (`bawić się`), the verb it belongs to (`bawić`). */
@@ -556,6 +558,18 @@ const isPureLink = (
   return gloss === undefined || !isOwnEntryGloss(gloss, rules.ownEntryForms);
 };
 
+/** The word a gloss without a `form-of` tag points at ("old dative of prosty"). */
+const pointerTarget = (
+  rules: LanguageRules,
+  sense: WiktextractSense,
+): string | undefined => {
+  const gloss = senseGloss(sense);
+  return gloss === undefined || sense.glosses?.length !== 1
+    ? undefined
+    : (grammarPointerTarget(rules, gloss, sense.links ?? []) ??
+        languagePointerTarget(rules, gloss, sense.links ?? []));
+};
+
 const classifySense = (
   rules: LanguageRules,
   lemma: string,
@@ -566,11 +580,13 @@ const classifySense = (
   if (reason !== undefined) return { kind: "skip", reason };
   const gloss = senseGloss(sense);
   // A phrase keeps its obsolete senses: its words answer it anyway, and the
-  // sentence finds it by them (`ломберный стол`).
+  // sentence finds it by them (`ломберный стол`). A link stays, tagged
+  // (`form-of`) or only worded so.
   if (
     tags.includes("obsolete") &&
     !lemma.includes(" ") &&
-    !isPureLink(rules, lemma, sense)
+    !isPureLink(rules, lemma, sense) &&
+    pointerTarget(rules, sense) === undefined
   ) {
     return { kind: "skip", reason: "obsolete" };
   }
@@ -600,13 +616,9 @@ const classifySense = (
   if (glossPath(rules, sense).length === 0) {
     return { kind: "skip", reason: "placeholder" };
   }
-  if (sense.glosses?.length === 1) {
-    const target =
-      grammarPointerTarget(rules, gloss, sense.links ?? []) ??
-      languagePointerTarget(rules, gloss, sense.links ?? []);
-    if (target !== undefined) {
-      return { kind: "link", targets: [lookupKey(target)], pointer: true };
-    }
+  const target = pointerTarget(rules, sense);
+  if (target !== undefined) {
+    return { kind: "link", targets: [lookupKey(target)], pointer: true };
   }
   return { kind: "gloss", gloss };
 };

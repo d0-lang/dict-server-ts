@@ -40,7 +40,12 @@ const DEFAULT_BATCH_SIZE = 1000;
 
 /** The reading a line's entry got, whichever entry it made. */
 const resultReading = (result: TransformResult): string | undefined =>
-  [result.entry, result.laterEntry, result.historicalEntry]
+  [
+    result.entry,
+    result.laterEntry,
+    result.historicalEntry,
+    ...(result.outOfUseEntries ?? []),
+  ]
     .find((entry) => entry !== undefined)
     ?.pronunciations.find((p) => p.kind === "reading")?.value;
 

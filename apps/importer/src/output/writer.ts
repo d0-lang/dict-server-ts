@@ -236,9 +236,27 @@ export const makeWriter = (
    * wiktextract splits some entries over several lines.
    */
   const grammarOf = (entry: ImportEntry): string | undefined => {
+    if (entry.settledFeatures === true) return entry.features;
     const word = `${entry.lemma}\u0000${entry.sourcePos}\u0000${entry.etymology}`;
     if (entry.features !== undefined) lastFeatures.set(word, entry.features);
     return entry.features ?? lastFeatures.get(word);
+  };
+
+  /**
+   * An entry written later, with the grammar it would get now: a later line
+   * of its word may have another. An archaic one's grammar isn't passed on.
+   */
+  const settled = (entry: ImportEntry): ImportEntry => {
+    const word = `${entry.lemma}\u0000${entry.sourcePos}\u0000${entry.etymology}`;
+    const features =
+      entry.archaicOnly === true
+        ? (entry.features ?? lastFeatures.get(word))
+        : grammarOf(entry);
+    return {
+      ...entry,
+      ...(features === undefined ? {} : { features }),
+      settledFeatures: true,
+    };
   };
 
   /** verb + pos + etymology + grammar -> the forms its lines list, and its entries */
@@ -481,7 +499,9 @@ export const makeWriter = (
         if (item.historicalEntry !== undefined) {
           historicalEntries.push(item.historicalEntry);
         }
-        outOfUseEntries.push(...(item.outOfUseEntries ?? []));
+        for (const entry of item.outOfUseEntries ?? []) {
+          outOfUseEntries.push(settled(entry));
+        }
         if (item.laterEntry !== undefined) laterEntries.push(item.laterEntry);
         if (item.suffixReflexive !== undefined) {
           suffixReflexives.push(item.suffixReflexive);
@@ -823,6 +843,24 @@ export const makeWriter = (
     }
   });
 
+  /**
+   * The spellings added last (`ёлка` -> `елка`, an abbreviation without its
+   * period) of out-of-use entries, where another entry has them.
+   */
+  const takeSharedSpellings = () =>
+    sqlite.run(
+      `DELETE FROM forms WHERE (form, entry_id) IN (
+         SELECT own.form, own.entry_id
+         FROM out_of_use CROSS JOIN forms own ON own.entry_id = out_of_use.id
+         WHERE own.source IN (${FormSource.LetterVariant}, ${FormSource.Abbreviation})
+           AND EXISTS (
+             SELECT 1 FROM forms other
+             WHERE other.form = own.form
+               AND other.entry_id NOT IN (SELECT id FROM out_of_use)
+           )
+       )`,
+    );
+
   const markSpelled = sqlite.prepare(
     `UPDATE forms SET source = ${FormSource.Spelled}
      WHERE form = ? AND entry_id = ? AND source != ${FormSource.Lemma}`,
@@ -904,6 +942,7 @@ export const makeWriter = (
       addUnspacedAbbreviations(ctx);
       addAbbreviations(ctx);
       addLetterVariants(ctx);
+      takeSharedSpellings();
     })();
     sqlite.run("DROP TABLE form_of_pending");
     sqlite.run("DROP TABLE form_of_sounds");
