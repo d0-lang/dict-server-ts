@@ -57,7 +57,7 @@ export const headwordOf = (
   featureText: string | null | undefined,
 ): Headword => {
   const features = parseFeatures(featureText);
-  const { articles, labels } = language.headword;
+  const { articles, labels, labelSpellings } = language.headword;
   // A lemma may already start with one (`die Alten`, `der wahre Jakob`).
   const hasArticle =
     articles !== undefined &&
@@ -75,7 +75,14 @@ export const headwordOf = (
     labels: shown.flatMap((name) => {
       const values = valuesIn(features, name);
       return values.length > 0
-        ? [values.map((value) => FEATURE_LABELS[value] ?? value).join("/")]
+        ? [
+            values
+              .map(
+                (value) =>
+                  labelSpellings[value] ?? FEATURE_LABELS[value] ?? value,
+              )
+              .join("/"),
+          ]
         : [];
     }),
   };

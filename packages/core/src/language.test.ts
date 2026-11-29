@@ -11,6 +11,7 @@ describe("language records", () => {
       "it",
       "ja",
       "ko",
+      "lv",
       "pl",
       "ru",
       "uk",
@@ -25,6 +26,8 @@ describe("language records", () => {
     assert.deepStrictEqual(language.import, {
       historicalStages: [],
       standardPronNotes: [],
+      derivedWords: [],
+      declensions: [],
       untrustedFormTags: [],
       ownEntryForms: [],
       pointerWords: [],
@@ -65,6 +68,7 @@ describe("language records", () => {
     assert.strictEqual(language.elision, false);
     assert.deepStrictEqual(language.headword, {
       labels: ["Gender", "Animacy", "Aspect", "Number"],
+      labelSpellings: {},
       otherSpellings: false,
     });
   });
@@ -92,7 +96,7 @@ describe("language records", () => {
   it("names the file and the known codes when a record is missing", () => {
     assert.throws(
       () => readLanguage("xx"),
-      /known: de, es, fr, it, ja, ko, pl, ru/,
+      /known: de, es, fr, it, ja, ko, lv, pl, ru/,
     );
   });
 });

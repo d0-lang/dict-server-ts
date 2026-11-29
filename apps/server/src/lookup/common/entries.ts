@@ -140,7 +140,9 @@ const dropRedundantSynonyms = (
  *    with the same lemma, so `поширені` gives `поширений` "widespread" before
  *    "participle of поширити: to widen". A verb that is no participle keeps
  *    its place: German `erhalten` "to receive" before the adjective, and
- *    Russian `звучать`, which the dump also lists as an adjective.
+ *    Russian `звучать`, which the dump also lists as an adjective. An entry
+ *    with the `Participle` feature comes after the form's other words:
+ *    Latvian `gribētos` gives `gribēties` "would like" before `gribēts`.
  * 5. Import order (`entries.id`): grammar-file entries, then the dump's order.
  */
 const rankedIds = (
@@ -156,7 +158,8 @@ const rankedIds = (
     .query<{ id: number }, [string, number, number, number, number, number]>(
       `SELECT f.entry_id AS id FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND (?3 = 1 OR f.source <> ${FormSource.Abbreviation})
-         AND ${notAnAcronym("?1", "?2", `(?3 = 1 OR o.source <> ${FormSource.Abbreviation})`)}
+         AND f.source <> ${FormSource.Spelled}
+         AND ${notAnAcronym("?1", "?2", `(?3 = 1 OR o.source <> ${FormSource.Abbreviation}) AND o.source <> ${FormSource.Spelled}`)}
        ORDER BY
          CASE
            WHEN ?2 = ${CaseClass.AllCaps} THEN e.case_class <> ${CaseClass.AllCaps}
@@ -184,6 +187,8 @@ const rankedIds = (
              SELECT 1 FROM forms af JOIN entries ae ON ae.id = af.entry_id
              WHERE af.form = ?1 AND ae.pos = 'ADJ' AND ae.lemma = e.lemma
            ),
+         -- a participle after the other words the form belongs to
+         COALESCE(e.features, '') LIKE '%Participle=%',
          e.id`,
     )
     .all(

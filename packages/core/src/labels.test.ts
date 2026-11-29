@@ -26,9 +26,12 @@ describe("label explanations", () => {
         language.context.analyzer?.formEndings.map((ending) => ending.label),
       );
       const labels = readLabels(language);
+      // A language's own spellings of feature labels (`-ot`).
+      const spelled = new Set(Object.values(language.headword.labelSpellings));
       for (const label of Object.keys(labels)) {
         assert.isTrue(
           forms.has(label) ||
+            spelled.has(label) ||
             label.split("/").every((part) => SINGLE.has(part)),
           `${code}: ${label}`,
         );

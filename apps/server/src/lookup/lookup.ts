@@ -14,6 +14,7 @@ import {
 } from "./common/entries.ts";
 import { findEntriesWithCompounds } from "./features/compounds/lookup.ts";
 import { elidedResult } from "./features/elision.ts";
+import { negatedResult } from "./features/negationPrefix.ts";
 import { orderByNeighbours } from "./features/neighbours.ts";
 import {
   capitalisedInside,
@@ -50,8 +51,10 @@ type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
 
 /**
  * The word's own entries: by its forms, or by its parts as a compound, or as
- * an elided word and the word it is written onto (`l'homme`), where the
- * language writes them as one (`features/elision.ts`).
+ * the negation and the word it is written onto (`nesanāca`,
+ * `features/negationPrefix.ts`), or as an elided word and the word it is
+ * written onto (`l'homme`), where the language writes them as one
+ * (`features/elision.ts`).
  */
 const ownEntries = (
   db: DictionaryDb,
@@ -59,12 +62,16 @@ const ownEntries = (
   word: string,
   capitals?: Capitals,
 ): LookupResult => {
-  const whole = findEntriesWithCompounds(
+  const found = findEntriesWithCompounds(
     db,
     word,
     compoundRules(language),
     capitals,
   );
+  const whole =
+    negatedResult(db, language.negationPrefix, word, found, (rest) =>
+      ownEntries(db, language, rest, capitals),
+    ) ?? found;
   if (!language.elision) return whole;
   return (
     elidedResult(db, word, whole, (host) =>

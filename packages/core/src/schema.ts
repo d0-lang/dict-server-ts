@@ -169,6 +169,12 @@ export const FormSource = {
    * it is the word itself, so it ranks with the lemma
    */
   Redirect: 6,
+  /**
+   * a form of the entry that a word spelled from it shows instead
+   * (`derivedWords`: `izmantojot` on `izmantot`): lookups of the form skip
+   * this row, phrase matching counts it, so `ņēmis vērā` finds `ņemt vērā`
+   */
+  Spelled: 7,
 } as const;
 export type FormSource = (typeof FormSource)[keyof typeof FormSource];
 

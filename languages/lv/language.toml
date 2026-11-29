@@ -1,0 +1,540 @@
+#:schema ../../spec/language.schema.json
+# Latvian. Started from Polish's record and checked against the Latvian dump
+# (data/raw/lv.jsonl, 134,448 lines) and corpus; settings left out take their
+# defaults (spec/language.schema.json). The profile and iteration log are in
+# profile.md.
+
+code = "lv"
+name = "Latvian"
+target = "en"
+# The negation is written onto the word (`nezinu` "I don't know", `nesanāca`
+# "it didn't work out"), and Wiktionary has a page for few of them (327 corpus
+# words of r5 without an entry are ne + a word with one): those are shown as
+# `ne` and the word.
+negationPrefix = "ne"
+# A few verb tables mark the long o's sound with ō (`ripōju`, `ripōts` of
+# `ripot`; 67 forms), which Latvian text writes o.
+optionalLetters = [["ō", "o"]]
+
+[import]
+# No sense, form or sound carries an Old Latvian tag.
+historicalStages = []
+# A reflexive verb is the verb with a suffix (`sākt` "to begin", `sākties`
+# "to begin" of something that begins by itself), and Wiktionary has an entry
+# for 111 of them against 3,249 verbs with a table, so `sākās`,
+# `beidzās`, `mainās` and `izveidojās` had no entry (about 400 corpus words of
+# r0, 174 word types). Each verb with a table gets "reflexive of sākt" with the
+# verb's meanings, where the dump has no reflexive of its own. The suffix
+# replaces the person ending (a second person ending in a long vowel or o
+# takes -jies: `runā`, `runājies`): -u > -os (`sāku`, `sākos`), -i > -ies, the
+# third person's -a > -ās (`sāka`, `sākās`), a long vowel takes -jas
+# (`runā`, `runājas`), a bare stem -as (`sāk`, `sākas`); plurals and other
+# persons add -ies (`sākam`, `sākamies`); the future -s > -sies, the
+# conditional -tu > -tos, the active participle -is > -ies (`sācis`, `sācies`),
+# the adverbial -ot > -oties and -dams > -damies. Reflexives whose meaning
+# drifted from the verb's (`izdoties` "to succeed", `izrādīties` "to turn out")
+# have grammar-file lines, which come first.
+[import.reflexiveSuffix]
+infinitive = { ending = "t", reflexive = "ties" }
+rules = [
+  { tags = ["first-person", "singular"], ending = "u", reflexive = "os" },
+  { tags = ["second-person", "singular"], ending = "i", reflexive = "ies" },
+  { tags = ["second-person", "singular"], ending = "ā", reflexive = "ājies" },
+  { tags = ["second-person", "singular"], ending = "ē", reflexive = "ējies" },
+  { tags = ["second-person", "singular"], ending = "o", reflexive = "ojies" },
+  { tags = ["second-person", "singular"], ending = "", reflexive = "ies" },
+  { tags = ["first-person", "plural"], ending = "", reflexive = "ies" },
+  { tags = ["second-person", "plural"], ending = "", reflexive = "ies" },
+  { tags = ["third-person", "future"], ending = "s", reflexive = "sies" },
+  { tags = ["third-person"], ending = "a", reflexive = "ās" },
+  { tags = ["third-person"], ending = "ā", reflexive = "ājas" },
+  { tags = ["third-person"], ending = "ē", reflexive = "ējas" },
+  { tags = ["third-person"], ending = "o", reflexive = "ojas" },
+  { tags = ["third-person", "present"], ending = "", reflexive = "as" },
+  { tags = ["debitive"], ending = "a", reflexive = "ās" },
+  { tags = ["debitive"], ending = "ā", reflexive = "ājas" },
+  { tags = ["debitive"], ending = "o", reflexive = "ojas" },
+  { tags = ["debitive"], ending = "", reflexive = "as" },
+  # kept though the participle in -ts has the same spelling: `gribētos` is
+  # read as "would like" (gribēties) first
+  { tags = ["conditional", "present"], ending = "tu", reflexive = "tos", keepsShared = true },
+  { tags = ["participle", "active", "past"], ending = "is", reflexive = "ies" },
+  { tags = ["participle"], ending = "dams", reflexive = "damies" },
+  { tags = ["participle"], ending = "ot", reflexive = "oties" },
+  { tags = ["renarrative", "present"], ending = "ot", reflexive = "oties" },
+]
+
+# Words spelled from another by a regular rule, which English Wiktionary has
+# few pages for: a word gets an entry of its own, labelled, with one short
+# sense that links its base ("-ot form of izmantot: to use, to utilise, to
+# employ"; `meanings`), where the dump has none, and the forms no other entry
+# has. The label says what the form does (labels.toml), so the sense needn't. Of the rules of one kind, the first that fits
+# applies. Counted on corpus r5's words without an entry: verbal nouns 685,
+# participles about 430, diminutives about 440, agent nouns among the rest.
+
+# Verbal nouns: the infinitive without -t(ies) and -šana(s) (`runāt` ->
+# `runāšana` "speaking", `ierasties` -> `ierašanās` "arrival"). A stem's last
+# s or z goes into the š (`ēst` -> `ēšana`, `atgriezties` -> `atgriešanās`).
+# Verb tables list the -šana word for 918 verbs only. -šana declines as a
+# feminine noun of the 4th declension (without the rare locative plural
+# -šanās, which is the reflexive's own word), -šanās only in a few cases.
+[[import.derivedWords]]
+kind = "verbal noun"
+of = "VERB"
+ending = "ties"
+shifts = [["s", ""], ["z", ""]]
+lemma = "šanās"
+endings = ["šanās", "šanos"]
+pos = "NOUN"
+features = { VerbForm = "Vnoun", Gender = "Fem" }
+gloss = "verbal noun of"
+
+[[import.derivedWords]]
+kind = "verbal noun"
+of = "VERB"
+ending = "t"
+shifts = [["s", ""], ["z", ""]]
+lemma = "šana"
+endings = ["šana", "šanas", "šanai", "šanu", "šanā", "šanām"]
+pos = "NOUN"
+features = { VerbForm = "Vnoun", Gender = "Fem" }
+gloss = "verbal noun of"
+
+# Participles, from the verb's table row, which is the dictionary form; they
+# decline like adjectives (definite forms in -ais, -ā too), and tables list
+# one form. Each kind has its own label, its ending (`labelSpellings`), which
+# labels.toml explains: "participle" alone doesn't tell a learner what it does.
+# Present active, -ošs (`runājošs` "speaking, who speaks").
+[[import.derivedWords]]
+kind = "present active participle"
+of = "VERB"
+row = ["participle"]
+ending = "ošs"
+endings = ["ošs", "oša", "ošam", "ošu", "ošā", "oši", "ošiem", "ošus", "ošos", "ošas", "ošai", "ošām", "ošās", "ošais", "ošajam", "ošo", "ošajā", "ošie", "ošajiem", "ošajos", "ošajai", "ošajām", "ošajās"]
+pos = "ADJ"
+features = { Participle = "PresAct" }
+gloss = "-ošs form of"
+
+# Most verb pages have no table, only the headword line's present and past
+# (`runāju`); from those: the present's stem (`runāj` + `ošs`).
+[[import.derivedWords]]
+kind = "present active participle"
+of = "VERB"
+ending = "t"
+stemRow = { tags = ["present"], ending = "u" }
+lemma = "ošs"
+endings = ["ošs", "oša", "ošam", "ošu", "ošā", "oši", "ošiem", "ošus", "ošos", "ošas", "ošai", "ošām", "ošās", "ošais", "ošajam", "ošo", "ošajā", "ošie", "ošajiem", "ošajos", "ošajai", "ošajām", "ošajās"]
+pos = "ADJ"
+features = { Participle = "PresAct" }
+gloss = "-ošs form of"
+
+# Present passive, -ams or -āms (`runājams` "which is or can be spoken";
+# not `runājam`, the adverbial -am form).
+[[import.derivedWords]]
+kind = "present passive participle"
+of = "VERB"
+row = ["participle"]
+ending = "ams"
+# not the -dams row, which tables list first (`runādams`, `runājams`)
+unlessEnding = ["dams"]
+endings = ["ams", "ama", "amam", "amu", "amā", "ami", "amiem", "amus", "amos", "amas", "amai", "amām", "amās", "amais", "amajam", "amo", "amajā", "amie", "amajiem", "amajos", "amajai", "amajām", "amajās"]
+pos = "ADJ"
+features = { Participle = "PresPass" }
+gloss = "-ams form of"
+
+[[import.derivedWords]]
+kind = "present passive participle"
+of = "VERB"
+row = ["participle"]
+ending = "āms"
+endings = ["āms", "āma", "āmam", "āmu", "āmā", "āmi", "āmiem", "āmus", "āmos", "āmas", "āmai", "āmām", "āmās", "āmais", "āmajam", "āmo", "āmajā", "āmie", "āmajiem", "āmajos", "āmajai", "āmajām", "āmajās"]
+pos = "ADJ"
+features = { Participle = "PresPass" }
+gloss = "-ams form of"
+
+# Past passive, -ts (`runāts` "spoken"; `saistīts`, `saistīta`).
+[[import.derivedWords]]
+kind = "past passive participle"
+of = "VERB"
+row = ["participle", "passive", "past"]
+ending = "ts"
+endings = ["ts", "ta", "tam", "tu", "tā", "ti", "tiem", "tus", "tos", "tas", "tai", "tām", "tās", "tais", "tajam", "to", "tajā", "tie", "tajiem", "tajos", "tajai", "tajām", "tajās"]
+pos = "ADJ"
+features = { Participle = "PastPass" }
+gloss = "-ts form of"
+
+# Without a table: the infinitive with -s (`palikt` -> `palikts`), without
+# -tu, which is the conditional first (`paliktu` "would stay").
+[[import.derivedWords]]
+kind = "past passive participle"
+of = "VERB"
+ending = "t"
+lemma = "ts"
+endings = ["ts", "ta", "tam", "tā", "ti", "tiem", "tus", "tos", "tas", "tai", "tām", "tās", "tais", "tajam", "to", "tajā", "tie", "tajiem", "tajos", "tajai", "tajām", "tajās"]
+pos = "ADJ"
+features = { Participle = "PastPass" }
+gloss = "-ts form of"
+
+# Past active, -is, -usi (`runājis` "having spoken", `palicis`), which
+# declines on the stem of the past (`paliku` -> `palikuša`, `palikušas`).
+[[import.derivedWords]]
+kind = "past active participle"
+of = "VERB"
+row = ["active", "participle", "past"]
+ending = "is"
+stemRow = { tags = ["first-person", "indicative", "past", "singular"], ending = "u" }
+endings = ["uša", "ušam", "ušu", "ušā", "uši", "ušiem", "ušus", "ušos", "usi", "ušas", "ušai", "ušām", "ušās", "ušais", "ušajam", "ušo", "ušajā", "ušie", "ušajiem", "ušajos", "ušajai", "ušajām", "ušajās"]
+pos = "ADJ"
+features = { Participle = "PastAct" }
+gloss = "-is form of"
+
+# Without a table: the past's stem, k and g turning c and dz before -is
+# (`paliku` -> `palicis`, `palikuša`; `sniedzu`, `sniedzis`).
+[[import.derivedWords]]
+kind = "past active participle"
+of = "VERB"
+ending = "t"
+stemRow = { tags = ["past"], ending = "u" }
+lemma = "is"
+lemmaShifts = [["k", "c"], ["g", "dz"]]
+endings = ["uša", "ušam", "ušu", "ušā", "uši", "ušiem", "ušus", "ušos", "usi", "ušas", "ušai", "ušām", "ušās", "ušais", "ušajam", "ušo", "ušajā", "ušie", "ušajiem", "ušajos", "ušajai", "ušajām", "ušajās"]
+pos = "ADJ"
+features = { Participle = "PastAct" }
+gloss = "-is form of"
+
+# -dams, -dama: while doing, of the subject (`runādams` "speaking, as he
+# speaks"); declines for gender and number only.
+[[import.derivedWords]]
+kind = "dams participle"
+of = "VERB"
+row = ["participle"]
+ending = "dams"
+endings = ["dams", "dama", "dami", "damas"]
+pos = "VERB"
+features = { Participle = "Semi" }
+gloss = "-dams form of"
+
+# Without a table: the infinitive's stem (`palikt` -> `palikdams`).
+[[import.derivedWords]]
+kind = "dams participle"
+of = "VERB"
+ending = "t"
+# not -st, whose stem may end in z before -dams (`mest`, `mezdams`): the
+# infinitive doesn't tell, and pages without a table don't say
+unlessEnding = ["st"]
+lemma = "dams"
+endings = ["dams", "dama", "dami", "damas"]
+pos = "VERB"
+features = { Participle = "Semi" }
+gloss = "-dams form of"
+
+# -ot: while doing, or reported speech (`runājot` "while speaking", "he is
+# said to speak"); it doesn't decline.
+[[import.derivedWords]]
+kind = "ot participle"
+of = "VERB"
+row = ["participle"]
+ending = "ot"
+endings = []
+pos = "VERB"
+features = { Participle = "Conv" }
+gloss = "-ot form of"
+
+# Without a table: the present's stem (`paliek` + `ot`).
+[[import.derivedWords]]
+kind = "ot participle"
+of = "VERB"
+ending = "t"
+stemRow = { tags = ["present"], ending = "u" }
+lemma = "ot"
+endings = []
+pos = "VERB"
+features = { Participle = "Conv" }
+gloss = "-ot form of"
+
+# The debitive: jā + the present's third person, "must" (`jārunā` "must
+# speak", `man ir jāstrādā` "I have to work"); it doesn't change. A form of the verb,
+# not a word: it shows the verb, with the `deb` label saying what jā- does. From the table's row,
+# else the headword line's last present form, which is the third person
+# (`palieku`, `paliec`, `paliek`); a line with the first person only (`-u`)
+# gives none, nor does a table's -ot row.
+[[import.derivedWords]]
+kind = "debitive"
+of = "VERB"
+row = ["debitive", "indicative"]
+ending = ""
+endings = []
+pos = "VERB"
+features = { Mood = "Nec" }
+meanings = "same"
+showsBase = true
+gloss = "debitive of"
+
+[[import.derivedWords]]
+kind = "debitive"
+of = "VERB"
+row = ["present"]
+lastRow = true
+unlessEnding = ["u", "ot"]
+ending = ""
+prefix = "jā"
+lemma = ""
+endings = []
+pos = "VERB"
+features = { Mood = "Nec" }
+meanings = "same"
+showsBase = true
+gloss = "debitive of"
+
+# Agent nouns, -tājs (`runātājs` "speaker", `skatītājs` "viewer"), with the
+# feminine -tāja's forms; for verbs whose stem ends in a vowel. First-
+# conjugation verbs take -ējs with sound changes (`braukt` -> `braucējs`),
+# which these rules leave out. The label says what -tājs does, so the sense
+# only links the verb.
+[[import.derivedWords]]
+kind = "agent noun"
+of = "VERB"
+ending = "āties"
+lemma = "ātājs"
+endings = ["ātājs", "ātāja", "ātājam", "ātāju", "ātājā", "ātāji", "ātājiem", "ātājus", "ātājos", "ātājas", "ātājai", "ātājām", "ātājās"]
+pos = "NOUN"
+features = { Derivation = "Agent" }
+meanings = "link"
+gloss = "one who does it, from"
+
+[[import.derivedWords]]
+kind = "agent noun"
+of = "VERB"
+ending = "āt"
+lemma = "ātājs"
+endings = ["ātājs", "ātāja", "ātājam", "ātāju", "ātājā", "ātāji", "ātājiem", "ātājus", "ātājos", "ātājas", "ātājai", "ātājām", "ātājās"]
+pos = "NOUN"
+features = { Derivation = "Agent" }
+meanings = "link"
+gloss = "one who does it, from"
+
+[[import.derivedWords]]
+kind = "agent noun"
+of = "VERB"
+ending = "ēties"
+lemma = "ētājs"
+endings = ["ētājs", "ētāja", "ētājam", "ētāju", "ētājā", "ētāji", "ētājiem", "ētājus", "ētājos", "ētājas", "ētājai", "ētājām", "ētājās"]
+pos = "NOUN"
+features = { Derivation = "Agent" }
+meanings = "link"
+gloss = "one who does it, from"
+
+[[import.derivedWords]]
+kind = "agent noun"
+of = "VERB"
+ending = "ēt"
+lemma = "ētājs"
+endings = ["ētājs", "ētāja", "ētājam", "ētāju", "ētājā", "ētāji", "ētājiem", "ētājus", "ētājos", "ētājas", "ētājai", "ētājām", "ētājās"]
+pos = "NOUN"
+features = { Derivation = "Agent" }
+meanings = "link"
+gloss = "one who does it, from"
+
+[[import.derivedWords]]
+kind = "agent noun"
+of = "VERB"
+ending = "īties"
+lemma = "ītājs"
+endings = ["ītājs", "ītāja", "ītājam", "ītāju", "ītājā", "ītāji", "ītājiem", "ītājus", "ītājos", "ītājas", "ītājai", "ītājām", "ītājās"]
+pos = "NOUN"
+features = { Derivation = "Agent" }
+meanings = "link"
+gloss = "one who does it, from"
+
+[[import.derivedWords]]
+kind = "agent noun"
+of = "VERB"
+ending = "īt"
+lemma = "ītājs"
+endings = ["ītājs", "ītāja", "ītājam", "ītāju", "ītājā", "ītāji", "ītājiem", "ītājus", "ītājos", "ītājas", "ītājai", "ītājām", "ītājās"]
+pos = "NOUN"
+features = { Derivation = "Agent" }
+meanings = "link"
+gloss = "one who does it, from"
+
+[[import.derivedWords]]
+kind = "agent noun"
+of = "VERB"
+ending = "oties"
+lemma = "otājs"
+endings = ["otājs", "otāja", "otājam", "otāju", "otājā", "otāji", "otājiem", "otājus", "otājos", "otājas", "otājai", "otājām", "otājās"]
+pos = "NOUN"
+features = { Derivation = "Agent" }
+meanings = "link"
+gloss = "one who does it, from"
+
+[[import.derivedWords]]
+kind = "agent noun"
+of = "VERB"
+ending = "ot"
+lemma = "otājs"
+endings = ["otājs", "otāja", "otājam", "otāju", "otājā", "otāji", "otājiem", "otājus", "otājos", "otājas", "otājai", "otājām", "otājās"]
+pos = "NOUN"
+features = { Derivation = "Agent" }
+meanings = "link"
+gloss = "one who does it, from"
+
+# Diminutives: small, or said with affection (`zupa` -> `zupiņa`, `upe` ->
+# `upīte`, `brālis` -> `brālītis`, `galds` -> `galdiņš`). k and g turn c and dz
+# before -iņ (`roka` -> `rociņa`, `zirgs` -> `zirdziņš`). Some nouns take
+# another suffix (`māte` -> `māmiņa`), which these rules leave out.
+[[import.derivedWords]]
+kind = "diminutive"
+of = "NOUN"
+gender = "Fem"
+ending = "a"
+shifts = [["k", "c"], ["g", "dz"]]
+lemma = "iņa"
+endings = ["iņa", "iņas", "iņai", "iņu", "iņā", "iņām", "iņās"]
+pos = "NOUN"
+features = { Degree = "Dim", Gender = "Fem" }
+gloss = "diminutive of"
+
+[[import.derivedWords]]
+kind = "diminutive"
+of = "NOUN"
+gender = "Fem"
+ending = "e"
+lemma = "īte"
+endings = ["īte", "ītes", "ītei", "īti", "ītē", "īšu", "ītēm", "ītēs"]
+pos = "NOUN"
+features = { Degree = "Dim", Gender = "Fem" }
+gloss = "diminutive of"
+
+[[import.derivedWords]]
+kind = "diminutive"
+of = "NOUN"
+gender = "Masc"
+ending = "is"
+lemma = "ītis"
+endings = ["ītis", "īša", "ītim", "īti", "ītī", "īši", "īšiem", "īšus", "īšos", "īšu"]
+pos = "NOUN"
+features = { Degree = "Dim", Gender = "Masc" }
+gloss = "diminutive of"
+
+[[import.derivedWords]]
+kind = "diminutive"
+of = "NOUN"
+gender = "Masc"
+ending = "us"
+shifts = [["k", "c"], ["g", "dz"]]
+lemma = "iņš"
+endings = ["iņš", "iņa", "iņam", "iņu", "iņā", "iņi", "iņiem", "iņus", "iņos"]
+pos = "NOUN"
+features = { Degree = "Dim", Gender = "Masc" }
+gloss = "diminutive of"
+
+[[import.derivedWords]]
+kind = "diminutive"
+of = "NOUN"
+gender = "Masc"
+ending = "s"
+shifts = [["k", "c"], ["g", "dz"]]
+lemma = "iņš"
+endings = ["iņš", "iņa", "iņam", "iņu", "iņā", "iņi", "iņiem", "iņus", "iņos"]
+pos = "NOUN"
+features = { Degree = "Dim", Gender = "Masc" }
+gloss = "diminutive of"
+
+# Adjectives too (`mazs` -> `maziņš`, `maziņa`).
+[[import.derivedWords]]
+kind = "diminutive"
+of = "ADJ"
+ending = "s"
+shifts = [["k", "c"], ["g", "dz"]]
+lemma = "iņš"
+endings = ["iņš", "iņa", "iņam", "iņu", "iņā", "iņi", "iņiem", "iņus", "iņos", "iņas", "iņai", "iņām", "iņās"]
+pos = "ADJ"
+features = { Degree = "Dim" }
+gloss = "diminutive of"
+
+# Comparatives and superlatives, for adjectives whose table lacks them
+# (`populārs` -> `populārāks`, `vispopulārākais`; `garš` -> `garāks`), with
+# the adverb (`vienkāršāk`, `visvienkāršāk`); about 130 corpus words of r6.
+# The dump's own (`lielāks` "bigger") stay. "comparative of" is how the
+# other languages' comparatives read, and ranks after a word's own senses.
+[[import.derivedWords]]
+kind = "comparative"
+of = "ADJ"
+ending = "s"
+lemma = "āks"
+endings = ["āks", "āka", "ākam", "āku", "ākā", "āki", "ākiem", "ākus", "ākos", "ākas", "ākai", "ākām", "ākās", "ākais", "ākajam", "āko", "ākajā", "ākie", "ākajiem", "ākajos", "ākajai", "ākajām", "ākajās", "āk"]
+pos = "ADJ"
+gloss = "comparative of"
+
+[[import.derivedWords]]
+kind = "comparative"
+of = "ADJ"
+ending = "š"
+lemma = "āks"
+endings = ["āks", "āka", "ākam", "āku", "ākā", "āki", "ākiem", "ākus", "ākos", "ākas", "ākai", "ākām", "ākās", "ākais", "ākajam", "āko", "ākajā", "ākie", "ākajiem", "ākajos", "ākajai", "ākajām", "ākajās", "āk"]
+pos = "ADJ"
+gloss = "comparative of"
+
+[[import.derivedWords]]
+kind = "superlative"
+of = "ADJ"
+ending = "s"
+prefix = "vis"
+lemma = "ākais"
+endings = ["ākais", "ākā", "ākajam", "āko", "ākajā", "ākie", "ākajiem", "ākos", "ākajos", "ākajai", "ākajām", "ākās", "āk"]
+pos = "ADJ"
+gloss = "superlative of"
+
+[[import.derivedWords]]
+kind = "superlative"
+of = "ADJ"
+ending = "š"
+prefix = "vis"
+lemma = "ākais"
+endings = ["ākais", "ākā", "ākajam", "āko", "ākajā", "ākie", "ākajiem", "ākos", "ākajos", "ākajai", "ākajām", "ākās", "āk"]
+pos = "ADJ"
+gloss = "superlative of"
+
+# Nouns whose page has no table (285; `arhitektūra`, `akcija`, `patvērums`),
+# declined by their ending, which in these declensions doesn't change the
+# stem. Left out: -is (`brālis` -> `brāļa`), and the -e plural genitive
+# (`upe` -> `upju`), whose consonant changes.
+[[import.declensions]]
+pos = "NOUN"
+ending = "is"
+endings = []
+
+[[import.declensions]]
+pos = "NOUN"
+ending = "us"
+endings = ["um", "u", "ū", "i", "iem", "os"]
+
+[[import.declensions]]
+pos = "NOUN"
+gender = "Masc"
+ending = "s"
+endings = ["a", "am", "u", "ā", "i", "iem", "us", "os"]
+
+[[import.declensions]]
+pos = "NOUN"
+gender = "Masc"
+ending = "š"
+endings = ["a", "am", "u", "ā", "i", "iem", "us", "os"]
+
+[[import.declensions]]
+pos = "NOUN"
+ending = "a"
+endings = ["as", "ai", "u", "ā", "ām", "ās"]
+
+[[import.declensions]]
+pos = "NOUN"
+ending = "e"
+endings = ["es", "ei", "i", "ē", "ēm", "ēs"]
+
+[headword]
+# Spelled words say what they are, before the gender: `vn`, the participle's
+# ending, `deb`, `-tājs`, `dim`. Participles go by their ending, which is how
+# a learner meets them (`-ot`, not "converb"); labels.toml says what each does.
+labels = ["VerbForm", "Participle", "Mood", "Derivation", "Degree", "Gender", "Number"]
+labelSpellings = { PresAct = "-ošs", PresPass = "-ams", PastAct = "-is", PastPass = "-ts", Semi = "-dams", Conv = "-ot", Agent = "-tājs" }

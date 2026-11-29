@@ -56,12 +56,34 @@ export type LanguageRules = {
     readonly onlyNew: boolean;
     readonly sharedWithParticiple: boolean;
   };
+  /** Words spelled from another by a rule (`runāšana` from `runāt`): see `derivedWords`. */
+  readonly derivedWords?: ReadonlyArray<DerivedWordRule>;
+  /** Forms of a word without a table, spelled from its lemma (`arhitektūras`): see `declinedForms`. */
+  readonly declensions?: ReadonlyArray<{
+    readonly pos: string;
+    readonly gender?: string;
+    readonly ending: string;
+    readonly endings: ReadonlyArray<string>;
+  }>;
   /** Form-gloss openings that keep an entry of their own (`passive`, `active participle`): see `isOwnEntryGloss`. */
   readonly ownEntryForms?: ReadonlyArray<string>;
   /** Words that may make up a gloss opening that only names another word's form (`Yang-vowel form of -어서`): see `languagePointerTarget`. */
   readonly pointerWords?: ReadonlyArray<string>;
   /** Form tags that mark the headword's reading (Korean `romanization`), where it has no ruby. */
   readonly readingTags?: ReadonlyArray<string>;
+  /** Reflexive verbs spelled with a suffix from the verb's table (`sākt` -> `sākties`, `sākās`): see `suffixReflexive`. */
+  readonly reflexiveSuffix?: {
+    readonly infinitive: {
+      readonly ending: string;
+      readonly reflexive: string;
+    };
+    readonly rules: ReadonlyArray<{
+      readonly tags: ReadonlyArray<string>;
+      readonly ending: string;
+      readonly reflexive: string;
+      readonly keepsShared?: boolean;
+    }>;
+  };
   /** Reflexive senses become an entry with the particle before or after the lemma (`bawić się`). */
   readonly reflexive?: "before" | "after";
   /** Without a table, the headword line's cases and numbers are forms (`structures` for `structure`). */
@@ -97,6 +119,31 @@ export type LanguageRules = {
   readonly standardPronTags?: ReadonlyArray<string>;
   /** Sense tags shown in brackets before the gloss (`(literary) to go`). */
   readonly glossLabels?: ReadonlyArray<string>;
+};
+
+/** One `import.derivedWords` rule, as `packages/core/src/language.ts` describes it. */
+export type DerivedWordRule = {
+  readonly kind: string;
+  readonly of: string;
+  readonly gender?: string;
+  readonly row?: ReadonlyArray<string>;
+  readonly ending: string;
+  readonly unlessEnding: ReadonlyArray<string>;
+  readonly lastRow: boolean;
+  readonly prefix: string;
+  readonly stemRow?: {
+    readonly tags: ReadonlyArray<string>;
+    readonly ending: string;
+  };
+  readonly shifts: ReadonlyArray<readonly [string, string]>;
+  readonly lemma?: string;
+  readonly lemmaShifts: ReadonlyArray<readonly [string, string]>;
+  readonly endings: ReadonlyArray<string>;
+  readonly pos: string;
+  readonly features: Readonly<Record<string, string>>;
+  readonly gloss: string;
+  readonly meanings: "brief" | "link" | "same";
+  readonly showsBase: boolean;
 };
 
 /**

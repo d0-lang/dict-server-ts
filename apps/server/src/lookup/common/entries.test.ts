@@ -26,15 +26,16 @@ const ranked = (
       form: string,
       source: number,
       gloss?: string,
+      features?: string,
     ]
   >,
   word: string,
 ) => {
   const db = createDictionaryFile(":memory:");
-  rows.forEach(([lemma, pos, sourcePos, form, source, gloss], i) => {
+  rows.forEach(([lemma, pos, sourcePos, form, source, gloss, features], i) => {
     db.$client.run(
-      "INSERT OR IGNORE INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, NULL)",
-      [i + 1, lemma, pos, sourcePos, caseClass(lemma)],
+      "INSERT OR IGNORE INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL)",
+      [i + 1, lemma, pos, sourcePos, caseClass(lemma), features ?? null],
     );
     db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL)", [
       i + 1,
@@ -112,6 +113,40 @@ describe("findEntriesByForm ranking", () => {
     assert.deepStrictEqual(
       ranked([["ONU", "PROPN", "name", "onu", FormSource.Lemma]], "onu"),
       ["ONU PROPN"],
+    );
+  });
+
+  it("doesn't let a spelled row, which no lookup shows, hide an acronym", () => {
+    assert.deepStrictEqual(
+      ranked(
+        [
+          ["ONU", "PROPN", "name", "onu", FormSource.Lemma],
+          ["onus", "NOUN", "noun", "onu", FormSource.Spelled],
+        ],
+        "onu",
+      ),
+      ["ONU PROPN"],
+    );
+  });
+
+  it("puts a participle after a verb its form also belongs to", () => {
+    assert.deepStrictEqual(
+      ranked(
+        [
+          [
+            "gribēts",
+            "VERB",
+            "verb",
+            "gribētos",
+            FormSource.Inflection,
+            undefined,
+            "Participle=PastPass",
+          ],
+          ["gribēties", "VERB", "verb", "gribētos", FormSource.Inflection],
+        ],
+        "gribētos",
+      ),
+      ["gribēties VERB", "gribēts VERB"],
     );
   });
 
