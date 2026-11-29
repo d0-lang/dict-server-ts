@@ -89,6 +89,11 @@ const AGENT_NOUN = /^(?:\S+\s+)?agent noun of\b/i;
 type Meanings = {
   readonly meanings: ReadonlyArray<string>;
   readonly from: ReadonlyArray<number>;
+  /**
+   * The lemma `see` links: the base's, or of the word it is only a link to
+   * when it has no entry.
+   */
+  readonly link?: string;
 };
 const NONE: Meanings = { meanings: [], from: [] };
 
@@ -141,25 +146,6 @@ export const copyDerivedMeanings = ({
     "SELECT lemma FROM form_of_pending WHERE form = ?",
   );
 
-  /** The entries of `word`, or of a verb that only exists as reflexive. */
-  const entriesFor = (word: string) => {
-    const own = entriesOf.all(word, FormSource.Lemma);
-    return own.length > 0 ? own : reflexiveOf.all(word, FormSource.Inflection);
-  };
-
-  /** The `see` of a derived sense: its bases that have entries, as their lemmas. */
-  const linkTo = (
-    bases: ReadonlyArray<string>,
-    sourcePos: string,
-  ): string | null => {
-    const lemmas = bases.flatMap((base) => {
-      const all = entriesFor(base);
-      const entry = all.find((e) => e.source_pos === sourcePos) ?? all[0];
-      return entry === undefined ? [] : [lemmaOf.get(entry.id)!.lemma];
-    });
-    return lemmas.length > 0 ? JSON.stringify([...new Set(lemmas)]) : null;
-  };
-
   const meaningsOf = (
     word: string,
     sourcePos: string,
@@ -175,12 +161,15 @@ export const copyDerivedMeanings = ({
       return NONE;
     };
 
-    const all = entriesFor(word);
+    const own = entriesOf.all(word, FormSource.Lemma);
+    const all =
+      own.length > 0 ? own : reflexiveOf.all(word, FormSource.Inflection);
     if (all.length === 0) {
       return follow(linkTargets.all(word).map((row) => row.lemma));
     }
     const samePos = all.filter((e) => e.source_pos === sourcePos);
     const otherPos = all.filter((e) => e.source_pos !== sourcePos);
+    const link = lemmaOf.get((samePos[0] ?? otherPos[0]!).id)!.lemma;
     for (const group of [samePos, otherPos]) {
       const from: Array<number> = [];
       const meanings = group.flatMap((entry) => {
@@ -195,7 +184,7 @@ export const copyDerivedMeanings = ({
         return own;
       });
       if (meanings.length > 0)
-        return { meanings: [...new Set(meanings)], from };
+        return { meanings: [...new Set(meanings)], from, link };
       const viaChain = follow(
         group.flatMap((entry) =>
           [...(derivedByEntry.get(entry.id)?.values() ?? [])].flatMap(
@@ -203,7 +192,7 @@ export const copyDerivedMeanings = ({
           ),
         ),
       );
-      if (viaChain.meanings.length > 0) return viaChain;
+      if (viaChain.meanings.length > 0) return { ...viaChain, link };
     }
     return NONE;
   };
@@ -218,11 +207,11 @@ export const copyDerivedMeanings = ({
       const gloss = row.glosses[0]!;
       const sense = derived.get(gloss);
       if (sense === undefined) return [row];
-      const meanings = sense.bases.flatMap((base) => {
-        const found = meaningsOf(base, sourcePos, new Set());
-        found.from.forEach((id) => from.add(id));
-        return found.meanings;
-      });
+      const found = sense.bases.map((base) =>
+        meaningsOf(base, sourcePos, new Set()),
+      );
+      found.forEach((base) => base.from.forEach((id) => from.add(id)));
+      const meanings = found.flatMap((base) => base.meanings);
       if (meanings.length === 0) {
         counts.derivedBare++;
         return [row];
@@ -234,6 +223,7 @@ export const copyDerivedMeanings = ({
       // One sense: the opening once, then a little of what the base means.
       // The base is a link for the rest.
       const opening = gloss.replace(/[\s.,;:]+$/, "");
+      const links = [...new Set(found.flatMap(({ link }) => link ?? []))];
       return [
         {
           glosses: [
@@ -241,7 +231,7 @@ export const copyDerivedMeanings = ({
               ? opening
               : `${opening}: ${briefMeanings(meanings)}`,
           ],
-          see: row.see ?? linkTo(sense.bases, sourcePos),
+          see: row.see ?? (links.length > 0 ? JSON.stringify(links) : null),
         },
       ];
     });

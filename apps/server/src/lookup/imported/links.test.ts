@@ -169,6 +169,9 @@ describe("importWiktextract", () => {
             line("biegać", "verb", "to run"),
             line("biegacz", "noun", "agent noun of biegać", "biegać"),
             line("bieganie", "noun", "verbal noun of biegać", "biegać"),
+            // its base has no entry, only a link to one
+            line("bieżeć", "verb", "alternative form of biegać", "biegać"),
+            line("bieżenie", "noun", "verbal noun of bieżeć", "bieżeć"),
           ].join("\n"),
         ),
       );
@@ -183,6 +186,9 @@ describe("importWiktextract", () => {
       ]);
       assert.deepStrictEqual(senses("bieganie"), [
         { glosses: ["verbal noun of biegać: to run"], see: ["biegać"] },
+      ]);
+      assert.deepStrictEqual(senses("bieżenie"), [
+        { glosses: ["verbal noun of bieżeć: to run"], see: ["biegać"] },
       ]);
     }).pipe(Effect.scoped),
   );
