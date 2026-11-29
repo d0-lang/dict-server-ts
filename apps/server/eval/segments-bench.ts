@@ -63,10 +63,18 @@ export const segmentCases = (
     if (template === undefined || template.args["1"] !== lang) continue;
     // Shortened or respelled parts (`alt3`, `alt2`) don't spell what the word contains.
     if (Object.keys(template.args).some((k) => /^alt\d+$/.test(k))) continue;
-    const parts = Object.entries(template.args)
+    const written = Object.entries(template.args)
       .filter(([k]) => /^\d+$/.test(k) && k !== "1")
       .sort(([a], [b]) => Number(a) - Number(b))
       .map(([, v]) => v.trim());
+    // A part may carry inline modifiers (`мертвий<t:dead>`). `<alt:…>` is
+    // `alt3` written inline.
+    if (written.some((v) => v.includes("<alt:"))) continue;
+    const parts = written.map((v) => v.replace(/<.*$/s, "").trim());
+    // Not one word of this language: shortened (`жоп(а)`), alternatives
+    // (`spiel/spielen`), several (`steh auf`, `be- -en`), another language's
+    // (`fr:national`).
+    if (parts.some((p) => /[\s()[\]/]|^[a-z-]+:/.test(p))) continue;
     const isLinker = (p: string) => /^-\p{L}{1,3}-$/u.test(p);
     const isWord = (p: string) =>
       p !== "" && !p.startsWith("-") && !p.endsWith("-");
