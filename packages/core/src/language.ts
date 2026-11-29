@@ -31,6 +31,11 @@ const FeatureName = Schema.Literals([
   "VerbClass",
   "Subcat",
   "AdjClass",
+  "VerbForm",
+  "Degree",
+  "Mood",
+  "Participle",
+  "Derivation",
 ]);
 
 const Import = doc(
@@ -62,6 +67,28 @@ const Import = doc(
         "Senses Wiktionary labels `reflexive with <particle>` become an entry of their own, with the particle before or after the lemma (`after`: Polish `bawić się`, `wyobrażać sobie`). Learners learn these as words of their own.",
       ),
     ),
+    reflexiveSuffix: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          infinitive: doc(
+            Schema.Struct({ ending: Schema.String, reflexive: Schema.String }),
+            "How the reflexive infinitive is spelled from the verb's: Latvian `t` becomes `ties` (`sākt`, `sākties`).",
+          ),
+          rules: doc(
+            Schema.Array(
+              Schema.Struct({
+                tags: strings,
+                ending: Schema.String,
+                reflexive: Schema.String,
+                keepsShared: Schema.optionalKey(Schema.Boolean),
+              }),
+            ),
+            "Each table row with all of `tags` that ends in `ending` gives the reflexive form with `reflexive` in its place; the first rule that fits a row applies, and an empty `ending` adds `reflexive` (`sākam` + `ies`). A row no rule fits gives none. With `keepsShared`, the reflexive gets the form even when another entry has it: Latvian `gribētos` would like is also a case of the participle `gribēts`.",
+          ),
+        }),
+        'A reflexive verb is the verb with a suffix (Latvian `sākt` "to begin", `sākties` "to begin, intransitive": `sākās`, `sākas`; Lithuanian works alike), and Wiktionary has a page for few of them. A verb with a table and no reflexive entry in the dump gets one, "reflexive of sākt" with the verb\'s meanings, found by the forms the rules spell from its table that no other entry has.',
+      ),
+    ),
     participleDeclension: Schema.optionalKey(
       doc(
         Schema.Struct({
@@ -91,6 +118,145 @@ const Import = doc(
         }),
         "Adjectival participles decline like adjectives, but verb tables list only one form (`wymagany`, `ausgelegt`). A participle row with all of `tags` that ends in `ending` also gets its stem with each of `endings` as forms of the verb (`wymaganego`, `wymaganej`; `ausgelegte`, `ausgelegten`).",
       ),
+    ),
+    derivedWords: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            kind: doc(
+              Schema.String,
+              "What the rule makes (`verbal noun`, `diminutive`). Of the rules of one kind, only the first that fits a word applies, so a rule for `is` before one for `s` keeps `brālis` from the `s` rule.",
+            ),
+            of: doc(
+              Schema.String,
+              "The part of speech of the base word (`VERB`, `NOUN`), as a UD tag.",
+            ),
+            gender: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The gender the base must have (`Fem`), when the spelling depends on it.",
+              ),
+            ),
+            row: Schema.optionalKey(
+              doc(
+                strings,
+                "The tags of the base's table row the word is spelled from, all of them (`noun-from-verb`). Left out, the word is spelled from the base's lemma.",
+              ),
+            ),
+            ending: doc(
+              Schema.String,
+              "The rule fits a row or lemma ending in this, which is taken off to give the stem (`runāt` - `t` = `runā`).",
+            ),
+            unlessEnding: orDefault(
+              doc(
+                strings,
+                "Endings that keep a row, or for a rule without `row` the lemma, from fitting: Latvian's third person present never ends in `u`, so a headword line that lists only the first person (`runāju`) gives no debitive. Without a table, a Latvian `-st` verb gives no -dams, whose stem may take z (`mest`, `mezdams`).",
+              ),
+              [],
+            ),
+            lastRow: orDefault(
+              doc(
+                Schema.Boolean,
+                "Take the last row that fits, not the first: the headword line lists the present's first person before its third (`palieku`, `paliec`, `paliek`).",
+              ),
+              false,
+            ),
+            prefix: orDefault(
+              doc(
+                Schema.String,
+                'Written before the new word and each of its forms (Latvian `jā`: `jāpaliek` "must stay").',
+              ),
+              "",
+            ),
+            stemRow: Schema.optionalKey(
+              doc(
+                Schema.Struct({ tags: strings, ending: Schema.String }),
+                "The stem comes from this table row instead, with `ending` taken off: Latvian past active participles decline on the stem of the past (`palicis`, `palikuša`, from `paliku`).",
+              ),
+            ),
+            shifts: orDefault(
+              doc(
+                Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
+                "[end, replacement] pairs: a stem ending in `end` ends in `replacement` instead, the first that fits (`roka` -> `roc` + `iņa`; `ēst` -> `ē` + `šana`).",
+              ),
+              [],
+            ),
+            lemma: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The new word is the stem with this (`šana`). Left out, the new word is the row itself (`runājošs`).",
+              ),
+            ),
+            lemmaShifts: orDefault(
+              doc(
+                Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
+                "Like `shifts`, for the new word's lemma only: Latvian `palicis` beside `palikuša`, both from `palik`.",
+              ),
+              [],
+            ),
+            endings: doc(
+              strings,
+              "The new word's forms: the stem with each of these.",
+            ),
+            pos: doc(
+              Schema.String,
+              "The new word's part of speech, as a UD tag.",
+            ),
+            features: orDefault(
+              doc(
+                Schema.Record(Schema.String, Schema.String),
+                'The new word\'s grammar features, by name and value as in `packages/core/src/features.ts`, shown as labels (`{ VerbForm = "Vnoun", Gender = "Fem" }`).',
+              ),
+              {},
+            ),
+            gloss: doc(
+              Schema.String,
+              'The new word\'s sense, before the base\'s lemma, to which the base\'s meanings are added ("verbal noun of" gives "verbal noun of runāt: to speak").',
+            ),
+            meanings: orDefault(
+              doc(
+                Schema.Literals(["brief", "link", "same"]),
+                "How the base's meaning shows. `brief`: one sense, the gloss and the base's short meanings, at most three of five words or fewer, brackets left out (\"-ot form of izmantot: to use, to utilise, to employ\"). `link`: the gloss alone (\"one who does it, from uzvarēt\"). `same`: the base's senses as they are, for a form that means what its base means (`showsBase`). With `brief` and `link` the base's lemma is a link.",
+              ),
+              "brief",
+            ),
+            showsBase: orDefault(
+              doc(
+                Schema.Boolean,
+                "The entry shows the base's headword, found only by the spelled word: a form with its own label rather than a word (Latvian debitive `jāpaliek` shows `palikt` with `deb`).",
+              ),
+              false,
+            ),
+          }),
+        ),
+        "Words spelled from another word by a regular rule, which Wiktionary has few pages for: Latvian verbal nouns (`runāšana` from `runāt`), participles from a verb's table (`runājošs`, `runājis`), diminutives (`zupiņa` from `zupa`). Each gets an entry of its own, with its features as labels and the base's meanings (`meanings`), where the dump has none, found by the forms no other entry has; the base gives those forms up, so it doesn't show twice. Where the dump has the word and its glosses name the base (`domādams` \"participle of domāt\"), that entry gets the features. A rule fits a word of part of speech `of` (and `gender`) whose `row` or lemma ends in `ending`.",
+      ),
+      [],
+    ),
+    declensions: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            pos: doc(Schema.String, "The part of speech, as a UD tag."),
+            gender: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The gender the word must have (`Masc`), where endings depend on it.",
+              ),
+            ),
+            ending: doc(
+              Schema.String,
+              "The rule fits a lemma ending in this, which is taken off to give the stem.",
+            ),
+            endings: doc(
+              strings,
+              "The forms: the stem with each of these. Empty for lemmas whose forms can't be spelled so (Latvian `-is`, which changes its stem).",
+            ),
+          }),
+        ),
+        "Forms of a word whose Wiktionary page has no table, spelled from its lemma, for declensions regular enough to spell (Latvian `arhitektūra`: `arhitektūras`, `arhitektūrā`). The first rule whose `ending` fits applies. A form is added only where no other entry has it.",
+      ),
+      [],
     ),
     ownEntryForms: orDefault(
       doc(
@@ -653,6 +819,13 @@ const Headword = doc(
       ),
       ["Gender", "Animacy", "Aspect", "Number"],
     ),
+    labelSpellings: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'How this language writes a feature value\'s label, where the shared one (`packages/core/src/features.ts`) doesn\'t suit its learners: Latvian names participles by their ending (`{ PresAct = "-ošs", Conv = "-ot" }`). `labels.toml` explains them under these spellings.',
+      ),
+      {},
+    ),
     otherSpellings: orDefault(
       doc(
         Schema.Boolean,
@@ -732,6 +905,12 @@ export const Language = doc(
         "Elided words are written onto the next word with an apostrophe (French `l'homme`, `qu'il`; Italian `dell'anno`), and segmenters keep the two as one word. A word without an entry of its own is split after its first apostrophe when both parts have entries: the word after it comes first, then the elided word, each with its segment. Words with an entry of their own stay whole (`aujourd'hui`, `d'abord`).",
       ),
       false,
+    ),
+    negationPrefix: Schema.optionalKey(
+      doc(
+        Schema.String,
+        "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's.",
+      ),
     ),
     import: orDefault(Import, {}),
     context: orDefault(Context, {}),

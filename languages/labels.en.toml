@@ -54,3 +54,33 @@ name = "intransitive"
 
 ["na-adj"]
 name = "na-adjective"
+
+[vn]
+name = "verbal noun"
+
+["pres act ptcp"]
+name = "present active participle"
+
+["pres pass ptcp"]
+name = "present passive participle"
+
+["past act ptcp"]
+name = "past active participle"
+
+["past pass ptcp"]
+name = "past passive participle"
+
+["semi ptcp"]
+name = "half-participle"
+
+[conv]
+name = "adverbial participle"
+
+[agent]
+name = "agent noun"
+
+[dim]
+name = "diminutive"
+
+[deb]
+name = "debitive"

@@ -3,6 +3,28 @@ import { isDegreeGloss, isPointerGloss } from "../../transform/rules.ts";
 import type { WriterContext } from "./context.ts";
 import { MAX_CHAIN_STEPS } from "./context.ts";
 
+/** Most short meanings a `brief` derived sense shows, and most words in each. */
+const BRIEF_MEANINGS = 3;
+const BRIEF_WORDS = 5;
+
+/**
+ * The base's short meanings for a `brief` sense: the parts of its glosses
+ * between commas and semicolons, brackets left out, of at most five words,
+ * the first three (`to use, to utilise, to employ`). Empty when none is short.
+ */
+export const briefMeanings = (meanings: ReadonlyArray<string>): string => {
+  const parts: Array<string> = [];
+  for (const meaning of meanings) {
+    for (const part of meaning.replace(/\([^()]*\)/g, " ").split(/[,;]/)) {
+      const text = part.replace(/\s+/g, " ").trim();
+      if (text === "" || text.split(" ").length > BRIEF_WORDS) continue;
+      if (!parts.includes(text)) parts.push(text);
+      if (parts.length === BRIEF_MEANINGS) return parts.join(", ");
+    }
+  }
+  return parts.join(", ");
+};
+
 /** Meanings copied from a base word, and the entries they were read from. */
 type Meanings = {
   readonly meanings: ReadonlyArray<string>;
@@ -127,6 +149,18 @@ export const copyDerivedMeanings = ({
       }
       counts.derivedCopied++;
       const prefix = gloss.replace(/[\s.,;:]+$/, "");
+      if (sense.style === "same") {
+        return meanings.map((meaning) => ({ glosses: [meaning], see: null }));
+      }
+      if (sense.style === "brief") {
+        const brief = briefMeanings(meanings);
+        return [
+          {
+            glosses: [brief === "" ? prefix : `${prefix}: ${brief}`],
+            see: row.see,
+          },
+        ];
+      }
       // Every meaning of the base, comparatives too: its first is often not
       // the one meant (`крупнейших` "largest", not "coarsest").
       return meanings.map((meaning) => ({

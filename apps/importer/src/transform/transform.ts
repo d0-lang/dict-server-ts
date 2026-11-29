@@ -2,6 +2,7 @@ import {
   featuresOfTags,
   FEATURE_POS,
   formatFeatures,
+  parseFeatures,
 } from "@dict/core/features";
 import { hiragana } from "@dict/core/kana";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
@@ -11,6 +12,13 @@ import {
   isLaterVariety,
   type LanguageRules,
 } from "./languages.ts";
+import {
+  declinedForms,
+  derivedWords,
+  plainForms,
+  type DerivationBase,
+  type SpelledWord,
+} from "./derivedWords.ts";
 import { toUdPos } from "./pos.ts";
 import {
   grammarPointerTarget,
@@ -78,6 +86,25 @@ export type ImportEntry = {
   readonly degreeForms?: ReadonlyArray<DegreeForm>;
   /** The headword's grammar as a UD feature string (`Gender=Masc`), for nouns and verbs. */
   readonly features?: string;
+  /**
+   * For a word `derivedWords` spelled (`izmantojot`), its base as shown
+   * (`izmantot`), its part of speech, and the features the rule gives: the
+   * base gives up the word's forms, and a dump entry for the word that names
+   * the base gets the features.
+   */
+  readonly spelledFrom?: {
+    readonly base: string;
+    readonly pos: string;
+    readonly features?: string;
+    /** The base's forms it keeps showing (`plainForms`). */
+    readonly plain: ReadonlyArray<string>;
+  };
+  /** Found by `forms` only, not by its lemma (`derivedWords.showsBase`: `palikt` with `deb`, by `jāpaliek`). */
+  readonly formsOnly?: true;
+  /** A verb whose page has a present tense of its own: no participle page has one. */
+  readonly conjugates?: true;
+  /** Of a spelled reflexive: forms it gets even when another entry has them. */
+  readonly sharedForms?: ReadonlyArray<string>;
   /** For a reflexive entry (`bawić się`), the verb it belongs to (`bawić`). */
   readonly reflexiveOf?: string;
   /**
@@ -103,6 +130,12 @@ export type DerivedSense = {
   readonly gloss: string;
   /** `lookupKey`s of the base words, in source order. */
   readonly bases: ReadonlyArray<string>;
+  /**
+   * How the base's meanings are added: a sense per meaning after the gloss
+   * (the default), one sense with the short ones (`brief`), or the meanings
+   * as they are (`same`). See `derivedWords.meanings`.
+   */
+  readonly style?: "brief" | "same";
 };
 
 /**
@@ -146,6 +179,18 @@ export type TransformResult = {
   readonly laterEntry?: ImportEntry;
   /** The word's reflexive senses as entries of their own (`bawić się`), for `rules.reflexive`. */
   readonly reflexiveEntries?: ReadonlyArray<ImportEntry>;
+  /**
+   * The verb's reflexive spelled with a suffix (`sākties` from `sākt`), for
+   * `rules.reflexiveSuffix`: written only if the dump gives the word no entry,
+   * with the forms no other entry has.
+   */
+  readonly suffixReflexive?: ImportEntry;
+  /**
+   * Words spelled from this one by `rules.derivedWords` (`runāšana`, "verbal
+   * noun of runāt"), and from its suffix reflexive: written only if the dump
+   * gives the word no entry, with the forms no other entry has.
+   */
+  readonly derivedWords?: ReadonlyArray<ImportEntry>;
   readonly formOf: ReadonlyArray<FormOfLink>;
   /** Distinct parent glosses of this line, to spot new templates across words. */
   readonly parentGlosses: ReadonlyArray<string>;
@@ -892,7 +937,6 @@ export const transformEntry = (
     (form) => added === "" || spellsWord(form),
   );
   const collected = collectForms(rules, lemma, rawForms, raw.pos);
-  const { participles } = collected;
   const forms =
     added === ""
       ? collected.forms
@@ -916,6 +960,14 @@ export const transformEntry = (
     }
   }
   const features = lineFeatures(rules, raw, toUdPos(raw.pos));
+  // A page without a table (`arhitektūra`) gets the forms `declensions`
+  // spells, kept, like declined participles, only where no other entry has them.
+  const participles = [
+    ...collected.participles,
+    ...(collected.forms.length === 0
+      ? declinedForms(rules, lemma, toUdPos(raw.pos), parseFeatures(features))
+      : []),
+  ];
   const scriptForms = [
     ...new Set(
       (raw.forms ?? [])
@@ -957,6 +1009,10 @@ export const transformEntry = (
     ...(particle !== undefined ? { reflexiveOf: shownLemma } : {}),
     ...(added !== "" ? { bareLemma: lemma } : {}),
     ...(scriptForms.length > 0 ? { scriptForms } : {}),
+    ...(toUdPos(raw.pos) === "VERB" &&
+    (raw.forms ?? []).some((form) => form.tags?.includes("present"))
+      ? { conjugates: true as const }
+      : {}),
   });
 
   const reflexiveEntries = [...reflexive].flatMap(([particle, own]) =>
@@ -1019,11 +1075,107 @@ export const transformEntry = (
   }
 
   const links = dedupeLinks(formOf);
+  const reflexiveSpelled =
+    senses.groups.size > 0 && toUdPos(raw.pos) === "VERB"
+      ? suffixReflexive(rules, lemma, raw.forms ?? [], raw.pos)
+      : undefined;
+  const ofVerb = `reflexive of ${shownLemma}`;
+  // A spelled word's entry: the rule's gloss and the base's meanings.
+  const spelledEntry = (word: SpelledWord, base: string): ImportEntry => {
+    const { rule } = word;
+    const gloss = `${rule.gloss} ${base}`;
+    const {
+      features: _features,
+      scriptForms: _scriptForms,
+      bareLemma: _bareLemma,
+      ...entry
+    } = makeEntry(
+      // The base is a link unless the entry shows the base itself.
+      [{ glosses: [gloss], see: rule.meanings === "same" ? [] : [base] }],
+      rule.meanings === "link"
+        ? []
+        : [{ gloss, bases: [lookupKey(base)], style: rule.meanings }],
+    );
+    const own = formatFeatures(
+      Object.fromEntries(
+        Object.entries(rule.features).map(([name, value]) => [name, [value]]),
+      ),
+    );
+    return {
+      ...entry,
+      lemma: rule.showsBase ? base : word.lemma,
+      pos: rule.pos as UdPos,
+      sourcePos: rule.pos.toLowerCase(),
+      pronunciations: [],
+      forms: rule.showsBase
+        ? [lookupKey(word.lemma), ...word.forms]
+        : word.forms,
+      verbalNouns: [],
+      degreeForms: [],
+      participleForms: [],
+      spelledFrom: {
+        base,
+        pos: rule.of,
+        ...(own !== undefined ? { features: own } : {}),
+        plain: plainForms(raw.forms ?? []),
+      },
+      ...(rule.showsBase ? { formsOnly: true as const } : {}),
+      ...(own !== undefined ? { features: own } : {}),
+    };
+  };
+  const bases: ReadonlyArray<readonly [DerivationBase, string]> =
+    senses.groups.size === 0
+      ? []
+      : [
+          [
+            {
+              lemma,
+              pos: toUdPos(raw.pos),
+              features: parseFeatures(features),
+              rows: raw.forms ?? [],
+            },
+            shownLemma,
+          ],
+          ...(reflexiveSpelled === undefined
+            ? []
+            : [
+                [
+                  {
+                    lemma: reflexiveSpelled.lemma,
+                    pos: "VERB",
+                    features: {},
+                    rows: [],
+                  },
+                  reflexiveSpelled.lemma,
+                ] as const,
+              ]),
+        ];
+  const spelled = bases.flatMap(([base, shown]) =>
+    derivedWords(rules, base).map((word) => spelledEntry(word, shown)),
+  );
   return {
+    ...(spelled.length > 0 ? { derivedWords: spelled } : {}),
     entry:
       senses.groups.size > 0
         ? makeEntry([...senses.senses(), ...laterSenses.senses()], derived)
         : undefined,
+    ...(reflexiveSpelled !== undefined
+      ? {
+          suffixReflexive: {
+            ...makeEntry(
+              [{ glosses: [ofVerb], see: [shownLemma] }],
+              [{ gloss: ofVerb, bases: [lemmaKey], style: "brief" }],
+            ),
+            lemma: reflexiveSpelled.lemma,
+            forms: reflexiveSpelled.forms,
+            sharedForms: reflexiveSpelled.shared,
+            pronunciations: [],
+            verbalNouns: [],
+            degreeForms: [],
+            participleForms: [],
+          },
+        }
+      : {}),
     ...(senses.groups.size === 0 && laterSenses.groups.size > 0
       ? { laterEntry: makeEntry(laterSenses.senses(), derived) }
       : {}),
@@ -1032,6 +1184,61 @@ export const transformEntry = (
     parentGlosses: [...parentGlosses],
     skippedSenses,
     droppedForms: dropped,
+  };
+};
+
+/**
+ * A verb's reflexive spelled with a suffix (`reflexiveSuffix`): the reflexive
+ * infinitive (`sākt` -> `sākties`) and the forms the rules spell from the
+ * table rows kept as forms (`sāka` -> `sākās`, `sāk` -> `sākas`). Undefined
+ * for a language without the rules, or a verb its infinitive rule doesn't fit,
+ * such as one that is already reflexive (`smieties`).
+ */
+export const suffixReflexive = (
+  rules: LanguageRules,
+  lemma: string,
+  forms: ReadonlyArray<WiktextractForm>,
+  pos: string,
+):
+  | {
+      readonly lemma: string;
+      readonly forms: ReadonlyArray<string>;
+      /** Those of `forms` the reflexive gets even when another entry has them. */
+      readonly shared: ReadonlyArray<string>;
+    }
+  | undefined => {
+  const spec = rules.reflexiveSuffix;
+  if (spec === undefined || !lemma.endsWith(spec.infinitive.ending)) {
+    return undefined;
+  }
+  const reflexiveLemma =
+    lemma.slice(0, lemma.length - spec.infinitive.ending.length) +
+    spec.infinitive.reflexive;
+  const shared: Array<string> = [];
+  const spelled = forms.flatMap((form) => {
+    if (
+      form.source === undefined ||
+      !keepForm(rules, lemma, form, false, pos)
+    ) {
+      return [];
+    }
+    const word = cleanWord(form.form);
+    const tags = form.tags ?? [];
+    const rule = spec.rules.find(
+      (r) => r.tags.every((t) => tags.includes(t)) && word.endsWith(r.ending),
+    );
+    if (rule === undefined) return [];
+    const reflexive = lookupKey(
+      word.slice(0, word.length - rule.ending.length) + rule.reflexive,
+    );
+    if (rule.keepsShared === true) shared.push(reflexive);
+    return [reflexive];
+  });
+  const key = lookupKey(reflexiveLemma);
+  return {
+    lemma: reflexiveLemma,
+    forms: [...new Set(spelled)].filter((form) => form !== key),
+    shared: [...new Set(shared)].filter((form) => form !== key),
   };
 };
 
