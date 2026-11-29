@@ -937,7 +937,6 @@ export const makeWriter = (
     copyDerivedMeanings(ctx);
     settleDegreeEntries(ctx);
     copySameAsSenses(ctx);
-    resolveSee(ctx);
     const unresolved = countUnresolvedLinks(ctx);
     const added = formOfFallback ? resolveFormOf(ctx) : 0;
     // After the form-of links, which add a table's forms to its base too.
@@ -961,6 +960,8 @@ export const makeWriter = (
       takeSharedSpellings();
       dropUnreachedEntries(ctx);
     })();
+    // Once no form or entry is dropped any more.
+    resolveSee(ctx);
     sqlite.run("DROP TABLE form_of_pending");
     sqlite.run("DROP TABLE form_of_sounds");
     sqlite.run("DROP VIEW lemma_rows");

@@ -51,8 +51,11 @@ const file = () => {
   return db.$client;
 };
 
-const run = (shared: boolean) => {
+const run = (shared: boolean, outOfUse: ReadonlyArray<number> = []) => {
   const sqlite = file();
+  for (const id of outOfUse) {
+    sqlite.run("INSERT INTO out_of_use VALUES (?)", [id]);
+  }
   addParticipleForms({
     sqlite,
     counts: {},
@@ -74,6 +77,14 @@ const run = (shared: boolean) => {
 };
 
 describe("addParticipleForms", () => {
+  it("isn't blocked by an out-of-use entry", () => {
+    const forms = run(false, [2]);
+    assert.deepStrictEqual(forms("adoptés"), [ADOPTER, 2]);
+    // a living entry still blocks
+    assert.deepStrictEqual(forms("plus"), [4, 5]);
+    assert.deepStrictEqual(run(false)("adoptés"), [2]);
+  });
+
   it("adds a declined form only where no other entry has it", () => {
     const reached = run(false);
     assert.deepStrictEqual(reached("adoptées"), [ADOPTER]);
