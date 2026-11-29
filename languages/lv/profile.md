@@ -75,7 +75,9 @@ Gates from `../corpus/eval/out/lv/<run>/gate`, sample drawn at r0 and reused (`s
 | r3 | lines the r2 judge found missing; 7 false positives | 98.9 / 98.9 | 97.0 / 97.2 | 59.2 / 91.5 | 83.3% |
 | r4 | `netiek galā` phrase restored | 98.9 / 98.9 | 97.2 / 97.4 | 59.2 / 91.5 | 83.3% |
 | r5 | 7 videos re-repaired by Gemini (corpus change, same dictionary; not judged) | | | | 83.3% |
-| r7 | `derivedWords`, `declensions`, `negationPrefix`, `lai` lines (not judged yet) | | | | 84.3% |
+| r7 | `derivedWords`, `declensions`, `negationPrefix`, `lai` lines (not judged) | | | | 84.3% |
+| r9 | r8's popover style and the standard debitive; first judged on the second sample | 94.5 / 94.5 | 94.8 / 95.1 | 66.1 / 91.0 | 84.3% |
+| r11 | lines for the r9 judge's misses, reviewed by Gemini | 98.9 / 98.9 | 96.2 / 96.5 | 66.1 / 91.0 | 84.3% |
 
 - **r0** judged in two goes: the first stopped at 200 items on the 5-hour usage limit, after the caption repairs.
 - **r0 → r2 diff** (gate sample, 343 changes): 272 better, 57 same, 14 worse; the worse ones are read above.
@@ -99,7 +101,11 @@ Gates from `../corpus/eval/out/lv/<run>/gate`, sample drawn at r0 and reused (`s
   - the verb no longer shows beside its spelled form (`forms.source` `Spelled`, which phrase matching still counts: the first try deleted the rows and lost `ņēmis vērā`), unless the form is also the verb's own (`izveidotu` "would create" is a case of `izveidots` too);
   - `-ams` from the table's `-dams` row fixed; no `-tu` for tableless verbs (the conditional).
 
-**Tier 1 verdict:** the common gates pass. The random gate fails on missing words alone (91.5% without them, against 87.5%): Latvian needs hand patches or a better source, not rules.
+- **r9 → r11:** r9 onwards uses a second gate sample, drawn on r5's texts (`../r9/gate`), so its rows don't compare item by item with r0–r4. Grammar words failed at r9 on pronoun forms Wiktionary only names by case (`tās` "that", `tiem`, `kuru` without "whose"), uses of `būt`, and set phrases. Lines were written for them, then reviewed by Gemini with a reader's notes: the passive senses on `ir` were redundant, `vidēji` is only "on average", and `pa kur` is a stutter. The 7 grammar words still failing are ones Gemini found covered or garbled (`tur`, `te`, `kaut kā`, `atpakaļ`, `pa`, the passive `ir`).
+- **False positives at r9** (3): `pat` beside a `ne-` verb, `viņa` "his", the letters `A B C`.
+- **Words shown twice:** a line with `/` spellings for a word Wiktionary has (`spēle` "game") shows both entries on those spellings: issue #129.
+
+**Tier 1 verdict:** the common gates pass. The random gate fails on missing words alone (91.0% without them, against 87.5%): Latvian needs hand patches or a better source, not rules.
 
 ## Tier 2 candidates
 
