@@ -1,6 +1,6 @@
 import { parseFeatures } from "@dict/core/features";
 import { headwordArticle } from "@dict/core/headword";
-import { lookupKey } from "@dict/core/lookupKey";
+import { lookupKey, withoutStress } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import { isDegreeGloss, isPointerGloss } from "../../transform/rules.ts";
 import type { WriterContext } from "./context.ts";
@@ -186,17 +186,20 @@ export const nameBase = (
 };
 
 /**
- * The base to link of those spelled like it: the one the opening writes with
- * the same capitals (`Anglais` the person, not `anglais`), else the first.
+ * The base to link of those spelled like it: the one the opening writes just
+ * so (`вене́ц` "crown", not `ве́нец` "Viennese"; `Anglais` the person, not
+ * `anglais`), else with the same capitals, stress marks aside, else the first.
  */
 export const pickLink = (
   opening: string,
   links: ReadonlyArray<Link>,
-): Link | undefined =>
-  links.find(
-    ({ lemma }) =>
-      rewriteName(opening, lemma, lemma, (word) => word) !== undefined,
-  ) ?? links[0];
+): Link | undefined => {
+  const writtenAs = (spelled: (word: string) => string) =>
+    links.find(
+      ({ lemma }) => rewriteName(opening, lemma, lemma, spelled) !== undefined,
+    );
+  return writtenAs((word) => word) ?? writtenAs(withoutStress) ?? links[0];
+};
 
 /** Meanings copied from a base word, and the entries they were read from. */
 type Meanings = {

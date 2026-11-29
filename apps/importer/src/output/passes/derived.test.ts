@@ -118,6 +118,18 @@ describe("nameBase", () => {
     );
   });
 
+  it("links the base stressed as the opening writes it", () => {
+    expect(
+      pickLink("diminutive of вене́ц", [link("ве́нец"), link("вене́ц")])?.lemma,
+    ).toBe("вене́ц");
+  });
+
+  it("matches capitals through stress marks", () => {
+    expect(
+      pickLink("diminutive of Ро́за", [link("роза"), link("Роза")])?.lemma,
+    ).toBe("Роза");
+  });
+
   it("is undefined for a base the opening doesn't name", () => {
     expect(
       nameBase("abbreviation of Mesdames", link("madame")),

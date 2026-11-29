@@ -13,6 +13,12 @@ const STRESS = /[̀́]/gu;
  */
 const APOSTROPHES = /[\u2018\u2019\u02BC]/gu;
 
+/** `word` without the stress marks of a Cyrillic word, capitals kept. */
+export const withoutStress = (word: string): string =>
+  CYRILLIC.test(word)
+    ? word.normalize("NFD").replace(STRESS, "").normalize("NFC")
+    : word;
+
 /**
  * The spelling a word is indexed and searched by: `cleanWord`, lowercased.
  * Diacritics are kept on purpose (Polish "łza" and "lza" are different words),
@@ -26,9 +32,7 @@ const APOSTROPHES = /[\u2018\u2019\u02BC]/gu;
  */
 export const lookupKey = (word: string): string => {
   const clean = cleanWord(word).toLowerCase().replace(APOSTROPHES, "'");
-  return CYRILLIC.test(clean)
-    ? clean.normalize("NFD").replace(STRESS, "").normalize("NFC").trim()
-    : clean;
+  return CYRILLIC.test(clean) ? withoutStress(clean).trim() : clean;
 };
 
 const letters = (word: string) => [...word].filter((c) => /\p{L}/u.test(c));
