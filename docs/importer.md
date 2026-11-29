@@ -21,7 +21,7 @@ bun run import --lang pl --input raw-wiktextract-data.jsonl.gz --out data/pl_en.
 | `--dump <snapshot>` | none | The dump snapshot the input comes from, such as `dump-2026-10-30`. It's kept in the file's `meta` as `dump`. |
 | `--limit <n>` | none | Stop after `n` lines of the language, for samples. |
 
-The file is built as `<out>.tmp` and renamed when the import succeeds, so a running server never sees a half-written file. A JSON summary (counts, size, time) is printed at the end.
+The file is built as `<out>.tmp` and renamed when the import succeeds, so a running server never sees a half-written file. An input with no entry of the language (empty, wrong or cut off before its first one) fails the import and leaves `<out>` as it was. A JSON summary (counts, size, time) is printed at the end.
 
 To avoid scanning the whole dump on every run, copy each language's lines into its own file and import that (`data/` is gitignored). One pass over the dump writes every language asked for, as `<out-dir>/<lang>.jsonl`:
 

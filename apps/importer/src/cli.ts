@@ -1,6 +1,7 @@
 import { NodeRuntime, NodeServices } from "@effect/platform-node";
 import { Console, Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
+import { reportImportError } from "./errors.ts";
 import { languagePair } from "./transform/languages.ts";
 import { RAW_DUMP_URL, importWiktextract, languageRules } from "./Importer.ts";
 
@@ -81,6 +82,7 @@ const command = Command.make(
 
 command.pipe(
   Command.run({ version: "0.1.0" }),
+  reportImportError,
   Effect.provide(NodeServices.layer),
   NodeRuntime.runMain,
 );

@@ -2,6 +2,7 @@ import { NodeRuntime, NodeServices } from "@effect/platform-node";
 import { Console, Effect } from "effect";
 import { languageCodes } from "@dict/core/language";
 import { Command, Flag } from "effect/cli";
+import { reportImportError } from "./errors.ts";
 import { filterDump } from "./filterDump.ts";
 
 const command = Command.make(
@@ -48,6 +49,7 @@ const command = Command.make(
 
 command.pipe(
   Command.run({ version: "0.1.0" }),
+  reportImportError,
   Effect.provide(NodeServices.layer),
   NodeRuntime.runMain,
 );
