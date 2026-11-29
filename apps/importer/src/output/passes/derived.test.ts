@@ -61,6 +61,8 @@ describe("briefMeanings", () => {
 
   it("does not split a number", () => {
     expect(briefMeanings(["1,000 grams"])).toBe("1,000 grams");
+    const long = "a unit of mass equal to 1,000 grams used in the old system";
+    expect(briefMeanings([long])).toBe(long);
   });
 });
 
@@ -83,6 +85,21 @@ describe("nameBase", () => {
     expect(
       nameBase("diminutive of das Feuer", link("Feuer", "das Feuer")),
     ).toBe("diminutive of das Feuer");
+  });
+
+  it("writes a name's own hyphen or period once", () => {
+    expect(nameBase("female equivalent of -eur", link("-eur"))).toBe(
+      "female equivalent of -eur",
+    );
+    expect(nameBase("abbreviation of sonder-", link("sonder-"))).toBe(
+      "abbreviation of sonder-",
+    );
+    expect(nameBase("initialism of Dipl.-Ing.", link("Dipl.-Ing."))).toBe(
+      "initialism of Dipl.-Ing.",
+    );
+    expect(nameBase("female equivalent of -ник", link("-ни́к"))).toBe(
+      "female equivalent of -ни́к",
+    );
   });
 
   it("keeps the opening's capitals", () => {

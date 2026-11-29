@@ -30,6 +30,9 @@ const withoutBrackets = (text: string): string => {
     : withoutBrackets(next);
 };
 
+/** A comma that is no part of a number (`1,000`). */
+const COMMA = String.raw`,(?!\d{3})`;
+
 /**
  * The short meanings at the start of a part between semicolons: its comma
  * parts until one has more than five words or only qualifies. Later parts of a
@@ -38,8 +41,7 @@ const withoutBrackets = (text: string): string => {
  */
 const shortParts = (segment: string): ReadonlyArray<string> => {
   const parts: Array<string> = [];
-  // A comma before three digits is part of a number.
-  for (const part of segment.split(/,(?!\d{3})/)) {
+  for (const part of segment.split(new RegExp(COMMA))) {
     const text = part.trim().replace(/\.$/, "");
     if (
       text === "" ||
@@ -57,7 +59,7 @@ const wordCount = (text: string) => text.split(" ").length;
 
 /** A first gloss with nothing short: whole, or a long one up to its first comma. */
 const firstGloss = (text: string): string => {
-  const head = text.split(/[,;]/)[0]!.trim();
+  const head = text.split(new RegExp(`${COMMA}|;`))[0]!.trim();
   return wordCount(text) > LONG_GLOSS_WORDS && wordCount(head) > BRIEF_WORDS
     ? head
     : text.replace(/\.$/, "");
@@ -101,6 +103,22 @@ export const briefMeanings = (meanings: ReadonlyArray<string>): string => {
 /** An agent noun's opening says what it means ("agent noun of fahren"). */
 const AGENT_NOUN = /^(?:\S+\s+)?agent noun of\b/i;
 
+/**
+ * `as` between `before` and `after`, which may already hold the punctuation it
+ * starts or ends with (the hyphen of `-eur`, the period of `п. п.`).
+ */
+const replaced = (before: string, as: string, after: string): string => {
+  const lead = /^[^\p{L}\p{M}\p{N}]*/u.exec(as)![0];
+  const tail = /[^\p{L}\p{M}\p{N}]*$/u.exec(as)![0];
+  return [
+    before.endsWith(lead)
+      ? before.slice(0, before.length - lead.length)
+      : before,
+    as,
+    after.startsWith(tail) ? after.slice(tail.length) : after,
+  ].join("");
+};
+
 /** Words at the even indexes, what separates them at the odd ones. */
 const wordsAndGaps = (text: string) => text.split(/([^\p{L}\p{M}\p{N}]+)/u);
 
@@ -127,10 +145,14 @@ const rewriteName = (
       wanted.every((word, k) => spelled(parts[start + 2 * k] ?? "") === word)
     ) {
       const end = start + 2 * wanted.length - 1;
-      if (parts.slice(start, end).join("").toLowerCase() === as.toLowerCase()) {
-        return opening;
-      }
-      return [...parts.slice(0, start), as, ...parts.slice(end)].join("");
+      const written = replaced(
+        parts.slice(0, start).join(""),
+        as,
+        parts.slice(end).join(""),
+      );
+      return written.toLowerCase() === opening.toLowerCase()
+        ? opening
+        : written;
     }
   }
   return undefined;
