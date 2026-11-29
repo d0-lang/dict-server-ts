@@ -10,6 +10,9 @@ import { withoutLeakedTags } from "./leakedTags.ts";
 
 const Tags = Schema.optionalKey(Schema.Array(Schema.String));
 
+/** Wiktionary category names; only read to check a tag (`leakedTags.ts`). */
+const Categories = Schema.optionalKey(Schema.Array(Schema.Unknown));
+
 const WordLink = Schema.Struct({
   word: Schema.String,
 });
@@ -20,6 +23,7 @@ export const WiktextractSense = Schema.Struct({
   /** Same path with its labels, like "(obsolete) ...", when any level has one. */
   raw_glosses: Schema.optionalKey(Schema.Array(Schema.String)),
   tags: Tags,
+  categories: Categories,
   /** `[text, target]` pairs for the whole path; targets look like `dom#Polish`. */
   links: Schema.optionalKey(Schema.Array(Schema.Array(Schema.String))),
   /** `form-of` senses point at their lemma here ("domu" -> "dom"). */
@@ -60,6 +64,7 @@ export const WiktextractEntry = Schema.Struct({
     Schema.Union([Schema.Number, Schema.String]),
   ),
   senses: Schema.optionalKey(Schema.Array(WiktextractSense)),
+  categories: Categories,
   forms: Schema.optionalKey(Schema.Array(WiktextractForm)),
   /** A soft redirect's targets: the page only points at these words (Japanese kana -> kanji). */
   redirects: Schema.optionalKey(Schema.Array(Schema.String)),

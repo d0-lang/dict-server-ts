@@ -6,15 +6,23 @@ import type { WiktextractEntry, WiktextractSense } from "./wiktextract.ts";
  * another stress (`судья`), the section before (`merito` "merit"). Such a tag
  * would hide a living word, so only a tag the line itself shows is kept.
  *
- * A label written after the headword with `{{lb}}` (`valenza`) leaves no trace
- * but a category, and categories spill over between sections just as tags do
- * (`zdeb` "fool"), so those few senses count as living.
+ * A label written after the headword with `{{lb}}` (`чаяти`) leaves no trace
+ * but its category, "terms with archaic senses". The other kind, "archaic
+ * terms", comes from a term label, which is read directly; it spills over
+ * between sections just as the tags do (`zdeb` "fool"), so it doesn't count.
  */
 
 const OUT_OF_USE: ReadonlySet<string> = new Set(["obsolete", "archaic"]);
 
-/** How a label says it; wiktextract reads "now rare" as `archaic`. */
-const SAID = /obsolete|archaic|now rare/i;
+/**
+ * How a label or gloss says it. wiktextract also reads "now rare" and
+ * "Formerly standard spelling of ... which was deprecated" as `archaic`.
+ */
+const SAID =
+  /obsolete|archaic|now rare|formerly standard|superseded|deprecated/i;
+
+/** The category a label after the headword adds. */
+const LABEL_CATEGORY = /terms with (?:obsolete|archaic) senses$/;
 
 const isTagged = (sense: WiktextractSense): boolean =>
   sense.tags?.some((tag) => OUT_OF_USE.has(tag)) === true;
@@ -31,15 +39,25 @@ const hasTermLabel = (entry: WiktextractEntry): boolean =>
     (head) => head.name === "tlb" && SAID.test(JSON.stringify(head.args ?? "")),
   ) === true;
 
+/** "Ukrainian terms with archaic senses", on the entry or one of its senses. */
+const hasLabelCategory = (entry: WiktextractEntry): boolean =>
+  [entry, ...(entry.senses ?? [])].some((level) =>
+    level.categories?.some(
+      (name) => typeof name === "string" && LABEL_CATEGORY.test(name),
+    ),
+  );
+
 /**
  * The entry with only the `obsolete` and `archaic` tags its line shows: in the
- * sense's own label or gloss, or in a term label on the headword line.
+ * sense's own label or gloss, in a term label on the headword line, or, when
+ * no sense has a label that would explain it, in a label's category.
  */
 export const withoutLeakedTags = (
   entry: WiktextractEntry,
 ): WiktextractEntry => {
   const senses = entry.senses;
   if (senses?.some(isTagged) !== true || hasTermLabel(entry)) return entry;
+  if (hasLabelCategory(entry) && !senses.some(saysItself)) return entry;
   return {
     ...entry,
     senses: senses.map((sense) =>

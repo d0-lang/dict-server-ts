@@ -49,10 +49,36 @@ describe("leaked out-of-use tags", () => {
     );
   });
 
-  it("drops a tag only a category backs, as categories spill over (`zdeb`)", () => {
+  it("keeps a tag a label's category backs, where no sense explains it (`чаяти`)", () => {
+    const line = (categories: Array<string>, senses: Array<object>) =>
+      tagsOf({ categories, senses });
+    assert.deepStrictEqual(
+      line(["Ukrainian terms with archaic senses"], [sense]),
+      [sense.tags],
+    );
+    assert.deepStrictEqual(
+      line(
+        ["Polish terms with obsolete senses"],
+        [{ ...sense, raw_glosses: ["(obsolete) pony"] }, sense],
+      ),
+      [sense.tags, ["neuter"]],
+    );
+  });
+
+  it("drops a tag only a term label's category backs, as those spill over (`zdeb`)", () => {
     assert.deepStrictEqual(
       tagsOf({ categories: ["Polish obsolete terms"], senses: [sense] }),
       [["neuter"]],
     );
+  });
+
+  it("keeps a superseded spelling's tag (`Ausschuß`)", () => {
+    const spelling = {
+      glosses: [
+        "Formerly standard spelling of Ausschuss which was deprecated in the spelling reform",
+      ],
+      tags: ["alt-of", "archaic"],
+    };
+    assert.deepStrictEqual(tagsOf({ senses: [spelling] }), [spelling.tags]);
   });
 });
