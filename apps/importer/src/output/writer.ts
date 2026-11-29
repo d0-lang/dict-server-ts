@@ -550,12 +550,19 @@ export const makeWriter = (
    * Write the out-of-use entries that are no part of another entry, whose
    * living senses replace their old ones. Not a reflexive whose bare verb has
    * an entry, nor an archaic phrase or reflexive, which sentences would newly
-   * match. A line not written still gives its word's entry its table: one
+   * match, nor a word the importer spells itself. A line not written still gives its word's entry its table: one
    * word's lines may hold its forms on the old one (`administrować`).
    */
   const writeOutOfUseEntries = sqlite.transaction(() => {
     const written: Array<ImportEntry> = [];
     const tables: Array<ImportEntry> = [];
+    // Words the importer spells itself (`sākties`, `zupiņa`), written later.
+    const spelled = new Set(
+      [
+        ...suffixReflexives,
+        ...spelledWords.filter((entry) => entry.formsOnly !== true),
+      ].map((entry) => lookupKey(entry.lemma)),
+    );
     // Sorted before any is written, so lines of one old word stay together.
     for (const entry of outOfUseEntries) {
       const verb = entry.reflexiveOf;
@@ -563,7 +570,10 @@ export const makeWriter = (
       else if (verb !== undefined && hasEntry(lookupKey(verb))) {
         const bare = { ...entry, lemma: verb };
         if (byKey.has(entryKey(bare))) tables.push(bare);
-      } else if (!(entry.archaicOnly === true && entry.lemma.includes(" "))) {
+      } else if (
+        !spelled.has(lookupKey(entry.lemma)) &&
+        !(entry.archaicOnly === true && entry.lemma.includes(" "))
+      ) {
         written.push(entry);
       }
     }
