@@ -6,8 +6,13 @@ import type { WriterContext } from "./context.ts";
  * and not the words of a kept target of several (`iskrzyć` and `się` of
  * `iskrzyć się`).
  */
-export const resolveSee = ({ sqlite, counts, hasEntry }: WriterContext) =>
+export const resolveSee = ({ sqlite, counts }: WriterContext) =>
   sqlite.transaction(() => {
+    // An out-of-use entry is a target where no other entry is the word.
+    const lemma = sqlite.query<{ n: number }, [string]>(
+      "SELECT count(*) AS n FROM lemma_rows WHERE form = ?",
+    );
+    const hasEntry = (key: string) => lemma.get(key)!.n > 0;
     const update = sqlite.prepare(
       "UPDATE senses SET see = ? WHERE entry_id = ? AND idx = ?",
     );

@@ -512,10 +512,13 @@ export const makeWriter = (
     },
   );
 
+  // These checks count no out-of-use entry: it answers only what nothing else
+  // does, so it keeps no word from being spelled, linked or redirected.
   const hasEntry = (key: string): boolean =>
     sqlite
       .query<{ n: number }, [string, number]>(
-        "SELECT count(*) AS n FROM forms WHERE form = ? AND source = ?",
+        `SELECT count(*) AS n FROM forms WHERE form = ? AND source = ?
+           AND entry_id NOT IN (SELECT id FROM out_of_use)`,
       )
       .get(key, FormSource.Lemma)!.n > 0;
 
@@ -641,7 +644,8 @@ export const makeWriter = (
   const hasForm = (form: string): boolean =>
     sqlite
       .query<{ n: number }, [string]>(
-        "SELECT count(*) AS n FROM forms WHERE form = ?",
+        `SELECT count(*) AS n FROM forms WHERE form = ?
+           AND entry_id NOT IN (SELECT id FROM out_of_use)`,
       )
       .get(form)!.n > 0;
 
@@ -728,7 +732,8 @@ export const makeWriter = (
   const hasFormBesides = (form: string, ids: ReadonlyArray<number>): boolean =>
     sqlite
       .query<{ id: number }, [string]>(
-        "SELECT entry_id AS id FROM forms WHERE form = ?",
+        `SELECT entry_id AS id FROM forms WHERE form = ?
+           AND entry_id NOT IN (SELECT id FROM out_of_use)`,
       )
       .all(form)
       .some((row) => !ids.includes(row.id));

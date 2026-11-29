@@ -46,6 +46,8 @@ const file = () => {
   for (const row of forms) {
     db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [...row]);
   }
+  // The writer's table of out-of-use entries, empty here.
+  db.$client.run("CREATE TEMP TABLE out_of_use (id INTEGER PRIMARY KEY)");
   return db.$client;
 };
 

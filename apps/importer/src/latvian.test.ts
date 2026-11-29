@@ -26,7 +26,13 @@ const masculine = (gloss: string) => ({
 
 /** Trimmed Latvian lines, as the dump writes them. */
 const LINES = [
-  // Old lines of words the importer spells itself don't stand in for them.
+  // Old lines of words the importer spells itself don't stand in for them,
+  // nor take a form of theirs.
+  {
+    word: "sākas",
+    pos: "noun",
+    senses: [{ glosses: ["origin"], tags: ["archaic"] }],
+  },
   {
     word: "sākties",
     pos: "verb",
