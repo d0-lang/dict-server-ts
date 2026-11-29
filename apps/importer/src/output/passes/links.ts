@@ -30,9 +30,12 @@ export const followLinkChains = ({
   sqlite,
   verbChainsThroughEntries,
 }: WriterContext) => {
+  // A chain goes past an out-of-use entry, which answers only what nothing
+  // else does.
   const entryOf = (pos: string) =>
     `SELECT 1 FROM forms f JOIN entries e ON e.id = f.entry_id
-     WHERE f.form = p.lemma AND f.source = ${FormSource.Lemma}${pos}`;
+     WHERE f.form = p.lemma AND f.source = ${FormSource.Lemma}
+       AND e.id NOT IN (SELECT id FROM out_of_use)${pos}`;
   const goesOn = verbChainsThroughEntries
     ? `NOT EXISTS (${entryOf(` AND (e.source_pos = p.source_pos OR (e.source_pos = '${GRAMMAR_SOURCE_POS}' AND NOT ${contentGrammarLine}))`)})
          AND (

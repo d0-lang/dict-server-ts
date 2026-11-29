@@ -254,6 +254,21 @@ describe("importWiktextract", () => {
                 ),
               ],
             }),
+            // a chain of links goes past an old word to the living one
+            line("ветхо", "adj", sense("old meaning", "archaic")),
+            line("ветхо", "adj", {
+              glosses: ["dative of добрый"],
+              tags: ["form-of"],
+              form_of: [{ word: "добрый" }],
+            }),
+            line("ветхому", "adj", {
+              glosses: ["dative of ветхо"],
+              tags: ["form-of"],
+              form_of: [{ word: "ветхо" }],
+            }),
+            // a living abbreviation keeps its spelling without the period
+            line("сев.", "adj", sense("northern")),
+            line("сев", "noun", sense("an old measure", "archaic")),
             // an obsolete pointer worded as one still links
             line("добру", "adj", {
               glosses: ["old dative of добрый"],
@@ -276,6 +291,8 @@ describe("importWiktextract", () => {
       assert.deepStrictEqual(senses("ёлка"), [["ёлка", "old tree"]]);
       assert.deepStrictEqual(senses("добрее"), [["добрее", "very kind"]]);
       assert.deepStrictEqual(senses("добру"), [["добрый", "kind"]]);
+      assert.deepStrictEqual(senses("ветхому"), [["добрый", "kind"]]);
+      assert.deepStrictEqual(senses("сев"), [["сев.", "northern"]]);
     }).pipe(Effect.scoped),
   );
 

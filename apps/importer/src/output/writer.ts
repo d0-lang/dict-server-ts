@@ -844,15 +844,16 @@ export const makeWriter = (
   });
 
   /**
-   * The spellings added last (`ёлка` -> `елка`, an abbreviation without its
-   * period) of out-of-use entries, where another entry has them.
+   * Out-of-use entries give up again what the spellings added last (`ёлка` ->
+   * `елка`, an abbreviation without its period) made another entry's, or
+   * their own of another's.
    */
   const takeSharedSpellings = () =>
     sqlite.run(
       `DELETE FROM forms WHERE (form, entry_id) IN (
          SELECT own.form, own.entry_id
          FROM out_of_use CROSS JOIN forms own ON own.entry_id = out_of_use.id
-         WHERE own.source IN (${FormSource.LetterVariant}, ${FormSource.Abbreviation})
+         WHERE own.source <> ${FormSource.Spelled}
            AND EXISTS (
              SELECT 1 FROM forms other
              WHERE other.form = own.form
@@ -943,6 +944,7 @@ export const makeWriter = (
       addAbbreviations(ctx);
       addLetterVariants(ctx);
       takeSharedSpellings();
+      dropUnreachedEntries(ctx);
     })();
     sqlite.run("DROP TABLE form_of_pending");
     sqlite.run("DROP TABLE form_of_sounds");

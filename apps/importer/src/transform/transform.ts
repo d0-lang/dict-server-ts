@@ -912,6 +912,8 @@ export const transformEntry = (
           }
         } else if (
           isKeptWhenAlone(rules, outcome.reason) &&
+          // An archaic sense of a historical stage stays out.
+          !isHistorical(rules, sense.tags) &&
           !isPureLink(rules, lemma, sense)
         ) {
           // A reflexive's old sense is no meaning of the bare verb.
