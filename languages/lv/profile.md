@@ -78,6 +78,7 @@ Gates from `../corpus/eval/out/lv/<run>/gate`, sample drawn at r0 and reused (`s
 | r7 | `derivedWords`, `declensions`, `negationPrefix`, `lai` lines (not judged) | | | | 84.3% |
 | r9 | r8's popover style and the standard debitive; first judged on the second sample | 94.5 / 94.5 | 94.8 / 95.1 | 66.1 / 91.0 | 84.3% |
 | r11 | lines for the r9 judge's misses, reviewed by Gemini | 98.9 / 98.9 | 96.2 / 96.5 | 66.1 / 91.0 | 84.3% |
+| r13 | CodeRabbit's fixes and a reader's answers (dump participles keep their meanings, `gribēties` first) | 98.9 / 98.9 | 96.2 / 96.5 | 65.9 / 91.1 | 84.3% |
 
 - **r0** judged in two goes: the first stopped at 200 items on the 5-hour usage limit, after the caption repairs.
 - **r0 → r2 diff** (gate sample, 343 changes): 272 better, 57 same, 14 worse; the worse ones are read above.
@@ -105,7 +106,7 @@ Gates from `../corpus/eval/out/lv/<run>/gate`, sample drawn at r0 and reused (`s
 - **False positives at r9** (3): `pat` beside a `ne-` verb, `viņa` "his", the letters `A B C`.
 - **Words shown twice:** a line with `/` spellings for a word Wiktionary has (`spēle` "game") shows both entries on those spellings: issue #129.
 
-- **r13, a reader's answers on CodeRabbit's Latvian findings** (not judged): `gribētos` is first `gribēties` "would like" (`keepsShared` on the reflexive conditional, and participles rank after a form's other words); no `-dams` is spelled for a `-st` verb without a table, whose `z` can't be read off the infinitive (`test`, `grūst`, `pirst`: Wiktionary gives `??`). Against Wiktionary's tables the rules without one give `-ot` and `-ts` of 1st-conjugation verbs right every time, `-is` 231 of 235, `-dams` 199 of 238. `ēdams` "edible" stays a word of its own without a participle label, and `ceļot` "to travel" no longer carries `celt`'s `-ot` label.
+- **r13, a reader's answers on CodeRabbit's Latvian findings:** `gribētos` is first `gribēties` "would like" (`keepsShared` on the reflexive conditional, and participles rank after a form's other words); no `-dams` is spelled for a `-st` verb without a table, whose `z` can't be read off the infinitive (`test`, `grūst`, `pirst`: Wiktionary gives `??`). Against Wiktionary's tables the rules without one give `-ot` and `-ts` of 1st-conjugation verbs right every time, `-is` 231 of 235, `-dams` 199 of 238. `ēdams` "edible" stays a word of its own without a participle label, and `ceļot` "to travel" no longer carries `celt`'s `-ot` label. Two random words got worse: `nākošo`, `nākošajā` "next" (for `nākamais`) now show only the participle of `nākt`.
 
 **Tier 1 verdict:** the common gates pass. The random gate fails on missing words alone (91.0% without them, against 87.5%): Latvian needs hand patches or a better source, not rules.
 
