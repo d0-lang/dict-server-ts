@@ -209,6 +209,16 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     Stream.runForEach((batch) => Effect.sync(() => writeBatch(batch))),
   );
 
+  // A wrong or truncated input would otherwise publish a dictionary of the
+  // grammar file alone, over a good one with `force`.
+  if (tally.languageLines === 0) {
+    return yield* Effect.fail(
+      new ImportError({
+        message: `no "${rules.code}" entry in ${options.input} (${tally.linesScanned} lines scanned, ${tally.invalidLines} invalid), so ${options.out} was not written`,
+      }),
+    );
+  }
+
   const formOf = writer.finish(formOfFallback);
   const forms = countForms(db.$client);
   finalizeDatabase(db.$client, {
