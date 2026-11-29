@@ -72,8 +72,9 @@ export const segmentCases = (
     if (written.some((v) => v.includes("<alt:"))) continue;
     const parts = written.map((v) => v.replace(/<.*$/s, "").trim());
     // Not one word of this language: shortened (`жоп(а)`), alternatives
-    // (`spiel/spielen`), another language's (`fr:national`).
-    if (parts.some((p) => /[()[\]/]|^[a-z-]+:/.test(p))) continue;
+    // (`spiel/spielen`), several (`steh auf`, `be- -en`), another language's
+    // (`fr:national`).
+    if (parts.some((p) => /[\s()[\]/]|^[a-z-]+:/.test(p))) continue;
     const isLinker = (p: string) => /^-\p{L}{1,3}-$/u.test(p);
     const isWord = (p: string) =>
       p !== "" && !p.startsWith("-") && !p.endsWith("-");
