@@ -12,6 +12,13 @@
  * every lookup reads the same with its caches warm as with all of them
  * cold. Without a log (the server, the tests), these only run what they are
  * given.
+ *
+ * Entry ids are numbered in extract order, so one entry more or less early
+ * in a new build shifts the ids of all after it. A lookup uses an id only to
+ * fetch its entry, to tell two entries apart and to order them, never for
+ * its number, and the order stays. So the log names each entry instead
+ * (`Hund NOUN noun #1`), in what reads return and in what they are given,
+ * and a read is the same in two builds when it is about the same entries.
  */
 import type { Database } from "bun:sqlite";
 
@@ -44,7 +51,10 @@ export const readAgain = (reads: Reads | undefined): void => {
 export const fileReads = <V>(compute: () => V): V =>
   tracker === undefined ? compute() : tracker.file(compute);
 
-/** One distinct read: a statement, how it was run, its parameters, and a digest of what it returned. */
+/**
+ * One distinct read: a statement, how it was run, its parameters, and a
+ * digest of what it returned, both with entries by name.
+ */
 export type Read = {
   readonly sql: string;
   readonly method: string;
@@ -52,9 +62,156 @@ export type Read = {
   readonly digest: string;
 };
 
-/** A digest of a statement's result, to tell whether two builds return the same. */
-export const digestOf = (result: unknown): string =>
-  Bun.hash(JSON.stringify(result) ?? "undefined").toString(36);
+/** Every entry of a file by name, and back. */
+export type EntryNames = {
+  readonly nameOf: (id: number) => string;
+  readonly idOf: (name: string) => number | undefined;
+};
+
+/**
+ * A name for each entry of the file that stays when ids shift: lemma, part
+ * of speech and the source's, and which of the entries alike it is.
+ */
+export const entryNames = (client: Database): EntryNames => {
+  const names = new Map<number, string>();
+  const ids = new Map<string, number>();
+  const alike = new Map<string, number>();
+  for (const { id, lemma, pos, sourcePos } of client
+    .query<{ id: number; lemma: string; pos: string; sourcePos: string }, []>(
+      "SELECT id, lemma, pos, source_pos AS sourcePos FROM entries ORDER BY id",
+    )
+    .all()) {
+    const kind = `${lemma}\t${pos}\t${sourcePos}`;
+    const n = (alike.get(kind) ?? 0) + 1;
+    alike.set(kind, n);
+    names.set(id, `${kind}#${n}`);
+    ids.set(`${kind}#${n}`, id);
+  }
+  return {
+    // An id with no entry keeps its number, so it names nothing in another build.
+    nameOf: (id) => names.get(id) ?? `?${id}`,
+    idOf: (name) => ids.get(name),
+  };
+};
+
+/** Result fields that hold an entry id. */
+const ID_FIELDS = new Set(["id", "entryId", "entry_id"]);
+
+/** `result` with every entry id in it as the entry's name. */
+const named = (result: unknown, names: EntryNames): unknown =>
+  Array.isArray(result)
+    ? result.map((row) => named(row, names))
+    : result !== null && typeof result === "object"
+      ? Object.fromEntries(
+          Object.entries(result).map(([field, value]) => [
+            field,
+            ID_FIELDS.has(field) && typeof value === "number"
+              ? names.nameOf(value)
+              : value,
+          ]),
+        )
+      : result;
+
+const digestOf = (result: unknown, names: EntryNames): string =>
+  Bun.hash(JSON.stringify(named(result, names)) ?? "undefined").toString(36);
+
+/**
+ * The parameters of `sql` that are entry ids, by position: one id
+ * (`e.id = ?1`) or a JSON list of them (`id IN (SELECT value FROM
+ * json_each(?1))`).
+ */
+const idParams = new Map<
+  string,
+  { readonly one: ReadonlySet<number>; readonly list: ReadonlySet<number> }
+>();
+const idParamsOf = (sql: string) => {
+  let found = idParams.get(sql);
+  if (found === undefined) {
+    const at = (pattern: RegExp) =>
+      new Set([...sql.matchAll(pattern)].map((m) => Number(m[1]) - 1));
+    found = {
+      one: at(/(?:\b|_)id\s*=\s*\?(\d+)/gi),
+      list: at(
+        /(?:\b|_)id\s+IN\s*\(\s*SELECT\s+value\s+FROM\s+json_each\(\?(\d+)\)/gi,
+      ),
+    };
+    idParams.set(sql, found);
+  }
+  return found;
+};
+
+/** `args` with their entry ids as names, as JSON. */
+const namedParams = (
+  sql: string,
+  args: ReadonlyArray<unknown>,
+  names: EntryNames,
+): string => {
+  const { one, list } = idParamsOf(sql);
+  if (one.size === 0 && list.size === 0) return JSON.stringify(args);
+  return JSON.stringify(
+    args.map((arg, i) =>
+      one.has(i)
+        ? names.nameOf(arg as number)
+        : list.has(i)
+          ? JSON.stringify(
+              (JSON.parse(arg as string) as Array<number>).map(names.nameOf),
+            )
+          : arg,
+    ),
+  );
+};
+
+/** Named parameters as the ids of `names`' file, or undefined when an entry isn't in it. */
+const idParamsFor = (
+  sql: string,
+  params: string,
+  names: EntryNames,
+): Array<unknown> | undefined => {
+  const { one, list } = idParamsOf(sql);
+  const args = JSON.parse(params) as Array<unknown>;
+  let missing = false;
+  const idOf = (name: string) => {
+    const id = names.idOf(name);
+    if (id === undefined) missing = true;
+    return id;
+  };
+  const concrete = args.map((arg, i) =>
+    one.has(i)
+      ? idOf(arg as string)
+      : list.has(i)
+        ? JSON.stringify((JSON.parse(arg as string) as Array<string>).map(idOf))
+        : arg,
+  );
+  return missing ? undefined : concrete;
+};
+
+const run = (
+  statement: unknown,
+  method: string,
+  args: ReadonlyArray<unknown>,
+): unknown => {
+  const result = (
+    statement as Record<string, (...args: ReadonlyArray<unknown>) => unknown>
+  )[method]!(...args);
+  // An iterator is read through, so its rows can be digested.
+  return method === "iterate" ? [...(result as Iterable<unknown>)] : result;
+};
+
+/**
+ * `read` made again on `client`'s file, whose entries `names` names: the
+ * digest of what it returns now, or undefined when it is about an entry the
+ * file no longer has.
+ */
+export const recheck = (
+  client: Database,
+  names: EntryNames,
+  read: Read,
+): string | undefined => {
+  const args = idParamsFor(read.sql, read.params, names);
+  return args === undefined
+    ? undefined
+    : digestOf(run(client.query(read.sql), read.method, args), names);
+};
 
 const METHODS = ["all", "get", "values", "iterate", "run"] as const;
 
@@ -74,12 +231,14 @@ export type ReadLog = {
 
 /**
  * Logs every read `client` makes from now on. `known` are reads logged
- * before, which keep their ids and digests.
+ * before, which keep their ids and digests. One log per process: values
+ * kept in caches carry the ids of the log that filled them.
  */
 export const logReads = (
   client: Database,
   known: ReadonlyArray<Read> = [],
 ): ReadLog => {
+  const names = entryNames(client);
   const reads: Array<Read> = [...known];
   const ids = new Map(
     reads.map((read, id) => [keyOf(read.sql, read.method, read.params), id]),
@@ -119,19 +278,20 @@ export const logReads = (
     logged.add(statement);
     const methods = statement as unknown as Record<string, unknown>;
     for (const method of METHODS) {
-      const run = methods[method];
-      if (typeof run !== "function") continue;
+      const original = methods[method];
+      if (typeof original !== "function") continue;
       methods[method] = (...args: Array<unknown>) => {
         statements++;
-        let result = run.apply(statement, args);
+        const raw: unknown = original.apply(statement, args);
         // An iterator is read through, so its rows can be digested.
-        if (method === "iterate") result = [...(result as Iterable<unknown>)];
-        const params = JSON.stringify(args);
+        const result =
+          method === "iterate" ? [...(raw as Iterable<unknown>)] : raw;
+        const params = namedParams(sql, args, names);
         const key = keyOf(sql, method, params);
         let id = ids.get(key);
         if (id === undefined) {
           id = reads.length;
-          reads.push({ sql, method, params, digest: digestOf(result) });
+          reads.push({ sql, method, params, digest: digestOf(result, names) });
           ids.set(key, id);
         }
         for (const set of open) set.add(id);

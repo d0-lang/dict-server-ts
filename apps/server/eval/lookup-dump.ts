@@ -50,10 +50,10 @@ import { readPairLanguage } from "@dict/core/language";
 import { schema } from "@dict/core/schema";
 import { loadAnalyzer } from "../src/lookup/common/analyzer.ts";
 import {
-  digestOf,
+  entryNames,
   logReads,
+  recheck,
   type Read,
-  type ReadLog,
   type Reads,
 } from "../src/lookup/common/reads.ts";
 import { DATA_DIR } from "../src/config.ts";
@@ -622,16 +622,10 @@ const partialRun = async (base: string): Promise<string | undefined> => {
   const started = performance.now();
   const check = new Database(`${DATA_DIR}/${pair}.sqlite`, { readonly: true });
   const changed = new Set<number>();
+  const names = entryNames(check);
   const reads = table.reads.map((read, id): Read => {
-    const statement = check.query(read.sql) as unknown as Record<
-      string,
-      (...args: Array<unknown>) => unknown
-    >;
-    let result = statement[read.method]!(
-      ...(JSON.parse(read.params) as Array<unknown>),
-    );
-    if (read.method === "iterate") result = [...(result as Iterable<unknown>)];
-    const digest = digestOf(result);
+    // A read about an entry the new build lacks has changed.
+    const digest = recheck(check, names, read) ?? "";
     if (digest === read.digest) return read;
     changed.add(id);
     return { ...read, digest };
