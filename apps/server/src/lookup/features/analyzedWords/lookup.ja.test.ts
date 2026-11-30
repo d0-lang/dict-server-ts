@@ -799,4 +799,24 @@ describe("words found by the analyzer, in a script without spaces", () => {
       "誰が: Used other than figuratively or idiomatically: see 誰, が.",
     );
   });
+
+  it("reads casual writing the analyzer reads letter by letter", () => {
+    const db = dictionary([
+      ["ちっと", "ADV", [], ["a bit"]],
+      ["ずっと", "ADV", ["ずーっと"], ["all along"]],
+      ["やばい", "ADJ", [], ["dangerous"]],
+      ["たち", "X", [], ["plural"]],
+      ["質", "NOUN", ["たち"], ["nature"]],
+    ]);
+    const first = (word: string, context: string) =>
+      lookupWord(db, languageOf("ja_en"), word, context, 1).entries[0];
+    // ～ stretches a sound: ち～っと is ちっと, ず～っと is ずーっと
+    assert.deepStrictEqual(first("ち", "ち～っと待て。")!.match, ["ち～っと"]);
+    assert.strictEqual(first("ち", "ち～っと待て。")!.lemma, "ちっと");
+    assert.strictEqual(first("ず", "ず～っと見てた。")!.lemma, "ずっと");
+    // half in katakana: ヤベえ is やべえ, the casual やばい
+    assert.strictEqual(first("ヤベ", "ヤベえ…")!.lemma, "やばい");
+    // a name the analyzer doesn't know stays a name before its suffix
+    assert.strictEqual(first("たち", "（モリトたちの笑い声）")!.lemma, "たち");
+  });
 });
