@@ -14,6 +14,7 @@ import {
 import { makeWriter } from "./output/writer.ts";
 import { isUrl, openInput } from "./source/input.ts";
 import {
+  jmdictCreated,
   makeJmdictReader,
   toSupplement,
   type SupplementEntry,
@@ -116,16 +117,21 @@ const readEntries = (input: string, langCode: string, tally: Tally) =>
     }),
   );
 
-/** Every JMdict entry that has senses in use, as the writer adds them. */
+/**
+ * Every JMdict entry that has senses in use, as the writer adds them, and
+ * the file's date (`created`), kept in the dictionary's `meta`.
+ */
 const readJmdict = (input: string) =>
   Effect.gen(function* () {
     const read = makeJmdictReader();
     const entries: Array<SupplementEntry> = [];
+    let created: string | undefined;
     yield* openInput(input).pipe(
       Stream.decodeText(),
       Stream.splitLines,
       Stream.runForEach((line) =>
         Effect.sync(() => {
+          created ??= jmdictCreated(line);
           const entry = read(line);
           if (entry === undefined) return;
           const supplement = toSupplement(entry);
@@ -133,12 +139,14 @@ const readJmdict = (input: string) =>
         }),
       ),
     );
-    if (entries.length === 0) {
+    if (entries.length === 0 || created === undefined) {
       return yield* Effect.fail(
-        new ImportError({ message: `no JMdict entry in ${input}` }),
+        new ImportError({
+          message: `${input} is no JMdict file (no entry, or no "JMdict created" date)`,
+        }),
       );
     }
-    return entries;
+    return { entries, created };
   });
 
 /**
@@ -261,11 +269,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     );
   }
 
-  const supplement =
+  const jmdict =
     options.jmdict !== undefined && (rules.supplements ?? []).includes("jmdict")
       ? yield* readJmdict(options.jmdict)
-      : [];
-  const formOf = writer.finish(formOfFallback, supplement);
+      : undefined;
+  const formOf = writer.finish(formOfFallback, jmdict?.entries ?? []);
   const forms = countForms(db.$client);
   finalizeDatabase(db.$client, {
     schema_version: String(SCHEMA_VERSION),
@@ -273,6 +281,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     lang_code: rules.code,
     source: isUrl(options.input) ? options.input : "local wiktextract file",
     ...(options.dump !== undefined ? { dump: options.dump } : {}),
+    ...(jmdict !== undefined ? { jmdict: jmdict.created } : {}),
     imported_at: new Date().toISOString(),
     limit: options.limit === undefined ? "none" : String(options.limit),
     form_of_fallback: formOfFallback ? "on" : "off",

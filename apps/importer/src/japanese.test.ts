@@ -88,7 +88,8 @@ const LINES = [
 ].map((line) => JSON.stringify({ lang_code: "ja", ...line }));
 
 /** Trimmed JMdict entries, as `JMdict_e` writes them. */
-const JMDICT = `<JMdict>
+const JMDICT = `<!-- JMdict created: 2026-11-30 -->
+<JMdict>
 <entry>
 <ent_seq>1</ent_seq>
 <k_ele>
@@ -184,6 +185,76 @@ const JMDICT = `<JMdict>
 <pos>&v5r;</pos>
 <misc>&uk;</misc>
 <gloss>to be the case that</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>8</ent_seq>
+<k_ele>
+<keb>鼻</keb>
+</k_ele>
+<r_ele>
+<reb>はな</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>nose</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>9</ent_seq>
+<k_ele>
+<keb>綺麗</keb>
+</k_ele>
+<r_ele>
+<reb>きれい</reb>
+</r_ele>
+<sense>
+<pos>&adj-na;</pos>
+<pos>&n;</pos>
+<gloss>pretty</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>10</ent_seq>
+<k_ele>
+<keb>上手</keb>
+</k_ele>
+<r_ele>
+<reb>じょうず</reb>
+</r_ele>
+<r_ele>
+<reb>うわて</reb>
+</r_ele>
+<sense>
+<stagr>じょうず</stagr>
+<pos>&adj-na;</pos>
+<gloss>skillful</gloss>
+</sense>
+<sense>
+<stagr>うわて</stagr>
+<pos>&n;</pos>
+<gloss>upper part</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>11</ent_seq>
+<k_ele>
+<keb>酢烏賊</keb>
+</k_ele>
+<k_ele>
+<keb>酢イカ</keb>
+</k_ele>
+<r_ele>
+<reb>すいか</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>vinegared squid</gloss>
+</sense>
+<sense>
+<stagk>酢イカ</stagk>
+<pos>&n;</pos>
+<gloss>a sweet of dried squid</gloss>
 </sense>
 </entry>
 </JMdict>
@@ -292,6 +363,44 @@ describe("Japanese import", () => {
       assert.deepStrictEqual(entriesOf(db, "捏造は"), []);
       // An expression usually written in kana, whatever else it is.
       assert.deepStrictEqual(entriesOf(db, "物がある"), []);
+      // A reading that starts like a particle (`は`) is no particle.
+      assert.deepStrictEqual(entriesOf(db, "鼻"), [
+        { lemma: "鼻", pos: "NOUN", reading: "はな" },
+      ]);
+      // `adj-na` with `n` is a な-adjective.
+      assert.deepStrictEqual(
+        db
+          .query<{ pos: string; features: string }, []>(
+            "SELECT pos, features FROM entries WHERE lemma = '綺麗'",
+          )
+          .all(),
+        [{ pos: "ADJ", features: "AdjClass=Na" }],
+      );
+      // A sense limited to one reading is an entry of that reading.
+      assert.deepStrictEqual(entriesOf(db, "上手"), [
+        { lemma: "上手", pos: "ADJ", reading: "じょうず" },
+        { lemma: "上手", pos: "NOUN", reading: "うわて" },
+      ]);
+      // A sense limited to one spelling is that spelling's, beside the
+      // senses of every spelling.
+      const sensesOf = (lemma: string) =>
+        db
+          .query<{ glosses: string }, [string]>(
+            `SELECT s.glosses FROM senses s JOIN entries e ON e.id = s.entry_id
+             WHERE e.lemma = ? ORDER BY s.idx`,
+          )
+          .all(lemma)
+          .map((row) => JSON.parse(row.glosses)[0]);
+      assert.deepStrictEqual(sensesOf("酢烏賊"), ["vinegared squid"]);
+      assert.deepStrictEqual(sensesOf("酢イカ"), [
+        "a sweet of dried squid",
+        "vinegared squid",
+      ]);
+      // The file's date is kept.
+      assert.deepStrictEqual(
+        db.query("SELECT value FROM meta WHERE key = 'jmdict'").get(),
+        { value: "2026-11-30" },
+      );
     }).pipe(Effect.scoped),
   );
 });

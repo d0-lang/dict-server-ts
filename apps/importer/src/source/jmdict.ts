@@ -33,6 +33,10 @@ export type JmdictSense = {
   readonly pos: ReadonlyArray<string>;
   readonly misc: ReadonlyArray<string>;
   readonly glosses: ReadonlyArray<string>;
+  /** `stagk`: the kanji spellings it is limited to, when only some. */
+  readonly stagk: ReadonlyArray<string>;
+  /** `stagr`: the readings it is limited to, when only some. */
+  readonly stagr: ReadonlyArray<string>;
 };
 
 export type JmdictEntry = {
@@ -74,7 +78,13 @@ export const makeJmdictReader = () => {
       }
     | undefined;
   let s:
-    | { pos: Array<string>; misc: Array<string>; glosses: Array<string> }
+    | {
+        pos: Array<string>;
+        misc: Array<string>;
+        glosses: Array<string>;
+        stagk: Array<string>;
+        stagr: Array<string>;
+      }
     | undefined;
   let lastPos: ReadonlyArray<string> = [];
 
@@ -106,7 +116,7 @@ export const makeJmdictReader = () => {
         if (r !== undefined) r.noKanji = true;
         return undefined;
       case "<sense>":
-        s = { pos: [], misc: [], glosses: [] };
+        s = { pos: [], misc: [], glosses: [], stagk: [], stagr: [] };
         return undefined;
       case "</sense>":
         if (s !== undefined) {
@@ -151,10 +161,20 @@ export const makeJmdictReader = () => {
       case "gloss":
         if (text !== "") s?.glosses.push(text);
         break;
+      case "stagk":
+        s?.stagk.push(text);
+        break;
+      case "stagr":
+        s?.stagr.push(text);
+        break;
     }
     return undefined;
   };
 };
+
+/** The file's date, from its header (`<!-- JMdict created: 2026-11-30 -->`). */
+export const jmdictCreated = (line: string): string | undefined =>
+  /^<!-- JMdict created: (\d{4}-\d{2}-\d{2}) -->$/.exec(line.trim())?.[1];
 
 /** The page that credits an entry, by its sequence number. */
 export const jmdictPage = (seq: string): string =>
@@ -164,15 +184,17 @@ export const jmdictPage = (seq: string): string =>
  * JMdict part-of-speech codes as wiktextract names them, so the importer's
  * and the server's rules for those apply (`counter`, `suffix`, `phrase`).
  * Codes not here (`vs`, which a noun takes, `vt`/`vi`, `adj-no`) give no
- * part of speech of their own.
+ * part of speech of their own. A sense with several takes the first here:
+ * `adj-na` and `n` is a な-adjective, as Wiktionary files it (`綺麗`), not a
+ * noun with the same senses repeated as an adjective.
  */
 const POS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^n-pr$/, "name"],
   [/^n-pref$/, "prefix"],
   [/^n-suf$/, "suffix"],
-  [/^n(-adv|-t)?$/, "noun"],
   [/^(v1|v1-s|v5.*|vk|vz|vs-[is]|vs-c|v2.*|v4.*|vn|vr)$/, "verb"],
   [/^adj-(i|ix|na|t|f|ku|shiku|nari)$/, "adj"],
+  [/^n(-adv|-t)?$/, "noun"],
   [/^adj-pn$/, "adnominal"],
   [/^adv(-to)?$/, "adv"],
   [/^int$/, "intj"],
@@ -276,9 +298,27 @@ export type SupplementEntry = {
 };
 
 /**
+ * Particle stems of a spelling: the spelling without a particle at its start
+ * or end. Of kana, only a stem of two letters or more, so a word read `かね`
+ * (`鐘`) is no `か` and `ね`.
+ */
+const particleStems = (text: string): ReadonlyArray<string> =>
+  PARTICLES.flatMap((particle) =>
+    text.length <= particle.length
+      ? []
+      : [
+          ...(text.endsWith(particle) ? [text.slice(0, -particle.length)] : []),
+          ...(text.startsWith(particle) ? [text.slice(particle.length)] : []),
+        ],
+  ).filter((stem) => !isKana(stem) || stem.length >= 2);
+
+/**
  * An entry as the importer writes it: headword the first plain kanji
  * spelling (or the first reading, for a kana word), its reading, and its
- * senses grouped by part of speech, out-of-use senses left out.
+ * senses grouped by part of speech, out-of-use senses left out. A sense
+ * limited to other spellings or readings (`stagk`, `stagr`) is an entry of
+ * those, with the senses that hold for every spelling; it is no sense of the
+ * headword's.
  *
  * A kanji word is found by its kanji spellings only, not its readings: the
  * analyzer gives a word written in kana its kanji lemma (`めっぽう`, `滅法`),
@@ -297,21 +337,51 @@ export const toSupplement = (
   );
   const lemma = head ?? readings[0]?.text ?? entry.readings[0]?.text;
   if (lemma === undefined) return undefined;
-  const reading =
-    head === undefined
-      ? undefined
-      : readings.find(
-          (r) => !r.noKanji && (r.restr.length === 0 || r.restr.includes(head)),
-        )?.text;
+  /** The reading of kanji spelling `spelling`, one of `among` if given. */
+  const readingOf = (
+    spelling: string,
+    among: ReadonlyArray<string> = [],
+  ): string | undefined =>
+    readings.find(
+      (r) =>
+        !r.noKanji &&
+        (r.restr.length === 0 || r.restr.includes(spelling)) &&
+        (among.length === 0 || among.includes(r.text)),
+    )?.text;
 
   // Written in kana as a rule (`uk` on every sense): `此れは` is `これは`.
   const kanaWord =
     head === undefined ||
     entry.senses.every((sense) => sense.misc.includes("uk"));
-  const groups = new Map<
-    string,
-    { codes: Set<string>; glosses: Array<string> }
-  >();
+
+  type Group = {
+    readonly lemma: string;
+    readonly reading: string | undefined;
+    readonly sourcePos: string;
+    readonly codes: Set<string>;
+    readonly glosses: Array<string>;
+  };
+  const groups = new Map<string, Group>();
+  const groupOf = (
+    groupLemma: string,
+    reading: string | undefined,
+    sourcePos: string,
+  ): Group => {
+    const key = `${groupLemma}\u0000${reading ?? ""}\u0000${sourcePos}`;
+    let group = groups.get(key);
+    if (group === undefined) {
+      group = {
+        lemma: groupLemma,
+        reading,
+        sourcePos,
+        codes: new Set(),
+        glosses: [],
+      };
+      groups.set(key, group);
+    }
+    return group;
+  };
+  const unrestricted: Array<{ sourcePos: string; gloss: string }> = [];
   for (const sense of entry.senses) {
     if (sense.misc.some((m) => OUT_OF_USE.has(m))) continue;
     if (sense.glosses.length === 0) continue;
@@ -323,64 +393,78 @@ export const toSupplement = (
     ) {
       continue;
     }
-    const group = groups.get(sourcePos) ?? { codes: new Set(), glosses: [] };
+    const gloss = sense.glosses.join("; ");
+    // The spellings it is limited to: kanji ones, or a kana word's readings.
+    const limited = head === undefined ? sense.stagr : sense.stagk;
+    const own =
+      limited.length === 0 || limited.includes(lemma) ? lemma : limited[0]!;
+    const reading =
+      head === undefined
+        ? undefined
+        : (readingOf(own, sense.stagr) ?? readingOf(own));
+    const group = groupOf(own, reading, sourcePos);
     for (const c of sense.pos) group.codes.add(c);
-    group.glosses.push(sense.glosses.join("; "));
-    groups.set(sourcePos, group);
+    group.glosses.push(gloss);
+    if (sense.stagk.length === 0 && sense.stagr.length === 0) {
+      unrestricted.push({ sourcePos, gloss });
+    }
   }
   if (groups.size === 0) return undefined;
+  // The senses that hold for every spelling, in the limited ones' entries too.
+  for (const group of groups.values()) {
+    for (const { sourcePos, gloss } of unrestricted) {
+      if (sourcePos === group.sourcePos && !group.glosses.includes(gloss)) {
+        group.glosses.push(gloss);
+      }
+    }
+  }
 
   const key = lookupKey(lemma);
-  const otherSpellings = [
-    ...new Set(
-      (head === undefined ? entry.readings : entry.kanji)
-        .map((spelling) => lookupKey(spelling.text))
-        .filter((form) => form !== key),
-    ),
-  ];
+  const spellingsOf = (text: string) =>
+    (head === undefined ? entry.readings : entry.kanji)
+      .map((spelling) => lookupKey(spelling.text))
+      .filter((form) => form !== lookupKey(text));
   const page = jmdictPage(entry.seq);
-  const entries = [...groups].map(
-    ([sourcePos, { codes, glosses }]): ImportEntry => {
-      const pos: UdPos = sourcePos === "unc" ? "X" : toUdPos(sourcePos);
-      const features = featuresOf(sourcePos, [...codes]);
-      return {
-        lemma,
-        page,
-        pos,
-        sourcePos,
-        etymology: 0,
-        senses: glosses.map((gloss) => ({ glosses: [gloss], see: [] })),
-        pronunciations:
-          reading === undefined ? [] : [{ kind: "reading", value: reading }],
-        forms: otherSpellings,
-        derived: [],
-        verbalNouns: [],
-        ...(features === undefined ? {} : { features }),
-        settledFeatures: true,
-      };
-    },
-  );
+  // Entries of one headword and part of speech but other readings stay apart.
+  const variants = new Map<string, Array<string | undefined>>();
+  const entries = [...groups.values()].map((group): ImportEntry => {
+    const pos: UdPos =
+      group.sourcePos === "unc" ? "X" : toUdPos(group.sourcePos);
+    const features = featuresOf(group.sourcePos, [...group.codes]);
+    const word = `${group.lemma}\u0000${group.sourcePos}`;
+    const seen = variants.get(word) ?? [];
+    if (!seen.includes(group.reading)) seen.push(group.reading);
+    variants.set(word, seen);
+    return {
+      lemma: group.lemma,
+      page,
+      pos,
+      sourcePos: group.sourcePos,
+      etymology: seen.indexOf(group.reading),
+      senses: group.glosses.map((gloss) => ({ glosses: [gloss], see: [] })),
+      pronunciations:
+        group.reading === undefined
+          ? []
+          : [{ kind: "reading", value: group.reading }],
+      forms: group.lemma === lemma ? spellingsOf(lemma) : [],
+      derived: [],
+      verbalNouns: [],
+      ...(features === undefined ? {} : { features }),
+      settledFeatures: true,
+    };
+  });
+  // Readings count only for a word written in kana: a kanji word's reading
+  // may start or end like a particle (`かね`, `鐘`).
   const stems = [
     ...new Set(
-      [lemma, ...entry.readings.map((r) => r.text)].flatMap((text) =>
-        PARTICLES.flatMap((particle) =>
-          text.length <= particle.length
-            ? []
-            : [
-                ...(text.endsWith(particle)
-                  ? [text.slice(0, -particle.length)]
-                  : []),
-                ...(text.startsWith(particle)
-                  ? [text.slice(particle.length)]
-                  : []),
-              ],
-        ).map(lookupKey),
-      ),
+      [lemma, ...(kanaWord ? entry.readings.map((r) => r.text) : [])]
+        .flatMap(particleStems)
+        .map(lookupKey),
     ),
   ];
   // A kana spelling is found in either kana (`スイカ` is Wiktionary's
   // `すいか`, 西瓜): a word in the other is the same word.
-  const spellings = [key, ...otherSpellings];
+  const spellings = [key, ...spellingsOf(lemma)];
   return {
     spellings: [
       ...new Set([
