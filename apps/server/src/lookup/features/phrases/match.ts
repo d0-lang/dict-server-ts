@@ -11,12 +11,7 @@ import {
   type ContextHit,
   uniqueHits,
 } from "../../common/tokenize.ts";
-import {
-  inAnyPhrase,
-  type Phrase,
-  phraseIndex,
-  phrasesByRarest,
-} from "./phraseIndex.ts";
+import { type Phrase, phraseIndex } from "./phraseIndex.ts";
 
 type Matcher = {
   readonly tokens: ReadonlyArray<Token>;
@@ -417,7 +412,7 @@ export const phraseEntryIds = (
   // up the sentence's other words.
   if (
     !positions.some((clicked) =>
-      words(tokens[clicked]!.key).some((word) => inAnyPhrase(index, word)),
+      words(tokens[clicked]!.key).some((word) => index.byWord.has(word)),
     )
   ) {
     return [];
@@ -428,7 +423,7 @@ export const phraseEntryIds = (
   // The phrases that can match here: those whose rarest word the sentence has.
   const present = new Set<Phrase>();
   for (const word of available) {
-    for (const phrase of phrasesByRarest(index, word)) present.add(phrase);
+    for (const phrase of index.byRarest.get(word) ?? []) present.add(phrase);
   }
   const m: Matcher = {
     tokens,

@@ -1,6 +1,4 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import type { Language } from "@dict/core/language";
-import { fileIndex, indexBuild } from "../../common/reads.ts";
 import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, FormSource } from "@dict/core/schema";
 import { findEntriesByForm, loadEntries } from "../../common/entries.ts";
@@ -8,7 +6,6 @@ import { type CompoundSplit, distinctEntries } from "./parts.ts";
 import {
   type CompoundRules,
   CONTENT_POS,
-  compoundRules,
   MIN_PART,
   type PartScore,
   splitCompound,
@@ -36,15 +33,13 @@ const stemIndex = (
   const endings = [...(rules.stemEndings ?? [])].sort(
     (a, b) => b.length - a.length,
   );
-  const rows = indexBuild(() =>
-    db.$client
-      .query<{ id: number; lemma: string }, []>(
-        `SELECT id, lemma FROM entries
+  const rows = db.$client
+    .query<{ id: number; lemma: string }, []>(
+      `SELECT id, lemma FROM entries
        WHERE pos IN ('NOUN', 'ADJ', 'NUM') AND instr(lemma, ' ') = 0 AND instr(lemma, '-') = 0
        ORDER BY id`,
-      )
-      .iterate(),
-  );
+    )
+    .iterate();
   const index = new Map<string, Array<number>>();
   const add = (stem: string, id: number) => {
     if ([...stem].length < MIN_PART) return;
@@ -90,10 +85,9 @@ const verbEndings = (db: DictionaryDb): ReadonlySet<string> => {
   // one by one left some 800 MB of garbage at startup. `substr` counts
   // characters, as `[...form]` does.
   const endings = new Set(
-    indexBuild(() =>
-      db.$client
-        .query<{ ending: string }, []>(
-          `SELECT ending FROM (
+    db.$client
+      .query<{ ending: string }, []>(
+        `SELECT ending FROM (
            SELECT substr(form, -${ENDING_LENGTH}) AS ending, count(*) AS forms, sum(verb) AS verbs
            FROM (
              SELECT f.form AS form, min(e.pos = 'VERB') AS verb
@@ -103,44 +97,13 @@ const verbEndings = (db: DictionaryDb): ReadonlySet<string> => {
            GROUP BY ending
          )
          WHERE forms >= ${MIN_ENDING_FORMS} AND CAST(verbs AS REAL) / forms >= ${VERBAL_SHARE}`,
-        )
-        .all(),
-    ).map((row) => row.ending),
+      )
+      .all()
+      .map((row) => row.ending),
   );
   verbEndingIndexes.set(db, endings);
   return endings;
 };
-
-/** The stem index of `language`'s compound rules, which a language with stem compounds has. */
-const languageStems = (db: DictionaryDb, language: Language) =>
-  stemIndex(db, compoundRules(language)!);
-
-/** Whether a content word gives the stem. */
-const hasStem = fileIndex("compound stems", languageStems, (index, stem) =>
-  index.has(stem),
-);
-
-/** The entries that give the stem, in id order, as ids. */
-const stemEntries = fileIndex(
-  "compound stem entries",
-  languageStems,
-  (index, stem): ReadonlyArray<number> => index.get(stem) ?? [],
-  (ids) => ({ entryIds: ids }),
-);
-
-/** Whether words ending so are mostly verbs. */
-const isVerbEnding = fileIndex(
-  "verb endings",
-  (db) => verbEndings(db),
-  (endings, ending) => endings.has(ending),
-);
-
-/** Whether the stem is a combining form (`аудио`). */
-const isCombiningForm = fileIndex(
-  "combining forms",
-  (db) => combiningForms(db),
-  (forms, stem) => forms.has(stem),
-);
 
 /** Builds the indexes compound lookups use, so the first lookup doesn't wait. */
 export const warmCompounds = (db: DictionaryDb, rules: CompoundRules): void => {
@@ -170,23 +133,19 @@ const combiningForms = (db: DictionaryDb): ReadonlySet<string> => {
   const cached = combiningFormIndexes.get(db);
   if (cached !== undefined) return cached;
   const prefixes = new Set(
-    indexBuild(() =>
-      db.$client
-        .query<{ lemma: string }, []>(
-          `SELECT lemma FROM entries WHERE lemma LIKE '%-' AND lemma NOT LIKE '-%'`,
-        )
-        .all(),
-    )
+    db.$client
+      .query<{ lemma: string }, []>(
+        `SELECT lemma FROM entries WHERE lemma LIKE '%-' AND lemma NOT LIKE '-%'`,
+      )
+      .all()
       .map(({ lemma }) => lookupKey(lemma).slice(0, -1))
       .filter((prefix) => prefix !== ""),
   );
-  const lemmas = indexBuild(() =>
-    db.$client
-      .query<{ lemma: string; pos: string }, []>(
-        `SELECT lemma, pos FROM entries WHERE instr(lemma, ' ') = 0 AND instr(lemma, '-') = 0`,
-      )
-      .iterate(),
-  );
+  const lemmas = db.$client
+    .query<{ lemma: string; pos: string }, []>(
+      `SELECT lemma, pos FROM entries WHERE instr(lemma, ' ') = 0 AND instr(lemma, '-') = 0`,
+    )
+    .iterate();
   const counts = new Map<string, { lemmas: number; verbs: number }>();
   for (const { lemma, pos } of lemmas) {
     const key = lookupKey(lemma);
@@ -253,7 +212,7 @@ export const stemCompound = (
   // an adjective, as participles do (`лес|о|обрабатывающий`), or its head is
   // a noun as the dictionary writes it (`аудио|запись`, not `пок|о|паем`).
   const verbal =
-    isVerbEnding(verbEndings(db), [...key].slice(-ENDING_LENGTH).join("")) &&
+    verbEndings(db).has([...key].slice(-ENDING_LENGTH).join("")) &&
     !adjectiveLike(key);
   const index = stemIndex(db, rules);
   // Not a name either: `шпиг|о|вали` isn't `Валя`.
@@ -287,7 +246,7 @@ export const stemCompound = (
   const prefixEntry = db.$client.query<{ n: number }, [string]>(
     `SELECT count(*) AS n FROM forms WHERE form = ? AND source = ${FormSource.Lemma}`,
   );
-  const isPrefix = (stem: string) => isCombiningForm(forms, stem);
+  const isPrefix = (stem: string) => forms.has(stem);
   const partScore: PartScore = (stem, linker) => {
     if (linker === "") {
       if (isPrefix(stem)) return 4;
@@ -302,7 +261,7 @@ export const stemCompound = (
     // A word ending like a verb takes only a combining form (`аудио|запись`):
     // `приб|е|русь` is `приберусь` "I'll tidy up".
     if (verbal) return 0;
-    return hasStem(index, stem) ? 3 : 0;
+    return index.has(stem) ? 3 : 0;
   };
   // A head of three letters is mostly a suffix read as a word (`ранг|о|вой`).
   const headScore: PartScore = (head) => {
@@ -338,7 +297,7 @@ export const stemCompound = (
       return [distinctEntries(head)];
     }
     const linker = pieces[i + 1]?.part === false ? pieces[i + 1]!.text : "";
-    const combining = isCombiningForm(forms, `${piece.text}${linker}`)
+    const combining = forms.has(`${piece.text}${linker}`)
       ? findEntriesByForm(db, `${piece.text}${linker}-`, {
           abbreviations: false,
         })
@@ -350,7 +309,7 @@ export const stemCompound = (
         ? formEntries(piece.text).filter((entry) => entry.pos === "NUM")
         : loadEntries(
             db,
-            stemEntries(index, piece.text).slice(0, MAX_STEM_ENTRIES),
+            (index.get(piece.text) ?? []).slice(0, MAX_STEM_ENTRIES),
           );
     return [distinctEntries(entries).slice(0, MAX_STEM_ENTRIES)];
   });

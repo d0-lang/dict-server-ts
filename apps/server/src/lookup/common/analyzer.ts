@@ -5,7 +5,6 @@ import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
-import { keptReads, type Reads, readAgain } from "./reads.ts";
 
 /**
  * A morphological analyzer (Lindera, compiled to WebAssembly, with its
@@ -557,24 +556,18 @@ export const analyzerFor = (
   // reader clicks several; a corpus collection sends every word), and one
   // lookup analyzes it, and the lemmas it finds, several times: the most
   // recent analyses are kept, up to `RECENT_CHARS` characters of text.
-  // Kept with what the analysis read from the file, as the words analyzer
-  // reads the dictionary (`reads.ts`).
-  const recent = new Map<
-    string,
-    { readonly morphemes: ReadonlyArray<Morpheme>; readonly reads?: Reads }
-  >();
+  const recent = new Map<string, ReadonlyArray<Morpheme>>();
   let chars = 0;
   const analyze: Analyzer = (text) => {
     const cached = recent.get(text);
     if (cached !== undefined) {
       recent.delete(text);
       recent.set(text, cached);
-      readAgain(cached.reads);
-      return cached.morphemes;
+      return cached;
     }
-    const { value: morphemes, reads } = keptReads(() => tokenize(text));
+    const morphemes = tokenize(text);
     if (text.length > RECENT_CHARS) return morphemes;
-    recent.set(text, { morphemes, ...(reads !== undefined ? { reads } : {}) });
+    recent.set(text, morphemes);
     chars += text.length;
     for (const oldest of recent.keys()) {
       if (chars <= RECENT_CHARS) break;
