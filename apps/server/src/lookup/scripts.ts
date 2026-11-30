@@ -1,7 +1,13 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, PREFERRED_LETTERS_KEY } from "@dict/core/schema";
-import { fileReads, keptReads, type Reads, readAgain } from "./common/reads.ts";
+import {
+  fileIndex,
+  indexBuild,
+  keptReads,
+  type Reads,
+  readAgain,
+} from "./common/reads.ts";
 
 /**
  * A language written in two scripts (`import.otherScriptTags`: Chinese,
@@ -30,17 +36,16 @@ const casedAs = (lemma: string, form: string): string => {
 };
 
 /**
- * The lemma's spellings stored as its lemma besides itself (`学习` of `學習`),
- * gathered once per file: entries have no index by lemma.
+ * Every lemma's spellings stored as its lemma besides itself (`学习` of
+ * `學習`), gathered once per file: entries have no index by lemma.
  */
-const otherSpellings = (
+const spellingIndex = (
   db: DictionaryDb,
-  lemma: string,
-): ReadonlyArray<string> => {
+): ReadonlyMap<string, ReadonlyArray<string>> => {
   let byLemma = spellingsByDb.get(db);
   if (byLemma === undefined) {
     const map = new Map<string, Array<string>>();
-    const rows = fileReads(() =>
+    const rows = indexBuild(() =>
       db.$client
         .query<{ lemma: string; form: string }, [number]>(
           `SELECT DISTINCT e.lemma AS lemma, f.form AS form FROM forms f JOIN entries e ON e.id = f.entry_id
@@ -55,8 +60,20 @@ const otherSpellings = (
     byLemma = map;
     spellingsByDb.set(db, byLemma);
   }
-  return byLemma.get(lemma) ?? [];
+  return byLemma;
 };
+
+const spellingsOf = fileIndex(
+  "other spellings",
+  (db) => spellingIndex(db),
+  (index, lemma): ReadonlyArray<string> => index.get(lemma) ?? [],
+);
+
+/** The lemma's spellings stored as its lemma besides itself. */
+const otherSpellings = (
+  db: DictionaryDb,
+  lemma: string,
+): ReadonlyArray<string> => spellingsOf(spellingIndex(db), lemma);
 
 /**
  * The lemma with its other spellings, the one `texts` use first (the
@@ -158,7 +175,7 @@ const preferredLetters = (
 ): Readonly<Record<string, ReadonlyArray<string>>> => {
   let preferred = preferredByDb.get(db);
   if (preferred === undefined) {
-    const row = fileReads(() =>
+    const row = indexBuild(() =>
       db.$client
         .query<{ value: string }, [string]>(
           "SELECT value FROM meta WHERE key = ?1",
@@ -170,6 +187,13 @@ const preferredLetters = (
   }
   return preferred!;
 };
+
+/** The lemma letters the letter of the other script mostly spells. */
+const preferredFor = fileIndex(
+  "preferred letters",
+  (db) => preferredLetters(db),
+  (preferred, letter): ReadonlyArray<string> => preferred[letter] ?? [],
+);
 
 /**
  * The order of `entries` by the text's script, within each group (a
@@ -197,7 +221,7 @@ export const inScriptOrder = (
     const { otherScript, used, lemma } = entries[i]!;
     if (otherScript !== true) return other ? 1 : 0;
     if (!other) return 2;
-    return [...used].length > 1 || preferred[used]?.includes(lemma) === true
+    return [...used].length > 1 || preferredFor(preferred, used).includes(lemma)
       ? 0
       : 2;
   };

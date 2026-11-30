@@ -7,11 +7,17 @@
  *
  * A cache that keeps rows across lookups must let its reads count for every
  * lookup it serves, or a lookup that hits it would seem to read nothing: a
- * value kept per key is built with `keptReads` and `readAgain` on each hit, and
- * a value built once per file with `fileReads`. `reads.test.ts` checks that
- * every lookup reads the same with its caches warm as with all of them
- * cold. Without a log (the server, the tests), these only run what they are
- * given.
+ * value kept per key is built with `keptReads` and `readAgain` on each hit.
+ * An index built once per file (the phrase index, compound stems) is read
+ * whole, so a change anywhere in it would seem to touch every lookup:
+ * instead it is built with `indexBuild`, whose reads aren't logged, and
+ * asked only through questions made with `fileIndex`, each logged as a read
+ * of its own (`index phrases by word`, `kraft`) with a digest of the answer.
+ * To check it again, the dump builds the index from the new file and asks
+ * the same question. `reads.test.ts` checks that every lookup reads the
+ * same with its caches warm as with all of them cold, and that a lookup
+ * whose reads give the same in a changed dictionary answers the same.
+ * Without a log (the server, the tests), these only run what they are given.
  *
  * Entry ids are numbered in extract order, so one entry more or less early
  * in a new build shifts the ids of all after it. A lookup uses an id only to
@@ -21,6 +27,8 @@
  * and a read is the same in two builds when it is about the same entries.
  */
 import type { Database } from "bun:sqlite";
+import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import type { Language } from "@dict/core/language";
 
 /** Ids of reads in a `ReadLog`. */
 export type Reads = ReadonlyArray<number>;
@@ -31,7 +39,8 @@ type Tracker = {
     readonly value: V;
     readonly reads: Reads;
   };
-  readonly file: <V>(compute: () => V) => V;
+  readonly unlogged: <V>(compute: () => V) => V;
+  readonly index: (name: string, key: string, answer: () => unknown) => void;
 };
 
 let tracker: Tracker | undefined;
@@ -47,9 +56,44 @@ export const readAgain = (reads: Reads | undefined): void => {
   if (tracker !== undefined && reads !== undefined) tracker.add(reads);
 };
 
-/** `compute`, for a value built once per file: its reads are the file's, not a lookup's. */
-export const fileReads = <V>(compute: () => V): V =>
-  tracker === undefined ? compute() : tracker.file(compute);
+/**
+ * `compute`, which builds an index once per file from reads that aren't
+ * logged: a lookup reads the index only through its `fileIndex` questions.
+ */
+export const indexBuild = <V>(compute: () => V): V =>
+  tracker === undefined ? compute() : tracker.unlogged(compute);
+
+/** How to ask a file's index again: build it, ask, and describe the answer for its digest. */
+const questions = new Map<
+  string,
+  (db: DictionaryDb, language: Language, key: string) => unknown
+>();
+
+/**
+ * A question to an index built once per file (`build`), asked by a key.
+ * Each answer is logged as a read of its own, described by `describe` for
+ * its digest (by default as it is): what a lookup depends on, while the
+ * rest of the index isn't. The question is the only way lookups should read
+ * the index.
+ */
+export const fileIndex = <I, A>(
+  name: string,
+  build: (db: DictionaryDb, language: Language) => I,
+  ask: (index: I, key: string) => A,
+  describe: (answer: A) => unknown = (answer) => answer,
+): ((index: I, key: string) => A) => {
+  questions.set(name, (db, language, key) =>
+    describe(ask(build(db, language), key)),
+  );
+  return (index, key) => {
+    const answer = ask(index, key);
+    tracker?.index(name, key, () => describe(answer));
+    return answer;
+  };
+};
+
+/** The statement a question to an index is logged as. */
+const INDEX = "index ";
 
 /**
  * One distinct read: a statement, how it was run, its parameters, and a
@@ -94,8 +138,9 @@ export const entryNames = (client: Database): EntryNames => {
   };
 };
 
-/** Result fields that hold an entry id. */
+/** Fields that hold an entry id, and those that hold a list of them. */
 const ID_FIELDS = new Set(["id", "entryId", "entry_id"]);
+const ID_LIST_FIELDS = new Set(["entryIds"]);
 
 /** `result` with every entry id in it as the entry's name. */
 const named = (result: unknown, names: EntryNames): unknown =>
@@ -107,7 +152,11 @@ const named = (result: unknown, names: EntryNames): unknown =>
             field,
             ID_FIELDS.has(field) && typeof value === "number"
               ? names.nameOf(value)
-              : value,
+              : ID_LIST_FIELDS.has(field) && Array.isArray(value)
+                ? value.map((id) =>
+                    typeof id === "number" ? names.nameOf(id) : id,
+                  )
+                : named(value, names),
           ]),
         )
       : result;
@@ -198,15 +247,23 @@ const run = (
 };
 
 /**
- * `read` made again on `client`'s file, whose entries `names` names: the
- * digest of what it returns now, or undefined when it is about an entry the
- * file no longer has.
+ * `read` made again on `db`'s file, whose entries `names` names: the digest
+ * of what it returns now, or undefined when it is about an entry the file
+ * no longer has, or a question to an index this code doesn't have.
  */
 export const recheck = (
-  client: Database,
+  db: DictionaryDb,
+  language: Language,
   names: EntryNames,
   read: Read,
 ): string | undefined => {
+  if (read.sql.startsWith(INDEX)) {
+    const question = questions.get(read.sql.slice(INDEX.length));
+    if (question === undefined) return undefined;
+    const [key] = JSON.parse(read.params) as [string];
+    return digestOf(question(db, language, key), names);
+  }
+  const client = db.$client;
   const args = idParamsFor(read.sql, read.params, names);
   return args === undefined
     ? undefined
@@ -218,7 +275,7 @@ const METHODS = ["all", "get", "values", "iterate", "run"] as const;
 export type ReadLog = {
   /** Every distinct read so far, by id. */
   readonly reads: ReadonlyArray<Read>;
-  /** Reads made outside a lookup, or for values built once per file. */
+  /** Reads made outside a lookup, which any lookup may depend on. */
   readonly file: ReadonlySet<number>;
   /** Runs `lookup`, and gives what it read. */
   readonly lookup: <V>(lookup: () => V) => {
@@ -251,6 +308,22 @@ export const logReads = (
   const add = (reads: Iterable<number>) => {
     for (const id of reads) for (const set of open) set.add(id);
   };
+  /** The id of a read, logged with `digest` the first time. */
+  const idOf = (
+    sql: string,
+    method: string,
+    params: string,
+    digest: () => string,
+  ) => {
+    const key = keyOf(sql, method, params);
+    let id = ids.get(key);
+    if (id === undefined) {
+      id = reads.length;
+      reads.push({ sql, method, params, digest: digest() });
+      ids.set(key, id);
+    }
+    return id;
+  };
   tracker = {
     add,
     gather: (compute) => {
@@ -262,14 +335,20 @@ export const logReads = (
         open.pop();
       }
     },
-    file: (compute) => {
+    unlogged: (compute) => {
       const outer = open;
-      open = [file];
+      open = [];
       try {
         return compute();
       } finally {
         open = outer;
       }
+    },
+    index: (name, key, answer) => {
+      const id = idOf(`${INDEX}${name}`, "ask", JSON.stringify([key]), () =>
+        digestOf(answer(), names),
+      );
+      for (const set of open) set.add(id);
     },
   };
   const logged = new WeakSet<object>();
@@ -286,14 +365,9 @@ export const logReads = (
         // An iterator is read through, so its rows can be digested.
         const result =
           method === "iterate" ? [...(raw as Iterable<unknown>)] : raw;
-        const params = namedParams(sql, args, names);
-        const key = keyOf(sql, method, params);
-        let id = ids.get(key);
-        if (id === undefined) {
-          id = reads.length;
-          reads.push({ sql, method, params, digest: digestOf(result, names) });
-          ids.set(key, id);
-        }
+        const id = idOf(sql, method, namedParams(sql, args, names), () =>
+          digestOf(result, names),
+        );
         for (const set of open) set.add(id);
         return method === "iterate"
           ? (result as Array<unknown>)[Symbol.iterator]()

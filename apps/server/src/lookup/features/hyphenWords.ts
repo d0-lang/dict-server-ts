@@ -1,5 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import { fileReads } from "../common/reads.ts";
+import { fileIndex, indexBuild } from "../common/reads.ts";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass } from "@dict/core/schema";
@@ -29,7 +29,7 @@ const hyphenAffixes = (db: DictionaryDb): ReadonlySet<string> => {
   const cached = affixIndexes.get(db);
   if (cached !== undefined) return cached;
   const counts = new Map<string, number>();
-  const rows = fileReads(() =>
+  const rows = indexBuild(() =>
     db.$client
       .query<{ form: string }, []>(
         "SELECT DISTINCT form FROM forms WHERE instr(form, '-') > 1",
@@ -51,6 +51,13 @@ const hyphenAffixes = (db: DictionaryDb): ReadonlySet<string> => {
   affixIndexes.set(db, affixes);
   return affixes;
 };
+
+/** Whether the affix attaches with a hyphen. */
+const isHyphenAffix = fileIndex(
+  "hyphen affixes",
+  (db) => hyphenAffixes(db),
+  (affixes, affix) => affixes.has(affix),
+);
 
 type Rows = (key: string, wordClass?: CaseClass) => ReadonlyArray<FormRow>;
 
@@ -133,7 +140,7 @@ const hyphenWordIds = (
     ...(clicked > first ? [`-${key}`] : []),
     ...(clicked < last ? [`${key}-`] : []),
   ]
-    .filter((affix) => affixes.has(affix))
+    .filter((affix) => isHyphenAffix(affixes, affix))
     .flatMap((affix) => {
       // The grammar file's endings (`X` lines) are for numbers (`3-ой`), not
       // for `о-ой`. Its particles stay (French `-là` in `ces articles-là`).

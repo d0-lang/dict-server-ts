@@ -30,6 +30,13 @@
  *
  * The importer's report and log go next to each file, `<lang>.import.json`
  * and `<lang>.import.log`.
+ *
+ * Against a `--base` made with the same code, language record, analyzer
+ * model, Bun and corpus (`dumpFiles.ts`), a language replays only the
+ * lookups whose reads give other rows in the new build, in one process, and
+ * copies the rest from the base; each line says which it did, and why not.
+ * `--full` replays every lookup; `--verify` makes a full run as well and
+ * fails unless it gives the same file.
  */
 import {
   existsSync,
@@ -43,6 +50,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { readPairLanguage } from "@dict/core/language";
 import { DATA_DIR } from "../src/config.ts";
+import { dumpDir, partialBlocker } from "./dumpFiles.ts";
 
 const { values } = parseArgs({
   options: {
@@ -56,11 +64,13 @@ const { values } = parseArgs({
     target: { type: "string", default: "en" },
     import: { type: "boolean", default: false },
     raw: { type: "string", default: "data/raw" },
+    full: { type: "boolean", default: false },
+    verify: { type: "boolean", default: false },
   },
 });
 if (values.run === undefined) {
   throw new Error(
-    "Usage: dump:all --run <name> [--base <name>] [--allow <lang,...>] [--langs <lang,...>] [--jobs <n>] [--memory <MB>] [--corpus <dir>] [--import [--raw <dir>]]",
+    "Usage: dump:all --run <name> [--base <name>] [--allow <lang,...>] [--langs <lang,...>] [--jobs <n>] [--memory <MB>] [--corpus <dir>] [--import [--raw <dir>]] [--full | --verify]",
   );
 }
 if (
@@ -120,8 +130,6 @@ if (languages.length === 0) {
   );
 }
 
-const dumpDir = (lang: string) => join("apps/server/eval/out", lang, "dump");
-
 /** Megabytes a dump process of `lang` may take at most. */
 const memoryOf = (lang: string): number => {
   const analyzer = readPairLanguage(`${lang}_${values.target}`).context
@@ -145,6 +153,23 @@ const secondsOf = (lang: string): number | undefined => {
   return (cost.lookups * cost.ms.mean) / 1000;
 };
 
+/** Why each language replays every lookup, or undefined where it replays only what changed. */
+const fullBecause = new Map(
+  languages.map((lang) => [
+    lang,
+    values.base === undefined
+      ? "no --base"
+      : values.full
+        ? "--full"
+        : partialBlocker(
+            lang,
+            values.base,
+            join(values.corpus, lang),
+            values.target,
+          ),
+  ]),
+);
+
 /**
  * Shards per language: one per `share` seconds of lookups, where `share`
  * gives the pool about two shards per process to balance; at least a few
@@ -153,7 +178,9 @@ const secondsOf = (lang: string): number | undefined => {
 const seconds = new Map(
   languages.map((lang) => [lang, secondsOf(lang) ?? 20] as const),
 );
-const total = [...seconds.values()].reduce((sum, s) => sum + s, 0);
+const total = languages
+  .filter((lang) => fullBecause.get(lang) !== undefined)
+  .reduce((sum, lang) => sum + seconds.get(lang)!, 0);
 const share = Math.max(4, total / (jobs * 2));
 const shardsOf = (lang: string) =>
   Math.min(jobs, Math.max(1, Math.round(seconds.get(lang)! / share)));
@@ -166,6 +193,8 @@ type Outcome = {
   readonly lookups?: number;
   /** The dump's line comparing the cost with the base run's, when it prints one. */
   readonly cost?: string;
+  /** How much it replayed, and why all, when it did. */
+  readonly how: string;
 };
 
 type Task = {
@@ -202,9 +231,17 @@ const report = (lang: string, output: string, ok: boolean) => {
   writeFileSync(join(dir, `${run}.log`), output);
   const changed = /^(\d+) of (\d+) responses changed$/m.exec(output);
   const cost = /^cost against .*$/m.exec(output)?.[0];
+  const replayed = /^replayed (\d+) lookups/m.exec(output)?.[1];
+  // A partial replay can still turn full, when a read outside any lookup changed.
+  const full =
+    /^full replay: (.*)$/m.exec(output)?.[1] ?? fullBecause.get(lang);
   const outcome: Outcome = {
     lang,
     ok,
+    how:
+      replayed !== undefined
+        ? `replayed ${replayed}, copied the rest`
+        : `replayed all: ${full}`,
     ...(changed !== null
       ? { changed: Number(changed[1]), lookups: Number(changed[2]) }
       : {}),
@@ -218,7 +255,7 @@ const report = (lang: string, output: string, ok: boolean) => {
         : outcome.changed === undefined
           ? "done"
           : `${outcome.changed} of ${outcome.lookups} responses changed`
-    }${outcome.cost === undefined ? "" : `; ${outcome.cost}`}`,
+    } (${outcome.how})${outcome.cost === undefined ? "" : `; ${outcome.cost}`}${/^verify: .*$/m.exec(output)?.[0] === undefined ? "" : `; ${/^verify: (.*)$/m.exec(output)![1]}`}`,
   );
 };
 
@@ -263,12 +300,23 @@ for (const lang of languages) {
       },
     });
   }
-  if (n === 1) {
+  const partial = fullBecause.get(lang) === undefined;
+  if (partial || n === 1) {
     dumps.push({
       lang,
-      args: [DUMP, ...common(lang), ...base],
-      memory: memoryOf(lang),
-      seconds: each,
+      args: [
+        DUMP,
+        ...common(lang),
+        ...base,
+        ...(values.full ? ["--full"] : []),
+        ...(partial && values.verify ? ["--verify"] : []),
+      ],
+      // A verifying run starts a full one of its own.
+      memory: memoryOf(lang) * (partial && values.verify ? 2 : 1),
+      // A partial replay mostly checks reads and copies lines.
+      seconds: partial
+        ? seconds.get(lang)! * (values.verify ? 1.3 : 0.3)
+        : each,
       waits,
       done: (stdout, stderr, ok) => report(lang, stdout + stderr, ok),
     });

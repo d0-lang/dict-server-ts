@@ -1,5 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import { fileReads } from "../../common/reads.ts";
+import { fileIndex, indexBuild } from "../../common/reads.ts";
 import type { Language } from "@dict/core/language";
 import { FormSource, type UdPos } from "@dict/core/schema";
 import { tokenize } from "../../common/tokenize.ts";
@@ -55,7 +55,7 @@ export const phraseIndex = (
   // `ihre Tage haben`), so a phrase with a verb's dictionary form counts as a
   // verb phrase too. Not proverbs, which are quoted, not inflected.
   const verbLemmas = new Set<string>();
-  for (const { form } of fileReads(() =>
+  for (const { form } of indexBuild(() =>
     db.$client
       .query<{ form: string }, []>(
         `SELECT DISTINCT f.form AS form FROM forms f JOIN entries e ON e.id = f.entry_id
@@ -65,7 +65,7 @@ export const phraseIndex = (
   )) {
     verbLemmas.add(form);
   }
-  const rows = fileReads(() =>
+  const rows = indexBuild(() =>
     db.$client
       .query<{ form: string; id: number; pos: UdPos; sourcePos: string }, []>(
         `SELECT f.form AS form, e.id AS id, e.pos AS pos, e.source_pos AS sourcePos FROM forms f JOIN entries e ON e.id = f.entry_id
@@ -139,3 +139,22 @@ export const phraseIndex = (
   indexes.set(db, index);
   return index;
 };
+
+/** Whether any phrase has `word`. */
+export const inAnyPhrase = fileIndex(
+  "phrases by word",
+  phraseIndex,
+  (index: PhraseIndex, word) => index.byWord.has(word),
+);
+
+/**
+ * The phrases whose rarest word is `word`, in the index's order. Logged
+ * without their place in the whole index, which other phrases shift, though
+ * not the order they keep among themselves.
+ */
+export const phrasesByRarest = fileIndex(
+  "phrases by rarest word",
+  phraseIndex,
+  (index: PhraseIndex, word) => index.byRarest.get(word) ?? [],
+  (phrases) => phrases.map(({ order: _, ...phrase }) => phrase),
+);

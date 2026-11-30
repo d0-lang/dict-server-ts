@@ -612,8 +612,9 @@ const fullRun = async () => {
 /**
  * Replays only the lookups of `base` whose reads now return other rows, and
  * copies every other line: with the same fingerprint, those answer as they
- * did. Gives why it can't when a read the whole file depends on changed
- * (the phrase index, compound stems), as that can change any lookup.
+ * did. Questions to an index built once per file are checked by building
+ * it from the new build and asking again. Gives why it can't when a read
+ * made outside any lookup changed, as that can change any of them.
  */
 const partialRun = async (base: string): Promise<string | undefined> => {
   const files = runFiles(lang, base);
@@ -621,11 +622,13 @@ const partialRun = async (base: string): Promise<string | undefined> => {
   // Every read again, on the new build.
   const started = performance.now();
   const check = new Database(`${DATA_DIR}/${pair}.sqlite`, { readonly: true });
+  const checkDb = drizzle({ client: check, schema }) as DictionaryDb;
+  const language = readPairLanguage(pair);
   const changed = new Set<number>();
   const names = entryNames(check);
   const reads = table.reads.map((read, id): Read => {
     // A read about an entry the new build lacks has changed.
-    const digest = recheck(check, names, read) ?? "";
+    const digest = recheck(checkDb, language, names, read) ?? "";
     if (digest === read.digest) return read;
     changed.add(id);
     return { ...read, digest };
@@ -633,7 +636,7 @@ const partialRun = async (base: string): Promise<string | undefined> => {
   check.close();
   const fileChanged = table.file.find((id) => changed.has(id));
   if (fileChanged !== undefined) {
-    return `a read the whole file depends on changed (${table.reads[fileChanged]!.sql.replace(/\s+/g, " ").slice(0, 60)}…)`;
+    return `a read made outside any lookup changed (${table.reads[fileChanged]!.sql.replace(/\s+/g, " ").slice(0, 60)}…)`;
   }
   console.log(
     `${changed.size} of ${reads.length} reads changed (checked in ${Math.round((performance.now() - started) / 1000)} s)`,

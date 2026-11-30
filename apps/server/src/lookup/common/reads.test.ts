@@ -16,7 +16,9 @@ import { polish } from "../testing/polish.ts";
 import { russian } from "../testing/russian.ts";
 import { spanish } from "../testing/spanish.ts";
 import { loadAnalyzer } from "./analyzer.ts";
-import { logReads, type Read } from "./reads.ts";
+import { caseClass, lookupKey } from "@dict/core/lookupKey";
+import { FormSource } from "@dict/core/schema";
+import { entryNames, logReads, type Read, recheck } from "./reads.ts";
 
 const DICTIONARIES: ReadonlyArray<readonly [string, DictionaryDb]> = [
   ["de", german],
@@ -150,6 +152,95 @@ describe("what a lookup reads", () => {
           `reads of ${JSON.stringify(click)}`,
         );
       });
+    },
+  );
+
+  it.each(DICTIONARIES)(
+    "stays as it was in a changed dictionary wherever it reads the same (%s)",
+    (lang, db) => {
+      const language = languageOf(`${lang}_en`);
+      const copy = () => Database.deserialize(db.$client.serialize());
+      const before = copy();
+      const handle = (client: Database) =>
+        drizzle({ client, schema }) as DictionaryDb;
+      const clicks = clicksOf(lang, db);
+      const log = logReads(before);
+      const base = handle(before);
+      const made = clicks.map(([word, context, at]) =>
+        log.lookup(() => lookupWord(base, language, word, context, at)),
+      );
+
+      // As a new build might differ: a phrase of two words a sentence has
+      // together, an entry gone with every id after it shifted, a gloss.
+      const after = copy();
+      const lemmas = after
+        .query<{ id: number; lemma: string }, []>(
+          "SELECT id, lemma FROM entries ORDER BY id",
+        )
+        .all();
+      const phrase = UNSPACED.has(lang)
+        ? `${lemmas[0]!.lemma}${lemmas[1]!.lemma}`
+        : `${lemmas[0]!.lemma.split(" ")[0]} ${lemmas[1]!.lemma.split(" ")[0]}`;
+      const added = lemmas.at(-1)!.id + 1;
+      after.run(
+        "INSERT INTO entries VALUES (?, ?, 'NOUN', 'phrase', 0, ?, NULL, NULL)",
+        [added, phrase, caseClass(phrase)],
+      );
+      after.run("INSERT INTO senses VALUES (?, 0, '[\"[added]\"]', NULL)", [
+        added,
+      ]);
+      after.run("INSERT INTO forms VALUES (?, ?, ?)", [
+        lookupKey(phrase),
+        added,
+        FormSource.Lemma,
+      ]);
+      const gone = lemmas[Math.floor(lemmas.length / 2)]!.id;
+      for (const table of ["senses", "pronunciations", "forms"]) {
+        after.run(`DELETE FROM ${table} WHERE entry_id = ?`, [gone]);
+      }
+      after.run("DELETE FROM entries WHERE id = ?", [gone]);
+      after.run(
+        "CREATE TEMP TABLE renumbered AS SELECT id AS old, row_number() OVER (ORDER BY id) AS new FROM entries",
+      );
+      after.run("UPDATE entries SET id = -id");
+      after.run(
+        "UPDATE entries SET id = (SELECT new FROM renumbered WHERE old = -entries.id)",
+      );
+      for (const table of ["senses", "pronunciations", "forms"]) {
+        after.run(
+          `UPDATE ${table} SET entry_id = (SELECT new FROM renumbered WHERE old = ${table}.entry_id)`,
+        );
+      }
+      after.run(
+        "UPDATE senses SET glosses = '[\"[edited]\"]' WHERE entry_id = 3 AND idx = 0",
+      );
+
+      const changed = new Set(
+        log.reads
+          .map((read, id) => [read, id] as const)
+          .filter(
+            ([read]) =>
+              recheck(handle(after), language, entryNames(after), read) !==
+              read.digest,
+          )
+          .map(([, id]) => id),
+      );
+      const next = handle(after);
+      let replayed = 0;
+      clicks.forEach(([word, context, at], i) => {
+        if (made[i]!.reads.some((id) => changed.has(id))) {
+          replayed++;
+          return;
+        }
+        assert.deepStrictEqual(
+          lookupWord(next, language, word, context, at),
+          made[i]!.value,
+          `${JSON.stringify(clicks[i])} reads the same, so it answers the same`,
+        );
+      });
+      // The change touched some lookups and left others.
+      assert.isAbove(replayed, 0);
+      assert.isBelow(replayed, clicks.length);
     },
   );
 });
