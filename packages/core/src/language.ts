@@ -376,6 +376,13 @@ const Import = doc(
       ),
       false,
     ),
+    supplements: orDefault(
+      doc(
+        Schema.Array(Schema.Literals(["jmdict"])),
+        "Dictionaries that fill Wiktionary's gaps: an entry of theirs is added only where no Wiktionary entry has any of its spellings, and is credited to its own page. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`). The import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default).",
+      ),
+      [],
+    ),
     skippedPos: orDefault(
       doc(
         strings,

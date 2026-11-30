@@ -25,6 +25,10 @@ lemmaSuffixes = { "ja-verb-suru" = "する" }
 # end in い but take な). する-verbs need no label: the headword says する.
 featureTags = { godan = ["VerbClass", "Godan"], ichidan = ["VerbClass", "Ichidan"], kuru = ["VerbClass", "Irreg"], transitive = ["Subcat", "Tran"], intransitive = ["Subcat", "Intr"], "-na" = ["AdjClass", "Na"] }
 
+# EDRDG's JMdict (CC BY-SA 4.0) fills Wiktionary's gaps: words, compounds and
+# expressions it has no entry for under any spelling (滅法, 耐熱, どう見ても).
+supplements = ["jmdict"]
+
 [headword]
 labels = ["VerbClass", "Subcat", "AdjClass"]
 

@@ -12,7 +12,7 @@ import type { Language } from "@dict/core/language";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import type { Audio, LookupEntry, LookupResult } from "./common/entries.ts";
-import { wiktionaryPageUrl } from "./common/sources.ts";
+import { pageUrl } from "./common/sources.ts";
 import { inScriptOrder, withOtherSpellings } from "./scripts.ts";
 
 /**
@@ -218,9 +218,7 @@ export const presentResult = (
     target.sources = unique([
       ...target.sources,
       ...(entry.sources ?? []),
-      ...(entry.pages ?? []).map((title) =>
-        wiktionaryPageUrl(title, language.name),
-      ),
+      ...(entry.pages ?? []).map((page) => pageUrl(page, language.name)),
     ]);
     target.reading ??= entry.pron?.reading;
     target.senses.push(

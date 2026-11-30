@@ -2,6 +2,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { Effect, Result, Stream } from "effect";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import { SCHEMA_VERSION } from "@dict/core/schema";
+import { SUPPLEMENT_FILES } from "./dumps.ts";
 import { ImportError, importFailure } from "./errors.ts";
 import { loadGrammar, type GrammarEntry } from "./grammar.ts";
 import { loadNumerals } from "./numerals.ts";
@@ -13,6 +14,12 @@ import {
 } from "./output/finalize.ts";
 import { makeWriter } from "./output/writer.ts";
 import { isUrl, openInput } from "./source/input.ts";
+import {
+  jmdictCreated,
+  makeJmdictReader,
+  toSupplement,
+  type SupplementEntry,
+} from "./source/jmdict.ts";
 import { parseLine, type WiktextractEntry } from "./source/wiktextract.ts";
 import {
   makeTally,
@@ -37,6 +44,9 @@ export const RAW_DUMP_URL =
   "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz";
 
 const DEFAULT_BATCH_SIZE = 1000;
+
+/** Where the CLI reads JMdict (`supplements`) unless told otherwise. */
+export const DEFAULT_JMDICT = `data/raw/${SUPPLEMENT_FILES.jmdict}`;
 
 /** The reading a line's entry got, whichever entry it made. */
 const resultReading = (result: TransformResult): string | undefined =>
@@ -68,6 +78,8 @@ export type ImportOptions = {
   readonly progressEvery?: number;
   /** the dump snapshot the input comes from (`dump-2026-10-30`), kept in `meta` as `dump` */
   readonly dump?: string;
+  /** JMdict (`JMdict_e`, plain or .gz), for a language whose `supplements` name it; without it, none is added */
+  readonly jmdict?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
 };
@@ -105,6 +117,37 @@ const readEntries = (input: string, langCode: string, tally: Tally) =>
         : Result.succeed<WiktextractEntry>(parsed);
     }),
   );
+
+/**
+ * Every JMdict entry that has senses in use, as the writer adds them, and
+ * the file's date (`created`), kept in the dictionary's `meta`.
+ */
+const readJmdict = (input: string) =>
+  Effect.gen(function* () {
+    const read = makeJmdictReader();
+    const entries: Array<SupplementEntry> = [];
+    let created: string | undefined;
+    yield* openInput(input).pipe(
+      Stream.decodeText(),
+      Stream.splitLines,
+      Stream.runForEach((line) =>
+        Effect.sync(() => {
+          created ??= jmdictCreated(line);
+          const entry = read(line);
+          if (entry === undefined) return;
+          entries.push(...toSupplement(entry));
+        }),
+      ),
+    );
+    if (entries.length === 0 || created === undefined) {
+      return yield* Effect.fail(
+        new ImportError({
+          message: `${input} is no JMdict file (no entry, or no "JMdict created" date)`,
+        }),
+      );
+    }
+    return { entries, created };
+  });
 
 /**
  * Stream a wiktextract JSONL (the raw all-language dump or an already filtered
@@ -226,7 +269,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     );
   }
 
-  const formOf = writer.finish(formOfFallback);
+  const jmdict =
+    options.jmdict !== undefined && (rules.supplements ?? []).includes("jmdict")
+      ? yield* readJmdict(options.jmdict)
+      : undefined;
+  const formOf = writer.finish(formOfFallback, jmdict?.entries ?? []);
   const forms = countForms(db.$client);
   finalizeDatabase(db.$client, {
     schema_version: String(SCHEMA_VERSION),
@@ -234,6 +281,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     lang_code: rules.code,
     source: isUrl(options.input) ? options.input : "local wiktextract file",
     ...(options.dump !== undefined ? { dump: options.dump } : {}),
+    ...(jmdict !== undefined ? { jmdict: jmdict.created } : {}),
     imported_at: new Date().toISOString(),
     limit: options.limit === undefined ? "none" : String(options.limit),
     form_of_fallback: formOfFallback ? "on" : "off",
@@ -282,6 +330,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     letterVariants: writer.counts.letterVariants,
     unspacedAbbreviations: writer.counts.unspacedAbbreviations,
     redirectForms: writer.counts.redirectForms,
+    supplementEntries: writer.counts.supplementEntries,
     topParentGlosses: topParentGlosses(tally),
     fileBytes,
     seconds: elapsedSeconds(),

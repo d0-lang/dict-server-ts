@@ -23,6 +23,7 @@ We may limit or block requests that break these rules or put the server at risk.
 ## The dictionary data
 
 - Most entries are taken from the English [Wiktionary](https://en.wiktionary.org/), written by its contributors, through the [wiktextract](https://kaikki.org/) extraction. We changed them: they are shortened, merged and rearranged automatically. They are available under the [Creative Commons Attribution-ShareAlike 4.0 licence](https://creativecommons.org/licenses/by-sa/4.0/), and you may reuse them under that licence. An entry taken from Wiktionary links to its page there.
+- Japanese words Wiktionary lacks are taken from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), the property of the [Electronic Dictionary Research and Development Group](https://www.edrdg.org/), used under its [licence](https://www.edrdg.org/edrdg/licence.html) (the same Creative Commons licence). Such an entry links to its page there.
 - A few entries, mostly grammar words, are written by us and are under the same licence.
 - Pronunciation recordings are files on [Wikimedia Commons](https://commons.wikimedia.org/). Each has its own author and licence, shown on the file's page, which the entry links to. They are played from Wikimedia, not from us.
 

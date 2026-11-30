@@ -49,4 +49,4 @@ Report a vulnerability privately, through "Report a vulnerability" on the repo's
 
 ## Licence
 
-The code is MIT. By sending a change you agree it is under MIT too. Dictionary files built from Wiktionary stay under CC BY-SA 4.0.
+The code is MIT. By sending a change you agree it is under MIT too. Dictionary files built from Wiktionary and JMdict stay under CC BY-SA 4.0, and so do the files under `languages/`: a grammar line may be adapted from either, and is merged into the dictionaries. A change to them is under CC BY-SA 4.0.
