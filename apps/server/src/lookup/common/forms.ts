@@ -6,6 +6,7 @@ import {
   GRAMMAR_SOURCE_POS,
   type UdPos,
 } from "@dict/core/schema";
+import { keptReads, type Reads, readAgain } from "./reads.ts";
 
 /** Parts of speech that make a word worth anchoring a phrase on. */
 const CONTENT_POS: ReadonlySet<UdPos> = new Set([
@@ -69,7 +70,7 @@ const KEPT_FORMS = 50_000;
 
 const keptRows = new WeakMap<
   DictionaryDb,
-  Map<string, ReadonlyArray<FormRow>>
+  Map<string, { readonly rows: ReadonlyArray<FormRow>; readonly reads?: Reads }>
 >();
 
 /**
@@ -90,10 +91,15 @@ export const formRows = (
   }
   const keptKey = `${wordClass}\u0000${key}`;
   const found = kept.get(keptKey);
-  if (found !== undefined) return found;
+  if (found !== undefined) {
+    readAgain(found.reads);
+    return found.rows;
+  }
   if (kept.size >= KEPT_FORMS) kept.clear();
-  const rows = queryFormRows(db, key, wordClass);
-  kept.set(keptKey, rows);
+  const { value: rows, reads } = keptReads(() =>
+    queryFormRows(db, key, wordClass),
+  );
+  kept.set(keptKey, { rows, ...(reads !== undefined ? { reads } : {}) });
   return rows;
 };
 

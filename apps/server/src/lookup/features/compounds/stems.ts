@@ -1,4 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import { fileReads } from "../../common/reads.ts";
 import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, FormSource } from "@dict/core/schema";
 import { findEntriesByForm, loadEntries } from "../../common/entries.ts";
@@ -33,13 +34,15 @@ const stemIndex = (
   const endings = [...(rules.stemEndings ?? [])].sort(
     (a, b) => b.length - a.length,
   );
-  const rows = db.$client
-    .query<{ id: number; lemma: string }, []>(
-      `SELECT id, lemma FROM entries
+  const rows = fileReads(() =>
+    db.$client
+      .query<{ id: number; lemma: string }, []>(
+        `SELECT id, lemma FROM entries
        WHERE pos IN ('NOUN', 'ADJ', 'NUM') AND instr(lemma, ' ') = 0 AND instr(lemma, '-') = 0
        ORDER BY id`,
-    )
-    .iterate();
+      )
+      .iterate(),
+  );
   const index = new Map<string, Array<number>>();
   const add = (stem: string, id: number) => {
     if ([...stem].length < MIN_PART) return;
@@ -85,9 +88,10 @@ const verbEndings = (db: DictionaryDb): ReadonlySet<string> => {
   // one by one left some 800 MB of garbage at startup. `substr` counts
   // characters, as `[...form]` does.
   const endings = new Set(
-    db.$client
-      .query<{ ending: string }, []>(
-        `SELECT ending FROM (
+    fileReads(() =>
+      db.$client
+        .query<{ ending: string }, []>(
+          `SELECT ending FROM (
            SELECT substr(form, -${ENDING_LENGTH}) AS ending, count(*) AS forms, sum(verb) AS verbs
            FROM (
              SELECT f.form AS form, min(e.pos = 'VERB') AS verb
@@ -97,9 +101,9 @@ const verbEndings = (db: DictionaryDb): ReadonlySet<string> => {
            GROUP BY ending
          )
          WHERE forms >= ${MIN_ENDING_FORMS} AND CAST(verbs AS REAL) / forms >= ${VERBAL_SHARE}`,
-      )
-      .all()
-      .map((row) => row.ending),
+        )
+        .all(),
+    ).map((row) => row.ending),
   );
   verbEndingIndexes.set(db, endings);
   return endings;
@@ -133,19 +137,23 @@ const combiningForms = (db: DictionaryDb): ReadonlySet<string> => {
   const cached = combiningFormIndexes.get(db);
   if (cached !== undefined) return cached;
   const prefixes = new Set(
-    db.$client
-      .query<{ lemma: string }, []>(
-        `SELECT lemma FROM entries WHERE lemma LIKE '%-' AND lemma NOT LIKE '-%'`,
-      )
-      .all()
+    fileReads(() =>
+      db.$client
+        .query<{ lemma: string }, []>(
+          `SELECT lemma FROM entries WHERE lemma LIKE '%-' AND lemma NOT LIKE '-%'`,
+        )
+        .all(),
+    )
       .map(({ lemma }) => lookupKey(lemma).slice(0, -1))
       .filter((prefix) => prefix !== ""),
   );
-  const lemmas = db.$client
-    .query<{ lemma: string; pos: string }, []>(
-      `SELECT lemma, pos FROM entries WHERE instr(lemma, ' ') = 0 AND instr(lemma, '-') = 0`,
-    )
-    .iterate();
+  const lemmas = fileReads(() =>
+    db.$client
+      .query<{ lemma: string; pos: string }, []>(
+        `SELECT lemma, pos FROM entries WHERE instr(lemma, ' ') = 0 AND instr(lemma, '-') = 0`,
+      )
+      .iterate(),
+  );
   const counts = new Map<string, { lemmas: number; verbs: number }>();
   for (const { lemma, pos } of lemmas) {
     const key = lookupKey(lemma);

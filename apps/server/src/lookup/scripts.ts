@@ -1,6 +1,7 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, PREFERRED_LETTERS_KEY } from "@dict/core/schema";
+import { fileReads, keptReads, type Reads, readAgain } from "./common/reads.ts";
 
 /**
  * A language written in two scripts (`import.otherScriptTags`: Chinese,
@@ -39,12 +40,14 @@ const otherSpellings = (
   let byLemma = spellingsByDb.get(db);
   if (byLemma === undefined) {
     const map = new Map<string, Array<string>>();
-    const rows = db.$client
-      .query<{ lemma: string; form: string }, [number]>(
-        `SELECT DISTINCT e.lemma AS lemma, f.form AS form FROM forms f JOIN entries e ON e.id = f.entry_id
+    const rows = fileReads(() =>
+      db.$client
+        .query<{ lemma: string; form: string }, [number]>(
+          `SELECT DISTINCT e.lemma AS lemma, f.form AS form FROM forms f JOIN entries e ON e.id = f.entry_id
          WHERE f.source = ?1 AND f.form <> e.lemma ORDER BY f.form`,
-      )
-      .all(FormSource.Lemma);
+        )
+        .all(FormSource.Lemma),
+    );
     for (const { lemma, form } of rows) {
       if (form === lookupKey(lemma)) continue;
       map.set(lemma, [...(map.get(lemma) ?? []), casedAs(lemma, form)]);
@@ -90,7 +93,10 @@ export const withOtherSpellings = (
 /** -1: a letter only the other script writes (`说`), 1: only the lemmas' (`說`), 0: either or neither. */
 type LetterScript = -1 | 0 | 1;
 
-const letterScripts = new WeakMap<DictionaryDb, Map<string, LetterScript>>();
+const letterScripts = new WeakMap<
+  DictionaryDb,
+  Map<string, { readonly script: LetterScript; readonly reads?: Reads }>
+>();
 
 const scriptOfLetter = (db: DictionaryDb, letter: string): LetterScript => {
   let known = letterScripts.get(db);
@@ -99,7 +105,16 @@ const scriptOfLetter = (db: DictionaryDb, letter: string): LetterScript => {
     letterScripts.set(db, known);
   }
   const cached = known.get(letter);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) {
+    readAgain(cached.reads);
+    return cached.script;
+  }
+  const { value: script, reads } = keptReads(() => letterScript(db, letter));
+  known.set(letter, { script, ...(reads !== undefined ? { reads } : {}) });
+  return script;
+};
+
+const letterScript = (db: DictionaryDb, letter: string): LetterScript => {
   const rows = db.$client
     .query<{ own: number | null; other: number | null }, [string, number]>(
       `SELECT sum(e.lemma = ?1) AS own, sum(e.lemma <> ?1) AS other
@@ -115,7 +130,6 @@ const scriptOfLetter = (db: DictionaryDb, letter: string): LetterScript => {
       : own > 0 && other === 0 && otherSpellings(db, letter).length > 0
         ? 1
         : 0;
-  known.set(letter, script);
   return script;
 };
 
@@ -144,11 +158,13 @@ const preferredLetters = (
 ): Readonly<Record<string, ReadonlyArray<string>>> => {
   let preferred = preferredByDb.get(db);
   if (preferred === undefined) {
-    const row = db.$client
-      .query<{ value: string }, [string]>(
-        "SELECT value FROM meta WHERE key = ?1",
-      )
-      .get(PREFERRED_LETTERS_KEY);
+    const row = fileReads(() =>
+      db.$client
+        .query<{ value: string }, [string]>(
+          "SELECT value FROM meta WHERE key = ?1",
+        )
+        .get(PREFERRED_LETTERS_KEY),
+    );
     preferred = row === null ? {} : JSON.parse(row.value);
     preferredByDb.set(db, preferred!);
   }

@@ -1,4 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import { fileReads } from "../common/reads.ts";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass } from "@dict/core/schema";
@@ -28,11 +29,13 @@ const hyphenAffixes = (db: DictionaryDb): ReadonlySet<string> => {
   const cached = affixIndexes.get(db);
   if (cached !== undefined) return cached;
   const counts = new Map<string, number>();
-  const rows = db.$client
-    .query<{ form: string }, []>(
-      "SELECT DISTINCT form FROM forms WHERE instr(form, '-') > 1",
-    )
-    .all();
+  const rows = fileReads(() =>
+    db.$client
+      .query<{ form: string }, []>(
+        "SELECT DISTINCT form FROM forms WHERE instr(form, '-') > 1",
+      )
+      .all(),
+  );
   for (const { form } of rows) {
     const parts = form.split("-");
     if (parts.some((part) => part === "")) continue;
