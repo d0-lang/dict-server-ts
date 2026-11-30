@@ -12,7 +12,9 @@
  * or `--texts`). Results go to `apps/server/eval/out/<lang>/dump/<run>.jsonl`.
  * Every run reports where a response breaks the protocol's rules for `match`
  * and `segments`, and what a lookup costs: its time and the SQL statements it
- * runs, saved next to the run as `<run>.cost.json`. With `--base`, it also
+ * runs, saved next to the run as `<run>.cost.json`. Lines are written and
+ * compared with the base run as they are made, so a run of any size takes
+ * little memory beyond the dictionary and analyzer. With `--base`, it also
  * counts how many responses changed, lists the words whose first entry
  * changed, most frequent first, and compares the cost with the base run's.
  * Times depend on the machine and what else runs on it: compare runs made
@@ -22,11 +24,16 @@
 import { Database } from "bun:sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import {
+  closeSync,
   existsSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
+  readSync,
+  renameSync,
   writeFileSync,
+  writeSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
@@ -175,10 +182,120 @@ const copyNumber = (text: string, word: string, start: number) => {
   return undefined;
 };
 
-const dump = async (): Promise<{
-  lines: ReadonlyArray<Line>;
-  cost: Cost;
-}> => {
+/**
+ * Writes lines to `path` in batches of about 1 MB: a run is up to 500 MB
+ * (French, for its many recordings), so it is never held in memory, and a
+ * batch costs no more than Bun's own buffered writer (measured 2026-11-30)
+ * while staying synchronous, as the lookups are.
+ */
+const lineWriter = (path: string) => {
+  const fd = openSync(path, "w");
+  let batch: Array<string> = [];
+  let size = 0;
+  const flush = () => {
+    if (batch.length === 0) return;
+    writeSync(fd, batch.join(""));
+    batch = [];
+    size = 0;
+  };
+  return {
+    write: (line: string) => {
+      batch.push(line, "\n");
+      size += line.length + 1;
+      if (size >= 1 << 20) flush();
+    },
+    close: () => {
+      flush();
+      closeSync(fd);
+    },
+  };
+};
+
+/** Reads `path` one line at a time, in 1 MB chunks, without the newline. */
+const lineReader = (path: string) => {
+  const fd = openSync(path, "r");
+  const chunk = Buffer.alloc(1 << 20);
+  const decoder = new TextDecoder();
+  let lines: Array<string> = [];
+  let next = 0;
+  let rest = "";
+  let done = false;
+  return (): string | undefined => {
+    while (next >= lines.length) {
+      if (done) return undefined;
+      const read = readSync(fd, chunk, 0, chunk.length, null);
+      if (read === 0) {
+        done = true;
+        closeSync(fd);
+        lines = rest === "" ? [] : [rest];
+        rest = "";
+      } else {
+        const text =
+          rest + decoder.decode(chunk.subarray(0, read), { stream: true });
+        lines = text.split("\n");
+        rest = lines.pop()!;
+      }
+      next = 0;
+    }
+    return lines[next++];
+  };
+};
+
+/** Compares a run, line by line as it is made, with the base run's. */
+const comparison = (baseFile: string) => {
+  const next = lineReader(baseFile);
+  let lookups = 0;
+  let changed = 0;
+  const firsts = new Map<string, { count: number; context?: string }>();
+  const differs = () =>
+    new Error(
+      `${dirname(baseFile)}: the runs looked up different words; was the corpus changed?`,
+    );
+  return {
+    add: (line: Line, json: string) => {
+      lookups++;
+      const raw = next();
+      if (raw === undefined) throw differs();
+      if (raw === json) return;
+      const before = JSON.parse(raw) as Line;
+      if (
+        before.word !== line.word ||
+        before.context !== line.context ||
+        before.at !== line.at
+      ) {
+        throw differs();
+      }
+      if (JSON.stringify(before.r) === JSON.stringify(line.r)) return;
+      changed++;
+      const from = firstOf(before.r);
+      const to = firstOf(line.r);
+      if (from === to) return;
+      const key = `${before.word}: ${from}  ->  ${to}`;
+      const seen = firsts.get(key);
+      firsts.set(key, {
+        count: (seen?.count ?? 0) + 1,
+        context: seen?.context ?? before.context,
+      });
+    },
+    report: () => {
+      if (next() !== undefined) throw differs();
+      console.log(`${changed} of ${lookups} responses changed`);
+      console.log(
+        `first entry changed in ${[...firsts.values()].reduce((sum, { count }) => sum + count, 0)}:`,
+      );
+      for (const [key, { count, context }] of [...firsts].sort(
+        (a, b) => b[1].count - a[1].count,
+      )) {
+        console.log(
+          `${String(count).padStart(5)}  ${key}   | ${(context ?? "").slice(0, 40)}`,
+        );
+      }
+    },
+  };
+};
+
+/** Runs every lookup, handing each line to `emit` as it is made. */
+const dump = async (emit: (line: Line) => void): Promise<Cost> => {
   const client = new Database(`${DATA_DIR}/${pair}.sqlite`, { readonly: true });
   const statements = countStatements(client);
   const db = drizzle({ client, schema }) as DictionaryDb;
@@ -201,7 +318,6 @@ const dump = async (): Promise<{
   };
   const sentences = new Intl.Segmenter(lang, { granularity: "sentence" });
   const segmenter = new Intl.Segmenter(lang, { granularity: "word" });
-  const lines: Array<Line> = [];
   const plain = new Set<string>();
   const files = readdirSync(texts, { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".md"))
@@ -220,7 +336,7 @@ const dump = async (): Promise<{
           context === undefined || clicked < 0
             ? undefined
             : copyNumber(sentence, word, clicked);
-        lines.push({
+        emit({
           word,
           ...(context !== undefined ? { context } : {}),
           ...(at !== undefined ? { at } : {}),
@@ -228,21 +344,21 @@ const dump = async (): Promise<{
         });
         if (!plain.has(word)) {
           plain.add(word);
-          lines.push({ word, r: timed(word) });
+          emit({ word, r: timed(word) });
         }
       }
     }
   }
-  return { lines, cost: costOf(ms, sql) };
+  return costOf(ms, sql);
 };
 
-/** Where a response breaks the protocol's rules for `match` and `segments`. */
-const problems = (lines: ReadonlyArray<Line>): Record<string, number> => {
+/** Counts where responses break the protocol's rules for `match` and `segments`. */
+const problemCounter = () => {
   const counts: Record<string, number> = {};
   const add = (problem: string) => {
     counts[problem] = (counts[problem] ?? 0) + 1;
   };
-  for (const { word, context, r } of lines) {
+  const check = ({ word, context, r }: Line) => {
     for (const entry of r.entries) {
       if (entry.match === undefined) continue;
       if (context === undefined) add("match without context");
@@ -263,8 +379,8 @@ const problems = (lines: ReadonlyArray<Line>): Record<string, number> => {
         add("an entry in two segments");
       }
     }
-  }
-  return counts;
+  };
+  return { check, counts };
 };
 
 /** The first entry as a reader sees it first: headword, part of speech, reading, and whether it underlines more. */
@@ -275,29 +391,33 @@ const firstOf = (r: LookupResult) => {
   return `${entry.lemma} ${entry.pos}${reading === undefined ? "" : ` ${reading}`}${entry.match === undefined ? "" : ` match=${entry.match.join("|")}`}`;
 };
 
-const { lines, cost } = await dump();
 mkdirSync(out, { recursive: true });
-writeFileSync(
-  fileOf(values.run),
-  lines.map((line) => JSON.stringify(line)).join("\n") + "\n",
-);
+const baseFile = values.base === undefined ? undefined : fileOf(values.base);
+if (baseFile !== undefined && !existsSync(baseFile)) {
+  throw new Error(`no run at ${baseFile}`);
+}
+// Written to a temporary file and renamed when complete, so a failed run
+// leaves no partial file that a later `--base` would compare against.
+const partial = `${fileOf(values.run)}.partial`;
+const writer = lineWriter(partial);
+const problems = problemCounter();
+const compared = baseFile === undefined ? undefined : comparison(baseFile);
+let lookups = 0;
+const cost = await dump((line) => {
+  const json = JSON.stringify(line);
+  writer.write(json);
+  problems.check(line);
+  compared?.add(line, json);
+  lookups++;
+});
+writer.close();
+renameSync(partial, fileOf(values.run));
 writeFileSync(costFileOf(values.run), JSON.stringify(cost, null, 2) + "\n");
-console.log(`${lines.length} lookups -> ${fileOf(values.run)}`);
-console.log("protocol problems:", problems(lines));
+console.log(`${lookups} lookups -> ${fileOf(values.run)}`);
+console.log("protocol problems:", problems.counts);
 console.log(`cost per lookup: ${describeCost(cost)}`);
 
 if (values.base !== undefined) {
-  const baseFile = fileOf(values.base);
-  if (!existsSync(baseFile)) throw new Error(`no run at ${baseFile}`);
-  const base = readFileSync(baseFile, "utf8")
-    .trim()
-    .split("\n")
-    .map((line) => JSON.parse(line) as Line);
-  if (base.length !== lines.length) {
-    throw new Error(
-      `${dirname(baseFile)}: the runs looked up different words (${base.length} and ${lines.length}); was the corpus changed?`,
-    );
-  }
   const baseCost = costFileOf(values.base);
   if (existsSync(baseCost)) {
     const before = JSON.parse(readFileSync(baseCost, "utf8")) as Cost;
@@ -309,31 +429,5 @@ if (values.base !== undefined) {
   } else {
     console.log(`no cost saved for ${values.base}: run it again to compare`);
   }
-  let changed = 0;
-  const firsts = new Map<string, { count: number; context?: string }>();
-  base.forEach((before, i) => {
-    const after = lines[i]!;
-    if (JSON.stringify(before.r) === JSON.stringify(after.r)) return;
-    changed++;
-    const from = firstOf(before.r);
-    const to = firstOf(after.r);
-    if (from === to) return;
-    const key = `${before.word}: ${from}  ->  ${to}`;
-    const seen = firsts.get(key);
-    firsts.set(key, {
-      count: (seen?.count ?? 0) + 1,
-      context: seen?.context ?? before.context,
-    });
-  });
-  console.log(`${changed} of ${lines.length} responses changed`);
-  console.log(
-    `first entry changed in ${[...firsts.values()].reduce((sum, { count }) => sum + count, 0)}:`,
-  );
-  for (const [key, { count, context }] of [...firsts].sort(
-    (a, b) => b[1].count - a[1].count,
-  )) {
-    console.log(
-      `${String(count).padStart(5)}  ${key}   | ${(context ?? "").slice(0, 40)}`,
-    );
-  }
+  compared!.report();
 }
