@@ -53,6 +53,34 @@ bun run test
 
 `bun run test` runs Vitest inside Bun (`bun --bun`), because the dictionary code uses `bun:sqlite`.
 
+## Checking an importer change
+
+`dump:all` looks up every word of the corpus (`../corpus/<lang>`) in every language and compares the answers with an earlier run. To see what an importer change does to popovers:
+
+```bash
+# once per main commit, on main's dictionary files in data/
+bun run dump:all --run main-<sha>
+# on the branch: import every language from data/raw/<lang>.jsonl into data/<branch>, then compare
+DATA_DIR=data/<branch> bun run dump:all --import --run <branch> --base main-<sha> --allow de,fr
+```
+
+`--allow` names the languages the change is meant to touch; the run fails when another one's answers change. Each language's report is in `apps/server/eval/out/<lang>/dump/<run>.log`: how many answers changed, the entries gone from answers (from how many clicks and words, with one of them), and the words whose first entry changed. All 11 languages take about two minutes to import and replay. While working on one language, `--langs de` imports and replays only that one (well under a minute); run every language once before merging. `bun run filter` writes `data/raw/` (see [the importer](importer.md)).
+
+The dump says what changed, not whether it's better. For that, the corpus repo's eval (`../corpus/eval/README.md`) has Haiku rate each change. It talks to a server, so start one on each build, on ports nothing else uses, and run the rest from `../corpus`. A server runs the code and `language.toml` of the checkout it starts in: when the branch changes only the importer, the branch checkout can serve both builds, as below; when it also changes lookup code or what the server reads from `language.toml`, start main's server from a checkout of main (`git worktree add ../server-main main`, then `bun install` and `DATA_DIR=<this checkout>/data` there).
+
+```bash
+PORT=8791 LANGUAGES=de_en bun run start                            # main's build
+DATA_DIR=data/<branch> PORT=8792 LANGUAGES=de_en bun run start     # the branch's build
+
+bun eval/collect.ts --texts de --lang de_en --base http://127.0.0.1:8791 --out eval/out/de/main-<sha> --every-word
+bun eval/collect.ts --texts de --lang de_en --base http://127.0.0.1:8792 --out eval/out/de/<branch> --every-word
+bun eval/sample.ts --run eval/out/de/<branch> --name gate --from ../main-<sha>/gate   # the sample main was judged on
+bun eval/diff.ts --before eval/out/de/main-<sha> --after eval/out/de/<branch> --out eval/out/de/<branch>/changes.jsonl --sample eval/out/de/<branch>/gate/sample.json --per-change 3
+bun eval/classify.ts --changes eval/out/de/<branch>/changes.jsonl     # better, worse or the same; --dry first shows how many are new
+```
+
+A collection takes about 20 s for German. Ratings are kept per language, so a change already rated costs nothing the next time. Read the ones rated worse yourself: the judge is noisy. Without a gate sample for main yet, make one with `sample.ts --run eval/out/de/main-<sha> --name gate --strategy gate --common 1000 --random 1000`.
+
 ## Docker
 
 `compose.yaml` runs a published image: a one-shot `dictionaries` service downloads the `.sqlite` files of the image's release into a volume and checks them against its `SHA256SUMS` (`apps/server/src/fetchDictionaries.ts`), then the server starts on them. Each release attaches a copy pinned to its image, so the newest is always at `https://github.com/d0-lang/dict-server-ts/releases/latest/download/compose.yaml`. Settings go in `.env` next to it; `DICT_PORT` changes the port (default 3000). To try an image built from this checkout:
