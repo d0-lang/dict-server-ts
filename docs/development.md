@@ -64,7 +64,22 @@ bun run dump:all --run main-<sha>
 DATA_DIR=data/<branch> bun run dump:all --import --run <branch> --base main-<sha> --allow de,fr
 ```
 
-`--allow` names the languages the change is meant to touch; the run fails when another one's answers change. Each language's report (how many answers changed, and the words whose first entry changed) is in `apps/server/eval/out/<lang>/dump/<run>.log`. All 11 languages take about two minutes to import and replay. While working on one language, `--langs de` imports and replays only that one (well under a minute); run every language once before merging. `bun run filter` writes `data/raw/` (see [the importer](importer.md)).
+`--allow` names the languages the change is meant to touch; the run fails when another one's answers change. Each language's report is in `apps/server/eval/out/<lang>/dump/<run>.log`: how many answers changed, the entries gone from answers (from how many clicks and words, with one of them), and the words whose first entry changed. All 11 languages take about two minutes to import and replay. While working on one language, `--langs de` imports and replays only that one (well under a minute); run every language once before merging. `bun run filter` writes `data/raw/` (see [the importer](importer.md)).
+
+The dump says what changed, not whether it's better. For that, the corpus repo's eval (`../corpus/eval/README.md`) has Haiku rate each change. It talks to a server, so start one on each build, on ports nothing else uses, and run the rest from `../corpus`:
+
+```bash
+PORT=8791 LANGUAGES=de_en bun run start                            # main's build
+DATA_DIR=data/<branch> PORT=8792 LANGUAGES=de_en bun run start     # the branch's build
+
+bun eval/collect.ts --texts de --lang de_en --base http://127.0.0.1:8791 --out eval/out/de/main-<sha> --every-word
+bun eval/collect.ts --texts de --lang de_en --base http://127.0.0.1:8792 --out eval/out/de/<branch> --every-word
+bun eval/sample.ts --run eval/out/de/<branch> --name gate --from ../main-<sha>/gate   # the sample main was judged on
+bun eval/diff.ts --before eval/out/de/main-<sha> --after eval/out/de/<branch> --out eval/out/de/<branch>/changes.jsonl --sample eval/out/de/<branch>/gate/sample.json --per-change 3
+bun eval/classify.ts --changes eval/out/de/<branch>/changes.jsonl     # better, worse or the same; --dry first shows how many are new
+```
+
+A collection takes about 20 s for German. Ratings are kept per language, so a change already rated costs nothing the next time. Read the ones rated worse yourself: the judge is noisy. Without a gate sample for main yet, make one with `sample.ts --run eval/out/de/main-<sha> --name gate --strategy gate --common 1000 --random 1000`.
 
 ## Docker
 

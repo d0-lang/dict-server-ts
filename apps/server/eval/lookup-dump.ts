@@ -20,7 +20,8 @@
  * runs, saved next to the run as `<run>.cost.json`. Lines are written and
  * compared with the base run as they are made, so a run of any size takes
  * little memory beyond the dictionary and analyzer. With `--base`, it also
- * counts how many responses changed, lists the words whose first entry
+ * counts how many responses changed, lists the entries gone from responses
+ * (in how many, for how many words) and the words whose first entry
  * changed, most frequent first, and compares the cost with the base run's.
  * Times depend on the machine and what else runs on it: compare runs made
  * alike. The dictionaries are read from `DATA_DIR` (default `data`), as the
@@ -258,6 +259,13 @@ const comparison = (baseFile: string) => {
   let lookups = 0;
   let changed = 0;
   const firsts = new Map<string, { count: number; context?: string }>();
+  // Entries a response had and no longer has, by entry: in how many
+  // responses, for how many words, and one of them.
+  let lost = 0;
+  const gone = new Map<
+    string,
+    { clicks: number; words: Set<string>; word: string; context?: string }
+  >();
   const differs = () =>
     new Error(
       `${dirname(baseFile)}: the runs looked up different words; was the corpus changed?`,
@@ -278,6 +286,27 @@ const comparison = (baseFile: string) => {
       }
       if (JSON.stringify(before.r) === JSON.stringify(line.r)) return;
       changed++;
+      const after = new Set(line.r.entries.map(entryOf));
+      const missing = new Set(
+        before.r.entries.map(entryOf).filter((entry) => !after.has(entry)),
+      );
+      if (missing.size > 0) lost++;
+      for (const entry of missing) {
+        const seen = gone.get(entry);
+        if (seen === undefined) {
+          gone.set(entry, {
+            clicks: 1,
+            words: new Set([before.word]),
+            word: before.word,
+            ...(before.context !== undefined
+              ? { context: before.context }
+              : {}),
+          });
+        } else {
+          seen.clicks++;
+          seen.words.add(before.word);
+        }
+      }
       const from = firstOf(before.r);
       const to = firstOf(line.r);
       if (from === to) return;
@@ -291,6 +320,16 @@ const comparison = (baseFile: string) => {
     report: () => {
       if (next() !== undefined) throw differs();
       console.log(`${changed} of ${lookups} responses changed`);
+      console.log(
+        `entries gone from ${lost} responses: ${gone.size} entries (clicks, words, entry | one of them)`,
+      );
+      for (const [entry, { clicks, words, word, context }] of [...gone].sort(
+        (a, b) => b[1].clicks - a[1].clicks,
+      )) {
+        console.log(
+          `${String(clicks).padStart(5)} ${String(words.size).padStart(4)}  ${entry}   | ${word}: ${(context ?? "").slice(0, 40)}`,
+        );
+      }
       console.log(
         `first entry changed in ${[...firsts.values()].reduce((sum, { count }) => sum + count, 0)}:`,
       );
@@ -431,6 +470,10 @@ const problemCounter = () => {
   };
   return { check, counts };
 };
+
+/** An entry as a reader tells it from others: headword, part of speech and reading. */
+const entryOf = (entry: LookupResult["entries"][number]): string =>
+  `${entry.lemma} ${entry.pos}${entry.pron?.reading === undefined ? "" : ` ${entry.pron.reading}`}`;
 
 /** The first entry as a reader sees it first: headword, part of speech, reading, and whether it underlines more. */
 const firstOf = (r: LookupResult) => {
