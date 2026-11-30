@@ -8,6 +8,11 @@
  *   bun run dump:lookups --lang ja --run after
  *   bun run dump:lookups --lang ja --run after --base before
  *
+ * `--shard <i>/<n>` looks up only shard `i` of `n` (consecutive corpus files
+ * with about the same amount of text), and `--merge <n>` then puts the shards
+ * together into the run file one process would have written, byte for byte,
+ * and reports on it as one process would. `dump:all` runs them.
+ *
  * The texts come from the corpus repo next to this one (`../corpus/<lang>`,
  * or `--texts`). Results go to `apps/server/eval/out/<lang>/dump/<run>.jsonl`.
  * Every run reports where a response breaks the protocol's rules for `match`
@@ -32,6 +37,8 @@ import {
   readFileSync,
   readSync,
   renameSync,
+  rmSync,
+  statSync,
   writeFileSync,
   writeSync,
 } from "node:fs";
@@ -55,11 +62,13 @@ const { values } = parseArgs({
     base: { type: "string" },
     texts: { type: "string" },
     target: { type: "string", default: "en" },
+    shard: { type: "string" },
+    merge: { type: "string" },
   },
 });
 if (values.lang === undefined || values.run === undefined) {
   throw new Error(
-    "Usage: dump:lookups --lang <lang> --run <name> [--base <name>]",
+    "Usage: dump:lookups --lang <lang> --run <name> [--base <name>] [--shard <i>/<n> | --merge <n>]",
   );
 }
 const lang = values.lang;
@@ -68,6 +77,8 @@ const texts = values.texts ?? `../corpus/${lang}`;
 const out = join("apps/server/eval/out", lang, "dump");
 const fileOf = (run: string) => join(out, `${run}.jsonl`);
 const costFileOf = (run: string) => join(out, `${run}.cost.json`);
+const shardFileOf = (run: string, i: number, n: number) =>
+  join(out, `${run}.shard-${i}-of-${n}.jsonl`);
 
 /** What the lookups cost: milliseconds and SQL statements per lookup. */
 type Cost = {
@@ -294,8 +305,44 @@ const comparison = (baseFile: string) => {
   };
 };
 
-/** Runs every lookup, handing each line to `emit` as it is made. */
-const dump = async (emit: (line: Line) => void): Promise<Cost> => {
+/** A lookup as made: its line, what it cost, and whether it is a word's lookup without context. */
+type Made = {
+  readonly line: Line;
+  readonly ms: number;
+  readonly sql: number;
+  readonly plain: boolean;
+};
+
+/** The corpus files, sorted, as every run reads them. */
+const corpusFiles = (): ReadonlyArray<string> =>
+  readdirSync(texts, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".md"))
+    .sort();
+
+/**
+ * Shard `i` of `n`: a run of consecutive files, cut so that each shard holds
+ * about the same amount of text.
+ */
+const shardFiles = (
+  files: ReadonlyArray<string>,
+  i: number,
+  n: number,
+): ReadonlyArray<string> => {
+  const sizes = files.map((file) => statSync(join(texts, file)).size);
+  const total = sizes.reduce((sum, size) => sum + size, 0);
+  let before = 0;
+  return files.filter((_, k) => {
+    const middle = before + sizes[k]! / 2;
+    before += sizes[k]!;
+    return Math.min(n - 1, Math.floor((middle / Math.max(1, total)) * n)) === i;
+  });
+};
+
+/** Runs the lookups of `files`, handing each to `emit` as it is made. */
+const dump = async (
+  files: ReadonlyArray<string>,
+  emit: (made: Made) => void,
+): Promise<void> => {
   const client = new Database(`${DATA_DIR}/${pair}.sqlite`, { readonly: true });
   const statements = countStatements(client);
   const db = drizzle({ client, schema }) as DictionaryDb;
@@ -306,22 +353,30 @@ const dump = async (emit: (line: Line) => void): Promise<Cost> => {
   phraseIndex(db, language);
   const rules = compoundRules(language);
   if (rules !== undefined) warmCompounds(db, rules);
-  const ms: Array<number> = [];
-  const sql: Array<number> = [];
-  const timed = (word: string, context?: string, at?: number): LookupResult => {
+  const timed = (
+    plain: boolean,
+    word: string,
+    context?: string,
+    at?: number,
+  ): void => {
     const before = statements();
     const start = performance.now();
-    const result = lookupWord(db, language, word, context, at);
-    ms.push(performance.now() - start);
-    sql.push(statements() - before);
-    return result;
+    const r = lookupWord(db, language, word, context, at);
+    emit({
+      line: {
+        word,
+        ...(context !== undefined ? { context } : {}),
+        ...(at !== undefined ? { at } : {}),
+        r,
+      },
+      ms: performance.now() - start,
+      sql: statements() - before,
+      plain,
+    });
   };
   const sentences = new Intl.Segmenter(lang, { granularity: "sentence" });
   const segmenter = new Intl.Segmenter(lang, { granularity: "word" });
   const plain = new Set<string>();
-  const files = readdirSync(texts, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".md"))
-    .sort();
   for (const file of files) {
     const content = readFileSync(join(texts, file), "utf8");
     for (const { segment } of sentences.segment(content)) {
@@ -336,20 +391,14 @@ const dump = async (emit: (line: Line) => void): Promise<Cost> => {
           context === undefined || clicked < 0
             ? undefined
             : copyNumber(sentence, word, clicked);
-        emit({
-          word,
-          ...(context !== undefined ? { context } : {}),
-          ...(at !== undefined ? { at } : {}),
-          r: timed(word, context, at),
-        });
+        timed(false, word, context, at);
         if (!plain.has(word)) {
           plain.add(word);
-          emit({ word, r: timed(word) });
+          timed(true, word);
         }
       }
     }
   }
-  return costOf(ms, sql);
 };
 
 /** Counts where responses break the protocol's rules for `match` and `segments`. */
@@ -391,39 +440,55 @@ const firstOf = (r: LookupResult) => {
   return `${entry.lemma} ${entry.pos}${reading === undefined ? "" : ` ${reading}`}${entry.match === undefined ? "" : ` match=${entry.match.join("|")}`}`;
 };
 
-mkdirSync(out, { recursive: true });
-const baseFile = values.base === undefined ? undefined : fileOf(values.base);
-if (baseFile !== undefined && !existsSync(baseFile)) {
-  throw new Error(`no run at ${baseFile}`);
-}
-// Written to a temporary file and renamed when complete, so a failed run
-// leaves no partial file that a later `--base` would compare against.
-const partial = `${fileOf(values.run)}.partial`;
-const writer = lineWriter(partial);
-const problems = problemCounter();
-const compared = baseFile === undefined ? undefined : comparison(baseFile);
-let lookups = 0;
-const cost = await dump((line) => {
-  const json = JSON.stringify(line);
-  writer.write(json);
-  problems.check(line);
-  compared?.add(line, json);
-  lookups++;
-  // An analyzer's tokens are read out of WebAssembly as many small strings
-  // (some 30 UniDic fields a token) that the collector doesn't count, so it
-  // runs too seldom and the process grows to 3.5 GB (Japanese, Korean), all
-  // of it garbage. Collecting the young objects every 500 lookups keeps it
-  // near 1.5 GB at no measurable cost (2026-11-30).
-  if (lookups % 500 === 0) Bun.gc(false);
-});
-writer.close();
-renameSync(partial, fileOf(values.run));
-writeFileSync(costFileOf(values.run), JSON.stringify(cost, null, 2) + "\n");
-console.log(`${lookups} lookups -> ${fileOf(values.run)}`);
-console.log("protocol problems:", problems.counts);
-console.log(`cost per lookup: ${describeCost(cost)}`);
+/**
+ * Collecting the young objects every 500 lookups: an analyzer's tokens are
+ * read out of WebAssembly as many small strings (some 30 UniDic fields a
+ * token) that the collector doesn't count, and a loop that never yields
+ * gives it no other chance to run, so the process grew to 3.5 GB (Japanese,
+ * Korean), all of it garbage. This keeps it near 1.5 GB at no measurable
+ * cost (2026-11-30). A server yields between requests and stays lower.
+ */
+let made = 0;
+const collecting = () => {
+  if (++made % 500 === 0) Bun.gc(false);
+};
 
-if (values.base !== undefined) {
+/**
+ * Writes the run from `made` lookups, in order: the run file, its cost, the
+ * protocol problems and, with `--base`, the comparison.
+ */
+const finish = async (
+  produce: (
+    add: (line: Line, json: string, ms: number, sql: number) => void,
+  ) => Promise<void>,
+) => {
+  const baseFile = values.base === undefined ? undefined : fileOf(values.base);
+  if (baseFile !== undefined && !existsSync(baseFile)) {
+    throw new Error(`no run at ${baseFile}`);
+  }
+  // Written to a temporary file and renamed when complete, so a failed run
+  // leaves no partial file that a later `--base` would compare against.
+  const partial = `${fileOf(values.run!)}.partial`;
+  const writer = lineWriter(partial);
+  const problems = problemCounter();
+  const compared = baseFile === undefined ? undefined : comparison(baseFile);
+  const ms: Array<number> = [];
+  const sql: Array<number> = [];
+  await produce((line, json, lineMs, lineSql) => {
+    writer.write(json);
+    problems.check(line);
+    compared?.add(line, json);
+    ms.push(lineMs);
+    sql.push(lineSql);
+  });
+  writer.close();
+  renameSync(partial, fileOf(values.run!));
+  const cost = costOf(ms, sql);
+  writeFileSync(costFileOf(values.run!), JSON.stringify(cost, null, 2) + "\n");
+  console.log(`${ms.length} lookups -> ${fileOf(values.run!)}`);
+  console.log("protocol problems:", problems.counts);
+  console.log(`cost per lookup: ${describeCost(cost)}`);
+  if (values.base === undefined) return;
   const baseCost = costFileOf(values.base);
   if (existsSync(baseCost)) {
     const before = JSON.parse(readFileSync(baseCost, "utf8")) as Cost;
@@ -436,4 +501,67 @@ if (values.base !== undefined) {
     console.log(`no cost saved for ${values.base}: run it again to compare`);
   }
   compared!.report();
+};
+
+/** `<i>/<n>` as two numbers, with `0 <= i < n`. */
+const parseShard = (spec: string): readonly [number, number] => {
+  const match = /^(\d+)\/(\d+)$/.exec(spec);
+  const i = Number(match?.[1]);
+  const n = Number(match?.[2]);
+  if (match === null || n < 1 || i >= n) {
+    throw new Error(`--shard takes <i>/<n> with 0 <= i < n, not ${spec}`);
+  }
+  return [i, n];
+};
+
+mkdirSync(out, { recursive: true });
+if (values.shard !== undefined) {
+  // One shard: its lookups, each line led by whether it is a word's lookup
+  // without context and what it cost, for `--merge` to put together.
+  const [i, n] = parseShard(values.shard);
+  const file = shardFileOf(values.run, i, n);
+  const writer = lineWriter(`${file}.partial`);
+  let lookups = 0;
+  await dump(shardFiles(corpusFiles(), i, n), ({ line, ms, sql, plain }) => {
+    writer.write(`${plain ? 1 : 0}\t${ms}\t${sql}\t${JSON.stringify(line)}`);
+    lookups++;
+    collecting();
+  });
+  writer.close();
+  renameSync(`${file}.partial`, file);
+  console.log(`shard ${i}/${n}: ${lookups} lookups -> ${file}`);
+} else if (values.merge !== undefined) {
+  // The shards in order make the same run as one process would: a word's
+  // lookup without context comes once, after its first click, so a later
+  // shard's copy of it is dropped.
+  const n = Number(values.merge);
+  const files = Array.from({ length: n }, (_, i) =>
+    shardFileOf(values.run!, i, n),
+  );
+  const missing = files.filter((file) => !existsSync(file));
+  if (missing.length > 0) throw new Error(`no shard at ${missing.join(", ")}`);
+  await finish(async (add) => {
+    const plain = new Set<string>();
+    for (const file of files) {
+      const next = lineReader(file);
+      for (let raw = next(); raw !== undefined; raw = next()) {
+        const [flag, ms, sql] = raw.split("\t", 3);
+        const json = raw.slice(flag!.length + ms!.length + sql!.length + 3);
+        const line = JSON.parse(json) as Line;
+        if (flag === "1") {
+          if (plain.has(line.word)) continue;
+          plain.add(line.word);
+        }
+        add(line, json, Number(ms), Number(sql));
+      }
+    }
+  });
+  for (const file of files) rmSync(file);
+} else {
+  await finish(async (add) =>
+    dump(corpusFiles(), ({ line, ms, sql }) => {
+      add(line, JSON.stringify(line), ms, sql);
+      collecting();
+    }),
+  );
 }
