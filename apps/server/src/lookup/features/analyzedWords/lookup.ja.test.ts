@@ -820,6 +820,22 @@ describe("words found by the analyzer, in a script without spaces", () => {
     assert.strictEqual(first("たち", "（モリトたちの笑い声）")!.lemma, "たち");
   });
 
+  it("reads a stretched word as its plainest base form with entries", () => {
+    const db = dictionary([
+      ["一寸", "NOUN", ["ちょっと"], ["one sun: a unit of length"]],
+      ["ちっと", "ADV", [], ["a bit"]],
+      ["待つ", "VERB", ["待っ"], ["to wait"]],
+    ]);
+    const entries = lookupWord(
+      db,
+      languageOf("ja_en"),
+      "ち～っと",
+      "ち～っと待ってくれ",
+      1,
+    ).entries;
+    assert.strictEqual(entries[0]!.lemma, "ちっと");
+  });
+
   it("takes a grammar line by its spelling only as the analyzer's part of speech", () => {
     const db = dictionary([
       ["ん", "AUX", ["ぬ"], ["not"], "grammar"],
