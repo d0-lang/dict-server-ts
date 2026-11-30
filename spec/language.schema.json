@@ -955,6 +955,13 @@
               },
               "description": "Parts of speech of morphemes that make a compound when a `join` rule writes them together (Korean `NNG`, `NNP`: `양자` + `역학`, \"quantum mechanics\"). Such a word without an entry of its own is shown by its parts, as a word made with `suffixes` is, the longest the dictionary has first (`발색|단`)."
             },
+            "compoundVerbs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Parts of speech of a verb the analyzer may read as one morpheme though it is two verbs written together (Japanese `動詞`: `住み着く` is `住む` + `着く`). One the dictionary lacks, by its spelling and its base forms, is cut into the two verbs it has: the first in the stem form written, the second by the rest of the base form (`住み|着い`), so each shows its own entries."
+            },
             "compoundPiece": {
               "type": "integer",
               "minimum": -9007199254740991,

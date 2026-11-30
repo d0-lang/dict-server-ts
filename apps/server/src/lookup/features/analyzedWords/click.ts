@@ -11,7 +11,7 @@ import {
 import type { LookupEntry, LookupResult } from "../../common/entries.ts";
 import { type FormRow, formRows } from "../../common/forms.ts";
 import { copyStart } from "../../common/tokenize.ts";
-import { withKnownPieces } from "./pieces.ts";
+import { withKnownPieces, withVerbParts } from "./pieces.ts";
 import {
   endOf,
   hasPos,
@@ -135,7 +135,11 @@ export const clickOf = (
   if (/^[\p{Script=Latin}\p{P}]+$/u.test(word)) return undefined;
 
   const words = wordsOf(
-    withKnownPieces(db, settings, analyze(context)),
+    withVerbParts(
+      db,
+      settings,
+      withKnownPieces(db, settings, analyze(context)),
+    ),
     settings,
   );
   // The word the piece starts with, when it starts one (`に` of `における`,
