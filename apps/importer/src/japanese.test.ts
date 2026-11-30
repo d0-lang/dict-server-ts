@@ -314,6 +314,36 @@ const JMDICT = `<!-- JMdict created: 2026-11-30 -->
 <gloss>briskly</gloss>
 </sense>
 </entry>
+<entry>
+<ent_seq>15</ent_seq>
+<k_ele>
+<keb>戊字</keb>
+</k_ele>
+<k_ele>
+<keb>己字</keb>
+</k_ele>
+<r_ele>
+<reb>ぼじ</reb>
+</r_ele>
+<r_ele>
+<reb>ぼあ</reb>
+<re_restr>戊字</re_restr>
+</r_ele>
+<r_ele>
+<reb>きあ</reb>
+<re_restr>己字</re_restr>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>a sense of every reading</gloss>
+</sense>
+<sense>
+<stagr>ぼあ</stagr>
+<stagr>きあ</stagr>
+<pos>&n;</pos>
+<gloss>a sense of two readings</gloss>
+</sense>
+</entry>
 </JMdict>
 `;
 
@@ -471,6 +501,18 @@ describe("Japanese import", () => {
         { lemma: "丁字", pos: "NOUN", reading: "ていじ" },
       ]);
       assert.deepStrictEqual(sensesOf("丁字"), ["a sense of both"]);
+      // A sense of two readings, each of one spelling: each spelling shows
+      // its own.
+      const readingsOf = (lemma: string) =>
+        db
+          .query<{ value: string }, [string]>(
+            `SELECT DISTINCT p.value FROM pronunciations p
+             JOIN entries e ON e.id = p.entry_id WHERE e.lemma = ? ORDER BY 1`,
+          )
+          .all(lemma)
+          .map((row) => row.value);
+      assert.deepStrictEqual(readingsOf("戊字"), ["ぼあ", "ぼじ"]);
+      assert.deepStrictEqual(readingsOf("己字"), ["きあ", "ぼじ"]);
       // A kana word that starts like a particle (`は` + `き`) is a word.
       assert.deepStrictEqual(entriesOf(db, "はき"), [
         { lemma: "はき", pos: "ADV", reading: null },

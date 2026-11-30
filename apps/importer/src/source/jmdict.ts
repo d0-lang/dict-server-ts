@@ -405,8 +405,16 @@ export const toSupplement = (
       holds(sense, spelling) ? [i] : [],
     );
     if (senses.length === 0) continue;
-    // Spellings read otherwise (`re_restr`) are apart too: each shows its own.
-    const signature = `${senses.join(",")}|${head === undefined ? "" : (readingOf(spelling) ?? "")}`;
+    // Spellings read otherwise (`re_restr`) are apart too, each sense by the
+    // reading it takes for the spelling: each shows its own readings.
+    const reads =
+      head === undefined
+        ? []
+        : [
+            readingOf(spelling),
+            ...senses.map((i) => readingOf(spelling, kept[i]!.sense.stagr)),
+          ];
+    const signature = `${senses.join(",")}|${reads.join(",")}`;
     clusters.set(signature, [...(clusters.get(signature) ?? []), spelling]);
   }
 
