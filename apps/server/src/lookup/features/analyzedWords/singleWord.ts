@@ -96,13 +96,24 @@ export const singleWord = (c: Click): Answer => {
   ) {
     return byPos(c, upos);
   }
+  // A word spelled as no entry at all (`ち～っと`, stretched): the first of
+  // its base forms with entries of its own, the plainest spelling (`ちっと`
+  // "a bit", not `一寸`, first a unit of length).
+  const lemmas =
+    c.rows(word).length === 0
+      ? found[0]!.bases
+      : lemma === undefined
+        ? []
+        : [lemma];
   const byLemma =
-    lemma === undefined
-      ? []
-      : c
-          .rows(lemma)
-          .filter((row) => c.ownLemma(row, lemma))
-          .map((row) => row.id);
+    lemmas
+      .map((base) =>
+        c
+          .rows(base)
+          .filter((row) => c.ownLemma(row, base))
+          .map((row) => row.id),
+      )
+      .find((ids) => ids.length > 0) ?? [];
   const ranked =
     byLemma.length > 0
       ? c.byReading(byLemma, [word], (id) =>

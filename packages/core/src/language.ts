@@ -655,6 +655,20 @@ const Context = doc(
             ),
             [],
           ),
+          stretchMarks: orDefault(
+            doc(
+              strings,
+              "Marks that stretch a sound in casual writing (Japanese `～`: `ち～っと`, `ず～っと`), which the analyzer reads letter by letter. Where a run of text between spaces and punctuation has one, the analyzer also reads it with the mark as the long-vowel mark `ー` and without it, and takes the reading that leaves the fewest letters unread (unknown, or read as symbols); on a tie, the text as written.",
+            ),
+            [],
+          ),
+          katakanaAsHiragana: orDefault(
+            doc(
+              Schema.Boolean,
+              "Katakana written onto hiragana is also read as hiragana, as `stretchMarks` are, where that leaves fewer letters unread: a casual word spelled half in katakana (`ヤベえ` is `やべえ`, `やばい`), which the analyzer doesn't know so. Katakana words it reads (`クロムが`) stay as written.",
+            ),
+            false,
+          ),
           reread: orDefault(
             doc(
               Schema.Array(

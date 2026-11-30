@@ -799,4 +799,61 @@ describe("words found by the analyzer, in a script without spaces", () => {
       "誰が: Used other than figuratively or idiomatically: see 誰, が.",
     );
   });
+
+  it("reads casual writing the analyzer reads letter by letter", () => {
+    const db = dictionary([
+      ["ちっと", "ADV", [], ["a bit"]],
+      ["ずっと", "ADV", ["ずーっと"], ["all along"]],
+      ["やばい", "ADJ", [], ["dangerous"]],
+      ["たち", "X", [], ["plural"]],
+      ["質", "NOUN", ["たち"], ["nature"]],
+    ]);
+    const first = (word: string, context: string) =>
+      lookupWord(db, languageOf("ja_en"), word, context, 1).entries[0];
+    // ～ stretches a sound: ち～っと is ちっと, ず～っと is ずーっと
+    assert.deepStrictEqual(first("ち", "ち～っと待て。")!.match, ["ち～っと"]);
+    assert.strictEqual(first("ち", "ち～っと待て。")!.lemma, "ちっと");
+    assert.strictEqual(first("ず", "ず～っと見てた。")!.lemma, "ずっと");
+    // half in katakana: ヤベえ is やべえ, the casual やばい
+    assert.strictEqual(first("ヤベ", "ヤベえ…")!.lemma, "やばい");
+    // a name the analyzer doesn't know stays a name before its suffix
+    assert.strictEqual(first("たち", "（モリトたちの笑い声）")!.lemma, "たち");
+  });
+
+  it("reads a stretched word as its plainest base form with entries", () => {
+    const db = dictionary([
+      ["一寸", "NOUN", ["ちょっと"], ["one sun: a unit of length"]],
+      ["ちっと", "ADV", [], ["a bit"]],
+      ["待つ", "VERB", ["待っ"], ["to wait"]],
+    ]);
+    const entries = lookupWord(
+      db,
+      languageOf("ja_en"),
+      "ち～っと",
+      "ち～っと待ってくれ",
+      1,
+    ).entries;
+    assert.strictEqual(entries[0]!.lemma, "ちっと");
+  });
+
+  it("takes a grammar line by its spelling only as the analyzer's part of speech", () => {
+    const db = dictionary([
+      ["ん", "AUX", ["ぬ"], ["not"], "grammar"],
+      ["ねえ", "AUX", [], ["not (casual ない)"], "grammar"],
+      ["んだ", "AUX", [], ["explains"], "grammar"],
+      ["ね", "INTJ", ["ねえ"], ["right?"]],
+      ["かまう", "VERB", ["かまわ"], ["to mind"]],
+      ["行く", "VERB", [], ["to go"]],
+    ]);
+    const shown = (word: string, context: string) =>
+      lookupWord(db, languageOf("ja_en"), word, context, 1).entries.map(
+        (entry) => `${entry.lemma} ${entry.pos}`,
+      );
+    // the negative ん (an auxiliary) has the line
+    assert.include(shown("ん", "かまわん。"), "ん AUX");
+    // the ん of んだ (a particle) opens on んだ
+    assert.strictEqual(shown("ん", "行くんだ。")[0], "んだ AUX");
+    // ねえ the particle opens on the particle, the line last
+    assert.deepStrictEqual(shown("ねえ", "そうねえ。")[0], "ね INTJ");
+  });
 });

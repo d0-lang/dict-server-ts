@@ -35,6 +35,19 @@ const FUNCTION_UPOS = new Set([
   "DET",
   "INTJ",
 ]);
+/** Particles and interjections: words that neither inflect nor name. */
+const PARTICLE_UPOS = new Set(["PART", "ADP", "CCONJ", "SCONJ", "INTJ"]);
+
+/**
+ * Whether a grammar line of part of speech `pos` may stand for a morpheme
+ * the analyzer reads as `upos`: not a line of another kind for a particle
+ * or an interjection (`ん` the negative for the `ん` of `行くんだ`).
+ */
+export const fitsParticle = (upos: ReadonlySet<string>, pos: string): boolean =>
+  upos.size === 0 ||
+  ![...upos].every((tag) => PARTICLE_UPOS.has(tag)) ||
+  pos === "X" ||
+  PARTICLE_UPOS.has(pos);
 
 /**
  * Parts of speech a verb's form becomes a word of its own as (`하지만`
@@ -441,14 +454,22 @@ export const morphemeParts = (
     // after a な-adjective, whose base is `だ`), else by its base forms.
     // Not a morpheme the dictionary spells otherwise: the ending `어` is
     // `-어`, not the interjection `어`.
+    // A morpheme the analyzer reads as a particle or an interjection takes
+    // no line spelled so of another part of speech: `ん` the negative (an
+    // auxiliary) is not the `ん` of `行くんだ` or the filler `ん`, and `ねえ`
+    // the casual `ない` not the particle `ねえ`. Other parts of speech differ
+    // between the analyzer and the file too often to check (`ない` after
+    // `わけも` is an adjective to UniDic, an auxiliary here).
+    const upos = c.uposOf(morpheme);
+    const lineFits = (id: number) => fitsParticle(upos, c.infoOf(id).pos);
     const bySpelling =
       morpheme.respelled === true
         ? []
-        : grammarIds(c.db, lookupKey(morpheme.surface));
+        : grammarIds(c.db, lookupKey(morpheme.surface), lineFits);
     const grammar =
       bySpelling.length > 0
         ? bySpelling
-        : morpheme.bases.flatMap((base) => grammarIds(c.db, base));
+        : morpheme.bases.flatMap((base) => grammarIds(c.db, base, lineFits));
     const isHead = i === head;
     // Not a stem the dictionary spells otherwise (`보` of `보다` is no
     // word: `보` "step").
@@ -478,7 +499,6 @@ export const morphemeParts = (
     // A content word to the analyzer is no function word: `し` the verb is
     // not the particle or the pronoun. Other readings stay (`送り` the noun
     // for the verb's stem).
-    const upos = c.uposOf(morpheme);
     const content = [...upos].some((tag) => CONTENT_UPOS.has(tag));
     const fitting = found.filter(
       (row) => !content || upos.has(row.pos) || !FUNCTION_UPOS.has(row.pos),
