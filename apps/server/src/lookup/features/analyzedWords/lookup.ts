@@ -1,6 +1,6 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
-import type { LookupResult } from "../../common/entries.ts";
+import { dropLiteralSenses, type LookupResult } from "../../common/entries.ts";
 import { acrossWords, knownPiece } from "./acrossWords.ts";
 import { aroundWord } from "./aroundWord.ts";
 import { type Answer, type Click, clickOf, PLAIN } from "./click.ts";
@@ -69,7 +69,9 @@ export const analyzedLookup = (
   if (click === undefined) return undefined;
   for (const step of STEPS) {
     const answer = step(click);
-    if (answer !== undefined) return answer === PLAIN ? undefined : answer;
+    if (answer !== undefined) {
+      return answer === PLAIN ? undefined : dropLiteralSenses(answer);
+    }
   }
   return undefined;
 };

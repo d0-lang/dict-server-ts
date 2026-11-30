@@ -768,4 +768,35 @@ describe("words found by the analyzer, in a script without spaces", () => {
     );
     assert.strictEqual(entries[0]!.pron?.reading, "ところ");
   });
+
+  it("leaves out Wiktionary's pointer to a compound's literal meaning", () => {
+    // the segments show 一 and 発 right after it
+    const literal =
+      "Used other than figuratively or idiomatically: see 一, 発.";
+    const db = dictionary([
+      ["一発", "NOUN", [], [literal, "doing something only once"]],
+      ["一", "NUM", [], ["one"]],
+      ["発", "NOUN", [], ["departure"]],
+      [
+        "誰が",
+        "X",
+        [],
+        ["Used other than figuratively or idiomatically: see 誰, が."],
+      ],
+    ]);
+    const senses = (word: string, context: string) =>
+      lookupWord(db, languageOf("ja_en"), word, context, 1).entries.map(
+        (entry) =>
+          `${entry.lemma}: ${entry.senses.map((sense) => sense.glosses.join("; ")).join(" | ")}`,
+      );
+    assert.deepStrictEqual(
+      senses("一", "一発で決めた。")[0],
+      "一発: doing something only once",
+    );
+    // an entry with nothing else keeps it
+    assert.deepStrictEqual(
+      senses("誰が", "誰が来た？")[0],
+      "誰が: Used other than figuratively or idiomatically: see 誰, が.",
+    );
+  });
 });

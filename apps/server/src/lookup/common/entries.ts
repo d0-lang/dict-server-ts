@@ -71,6 +71,21 @@ const isLiteralPointer = (sense: LookupSense): boolean =>
   sense.glosses.length === 1 &&
   sense.glosses[0]!.startsWith("Used other than figuratively or idiomatically");
 
+/**
+ * `result` without literal pointers in entries that have other senses: an
+ * analyzer's answer shows the words in its segments, and an entry with
+ * nothing else stays, so no entry or segment index moves.
+ */
+export const dropLiteralSenses = (result: LookupResult): LookupResult => ({
+  ...result,
+  entries: result.entries.map((entry) => {
+    const senses = entry.senses.filter((sense) => !isLiteralPointer(sense));
+    return senses.length > 0 && senses.length < entry.senses.length
+      ? { ...entry, senses }
+      : entry;
+  }),
+});
+
 /** `entries` without literal pointers, and without entries left with no senses. */
 export const dropLiteralPointers = (
   results: ReadonlyArray<LookupEntry>,
