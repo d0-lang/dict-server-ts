@@ -409,6 +409,12 @@ const cost = await dump((line) => {
   problems.check(line);
   compared?.add(line, json);
   lookups++;
+  // An analyzer's tokens are read out of WebAssembly as many small strings
+  // (some 30 UniDic fields a token) that the collector doesn't count, so it
+  // runs too seldom and the process grows to 3.5 GB (Japanese, Korean), all
+  // of it garbage. Collecting the young objects every 500 lookups keeps it
+  // near 1.5 GB at no measurable cost (2026-11-30).
+  if (lookups % 500 === 0) Bun.gc(false);
 });
 writer.close();
 renameSync(partial, fileOf(values.run));
