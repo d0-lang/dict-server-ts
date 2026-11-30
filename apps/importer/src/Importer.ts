@@ -2,6 +2,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { Effect, Result, Stream } from "effect";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import { SCHEMA_VERSION } from "@dict/core/schema";
+import { SUPPLEMENT_FILES } from "./dumps.ts";
 import { ImportError, importFailure } from "./errors.ts";
 import { loadGrammar, type GrammarEntry } from "./grammar.ts";
 import { loadNumerals } from "./numerals.ts";
@@ -45,7 +46,7 @@ export const RAW_DUMP_URL =
 const DEFAULT_BATCH_SIZE = 1000;
 
 /** Where the CLI reads JMdict (`supplements`) unless told otherwise. */
-export const DEFAULT_JMDICT = "data/raw/JMdict_e.gz";
+export const DEFAULT_JMDICT = `data/raw/${SUPPLEMENT_FILES.jmdict}`;
 
 /** The reading a line's entry got, whichever entry it made. */
 const resultReading = (result: TransformResult): string | undefined =>

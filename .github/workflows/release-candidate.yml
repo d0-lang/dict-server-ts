@@ -52,7 +52,7 @@ jobs:
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
           jq -r '.[] | "- \(.lang): \(.snapshot)"' <<< "$plan" >> "$GITHUB_STEP_SUMMARY"
 
-  # One job per language: the snapshot's file, checked against its checksum, imported.
+  # One job per language: the snapshot's file (and its supplements'), checked against its checksum, imported.
   dictionaries:
     needs: plan
     runs-on: ubuntu-latest
@@ -73,16 +73,28 @@ jobs:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
       - name: Download from the snapshot
-        working-directory: ${{ runner.temp }}
         run: |
-          gh release download "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --pattern "$LANG_CODE.jsonl.gz" --pattern SHA256SUMS
+          # The language's file, and its supplements' (JMdict_e.gz for Japanese).
+          files=("$LANG_CODE.jsonl.gz" $(bun run --silent dumps supplements "$LANG_CODE"))
+          patterns=(--pattern SHA256SUMS)
+          for file in "${files[@]}"; do patterns+=(--pattern "$file"); done
+          cd "$RUNNER_TEMP"
+          gh release download "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" "${patterns[@]}"
+          for file in "${files[@]}"; do
+            if ! grep -q " $file\$" SHA256SUMS; then
+              echo "::error::$SNAPSHOT has no $file (the dump canary stores it)"
+              exit 1
+            fi
+          done
           sha256sum --check --ignore-missing SHA256SUMS
       - name: Import
         run: |
           mkdir -p dist
+          supplements=()
+          if [ -f "$RUNNER_TEMP/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/JMdict_e.gz"); fi
           # Into data/<pair>.sqlite, the pair as the language names it (de_en).
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/$LANG_CODE.jsonl.gz" \
-            --dump "$SNAPSHOT" > "dist/$LANG_CODE.stats.json"
+            "${supplements[@]}" --dump "$SNAPSHOT" > "dist/$LANG_CODE.stats.json"
           mv data/*.sqlite dist/
       - uses: actions/upload-artifact@v4
         with:

@@ -4,7 +4,14 @@ import { NodeRuntime, NodeServices } from "@effect/platform-node";
 import { languageCodes } from "@dict/core/language";
 import { Console, Effect } from "effect";
 import { Argument, Command } from "effect/cli";
-import { isSnapshot, readPins, reportComparisons, writePins } from "./dumps.ts";
+import {
+  isSnapshot,
+  readPins,
+  reportComparisons,
+  SUPPLEMENT_FILES,
+  writePins,
+} from "./dumps.ts";
+import { languageRules } from "./Importer.ts";
 import { diffDictionaries, type DictDiff } from "./dictDiff.ts";
 import type { ImportStats } from "./stats.ts";
 
@@ -17,6 +24,21 @@ const pinned = Command.make(
 ).pipe(
   Command.withDescription(
     "Print the snapshot a language is pinned to, or nothing",
+  ),
+);
+
+const supplements = Command.make(
+  "supplements",
+  { lang: Argument.String("lang") },
+  Effect.fn(function* ({ lang }) {
+    const rules = yield* languageRules(lang);
+    for (const name of rules.supplements ?? []) {
+      yield* Console.log(SUPPLEMENT_FILES[name]);
+    }
+  }),
+).pipe(
+  Command.withDescription(
+    "Print the snapshot files a language's supplements need besides its own (JMdict_e.gz), one per line",
   ),
 );
 
@@ -76,7 +98,7 @@ const report = Command.make(
 
 Command.make("dumps").pipe(
   Command.withDescription("The dump snapshots pinned in dumps.toml"),
-  Command.withSubcommands([pinned, pin, diff, report]),
+  Command.withSubcommands([pinned, supplements, pin, diff, report]),
   Command.run({ version: "0.1.0" }),
   Effect.provide(NodeServices.layer),
   NodeRuntime.runMain,
