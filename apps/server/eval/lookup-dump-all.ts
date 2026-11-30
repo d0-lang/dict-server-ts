@@ -36,12 +36,13 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { readPairLanguage } from "@dict/core/language";
+import { readLanguage, readPairLanguage } from "@dict/core/language";
 import { DATA_DIR } from "../src/config.ts";
 
 const { values } = parseArgs({
@@ -63,10 +64,13 @@ if (values.run === undefined) {
     "Usage: dump:all --run <name> [--base <name>] [--allow <lang,...>] [--langs <lang,...>] [--jobs <n>] [--memory <MB>] [--corpus <dir>] [--import [--raw <dir>]]",
   );
 }
+/** `dir` with links followed, where it exists, so a link to `data/` is `data/`. */
+const realDir = (dir: string) =>
+  existsSync(dir) ? realpathSync(dir) : resolve(dir);
 if (
   values.import &&
   (process.env["DATA_DIR"] === undefined ||
-    resolve(DATA_DIR) === resolve("data"))
+    realDir(DATA_DIR) === realDir("data"))
 ) {
   throw new Error(
     "--import builds into DATA_DIR, which must be set and not data/ (a running server may be serving it)",
@@ -83,8 +87,20 @@ const list = (value: string | undefined) =>
   );
 const allowed = list(values.allow);
 const only = values.langs === undefined ? undefined : list(values.langs);
-const jobs = Math.max(1, Number(values.jobs));
+const jobs = Number(values.jobs);
 const memory = Number(values.memory);
+if (!Number.isSafeInteger(jobs) || jobs < 1) {
+  throw new Error(
+    `--jobs takes a number of processes, 1 or more, not ${values.jobs}`,
+  );
+}
+if (!Number.isFinite(memory) || memory <= 0) {
+  throw new Error(
+    `--memory takes megabytes, more than 0, not ${values.memory}`,
+  );
+}
+
+const dumpDir = (lang: string) => join("apps/server/eval/out", lang, "dump");
 
 /**
  * Languages with a record in `languages/` and a dictionary file, or with
@@ -112,6 +128,31 @@ if (missing.length > 0) {
       : `no dictionary file for ${missing.join(", ")} in ${DATA_DIR}/`,
   );
 }
+if (values.import) {
+  // The importer builds for the target its language record names.
+  const other = languages.filter(
+    (lang) => readLanguage(lang).target !== values.target,
+  );
+  if (other.length > 0) {
+    throw new Error(
+      `--import builds ${other.join(", ")} for the target in its language.toml, not --target ${values.target}`,
+    );
+  }
+}
+if (values.base !== undefined && only === undefined) {
+  // A language the base run has and this one would skip (no extract or no
+  // dictionary file) would otherwise pass unchecked.
+  const skipped = readdirSync("languages").filter(
+    (lang) =>
+      !languages.includes(lang) &&
+      existsSync(join(dumpDir(lang), `${values.base}.jsonl`)),
+  );
+  if (skipped.length > 0) {
+    throw new Error(
+      `${values.base} has ${skipped.join(", ")}, which this run would skip (${values.import ? `no extract in ${values.raw}/` : `no dictionary file in ${DATA_DIR}/`}): add them, or name the languages with --langs`,
+    );
+  }
+}
 if (languages.length === 0) {
   throw new Error(
     values.import
@@ -119,8 +160,6 @@ if (languages.length === 0) {
       : `no dictionary files to dump in ${DATA_DIR}/`,
   );
 }
-
-const dumpDir = (lang: string) => join("apps/server/eval/out", lang, "dump");
 
 /** Megabytes a dump process of `lang` may take at most. */
 const memoryOf = (lang: string): number => {

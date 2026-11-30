@@ -206,7 +206,12 @@ const lineWriter = (path: string) => {
   let size = 0;
   const flush = () => {
     if (batch.length === 0) return;
-    writeSync(fd, batch.join(""));
+    // A write may take less than it is given (a full disk): the rest is
+    // written again, or the error thrown.
+    const bytes = Buffer.from(batch.join(""));
+    for (let at = 0; at < bytes.length;) {
+      at += writeSync(fd, bytes, at, bytes.length - at);
+    }
     batch = [];
     size = 0;
   };
@@ -317,8 +322,11 @@ const comparison = (baseFile: string) => {
         context: seen?.context ?? before.context,
       });
     },
-    report: () => {
+    /** Throws unless the base run has no lookups left. */
+    end: () => {
       if (next() !== undefined) throw differs();
+    },
+    report: () => {
       console.log(`${changed} of ${lookups} responses changed`);
       console.log(
         `entries gone from ${lost} responses: ${gone.size} entries (clicks, words, entry | one of them)`,
@@ -509,6 +517,13 @@ const finish = async (
   if (baseFile !== undefined && !existsSync(baseFile)) {
     throw new Error(`no run at ${baseFile}`);
   }
+  // Read before this run's files replace anything: the base may be this run.
+  const baseCostFile =
+    values.base === undefined ? undefined : costFileOf(values.base);
+  const baseCost =
+    baseCostFile !== undefined && existsSync(baseCostFile)
+      ? (JSON.parse(readFileSync(baseCostFile, "utf8")) as Cost)
+      : undefined;
   // Written to a temporary file and renamed when complete, so a failed run
   // leaves no partial file that a later `--base` would compare against.
   const partial = `${fileOf(values.run!)}.partial`;
@@ -525,16 +540,19 @@ const finish = async (
     sql.push(lineSql);
   });
   writer.close();
+  // A base run with lookups left over fails the run before it is kept.
+  compared?.end();
   renameSync(partial, fileOf(values.run!));
   const cost = costOf(ms, sql);
-  writeFileSync(costFileOf(values.run!), JSON.stringify(cost, null, 2) + "\n");
+  const costFile = costFileOf(values.run!);
+  writeFileSync(`${costFile}.partial`, JSON.stringify(cost, null, 2) + "\n");
+  renameSync(`${costFile}.partial`, costFile);
   console.log(`${ms.length} lookups -> ${fileOf(values.run!)}`);
   console.log("protocol problems:", problems.counts);
   console.log(`cost per lookup: ${describeCost(cost)}`);
   if (values.base === undefined) return;
-  const baseCost = costFileOf(values.base);
-  if (existsSync(baseCost)) {
-    const before = JSON.parse(readFileSync(baseCost, "utf8")) as Cost;
+  if (baseCost !== undefined) {
+    const before = baseCost;
     const change = (from: number, to: number) =>
       `${from} -> ${to} (${to >= from ? "+" : ""}${Math.round(((to - from) / Math.max(from, 0.001)) * 100)}%)`;
     console.log(
@@ -578,6 +596,11 @@ if (values.shard !== undefined) {
   // lookup without context comes once, after its first click, so a later
   // shard's copy of it is dropped.
   const n = Number(values.merge);
+  if (!Number.isSafeInteger(n) || n < 1) {
+    throw new Error(
+      `--merge takes a number of shards, 1 or more, not ${values.merge}`,
+    );
+  }
   const files = Array.from({ length: n }, (_, i) =>
     shardFileOf(values.run!, i, n),
   );

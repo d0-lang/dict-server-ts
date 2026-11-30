@@ -66,7 +66,7 @@ DATA_DIR=data/<branch> bun run dump:all --import --run <branch> --base main-<sha
 
 `--allow` names the languages the change is meant to touch; the run fails when another one's answers change. Each language's report is in `apps/server/eval/out/<lang>/dump/<run>.log`: how many answers changed, the entries gone from answers (from how many clicks and words, with one of them), and the words whose first entry changed. All 11 languages take about two minutes to import and replay. While working on one language, `--langs de` imports and replays only that one (well under a minute); run every language once before merging. `bun run filter` writes `data/raw/` (see [the importer](importer.md)).
 
-The dump says what changed, not whether it's better. For that, the corpus repo's eval (`../corpus/eval/README.md`) has Haiku rate each change. It talks to a server, so start one on each build, on ports nothing else uses, and run the rest from `../corpus`:
+The dump says what changed, not whether it's better. For that, the corpus repo's eval (`../corpus/eval/README.md`) has Haiku rate each change. It talks to a server, so start one on each build, on ports nothing else uses, and run the rest from `../corpus`. A server runs the code and `language.toml` of the checkout it starts in: when the branch changes only the importer, the branch checkout can serve both builds, as below; when it also changes lookup code or what the server reads from `language.toml`, start main's server from a checkout of main (`git worktree add ../server-main main`, then `bun install` and `DATA_DIR=<this checkout>/data` there).
 
 ```bash
 PORT=8791 LANGUAGES=de_en bun run start                            # main's build
