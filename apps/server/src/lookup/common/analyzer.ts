@@ -601,13 +601,18 @@ export const analyzerFor = (
         const unread = unreadLetters(morphemes);
         const placed = mapBack(morphemes, variant, original, 0);
         // Katakana read as hiragana only for a casual word whose ending is
-        // written in hiragana: one adjective or verb across the two
-        // (`ヤベえ`), not a name the analyzer doesn't know and the
-        // particle after it (`モリトたち`).
-        const inflected = variant.katakana.every(({ end }) => {
-          const m = placed.find((p) => p.start < end && p.end > end - 1);
+        // written in hiragana: one adjective or verb that takes two or more
+        // of the katakana's letters into the hiragana (`ヤベえ`, `ダセえ` of
+        // `クッソダセえ`), not a name the analyzer doesn't know and the
+        // particle after it (`モリトたち`), nor a verb made of its last
+        // letter (`スマホって` as `ほって`).
+        const inflected = variant.katakana.every(({ start, end }) => {
+          const m = placed.find((p) => p.start < end && p.end > end);
           return (
-            m !== undefined && m.end > end && /^(?:形容詞|動詞)/.test(m.pos)
+            m !== undefined &&
+            m.start >= start &&
+            end - m.start >= 2 &&
+            /^(?:形容詞|動詞)/.test(m.pos)
           );
         });
         if (unread < best.unread && inflected)
