@@ -79,10 +79,11 @@ jobs:
             missing=$(printf '%s' "$release" | jq -c --argjson langs "$LANGUAGES" \
               '$langs - [.assets[].name | select(endswith(".jsonl.gz")) | rtrimstr(".jsonl.gz")]')
             # Stored only once SHA256SUMS lists it: an upload cut off before the
-            # checksums were updated is stored again.
-            if printf '%s' "$release" | jq -e '[.assets[].name] | index("JMdict_e.gz")' > /dev/null &&
-              gh release download "$snapshot" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --output - | grep -q ' JMdict_e.gz$'; then
-              jmdict_missing=false
+            # checksums were updated is stored again. A failed download of the
+            # checksums fails the run, so a stored JMdict is never replaced.
+            if printf '%s' "$release" | jq -e '[.assets[].name] | index("JMdict_e.gz")' > /dev/null; then
+              sums=$(gh release download "$snapshot" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --output -)
+              if grep -q ' JMdict_e.gz$' <<< "$sums"; then jmdict_missing=false; fi
             fi
           fi
           run=true
@@ -236,9 +237,11 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/new" stats
           # The language's file, and its supplements' (JMdict_e.gz for Japanese).
-          patterns=(--pattern "$LANG_CODE.jsonl.gz")
+          patterns=(--pattern "$LANG_CODE.jsonl.gz" --pattern SHA256SUMS)
           for file in $(bun run --silent dumps supplements "$LANG_CODE"); do patterns+=(--pattern "$file"); done
           gh release download "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" "${patterns[@]}" --dir "$RUNNER_TEMP/new"
+          # As the release candidate checks them.
+          (cd "$RUNNER_TEMP/new" && sha256sum --check --ignore-missing SHA256SUMS)
           supplements=()
           if [ -f "$RUNNER_TEMP/new/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/new/JMdict_e.gz"); fi
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/new/$LANG_CODE.jsonl.gz" \
@@ -251,9 +254,10 @@ jobs:
             exit 0
           fi
           mkdir -p "$RUNNER_TEMP/old"
-          patterns=(--pattern "$LANG_CODE.jsonl.gz")
+          patterns=(--pattern "$LANG_CODE.jsonl.gz" --pattern SHA256SUMS)
           for file in $(bun run --silent dumps supplements "$LANG_CODE"); do patterns+=(--pattern "$file"); done
           gh release download "$pinned" --repo "$GITHUB_REPOSITORY" "${patterns[@]}" --dir "$RUNNER_TEMP/old"
+          (cd "$RUNNER_TEMP/old" && sha256sum --check --ignore-missing SHA256SUMS)
           # A pinned snapshot stored before JMdict was: the new one's, so the two builds
           # differ by the dump alone.
           supplements=()
