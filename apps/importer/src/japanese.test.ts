@@ -344,6 +344,28 @@ const JMDICT = `<!-- JMdict created: 2026-11-30 -->
 <gloss>a sense of two readings</gloss>
 </sense>
 </entry>
+<entry>
+<ent_seq>16</ent_seq>
+<k_ele>
+<keb>庚獣</keb>
+</k_ele>
+<r_ele>
+<reb>こうじゅう</reb>
+</r_ele>
+<r_ele>
+<reb>ケモノ</reb>
+<re_nokanji/>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>beast</gloss>
+</sense>
+<sense>
+<stagr>ケモノ</stagr>
+<pos>&n;</pos>
+<gloss>animal with human characteristics</gloss>
+</sense>
+</entry>
 </JMdict>
 `;
 
@@ -513,6 +535,12 @@ describe("Japanese import", () => {
           .map((row) => row.value);
       assert.deepStrictEqual(readingsOf("戊字"), ["ぼあ", "ぼじ"]);
       assert.deepStrictEqual(readingsOf("己字"), ["きあ", "ぼじ"]);
+      // A reading no kanji spelling has, with a sense of its own: a word of
+      // its own, the kanji word without that sense.
+      assert.deepStrictEqual(sensesOf("庚獣"), ["beast"]);
+      assert.deepStrictEqual(sensesOf("ケモノ"), [
+        "animal with human characteristics",
+      ]);
       // A kana word that starts like a particle (`は` + `き`) is a word.
       assert.deepStrictEqual(entriesOf(db, "はき"), [
         { lemma: "はき", pos: "ADV", reading: null },

@@ -135,8 +135,7 @@ const readJmdict = (input: string) =>
           created ??= jmdictCreated(line);
           const entry = read(line);
           if (entry === undefined) return;
-          const supplement = toSupplement(entry);
-          if (supplement !== undefined) entries.push(supplement);
+          entries.push(...toSupplement(entry));
         }),
       ),
     );

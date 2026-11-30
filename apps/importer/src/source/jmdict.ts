@@ -337,9 +337,7 @@ const particleStems = (text: string): ReadonlyArray<string> => {
  * and a reading as a spelling would answer kana it isn't (`ここに` as `個々に`
  * "individually", `クッソ` as `苦蘇`, a plant).
  */
-export const toSupplement = (
-  entry: JmdictEntry,
-): SupplementEntry | undefined => {
+const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
   const plain = entry.kanji.filter(
     (k) => !k.info.some((i) => ODD_SPELLING.has(i)),
   );
@@ -493,4 +491,33 @@ export const toSupplement = (
     stems,
     entries,
   };
+};
+
+/**
+ * What an entry adds (`convert`), and a word of its own for each reading
+ * that is no reading of its kanji (`re_nokanji`) and has senses limited to it
+ * (`ケモノ` of `獣`, "animal with human characteristics"): no kanji spelling
+ * shows those.
+ */
+export const toSupplement = (
+  entry: JmdictEntry,
+): ReadonlyArray<SupplementEntry> => {
+  const own = convert(entry);
+  const kanaWords =
+    entry.kanji.length === 0
+      ? []
+      : entry.readings.flatMap((reading) => {
+          const senses = entry.senses.filter(
+            (sense) => reading.noKanji && sense.stagr.includes(reading.text),
+          );
+          if (senses.length === 0) return [];
+          const word = convert({
+            seq: entry.seq,
+            kanji: [],
+            readings: [reading],
+            senses,
+          });
+          return word === undefined ? [] : [word];
+        });
+  return [...(own === undefined ? [] : [own]), ...kanaWords];
 };

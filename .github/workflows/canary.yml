@@ -78,7 +78,10 @@ jobs:
             # Languages added since the snapshot was stored have no file in it yet.
             missing=$(printf '%s' "$release" | jq -c --argjson langs "$LANGUAGES" \
               '$langs - [.assets[].name | select(endswith(".jsonl.gz")) | rtrimstr(".jsonl.gz")]')
-            if printf '%s' "$release" | jq -e '[.assets[].name] | index("JMdict_e.gz")' > /dev/null; then
+            # Stored only once SHA256SUMS lists it: an upload cut off before the
+            # checksums were updated is stored again.
+            if printf '%s' "$release" | jq -e '[.assets[].name] | index("JMdict_e.gz")' > /dev/null &&
+              gh release download "$snapshot" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --output - | grep -q ' JMdict_e.gz$'; then
               jmdict_missing=false
             fi
           fi
@@ -132,14 +135,23 @@ jobs:
           bun run --silent filter --lang "$(jq -r 'join(",")' <<< "$MISSING")" \
             --input "$RUNNER_TEMP/dump.jsonl.gz" --out-dir "$RUNNER_TEMP/snapshot" > "$RUNNER_TEMP/filter.json"
           rm "$RUNNER_TEMP/dump.jsonl.gz"
+      # Without it the snapshot is still stored, and only the languages that read JMdict fail
+      # to import; the next run adds it.
       - name: Download JMdict
         if: env.JMDICT_MISSING == 'true'
+        continue-on-error: true
         run: |
           mkdir -p "$RUNNER_TEMP/snapshot"
-          curl -fL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/snapshot/JMdict_e.gz" "$JMDICT_URL"
+          file="$RUNNER_TEMP/snapshot/JMdict_e.gz"
+          if ! curl -fL --retry 5 --retry-all-errors -o "$file" "$JMDICT_URL"; then
+            rm -f "$file"
+            echo "::error::could not download $JMDICT_URL"
+            exit 1
+          fi
           # Its header dates it; a file without one is no JMdict (the import checks it too).
-          created=$({ gunzip -c "$RUNNER_TEMP/snapshot/JMdict_e.gz" || true; } | grep -m 1 -o 'JMdict created: [0-9-]*' | cut -d' ' -f3)
+          created=$({ gunzip -c "$file" || true; } | grep -m 1 -o 'JMdict created: [0-9-]*' | cut -d' ' -f3)
           if [ -z "$created" ]; then
+            rm -f "$file"
             echo "::error::$JMDICT_URL has no \"JMdict created\" date"
             exit 1
           fi
@@ -149,6 +161,10 @@ jobs:
         run: |
           # -n leaves the name and time out, so the same lines give the same bytes.
           if compgen -G '*.jsonl' > /dev/null; then ls *.jsonl | xargs -P 4 -n 1 gzip -n -6; fi
+          if ! compgen -G '*.gz' > /dev/null; then
+            echo "::error::nothing to store: no language file, and JMdict failed to download"
+            exit 1
+          fi
           sha256sum *.gz > SHA256SUMS
       - name: Add the missing languages to the stored snapshot
         if: env.STORED == 'true'
@@ -157,7 +173,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/stored"
           gh release download "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir "$RUNNER_TEMP/stored"
-          cat "$RUNNER_TEMP/stored/SHA256SUMS" "$RUNNER_TEMP/snapshot/SHA256SUMS" | sort -k 2 > "$RUNNER_TEMP/SHA256SUMS"
+          # A file stored again (JMdict, after a cut-off upload) takes its new checksum.
+          awk 'NR == FNR { new[$2] = $0; next } !($2 in new)' "$RUNNER_TEMP/snapshot/SHA256SUMS" "$RUNNER_TEMP/stored/SHA256SUMS" |
+            cat - "$RUNNER_TEMP/snapshot/SHA256SUMS" | sort -k 2 > "$RUNNER_TEMP/SHA256SUMS"
           # The notes end with the language table; the new languages go under it.
           gh release view "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --json body --jq '.body | sub("\\s+$"; "")' > "$RUNNER_TEMP/notes.md"
           if [ -f "$RUNNER_TEMP/filter.json" ]; then
@@ -166,7 +184,7 @@ jobs:
           if [ -f "$RUNNER_TEMP/jmdict.md" ]; then
             { echo; cat "$RUNNER_TEMP/jmdict.md"; } >> "$RUNNER_TEMP/notes.md"
           fi
-          gh release upload "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" "$RUNNER_TEMP"/snapshot/*.gz
+          gh release upload "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP"/snapshot/*.gz
           gh release upload "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/SHA256SUMS"
           gh release edit "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/notes.md"
       - name: Store the snapshot
@@ -183,7 +201,7 @@ jobs:
             echo "- ETag: \`$ETAG\`"
             echo "- Last-Modified: $MODIFIED"
             [ -n "$about" ] && echo "- kaikki: $about"
-            cat "$RUNNER_TEMP/jmdict.md"
+            if [ -f "$RUNNER_TEMP/jmdict.md" ]; then cat "$RUNNER_TEMP/jmdict.md"; fi
             echo
             echo "| Language | Lines | Size (MB, plain) |"
             echo "| --- | ---: | ---: |"
@@ -236,8 +254,11 @@ jobs:
           patterns=(--pattern "$LANG_CODE.jsonl.gz")
           for file in $(bun run --silent dumps supplements "$LANG_CODE"); do patterns+=(--pattern "$file"); done
           gh release download "$pinned" --repo "$GITHUB_REPOSITORY" "${patterns[@]}" --dir "$RUNNER_TEMP/old"
+          # A pinned snapshot stored before JMdict was: the new one's, so the two builds
+          # differ by the dump alone.
           supplements=()
-          if [ -f "$RUNNER_TEMP/old/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/old/JMdict_e.gz"); fi
+          if [ -f "$RUNNER_TEMP/old/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/old/JMdict_e.gz")
+          elif [ -f "$RUNNER_TEMP/new/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/new/JMdict_e.gz"); fi
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/old/$LANG_CODE.jsonl.gz" \
             "${supplements[@]}" --out "$RUNNER_TEMP/old.sqlite" --dump "$pinned" > "stats/$LANG_CODE.old.json"
           # Entries and forms added, removed and changed, built file against built file.
