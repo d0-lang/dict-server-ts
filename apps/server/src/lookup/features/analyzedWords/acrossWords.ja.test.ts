@@ -74,6 +74,7 @@ describe("a piece across words, and わけ / な", () => {
     ["部屋", "NOUN", [], ["room"]],
     ["な", "PART", [], ["don't"]],
     ["行く", "VERB", [], ["to go"]],
+    ["早い", "ADJ", ["早かった"], ["early"]],
   ]);
   const language = languageOf("ja_en");
   const parts = (word: string, context: string) => {
@@ -91,6 +92,16 @@ describe("a piece across words, and わけ / な", () => {
       "して: する, て",
       "しまった: てしまう, た",
       "わけ: わけだ, わけ",
+    ]);
+  });
+
+  it("splits a word the dictionary lists only as another word's form", () => {
+    // Firefox sends ったな, cut across 早かった|な; clicked inside, the
+    // word shows 早かっ|た, and so it does here.
+    assert.deepStrictEqual(parts("ったな", "早かったな。"), [
+      "早かっ: 早い",
+      "た: た",
+      "な: な, な",
     ]);
   });
 

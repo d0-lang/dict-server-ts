@@ -264,8 +264,10 @@ describe("words found by the analyzer, in a script without spaces", () => {
     assert.strictEqual(entries[0]!.lemma, "ある");
     // the run of both words, which holds the clicked piece
     assert.deepStrictEqual(entries[0]!.match, ["ありますか"]);
+    // あります is only a form of ある: split as a click inside it shows it
     assert.deepStrictEqual(parts("すか", context), [
-      "あります: ある",
+      "あり: ある, ある",
+      "ます: ます",
       "か: か",
     ]);
   });
@@ -433,6 +435,7 @@ describe("words found by the analyzer, in a script without spaces", () => {
     const db = dictionary([
       ["思う", "VERB", ["思っ", "思った"], ["to think"]],
       ["より", "PART", [], ["than"]],
+      ["た", "AUX", [], ["past"], "grammar"],
     ]);
     // Intl.Segmenter: 思っ|たより; the analyzer: 思っ|た|より
     const { entries, segments } = lookupWord(
@@ -447,11 +450,13 @@ describe("words found by the analyzer, in a script without spaces", () => {
       [
         ["より", ["思ったより"]],
         ["思う", undefined],
+        ["た", undefined],
       ],
     );
     // in written order, though より is ranked first
     assert.deepStrictEqual(segments, [
-      { text: "思った", entries: [1] },
+      { text: "思っ", entries: [1] },
+      { text: "た", entries: [2] },
       { text: "より", entries: [0] },
     ]);
   });
