@@ -257,6 +257,27 @@ const JMDICT = `<!-- JMdict created: 2026-11-30 -->
 <gloss>a sweet of dried squid</gloss>
 </sense>
 </entry>
+<entry>
+<ent_seq>12</ent_seq>
+<k_ele>
+<keb>甲字</keb>
+</k_ele>
+<k_ele>
+<keb>乙字</keb>
+</k_ele>
+<r_ele>
+<reb>こうじ</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>a shared sense</gloss>
+</sense>
+<sense>
+<stagk>甲字</stagk>
+<pos>&n;</pos>
+<gloss>a sense of the first spelling only</gloss>
+</sense>
+</entry>
 </JMdict>
 `;
 
@@ -393,9 +414,19 @@ describe("Japanese import", () => {
           .map((row) => JSON.parse(row.glosses)[0]);
       assert.deepStrictEqual(sensesOf("酢烏賊"), ["vinegared squid"]);
       assert.deepStrictEqual(sensesOf("酢イカ"), [
-        "a sweet of dried squid",
         "vinegared squid",
+        "a sweet of dried squid",
       ]);
+      // Limited to the headword: another spelling doesn't show it.
+      assert.deepStrictEqual(sensesOf("甲字"), [
+        "a shared sense",
+        "a sense of the first spelling only",
+      ]);
+      assert.deepStrictEqual(sensesOf("乙字"), ["a shared sense"]);
+      assert.deepStrictEqual(
+        entriesOf(db, "乙字").map((entry) => entry.lemma),
+        ["乙字"],
+      );
       // The file's date is kept.
       assert.deepStrictEqual(
         db.query("SELECT value FROM meta WHERE key = 'jmdict'").get(),
