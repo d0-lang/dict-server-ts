@@ -697,10 +697,11 @@ const withFormEndings = (
 
 /**
  * A word of a run over several words as parts: an inflected word the
- * dictionary doesn't list as written by its morphemes, with the word's own
- * entries in its head's part (`接続` with `接続する`, in
- * `接続|して|しまった`); any other word as one part (`だった`, `いけない`,
- * `2900年`). The head's part is `main` when `main` is set. `shown` entries
+ * dictionary has no headword for as written by its morphemes, with the
+ * word's own entries in its head's part (`接続` with `接続する`, in
+ * `接続|して|しまった`; `早かっ|た` in `早かった|な`, only a form of `早い`),
+ * as a click inside it shows it; any other word as one part (`だった`,
+ * `いけない`, `2900年`). The head's part is `main` when `main` is set. `shown` entries
  * are left out.
  */
 export const wordParts = (
@@ -740,7 +741,8 @@ export const wordParts = (
   }
   const split = c.settings.spacedWords
     ? ending
-    : inflected && c.rows(c.textOf(w)).length === 0;
+    : inflected &&
+      !c.rows(c.textOf(w)).some((row) => row.source === FormSource.Lemma);
   if (w.length === 1 || !split) {
     return [{ text: c.textOf(w), ids: whole, ...(main ? { main } : {}) }];
   }
