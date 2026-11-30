@@ -87,6 +87,108 @@ const LINES = [
   },
 ].map((line) => JSON.stringify({ lang_code: "ja", ...line }));
 
+/** Trimmed JMdict entries, as `JMdict_e` writes them. */
+const JMDICT = `<JMdict>
+<entry>
+<ent_seq>1</ent_seq>
+<k_ele>
+<keb>捏造</keb>
+</k_ele>
+<r_ele>
+<reb>ねつぞう</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>fabrication (JMdict)</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>1533020</ent_seq>
+<k_ele>
+<keb>滅法</keb>
+</k_ele>
+<r_ele>
+<reb>めっぽう</reb>
+</r_ele>
+<sense>
+<pos>&adv;</pos>
+<misc>&uk;</misc>
+<gloss>extraordinarily</gloss>
+<gloss>extremely</gloss>
+</sense>
+<sense>
+<misc>&arch;</misc>
+<gloss>an old sense</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>3</ent_seq>
+<k_ele>
+<keb>此れは</keb>
+</k_ele>
+<r_ele>
+<reb>これは</reb>
+</r_ele>
+<sense>
+<pos>&exp;</pos>
+<misc>&uk;</misc>
+<gloss>this is</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>4</ent_seq>
+<k_ele>
+<keb>捏造は</keb>
+</k_ele>
+<r_ele>
+<reb>ねつぞうは</reb>
+</r_ele>
+<sense>
+<pos>&exp;</pos>
+<gloss>the fabrication is</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>5</ent_seq>
+<r_ele>
+<reb>フッ</reb>
+</r_ele>
+<sense>
+<pos>&int;</pos>
+<gloss>hah (derisively)</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>6</ent_seq>
+<k_ele>
+<keb>苦蘇</keb>
+</k_ele>
+<r_ele>
+<reb>くっそ</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>a medicinal plant</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>7</ent_seq>
+<k_ele>
+<keb>物がある</keb>
+</k_ele>
+<r_ele>
+<reb>ものがある</reb>
+</r_ele>
+<sense>
+<pos>&exp;</pos>
+<pos>&v5r;</pos>
+<misc>&uk;</misc>
+<gloss>to be the case that</gloss>
+</sense>
+</entry>
+</JMdict>
+`;
+
 const imported = Effect.acquireRelease(
   Effect.promise(() => mkdtemp(join(tmpdir(), "dict-ja-"))),
   (dir) => Effect.promise(() => rm(dir, { recursive: true, force: true })),
@@ -94,9 +196,11 @@ const imported = Effect.acquireRelease(
   Effect.flatMap((dir) =>
     Effect.gen(function* () {
       const input = join(dir, "ja.jsonl");
+      const jmdict = join(dir, "JMdict_e");
       const out = join(dir, "ja.sqlite");
       yield* Effect.promise(() => writeFile(input, LINES.join("\n") + "\n"));
-      yield* importWiktextract({ lang: "ja", input, out, grammar: [] });
+      yield* Effect.promise(() => writeFile(jmdict, JMDICT));
+      yield* importWiktextract({ lang: "ja", input, jmdict, out, grammar: [] });
       return new Database(out, { readonly: true });
     }),
   ),
@@ -150,6 +254,44 @@ describe("Japanese import", () => {
       assert.deepStrictEqual(entriesOf(db, "き"), [
         { lemma: "き", pos: "PART", reading: null },
       ]);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("fills Wiktionary's gaps from JMdict, credited to its page", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      // Wiktionary has the word: JMdict adds nothing to it.
+      assert.deepStrictEqual(
+        entriesOf(db, "捏造").map((entry) => entry.lemma),
+        ["捏造", "捏造する"],
+      );
+      // A word it lacks, without its out-of-use sense, linked to its page.
+      assert.deepStrictEqual(entriesOf(db, "滅法"), [
+        { lemma: "滅法", pos: "ADV", reading: "めっぽう" },
+      ]);
+      const meppou = db
+        .query<{ pages: string; glosses: string }, []>(
+          `SELECT e.pages, group_concat(s.glosses, ' ') AS glosses
+           FROM entries e JOIN senses s ON s.entry_id = e.id
+           WHERE e.lemma = '滅法' GROUP BY e.id`,
+        )
+        .get()!;
+      assert.deepStrictEqual(JSON.parse(meppou.pages), [
+        "https://www.edrdg.org/jmwsgi/entr.py?svc=jmdict&q=1533020",
+      ]);
+      assert.strictEqual(meppou.glosses, '["extraordinarily; extremely"]');
+      // A kana word of its own, an interjection.
+      assert.deepStrictEqual(entriesOf(db, "フッ"), [
+        { lemma: "フッ", pos: "INTJ", reading: null },
+      ]);
+      // A kanji word is not found by its reading.
+      assert.deepStrictEqual(entriesOf(db, "苦蘇").length, 1);
+      assert.deepStrictEqual(entriesOf(db, "くっそ"), []);
+      // Particles strung together, and a word with a particle, are left out.
+      assert.deepStrictEqual(entriesOf(db, "此れは"), []);
+      assert.deepStrictEqual(entriesOf(db, "捏造は"), []);
+      // An expression usually written in kana, whatever else it is.
+      assert.deepStrictEqual(entriesOf(db, "物がある"), []);
     }).pipe(Effect.scoped),
   );
 });

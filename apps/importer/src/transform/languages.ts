@@ -96,6 +96,8 @@ export type LanguageRules = {
   readonly headwordInflections?: boolean;
   /** A verb form's chain goes on through a word with no verb entry (`partie` -> `parti` -> `partir`). */
   readonly verbChainsThroughEntries?: boolean;
+  /** Dictionaries that fill Wiktionary's gaps (`jmdict`). */
+  readonly supplements?: ReadonlyArray<"jmdict">;
   /** wiktextract parts of speech whose lines are not imported (Japanese `syllable`). */
   readonly skippedPos?: ReadonlyArray<string>;
   /** wiktextract parts of speech whose inflection tables are not indexed (Japanese `suffix`), unless the word is in `grammarWords`. */

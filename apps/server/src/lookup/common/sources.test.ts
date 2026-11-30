@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { commonsFilePage, wiktionaryPageUrl } from "./sources.ts";
+import { commonsFilePage, pageUrl, wiktionaryPageUrl } from "./sources.ts";
 
 describe("commonsFilePage", () => {
   it("reads the file name after the two hash directories", () => {
@@ -63,5 +63,16 @@ describe("wiktionaryPageUrl", () => {
       wiktionaryPageUrl("what?", "English"),
       "https://en.wiktionary.org/wiki/what%3F#English",
     );
+  });
+});
+
+describe("pageUrl", () => {
+  it("links a Wiktionary title to its section, and keeps a JMdict page", () => {
+    assert.strictEqual(
+      pageUrl("滅多", "Japanese"),
+      "https://en.wiktionary.org/wiki/%E6%BB%85%E5%A4%9A#Japanese",
+    );
+    const jmdict = "https://www.edrdg.org/jmwsgi/entr.py?svc=jmdict&q=1533020";
+    assert.strictEqual(pageUrl(jmdict, "Japanese"), jmdict);
   });
 });

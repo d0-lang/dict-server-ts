@@ -467,6 +467,20 @@
           "type": "boolean",
           "description": "A verb form's chain of links goes on through a word with entries but no verb entry, by that word's own verb links: French `partie` is \"feminine singular of parti\", whose entries are an adjective and a noun and whose verb line is \"past participle of partir\", so `partie` also reaches `partir`. Otherwise a chain stops at any word with an entry. Off where a participle used as an adjective is mostly read as one: the verb it reaches then ranks with the adjective, and often first (German `naheliegende`, Russian `удаленный`)."
         },
+        "supplements": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "jmdict"
+                ]
+              }
+            ]
+          },
+          "description": "Dictionaries that fill Wiktionary's gaps: an entry of theirs is added only where no Wiktionary entry has any of its spellings, and is credited to its own page. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`). The import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default)."
+        },
         "skippedPos": {
           "type": "array",
           "items": {

@@ -42,6 +42,7 @@ describe("language records", () => {
       unmarkedStressForms: false,
       headwordInflections: false,
       verbChainsThroughEntries: false,
+      supplements: [],
       skippedPos: [],
       formlessPos: [],
       featureTags: {},

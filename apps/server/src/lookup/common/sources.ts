@@ -1,9 +1,10 @@
 /**
  * Credit for the material lookups are built from (the protocol's Sources).
  * Metadata lists the sources; a lookup links each entry to its Wiktionary
- * pages and each recording to its file page on Wikimedia Commons. A client
- * shows a link only when its origin is that of a source's `url`, so every
- * link built here must stay on those two origins.
+ * pages (or, for a JMdict entry, its page on edrdg.org, stored whole) and
+ * each recording to its file page on Wikimedia Commons. A client shows a link
+ * only when its origin is that of a source's `url`, so every link built here
+ * must stay on those origins.
  */
 
 /** A metadata `sources` item, as the protocol sends it. */
@@ -28,8 +29,17 @@ export const COMMONS: Source = {
   url: "https://commons.wikimedia.org/",
 };
 
-/** What every pair's dictionary is built from (the importer reads the English Wiktionary). */
-export const SOURCES: ReadonlyArray<Source> = [WIKTIONARY, COMMONS];
+/** EDRDG's JMdict: Japanese words Wiktionary lacks (`supplements`). */
+export const JMDICT: Source = {
+  name: "JMdict (EDRDG)",
+  url: "https://www.edrdg.org/",
+  license: "CC-BY-SA-4.0",
+  license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+  languages: ["ja_en"],
+};
+
+/** What the dictionaries are built from (the importer reads the English Wiktionary; Japanese also JMdict). */
+export const SOURCES: ReadonlyArray<Source> = [WIKTIONARY, COMMONS, JMDICT];
 
 /**
  * A title or heading as MediaWiki writes it in a URL: spaces as `_`, the rest
@@ -47,6 +57,13 @@ const wikiPath = (text: string): string =>
  */
 export const wiktionaryPageUrl = (title: string, section: string): string =>
   `${WIKTIONARY.url}wiki/${wikiPath(title)}#${wikiPath(section)}`;
+
+/**
+ * The link to a page an entry is built from: a Wiktionary title, or a page
+ * stored as its URL (a JMdict entry's, on edrdg.org).
+ */
+export const pageUrl = (page: string, section: string): string =>
+  page.startsWith(JMDICT.url) ? page : wiktionaryPageUrl(page, section);
 
 const COMMONS_UPLOAD = "https://upload.wikimedia.org/wikipedia/commons/";
 

@@ -13,6 +13,11 @@ import {
 } from "./output/finalize.ts";
 import { makeWriter } from "./output/writer.ts";
 import { isUrl, openInput } from "./source/input.ts";
+import {
+  makeJmdictReader,
+  toSupplement,
+  type SupplementEntry,
+} from "./source/jmdict.ts";
 import { parseLine, type WiktextractEntry } from "./source/wiktextract.ts";
 import {
   makeTally,
@@ -37,6 +42,9 @@ export const RAW_DUMP_URL =
   "https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz";
 
 const DEFAULT_BATCH_SIZE = 1000;
+
+/** Where the CLI reads JMdict (`supplements`) unless told otherwise. */
+export const DEFAULT_JMDICT = "data/raw/JMdict_e.gz";
 
 /** The reading a line's entry got, whichever entry it made. */
 const resultReading = (result: TransformResult): string | undefined =>
@@ -68,6 +76,8 @@ export type ImportOptions = {
   readonly progressEvery?: number;
   /** the dump snapshot the input comes from (`dump-2026-10-30`), kept in `meta` as `dump` */
   readonly dump?: string;
+  /** JMdict (`JMdict_e`, plain or .gz), for a language whose `supplements` name it; without it, none is added */
+  readonly jmdict?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
 };
@@ -105,6 +115,31 @@ const readEntries = (input: string, langCode: string, tally: Tally) =>
         : Result.succeed<WiktextractEntry>(parsed);
     }),
   );
+
+/** Every JMdict entry that has senses in use, as the writer adds them. */
+const readJmdict = (input: string) =>
+  Effect.gen(function* () {
+    const read = makeJmdictReader();
+    const entries: Array<SupplementEntry> = [];
+    yield* openInput(input).pipe(
+      Stream.decodeText(),
+      Stream.splitLines,
+      Stream.runForEach((line) =>
+        Effect.sync(() => {
+          const entry = read(line);
+          if (entry === undefined) return;
+          const supplement = toSupplement(entry);
+          if (supplement !== undefined) entries.push(supplement);
+        }),
+      ),
+    );
+    if (entries.length === 0) {
+      return yield* Effect.fail(
+        new ImportError({ message: `no JMdict entry in ${input}` }),
+      );
+    }
+    return entries;
+  });
 
 /**
  * Stream a wiktextract JSONL (the raw all-language dump or an already filtered
@@ -226,7 +261,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     );
   }
 
-  const formOf = writer.finish(formOfFallback);
+  const supplement =
+    options.jmdict !== undefined && (rules.supplements ?? []).includes("jmdict")
+      ? yield* readJmdict(options.jmdict)
+      : [];
+  const formOf = writer.finish(formOfFallback, supplement);
   const forms = countForms(db.$client);
   finalizeDatabase(db.$client, {
     schema_version: String(SCHEMA_VERSION),
@@ -282,6 +321,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     letterVariants: writer.counts.letterVariants,
     unspacedAbbreviations: writer.counts.unspacedAbbreviations,
     redirectForms: writer.counts.redirectForms,
+    supplementEntries: writer.counts.supplementEntries,
     topParentGlosses: topParentGlosses(tally),
     fileBytes,
     seconds: elapsedSeconds(),

@@ -18,7 +18,7 @@ Server uses the [d0 lookup protocol](https://github.com/d0-lang/protocol), so an
 
 ## Languages
 
-**German · Spanish · French · Italian · Japanese · Polish · Russian · Ukrainian**, each explained in English, from the English [Wiktionary](https://en.wiktionary.org/). Answers come with pronunciation (IPA, and recordings from Wikimedia Commons where there are any) and links to the Wiktionary pages the entries come from.
+**German · Spanish · French · Italian · Japanese · Polish · Russian · Ukrainian**, each explained in English, from the English [Wiktionary](https://en.wiktionary.org/); Japanese words Wiktionary lacks come from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html). Answers come with pronunciation (IPA, and recordings from Wikimedia Commons where there are any) and links to the pages the entries come from.
 
 ## Run your own
 
@@ -90,4 +90,4 @@ Releases are built in CI: every language is imported from a stored, dated copy o
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The dictionaries are built from Wiktionary, written by its contributors, and are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Pronunciation recordings are files on Wikimedia Commons, each under its own licence.
+The code is under the [MIT licence](LICENSE). The dictionaries are built from Wiktionary, written by its contributors, and are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The Japanese one also uses [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), the property of the [Electronic Dictionary Research and Development Group](https://www.edrdg.org/), used under its [licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0). The files under `languages/` (grammar lines and settings) are CC BY-SA 4.0 too. Pronunciation recordings are files on Wikimedia Commons, each under its own licence.

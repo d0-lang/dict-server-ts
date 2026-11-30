@@ -60,7 +60,7 @@ Under the EU General Data Protection Regulation, our grounds are:
 
 - **Hosting:** the server runs at [[HOSTING PROVIDER, COUNTRY]], which processes the data on our behalf. [[TRANSFERS: "The data does not leave the European Economic Area." or the country it goes to and the safeguard used]]
 - **Authorities:** we give out data only when the law requires it. We do not keep lookups, so we have none to give; our logs are all we hold.
-- **Wikimedia:** pronunciation recordings are files on Wikimedia Commons, and the source links in an entry point to Wiktionary or Wikimedia Commons. When you play a recording or open a link, your client fetches it from Wikimedia directly, not through us. The [Wikimedia privacy policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) applies there.
+- **Wikimedia:** pronunciation recordings are files on Wikimedia Commons, and the source links in an entry point to Wiktionary or Wikimedia Commons (or, for some Japanese entries, to JMdict on edrdg.org). When you play a recording or open a link, your client fetches it from Wikimedia directly, not through us. The [Wikimedia privacy policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) applies there.
 
 We share data with nobody else.
 

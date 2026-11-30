@@ -17,6 +17,7 @@ import type {
 } from "../transform/transform.ts";
 import type { Naming, Redirect, WriterContext } from "./passes/context.ts";
 import { addRedirects } from "./passes/redirects.ts";
+import type { SupplementEntry } from "../source/jmdict.ts";
 import { addDegreeForms, settleDegreeEntries } from "./passes/degrees.ts";
 import { copyDerivedMeanings } from "./passes/derived.ts";
 import {
@@ -81,6 +82,8 @@ export type WriterCounts = {
   unspacedAbbreviations: number;
   /** Kana spellings added as forms of the lemmas their soft redirect names (`つまり` -> `詰まり`). */
   redirectForms: number;
+  /** Entries from a supplement (`supplements`: JMdict) for words Wiktionary lacks. */
+  supplementEntries: number;
 };
 
 export type FormOfResult = {
@@ -207,6 +210,7 @@ export const makeWriter = (
     letterVariants: 0,
     unspacedAbbreviations: 0,
     redirectForms: 0,
+    supplementEntries: 0,
   };
   let lastId = 0;
   const byKey = new Map<string, EntryState>();
@@ -894,6 +898,35 @@ export const makeWriter = (
     }
   });
 
+  /**
+   * A supplement's entries (`supplements`: JMdict) for words Wiktionary has
+   * no form of under any of their spellings, after every Wiktionary form is
+   * in (redirects included); not one that is a Wiktionary word and a particle
+   * (`ここに`, `何を`). Before the grammar file replaces words, which then
+   * replaces theirs too.
+   */
+  const writeSupplement = sqlite.transaction(
+    (supplement: ReadonlyArray<SupplementEntry>) => {
+      sqlite.run(
+        "CREATE TEMP TABLE before_supplement (form TEXT PRIMARY KEY) WITHOUT ROWID",
+      );
+      sqlite.run(
+        "INSERT OR IGNORE INTO before_supplement SELECT form FROM forms",
+      );
+      const had = sqlite.query<{ n: number }, [string]>(
+        "SELECT count(*) AS n FROM before_supplement WHERE form = ?",
+      );
+      const before = counts.entries;
+      for (const item of supplement) {
+        const known = (form: string) => had.get(form)!.n > 0;
+        if (item.spellings.some(known) || item.stems.some(known)) continue;
+        for (const entry of item.entries) writeEntry(entry);
+      }
+      counts.supplementEntries = counts.entries - before;
+      sqlite.run("DROP TABLE before_supplement");
+    },
+  );
+
   /** What the passes in `passes/` work with. */
   const ctx: WriterContext = {
     redirects,
@@ -918,7 +951,10 @@ export const makeWriter = (
    * Everything that needs the whole dump, in order. Call once, after the last
    * `writeBatch`. `formOfFallback: false` skips only the link fallback.
    */
-  const finish = (formOfFallback: boolean): FormOfResult => {
+  const finish = (
+    formOfFallback: boolean,
+    supplement: ReadonlyArray<SupplementEntry> = [],
+  ): FormOfResult => {
     // The passes find and move forms by entry; the shipped file has no use for
     // that index, so it is dropped again before the file is compacted.
     sqlite.run("CREATE INDEX forms_entry_tmp ON forms(entry_id)");
@@ -944,6 +980,7 @@ export const makeWriter = (
     addParticipleForms(ctx);
     // After every form spelled so, which decide what has an entry of its own.
     if (!otherScript) addRedirects(ctx);
+    if (supplement.length > 0) writeSupplement(supplement);
     yieldToOtherEntries();
     markTakenForms();
     // Then the steps that need every form in place (and `replaceGrammarWords`

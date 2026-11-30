@@ -96,6 +96,13 @@ describe("HTTP API", () => {
         license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
       },
       { name: "Wikimedia Commons", url: "https://commons.wikimedia.org/" },
+      {
+        name: "JMdict (EDRDG)",
+        url: "https://www.edrdg.org/",
+        license: "CC-BY-SA-4.0",
+        license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+        languages: ["ja_en"],
+      },
     ]);
 
     // The documents' source text, not short texts.

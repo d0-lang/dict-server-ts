@@ -3,7 +3,12 @@ import { Console, Effect, Option } from "effect";
 import { Command, Flag } from "effect/cli";
 import { reportImportError } from "./errors.ts";
 import { languagePair } from "./transform/languages.ts";
-import { RAW_DUMP_URL, importWiktextract, languageRules } from "./Importer.ts";
+import {
+  DEFAULT_JMDICT,
+  RAW_DUMP_URL,
+  importWiktextract,
+  languageRules,
+} from "./Importer.ts";
 
 const command = Command.make(
   "import",
@@ -42,6 +47,12 @@ const command = Command.make(
       ),
       Flag.optional,
     ),
+    jmdict: Flag.String("jmdict").pipe(
+      Flag.withDescription(
+        "JMdict_e, plain or .gz, for a language whose supplements name jmdict (default data/raw/JMdict_e.gz)",
+      ),
+      Flag.optional,
+    ),
     limit: Flag.Int("limit").pipe(
       Flag.withDescription("stop after this many lines of the language"),
       Flag.optional,
@@ -54,6 +65,7 @@ const command = Command.make(
     force,
     noFormOfFallback,
     dump,
+    jmdict,
     limit,
   }) {
     const rules = yield* languageRules(lang);
@@ -69,6 +81,9 @@ const command = Command.make(
       force,
       formOfFallback: !noFormOfFallback,
       dump: Option.getOrUndefined(dump),
+      jmdict: (rules.supplements ?? []).includes("jmdict")
+        ? Option.getOrElse(jmdict, () => DEFAULT_JMDICT)
+        : undefined,
       limit: Option.getOrUndefined(limit),
       progressEvery: 20_000,
     });
