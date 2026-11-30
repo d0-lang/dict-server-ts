@@ -1,5 +1,5 @@
 import { formatFeatures, type Features } from "@dict/core/features";
-import { hiragana, isKana } from "@dict/core/kana";
+import { hasKanji, hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { UdPos } from "@dict/core/schema";
 import { toUdPos } from "../transform/pos.ts";
@@ -297,20 +297,32 @@ export type SupplementEntry = {
   readonly entries: ReadonlyArray<ImportEntry>;
 };
 
+const KATAKANA = /[\p{Script=Katakana}ー]/u;
+
 /**
  * Particle stems of a spelling: the spelling without a particle at its start
- * or end. Of kana, only a stem of two letters or more, so a word read `かね`
- * (`鐘`) is no `か` and `ね`.
+ * or end, where the writing shows the cut. A kanji spelling's stem keeps a
+ * kanji (`何を`, `先ずは`); a kana spelling is cut only where katakana meets
+ * hiragana (`ゼロから`), since kana words start and end like particles
+ * (`かなり`, `がさがさ`, `あえか`).
  */
-const particleStems = (text: string): ReadonlyArray<string> =>
-  PARTICLES.flatMap((particle) =>
+const particleStems = (text: string): ReadonlyArray<string> => {
+  const kana = isKana(text);
+  const showsCut = (at: number) =>
+    !kana || KATAKANA.test(text[at - 1]!) !== KATAKANA.test(text[at]!);
+  return PARTICLES.flatMap((particle) =>
     text.length <= particle.length
       ? []
       : [
-          ...(text.endsWith(particle) ? [text.slice(0, -particle.length)] : []),
-          ...(text.startsWith(particle) ? [text.slice(particle.length)] : []),
+          ...(text.endsWith(particle) && showsCut(text.length - particle.length)
+            ? [text.slice(0, -particle.length)]
+            : []),
+          ...(text.startsWith(particle) && showsCut(particle.length)
+            ? [text.slice(particle.length)]
+            : []),
         ],
-  ).filter((stem) => !isKana(stem) || stem.length >= 2);
+  ).filter((stem) => kana || hasKanji(stem));
+};
 
 /**
  * An entry as the importer writes it: headword the first plain kanji
@@ -367,8 +379,7 @@ export const toSupplement = (
     ) {
       return [];
     }
-    const limited = head === undefined ? sense.stagr : sense.stagk;
-    return [{ sense, sourcePos, gloss: sense.glosses.join("; "), limited }];
+    return [{ sense, sourcePos, gloss: sense.glosses.join("; ") }];
   });
   if (kept.length === 0) return undefined;
 
@@ -381,14 +392,21 @@ export const toSupplement = (
       ...(head === undefined ? entry.readings : entry.kanji).map((s) => s.text),
     ]),
   ];
+  /** Whether a sense holds for a spelling: by `stagk`, and by `stagr` through the spelling's readings (`re_restr`). */
+  const holds = (sense: JmdictSense, spelling: string) =>
+    head === undefined
+      ? sense.stagr.length === 0 || sense.stagr.includes(spelling)
+      : (sense.stagk.length === 0 || sense.stagk.includes(spelling)) &&
+        (sense.stagr.length === 0 ||
+          readingOf(spelling, sense.stagr) !== undefined);
   const clusters = new Map<string, Array<string>>();
   for (const spelling of spellings) {
-    const signature = kept
-      .flatMap(({ limited }, i) =>
-        limited.length === 0 || limited.includes(spelling) ? [i] : [],
-      )
-      .join(",");
-    if (signature === "") continue;
+    const senses = kept.flatMap(({ sense }, i) =>
+      holds(sense, spelling) ? [i] : [],
+    );
+    if (senses.length === 0) continue;
+    // Spellings read otherwise (`re_restr`) are apart too: each shows its own.
+    const signature = `${senses.join(",")}|${head === undefined ? "" : (readingOf(spelling) ?? "")}`;
     clusters.set(signature, [...(clusters.get(signature) ?? []), spelling]);
   }
 
@@ -403,7 +421,7 @@ export const toSupplement = (
     };
     // By reading too: a sense limited to one reading is an entry of it.
     const groups = new Map<string, Group>();
-    for (const i of signature.split(",").map(Number)) {
+    for (const i of signature.split("|")[0]!.split(",").map(Number)) {
       const { sense, sourcePos, gloss } = kept[i]!;
       const reading =
         head === undefined
@@ -455,15 +473,8 @@ export const toSupplement = (
       };
     });
   });
-  // Readings count only for a word written in kana: a kanji word's reading
-  // may start or end like a particle (`かね`, `鐘`).
-  const stems = [
-    ...new Set(
-      [lemma, ...(kanaWord ? entry.readings.map((r) => r.text) : [])]
-        .flatMap(particleStems)
-        .map(lookupKey),
-    ),
-  ];
+  // Spellings only: a reading may start or end like a particle (`かね`, `鐘`).
+  const stems = [...new Set(spellings.flatMap(particleStems).map(lookupKey))];
   // A kana spelling is found in either kana (`スイカ` is Wiktionary's
   // `すいか`, 西瓜): a word in the other is the same word.
   const keys = spellings.map(lookupKey);

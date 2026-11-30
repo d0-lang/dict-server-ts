@@ -278,6 +278,42 @@ const JMDICT = `<!-- JMdict created: 2026-11-30 -->
 <gloss>a sense of the first spelling only</gloss>
 </sense>
 </entry>
+<entry>
+<ent_seq>13</ent_seq>
+<k_ele>
+<keb>丙字</keb>
+</k_ele>
+<k_ele>
+<keb>丁字</keb>
+</k_ele>
+<r_ele>
+<reb>へいじ</reb>
+<re_restr>丙字</re_restr>
+</r_ele>
+<r_ele>
+<reb>ていじ</reb>
+<re_restr>丁字</re_restr>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<gloss>a sense of both</gloss>
+</sense>
+<sense>
+<stagr>へいじ</stagr>
+<pos>&n;</pos>
+<gloss>a sense of the reading へいじ</gloss>
+</sense>
+</entry>
+<entry>
+<ent_seq>14</ent_seq>
+<r_ele>
+<reb>はき</reb>
+</r_ele>
+<sense>
+<pos>&adv;</pos>
+<gloss>briskly</gloss>
+</sense>
+</entry>
 </JMdict>
 `;
 
@@ -423,6 +459,22 @@ describe("Japanese import", () => {
         "a sense of the first spelling only",
       ]);
       assert.deepStrictEqual(sensesOf("乙字"), ["a shared sense"]);
+      // A sense of one reading is no sense of a spelling read otherwise.
+      assert.deepStrictEqual(entriesOf(db, "丙字"), [
+        { lemma: "丙字", pos: "NOUN", reading: "へいじ" },
+      ]);
+      assert.deepStrictEqual(sensesOf("丙字"), [
+        "a sense of both",
+        "a sense of the reading へいじ",
+      ]);
+      assert.deepStrictEqual(entriesOf(db, "丁字"), [
+        { lemma: "丁字", pos: "NOUN", reading: "ていじ" },
+      ]);
+      assert.deepStrictEqual(sensesOf("丁字"), ["a sense of both"]);
+      // A kana word that starts like a particle (`は` + `き`) is a word.
+      assert.deepStrictEqual(entriesOf(db, "はき"), [
+        { lemma: "はき", pos: "ADV", reading: null },
+      ]);
       assert.deepStrictEqual(
         entriesOf(db, "乙字").map((entry) => entry.lemma),
         ["乙字"],
