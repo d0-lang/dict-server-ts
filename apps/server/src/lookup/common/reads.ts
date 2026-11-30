@@ -297,8 +297,19 @@ export const logReads = (
 ): ReadLog => {
   const names = entryNames(client);
   const reads: Array<Read> = [...known];
-  const ids = new Map(
-    reads.map((read, id) => [keyOf(read.sql, read.method, read.params), id]),
+  // By statement, then by method and parameters: a statement's text is the
+  // same string each time, so it isn't joined and hashed again per read.
+  const ids = new Map<string, Map<string, number>>();
+  const idsOf = (sql: string) => {
+    let found = ids.get(sql);
+    if (found === undefined) {
+      found = new Map();
+      ids.set(sql, found);
+    }
+    return found;
+  };
+  reads.forEach((read, id) =>
+    idsOf(read.sql).set(`${read.method}\u0000${read.params}`, id),
   );
   const file = new Set<number>();
   // The read sets being gathered: a lookup's and those of the values it
@@ -314,13 +325,14 @@ export const logReads = (
     method: string,
     params: string,
     digest: () => string,
+    known = idsOf(sql),
   ) => {
-    const key = keyOf(sql, method, params);
-    let id = ids.get(key);
+    const key = `${method}\u0000${params}`;
+    let id = known.get(key);
     if (id === undefined) {
       id = reads.length;
       reads.push({ sql, method, params, digest: digest() });
-      ids.set(key, id);
+      known.set(key, id);
     }
     return id;
   };
@@ -356,6 +368,7 @@ export const logReads = (
     if (logged.has(statement)) return statement;
     logged.add(statement);
     const methods = statement as unknown as Record<string, unknown>;
+    const known = idsOf(sql);
     for (const method of METHODS) {
       const original = methods[method];
       if (typeof original !== "function") continue;
@@ -365,8 +378,12 @@ export const logReads = (
         // An iterator is read through, so its rows can be digested.
         const result =
           method === "iterate" ? [...(raw as Iterable<unknown>)] : raw;
-        const id = idOf(sql, method, namedParams(sql, args, names), () =>
-          digestOf(result, names),
+        const id = idOf(
+          sql,
+          method,
+          namedParams(sql, args, names),
+          () => digestOf(result, names),
+          known,
         );
         for (const set of open) set.add(id);
         return method === "iterate"
@@ -400,6 +417,3 @@ export const logReads = (
     statements: () => statements,
   };
 };
-
-const keyOf = (sql: string, method: string, params: string) =>
-  `${method}\u0000${params}\u0000${sql}`;
