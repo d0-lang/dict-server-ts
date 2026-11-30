@@ -53,6 +53,19 @@ bun run test
 
 `bun run test` runs Vitest inside Bun (`bun --bun`), because the dictionary code uses `bun:sqlite`.
 
+## Checking an importer change
+
+`dump:all` looks up every word of the corpus (`../corpus/<lang>`) in every language and compares the answers with an earlier run. To see what an importer change does to popovers:
+
+```bash
+# once per main commit, on main's dictionary files in data/ (about 2 min)
+bun run dump:all --run main-<sha>
+# on the branch: import every language from data/raw/<lang>.jsonl into data/<branch>, then compare
+DATA_DIR=data/<branch> bun run dump:all --import --run <branch> --base main-<sha> --allow de,fr
+```
+
+`--allow` names the languages the change is meant to touch; the run fails when another one's answers change. Each language's report (how many answers changed, and the words whose first entry changed) is in `apps/server/eval/out/<lang>/dump/<run>.log`. When the lookup code, `language.toml`, analyzer model, Bun and corpus are the same as the base run's, a language replays only the lookups whose reads give other rows in the new build and copies the rest (seconds instead of minutes). Otherwise it replays them all and says why. `--verify` also makes a full run and fails unless it matches. `bun run filter` writes `data/raw/` (see [the importer](importer.md)).
+
 ## Docker
 
 `compose.yaml` runs a published image: a one-shot `dictionaries` service downloads the `.sqlite` files of the image's release into a volume and checks them against its `SHA256SUMS` (`apps/server/src/fetchDictionaries.ts`), then the server starts on them. Each release attaches a copy pinned to its image, so the newest is always at `https://github.com/d0-lang/dict-server-ts/releases/latest/download/compose.yaml`. Settings go in `.env` next to it; `DICT_PORT` changes the port (default 3000). To try an image built from this checkout:
