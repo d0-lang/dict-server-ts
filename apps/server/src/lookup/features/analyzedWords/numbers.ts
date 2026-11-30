@@ -65,11 +65,27 @@ export const inNumerals = (
  */
 export const numberLookup = (c: Click): Answer => {
   const { found: w, piece, settings } = c;
-  const isNumber = (m: Morpheme) => hasPos(m.pos, settings.numbers);
+  const digits = (m: Morpheme) => /^[0-9０-９]+$/u.test(m.surface);
+  // Written as a number: the analyzer also tags words that only stand for
+  // one (`何` in `何|億`, `数` in `数|百`), which are words of their own,
+  // shown by their own entries.
+  const numeralLetters = new Set(
+    settings.numerals === undefined
+      ? []
+      : [
+          ...settings.numerals.digits,
+          ...settings.numerals.units,
+          ...settings.numerals.myriads,
+        ].flatMap((numeral) => [...numeral]),
+  );
+  const isNumber = (m: Morpheme) =>
+    hasPos(m.pos, settings.numbers) &&
+    (settings.numerals === undefined ||
+      digits(m) ||
+      [...m.surface].every((letter) => numeralLetters.has(letter)));
   if (c.wider || !w.some(isNumber)) return undefined;
   // Digits make one number (`1|9|9|8`), and so do numerals (`二十|八`);
   // where they meet, each is read by itself (`2|万`, `1|億|2000|万`).
-  const digits = (m: Morpheme) => /^[0-9０-９]+$/u.test(m.surface);
   const pieces: Array<Array<Morpheme>> = [];
   for (const m of w) {
     const before = pieces.at(-1)?.at(-1);
@@ -185,7 +201,9 @@ export const numberLookup = (c: Click): Answer => {
                   ? 1
                   : 0,
           )
-        : part!.ids,
+        : // A word that stands for a number is read as the analyzer reads
+          // it (`何` as なん "how many" in `何|億`, not なに "what").
+          c.byReading(part!.ids, [p[0]!.reading]),
       main,
     };
   });

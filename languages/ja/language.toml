@@ -58,6 +58,10 @@ upos = { "名詞" = ["NOUN", "PROPN", "NUM"], "名詞-普通名詞-副詞可能"
 # Morphemes are short units (食べ|まし|た); these make words of them, as a
 # reader takes a word. Particles stay words of their own.
 prefixes = ["接頭辞"]
+# UniDic reads a compound verb it knows as one verb (住み着い, 住み着く),
+# which Wiktionary may lack: then it is the two verbs it has, 住み|着い
+# (住む, 着く).
+compoundVerbs = ["動詞"]
 # Suffixes make a new word (機械|屋 "mechanic", 国際|的 "international"): one
 # without an entry is shown by its parts, not as the word before the suffix.
 suffixes = ["接尾辞"]

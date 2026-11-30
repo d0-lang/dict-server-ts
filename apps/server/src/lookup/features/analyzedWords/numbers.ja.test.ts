@@ -15,6 +15,9 @@ describe("numbers and their counters", () => {
     ["五", "NOUN", [], ["five"], "noun", undefined, "いつ"],
     ["五", "NOUN", [], ["five"], "noun", undefined, "ご"],
     ["万", "NOUN", [], ["ten thousand"], "noun", undefined, "まん"],
+    ["億", "NUM", [], ["hundred million"], "num", undefined, "おく"],
+    ["何", "PRON", [], ["what"], "pron", undefined, "なに"],
+    ["何", "X", [], ["how many"], "prefix", undefined, "なん"],
     ["月", "NOUN", [], ["the Moon"], "noun", undefined, "つき"],
     ["月", "PROPN", [], ["a female given name"], "name", undefined, "つき"],
     ["月", "X", [], ["month of the year"], "suffix", undefined, "がつ"],
@@ -141,6 +144,18 @@ describe("numbers and their counters", () => {
   it("underlines nothing when the dictionary has no entry for the whole", () => {
     assert.deepStrictEqual(shown("冊", "本を5冊買った。"), {
       entries: ["冊 さつ"],
+      segments: undefined,
+    });
+  });
+
+  it("shows a word the analyzer tags as a numeral by its own entries", () => {
+    // the analyzer: 何|億|人, all three numerals but 人
+    assert.deepStrictEqual(shown("何", "何億人もいる。"), {
+      entries: ["何 なん"],
+      segments: undefined,
+    });
+    assert.deepStrictEqual(shown("億", "何億人もいる。"), {
+      entries: ["億 おく"],
       segments: undefined,
     });
   });

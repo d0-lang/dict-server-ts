@@ -774,6 +774,13 @@ const Context = doc(
             ),
             [],
           ),
+          compoundVerbs: orDefault(
+            doc(
+              strings,
+              "Parts of speech of a verb the analyzer may read as one morpheme though it is two verbs written together (Japanese `動詞`: `住み着く` is `住む` + `着く`). One the dictionary lacks, by its spelling and its base forms, is cut into the two verbs it has: the first in the stem form written, the second by the rest of the base form (`住み|着い`), so each shows its own entries.",
+            ),
+            [],
+          ),
           compoundPiece: orDefault(
             doc(
               Schema.Int,

@@ -1,4 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import { hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { Morpheme } from "../../common/analyzer.ts";
 import { formRows } from "../../common/forms.ts";
@@ -97,5 +98,97 @@ export const withKnownPieces = (
         spellings: [surface],
       };
     });
+  });
+};
+
+/**
+ * A `compoundVerbs` morpheme the dictionary doesn't have, by its spelling
+ * or its base forms, cut into the two verbs it has: the analyzer reads a
+ * compound verb it knows as one (`住み着い`, base `住み着く`), and the
+ * dictionary may lack it. The second verb is the longest end of the base
+ * form the dictionary has as a verb (`着く`), and the first is the stem
+ * written before it, a form of a verb it has (`住み` of `住む`). Others
+ * stay as they are.
+ */
+export const withVerbParts = (
+  db: DictionaryDb,
+  settings: Settings,
+  morphemes: ReadonlyArray<Morpheme>,
+): ReadonlyArray<Morpheme> => {
+  if (settings.compoundVerbs.length === 0) return morphemes;
+  const rows = (text: string) => formRows(db, lookupKey(text));
+  const verbs = (text: string) =>
+    rows(text).filter((row) => row.pos === "VERB");
+  const readingQuery = db.$client.query<{ value: string }, [number]>(
+    "SELECT value FROM pronunciations WHERE entry_id = ?1 AND kind = 'reading'",
+  );
+  // An entry's readings in hiragana; a lemma in kana is its own.
+  const readingsOf = (id: number, lemma: string): ReadonlyArray<string> => {
+    const own = readingQuery.all(id).map((row) => hiragana(row.value));
+    return own.length > 0 ? own : [hiragana(lemma)];
+  };
+  return morphemes.flatMap((m) => {
+    const base = m.bases[0];
+    if (
+      base === undefined ||
+      m.surface.length !== m.end - m.start ||
+      !hasPos(m.pos, settings.compoundVerbs) ||
+      [m.surface, ...m.bases].some((form) => rows(form).length > 0)
+    ) {
+      return [m];
+    }
+    for (let k = 1; k < Math.min(base.length, m.surface.length); k++) {
+      if (base.slice(0, k) !== m.surface.slice(0, k)) break;
+      const second = base.slice(k);
+      const first = m.surface.slice(0, k);
+      // A stem may be two verbs' (`降り` of `降る` and `降りる`): the one
+      // whose reading starts the compound's, but for its last letter,
+      // which the stem changes, comes first (`降る` ふる, for フリツモル),
+      // and gives the part its reading, as the analyzer gives a lemma's.
+      const reading = m.reading === undefined ? "" : hiragana(m.reading);
+      const firstRows = verbs(first).map((row) => ({
+        lemma: row.lemma,
+        read: readingsOf(row.id, row.lemma).find(
+          (own) =>
+            reading !== "" &&
+            own.length > 1 &&
+            reading.startsWith(own.slice(0, -1)),
+        ),
+      }));
+      const ranked = [
+        ...firstRows.filter((row) => row.read !== undefined),
+        ...firstRows.filter((row) => row.read === undefined),
+      ];
+      const secondRows = verbs(second).filter(
+        (row) => lookupKey(row.lemma) === lookupKey(second),
+      );
+      if (ranked.length === 0 || secondRows.length === 0) continue;
+      const secondRead = secondRows
+        .flatMap((row) => readingsOf(row.id, row.lemma))
+        .find((own) => reading !== "" && reading.endsWith(own));
+      return [
+        {
+          surface: first,
+          start: m.start,
+          end: m.start + k,
+          pos: m.pos,
+          bases: [...new Set(ranked.map((row) => row.lemma))],
+          spellings: [first],
+          ...(ranked[0]!.read !== undefined
+            ? { reading: ranked[0]!.read }
+            : {}),
+        },
+        {
+          surface: m.surface.slice(k),
+          start: m.start + k,
+          end: m.end,
+          pos: m.pos,
+          bases: [second],
+          spellings: [m.surface.slice(k)],
+          ...(secondRead !== undefined ? { reading: secondRead } : {}),
+        },
+      ];
+    }
+    return [m];
   });
 };
