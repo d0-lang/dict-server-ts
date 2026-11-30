@@ -819,4 +819,25 @@ describe("words found by the analyzer, in a script without spaces", () => {
     // a name the analyzer doesn't know stays a name before its suffix
     assert.strictEqual(first("たち", "（モリトたちの笑い声）")!.lemma, "たち");
   });
+
+  it("takes a grammar line by its spelling only as the analyzer's part of speech", () => {
+    const db = dictionary([
+      ["ん", "AUX", ["ぬ"], ["not"], "grammar"],
+      ["ねえ", "AUX", [], ["not (casual ない)"], "grammar"],
+      ["んだ", "AUX", [], ["explains"], "grammar"],
+      ["ね", "INTJ", ["ねえ"], ["right?"]],
+      ["かまう", "VERB", ["かまわ"], ["to mind"]],
+      ["行く", "VERB", [], ["to go"]],
+    ]);
+    const shown = (word: string, context: string) =>
+      lookupWord(db, languageOf("ja_en"), word, context, 1).entries.map(
+        (entry) => `${entry.lemma} ${entry.pos}`,
+      );
+    // the negative ん (an auxiliary) has the line
+    assert.include(shown("ん", "かまわん。"), "ん AUX");
+    // the ん of んだ (a particle) opens on んだ
+    assert.strictEqual(shown("ん", "行くんだ。")[0], "んだ AUX");
+    // ねえ the particle opens on the particle, the line last
+    assert.deepStrictEqual(shown("ねえ", "そうねえ。")[0], "ね INTJ");
+  });
 });

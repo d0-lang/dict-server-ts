@@ -1,11 +1,17 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
-import { dropLiteralSenses, type LookupResult } from "../../common/entries.ts";
+import { GRAMMAR_SOURCE_POS } from "@dict/core/schema";
+import {
+  dropLiteralSenses,
+  loadEntries,
+  type LookupResult,
+} from "../../common/entries.ts";
 import { acrossWords, knownPiece } from "./acrossWords.ts";
 import { aroundWord } from "./aroundWord.ts";
 import { type Answer, type Click, clickOf, PLAIN } from "./click.ts";
 import { constructionLookup } from "./constructions.ts";
 import { numberLookup } from "./numbers.ts";
+import { fitsParticle } from "./parts.ts";
 import { phraseLookup } from "./phrases.ts";
 import { pieceInWord } from "./pieceInWord.ts";
 import { singleWord } from "./singleWord.ts";
@@ -54,6 +60,36 @@ const STEPS: ReadonlyArray<(click: Click) => Answer> = [
 ];
 
 /**
+ * The plain lookup's entries, or undefined to leave them as they are. A
+ * grammar-file line that can't be the particle or interjection the analyzer
+ * reads at the piece (`fitsParticle`) goes last when it would come first:
+ * `ねえ` the particle ("right?") is not `ねえ` the casual `ない`, nor the `ん`
+ * of the filler `んんっ` the negative.
+ */
+const plainLookup = (c: Click): LookupResult | undefined => {
+  const upos = new Set(
+    c.touched
+      .flat()
+      .filter((m) => m.start < c.piece.end && m.end > c.piece.start)
+      .flatMap((m) => [...c.uposOf(m)]),
+  );
+  const ids = [...new Set(c.rows(c.word).map((row) => row.id))];
+  const misfit = (id: number) => {
+    const info = c.infoOf(id);
+    return (
+      info.sourcePos === GRAMMAR_SOURCE_POS && !fitsParticle(upos, info.pos)
+    );
+  };
+  if (ids.length < 2 || !misfit(ids[0]!)) return undefined;
+  return {
+    entries: loadEntries(c.db, [
+      ...ids.filter((id) => !misfit(id)),
+      ...ids.filter(misfit),
+    ]),
+  };
+};
+
+/**
  * The lookup of `word` as part of the word the analyzer finds around it in
  * `context`, or undefined when that word is just `word` (or the click can't be
  * placed): then the plain lookup answers.
@@ -70,7 +106,7 @@ export const analyzedLookup = (
   for (const step of STEPS) {
     const answer = step(click);
     if (answer !== undefined) {
-      return answer === PLAIN ? undefined : dropLiteralSenses(answer);
+      return answer === PLAIN ? plainLookup(click) : dropLiteralSenses(answer);
     }
   }
   return undefined;
