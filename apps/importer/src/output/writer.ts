@@ -17,6 +17,7 @@ import type {
 } from "../transform/transform.ts";
 import type { Naming, Redirect, WriterContext } from "./passes/context.ts";
 import { addRedirects } from "./passes/redirects.ts";
+import { splitSpellingNotes } from "./passes/spellingNotes.ts";
 import type { SupplementEntry } from "../source/jmdict.ts";
 import { addDegreeForms, settleDegreeEntries } from "./passes/degrees.ts";
 import { copyDerivedMeanings } from "./passes/derived.ts";
@@ -84,6 +85,8 @@ export type WriterCounts = {
   redirectForms: number;
   /** Entries from a supplement (`supplements`: JMdict) for words Wiktionary lacks. */
   supplementEntries: number;
+  /** Entries for a spelling a kana word's sense notes name (`採る: to take, to adopt` on とる). */
+  spellingEntries: number;
 };
 
 export type FormOfResult = {
@@ -211,6 +214,7 @@ export const makeWriter = (
     unspacedAbbreviations: 0,
     redirectForms: 0,
     supplementEntries: 0,
+    spellingEntries: 0,
   };
   let lastId = 0;
   const byKey = new Map<string, EntryState>();
@@ -980,6 +984,13 @@ export const makeWriter = (
     addParticipleForms(ctx);
     // After every form spelled so, which decide what has an entry of its own.
     if (!otherScript) addRedirects(ctx);
+    // Once every spelling reaches its word, and before a supplement checks
+    // which words have an entry.
+    splitSpellingNotes(ctx, {
+      nextId: () => ++lastId,
+      insertEntry,
+      insertPron,
+    });
     if (supplement.length > 0) writeSupplement(supplement);
     yieldToOtherEntries();
     markTakenForms();

@@ -306,7 +306,7 @@ const KATAKANA = /[\p{Script=Katakana}ー]/u;
  * hiragana (`ゼロから`), since kana words start and end like particles
  * (`かなり`, `がさがさ`, `あえか`).
  */
-const particleStems = (text: string): ReadonlyArray<string> => {
+export const particleStems = (text: string): ReadonlyArray<string> => {
   const kana = isKana(text);
   const showsCut = (at: number) =>
     !kana || KATAKANA.test(text[at - 1]!) !== KATAKANA.test(text[at]!);

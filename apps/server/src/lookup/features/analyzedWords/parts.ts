@@ -1,5 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import { hiragana, isKana } from "@dict/core/kana";
+import { hasKanji, hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import {
@@ -480,13 +480,22 @@ export const morphemeParts = (
     const bases = new Set([morpheme.surface, ...morpheme.bases].map(lookupKey));
     // Entries of the part's own lemma; else what its base forms find, for a
     // lemma the dictionary writes otherwise (`欲しい` under `ほしい`).
-    const byLemma = forms.flatMap((form) =>
+    const ofBases = forms.flatMap((form) =>
       c
         .rows(form)
         .filter(
           (row) => bases.has(lookupKey(row.lemma)) || c.ownLemma(row, form),
         ),
     );
+    // A part written in kanji is the word written so (`採っ` is `採る`), not
+    // the analyzer's lemma for every spelling read alike (`取る`); one
+    // written in kana may be any of them.
+    const written = morpheme.bases[0];
+    const ofWritten =
+      morpheme.bases.length > 1 && written !== undefined && hasKanji(written)
+        ? ofBases.filter((row) => lookupKey(row.lemma) === lookupKey(written))
+        : [];
+    const byLemma = ofWritten.length > 0 ? ofWritten : ofBases;
     // Only when they find one lemma: `とく` (casual `ておく`) would bring
     // `解く`, `説く` and `得`.
     const byBase = morpheme.bases.flatMap((base) => c.rows(base));
