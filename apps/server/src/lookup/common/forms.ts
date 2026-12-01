@@ -119,6 +119,9 @@ const queryFormRows = (
          e.source_pos = '${GRAMMAR_SOURCE_POS}' AND e.pos = 'X',
          -- a redirect spells the word itself, in kana, so it ranks with the lemma
          f.source NOT IN (${FormSource.Lemma}, ${FormSource.Redirect}),
+         -- of those, a word spelled so (採る, from とる's notes) before
+         -- the words it is a form of
+         f.source IN (${FormSource.Lemma}, ${FormSource.Redirect}) OR e.lemma <> f.form,
          f.source = ${FormSource.LetterVariant},
          e.id`,
     )

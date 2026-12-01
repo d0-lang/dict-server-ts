@@ -331,6 +331,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     unspacedAbbreviations: writer.counts.unspacedAbbreviations,
     redirectForms: writer.counts.redirectForms,
     supplementEntries: writer.counts.supplementEntries,
+    spellingEntries: writer.counts.spellingEntries,
     topParentGlosses: topParentGlosses(tally),
     fileBytes,
     seconds: elapsedSeconds(),

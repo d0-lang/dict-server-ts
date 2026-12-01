@@ -85,6 +85,42 @@ const LINES = [
       },
     ],
   },
+  // A kana page gathering words read alike, each sense noting its spellings.
+  {
+    word: "とる",
+    pos: "verb",
+    forms: [
+      { form: "取る", tags: ["alternative", "kanji"] },
+      { form: "撮る", tags: ["alternative", "kanji"] },
+      { form: "採る", tags: ["alternative", "kanji"] },
+    ],
+    senses: [
+      { glosses: ["取る: to take"] },
+      { glosses: ["撮る: to photograph"] },
+      { glosses: ["採る, 取る: to adopt"] },
+      {
+        glosses: ["to get", "取る: to get hold of", "採る: to get from nature"],
+      },
+    ],
+  },
+  // A spelling that is another word and a particle (方 + に).
+  { word: "方", pos: "noun", senses: [{ glosses: ["direction"] }] },
+  {
+    word: "まさに",
+    pos: "adv",
+    forms: [
+      { form: "正に", tags: ["alternative", "kanji"] },
+      { form: "方に", tags: ["alternative", "kanji"] },
+    ],
+    senses: [{ glosses: ["正に, 方に: exactly"] }],
+  },
+  // A name's spellings are names of their own.
+  {
+    word: "ひろし",
+    pos: "name",
+    forms: [{ form: "博", tags: ["alternative", "kanji"] }],
+    senses: [{ glosses: ["博: a male given name"] }],
+  },
 ].map((line) => JSON.stringify({ lang_code: "ja", ...line }));
 
 /** Trimmed JMdict entries, as `JMdict_e` writes them. */
@@ -435,6 +471,53 @@ describe("Japanese import", () => {
         { lemma: "き", pos: "PART", reading: null },
       ]);
     }).pipe(Effect.scoped),
+  );
+
+  it.effect(
+    "gives a spelling a kana word's notes name its own senses (採る of とる)",
+    () =>
+      Effect.gen(function* () {
+        const db = yield* imported;
+        const sensesOf = (form: string) =>
+          db
+            .query<{ glosses: string }, [string]>(
+              `SELECT s.glosses FROM forms f JOIN senses s ON s.entry_id = f.entry_id
+               WHERE f.form = ? ORDER BY f.entry_id, s.idx`,
+            )
+            .all(form)
+            .map((row) => JSON.parse(row.glosses).join(" | "));
+        assert.deepStrictEqual(entriesOf(db, "撮る"), [
+          { lemma: "撮る", pos: "VERB", reading: "とる" },
+        ]);
+        assert.deepStrictEqual(sensesOf("撮る"), ["to photograph"]);
+        assert.deepStrictEqual(sensesOf("採る"), [
+          "to adopt",
+          "to get | to get from nature",
+        ]);
+        assert.deepStrictEqual(sensesOf("取る"), [
+          "to take",
+          "to adopt",
+          "to get | to get hold of",
+        ]);
+        // The kana word keeps the notes, which tell its spellings apart.
+        assert.deepStrictEqual(sensesOf("とる"), [
+          "取る: to take",
+          "撮る: to photograph",
+          "採る, 取る: to adopt",
+          "to get | 取る: to get hold of | 採る: to get from nature",
+        ]);
+        // 方に would take the click from 方; 正に is a word of its own.
+        assert.deepStrictEqual(entriesOf(db, "方に"), [
+          { lemma: "まさに", pos: "ADV", reading: null },
+        ]);
+        assert.deepStrictEqual(entriesOf(db, "正に"), [
+          { lemma: "正に", pos: "ADV", reading: "まさに" },
+        ]);
+        assert.deepStrictEqual(
+          entriesOf(db, "博").map((entry) => entry.lemma),
+          ["ひろし"],
+        );
+      }).pipe(Effect.scoped),
   );
 
   it.effect("fills Wiktionary's gaps from JMdict, credited to its page", () =>

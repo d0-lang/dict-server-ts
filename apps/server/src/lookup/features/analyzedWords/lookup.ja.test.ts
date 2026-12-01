@@ -55,6 +55,42 @@ describe("words found by the analyzer, in a script without spaces", () => {
     assert.deepStrictEqual(suru.labels, ["て form"]);
   });
 
+  it("shows a word written in kanji as written, not the analyzer's lemma for its reading", () => {
+    // UniDic's lemma of 採る is 取る.
+    const db = dictionary([
+      ["取る", "VERB", [], ["to take"]],
+      ["採る", "VERB", [], ["to pick"]],
+      ["た", "AUX", [], ["past"], "grammar"],
+    ]);
+    const { entries, segments } = lookupWord(
+      db,
+      languageOf("ja_en"),
+      "採っ",
+      "花を採った",
+      1,
+    );
+    assert.deepStrictEqual(
+      entries.map((entry) => entry.lemma),
+      ["採る", "た"],
+    );
+    assert.deepStrictEqual(
+      segments?.map((segment) => segment.text),
+      ["採っ", "た"],
+    );
+  });
+
+  it("shows the verb before a noun spelled as its stem, when the analyzer reads the verb", () => {
+    const db = dictionary([
+      ["受け", "NOUN", [], ["receiving"]],
+      ["受ける", "VERB", ["受け"], ["to receive"]],
+    ]);
+    const look = (context: string) =>
+      lookupWord(db, languageOf("ja_en"), "受け", context, 1).entries.map(
+        (entry) => entry.lemma,
+      );
+    assert.deepStrictEqual(look("衝撃を受け、驚いた"), ["受ける", "受け"]);
+  });
+
   it("joins に to a な-adjective as its adverb, and leaves いい after it a word of its own", () => {
     const db = dictionary([
       ["普通", "ADJ", ["普通に"], ["ordinary"]],

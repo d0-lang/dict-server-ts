@@ -18,6 +18,7 @@ The browser's splitter cuts inflected words short (`食べました` → 食|べ
 - **Phrases** the dictionary lists come first (`手に入る`, `かも知れない`), also written in kana, with the clicked word's endings as segments (`手を|出さ|ず`).
 - **A piece over several words** is split into them. Its own entry wins only when the dictionary lists it as a phrase, when it is content words alone that make a word (`年代`), or when the main word has no entry: the analyzer's cut is right far more often than the piece's own entry (`とも` for `と|も`).
 - **Ranking:** a kana word whose entries lack the analyzer's part of speech gets the analyzer's kanji lemma first (`もの` → `物`).
+- **Written in kanji:** a piece is the word as written (`採っ` → `採る`), not UniDic's lemma for every spelling read alike (`取る`).
 
 Join rules, rereads and constructions are explained in `language.toml`.
 
@@ -25,6 +26,7 @@ Join rules, rereads and constructions are explained in `language.toml`.
 
 - **Reading:** `pron.reading` comes from the canonical form's ruby.
 - **Kana spellings** come from soft redirects, only for words with no entry of their own. They rank with lemmas. A piece reached only through a redirect isn't taken over the analyzer's reading (`よね` is not `米`).
+- **Spelling notes:** a kana page's senses name their kanji (`採る, 取る: to adopt` on `とる`). Each named spelling that reaches the page gets an entry of its own, with its senses and no notes, except a name's spellings and a word plus a particle (`方に`). The kana word keeps the notes.
 - **Syllable lines** are skipped.
 - **Headword:** する-verbs are imported as `提供する` (`lemmaSuffixes`).
 
