@@ -690,7 +690,7 @@ const Context = doc(
                   Schema.Array(
                     Schema.Struct({
                       written: doc(
-                        Schema.String.check(Schema.isMinLength(2)),
+                        Schema.String.check(Schema.isMinCodePoints(2)),
                         "The form's ending as written: the letter that ends the stem, then the particle (`んで`).",
                       ),
                       bases: doc(
