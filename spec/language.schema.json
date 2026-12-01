@@ -959,6 +959,38 @@
               },
               "description": "Endings that make a form of the piece before them, as a reader takes it: the ending closes that piece's segment, whose entries get `label`, with the ending's own line after them (`並んで`: `並ぶ` [て form] and `て`). What follows starts a segment that runs to the word's end or the next such ending (`並んで|います`, `作って|みました`)."
             },
+            "formLabels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "description": "The detail field to read (UniDic: 5, the conjugation form)."
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Its values that give the label (`仮定形-融合`, the fused conditional)."
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "The label, explained in the language's `labels.toml`."
+                  }
+                },
+                "required": [
+                  "field",
+                  "values",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Forms the analyzer reads inside one morpheme, which no ending of their own shows: the morpheme's entries that inflect get `label` (`行きゃ`, `飲んできゃ`: `行く`, `ていく` [ば form], for `行けば`, `飲んでいけば`)."
+            },
             "prefixes": {
               "type": "array",
               "items": {

@@ -46,6 +46,8 @@ export type Morpheme = {
   readonly respelled?: boolean;
   /** Its lemma's reading, from the language's `readingField` (`ニン` for `人` the counter), when the dictionary gives one. */
   readonly reading?: string;
+  /** Labels for a form read inside it (`formLabels`: `ば form` for `行きゃ`). */
+  readonly labels?: ReadonlyArray<string>;
 };
 
 /** `surface` spelled the way `other` spells what `base` spells (`しれ`, `しれる`, `知れる` -> `知れ`). */
@@ -331,6 +333,7 @@ type Piece = {
     readonly pos: string;
   }>;
   readonly reading?: string;
+  readonly labels?: ReadonlyArray<string>;
 };
 
 /**
@@ -504,10 +507,14 @@ export const analyzerFor = (
         settings.readingField === undefined
           ? undefined
           : details[settings.readingField];
+      const labels = settings.formLabels.flatMap((rule) =>
+        rule.values.includes(details[rule.field] ?? "") ? [rule.label] : [],
+      );
       const piece: Piece = {
         ...(reading !== undefined && reading !== "" && reading !== "*"
           ? { reading }
           : {}),
+        ...(labels.length > 0 ? { labels } : {}),
         surface: token.surface,
         start: from + (offsets.get(token.byte_start) ?? 0),
         end: from + (offsets.get(token.byte_end) ?? text.length),
@@ -530,9 +537,10 @@ export const analyzerFor = (
       const respelled = raw.some(({ pos }) =>
         settings.baseSpellings.some((rule) => hasPos(pos, rule.pos)),
       );
-      const { reading } = token;
+      const { reading, labels } = token;
       const morpheme: Morpheme = {
         ...(reading !== undefined ? { reading } : {}),
+        ...(labels !== undefined ? { labels } : {}),
         ...(respelled ? { respelled } : {}),
         surface: token.surface,
         start: token.start,
