@@ -98,12 +98,13 @@ export const splitSpellingNotes = (
     "SELECT source FROM forms WHERE form = ? AND entry_id = ?",
   );
   // The spelling's own entry, read as the noting entry is; not a name read
-  // so (春 the name はる, for the noun はる's 春).
+  // so (春 the name はる, for the noun はる's 春), nor one out of use.
   const ownReadAs = sqlite.query<{ id: number }, [string, number, string]>(
     `SELECT f.entry_id AS id FROM forms f
      JOIN entries e ON e.id = f.entry_id AND e.pos <> 'PROPN'
      JOIN pronunciations p ON p.entry_id = f.entry_id AND p.kind = 'reading' AND p.value = ?3
-     WHERE f.form = ?1 AND f.source = ${FormSource.Lemma} AND f.entry_id <> ?2`,
+     WHERE f.form = ?1 AND f.source = ${FormSource.Lemma} AND f.entry_id <> ?2
+       AND f.entry_id NOT IN (SELECT id FROM out_of_use)`,
   );
   // Out of use as the noting entry is, so it yields to live words as that
   // one does.
