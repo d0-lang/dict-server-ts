@@ -27,6 +27,11 @@ describe("grammar phrases and endings", () => {
     ["言えない", "VERB", ["言えなかった"], ["can't say"]],
     // a Wiktionary phrase never starts inside a word
     ["うとした", "X", [], ["junk"]],
+    ["手を出す", "VERB", [], ["to try one's hand at"]],
+    ["手", "NOUN", [], ["hand"]],
+    ["を", "PART", [], ["object marker"]],
+    ["出す", "VERB", ["出さ"], ["to take out"]],
+    ["ず", "AUX", [], ["not, without doing it"], "grammar"],
   ]);
   const language = languageOf("ja_en");
   const shown = (word: string, context: string) => {
@@ -109,5 +114,23 @@ describe("grammar phrases and endings", () => {
       "なかっ",
       "たら",
     ]);
+  });
+
+  it("shows a phrase's endings, as a word's", () => {
+    const { entries, segments } = lookupWord(
+      words,
+      language,
+      "出",
+      "手を出さず",
+      1,
+    );
+    assert.deepStrictEqual(entries[0]!.match, ["手を出さず"]);
+    assert.deepStrictEqual(
+      segments?.map(
+        (segment) =>
+          `${segment.text}: ${(segment.entries ?? []).map((i) => entries[i]!.lemma).join(", ")}`,
+      ),
+      ["手を: ", "出さ: ", "ず: ず"],
+    );
   });
 });

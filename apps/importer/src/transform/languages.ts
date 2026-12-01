@@ -102,6 +102,8 @@ export type LanguageRules = {
   readonly skippedPos?: ReadonlyArray<string>;
   /** wiktextract parts of speech whose inflection tables are not indexed (Japanese `suffix`), unless the word is in `grammarWords`. */
   readonly formlessPos?: ReadonlyArray<string>;
+  /** Inflection templates of a historical stage (Japanese `ja-conj-bungo`): a `formlessPos` line with only these stays formless, grammar file or not. */
+  readonly historicalTables?: ReadonlyArray<string>;
   /** `lookupKey`s of the grammar file's words, set by the importer. */
   readonly grammarWords?: ReadonlySet<string>;
   /** This language's tags that give a headword feature, for any part of speech (`godan`, `-na`). */

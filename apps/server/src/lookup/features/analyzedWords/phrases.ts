@@ -259,14 +259,12 @@ const phraseAt = (
         own.filter((id) => !phraseIds.includes(id)),
       ).map((entry) => ({ ...entry, ...ownMatch })),
     ];
-    // A grammar construction keeps the clicked word's own pieces, as the
-    // word alone would (`に|し|たい|です` for `にする`: たい "want to" is
-    // there too), when the construction ends where that word ends.
-    const construction = phrase.every(grammar);
+    // A phrase keeps the clicked word's own pieces, as the word alone would,
+    // when it ends where that word ends: a construction (`に|し|たい|です`
+    // for `にする`: たい "want to" is there too), or a dictionary phrase
+    // (`手を|出さ|ず` for `手を出す`: ず "without").
     const parts =
-      construction &&
-      start + written.length === endOf(found) &&
-      phraseMatch.match !== undefined
+      start + written.length === endOf(found) && phraseMatch.match !== undefined
         ? morphemeParts(c, found, new Set([...phraseIds, ...own]))
         : [];
     // Segments split the match (PROTOCOL.md), which in a language with

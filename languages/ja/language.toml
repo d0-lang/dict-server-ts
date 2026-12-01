@@ -16,6 +16,9 @@ skippedPos = ["syllable"]
 # form (た, ます); their tables, Classical forms included, spell short words
 # (な as a form of ず, は of the Old Japanese ふ, く of し).
 formlessPos = ["suffix"]
+# Classical conjugation tables: a suffix the grammar file lists still indexes
+# none of its Classical forms (ず's table spells な, に, ね, ぬ).
+historicalTables = ["ja-conj-bungo"]
 # する-verbs: Wiktionary writes the verb on the noun's page (提供), and a
 # reader learns 提供する.
 lemmaSuffixes = { "ja-verb-suru" = "する" }
