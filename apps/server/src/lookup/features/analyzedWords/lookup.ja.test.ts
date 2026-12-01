@@ -91,6 +91,29 @@ describe("words found by the analyzer, in a script without spaces", () => {
     assert.deepStrictEqual(look("衝撃を受け、驚いた"), ["受ける", "受け"]);
   });
 
+  it("reads a verb's stem cut short as the verb, not a word spelled alike (あ of あんだ)", () => {
+    const db = dictionary([
+      ["あ", "INTJ", [], ["ah"], "grammar"],
+      ["ある", "VERB", [], ["to exist"]],
+      ["手", "NOUN", [], ["hand"]],
+      ["は", "PART", [], ["topic"]],
+      ["んだ", "AUX", [], ["explains"], "grammar"],
+    ]);
+    // UniDic: 手|は|あ|ん|だ, あ the verb ある with its る dropped.
+    const { entries, segments } = lookupWord(
+      db,
+      languageOf("ja_en"),
+      "はあん",
+      "手はあんだ",
+      1,
+    );
+    const a = segments?.find((segment) => segment.text === "あ");
+    assert.deepStrictEqual(
+      a?.entries?.map((i) => entries[i]!.lemma),
+      ["ある"],
+    );
+  });
+
   it("joins に to a な-adjective as its adverb, and leaves いい after it a word of its own", () => {
     const db = dictionary([
       ["普通", "ADJ", ["普通に"], ["ordinary"]],

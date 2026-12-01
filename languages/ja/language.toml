@@ -82,6 +82,9 @@ suffixes = ["接尾辞"]
 # 確かに "certainly", 静かに "quietly", labelled like the て form, with に's
 # own line (grammar.tsv), not だ's, which a reader would take for "is".
 formEndings = [{ pos = ["助詞-接続助詞"], surface = ["て", "で"], label = "て form" }, { pos = ["助動詞"], surface = ["に"], label = "adverb" }]
+# は and も take the place of が and を in a phrase the dictionary writes with
+# them: 手はある is 手がある "there is a way", 気もする is 気がする.
+phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spelled = ["が", "を"] }]
 
 # UniDic reads よ between two nouns as the stem of よい "good", and the noun
 # after it as a suffix: 鏡|よ|鏡|よ "mirror, mirror". The stem goes on with

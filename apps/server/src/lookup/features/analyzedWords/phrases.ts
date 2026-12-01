@@ -197,6 +197,34 @@ const phraseAt = (
       }
     }
   }
+  // A particle the dictionary writes otherwise in its phrases
+  // (`phraseParticles`): 手**は**ある is 手**が**ある. Swapped where the
+  // form still has it as written.
+  for (const { form, written } of [...forms]) {
+    for (const m of morphemes) {
+      const at = m.start - start;
+      // Inside the phrase, with more of it after (not `ものは` as `ものを`
+      // "although").
+      if (
+        at <= 0 ||
+        at + m.surface.length >= form.length ||
+        form.slice(at, at + m.surface.length) !== m.surface
+      ) {
+        continue;
+      }
+      for (const rule of c.settings.phraseParticles) {
+        if (!hasPos(m.pos, rule.pos) || !rule.surface.includes(m.surface)) {
+          continue;
+        }
+        for (const other of rule.spelled) {
+          forms.push({
+            form: form.slice(0, at) + other + form.slice(at + m.surface.length),
+            written,
+          });
+        }
+      }
+    }
+  }
   // A name over a span written with digits is read with one of its numbers
   // (`第2次世界大戦`, with に in it). `四月一日` the surname, read わたぬき,
   // is not `4月1日`.
