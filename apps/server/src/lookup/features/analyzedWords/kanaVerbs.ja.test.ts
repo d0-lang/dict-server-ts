@@ -5,14 +5,34 @@ import { dictionary, languageOf } from "../../testing/dictionary.ts";
 const GODAN = "VerbClass=Godan";
 
 const words = dictionary([
-  ["組む", "VERB", ["組ん", "くむ"], ["to assemble"], "", GODAN, "くむ"],
-  ["汲む", "VERB", ["汲ん", "くむ"], ["to scoop"], "", GODAN, "くむ"],
+  [
+    "組む",
+    "VERB",
+    ["組ん", "くむ", "くんで"],
+    ["to assemble"],
+    "",
+    GODAN,
+    "くむ",
+  ],
+  ["汲む", "VERB", ["汲ん", "くむ", "くんで"], ["to scoop"], "", GODAN, "くむ"],
   ["くん", "INTJ", [], ["sniffing sound"]],
   ["死ぬ", "VERB", ["死ん"], ["to die"], "", GODAN, "しぬ"],
   ["染む", "VERB", ["染ん"], ["to dye"], "", GODAN, "しむ"],
   ["芯", "NOUN", ["しん"], ["core"], "", undefined, "しん"],
   ["生む", "VERB", ["生ん"], ["to give birth"], "", GODAN, "うむ"],
   ["うん", "INTJ", [], ["yeah"]],
+  [
+    "飼う",
+    "VERB",
+    ["飼っ", "かって"],
+    ["to keep (an animal)"],
+    "",
+    GODAN,
+    "かう",
+  ],
+  ["買う", "VERB", ["買っ", "かって"], ["to buy"], "", GODAN, "かう"],
+  ["駆る", "VERB", ["駆っ", "かって"], ["to drive"], "", GODAN, "かる"],
+  ["パン", "NOUN", [], ["bread"]],
   ["解く", "VERB", ["解い"], ["to untie"], "", GODAN, "とく"],
   ["与える", "VERB", ["与え"], ["to give"]],
   ["ておく", "AUX", ["とく", "とい"], ["do in advance"], "grammar"],
@@ -54,6 +74,13 @@ describe("a godan verb's て form written in kana, which the analyzer misreads",
       lookup("しん", "しんでください").entries[0]!.lemma,
       "死ぬ",
     );
+  });
+
+  it("is first the verb the dictionary lists the form under", () => {
+    // かう alone is UniDic's old spelling of こう, かる alone is 駆る: the
+    // dictionary lists かって under 飼う and 買う first.
+    const { entries } = lookup("かって", "かってきたパンを食べよう");
+    assert.include(["飼う", "買う"], entries[0]!.lemma);
   });
 
   it("is the verb in a sentence where the analyzer reads a suffix", () => {

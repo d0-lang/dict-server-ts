@@ -6,6 +6,7 @@ import type { Language } from "@dict/core/language";
 import { hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
+import { formRows } from "./forms.ts";
 
 /**
  * A morphological analyzer (Lindera, compiled to WebAssembly, with its
@@ -722,36 +723,52 @@ export const analyzerFor = (
     return out;
   };
   /**
-   * The verbs `stem` and one of `endings` spell (`し`: `しむ`, `しぬ`), each
-   * by its spellings in kanji. A verb the analyzer reads in kana by itself
-   * comes first, its own lemma first (`しぬ` is `死ぬ`; `しむ` alone is no
-   * verb), as the more common: the dictionary has no word counts.
+   * The verbs `stem` and one of `endings` spell (`か`: `かう`, `かつ`,
+   * `かる`), each by its spellings in kanji, the most likely first: the
+   * dictionary has no word counts. The readings come in the order the
+   * dictionary lists the form as written under them, as the plain lookup
+   * shows them (`かって`: `かう` before `かる`; `しんで`: `しぬ` before
+   * `しむ`), then those the analyzer reads in kana by itself as a verb
+   * (`しぬ`; `しむ` alone is none), then the others. Of one reading, the lemma the analyzer gives it
+   * in kana by itself comes first (`くむ` is `汲む`, before `組む`), then the
+   * dictionary's order (`かえる`: `帰る` before `返る`).
    */
   const candidates = (
     stem: string,
+    written: string,
     endings: ReadonlyArray<string>,
     verbs: (reading: string) => ReadonlyArray<string>,
   ): ReadonlyArray<{ readonly kana: string; readonly lemma: string }> => {
-    const known: Array<{ kana: string; lemma: string }> = [];
-    const rest: Array<{ kana: string; lemma: string }> = [];
-    for (const ending of endings) {
-      const kana = stem + ending;
-      const lemmas = verbs(kana);
-      if (lemmas.length === 0) continue;
-      const alone = morphemesOf(kana, 0);
-      const read =
-        alone.length === 1 && alone[0]!.bases[0] === kana
-          ? alone[0]!.bases.find((base) => lemmas.includes(base))
-          : undefined;
-      const ordered =
-        read === undefined
-          ? lemmas
-          : [read, ...lemmas.filter((lemma) => lemma !== read)];
-      (read === undefined ? rest : known).push(
-        ...ordered.map((lemma) => ({ kana, lemma })),
-      );
-    }
-    return [...known, ...rest];
+    const listed = formRows(db, lookupKey(stem + written)).map(
+      (row) => row.lemma,
+    );
+    const rank = (lemma: string) => {
+      const i = listed.indexOf(lemma);
+      return i < 0 ? listed.length : i;
+    };
+    const readings = endings
+      .map((ending) => {
+        const kana = stem + ending;
+        const lemmas = [...verbs(kana)].sort((a, b) => rank(a) - rank(b));
+        const alone = morphemesOf(kana, 0);
+        const read =
+          alone.length === 1 && alone[0]!.bases[0] === kana
+            ? alone[0]!.bases.find((base) => lemmas.includes(base))
+            : undefined;
+        return {
+          kana,
+          lemmas:
+            read === undefined
+              ? lemmas
+              : [read, ...lemmas.filter((lemma) => lemma !== read)],
+          first: Math.min(listed.length, ...lemmas.map(rank)),
+          read: read === undefined ? 1 : 0,
+        };
+      })
+      .sort((a, b) => a.first - b.first || a.read - b.read);
+    return readings.flatMap(({ kana, lemmas }) =>
+      lemmas.map((lemma) => ({ kana, lemma })),
+    );
   };
   /**
    * `out` read again from the start of the kana stem before `at`: the
@@ -782,7 +799,12 @@ export const analyzerFor = (
       const first = out.find((m) => m.start === start)!;
       if (hasPos(first.pos, rule.keep)) continue;
       if (first.end > end && !/\p{L}/u.test(text[first.end] ?? "")) continue;
-      for (const { kana, lemma } of candidates(stem, form.bases, verbs)) {
+      for (const { kana, lemma } of candidates(
+        stem,
+        form.written,
+        form.bases,
+        verbs,
+      )) {
         const written = lemma.slice(0, -1) + form.written.slice(0, stemEnd);
         const shift = written.length - (end - start);
         const again = withVariants(
