@@ -186,6 +186,8 @@ export const withVerbParts = (
           bases: [second],
           spellings: [m.surface.slice(k)],
           ...(secondRead !== undefined ? { reading: secondRead } : {}),
+          // The form is the last verb's (`住み|着きゃ`: 着く [ば form]).
+          ...(m.labels !== undefined ? { labels: m.labels } : {}),
         },
       ];
     }
