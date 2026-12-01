@@ -133,10 +133,13 @@ export const singleWord = (c: Click): Answer => {
 /**
  * The plain lookup's entries, those of the analyzer's parts of speech first
  * (`ranksByPos`: `우리` the pronoun before `우리` "cage"), when the first
- * is none of them and some are.
+ * is none of them and some are. Without `ranksByPos`, only a noun spelled
+ * as the verb stem the analyzer reads goes after the verb: `受け`
+ * "receiving" after `受ける` in `衝撃を受け、`.
  */
 const byPos = (c: Click, upos: ReadonlySet<string>): Answer => {
-  if (!c.settings.ranksByPos || upos.size === 0) return PLAIN;
+  if (!c.settings.ranksByPos) return stemNounLast(c, upos);
+  if (upos.size === 0) return PLAIN;
   const ids = [...new Set(c.rows(c.word).map((row) => row.id))];
   const rank = (id: number) => posRank(c, upos, c.infoOf(id).pos);
   const ranked = ids
@@ -145,4 +148,25 @@ const byPos = (c: Click, upos: ReadonlySet<string>): Answer => {
     .map(({ id }) => id);
   if (ranked[0] === ids[0]) return PLAIN;
   return { entries: loadEntries(c.db, ranked) };
+};
+
+const stemNounLast = (c: Click, upos: ReadonlySet<string>): Answer => {
+  if (!upos.has("VERB") || !hasKanji(c.word)) return PLAIN;
+  const rows = c.rows(c.word);
+  const key = lookupKey(c.word);
+  const first = rows[0];
+  if (
+    first === undefined ||
+    first.pos !== "NOUN" ||
+    lookupKey(first.lemma) !== key
+  ) {
+    return PLAIN;
+  }
+  // The verb the stem is a form of, not an entry that only names the stem.
+  const verbs = rows.filter(
+    (row) => row.pos === "VERB" && lookupKey(row.lemma) !== key,
+  );
+  if (verbs.length === 0) return PLAIN;
+  const ids = [...new Set([...verbs, ...rows].map((row) => row.id))];
+  return { entries: loadEntries(c.db, ids) };
 };

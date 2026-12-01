@@ -79,6 +79,18 @@ describe("words found by the analyzer, in a script without spaces", () => {
     );
   });
 
+  it("shows the verb before a noun spelled as its stem, when the analyzer reads the verb", () => {
+    const db = dictionary([
+      ["受け", "NOUN", [], ["receiving"]],
+      ["受ける", "VERB", ["受け"], ["to receive"]],
+    ]);
+    const look = (context: string) =>
+      lookupWord(db, languageOf("ja_en"), "受け", context, 1).entries.map(
+        (entry) => entry.lemma,
+      );
+    assert.deepStrictEqual(look("衝撃を受け、驚いた"), ["受ける", "受け"]);
+  });
+
   it("joins に to a な-adjective as its adverb, and leaves いい after it a word of its own", () => {
     const db = dictionary([
       ["普通", "ADJ", ["普通に"], ["ordinary"]],
