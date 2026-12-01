@@ -167,6 +167,12 @@ const stemNounLast = (c: Click, upos: ReadonlySet<string>): Answer => {
     (row) => row.pos === "VERB" && lookupKey(row.lemma) !== key,
   );
   if (verbs.length === 0) return PLAIN;
-  const ids = [...new Set([...verbs, ...rows].map((row) => row.id))];
+  // Those read as the analyzer reads the stem first (空き as すき: 空く すく,
+  // not あく).
+  const read = c.byReading(
+    verbs.map((row) => row.id),
+    [c.found[0]?.reading],
+  );
+  const ids = [...new Set([...read, ...rows.map((row) => row.id)])];
   return { entries: loadEntries(c.db, ids) };
 };

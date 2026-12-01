@@ -97,11 +97,18 @@ export const splitSpellingNotes = (
   const formRow = sqlite.query<{ source: number }, [string, number]>(
     "SELECT source FROM forms WHERE form = ? AND entry_id = ?",
   );
-  // The spelling's own entry, read as the noting entry is.
+  // The spelling's own entry, read as the noting entry is; not a name read
+  // so (春 the name はる, for the noun はる's 春).
   const ownReadAs = sqlite.query<{ id: number }, [string, number, string]>(
     `SELECT f.entry_id AS id FROM forms f
+     JOIN entries e ON e.id = f.entry_id AND e.pos <> 'PROPN'
      JOIN pronunciations p ON p.entry_id = f.entry_id AND p.kind = 'reading' AND p.value = ?3
      WHERE f.form = ?1 AND f.source = ${FormSource.Lemma} AND f.entry_id <> ?2`,
+  );
+  // Out of use as the noting entry is, so it yields to live words as that
+  // one does.
+  const copyOutOfUse = sqlite.prepare(
+    "INSERT INTO out_of_use (id, archaic) SELECT ?1, archaic FROM out_of_use WHERE id = ?2",
   );
   const dropForm = sqlite.prepare(
     "DELETE FROM forms WHERE form = ? AND entry_id = ?",
@@ -170,6 +177,7 @@ export const splitSpellingNotes = (
         // As the spelling reached the word (a head form, a redirect): matched
         // and ranked as before, only with its own senses.
         insertForm.run(form, newId, row.source);
+        copyOutOfUse.run(newId, id);
         const pronunciations =
           readings.length > 0 ? prons : [{ kind: "reading", value: reading }];
         pronunciations.forEach((p, idx) => {
