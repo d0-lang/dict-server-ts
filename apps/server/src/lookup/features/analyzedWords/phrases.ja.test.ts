@@ -27,8 +27,13 @@ describe("grammar phrases and endings", () => {
     ["言えない", "VERB", ["言えなかった"], ["can't say"]],
     // a Wiktionary phrase never starts inside a word
     ["うとした", "X", [], ["junk"]],
-    ["手を出す", "VERB", [], ["to try one's hand at"]],
+    ["手がある", "VERB", [], ["to have means"]],
     ["手", "NOUN", [], ["hand"]],
+    ["は", "PART", [], ["topic"]],
+    ["ある", "VERB", [], ["to exist"]],
+    ["もの", "NOUN", [], ["thing"]],
+    ["ものを", "PART", [], ["although"]],
+    ["手を出す", "VERB", [], ["to try one's hand at"]],
     ["を", "PART", [], ["object marker"]],
     ["出す", "VERB", ["出さ"], ["to take out"]],
     ["ず", "AUX", [], ["not, without doing it"], "grammar"],
@@ -114,6 +119,12 @@ describe("grammar phrases and endings", () => {
       "なかっ",
       "たら",
     ]);
+  });
+
+  it("finds a phrase written with は where the dictionary has が", () => {
+    assert.strictEqual(shown("手", "手はある").first, "手がある 手はある");
+    // Not a particle at the phrase's end: ものは is no ものを "although".
+    assert.strictEqual(shown("もの", "ものはある").first, "もの");
   });
 
   it("shows a phrase's endings, as a word's", () => {

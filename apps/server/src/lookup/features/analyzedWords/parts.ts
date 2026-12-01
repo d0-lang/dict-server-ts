@@ -1,7 +1,7 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { hasKanji, hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
-import { FormSource } from "@dict/core/schema";
+import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import {
   loadEntries,
   type LookupEntry,
@@ -284,6 +284,28 @@ export const wholeIds = (
       form === written &&
       headPos.size > 0;
     if (spelledAlike && fitting.length === 0) continue;
+    // Without spaces, a verb's stem cut short (`あ` of `あんだ`, ある with
+    // its る dropped) whose spelling only other words have (`あ` "ah"): its
+    // base forms find it. Not a grammar line of an ending (`なきゃ`) or an
+    // adverb made of the verb (`ぶっちゃけ`), which say what the word does.
+    const cutStem =
+      !c.settings.spacedWords &&
+      w.length === 1 &&
+      form === written &&
+      (headPos.has("VERB") || headPos.has("ADJ")) &&
+      head.bases.some(
+        (base) =>
+          base.length > head.surface.length &&
+          lookupKey(base).startsWith(lookupKey(head.surface)),
+      ) &&
+      fitting.length === 0 &&
+      !found.some(
+        (row) =>
+          row.pos === "ADV" ||
+          (c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS &&
+            INFLECTING.has(row.pos)),
+      );
+    if (cutStem) continue;
     const read = spelledAlike ? fitting : found;
     // An adjective's form (`普通に`) is of an adjective entry: not a verb's
     // that the spelling also reaches (`風` is `振りする`'s too, for `風に`

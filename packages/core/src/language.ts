@@ -774,6 +774,28 @@ const Context = doc(
             ),
             [],
           ),
+          phraseParticles: orDefault(
+            doc(
+              Schema.Array(
+                Schema.Struct({
+                  pos: doc(
+                    strings,
+                    "Parts of speech of the particle, as in `join`.",
+                  ),
+                  surface: doc(
+                    strings,
+                    "Its spellings in the text (`は`, `も`).",
+                  ),
+                  spelled: doc(
+                    strings,
+                    "How the dictionary's phrases write it (`が`, `を`).",
+                  ),
+                }),
+              ),
+              'Particles a phrase takes in the text in place of the one the dictionary writes: a phrase is also looked up with each swapped (`手はある` finds `手がある`, "there is a way").',
+            ),
+            [],
+          ),
           formLabels: orDefault(
             doc(
               Schema.Array(
