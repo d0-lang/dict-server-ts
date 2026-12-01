@@ -826,6 +826,78 @@
               "type": "boolean",
               "description": "Katakana written onto hiragana is also read as hiragana, as `stretchMarks` are, where that leaves fewer letters unread: a casual word spelled half in katakana (`ヤベえ` is `やべえ`, `やばい`), which the analyzer doesn't know so. Katakana words it reads (`クロムが`) stay as written."
             },
+            "kanaVerbs": {
+              "type": "object",
+              "properties": {
+                "forms": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "written": {
+                        "type": "string",
+                        "description": "The form's ending as written, its last letter the particle (`んで`)."
+                      },
+                      "bases": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The last letters of the verbs that make it (`む`, `ぶ`, `ぬ`: `組んで` of `組む`)."
+                      }
+                    },
+                    "required": [
+                      "written",
+                      "bases"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The forms, by how they end."
+                },
+                "feature": {
+                  "type": "string",
+                  "description": "A feature the verb's entry has (`VerbClass=Godan`): only verbs of that class make the forms so."
+                },
+                "verb": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech of the verb, as in `join` (`動詞`)."
+                },
+                "read": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech, as in `join`, of a word that, ending where the form's particle starts, is read right: the form stays as read (`といて` is `とく`, `助動詞`; `ないで`)."
+                },
+                "keep": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech, as in `join`, of a stem that stays as read (`助詞-終助詞`: `なって` is `な` and the quoting `って`)."
+                },
+                "then": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech of the word after the particle, as in `join` (`動詞-非自立可能`: `きた`, `いる`, `ください`). Only then is the form read as the verb's."
+                }
+              },
+              "required": [
+                "forms",
+                "feature",
+                "verb",
+                "read",
+                "keep",
+                "then"
+              ],
+              "additionalProperties": false,
+              "description": "Forms of verbs written in kana that the analyzer misreads when no word before them tells it a verb comes (`くんできた` as `くれる` + `できる`; `しんでください` with `芯`). Where the text has one and the analyzer reads no verb there, it is read again with the stem in kanji, for each verb of the dictionary whose reading makes the form (`組んできた`), and the first reading as that verb, the particle and `then` is kept: the morpheme spans the letters as written, its base forms the verb in kana first (`くむ`), so the lookup shows every verb read so."
+            },
             "reread": {
               "type": "array",
               "items": {

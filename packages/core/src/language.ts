@@ -683,6 +683,48 @@ const Context = doc(
             ),
             false,
           ),
+          kanaVerbs: Schema.optionalKey(
+            doc(
+              Schema.Struct({
+                forms: doc(
+                  Schema.Array(
+                    Schema.Struct({
+                      written: doc(
+                        Schema.String,
+                        "The form's ending as written, its last letter the particle (`んで`).",
+                      ),
+                      bases: doc(
+                        strings,
+                        "The last letters of the verbs that make it (`む`, `ぶ`, `ぬ`: `組んで` of `組む`).",
+                      ),
+                    }),
+                  ),
+                  "The forms, by how they end.",
+                ),
+                feature: doc(
+                  Schema.String,
+                  "A feature the verb's entry has (`VerbClass=Godan`): only verbs of that class make the forms so.",
+                ),
+                verb: doc(
+                  strings,
+                  "Parts of speech of the verb, as in `join` (`動詞`).",
+                ),
+                read: doc(
+                  strings,
+                  "Parts of speech, as in `join`, of a word that, ending where the form's particle starts, is read right: the form stays as read (`といて` is `とく`, `助動詞`; `ないで`).",
+                ),
+                keep: doc(
+                  strings,
+                  "Parts of speech, as in `join`, of a stem that stays as read (`助詞-終助詞`: `なって` is `な` and the quoting `って`).",
+                ),
+                then: doc(
+                  strings,
+                  "Parts of speech of the word after the particle, as in `join` (`動詞-非自立可能`: `きた`, `いる`, `ください`). Only then is the form read as the verb's.",
+                ),
+              }),
+              "Forms of verbs written in kana that the analyzer misreads when no word before them tells it a verb comes (`くんできた` as `くれる` + `できる`; `しんでください` with `芯`). Where the text has one and the analyzer reads no verb there, it is read again with the stem in kanji, for each verb of the dictionary whose reading makes the form (`組んできた`), and the first reading as that verb, the particle and `then` is kept: the morpheme spans the letters as written, its base forms the verb in kana first (`くむ`), so the lookup shows every verb read so.",
+            ),
+          ),
           reread: orDefault(
             doc(
               Schema.Array(
