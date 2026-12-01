@@ -726,6 +726,8 @@ const withFormEndings = (
         out.push({
           text: part.text.slice(first.surface.length),
           ids: part.ids,
+          // A form read inside it stays (`で|くりゃ`: てくる [ば form]).
+          ...(part.form !== undefined ? { form: part.form } : {}),
         });
         open = true;
       }

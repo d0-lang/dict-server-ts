@@ -98,6 +98,8 @@ describe("words found by the analyzer, in a script without spaces", () => {
       ["いい", "ADJ", [], ["good"]],
       // Wiktionary spells ていく casually てく
       ["ていく", "AUX", ["てく"], ["go on doing"], "grammar"],
+      ["てくる", "AUX", [], ["come to do"], "grammar"],
+      ["て", "PART", [], ["and"], "grammar"],
       ["なきゃ", "AUX", [], ["have to"], "grammar"],
       ["食べる", "VERB", [], ["to eat"]],
     ]);
@@ -110,6 +112,8 @@ describe("words found by the analyzer, in a script without spaces", () => {
     assert.deepStrictEqual(labelled("行きゃ", "早く行きゃいい"), ["行く"]);
     // できゃ: ていく (casual てく) in it.
     assert.deepStrictEqual(labelled("飲", "飲んできゃいい"), ["ていく"]);
+    // After the て form: で|くりゃ is てくる (くれば).
+    assert.deepStrictEqual(labelled("飲", "飲んでくりゃいい"), ["てくる"]);
     // A line spelled as written says it already.
     assert.deepStrictEqual(labelled("食べ", "食べなきゃ"), []);
   });
