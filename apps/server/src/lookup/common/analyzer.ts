@@ -493,7 +493,8 @@ const kanaVerbIndex = (
     const feature = settings.kanaVerbs?.feature;
     if (feature === undefined) return [];
     if (index === undefined) {
-      index = new Map();
+      // Built whole before it is kept, so a failed read is tried again.
+      const built = new Map<string, Array<string>>();
       const rows = db.$client
         .query<{ lemma: string; reading: string; features: string }, []>(
           `SELECT e.lemma AS lemma, p.value AS reading, e.features AS features
@@ -511,10 +512,11 @@ const kanaVerbIndex = (
         ) {
           continue;
         }
-        const lemmas = index.get(kana) ?? [];
+        const lemmas = built.get(kana) ?? [];
         if (!lemmas.includes(row.lemma)) lemmas.push(row.lemma);
-        index.set(kana, lemmas);
+        built.set(kana, lemmas);
       }
+      index = built;
     }
     return index.get(reading) ?? [];
   };

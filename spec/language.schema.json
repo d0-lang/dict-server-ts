@@ -836,7 +836,8 @@
                     "properties": {
                       "written": {
                         "type": "string",
-                        "description": "The form's ending as written, its last letter the particle (`んで`)."
+                        "minLength": 1,
+                        "description": "The form's ending as written: the letter that ends the stem, then the particle (`んで`)."
                       },
                       "bases": {
                         "type": "array",

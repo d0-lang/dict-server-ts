@@ -4,7 +4,7 @@ import { dictionary, languageOf } from "../../testing/dictionary.ts";
 
 const GODAN = "VerbClass=Godan";
 
-const japanese = dictionary([
+const words = dictionary([
   ["組む", "VERB", ["組ん", "くむ"], ["to assemble"], "", GODAN, "くむ"],
   ["汲む", "VERB", ["汲ん", "くむ"], ["to scoop"], "", GODAN, "くむ"],
   ["くん", "INTJ", [], ["sniffing sound"]],
@@ -28,7 +28,7 @@ const japanese = dictionary([
 ]);
 
 const lookup = (word: string, context: string) =>
-  lookupWord(japanese, languageOf("ja_en"), word, context, 1);
+  lookupWord(words, languageOf("ja_en"), word, context, 1);
 
 const parts = (word: string, context: string) => {
   const { entries, segments } = lookup(word, context);
