@@ -51,9 +51,12 @@ export const pairLabels = (
         ).labels,
     ),
   );
-  // Labels the lookup adds to a form (`て form`).
+  // Labels the lookup adds to a form (`て form`, `ば form`).
   for (const ending of language.context.analyzer?.formEndings ?? []) {
     shown.add(ending.label);
+  }
+  for (const rule of language.context.analyzer?.formLabels ?? []) {
+    shown.add(rule.label);
   }
   return Object.fromEntries(
     [...shown].sort().flatMap((label) => {

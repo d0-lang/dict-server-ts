@@ -397,6 +397,13 @@ const Import = doc(
       ),
       [],
     ),
+    historicalTables: orDefault(
+      doc(
+        strings,
+        "Inflection templates whose tables are a historical stage's. A `formlessPos` line indexes its tables when the grammar file lists the word (`ている`), but not when they are all such tables: Japanese `ja-conj-bungo` is the Classical conjugation, and Classical `ず`'s spells `な`, `に`, `ね`, `ぬ`.",
+      ),
+      [],
+    ),
     featureTags: orDefault(
       doc(
         Schema.Record(
@@ -786,6 +793,28 @@ const Context = doc(
                 }),
               ),
               'Particles a phrase takes in the text in place of the one the dictionary writes: a phrase is also looked up with each swapped (`手はある` finds `手がある`, "there is a way").',
+            ),
+            [],
+          ),
+          formLabels: orDefault(
+            doc(
+              Schema.Array(
+                Schema.Struct({
+                  field: doc(
+                    Schema.Int,
+                    "The detail field to read (UniDic: 5, the conjugation form).",
+                  ),
+                  values: doc(
+                    strings,
+                    "Its values that give the label (`仮定形-融合`, the fused conditional).",
+                  ),
+                  label: doc(
+                    Schema.String,
+                    "The label, explained in the language's `labels.toml`.",
+                  ),
+                }),
+              ),
+              "Forms the analyzer reads inside one morpheme, which no ending of their own shows: the morpheme's entries that inflect get `label` (`行きゃ`, `飲んできゃ`: `行く`, `ていく` [ば form], for `行けば`, `飲んでいけば`).",
             ),
             [],
           ),

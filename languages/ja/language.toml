@@ -16,6 +16,9 @@ skippedPos = ["syllable"]
 # form (た, ます); their tables, Classical forms included, spell short words
 # (な as a form of ず, は of the Old Japanese ふ, く of し).
 formlessPos = ["suffix"]
+# Classical conjugation tables: a suffix the grammar file lists still indexes
+# none of its Classical forms (ず's table spells な, に, ね, ぬ).
+historicalTables = ["ja-conj-bungo"]
 # する-verbs: Wiktionary writes the verb on the noun's page (提供), and a
 # reader learns 提供する.
 lemmaSuffixes = { "ja-verb-suru" = "する" }
@@ -85,6 +88,10 @@ formEndings = [{ pos = ["助詞-接続助詞"], surface = ["て", "で"], label 
 # は and も take the place of が and を in a phrase the dictionary writes with
 # them: 手はある is 手がある "there is a way", 気もする is 気がする.
 phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spelled = ["が", "を"] }]
+# A ば form run into the verb in casual speech, which UniDic reads as one
+# morpheme with the conjugation form 仮定形-融合: 行きゃ (行けば), できゃ
+# (ていけば), どきゃ (ておけば). Its entries are labelled, as the て form's.
+formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
 
 # UniDic reads よ between two nouns as the stem of よい "good", and the noun
 # after it as a suffix: 鏡|よ|鏡|よ "mirror, mirror". The stem goes on with

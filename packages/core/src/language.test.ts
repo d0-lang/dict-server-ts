@@ -45,6 +45,7 @@ describe("language records", () => {
       supplements: [],
       skippedPos: [],
       formlessPos: [],
+      historicalTables: [],
       featureTags: {},
       lemmaSuffixes: {},
     });

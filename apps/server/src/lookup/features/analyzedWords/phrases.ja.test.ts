@@ -33,6 +33,10 @@ describe("grammar phrases and endings", () => {
     ["ある", "VERB", [], ["to exist"]],
     ["もの", "NOUN", [], ["thing"]],
     ["ものを", "PART", [], ["although"]],
+    ["手を出す", "VERB", [], ["to try one's hand at"]],
+    ["を", "PART", [], ["object marker"]],
+    ["出す", "VERB", ["出さ"], ["to take out"]],
+    ["ず", "AUX", [], ["not, without doing it"], "grammar"],
   ]);
   const language = languageOf("ja_en");
   const shown = (word: string, context: string) => {
@@ -121,5 +125,23 @@ describe("grammar phrases and endings", () => {
     assert.strictEqual(shown("手", "手はある").first, "手がある 手はある");
     // Not a particle at the phrase's end: ものは is no ものを "although".
     assert.strictEqual(shown("もの", "ものはある").first, "もの");
+  });
+
+  it("shows a phrase's endings, as a word's", () => {
+    const { entries, segments } = lookupWord(
+      words,
+      language,
+      "出",
+      "手を出さず",
+      1,
+    );
+    assert.deepStrictEqual(entries[0]!.match, ["手を出さず"]);
+    assert.deepStrictEqual(
+      segments?.map(
+        (segment) =>
+          `${segment.text}: ${(segment.entries ?? []).map((i) => entries[i]!.lemma).join(", ")}`,
+      ),
+      ["手を: ", "出さ: ", "ず: ず"],
+    );
   });
 });
