@@ -24,6 +24,7 @@ export const dictHandlersMemory = (config: Partial<AppConfigValues> = {}) =>
           // The defaults: the templates and example.invalid links.
           includeLegal: true,
           reportUrl: undefined,
+          release: undefined,
           ...config,
         }),
       ),

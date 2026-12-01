@@ -32,7 +32,9 @@ export const DictHandlersNoDeps = HttpApiBuilder.group(
     // A document that can't be read is fatal: its hash is what tells clients it changed.
     const legal = yield* legalSection(config).pipe(Effect.orDie);
     // So is a report link that isn't an absolute https URL (index.ts checks both first).
-    const report_url = yield* reportUrl(config.reportUrl).pipe(Effect.orDie);
+    const report_url = yield* reportUrl(config.reportUrl, config.release).pipe(
+      Effect.orDie,
+    );
 
     return handlers.handleAll({
       getKey: () =>
