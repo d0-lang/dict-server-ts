@@ -397,6 +397,13 @@ const Import = doc(
       ),
       [],
     ),
+    historicalTables: orDefault(
+      doc(
+        strings,
+        "Inflection templates whose tables are a historical stage's. A `formlessPos` line indexes its tables when the grammar file lists the word (`ている`), but not when they are all such tables: Japanese `ja-conj-bungo` is the Classical conjugation, and Classical `ず`'s spells `な`, `に`, `ね`, `ぬ`.",
+      ),
+      [],
+    ),
     featureTags: orDefault(
       doc(
         Schema.Record(

@@ -1420,4 +1420,38 @@ describe("rubyReading", () => {
       ]),
     );
   });
+
+  it("indexes no Classical table, though the grammar file lists the word (な of ず)", () => {
+    const zu = entry({
+      word: "ず",
+      pos: "suffix",
+      lang_code: "ja",
+      forms: [
+        {
+          form: "ja-conj-bungo",
+          tags: ["inflection-template"],
+          source: "conjugation",
+        },
+        { form: "ざら", tags: ["irrealis", "stem"], source: "conjugation" },
+        { form: "な", tags: ["irrealis", "stem"], source: "conjugation" },
+      ],
+      senses: [{ glosses: ["not doing"], tags: ["morpheme"] }],
+    });
+    const listed = { ...ja, grammarWords: new Set(["ず"]) };
+    assert.deepStrictEqual(transformEntry(listed, zu).entry?.forms, []);
+    // A modern table beside it is indexed (たい).
+    const both = entry({
+      ...zu,
+      forms: [
+        {
+          form: "ja-conj-bungo",
+          tags: ["inflection-template"],
+          source: "conjugation",
+        },
+        { form: "l", tags: ["inflection-template"], source: "conjugation" },
+        { form: "ざら", tags: ["irrealis", "stem"], source: "conjugation" },
+      ],
+    });
+    assert.deepStrictEqual(transformEntry(listed, both).entry?.forms, ["ざら"]);
+  });
 });

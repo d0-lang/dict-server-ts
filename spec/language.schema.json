@@ -495,6 +495,13 @@
           },
           "description": "wiktextract parts of speech whose inflection tables are not indexed. Japanese `suffix` lines conjugate endings that the analyzer splits off and finds by their base form (`た`, `ます`), and their tables, Classical forms included, spell short words: `な` as a form of `ず`, `は` of the Old Japanese `ふ`."
         },
+        "historicalTables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Inflection templates whose tables are a historical stage's. A `formlessPos` line indexes its tables when the grammar file lists the word (`ている`), but not when they are all such tables: Japanese `ja-conj-bungo` is the Classical conjugation, and Classical `ず`'s spells `な`, `に`, `ね`, `ぬ`."
+        },
         "featureTags": {
           "type": "object",
           "additionalProperties": {

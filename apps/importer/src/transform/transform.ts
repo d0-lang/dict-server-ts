@@ -634,6 +634,19 @@ const collectForms = (
   readonly participles: ReadonlyArray<string>;
   readonly dropped: number;
 } => {
+  // Tables only of a historical stage (`historicalTables`: Japanese
+  // `ja-conj-bungo`, Classical) keep a formless line formless, though the
+  // grammar file lists the word: Classical `ず`'s table spells `な`, `に`,
+  // `ね`, `ぬ`. `たい` keeps its modern table.
+  const templates = rawForms.flatMap((form) =>
+    (form.tags ?? []).includes("inflection-template") ? [form.form] : [],
+  );
+  const historical =
+    templates.length > 0 &&
+    templates.every((name) => (rules.historicalTables ?? []).includes(name));
+  const formRules: LanguageRules = historical
+    ? { ...rules, grammarWords: new Set() }
+    : rules;
   const lemmaKey = lookupKey(lemma);
   const forms = new Set<string>();
   const participles = new Set<string>();
@@ -645,7 +658,7 @@ const collectForms = (
   const table = rawForms.filter((form) => form.source !== undefined);
   const noTable =
     table.length > 0
-      ? !table.some((form) => keepForm(rules, lemma, form))
+      ? !table.some((form) => keepForm(formRules, lemma, form))
       : rules.headwordInflections === true;
   // The cells (tag sets) that have a form without stress marks already, so
   // a marked variant beside it (`vòi` next to `vuoi`) gets no unmarked twin.
@@ -662,7 +675,7 @@ const collectForms = (
       : [],
   );
   for (const form of rawForms) {
-    if (!keepForm(rules, lemma, form, noTable, pos)) {
+    if (!keepForm(formRules, lemma, form, noTable, pos)) {
       dropped++;
       continue;
     }
