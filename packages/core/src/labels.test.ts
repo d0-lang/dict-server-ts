@@ -21,10 +21,15 @@ describe("label explanations", () => {
   it("read every language's file, which lists only labels that exist", () => {
     for (const code of languageCodes()) {
       const language = readLanguage(code);
-      // Labels the lookup adds to a form (`て form`).
-      const forms = new Set(
-        language.context.analyzer?.formEndings.map((ending) => ending.label),
-      );
+      // Labels the lookup adds to a form (`て form`, `ば form`).
+      const forms = new Set([
+        ...(language.context.analyzer?.formEndings ?? []).map(
+          (ending) => ending.label,
+        ),
+        ...(language.context.analyzer?.formLabels ?? []).map(
+          (rule) => rule.label,
+        ),
+      ]);
       const labels = readLabels(language);
       // A language's own spellings of feature labels (`-ot`).
       const spelled = new Set(Object.values(language.headword.labelSpellings));

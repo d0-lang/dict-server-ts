@@ -82,6 +82,10 @@ suffixes = ["接尾辞"]
 # 確かに "certainly", 静かに "quietly", labelled like the て form, with に's
 # own line (grammar.tsv), not だ's, which a reader would take for "is".
 formEndings = [{ pos = ["助詞-接続助詞"], surface = ["て", "で"], label = "て form" }, { pos = ["助動詞"], surface = ["に"], label = "adverb" }]
+# A ば form run into the verb in casual speech, which UniDic reads as one
+# morpheme with the conjugation form 仮定形-融合: 行きゃ (行けば), できゃ
+# (ていけば), どきゃ (ておけば). Its entries are labelled, as the て form's.
+formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
 
 # UniDic reads よ between two nouns as the stem of よい "good", and the noun
 # after it as a suffix: 鏡|よ|鏡|よ "mirror, mirror". The stem goes on with

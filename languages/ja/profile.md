@@ -17,6 +17,7 @@ The browser's splitter cuts inflected words short (`食べました` → 食|べ
 - **Cost:** UniDic takes about 600 MB. IPADIC would be about 120 MB with a 2007 dictionary. Still open.
 - **Phrases** the dictionary lists come first (`手に入る`, `かも知れない`), also written in kana.
 - **A piece over several words** is split into them. Its own entry wins only when the dictionary lists it as a phrase, when it is content words alone that make a word (`年代`), or when the main word has no entry: the analyzer's cut is right far more often than the piece's own entry (`とも` for `と|も`).
+- **Fused ば form:** UniDic reads `行きゃ`, `飲んできゃ` as one morpheme (`仮定形-融合`); their verbs are labelled [ば form] (`formLabels`).
 - **Ranking:** a kana word whose entries lack the analyzer's part of speech gets the analyzer's kanji lemma first (`もの` → `物`).
 - **Written in kanji:** a piece is the word as written (`採っ` → `採る`), not UniDic's lemma for every spelling read alike (`取る`).
 

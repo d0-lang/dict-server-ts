@@ -98,8 +98,32 @@ export type Part = {
   };
 };
 
+/**
+ * A form the analyzer reads inside `last`, the last morpheme of `text`
+ * (`formLabels`: `できゃ`, ていく [ば form]): its label on those of `ids`
+ * that inflect, not a line spelled as written (`なきゃ`).
+ */
+export const formRead = (
+  c: Click,
+  last: Morpheme | undefined,
+  text: string,
+  ids: ReadonlyArray<number>,
+): Part["form"] => {
+  const label = last?.labels?.[0];
+  if (label === undefined) return undefined;
+  const spelled = grammarIds(c.db, lookupKey(text));
+  const formed = ids.filter(
+    (id) => INFLECTING.has(c.infoOf(id).pos) && !spelled.includes(id),
+  );
+  return formed.length > 0 ? { label, ids: formed } : undefined;
+};
+
 /** `entry` with `part`'s form label, when it is one of the ids the label is for. */
-const withForm = (part: Part, id: number, entry: LookupEntry): LookupEntry =>
+export const withForm = (
+  part: Part,
+  id: number,
+  entry: LookupEntry,
+): LookupEntry =>
   part.form?.ids.includes(id) === true
     ? { ...entry, labels: [...(entry.labels ?? []), part.form.label] }
     : entry;
@@ -422,17 +446,22 @@ export const morphemeParts = (
     to: number,
     ids: ReadonlyArray<number>,
     main = false,
-  ) =>
+  ) => {
+    const text = w
+      .slice(from, to)
+      .map((m) => m.surface)
+      .join("");
+    const kept = [...new Set(ids)].filter((id) => !shown.has(id));
+    const form = formRead(c, w[to - 1], text, kept);
     parts.push({
-      text: w
-        .slice(from, to)
-        .map((m) => m.surface)
-        .join(""),
-      ids: [...new Set(ids)].filter((id) => !shown.has(id)),
+      text,
+      ids: kept,
       ...(main ? { main } : {}),
+      ...(form !== undefined ? { form } : {}),
       from,
       to,
     });
+  };
   const runs = derivedWord(c, w) ? knownRuns(c, w, Math.max(head, 0)) : NONE;
   for (let i = 0; i < w.length;) {
     const group = head >= 0 && i > head ? endingGroup(c, w, i) : undefined;
@@ -711,11 +740,12 @@ const withFormEndings = (
       };
       continue;
     }
-    out.push(
-      part.main === true
-        ? { text: part.text, ids: part.ids, main: true }
-        : { text: part.text, ids: part.ids },
-    );
+    out.push({
+      text: part.text,
+      ids: part.ids,
+      ...(part.main === true ? { main: true } : {}),
+      ...(part.form !== undefined ? { form: part.form } : {}),
+    });
     if (opensNext) {
       open = true;
       opensNext = false;

@@ -767,6 +767,28 @@ const Context = doc(
             ),
             [],
           ),
+          formLabels: orDefault(
+            doc(
+              Schema.Array(
+                Schema.Struct({
+                  field: doc(
+                    Schema.Int,
+                    "The detail field to read (UniDic: 5, the conjugation form).",
+                  ),
+                  values: doc(
+                    strings,
+                    "Its values that give the label (`仮定形-融合`, the fused conditional).",
+                  ),
+                  label: doc(
+                    Schema.String,
+                    "The label, explained in the language's `labels.toml`.",
+                  ),
+                }),
+              ),
+              "Forms the analyzer reads inside one morpheme, which no ending of their own shows: the morpheme's entries that inflect get `label` (`行きゃ`, `飲んできゃ`: `行く`, `ていく` [ば form], for `行けば`, `飲んでいけば`).",
+            ),
+            [],
+          ),
           prefixes: orDefault(
             doc(
               strings,

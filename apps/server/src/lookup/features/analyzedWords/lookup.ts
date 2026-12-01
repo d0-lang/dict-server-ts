@@ -1,5 +1,6 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
+import { lookupKey } from "@dict/core/lookupKey";
 import { GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import {
   dropLiteralSenses,
@@ -11,7 +12,7 @@ import { aroundWord } from "./aroundWord.ts";
 import { type Answer, type Click, clickOf, PLAIN } from "./click.ts";
 import { constructionLookup } from "./constructions.ts";
 import { numberLookup } from "./numbers.ts";
-import { fitsParticle } from "./parts.ts";
+import { fitsParticle, INFLECTING } from "./parts.ts";
 import { phraseLookup } from "./phrases.ts";
 import { pieceInWord } from "./pieceInWord.ts";
 import { singleWord } from "./singleWord.ts";
@@ -106,8 +107,41 @@ export const analyzedLookup = (
   for (const step of STEPS) {
     const answer = step(click);
     if (answer !== undefined) {
-      return answer === PLAIN ? plainLookup(click) : dropLiteralSenses(answer);
+      const result =
+        answer === PLAIN ? plainLookup(click) : dropLiteralSenses(answer);
+      return result === undefined ? undefined : withFormLabels(click, result);
     }
   }
   return undefined;
+};
+
+/**
+ * A form the analyzer reads inside a morpheme of the clicked word
+ * (`formLabels`: `行きゃ`, 行く [ば form]), labelled on the entries of its
+ * base forms that inflect, whichever step answered.
+ */
+const withFormLabels = (c: Click, result: LookupResult): LookupResult => {
+  const formed = c.found.flatMap((m) =>
+    (m.labels ?? []).map((label) => ({
+      label,
+      bases: new Set(m.bases.map(lookupKey)),
+    })),
+  );
+  if (formed.length === 0) return result;
+  return {
+    ...result,
+    entries: result.entries.map((entry) => {
+      if (!INFLECTING.has(entry.pos)) return entry;
+      const labels = formed
+        .filter(
+          ({ label, bases }) =>
+            bases.has(lookupKey(entry.lemma)) &&
+            !(entry.labels ?? []).includes(label),
+        )
+        .map(({ label }) => label);
+      return labels.length > 0
+        ? { ...entry, labels: [...(entry.labels ?? []), ...labels] }
+        : entry;
+    }),
+  };
 };

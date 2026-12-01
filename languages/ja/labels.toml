@@ -5,6 +5,10 @@
 name = "て form"
 text = "The verb or adjective in its て form, which links it to what follows: and, and then (食べて寝る, eat and sleep), or a verb after it that adds a meaning (食べている, is eating; 食べてみる, try eating; 食べてしまう, end up eating). Verbs make it like the past た: 読んで, 書いて, 行って. Adjectives end in くて (高くて, expensive and)."
 
+["ば form"]
+name = "ば form"
+text = "The verb in its ば form, which says if: 行けば, if you go; 食べれば, if you eat. Casual speech runs the ending into the verb, and the piece reads as one: 行きゃ (行けば), 飲んできゃ (飲んでいけば), 飲んどきゃ (飲んでおけば), 食べなきゃ (食べなければ, if you don't eat, or you have to eat)."
+
 [adverb]
 name = "adverb"
 text = "The な-adjective with に, which makes it an adverb: 静かに, quietly; 確かに, certainly; 普通に, normally; 簡単に, easily. Before a noun it takes な instead (静かな部屋, a quiet room)."
