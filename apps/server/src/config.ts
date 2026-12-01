@@ -46,6 +46,11 @@ export type AppConfigValues = {
   readonly tosChange: string | undefined;
   /** The page where users report a wrong or missing answer: `report_url`, left out when unset. */
   readonly reportUrl: string | undefined;
+  /**
+   * The release tag this image was built from (`DICT_RELEASE`, baked in by CI),
+   * added to `report_url` as `version`. Unset outside a release image.
+   */
+  readonly release: string | undefined;
   readonly identityFile: string;
   /**
    * Write a line for every request (time, method, path, status). Off, only a
@@ -117,6 +122,7 @@ export const loadConfig = (): AppConfigValues => ({
   privacyChange: env("PRIVACY_CHANGE"),
   tosChange: env("TOS_CHANGE"),
   reportUrl: env("REPORT_URL"),
+  release: env("DICT_RELEASE"),
   identityFile: envString("IDENTITY_FILE", "data/identity.json"),
   logRequests: envBool("LOG_REQUESTS", true),
 });
