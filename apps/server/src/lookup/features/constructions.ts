@@ -48,8 +48,11 @@ type Prepared = {
 
 const prepared = new Map<string, Prepared | undefined>();
 
-/** The language's cards, read and prepared once. */
-const preparedOf = (language: Language): Prepared | undefined => {
+/**
+ * The language's cards, read and prepared once; the server calls it at
+ * startup, so an invalid file stops it there.
+ */
+export const preparedOf = (language: Language): Prepared | undefined => {
   if (prepared.has(language.code)) return prepared.get(language.code);
   const file = readConstructions(language.code);
   const fold = (text: string) =>
@@ -152,16 +155,19 @@ export const constructionHits = (
         if (found === undefined) return;
         const next = found.end;
         const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
-        if (hasNext) {
-          if (except.has(keys[next]!)) return;
-          if (
-            card.notBeforeVerb === true &&
-            next > s &&
-            !between.has(keys[next]!) &&
-            info(tokens[next]!.key).verb &&
-            !info(tokens[next]!.key).verbLemma
-          ) {
-            return;
+        // After the words, past `between` words (`нельзя было не`, `всё
+        // равно завтра позвоню`): an exception, or for `notBeforeVerb` a
+        // verb other than an infinitive, makes the match something else.
+        if (next > s) {
+          for (let at = next; at < tokens.length; at++) {
+            if (tokens[at]!.breakBefore) break;
+            if (except.has(keys[at]!)) return;
+            if (between.has(keys[at]!)) continue;
+            const word = info(tokens[at]!.key);
+            if (card.notBeforeVerb === true && word.verb && !word.verbLemma) {
+              return;
+            }
+            break;
           }
         }
         matches.push({

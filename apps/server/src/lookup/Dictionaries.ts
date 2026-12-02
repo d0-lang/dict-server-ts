@@ -4,6 +4,7 @@ import { compoundRules } from "./features/compounds/split.ts";
 import { phraseIndex } from "./features/phrases/phraseIndex.ts";
 import { openDictionary, type DictionaryDb } from "@dict/core/DictionaryDb";
 import { pairLanguage, type Language } from "@dict/core/language";
+import { preparedOf } from "./features/constructions.ts";
 import { lookupWord } from "./lookup.ts";
 import { warmCompounds } from "./features/compounds/stems.ts";
 import type { LabelExplanation } from "@dict/core/labels";
@@ -60,7 +61,16 @@ export class Dictionaries extends Context.Service<
             catch: (cause) =>
               new Error(`analyzer of ${pair}: ${String(cause)}`, { cause }),
           });
-          if (context) phraseIndex(db, language);
+          if (context) {
+            phraseIndex(db, language);
+            yield* Effect.try({
+              try: () => preparedOf(language),
+              catch: (cause) =>
+                new Error(`construction cards of ${pair}: ${String(cause)}`, {
+                  cause,
+                }),
+            });
+          }
           const rules = compoundRules(language);
           if (rules !== undefined) warmCompounds(db, rules);
           const labels = yield* Effect.try({

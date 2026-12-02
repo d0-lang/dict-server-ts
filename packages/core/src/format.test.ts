@@ -9,6 +9,7 @@ import {
   SCHEMA_VERSION,
   UD_POS,
 } from "./schema.ts";
+import { CONSTRUCTION_SOURCE_POS } from "./constructions.ts";
 
 /**
  * `spec/dictionary/format.json` is the file format as data, for any
@@ -37,5 +38,6 @@ describe("spec/dictionary/format.json", () => {
     assert.deepStrictEqual(format.caseClass, { ...CaseClass });
     assert.deepStrictEqual(format.formSource, { ...FormSource });
     assert.strictEqual(format.sourcePos.grammar, GRAMMAR_SOURCE_POS);
+    assert.strictEqual(format.sourcePos.construction, CONSTRUCTION_SOURCE_POS);
   });
 });

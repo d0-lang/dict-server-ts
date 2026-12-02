@@ -122,6 +122,10 @@ describe("construction cards", () => {
     // A verb after it makes it an adverb: "they answered him well".
     assert.strictEqual(lemma("хорошо", "Ему хорошо ответили."), undefined);
     assert.strictEqual(lemma("равно", "Я тебе всё равно позвоню."), undefined);
+    assert.strictEqual(
+      lemma("равно", "Я тебе всё равно завтра позвоню."),
+      undefined,
+    );
     assert.strictEqual(lemma("равно", "Мне всё равно."), "мне всё равно");
   });
 
@@ -131,6 +135,15 @@ describe("construction cards", () => {
       "тебе нельзя",
     );
     assert.strictEqual(lemma("нельзя", "Ему нельзя не помочь."), undefined);
+    // Past words that may stand between: "he had to help".
+    assert.strictEqual(
+      lemma("нельзя", "Ему нельзя было не помочь."),
+      undefined,
+    );
+    assert.strictEqual(
+      lemma("нельзя", "Ему нельзя было поднимать тяжёлое."),
+      "ему нельзя",
+    );
     assert.deepStrictEqual(card("этого", "Мне сейчас не до этого."), {
       lemma: "мне не до этого",
       gloss: "I'm not up for that",
