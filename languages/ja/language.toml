@@ -93,6 +93,23 @@ phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spell
 # (ていけば), どきゃ (ておけば). Its entries are labelled, as the て form's.
 formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
 
+# A godan verb's て form written in kana, with no object before it to tell
+# UniDic a verb comes, is misread: くんできた as くれる + できる (くん, a
+# sniffing sound), しんでください with 芯, かえってきた as 却って. In about one
+# in twelve common godan verbs at a sentence's start (measured on JMdict's
+# common readings). Read again with the stem in kanji (組んできた), it is the
+# verb when another verb follows the て (きた, いる, ください), not for
+# うんでも ("yeah, but") or もんで. A form UniDic reads as any word that
+# inflects stays (といて, the casual ておいて; 聞かないで), and so does a
+# sentence-final particle before the quoting って (美しいなって).
+[context.analyzer.kanaVerbs]
+forms = [{ written = "んで", bases = ["む", "ぶ", "ぬ"] }, { written = "って", bases = ["う", "つ", "る"] }, { written = "いて", bases = ["く"] }, { written = "いで", bases = ["ぐ"] }]
+feature = "VerbClass=Godan"
+verb = ["動詞"]
+read = ["動詞", "助動詞", "形容詞"]
+keep = ["助詞-終助詞"]
+then = ["動詞-非自立可能"]
+
 # UniDic reads よ between two nouns as the stem of よい "good", and the noun
 # after it as a suffix: 鏡|よ|鏡|よ "mirror, mirror". The stem goes on with
 # さ, そう or すぎる (気持ち|よ|さ|そう), never with a noun: there it is the
