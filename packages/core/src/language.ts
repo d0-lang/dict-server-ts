@@ -386,7 +386,7 @@ const Import = doc(
     skippedPos: orDefault(
       doc(
         strings,
-        'wiktextract parts of speech whose lines are not imported. Japanese `syllable` is a kana\'s own line ("The hiragana syllable は"), which names no word a reader looks up.',
+        'wiktextract parts of speech whose lines are not imported. Japanese `syllable` is a kana\'s own line ("The hiragana syllable は"), which names no word a reader looks up. `character` is a letter\'s own line ("The third letter of the Russian alphabet"), and `letter-name` a one-letter noun that only names the letter: a beginner clicking `в` or `у` reads them as meanings of the word.',
       ),
       [],
     ),

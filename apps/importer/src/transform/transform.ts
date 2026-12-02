@@ -838,11 +838,15 @@ export const transformEntry = (
   const lemma = cleanWord(raw.word);
   const lemmaKey = lookupKey(lemma);
   // A page about a space (French has one for the narrow no-break space) has
-  // no word to look up, nor a line the language skips (a kana's `syllable`).
+  // no word to look up, nor a line the language skips (a kana's `syllable`,
+  // a letter's `character` line, or a noun that only names the letter).
   if (
     raw.pos === "soft-redirect" ||
     lemma === "" ||
-    rules.skippedPos?.includes(raw.pos)
+    rules.skippedPos?.includes(raw.pos) ||
+    (rules.skippedPos?.includes(LETTER_NAME_POS) === true &&
+      [...lemma].length === 1 &&
+      LETTER_NAME.test(raw.senses?.[0]?.glosses?.[0] ?? ""))
   ) {
     return {
       entry: undefined,
