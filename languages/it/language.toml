@@ -14,6 +14,9 @@ target = "en"
 elision = true
 
 [import]
+# A letter's own line and the noun naming it: beginners read them as meanings
+# of the word.
+skippedPos = ["character", "letter-name"]
 # Old Italian is a separate language in the dump (roa-oit), not tags on
 # Italian senses: the Italian entries carry only `archaic` (3,202 senses,
 # dropped like every language's) and `obsolete` (1,717).

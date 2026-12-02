@@ -18,6 +18,9 @@ standardPronNotes = []
 untrustedFormTags = ["error-unrecognized-form"]
 # Russian stress is unpredictable, and learners need it to say the word.
 stressedLemmas = true
+# A letter's own line and the noun naming it (`у` "the twenty-first letter",
+# "the name of the letter У"): beginners read them as meanings of the word.
+skippedPos = ["character", "letter-name"]
 
 [context]
 # Hyphen-joined words (`что-нибудь`, `по-русски`, `какого-то`): the segmenter
