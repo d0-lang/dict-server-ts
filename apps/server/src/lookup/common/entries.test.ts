@@ -37,7 +37,7 @@ const ranked = (
       "INSERT OR IGNORE INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL)",
       [i + 1, lemma, pos, sourcePos, caseClass(lemma), features ?? null],
     );
-    db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL)", [
+    db.$client.run("INSERT INTO senses (entry_id, idx, glosses) VALUES (?, 0, ?)", [
       i + 1,
       JSON.stringify([
         `${lemma} ${pos}`,

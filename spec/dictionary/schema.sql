@@ -26,6 +26,7 @@ CREATE TABLE senses (
   idx      INTEGER NOT NULL,
   glosses  TEXT NOT NULL,
   see      TEXT,
+  examples TEXT,
   PRIMARY KEY (entry_id, idx)
 ) WITHOUT ROWID;
 

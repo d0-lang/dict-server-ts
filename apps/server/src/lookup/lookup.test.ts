@@ -4,6 +4,35 @@ import { dictionary, languageOf, lemmas } from "./testing/dictionary.ts";
 import { german } from "./testing/german.ts";
 import { polish } from "./testing/polish.ts";
 
+describe("sense examples", () => {
+  it("sends a sense's examples, and none for a sense without them", () => {
+    const db = dictionary([["нра́виться", "VERB", ["нравится"], ["to please"]]]);
+    db.$client.run(
+      "INSERT INTO senses (entry_id, idx, glosses, examples) VALUES (1, 1, ?, ?)",
+      [
+        JSON.stringify(["to be liked"]),
+        JSON.stringify([
+          { text: "Мне нравится музыка.", translation: "I like music." },
+          { text: "Тебе нравится?" },
+        ]),
+      ],
+    );
+    assert.deepStrictEqual(
+      lookupWord(db, languageOf("ru_en"), "нравится").entries[0]?.senses,
+      [
+        { glosses: ["to please"] },
+        {
+          glosses: ["to be liked"],
+          examples: [
+            { text: "Мне нравится музыка.", translation: "I like music." },
+            { text: "Тебе нравится?" },
+          ],
+        },
+      ],
+    );
+  });
+});
+
 describe("lookup with context", () => {
   it("leaves the lookup as it is without context", () => {
     assert.deepStrictEqual(lemmas(german, "de_en", "fand"), ["finden"]);

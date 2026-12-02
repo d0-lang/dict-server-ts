@@ -22,7 +22,7 @@ const file = (
       ]);
     }
     senses.forEach((gloss, idx) =>
-      db.$client.run("INSERT INTO senses VALUES (?, ?, ?, NULL)", [
+      db.$client.run("INSERT INTO senses (entry_id, idx, glosses) VALUES (?, ?, ?)", [
         id,
         idx,
         JSON.stringify([gloss]),
