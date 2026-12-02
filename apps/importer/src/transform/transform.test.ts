@@ -57,6 +57,22 @@ describe("transformEntry", () => {
       }),
     );
     assert.deepStrictEqual(glossesOf(word), [["first item in a list"]]);
+    // A letter name that is only out of use keeps no fallback entry either.
+    const old = transformEntry(
+      ru,
+      entry({
+        word: "а",
+        lang_code: "ru",
+        senses: [
+          {
+            glosses: ["The name of the Cyrillic letter А."],
+            tags: ["obsolete"],
+          },
+        ],
+      }),
+    );
+    assert.strictEqual(old.entry, undefined);
+    assert.strictEqual(old.outOfUseEntries, undefined);
   });
 
   it("keeps real senses, groups nested ones, and skips senses out of use", () => {

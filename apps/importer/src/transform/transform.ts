@@ -1101,8 +1101,15 @@ export const transformEntry = (
       : [],
   );
   const withReflexive = reflexiveEntries.length > 0 ? { reflexiveEntries } : {};
-  const outOfUseEntries = [...outOfUse].flatMap(
-    ([particle, old]): ReadonlyArray<ImportEntry> =>
+  // A language that skips letter names skips them in every entry it keeps,
+  // an out-of-use or historical one too (`makeEntry` labels them).
+  const keptPos = (entry: ImportEntry) =>
+    !(
+      entry.sourcePos === LETTER_NAME_POS &&
+      rules.skippedPos?.includes(LETTER_NAME_POS) === true
+    );
+  const outOfUseEntries = [...outOfUse]
+    .flatMap(([particle, old]): ReadonlyArray<ImportEntry> =>
       old.senses.groups.size === 0
         ? []
         : [
@@ -1111,7 +1118,12 @@ export const transformEntry = (
               ...(old.obsolete ? {} : { archaicOnly: true as const }),
             },
           ],
-  );
+    )
+    .filter(keptPos);
+  const historicalEntry =
+    historicalSenses.groups.size > 0
+      ? makeEntry(historicalSenses.senses(), [])
+      : undefined;
   const withOutOfUse = outOfUseEntries.length > 0 ? { outOfUseEntries } : {};
 
   if (
@@ -1142,8 +1154,8 @@ export const transformEntry = (
             },
           }
         : {}),
-      ...(historicalSenses.groups.size > 0
-        ? { historicalEntry: makeEntry(historicalSenses.senses(), []) }
+      ...(historicalEntry !== undefined && keptPos(historicalEntry)
+        ? { historicalEntry }
         : {}),
       ...withOutOfUse,
       formOf: dedupeLinks([...formOf, ...tableLinks]),
