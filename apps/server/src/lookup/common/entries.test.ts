@@ -361,10 +361,21 @@ describe("findEntriesByForm with word counts", () => {
               ["x", Inflection],
             ],
           ],
+          [
+            "gamma",
+            "NOUN",
+            1000000,
+            1,
+            [
+              ["gamma", Lemma],
+              ["x", Inflection],
+            ],
+          ],
         ],
         "X",
       ),
-      ["beta NOUN", "alpha NOUN", "Alpha PROPN"],
+      // Nor do the two keep the rest in place: `gamma` still goes first.
+      ["gamma NOUN", "beta NOUN", "alpha NOUN", "Alpha PROPN"],
     );
   });
 

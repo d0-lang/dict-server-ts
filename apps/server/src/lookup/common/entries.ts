@@ -260,6 +260,9 @@ const related = (
   a: RankedRow,
   b: RankedRow,
 ): boolean => {
+  // One spelling capitalised two ways (`alpha`, the name `Alpha`) is two
+  // words with their own counts, each a form of the other only by spelling.
+  if (lookupKey(a.lemma) === lookupKey(b.lemma)) return false;
   const formOf = (x: RankedRow, y: RankedRow) => {
     const headword = lookupKey(x.lemma);
     return headword !== key && isFormOf(db, headword, y.id);
