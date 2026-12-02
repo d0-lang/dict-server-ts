@@ -38,6 +38,9 @@ const FeatureName = Schema.Literals([
   "Derivation",
 ]);
 
+/** What `import.supplements` may name. */
+const SUPPLEMENTS = ["jmdict", "frequencywords"] as const;
+
 const Import = doc(
   Schema.Struct({
     historicalStages: orDefault(
@@ -378,8 +381,8 @@ const Import = doc(
     ),
     supplements: orDefault(
       doc(
-        Schema.Array(Schema.Literals(["jmdict"])),
-        "Dictionaries that fill Wiktionary's gaps: an entry of theirs is added only where no Wiktionary entry has any of its spellings, and is credited to its own page. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`). The import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default).",
+        Schema.Array(Schema.Literals(SUPPLEMENTS)),
+        "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by and leave out rare words with (`rareEntries`); the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words.",
       ),
       [],
     ),
@@ -999,6 +1002,16 @@ const Compounds = doc(
   "Compound splitting, for words without an entry. Leave the table out for no splitting.",
 );
 
+export type Supplement = (typeof SUPPLEMENTS)[number];
+
+/**
+ * The file a supplement is read from, by name: `data/raw/<file>` by default,
+ * and the name it is stored as in a dump snapshot, beside the languages'
+ * extracts.
+ */
+export const supplementFile = (name: Supplement, lang: string): string =>
+  name === "jmdict" ? "JMdict_e.gz" : `FrequencyWords-${lang}.txt.gz`;
+
 export const Language = doc(
   Schema.Struct({
     code: doc(
@@ -1032,6 +1045,13 @@ export const Language = doc(
         Schema.String,
         "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's.",
       ),
+    ),
+    rareEntries: orDefault(
+      doc(
+        Schema.Number,
+        'With word counts (`import.supplements`), an entry a word reaches only as an inflected form is left out when the word occurs at least this many times as often as the entry\'s word, and another of the word\'s entries, as suited to its capitals, is more common: `как` "how" leaves out `ка́ка` "poo" (`как` is its genitive plural), `уже` "already" `уж` "grass snake". An entry stays when its headword is a form of that other entry or the other way round (`люди` of `человек`, the noun `следующее` of the adjective `следующий`), and so do the word itself with other marks or punctuation (`всё` for `все`), entries of several words and the grammar file\'s. Measured on the corpus of every language with word counts (2026-12-02): below 25, real words a learner meets go too (`cara` "expensive" for `caro`, `bitte` of `bitten`, Latvian `viņu` of `viņas`). 0 leaves none out.',
+      ),
+      25,
     ),
     import: orDefault(Import, {}),
     context: orDefault(Context, {}),

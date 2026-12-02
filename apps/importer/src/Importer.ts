@@ -2,7 +2,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { Effect, Result, Stream } from "effect";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import { SCHEMA_VERSION } from "@dict/core/schema";
-import { SUPPLEMENT_FILES } from "./dumps.ts";
+import { supplementFile } from "./dumps.ts";
 import { ImportError, importFailure } from "./errors.ts";
 import { loadGrammar, type GrammarEntry } from "./grammar.ts";
 import { loadNumerals } from "./numerals.ts";
@@ -12,7 +12,9 @@ import {
   prepareOutput,
   publish,
 } from "./output/finalize.ts";
+import { addFrequencies } from "./output/frequency.ts";
 import { makeWriter } from "./output/writer.ts";
+import { readWordCounts } from "./source/frequencyWords.ts";
 import { isUrl, openInput } from "./source/input.ts";
 import {
   jmdictCreated,
@@ -46,7 +48,11 @@ export const RAW_DUMP_URL =
 const DEFAULT_BATCH_SIZE = 1000;
 
 /** Where the CLI reads JMdict (`supplements`) unless told otherwise. */
-export const DEFAULT_JMDICT = `data/raw/${SUPPLEMENT_FILES.jmdict}`;
+export const DEFAULT_JMDICT = `data/raw/${supplementFile("jmdict", "ja")}`;
+
+/** Where the CLI reads a language's word counts (`supplements`) unless told otherwise. */
+export const defaultWordCounts = (lang: string) =>
+  `data/raw/${supplementFile("frequencywords", lang)}`;
 
 /** The reading a line's entry got, whichever entry it made. */
 const resultReading = (result: TransformResult): string | undefined =>
@@ -80,6 +86,8 @@ export type ImportOptions = {
   readonly dump?: string;
   /** JMdict (`JMdict_e`, plain or .gz), for a language whose `supplements` name it; without it, none is added */
   readonly jmdict?: string;
+  /** Word counts (FrequencyWords `<code>_full.txt`, plain or .gz), for a language whose `supplements` name them; without them, entries get no frequency */
+  readonly frequency?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
 };
@@ -274,6 +282,12 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
       ? yield* readJmdict(options.jmdict)
       : undefined;
   const formOf = writer.finish(formOfFallback, jmdict?.entries ?? []);
+  const wordCounts =
+    options.frequency !== undefined &&
+    (rules.supplements ?? []).includes("frequencywords")
+      ? yield* readWordCounts(options.frequency)
+      : undefined;
+  if (wordCounts !== undefined) addFrequencies(db.$client, wordCounts.counts);
   const forms = countForms(db.$client);
   finalizeDatabase(db.$client, {
     schema_version: String(SCHEMA_VERSION),
@@ -282,6 +296,9 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     source: isUrl(options.input) ? options.input : "local wiktextract file",
     ...(options.dump !== undefined ? { dump: options.dump } : {}),
     ...(jmdict !== undefined ? { jmdict: jmdict.created } : {}),
+    ...(wordCounts !== undefined
+      ? { word_counts: String(wordCounts.tokens) }
+      : {}),
     imported_at: new Date().toISOString(),
     limit: options.limit === undefined ? "none" : String(options.limit),
     form_of_fallback: formOfFallback ? "on" : "off",

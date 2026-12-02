@@ -62,12 +62,10 @@ const ownEntries = (
   word: string,
   capitals?: Capitals,
 ): LookupResult => {
-  const found = findEntriesWithCompounds(
-    db,
-    word,
-    compoundRules(language),
-    capitals,
-  );
+  const found = findEntriesWithCompounds(db, word, compoundRules(language), {
+    ...capitals,
+    rareEntries: language.rareEntries,
+  });
   const whole =
     negatedResult(db, language.negationPrefix, word, found, (rest) =>
       ownEntries(db, language, rest, capitals),

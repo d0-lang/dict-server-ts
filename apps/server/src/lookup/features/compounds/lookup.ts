@@ -52,6 +52,7 @@ export const findEntriesWithCompounds = (
     readonly capitalInside?: boolean;
     readonly capitalNext?: boolean;
     readonly nominalized?: boolean;
+    readonly rareEntries?: number;
   } = {},
 ): LookupResult => {
   const direct = findEntriesByForm(db, word, capitals);

@@ -12,7 +12,7 @@ const file = (
   const db = createDictionaryFile(":memory:");
   for (const [id, lemma, pos, reading, senses] of entries) {
     db.$client.run(
-      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, 0, NULL, NULL)",
+      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, 0, NULL, NULL, NULL, NULL)",
       [id, lemma, pos, pos.toLowerCase()],
     );
     if (reading !== null) {

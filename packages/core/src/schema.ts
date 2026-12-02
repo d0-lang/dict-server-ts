@@ -16,7 +16,7 @@ import {
  * is stored as `PRAGMA user_version`. The constants here are mirrored in
  * `spec/dictionary/format.json` (checked by `format.test.ts`).
  */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /** Universal Dependencies part-of-speech tags (https://universaldependencies.org/u/pos/). */
 export const UD_POS = [
@@ -98,6 +98,23 @@ export const entries = sqliteTable("entries", {
    * (`koteczek`, `kotek`). Null for entries from a language's grammar file.
    */
   pages: text("pages", { mode: "json" }).$type<ReadonlyArray<string>>(),
+  /**
+   * How often the entry's word occurs in the language's word counts
+   * (`form_counts`), estimated from its forms: a form no other word has
+   * counts whole, a form it shares by the share its own evidence gives it.
+   * Lookups rank by it and leave out rare words a common one only shares a
+   * form with. Null without word counts and for entries of several words.
+   */
+  frequency: integer("frequency"),
+  /**
+   * How many forms `frequency` is spread over (the entry's `forms` rows,
+   * but abbreviations without their period and `Spelled` rows), so a word of
+   * many forms (a verb) can be weighed against one of few (a noun). Null
+   * when `frequency` is, and when that is only a guess from the headword:
+   * the word has no form of its own (the golf `par` is the preposition `par`
+   * to the counts), so lookups never rank it up.
+   */
+  formCount: integer("form_count"),
 });
 
 /**
@@ -196,6 +213,19 @@ export const forms = sqliteTable(
 );
 
 /**
+ * How often a form occurs in a corpus (the language's word counts,
+ * `import.supplements`: film and TV subtitles): `form` is a `forms.form` key,
+ * `count` the occurrences of every spelling with that key. Only forms of more
+ * than one entry (not counting `Spelled` rows) have a row, since lookups need
+ * a count only to choose between a form's entries; nor do forms that never
+ * occur. A file without word counts has none.
+ */
+export const formCounts = sqliteTable("form_counts", {
+  form: text("form").primaryKey(),
+  count: integer("count").notNull(),
+});
+
+/**
  * The DDL, kept by hand in `spec/dictionary/schema.sql` so that it is data any
  * implementation can read. `schema.test.ts` checks it matches the Drizzle
  * tables above. Read on demand: only the importer creates files.
@@ -211,4 +241,11 @@ export const SCHEMA_SQL = join(
 );
 export const readDDL = (): string => readFileSync(SCHEMA_SQL, "utf8");
 
-export const schema = { meta, entries, senses, pronunciations, forms };
+export const schema = {
+  meta,
+  entries,
+  senses,
+  pronunciations,
+  forms,
+  formCounts,
+};

@@ -18,7 +18,9 @@ CREATE TABLE entries (
   etymology  INTEGER NOT NULL,
   case_class INTEGER NOT NULL,
   features   TEXT,
-  pages      TEXT
+  pages      TEXT,
+  frequency  INTEGER,
+  form_count INTEGER
 );
 
 CREATE TABLE senses (
@@ -42,4 +44,9 @@ CREATE TABLE forms (
   entry_id INTEGER NOT NULL,
   source   INTEGER NOT NULL,
   PRIMARY KEY (form, entry_id)
+) WITHOUT ROWID;
+
+CREATE TABLE form_counts (
+  form  TEXT PRIMARY KEY,
+  count INTEGER NOT NULL
 ) WITHOUT ROWID;

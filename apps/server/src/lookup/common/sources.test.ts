@@ -1,5 +1,32 @@
 import { assert, describe, it } from "@effect/vitest";
-import { commonsFilePage, pageUrl, wiktionaryPageUrl } from "./sources.ts";
+import {
+  languageCodes,
+  readLanguage,
+  type Supplement,
+} from "@dict/core/language";
+import {
+  FREQUENCY_WORDS,
+  JMDICT,
+  commonsFilePage,
+  pageUrl,
+  wiktionaryPageUrl,
+} from "./sources.ts";
+
+describe("supplement sources", () => {
+  const pairs = (supplement: Supplement) =>
+    languageCodes()
+      .map((code) => readLanguage(code))
+      .filter((language) => language.import.supplements.includes(supplement))
+      .map((language) => `${language.code}_${language.target}`);
+
+  it("credit every language whose record names them", () => {
+    assert.deepStrictEqual([...(JMDICT.languages ?? [])], pairs("jmdict"));
+    assert.deepStrictEqual(
+      [...(FREQUENCY_WORDS.languages ?? [])],
+      pairs("frequencywords"),
+    );
+  });
+});
 
 describe("commonsFilePage", () => {
   it("reads the file name after the two hash directories", () => {

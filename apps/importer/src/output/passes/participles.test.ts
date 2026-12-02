@@ -26,7 +26,7 @@ const file = () => {
   ];
   for (const [id, lemma, pos] of entries) {
     db.$client.run(
-      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, 0, NULL, NULL)",
+      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, 0, NULL, NULL, NULL, NULL)",
       [id, lemma, pos, pos.toLowerCase()],
     );
   }

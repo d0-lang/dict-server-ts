@@ -49,14 +49,10 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
       i,
     ) => {
       const id = i + 1;
-      db.$client.run("INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL)", [
-        id,
-        lemma,
-        pos,
-        sourcePos,
-        caseClass(lemma),
-        features ?? null,
-      ]);
+      db.$client.run(
+        "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, NULL)",
+        [id, lemma, pos, sourcePos, caseClass(lemma), features ?? null],
+      );
       if (reading !== undefined) {
         db.$client.run(
           "INSERT INTO pronunciations VALUES (?, 0, 'reading', ?)",

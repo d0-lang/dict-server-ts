@@ -38,8 +38,35 @@ export const JMDICT: Source = {
   languages: ["ja_en"],
 };
 
-/** What the dictionaries are built from (the importer reads the English Wiktionary; Japanese also JMdict). */
-export const SOURCES: ReadonlyArray<Source> = [WIKTIONARY, COMMONS, JMDICT];
+/**
+ * Hermit Dave's FrequencyWords, word counts from the OpenSubtitles 2018
+ * subtitles (`supplements`): lookups rank entries by them and leave out rare
+ * ones. The languages are those whose `language.toml` names it.
+ */
+export const FREQUENCY_WORDS: Source = {
+  name: "FrequencyWords (OpenSubtitles 2018)",
+  url: "https://github.com/hermitdave/FrequencyWords",
+  license: "CC-BY-SA-4.0",
+  license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+  languages: [
+    "de_en",
+    "es_en",
+    "fr_en",
+    "it_en",
+    "lv_en",
+    "pl_en",
+    "ru_en",
+    "uk_en",
+  ],
+};
+
+/** What the dictionaries are built from (the importer reads the English Wiktionary; Japanese also JMdict; word counts from FrequencyWords). */
+export const SOURCES: ReadonlyArray<Source> = [
+  WIKTIONARY,
+  COMMONS,
+  JMDICT,
+  FREQUENCY_WORDS,
+];
 
 /**
  * A title or heading as MediaWiki writes it in a URL: spaces as `_`, the rest

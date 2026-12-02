@@ -18,6 +18,10 @@ standardPronNotes = []
 untrustedFormTags = ["error-unrecognized-form"]
 # Russian stress is unpredictable, and learners need it to say the word.
 stressedLemmas = true
+# Word counts from film and TV subtitles: lookups rank entries by them and
+# leave out rare words that only share a form with a common one (`как`
+# without `ка́ка` "poo", `уже` without `уж` "grass snake").
+supplements = ["frequencywords"]
 
 [context]
 # Hyphen-joined words (`что-нибудь`, `по-русски`, `какого-то`): the segmenter

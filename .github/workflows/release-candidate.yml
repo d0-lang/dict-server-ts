@@ -74,7 +74,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Download from the snapshot
         run: |
-          # The language's file, and its supplements' (JMdict_e.gz for Japanese).
+          # The language's file, and its supplements' (JMdict_e.gz for Japanese,
+          # FrequencyWords-<lang>.txt.gz for word counts).
           files=("$LANG_CODE.jsonl.gz" $(bun run --silent dumps supplements "$LANG_CODE"))
           patterns=(--pattern SHA256SUMS)
           for file in "${files[@]}"; do patterns+=(--pattern "$file"); done
@@ -92,6 +93,8 @@ jobs:
           mkdir -p dist
           supplements=()
           if [ -f "$RUNNER_TEMP/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/JMdict_e.gz"); fi
+          counts="$RUNNER_TEMP/FrequencyWords-$LANG_CODE.txt.gz"
+          if [ -f "$counts" ]; then supplements+=(--frequency "$counts"); fi
           # Into data/<pair>.sqlite, the pair as the language names it (de_en).
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/$LANG_CODE.jsonl.gz" \
             "${supplements[@]}" --dump "$SNAPSHOT" > "dist/$LANG_CODE.stats.json"

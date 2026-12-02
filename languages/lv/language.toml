@@ -19,6 +19,9 @@ optionalLetters = [["ō", "o"]]
 [import]
 # No sense, form or sound carries an Old Latvian tag.
 historicalStages = []
+# Word counts from film and TV subtitles: lookups rank entries by them and
+# leave out rare words that only share a form with a common one.
+supplements = ["frequencywords"]
 # A reflexive verb is the verb with a suffix (`sākt` "to begin", `sākties`
 # "to begin" of something that begins by itself), and Wiktionary has an entry
 # for 111 of them against 3,249 verbs with a table, so `sākās`,

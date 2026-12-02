@@ -42,7 +42,11 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { readLanguage, readPairLanguage } from "@dict/core/language";
+import {
+  readLanguage,
+  readPairLanguage,
+  supplementFile,
+} from "@dict/core/language";
 import { DATA_DIR } from "../src/config.ts";
 
 const { values } = parseArgs({
@@ -77,6 +81,12 @@ if (
   );
 }
 const rawOf = (lang: string) => join(values.raw, `${lang}.jsonl`);
+/** The importer's flags for the files a language's supplements read, from the same folder as its extract. */
+const supplementArgs = (lang: string): ReadonlyArray<string> =>
+  (readLanguage(lang).import.supplements ?? []).flatMap((name) => [
+    name === "jmdict" ? "--jmdict" : "--frequency",
+    join(values.raw, supplementFile(name, lang)),
+  ]);
 const run = values.run;
 const list = (value: string | undefined) =>
   new Set(
@@ -284,6 +294,7 @@ for (const lang of languages) {
         "--out",
         file,
         "--force",
+        ...supplementArgs(lang),
       ],
       memory: 1000,
       // Imports read about 30 MB of extract a second.

@@ -6,8 +6,9 @@
 # Nothing ships until that PR is merged. A language added after its dump was stored has no
 # file in that snapshot yet; the next run filters the same dump again for just those
 # languages and adds their files to it, so they can be pinned too. A snapshot also stores the
-# supplements languages read besides Wiktionary (EDRDG's JMdict, for Japanese), downloaded
-# when it is stored, or added to a stored snapshot that lacks them.
+# supplements languages read besides Wiktionary (EDRDG's JMdict, for Japanese, and
+# FrequencyWords' word counts, for the languages that name them), downloaded when it is
+# stored, or added to a stored snapshot that lacks them.
 name: Dump canary
 
 on:
@@ -31,6 +32,8 @@ env:
   DUMP_URL: https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz
   DUMP_PAGE: https://kaikki.org/dictionary/rawdata.html
   JMDICT_URL: https://www.edrdg.org/pub/Nihongo/JMdict_e.gz
+  # Pinned to a commit, so a file stored from it is the same in every snapshot.
+  FREQUENCY_WORDS_URL: https://raw.githubusercontent.com/hermitdave/FrequencyWords/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018
 
 jobs:
   check:
@@ -44,19 +47,29 @@ jobs:
       stored: ${{ steps.dump.outputs.stored }}
       missing: ${{ steps.dump.outputs.missing }}
       jmdict_missing: ${{ steps.dump.outputs.jmdict_missing }}
+      counts_missing: ${{ steps.dump.outputs.counts_missing }}
       run: ${{ steps.dump.outputs.run }}
       languages: ${{ steps.languages.outputs.languages }}
     steps:
       - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
       - id: languages
         run: |
           languages=$(find languages -mindepth 2 -maxdepth 2 -name language.toml | cut -d/ -f2 | sort | jq -Rsc 'split("\n") | map(select(. != ""))')
           echo "languages=$languages" >> "$GITHUB_OUTPUT"
+          # The word counts the languages read (FrequencyWords-<lang>.txt.gz).
+          counts=$(for lang in $(jq -r '.[]' <<< "$languages"); do bun run --silent dumps supplements "$lang"; done |
+            { grep '^FrequencyWords-' || true; } | jq -Rsc 'split("\n") | map(select(. != ""))')
+          echo "counts=$counts" >> "$GITHUB_OUTPUT"
       - id: dump
         env:
           GH_TOKEN: ${{ github.token }}
           COMPARE: ${{ inputs.compare || false }}
           LANGUAGES: ${{ steps.languages.outputs.languages }}
+          COUNTS: ${{ steps.languages.outputs.counts }}
         run: |
           headers=$(curl -sfIL --retry 3 "$DUMP_URL" | tr -d '\r')
           etag=$(printf '%s\n' "$headers" | awk 'tolower($1) == "etag:" { v = $2 } END { print v }')
@@ -69,6 +82,7 @@ jobs:
           stored=false
           missing=$LANGUAGES
           jmdict_missing=true
+          counts_missing=$COUNTS
           if release=$(gh release view "$snapshot" --repo "$GITHUB_REPOSITORY" --json body,assets 2>/dev/null); then
             if ! printf '%s' "$release" | jq -r .body | grep -qF "$etag"; then
               echo "::error::$snapshot is stored from another dump (ETag $etag is not in its notes)"
@@ -78,16 +92,20 @@ jobs:
             # Languages added since the snapshot was stored have no file in it yet.
             missing=$(printf '%s' "$release" | jq -c --argjson langs "$LANGUAGES" \
               '$langs - [.assets[].name | select(endswith(".jsonl.gz")) | rtrimstr(".jsonl.gz")]')
-            # Stored only once SHA256SUMS lists it: an upload cut off before the
-            # checksums were updated is stored again. A failed download of the
-            # checksums fails the run, so a stored JMdict is never replaced.
-            if printf '%s' "$release" | jq -e '[.assets[].name] | index("JMdict_e.gz")' > /dev/null; then
-              sums=$(gh release download "$snapshot" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --output -)
-              if grep -q ' JMdict_e.gz$' <<< "$sums"; then jmdict_missing=false; fi
+            # A supplement is stored only once SHA256SUMS lists it: an upload cut off
+            # before the checksums were updated is stored again. A failed download of
+            # the checksums fails the run, so a stored supplement is never replaced.
+            sums=$(gh release download "$snapshot" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --output -)
+            listed=$(awk '{ print $2 }' <<< "$sums" | jq -Rsc 'split("\n") | map(select(. != ""))')
+            assets=$(printf '%s' "$release" | jq -c '[.assets[].name]')
+            if jq -e 'index("JMdict_e.gz")' <<< "$listed" > /dev/null && jq -e 'index("JMdict_e.gz")' <<< "$assets" > /dev/null; then
+              jmdict_missing=false
             fi
+            counts_missing=$(jq -nc --argjson want "$COUNTS" --argjson listed "$listed" --argjson assets "$assets" \
+              '$want - ($listed - ($listed - $assets))')
           fi
           run=true
-          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$COMPARE" != true ]; then run=false; fi
+          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$counts_missing" = "[]" ] && [ "$COMPARE" != true ]; then run=false; fi
           {
             echo "snapshot=$snapshot"
             echo "etag=$etag"
@@ -95,16 +113,17 @@ jobs:
             echo "stored=$stored"
             echo "missing=$missing"
             echo "jmdict_missing=$jmdict_missing"
+            echo "counts_missing=$counts_missing"
             echo "run=$run"
           } >> "$GITHUB_OUTPUT"
-          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
+          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, word counts missing: $counts_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
 
   # Downloads the dump once, keeps each language's lines and stores them as the snapshot, with
-  # JMdict, or adds the languages or the JMdict it lacks to a snapshot already stored from the
-  # same dump.
+  # the supplements, or adds the languages or the supplements it lacks to a snapshot already
+  # stored from the same dump.
   snapshot:
     needs: check
-    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true')
+    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true' || needs.check.outputs.counts_missing != '[]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -115,6 +134,7 @@ jobs:
       STORED: ${{ needs.check.outputs.stored }}
       MISSING: ${{ needs.check.outputs.missing }}
       JMDICT_MISSING: ${{ needs.check.outputs.jmdict_missing }}
+      COUNTS_MISSING: ${{ needs.check.outputs.counts_missing }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -156,14 +176,37 @@ jobs:
             echo "::error::$JMDICT_URL has no \"JMdict created\" date"
             exit 1
           fi
-          echo "- JMdict (\`JMdict_e.gz\`): EDRDG's Japanese dictionary, created $created, from $JMDICT_URL, under CC BY-SA 4.0 ([licence](https://www.edrdg.org/edrdg/licence.html))" > "$RUNNER_TEMP/jmdict.md"
+          echo "- JMdict (\`JMdict_e.gz\`): EDRDG's Japanese dictionary, created $created, from $JMDICT_URL, under CC BY-SA 4.0 ([licence](https://www.edrdg.org/edrdg/licence.html))" >> "$RUNNER_TEMP/supplements.md"
+      # As JMdict: without them only the languages that read them fail to import.
+      - name: Download word counts
+        if: env.COUNTS_MISSING != '[]'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/snapshot"
+          failed=false
+          for file in $(jq -r '.[]' <<< "$COUNTS_MISSING"); do
+            lang=${file#FrequencyWords-}
+            lang=${lang%.txt.gz}
+            url="$FREQUENCY_WORDS_URL/$lang/${lang}_full.txt"
+            plain="$RUNNER_TEMP/snapshot/${file%.gz}"
+            # Lines of "word count"; anything else is no word list (the import checks it too).
+            if ! curl -fL --retry 5 --retry-all-errors -o "$plain" "$url" || ! head -n 1 "$plain" | grep -qE '^[^ ].* [0-9]+$'; then
+              rm -f "$plain"
+              echo "::error::could not download word counts from $url"
+              failed=true
+              continue
+            fi
+            gzip -n -9 "$plain"
+            echo "- FrequencyWords (\`$file\`): Hermit Dave's word counts from the OpenSubtitles 2018 subtitles, from $url, under CC BY-SA 4.0 ([licence](https://github.com/hermitdave/FrequencyWords/blob/master/LICENSE))" >> "$RUNNER_TEMP/supplements.md"
+          done
+          if [ "$failed" = true ]; then exit 1; fi
       - name: Gzip and checksum
         working-directory: ${{ runner.temp }}/snapshot
         run: |
           # -n leaves the name and time out, so the same lines give the same bytes.
           if compgen -G '*.jsonl' > /dev/null; then ls *.jsonl | xargs -P 4 -n 1 gzip -n -6; fi
           if ! compgen -G '*.gz' > /dev/null; then
-            echo "::error::nothing to store: no language file, and JMdict failed to download"
+            echo "::error::nothing to store: no language file, and the supplements failed to download"
             exit 1
           fi
           sha256sum *.gz > SHA256SUMS
@@ -174,7 +217,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/stored"
           gh release download "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir "$RUNNER_TEMP/stored"
-          # A file stored again (JMdict, after a cut-off upload) takes its new checksum.
+          # A file stored again (a supplement, after a cut-off upload) takes its new checksum.
           awk 'NR == FNR { new[$2] = $0; next } !($2 in new)' "$RUNNER_TEMP/snapshot/SHA256SUMS" "$RUNNER_TEMP/stored/SHA256SUMS" |
             cat - "$RUNNER_TEMP/snapshot/SHA256SUMS" | sort -k 2 > "$RUNNER_TEMP/SHA256SUMS"
           # The notes end with the language table; the new languages go under it.
@@ -182,8 +225,8 @@ jobs:
           if [ -f "$RUNNER_TEMP/filter.json" ]; then
             jq -r '.languages[] | "| \(.lang) | \(.languageLines) | \(.fileBytes / 1e6 | floor) |"' "$RUNNER_TEMP/filter.json" >> "$RUNNER_TEMP/notes.md"
           fi
-          if [ -f "$RUNNER_TEMP/jmdict.md" ]; then
-            { echo; cat "$RUNNER_TEMP/jmdict.md"; } >> "$RUNNER_TEMP/notes.md"
+          if [ -f "$RUNNER_TEMP/supplements.md" ]; then
+            { echo; cat "$RUNNER_TEMP/supplements.md"; } >> "$RUNNER_TEMP/notes.md"
           fi
           gh release upload "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP"/snapshot/*.gz
           gh release upload "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/SHA256SUMS"
@@ -202,7 +245,7 @@ jobs:
             echo "- ETag: \`$ETAG\`"
             echo "- Last-Modified: $MODIFIED"
             [ -n "$about" ] && echo "- kaikki: $about"
-            if [ -f "$RUNNER_TEMP/jmdict.md" ]; then cat "$RUNNER_TEMP/jmdict.md"; fi
+            if [ -f "$RUNNER_TEMP/supplements.md" ]; then cat "$RUNNER_TEMP/supplements.md"; fi
             echo
             echo "| Language | Lines | Size (MB, plain) |"
             echo "| --- | ---: | ---: |"
@@ -236,7 +279,8 @@ jobs:
       - name: Import from the new snapshot
         run: |
           mkdir -p "$RUNNER_TEMP/new" stats
-          # The language's file, and its supplements' (JMdict_e.gz for Japanese).
+          # The language's file, and its supplements' (JMdict_e.gz for Japanese,
+          # FrequencyWords-<lang>.txt.gz for word counts).
           patterns=(--pattern "$LANG_CODE.jsonl.gz" --pattern SHA256SUMS)
           for file in $(bun run --silent dumps supplements "$LANG_CODE"); do patterns+=(--pattern "$file"); done
           gh release download "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" "${patterns[@]}" --dir "$RUNNER_TEMP/new"
@@ -244,6 +288,8 @@ jobs:
           (cd "$RUNNER_TEMP/new" && sha256sum --check --ignore-missing SHA256SUMS)
           supplements=()
           if [ -f "$RUNNER_TEMP/new/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/new/JMdict_e.gz"); fi
+          counts="FrequencyWords-$LANG_CODE.txt.gz"
+          if [ -f "$RUNNER_TEMP/new/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/new/$counts"); fi
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/new/$LANG_CODE.jsonl.gz" \
             "${supplements[@]}" --out "$RUNNER_TEMP/new.sqlite" --dump "$SNAPSHOT" > "stats/$LANG_CODE.new.json"
       - name: Import from the pinned snapshot
@@ -258,11 +304,14 @@ jobs:
           for file in $(bun run --silent dumps supplements "$LANG_CODE"); do patterns+=(--pattern "$file"); done
           gh release download "$pinned" --repo "$GITHUB_REPOSITORY" "${patterns[@]}" --dir "$RUNNER_TEMP/old"
           (cd "$RUNNER_TEMP/old" && sha256sum --check --ignore-missing SHA256SUMS)
-          # A pinned snapshot stored before JMdict was: the new one's, so the two builds
-          # differ by the dump alone.
+          # A pinned snapshot stored before a supplement was: the new one's, so the two
+          # builds differ by the dump alone.
           supplements=()
           if [ -f "$RUNNER_TEMP/old/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/old/JMdict_e.gz")
           elif [ -f "$RUNNER_TEMP/new/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/new/JMdict_e.gz"); fi
+          counts="FrequencyWords-$LANG_CODE.txt.gz"
+          if [ -f "$RUNNER_TEMP/old/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/old/$counts")
+          elif [ -f "$RUNNER_TEMP/new/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/new/$counts"); fi
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/old/$LANG_CODE.jsonl.gz" \
             "${supplements[@]}" --out "$RUNNER_TEMP/old.sqlite" --dump "$pinned" > "stats/$LANG_CODE.old.json"
           # Entries and forms added, removed and changed, built file against built file.
