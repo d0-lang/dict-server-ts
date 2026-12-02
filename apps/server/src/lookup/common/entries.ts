@@ -324,17 +324,19 @@ export const loadEntries = (
         : {}),
       ...(pages.length > 0 ? { pages } : {}),
       ...(Object.keys(pron).length > 0 ? { pron } : {}),
-      senses: (senseRows.get(id) ?? []).map((s) => ({
-        glosses: JSON.parse(s.glosses) as ReadonlyArray<string>,
-        ...(s.see !== null
-          ? { see: JSON.parse(s.see) as ReadonlyArray<string> }
-          : {}),
-        ...(s.examples !== null
-          ? {
-              examples: JSON.parse(s.examples) as ReadonlyArray<SenseExample>,
-            }
-          : {}),
-      })),
+      senses: (senseRows.get(id) ?? []).map((s) => {
+        const examples =
+          s.examples === null
+            ? []
+            : (JSON.parse(s.examples) as ReadonlyArray<SenseExample>);
+        return {
+          glosses: JSON.parse(s.glosses) as ReadonlyArray<string>,
+          ...(s.see !== null
+            ? { see: JSON.parse(s.see) as ReadonlyArray<string> }
+            : {}),
+          ...(examples.length > 0 ? { examples } : {}),
+        };
+      }),
     };
   });
 };
