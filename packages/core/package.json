@@ -11,7 +11,8 @@
     "./language": "./src/language.ts",
     "./features": "./src/features.ts",
     "./headword": "./src/headword.ts",
-    "./labels": "./src/labels.ts"
+    "./labels": "./src/labels.ts",
+    "./constructions": "./src/constructions.ts"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",

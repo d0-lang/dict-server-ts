@@ -1,6 +1,6 @@
-import { dictionary } from "./dictionary.ts";
+import { dictionary, withConstructions } from "./dictionary.ts";
 
-export const russian = dictionary([
+const words = dictionary([
   ["кто", "PRON", ["кого"]],
   ["кто-нибудь", "PRON", ["кого-нибудь"]],
   ["-нибудь", "X"],
@@ -82,4 +82,13 @@ export const russian = dictionary([
   ["ай-ой", "INTJ"],
   ["эй-ой", "INTJ"],
   ["ух-ой", "INTJ"],
+  // For the construction cards (`features/constructions.ru.test.ts`).
+  ["ответить", "VERB", ["ответили"]],
+  ["позвонить", "VERB", ["позвоню"]],
+  ["поднимать", "VERB"],
+  ["двадцать", "NUM"],
+  ["десять", "NUM"],
 ]);
+
+/** With the cards of `languages/ru/constructions.toml`. */
+export const russian = withConstructions(words, "ru");

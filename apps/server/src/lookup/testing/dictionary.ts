@@ -6,6 +6,11 @@ import {
 import { type Language, readPairLanguage } from "@dict/core/language";
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
 import { FormSource, type UdPos } from "@dict/core/schema";
+import {
+  CONSTRUCTION_SOURCE_POS,
+  constructionEntries,
+  readConstructions,
+} from "@dict/core/constructions";
 import { lookupWord } from "../lookup.ts";
 
 /** The pair's language record, read once, as the server does at startup. */
@@ -81,6 +86,46 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
       }
     },
   );
+  return db;
+};
+
+/**
+ * `db` with the language's construction cards (`languages/<code>/
+ * constructions.toml`), written as the importer writes them.
+ */
+export const withConstructions = (
+  db: DictionaryDb,
+  code: string,
+): DictionaryDb => {
+  const file = readConstructions(code);
+  if (file === undefined) return db;
+  let id =
+    db.$client
+      .query<{ id: number }, []>("SELECT max(id) AS id FROM entries")
+      .get()?.id ?? 0;
+  for (const entry of constructionEntries(file)) {
+    id++;
+    db.$client.run(
+      "INSERT INTO entries VALUES (?, ?, 'X', ?, 0, ?, NULL, NULL)",
+      [id, entry.lemma, CONSTRUCTION_SOURCE_POS, caseClass(entry.lemma)],
+    );
+    entry.senses.forEach((sense, idx) =>
+      db.$client.run(
+        "INSERT INTO senses (entry_id, idx, glosses, examples) VALUES (?, ?, ?, ?)",
+        [
+          id,
+          idx,
+          JSON.stringify(sense.glosses),
+          sense.examples !== undefined ? JSON.stringify(sense.examples) : null,
+        ],
+      ),
+    );
+    db.$client.run("INSERT OR IGNORE INTO forms VALUES (?, ?, ?)", [
+      lookupKey(entry.lemma),
+      id,
+      FormSource.Lemma,
+    ]);
+  }
   return db;
 };
 

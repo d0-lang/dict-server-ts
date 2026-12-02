@@ -37,6 +37,7 @@
   },
   "sourcePos": {
     "grammar": "grammar",
+    "construction": "construction",
     "letterName": "letter-name"
   },
   "metaKeys": [

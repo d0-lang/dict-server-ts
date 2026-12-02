@@ -75,6 +75,7 @@ describe("importWiktextract", () => {
         );
         const stats = yield* importWiktextract({
           grammar: [],
+          constructions: [],
           lang: "ru",
           input,
           out,

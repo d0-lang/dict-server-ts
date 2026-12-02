@@ -1,0 +1,426 @@
+# Russian construction cards: set patterns Russian builds differently from
+# English (мне нравится "I like", literally "it pleases me"). See
+# packages/core/src/constructions.ts.
+#
+# A card has a slot for a person, filled by a pronoun in the slot's case
+# (тебе нравится, ему нравится), and its words, written out in every form the
+# card takes (нравится, понравился, ...): a form left out doesn't match
+# (болеет "is ill" is not болит "hurts"). A noun in the slot (брату нравится)
+# needs grammatical case on forms, which the dictionary doesn't have yet.
+#
+# Lookups show the card first when the sentence matches it, underlining the
+# slot and the words, then the clicked word's own entries. The importer writes
+# one entry per card and person, with that person's gloss.
+#
+# Explanations: what the card means about someone, then "literally" and a
+# grammatical English reading that keeps the Russian structure, if one helps,
+# then at most one thing a reader couldn't guess. No "you" for the reader.
+
+persons = ["я", "ты", "он", "она", "мы", "вы", "они"]
+
+# Words that may stand between the slot and the card's words (мне уже пора,
+# ему было лень), at most maxBetween of them in a row.
+between = [
+  "не", "уже", "ещё", "очень", "так", "совсем", "сейчас", "сегодня", "завтра",
+  "вчера", "теперь", "тогда", "всегда", "никогда", "часто", "редко", "иногда",
+  "вдруг", "наконец", "опять", "снова", "тоже", "также", "же", "ведь", "вот",
+  "даже", "только", "просто", "правда", "точно", "конечно", "наверное",
+  "вообще", "срочно", "вечно", "всё", "было", "будет", "стало", "станет", "бы",
+  "ли", "действительно", "сильно", "немного", "слишком", "особенно", "скоро",
+  "обязательно", "обычно",
+]
+maxBetween = 2
+
+[slots.GEN]
+forms = ["меня", "тебя", "его", "её", "нас", "вас", "их"]
+afterPreposition = ["меня", "тебя", "него", "неё", "нас", "вас", "них"]
+
+[slots.DAT]
+forms = ["мне", "тебе", "ему", "ей", "нам", "вам", "им"]
+
+[slots.ACC]
+forms = ["меня", "тебя", "его", "её", "нас", "вас", "их"]
+
+[[card]]
+id = "have"
+level = "A1"
+slot = "GEN"
+before = "у"
+words = ["есть", "был", "была", "было", "были", "будет", "будут"]
+slotAfter = true
+glosses = ["I have", "you have", "he has", "she has", "we have", "you have", "they have"]
+explanation = "Someone has something, literally “by someone there is something”: Russian has no everyday verb for “to have”. In the past: у меня была собака, I had a dog."
+examples = [
+  { text = "У меня есть сегодня вечером время.", translation = "I have some time tonight." },
+  { text = "В детстве у нас была собака.", translation = "We had a dog when we were kids." },
+]
+
+[[card]]
+id = "havenot"
+level = "A1"
+slot = "GEN"
+before = "у"
+words = ["нет", "не было", "не будет"]
+slotAfter = true
+glosses = ["I don't have", "you don't have", "he doesn't have", "she doesn't have", "we don't have", "you don't have", "they don't have"]
+explanation = "Someone doesn't have something, literally “by someone there is none”. When negating, the ending changes: у меня есть машина → у меня нет машины. Past: не было, future: не будет."
+examples = [
+  { text = "Извини, у меня сейчас нет наличных.", translation = "Sorry, I don't have any cash on me." },
+  { text = "Завтра у них не будет уроков.", translation = "They won't have any classes tomorrow." },
+]
+
+[[card]]
+id = "name"
+level = "A1"
+slot = "ACC"
+words = ["зовут", "звали"]
+glosses = ["my name is", "your name is", "his name is", "her name is", "our names are", "your name is", "their names are"]
+explanation = "Someone's name is …, literally “they call someone …”. It really is just “they call”: меня зовут на ужин is they're calling me to dinner. Past: его звали Саша, his name was Sasha."
+examples = [
+  { text = "Как тебя зовут? — Меня зовут Аня.", translation = "What's your name? — My name is Anya." },
+  { text = "Нашу первую кошку звали Мурка.", translation = "Our first cat was called Murka." },
+]
+
+[[card]]
+id = "like"
+level = "A1"
+slot = "DAT"
+words = [
+  "нравится", "нравятся", "нравился", "нравилась", "нравилось", "нравились",
+  "понравится", "понравятся", "понравился", "понравилась", "понравилось",
+  "понравились",
+]
+slotAfter = true
+glosses = ["I like", "you like", "he likes", "she likes", "we like", "you like", "they like"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb follows the thing: мне нравятся кошки, I like cats."
+examples = [
+  { text = "Тебе нравится эта песня?", translation = "Do you like this song?" },
+  { text = "Детям очень понравился зоопарк.", translation = "The kids really liked the zoo." },
+]
+
+[[card]]
+id = "need"
+level = "A1"
+slot = "DAT"
+words = ["нужно", "нужна", "нужен", "нужны", "надо"]
+slotAfter = true
+glosses = ["I need", "you need", "he needs", "she needs", "we need", "you need", "they need"]
+explanation = "Someone needs something or needs to, literally “it's needed for someone”. With a thing: мне нужна ручка, I need a pen, literally “a pen is needed by me”."
+examples = [
+  { text = "Нам нужно купить билеты заранее.", translation = "We need to buy tickets in advance." },
+  { text = "Ему срочно нужна твоя помощь.", translation = "He needs your help urgently." },
+]
+
+[[card]]
+id = "may"
+level = "A1"
+slot = "DAT"
+words = ["можно"]
+slotAfter = true
+glosses = ["I'm allowed to", "you're allowed to", "he's allowed to", "she's allowed to", "we're allowed to", "you're allowed to", "they're allowed to"]
+explanation = "Someone is allowed to, literally “it's allowed for someone”. Alone, можно? asks may I?"
+examples = [
+  { text = "Врач сказал, что мне уже можно бегать.", translation = "The doctor said I'm allowed to run now." },
+  { text = "Детям можно посмотреть ещё один мультик?", translation = "Can the kids watch one more cartoon?" },
+]
+
+[[card]]
+id = "mustnt"
+level = "A1"
+slot = "DAT"
+words = ["нельзя"]
+# нельзя не: "can't not", so "must".
+except = ["не"]
+glosses = ["I mustn't", "you mustn't", "he mustn't", "she mustn't", "we mustn't", "you mustn't", "they mustn't"]
+explanation = "Someone mustn't, literally “it's not allowed for someone”. нельзя is a word of its own, not не + можно."
+examples = [
+  { text = "Тебе нельзя поднимать тяжёлое.", translation = "You mustn't lift heavy things." },
+  { text = "Ему нельзя было есть перед анализом.", translation = "He wasn't allowed to eat before the blood test." },
+]
+
+[[card]]
+id = "age"
+level = "A1"
+slot = "DAT"
+words = ["лет", "год", "года"]
+headword = "… лет"
+numbers = true
+# мне подарили её десять лет назад: "ten years ago".
+except = ["назад"]
+glosses = ["I'm … years old", "you're … years old", "he's … years old", "she's … years old", "we're … years old", "you're … years old", "they're … years old"]
+explanation = "Someone's age. The word for years changes with the number: один год, два года, пять лет. To ask: сколько тебе лет? How old are you?"
+examples = [
+  { text = "Моему брату скоро будет пять лет.", translation = "My brother will be five soon." },
+  { text = "Сколько тебе было лет на этой фотографии?", translation = "How old were you in this photo?" },
+]
+
+[[card]]
+id = "hurt"
+level = "A1"
+slot = "GEN"
+before = "у"
+words = ["болит", "болят", "болело", "болела", "болел", "болели", "заболит", "заболят", "заболело"]
+glosses = ["my … hurts", "your … hurts", "his … hurts", "her … hurts", "our … hurts", "your … hurts", "their … hurts"]
+explanation = "Something hurts someone, literally “by someone the head hurts”. For more than one: у меня болят ноги, my legs hurt."
+examples = [
+  { text = "У тебя ещё болит горло?", translation = "Does your throat still hurt?" },
+  { text = "После прогулки у нас болели ноги.", translation = "Our legs hurt after the walk." },
+]
+
+[[card]]
+id = "feel"
+level = "A1"
+slot = "DAT"
+words = [
+  "холодно", "жарко", "тепло", "прохладно", "хорошо", "плохо", "весело",
+  "грустно", "скучно", "интересно", "страшно", "больно", "трудно", "тяжело",
+  "легко", "удобно", "неудобно", "приятно", "неприятно", "понятно",
+  "непонятно", "стыдно", "обидно", "смешно", "странно", "спокойно", "одиноко",
+  "душно", "неловко",
+]
+notBeforeVerb = true
+# {literal} is the word's own literal reading, {others} three other words.
+explanation = "How someone feels{literal}. Other feelings work the same way: {others}."
+others = ["холодно", "скучно", "страшно", "интересно"]
+examples = [
+  { text = "Закрой окно, пожалуйста, мне холодно.", translation = "Close the window, please, I'm cold." },
+  { text = "Ей стало плохо в метро.", translation = "She felt (became) unwell on the metro." },
+]
+
+[card.meanings]
+"холодно" = { gloss = "I'm cold", literal = "it's cold for someone" }
+"жарко" = { gloss = "I'm hot", literal = "it's hot for someone" }
+"тепло" = { gloss = "I'm warm", literal = "it's warm for someone" }
+"прохладно" = { gloss = "I'm chilly", literal = "it's cool for someone" }
+"хорошо" = { gloss = "I feel good", literal = "it's good for someone" }
+"плохо" = { gloss = "I feel unwell", literal = "it's bad for someone" }
+"весело" = { gloss = "I'm having fun", literal = "it's fun for someone" }
+"грустно" = { gloss = "I'm sad", literal = "it's sad for someone" }
+"скучно" = { gloss = "I'm bored", literal = "it's boring for someone" }
+"интересно" = { gloss = "I'm curious", literal = "it's interesting for someone" }
+"страшно" = { gloss = "I'm scared", literal = "it's scary for someone" }
+"больно" = { gloss = "it hurts me", literal = "it's painful for someone" }
+"трудно" = "it's hard for me"
+"тяжело" = { gloss = "it's hard for me", literal = "it's heavy for someone" }
+"легко" = "it's easy for me"
+"удобно" = { gloss = "it suits me", literal = "it's convenient for someone" }
+"неудобно" = { gloss = "I feel awkward", literal = "it's inconvenient for someone" }
+"приятно" = { gloss = "I'm pleased", literal = "it's pleasant for someone" }
+"неприятно" = { gloss = "I don't like it", literal = "it's unpleasant for someone" }
+"понятно" = "it's clear to me"
+"непонятно" = { gloss = "I don't get it", literal = "it's unclear to someone" }
+"стыдно" = { gloss = "I'm ashamed", literal = "it's shameful for someone" }
+"обидно" = { gloss = "I feel hurt", literal = "it's hurtful for someone" }
+"смешно" = { gloss = "I find it funny", literal = "it's funny to someone" }
+"странно" = { gloss = "I find it strange", literal = "it's strange to someone" }
+"спокойно" = { gloss = "I feel calm", literal = "it's calm for someone" }
+"одиноко" = { gloss = "I feel lonely", literal = "it's lonely for someone" }
+"душно" = { gloss = "I can't breathe, it's stuffy", literal = "it's stuffy for someone" }
+"неловко" = { gloss = "I feel awkward", literal = "it's awkward for someone" }
+
+[[card]]
+id = "want"
+level = "A2"
+slot = "DAT"
+words = ["хочется", "хотелось", "захочется", "захотелось"]
+glosses = ["I feel like", "you feel like", "he feels like", "she feels like", "we feel like", "you feel like", "they feel like"]
+explanation = "Someone feels like doing something. Softer than я хочу, I want."
+examples = [
+  { text = "После обеда мне всегда хочется спать.", translation = "I always feel sleepy after lunch." },
+  { text = "Ей вдруг захотелось на море.", translation = "She suddenly felt like going to the seaside." },
+]
+
+[[card]]
+id = "time"
+level = "A2"
+slot = "DAT"
+words = ["пора"]
+slotAfter = true
+glosses = ["it's time for me to", "it's time for you to", "it's time for him to", "it's time for her to", "it's time for us to", "it's time for you to", "it's time for them to"]
+explanation = "It's time for someone to go or to do something. Alone, мне пора is I have to go."
+examples = [
+  { text = "Извини, мне уже пора.", translation = "Sorry, I have to go." },
+  { text = "Детям пора спать.", translation = "It's time for the kids to go to bed." },
+]
+
+[[card]]
+id = "sorry"
+level = "A2"
+slot = "DAT"
+words = ["жаль", "жалко"]
+headword = "жаль"
+glosses = ["I'm sorry", "you're sorry", "he's sorry", "she's sorry", "we're sorry", "you're sorry", "they're sorry"]
+explanation = "Someone is sorry, literally “it's a pity for someone”. With someone after it: мне жаль кота, I feel sorry for the cat."
+examples = [
+  { text = "Мне очень жаль, что я опоздал.", translation = "I'm very sorry I was late." },
+  { text = "Ей было жалко выбрасывать старые письма.", translation = "She couldn't bring herself to throw away the old letters." },
+]
+
+[[card]]
+id = "seem"
+level = "A2"
+slot = "DAT"
+words = ["кажется", "казалось", "покажется", "показалось"]
+slotAfter = true
+glosses = ["I think", "you think", "he thinks", "she thinks", "we think", "you think", "they think"]
+explanation = "Someone thinks so, literally “it seems to someone”: a soft way to give an opinion."
+examples = [
+  { text = "Мне кажется, мы заблудились.", translation = "I think we're lost." },
+  { text = "Ему показалось, что кто-то постучал.", translation = "He thought someone knocked." },
+]
+
+[[card]]
+id = "nothing"
+level = "B1"
+slot = "DAT"
+words = ["нечего", "некого", "негде", "некуда", "некогда"]
+# {someone} is the word's gloss said of someone. Of the two "nowhere" words,
+# некуда isn't in others and негде stands last, so neither names the other.
+explanation = "{someone}{literal}. The same pattern with other question words: {others}. Stress on не́-, unlike ничего́."
+others = ["нечего", "некого", "некогда", "негде"]
+examples = [
+  { text = "Извини, мне сейчас некогда.", translation = "Sorry, I don't have time right now." },
+  { text = "Ему было некуда идти.", translation = "He had nowhere to go." },
+]
+
+[card.meanings]
+"нечего" = { gloss = "I have nothing to …", literal = "there's nothing for someone to …" }
+"некого" = { gloss = "I have nobody to …", literal = "there's nobody for someone to …" }
+"негде" = { gloss = "I have nowhere to …", literal = "there's nowhere for someone to …" }
+"некуда" = { gloss = "I have nowhere to go", literal = "there's nowhere for someone to go" }
+"некогда" = { gloss = "I have no time to …", literal = "there's no time for someone to …" }
+
+[[card]]
+id = "managed"
+level = "B1"
+slot = "DAT"
+words = ["удалось", "удаётся", "удастся", "удавалось"]
+glosses = ["I managed to", "you managed to", "he managed to", "she managed to", "we managed to", "you managed to", "they managed to"]
+explanation = "Someone managed to, literally “it succeeded for someone”."
+examples = [
+  { text = "Нам наконец удалось найти квартиру.", translation = "We finally managed to find a flat." },
+  { text = "Ей редко удаётся уйти с работы вовремя.", translation = "She rarely manages to leave work on time." },
+]
+
+[[card]]
+id = "hadto"
+level = "B1"
+slot = "DAT"
+words = ["пришлось", "придётся", "приходится", "приходилось"]
+glosses = ["I had to", "you had to", "he had to", "she had to", "we had to", "you had to", "they had to"]
+explanation = "Someone had to, with no choice, literally “it fell to someone”. Future: придётся, will have to."
+examples = [
+  { text = "Пошёл дождь, и нам пришлось вернуться.", translation = "It started raining and we had to turn back." },
+  { text = "Завтра тебе придётся встать пораньше.", translation = "You'll have to get up early tomorrow." },
+]
+
+[[card]]
+id = "luck"
+level = "B1"
+slot = "DAT"
+words = ["повезло", "везёт", "повезёт", "везло"]
+glosses = ["I was lucky", "you were lucky", "he was lucky", "she was lucky", "we were lucky", "you were lucky", "they were lucky"]
+explanation = "Someone was lucky. In the present: тебе везёт! you're lucky!"
+examples = [
+  { text = "Тебе повезло, что ты успел на автобус.", translation = "You were lucky to catch the bus." },
+  { text = "Ему вечно везёт в картах.", translation = "He's always lucky at cards." },
+]
+
+[[card]]
+id = "works"
+level = "B1"
+slot = "GEN"
+before = "у"
+words = [
+  "получается", "получаются", "получилось", "получился", "получилась",
+  "получились", "получится", "получатся", "получалось",
+]
+glosses = ["it's working out for me", "it's working out for you", "it's working out for him", "it's working out for her", "it's working out for us", "it's working out for you", "it's working out for them"]
+explanation = "Something is working out for someone, literally “it's coming out for someone”. у меня получилось! I did it!; не получается, I can't get it to work."
+examples = [
+  { text = "Смотри, у меня получилось!", translation = "Look, I did it!" },
+  { text = "Не переживай, у тебя всё получится.", translation = "Don't worry, it'll all work out for you." },
+]
+
+[[card]]
+id = "suits"
+level = "A2"
+slot = "DAT"
+words = ["идёт", "идут", "шёл", "шла", "шло", "шли", "пойдёт", "пойдут"]
+glosses = ["it suits me", "it suits you", "it suits him", "it suits her", "it suits us", "it suits you", "it suits them"]
+explanation = "Something suits someone, literally “it goes to someone”."
+examples = [
+  { text = "Тебе очень идёт этот свитер.", translation = "That sweater really suits you." },
+  { text = "Ему не идут короткие стрижки.", translation = "Short haircuts don't suit him." },
+]
+
+[[card]]
+id = "care"
+level = "A2"
+slot = "DAT"
+words = ["всё равно"]
+# я тебе всё равно позвоню: "I'll call you anyway".
+notBeforeVerb = true
+glosses = ["I don't care", "you don't care", "he doesn't care", "she doesn't care", "we don't care", "you don't care", "they don't care"]
+explanation = "Someone doesn't care or doesn't mind, literally “it's all the same to someone”. Without a person, всё равно means anyway."
+examples = [
+  { text = "Чай или кофе? — Мне всё равно.", translation = "Tea or coffee? — I don't mind." },
+  { text = "Ему всё равно, что о нём думают.", translation = "He doesn't care what people think of him." },
+]
+
+[[card]]
+id = "lazy"
+level = "A2"
+slot = "DAT"
+words = ["лень"]
+glosses = ["I can't be bothered", "you can't be bothered", "he can't be bothered", "she can't be bothered", "we can't be bothered", "you can't be bothered", "they can't be bothered"]
+explanation = "Someone can't be bothered. On its own, лень is laziness."
+examples = [
+  { text = "Сегодня мне лень даже встать с дивана.", translation = "Today I can't even be bothered to get off the couch." },
+  { text = "Ему было лень идти в магазин.", translation = "He couldn't be bothered to go to the shop." },
+]
+
+[[card]]
+id = "dream"
+level = "B1"
+slot = "DAT"
+words = [
+  "снится", "снятся", "снился", "снилась", "снилось", "снились",
+  "приснится", "приснятся", "приснился", "приснилась", "приснилось",
+  "приснились",
+]
+glosses = ["I dream of", "you dream of", "he dreams of", "she dreams of", "we dream of", "you dream of", "they dream of"]
+explanation = "Someone dreams of something, literally “it appears to someone in a dream”. мне приснился сон, I had a dream."
+examples = [
+  { text = "Мне сегодня приснился странный сон.", translation = "I had a strange dream last night." },
+  { text = "Ему часто снится родной город.", translation = "He often dreams of his hometown." },
+]
+
+[[card]]
+id = "notnow"
+level = "B1"
+slot = "DAT"
+words = ["не до"]
+headword = "не до этого"
+# мне не до конца понятно: "not entirely clear to me".
+except = ["конца"]
+# What someone isn't up for: не до этого, не до разговоров.
+withNext = true
+glosses = ["I'm not up for that", "you're not up for that", "he's not up for that", "she's not up for that", "we're not up for that", "you're not up for that", "they're not up for that"]
+explanation = "Someone isn't up for something, literally “it's not the time for it for someone”."
+examples = [
+  { text = "Прости, мне сейчас не до разговоров.", translation = "Sorry, I'm not up for talking right now." },
+  { text = "После экзамена ему было не до праздника.", translation = "After the exam he was in no mood to celebrate." },
+]
+
+[[card]]
+id = "nochoice"
+level = "B1"
+slot = "DAT"
+words = ["ничего не оставалось", "ничего не остаётся", "ничего не останется"]
+glosses = ["I had no choice but", "you had no choice but", "he had no choice but", "she had no choice but", "we had no choice but", "you had no choice but", "they had no choice but"]
+explanation = "Someone had no choice, literally “nothing was left to someone”."
+examples = [
+  { text = "Нам ничего не оставалось, как согласиться.", translation = "We had no choice but to agree." },
+  { text = "Ему ничего не оставалось, кроме как ждать.", translation = "He had no choice but to wait." },
+]

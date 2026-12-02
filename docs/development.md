@@ -10,7 +10,7 @@ How the repo is laid out, how to run the server from source, and what it serves.
 | `apps/importer` (`@dict/importer`) | builds `data/<pair>.sqlite` from a wiktextract dump |
 | `packages/core` (`@dict/core`) | the dictionary file format both share: schema, `lookupKey`, opening and creating files |
 | `spec/` | what any implementation needs as data: the dictionary file format (`dictionary/`: `schema.sql`, `format.json`, `lookupKey` test vectors) and the language record's JSON Schema (`language.schema.json`, written by `bun run spec`) |
-| `languages/<lang>/` | per-language data: `language.toml` (the importer's and the server's settings; keys in `spec/language.schema.json`), `grammar.tsv`, what its labels mean (`labels.toml`), the language's decisions and their reasons (`profile.md`), benchmark gold data. `languages/labels.<target>.toml` names the labels every language shares |
+| `languages/<lang>/` | per-language data: `language.toml` (the importer's and the server's settings; keys in `spec/language.schema.json`), `grammar.tsv`, construction cards (`constructions.toml`: patterns such as Russian `мне нравится` "I like", shown first when the sentence matches), what its labels mean (`labels.toml`), the language's decisions and their reasons (`profile.md`), benchmark gold data. `languages/labels.<target>.toml` names the labels every language shares |
 | `data/` | dictionary files, raw dumps and the identity key (gitignored) |
 
 The importer and the server only share `@dict/core`; `boundaries.test.ts` fails on any other import between them (the server's tests may use the importer to build dictionaries). Run every script from the repo root: `data/` and `.env` are read from the working directory.

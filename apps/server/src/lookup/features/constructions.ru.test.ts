@@ -1,0 +1,167 @@
+import { assert, describe, it } from "@effect/vitest";
+import { lookupWord } from "../lookup.ts";
+import { languageOf } from "../testing/dictionary.ts";
+import { russian } from "../testing/russian.ts";
+
+/** The construction card shown first for `word` in `context`, with its gloss and match. */
+const card = (word: string, context: string) => {
+  const [first] = lookupWord(
+    russian,
+    languageOf("ru_en"),
+    word,
+    context,
+  ).entries;
+  return first?.match === undefined || first.pos !== "X"
+    ? undefined
+    : {
+        lemma: first.lemma,
+        gloss: first.senses[0]!.glosses[0],
+        match: first.match,
+      };
+};
+
+const lemma = (word: string, context: string) => card(word, context)?.lemma;
+
+describe("construction cards", () => {
+  it("shows the card for the pronoun in the slot, from any of its words", () => {
+    assert.deepStrictEqual(card("нравится", "Тебе нравится эта песня?"), {
+      lemma: "тебе нравится",
+      gloss: "you like",
+      match: ["Тебе нравится"],
+    });
+    assert.strictEqual(
+      lemma("Тебе", "Тебе нравится эта песня?"),
+      "тебе нравится",
+    );
+    assert.strictEqual(lemma("песня", "Тебе нравится эта песня?"), undefined);
+    // Any form the card lists, and a few words between.
+    assert.strictEqual(
+      lemma("понравился", "Ему очень понравился зоопарк."),
+      "ему нравится",
+    );
+    assert.strictEqual(lemma("пора", "Извини, мне уже пора."), "мне пора");
+    assert.strictEqual(
+      lemma("удастся", "Тебе обязательно удастся."),
+      "тебе удалось",
+    );
+    // Not a word that isn't one of the file's `between`.
+    assert.strictEqual(lemma("пора", "Мне нравится эта пора года."), undefined);
+  });
+
+  it("takes the slot after the words only where the card allows it", () => {
+    assert.strictEqual(lemma("Нравится", "Нравится тебе?"), "тебе нравится");
+    assert.strictEqual(lemma("Есть", "Есть у тебя время?"), "у тебя есть");
+    assert.strictEqual(lemma("везёт", "Курьер везёт нам заказ."), undefined);
+    // Not where the slot has a card's words after it: this `есть` is `то есть`.
+    assert.strictEqual(
+      lemma("есть", "Решали вместе, то есть у меня не было контроля."),
+      undefined,
+    );
+    assert.strictEqual(
+      lemma("нужно", "Это письмо нужно отдать ему."),
+      undefined,
+    );
+  });
+
+  it("takes the pronoun's form after a preposition, and folds ё", () => {
+    assert.deepStrictEqual(card("есть", "У него есть машина."), {
+      lemma: "у него есть",
+      gloss: "he has",
+      match: ["У него есть"],
+    });
+    // `его` after `у` is "his": the pronoun would be `него`.
+    assert.strictEqual(lemma("есть", "У его брата есть машина."), undefined);
+    assert.strictEqual(lemma("нет", "У нее нет времени."), "у неё нет");
+  });
+
+  it("prefers the card with more words", () => {
+    assert.deepStrictEqual(card("было", "У меня не было денег."), {
+      lemma: "у меня нет",
+      gloss: "I don't have",
+      match: ["У меня не было"],
+    });
+    assert.strictEqual(
+      lemma("было", "У меня было много денег."),
+      "у меня есть",
+    );
+  });
+
+  it("matches only the forms the card lists", () => {
+    assert.strictEqual(
+      lemma("болит", "У тебя ещё болит горло?"),
+      "у тебя болит",
+    );
+    assert.strictEqual(
+      lemma("болеет", "У нас в офисе половина людей болеет."),
+      undefined,
+    );
+  });
+
+  it("gives each word of a card with meanings its own headword and gloss", () => {
+    assert.deepStrictEqual(card("холодно", "Закрой окно, мне холодно."), {
+      lemma: "мне холодно",
+      gloss: "I'm cold",
+      match: ["мне холодно"],
+    });
+    assert.deepStrictEqual(card("плохо", "Ей стало плохо в метро."), {
+      lemma: "ей плохо",
+      gloss: "she feels unwell",
+      match: ["Ей", "плохо"],
+    });
+    // Each word explains its own literal reading, and names others.
+    const [fun] = lookupWord(
+      russian,
+      languageOf("ru_en"),
+      "весело",
+      "Нам было очень весело.",
+    ).entries;
+    assert.strictEqual(
+      fun!.senses[1]!.glosses[0],
+      "How someone feels, literally “it's fun for someone”. Other feelings work the same way: мне холодно, I'm cold; мне скучно, I'm bored; мне страшно, I'm scared.",
+    );
+    // A verb after it makes it an adverb: "they answered him well".
+    assert.strictEqual(lemma("хорошо", "Ему хорошо ответили."), undefined);
+    assert.strictEqual(lemma("равно", "Я тебе всё равно позвоню."), undefined);
+    assert.strictEqual(
+      lemma("равно", "Я тебе всё равно завтра позвоню."),
+      undefined,
+    );
+    assert.strictEqual(lemma("равно", "Мне всё равно."), "мне всё равно");
+  });
+
+  it("stops at the card's exceptions", () => {
+    assert.strictEqual(
+      lemma("нельзя", "Тебе нельзя поднимать тяжёлое."),
+      "тебе нельзя",
+    );
+    assert.strictEqual(lemma("нельзя", "Ему нельзя не помочь."), undefined);
+    // Past words that may stand between: "he had to help".
+    assert.strictEqual(
+      lemma("нельзя", "Ему нельзя было не помочь."),
+      undefined,
+    );
+    assert.strictEqual(
+      lemma("нельзя", "Ему нельзя было поднимать тяжёлое."),
+      "ему нельзя",
+    );
+    assert.deepStrictEqual(card("этого", "Мне сейчас не до этого."), {
+      lemma: "мне не до этого",
+      gloss: "I'm not up for that",
+      match: ["Мне", "не до этого"],
+    });
+    assert.strictEqual(lemma("до", "Мне не до конца понятно."), undefined);
+  });
+
+  it("lets numbers stand between the slot and the words of an age", () => {
+    assert.deepStrictEqual(card("лет", "Мне двадцать лет."), {
+      lemma: "мне … лет",
+      gloss: "I'm … years old",
+      match: ["Мне двадцать лет"],
+    });
+    assert.strictEqual(lemma("лет", "Ему 20 лет."), "ему … лет");
+    assert.strictEqual(
+      lemma("лет", "Мне подарили книгу десять лет назад."),
+      undefined,
+    );
+  });
+});
