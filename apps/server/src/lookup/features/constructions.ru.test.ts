@@ -108,6 +108,17 @@ describe("construction cards", () => {
       gloss: "she feels unwell",
       match: ["Ей", "плохо"],
     });
+    // Each word explains its own literal reading, and names others.
+    const [fun] = lookupWord(
+      russian,
+      languageOf("ru_en"),
+      "весело",
+      "Нам было очень весело.",
+    ).entries;
+    assert.strictEqual(
+      fun!.senses[0]!.glosses[1],
+      "How someone feels, literally “it's fun for someone”. Other feelings work the same way: мне холодно, I'm cold; мне скучно, I'm bored; мне страшно, I'm scared.",
+    );
     // A verb after it makes it an adverb: "they answered him well".
     assert.strictEqual(lemma("хорошо", "Ему хорошо ответили."), undefined);
     assert.strictEqual(lemma("равно", "Я тебе всё равно позвоню."), undefined);

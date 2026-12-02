@@ -179,42 +179,44 @@ words = [
   "душно", "неловко",
 ]
 notBeforeVerb = true
-explanation = "How someone feels, literally “it's cold for someone”. Other feelings work the same way: мне скучно, I'm bored; мне страшно, I'm scared; мне интересно, I'm curious."
+# {literal} is the word's own literal reading, {others} three other words.
+explanation = "How someone feels{literal}. Other feelings work the same way: {others}."
+others = ["холодно", "скучно", "страшно", "интересно"]
 examples = [
   { text = "Закрой окно, пожалуйста, мне холодно.", translation = "Close the window, please, I'm cold." },
   { text = "Ей стало плохо в метро.", translation = "She felt (became) unwell on the metro." },
 ]
 
 [card.meanings]
-"холодно" = "I'm cold"
-"жарко" = "I'm hot"
-"тепло" = "I'm warm"
-"прохладно" = "I'm chilly"
-"хорошо" = "I feel good"
-"плохо" = "I feel unwell"
-"весело" = "I'm having fun"
-"грустно" = "I'm sad"
-"скучно" = "I'm bored"
-"интересно" = "I'm curious"
-"страшно" = "I'm scared"
-"больно" = "it hurts me"
+"холодно" = { gloss = "I'm cold", literal = "it's cold for someone" }
+"жарко" = { gloss = "I'm hot", literal = "it's hot for someone" }
+"тепло" = { gloss = "I'm warm", literal = "it's warm for someone" }
+"прохладно" = { gloss = "I'm chilly", literal = "it's cool for someone" }
+"хорошо" = { gloss = "I feel good", literal = "it's good for someone" }
+"плохо" = { gloss = "I feel unwell", literal = "it's bad for someone" }
+"весело" = { gloss = "I'm having fun", literal = "it's fun for someone" }
+"грустно" = { gloss = "I'm sad", literal = "it's sad for someone" }
+"скучно" = { gloss = "I'm bored", literal = "it's boring for someone" }
+"интересно" = { gloss = "I'm curious", literal = "it's interesting for someone" }
+"страшно" = { gloss = "I'm scared", literal = "it's scary for someone" }
+"больно" = { gloss = "it hurts me", literal = "it's painful for someone" }
 "трудно" = "it's hard for me"
-"тяжело" = "it's hard for me"
+"тяжело" = { gloss = "it's hard for me", literal = "it's heavy for someone" }
 "легко" = "it's easy for me"
-"удобно" = "it suits me"
-"неудобно" = "I feel awkward"
-"приятно" = "I'm pleased"
-"неприятно" = "I don't like it"
+"удобно" = { gloss = "it suits me", literal = "it's convenient for someone" }
+"неудобно" = { gloss = "I feel awkward", literal = "it's inconvenient for someone" }
+"приятно" = { gloss = "I'm pleased", literal = "it's pleasant for someone" }
+"неприятно" = { gloss = "I don't like it", literal = "it's unpleasant for someone" }
 "понятно" = "it's clear to me"
-"непонятно" = "I don't get it"
-"стыдно" = "I'm ashamed"
-"обидно" = "I feel hurt"
-"смешно" = "I find it funny"
-"странно" = "I find it strange"
-"спокойно" = "I feel calm"
-"одиноко" = "I feel lonely"
-"душно" = "I can't breathe, it's stuffy"
-"неловко" = "I feel awkward"
+"непонятно" = { gloss = "I don't get it", literal = "it's unclear to someone" }
+"стыдно" = { gloss = "I'm ashamed", literal = "it's shameful for someone" }
+"обидно" = { gloss = "I feel hurt", literal = "it's hurtful for someone" }
+"смешно" = { gloss = "I find it funny", literal = "it's funny to someone" }
+"странно" = { gloss = "I find it strange", literal = "it's strange to someone" }
+"спокойно" = { gloss = "I feel calm", literal = "it's calm for someone" }
+"одиноко" = { gloss = "I feel lonely", literal = "it's lonely for someone" }
+"душно" = { gloss = "I can't breathe, it's stuffy", literal = "it's stuffy for someone" }
+"неловко" = { gloss = "I feel awkward", literal = "it's awkward for someone" }
 
 [[card]]
 id = "want"
@@ -272,18 +274,19 @@ id = "nothing"
 level = "B1"
 slot = "DAT"
 words = ["нечего", "некого", "негде", "некуда", "некогда"]
-explanation = "Someone has nothing to …, literally “there's nothing for someone to …”. Also некого nobody, негде nowhere, некогда no time. Stress on не́-, unlike ничего́."
+explanation = "Someone has nothing, nobody, nowhere or no time to do something{literal}. The others: {others}. Stress on не́-, unlike ничего́."
+others = ["нечего", "некого", "негде", "некогда"]
 examples = [
   { text = "Извини, мне сейчас некогда.", translation = "Sorry, I don't have time right now." },
   { text = "Ему было некуда идти.", translation = "He had nowhere to go." },
 ]
 
 [card.meanings]
-"нечего" = "I have nothing to"
-"некого" = "I have nobody to"
-"негде" = "I have nowhere to"
-"некуда" = "I have nowhere to go"
-"некогда" = "I have no time to"
+"нечего" = { gloss = "I have nothing to", literal = "there's nothing for someone to …" }
+"некого" = { gloss = "I have nobody to", literal = "there's nobody for someone to …" }
+"негде" = { gloss = "I have nowhere to", literal = "there's nowhere for someone to …" }
+"некуда" = { gloss = "I have nowhere to go", literal = "there's nowhere for someone to go" }
+"некогда" = { gloss = "I have no time to", literal = "there's no time for someone to …" }
 
 [[card]]
 id = "managed"

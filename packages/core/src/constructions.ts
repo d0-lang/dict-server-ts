@@ -37,6 +37,8 @@ const Slot = Schema.Struct({
   afterPreposition: Schema.optionalKey(Words),
 });
 
+const Meaning = Schema.Struct({ gloss: Text, literal: Text });
+
 const Card = Schema.Struct({
   id: Text,
   /** CEFR level, for whoever edits the file. */
@@ -57,9 +59,18 @@ const Card = Schema.Struct({
   /**
    * Instead of `glosses`: the English for the first person, by word, each word
    * its own headword (`холодно` "I'm cold" makes `мне холодно`, `тебе
-   * холодно` "you're cold").
+   * холодно` "you're cold"). A word may also give its literal reading
+   * (`{ gloss = "I'm having fun", literal = "it's fun for someone" }`), which
+   * `{literal}` in the explanation shows.
    */
-  meanings: Schema.optionalKey(Schema.Record(Text, Text)),
+  meanings: Schema.optionalKey(
+    Schema.Record(Text, Schema.Union([Text, Meaning])),
+  ),
+  /**
+   * Words of `meanings` that `{others}` in the explanation names, the first
+   * three other than the word itself (`мне скучно, I'm bored; ...`).
+   */
+  others: Schema.optionalKey(Words),
   /** The slot may also stand right after the words (`есть у тебя`). */
   slotAfter: Schema.optionalKey(Schema.Boolean),
   /** Numbers may stand between the slot and the words (`мне двадцать лет`). */
@@ -71,6 +82,12 @@ const Card = Schema.Struct({
    * else: `ему хорошо ответили` is "they answered him well".
    */
   notBeforeVerb: Schema.optionalKey(Schema.Boolean),
+  /**
+   * What the card means and how it's built, the same for every person. In a
+   * card with `meanings`, `{literal}` is the word's literal reading
+   * (`, literally “it's fun for someone”`, nothing for a word without one)
+   * and `{others}` other words of the card (`others`).
+   */
   explanation: Text.check(Schema.isMaxLength(1000)),
   examples: Schema.Array(Example).check(Schema.isMaxLength(3)),
 });
@@ -87,6 +104,9 @@ const File = Schema.Struct({
   card: Schema.Array(Card),
 });
 export type Constructions = typeof File.Type;
+
+/** How many words `{others}` names. */
+const OTHERS = 3;
 
 export const constructionsFile = (code: string, dir = LANGUAGES_DIR) =>
   join(dir, code, "constructions.toml");
@@ -145,6 +165,23 @@ export const readConstructions = (
       Object.keys(card.meanings).join("\n") !== card.words.join("\n")
     ) {
       fail(`card ${card.id}: meanings must list the words, in order`);
+    }
+    if (card.explanation.includes("{others}") !== (card.others !== undefined)) {
+      fail(
+        `card ${card.id}: {others} in the explanation needs others, and others {others}`,
+      );
+    }
+    if (
+      card.others !== undefined &&
+      (card.others.length < OTHERS + 1 ||
+        card.others.some((word) => card.meanings?.[word] === undefined))
+    ) {
+      fail(
+        `card ${card.id}: others must be ${OTHERS + 1} or more words of meanings`,
+      );
+    }
+    if (card.explanation.includes("{literal}") && card.meanings === undefined) {
+      fail(`card ${card.id}: {literal} in the explanation needs meanings`);
     }
   }
   return parsed;
@@ -219,6 +256,35 @@ export type ConstructionEntry = {
   readonly examples: ReadonlyArray<SenseExample>;
 };
 
+const glossOf = (meaning: string | typeof Meaning.Type) =>
+  typeof meaning === "string" ? meaning : meaning.gloss;
+
+/**
+ * The explanation of `card` for `word` of its `meanings`: its literal reading
+ * and the card's other words filled in.
+ */
+const explain = (
+  file: Constructions,
+  card: ConstructionCard,
+  word: string | undefined,
+): string => {
+  if (card.meanings === undefined || word === undefined) {
+    return card.explanation;
+  }
+  const meaning = card.meanings[word]!;
+  const literal =
+    typeof meaning === "string" ? "" : `, literally “${meaning.literal}”`;
+  const first = slotForms(file, card)[0]!;
+  const others = (card.others ?? [])
+    .filter((other) => other !== word)
+    .slice(0, OTHERS)
+    .map((other) => `${first} ${other}, ${glossOf(card.meanings![other]!)}`)
+    .join("; ");
+  return card.explanation
+    .replaceAll("{literal}", literal)
+    .replaceAll("{others}", others);
+};
+
 /** One entry per card and person, and per word of a card with `meanings`. */
 export const constructionEntries = (
   file: Constructions,
@@ -227,12 +293,12 @@ export const constructionEntries = (
     file.persons.flatMap((_, person) => {
       const entry = (word: string | undefined, gloss: string) => ({
         lemma: constructionLemma(file, card, person, word),
-        glosses: [gloss, card.explanation],
+        glosses: [gloss, explain(file, card, word)],
         examples: card.examples,
       });
       return card.meanings !== undefined
-        ? Object.entries(card.meanings).map(([word, first]) =>
-            entry(word, personGloss(first, person)),
+        ? Object.entries(card.meanings).map(([word, meaning]) =>
+            entry(word, personGloss(glossOf(meaning), person)),
           )
         : [entry(undefined, card.glosses![person]!)];
     }),
