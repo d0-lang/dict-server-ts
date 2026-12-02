@@ -307,28 +307,33 @@ const byWordFrequency = (
       else list.push(row);
     }
     const lists = [...words.values()];
-    const anyRelated = lists.some((list, i) =>
-      lists
-        .slice(i + 1)
-        .some((other) =>
-          list.some((a) => other.some((b) => related(db, key, a, b))),
+    // A word's weighed count; a guess from its headword (no form count) is
+    // no reason to rank it up, but, at most the whole headword's, can be
+    // passed.
+    const weight = (list: ReadonlyArray<RankedRow>, guess: boolean) =>
+      Math.max(
+        0,
+        ...list.map((row) =>
+          row.frequency === null || (row.formCount === null && !guess)
+            ? 0
+            : row.frequency / Math.sqrt(row.formCount ?? 1),
         ),
-    );
-    if (lists.length < 2 || anyRelated) {
+      );
+    // Only a word after the first with a count of its own can move up
+    // (none without word counts), so the others need no `related` queries.
+    const canMove = lists.slice(1).some((list) => weight(list, false) > 0);
+    const anyRelated =
+      canMove &&
+      lists.some((list, i) =>
+        lists
+          .slice(i + 1)
+          .some((other) =>
+            list.some((a) => other.some((b) => related(db, key, a, b))),
+          ),
+      );
+    if (!canMove || anyRelated) {
       out.push(...rows.slice(start, end));
     } else {
-      // A word's weighed count; a guess from its headword (no form count) is
-      // no reason to rank it up, but, at most the whole headword's, can be
-      // passed.
-      const weight = (list: ReadonlyArray<RankedRow>, guess: boolean) =>
-        Math.max(
-          0,
-          ...list.map((row) =>
-            row.frequency === null || (row.formCount === null && !guess)
-              ? 0
-              : row.frequency / Math.sqrt(row.formCount ?? 1),
-          ),
-        );
       // Next, the import order's next word, unless another of its case is
       // clearly more common.
       while (lists.length > 0) {
