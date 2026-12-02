@@ -116,7 +116,7 @@ describe("construction cards", () => {
       "Нам было очень весело.",
     ).entries;
     assert.strictEqual(
-      fun!.senses[0]!.glosses[1],
+      fun!.senses[1]!.glosses[0],
       "How someone feels, literally “it's fun for someone”. Other feelings work the same way: мне холодно, I'm cold; мне скучно, I'm bored; мне страшно, I'm scared.",
     );
     // A verb after it makes it an adverb: "they answered him well".

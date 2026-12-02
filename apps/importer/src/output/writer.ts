@@ -475,7 +475,7 @@ export const makeWriter = (
    * whole headword (`у тебя есть`), which the server builds from the match.
    */
   const insertExampleSense = sqlite.prepare(
-    "INSERT INTO senses (entry_id, idx, glosses, see, examples) VALUES (?, 0, ?, NULL, ?)",
+    "INSERT INTO senses (entry_id, idx, glosses, see, examples) VALUES (?, ?, ?, NULL, ?)",
   );
   sqlite.transaction(() => {
     for (const entry of constructions) {
@@ -491,12 +491,15 @@ export const makeWriter = (
         null,
       );
       insertForm.run(lookupKey(entry.lemma), id, FormSource.Lemma);
-      insertExampleSense.run(
-        id,
-        JSON.stringify(entry.glosses),
-        entry.examples.length > 0 ? JSON.stringify(entry.examples) : null,
-      );
-      counts.senses++;
+      entry.senses.forEach((sense, idx) => {
+        insertExampleSense.run(
+          id,
+          idx,
+          JSON.stringify(sense.glosses),
+          sense.examples !== undefined ? JSON.stringify(sense.examples) : null,
+        );
+        counts.senses++;
+      });
       counts.entries++;
     }
   })();

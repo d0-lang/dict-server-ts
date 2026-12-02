@@ -271,9 +271,15 @@ const subjectGloss = (
 
 export type ConstructionEntry = {
   readonly lemma: string;
-  /** The gloss, then the card's explanation. */
-  readonly glosses: ReadonlyArray<string>;
-  readonly examples: ReadonlyArray<SenseExample>;
+  /**
+   * The person's gloss, then the card's explanation with its examples: two
+   * senses, which read better than one sense of both (`he doesn't care;
+   * Someone doesn't care ...`).
+   */
+  readonly senses: ReadonlyArray<{
+    readonly glosses: ReadonlyArray<string>;
+    readonly examples?: ReadonlyArray<SenseExample>;
+  }>;
 };
 
 const glossOf = (meaning: string | typeof Meaning.Type) =>
@@ -315,8 +321,13 @@ export const constructionEntries = (
     file.persons.flatMap((_, person) => {
       const entry = (word: string | undefined, gloss: string) => ({
         lemma: constructionLemma(file, card, person, word),
-        glosses: [gloss, explain(file, card, word)],
-        examples: card.examples,
+        senses: [
+          { glosses: [gloss] },
+          {
+            glosses: [explain(file, card, word)],
+            ...(card.examples.length > 0 ? { examples: card.examples } : {}),
+          },
+        ],
       });
       return card.meanings !== undefined
         ? Object.entries(card.meanings).map(([word, meaning]) =>

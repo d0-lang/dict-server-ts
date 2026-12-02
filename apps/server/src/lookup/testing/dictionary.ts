@@ -109,9 +109,16 @@ export const withConstructions = (
       "INSERT INTO entries VALUES (?, ?, 'X', ?, 0, ?, NULL, NULL)",
       [id, entry.lemma, CONSTRUCTION_SOURCE_POS, caseClass(entry.lemma)],
     );
-    db.$client.run(
-      "INSERT INTO senses (entry_id, idx, glosses, examples) VALUES (?, 0, ?, ?)",
-      [id, JSON.stringify(entry.glosses), JSON.stringify(entry.examples)],
+    entry.senses.forEach((sense, idx) =>
+      db.$client.run(
+        "INSERT INTO senses (entry_id, idx, glosses, examples) VALUES (?, ?, ?, ?)",
+        [
+          id,
+          idx,
+          JSON.stringify(sense.glosses),
+          sense.examples !== undefined ? JSON.stringify(sense.examples) : null,
+        ],
+      ),
     );
     db.$client.run("INSERT OR IGNORE INTO forms VALUES (?, ?, ?)", [
       lookupKey(entry.lemma),
