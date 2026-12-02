@@ -197,7 +197,7 @@ jobs:
               continue
             fi
             gzip -n -9 "$plain"
-            echo "- FrequencyWords (\`$file\`): Hermit Dave's word counts from the OpenSubtitles 2018 subtitles, from $url, under CC BY-SA 4.0 ([licence](https://github.com/hermitdave/FrequencyWords/blob/master/LICENSE))" >> "$RUNNER_TEMP/supplements.md"
+            echo "- FrequencyWords (\`$file\`): Hermit Dave's word counts from the OpenSubtitles 2018 subtitles, from $url, under CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0/), as its [README](https://github.com/hermitdave/FrequencyWords/blob/525f9b560de45753a5ea01069454e72e9aa541c6/README.md) states for the content)" >> "$RUNNER_TEMP/supplements.md"
           done
           if [ "$failed" = true ]; then exit 1; fi
       - name: Gzip and checksum
