@@ -325,6 +325,49 @@ describe("findEntriesByForm with word counts", () => {
     );
   });
 
+  it("doesn't rank a word up on the count of its capitalised namesake", () => {
+    // At the start of a sentence every capitalisation ranks alike; `alpha`
+    // and the name `Alpha` are one key, but `Alpha`'s count isn't `alpha`'s.
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "beta",
+            "NOUN",
+            100,
+            1,
+            [
+              ["beta", Lemma],
+              ["x", Inflection],
+            ],
+          ],
+          [
+            "alpha",
+            "NOUN",
+            1,
+            1,
+            [
+              ["alpha", Lemma],
+              ["x", Inflection],
+            ],
+          ],
+          [
+            "Alpha",
+            "PROPN",
+            10000,
+            1,
+            [
+              ["alpha", Lemma],
+              ["x", Inflection],
+            ],
+          ],
+        ],
+        "X",
+      ),
+      ["beta NOUN", "alpha NOUN", "Alpha PROPN"],
+    );
+  });
+
   it("doesn't put first a word whose count is only its headword's", () => {
     // The golf `par` is the preposition `par` to the counts.
     assert.deepStrictEqual(

@@ -301,7 +301,8 @@ const byWordFrequency = (
     while (end < rows.length && rows[end]!.tier === rows[start]!.tier) end++;
     const words = new Map<string, Array<RankedRow>>();
     for (const row of rows.slice(start, end)) {
-      const word = lookupKey(row.lemma);
+      // Capitals make another word: the name `Vale` is not `vale`.
+      const word = `${row.caseClass} ${lookupKey(row.lemma)}`;
       const list = words.get(word);
       if (list === undefined) words.set(word, [row]);
       else list.push(row);
