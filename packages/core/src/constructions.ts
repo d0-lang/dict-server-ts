@@ -84,9 +84,10 @@ const Card = Schema.Struct({
   notBeforeVerb: Schema.optionalKey(Schema.Boolean),
   /**
    * What the card means and how it's built, the same for every person. In a
-   * card with `meanings`, `{literal}` is the word's literal reading
-   * (`, literally “it's fun for someone”`, nothing for a word without one)
-   * and `{others}` other words of the card (`others`).
+   * card with `meanings`, `{someone}` is the word's gloss said of someone
+   * (`Someone has nowhere to go`), `{literal}` its literal reading (`,
+   * literally “it's fun for someone”`, nothing for a word without one) and
+   * `{others}` other words of the card (`others`).
    */
   explanation: Text.check(Schema.isMaxLength(1000)),
   examples: Schema.Array(Example).check(Schema.isMaxLength(3)),
@@ -235,11 +236,31 @@ const THIRD = new Set([2, 3]);
  * I, you, he, she, we, you (plural), they.
  */
 export const personGloss = (gloss: string, person: number): string => {
-  const subject = SUBJECTS[person]!;
   const third = THIRD.has(person);
-  const be = person === 0 ? "'m" : third ? "'s" : "'re";
-  return gloss
-    .replace(/\bme\b/gu, OBJECTS[person]!)
+  return subjectGloss(
+    gloss,
+    SUBJECTS[person]!,
+    OBJECTS[person]!,
+    third,
+    person === 0 ? "'m" : third ? "'s" : "'re",
+  );
+};
+
+/** A first-person gloss said of someone: `Someone has nowhere to go`. */
+const someoneGloss = (gloss: string): string => {
+  const said = subjectGloss(gloss, "someone", "someone", true, "'s");
+  return said.charAt(0).toUpperCase() + said.slice(1);
+};
+
+const subjectGloss = (
+  gloss: string,
+  subject: string,
+  object: string,
+  third: boolean,
+  be: string,
+): string =>
+  gloss
+    .replace(/\bme\b/gu, object)
     .replace(/^I'm\b/u, `${subject}${be}`)
     .replace(/^I don't\b/u, `${subject} ${third ? "doesn't" : "don't"}`)
     .replace(/^I can't\b/u, `${subject} can't`)
@@ -247,7 +268,6 @@ export const personGloss = (gloss: string, person: number): string => {
     .replace(/^I (\w+)/u, (_, verb: string) =>
       third ? `${subject} ${verb}s` : `${subject} ${verb}`,
     );
-};
 
 export type ConstructionEntry = {
   readonly lemma: string;
@@ -281,8 +301,10 @@ const explain = (
     .map((other) => `${first} ${other}, ${glossOf(card.meanings![other]!)}`)
     .join("; ");
   return card.explanation
+    .replaceAll("{someone}", someoneGloss(glossOf(meaning)))
     .replaceAll("{literal}", literal)
-    .replaceAll("{others}", others);
+    .replaceAll("{others}", others)
+    .replaceAll("….", "…");
 };
 
 /** One entry per card and person, and per word of a card with `meanings`. */

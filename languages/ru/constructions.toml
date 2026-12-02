@@ -274,19 +274,21 @@ id = "nothing"
 level = "B1"
 slot = "DAT"
 words = ["нечего", "некого", "негде", "некуда", "некогда"]
-explanation = "Someone has nothing, nobody, nowhere or no time to do something{literal}. The others: {others}. Stress on не́-, unlike ничего́."
-others = ["нечего", "некого", "негде", "некогда"]
+# {someone} is the word's gloss said of someone. Of the two "nowhere" words,
+# некуда isn't in others and негде stands last, so neither names the other.
+explanation = "{someone}{literal}. The same pattern with other question words: {others}. Stress on не́-, unlike ничего́."
+others = ["нечего", "некого", "некогда", "негде"]
 examples = [
   { text = "Извини, мне сейчас некогда.", translation = "Sorry, I don't have time right now." },
   { text = "Ему было некуда идти.", translation = "He had nowhere to go." },
 ]
 
 [card.meanings]
-"нечего" = { gloss = "I have nothing to", literal = "there's nothing for someone to …" }
-"некого" = { gloss = "I have nobody to", literal = "there's nobody for someone to …" }
-"негде" = { gloss = "I have nowhere to", literal = "there's nowhere for someone to …" }
+"нечего" = { gloss = "I have nothing to …", literal = "there's nothing for someone to …" }
+"некого" = { gloss = "I have nobody to …", literal = "there's nobody for someone to …" }
+"негде" = { gloss = "I have nowhere to …", literal = "there's nowhere for someone to …" }
 "некуда" = { gloss = "I have nowhere to go", literal = "there's nowhere for someone to go" }
-"некогда" = { gloss = "I have no time to", literal = "there's no time for someone to …" }
+"некогда" = { gloss = "I have no time to …", literal = "there's no time for someone to …" }
 
 [[card]]
 id = "managed"
