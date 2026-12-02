@@ -151,7 +151,8 @@ export const constructionHits = (
             : undefined);
         if (found === undefined) return;
         const next = found.end;
-        if (next < tokens.length && !tokens[next]!.breakBefore) {
+        const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
+        if (hasNext) {
           if (except.has(keys[next]!)) return;
           if (
             card.notBeforeVerb === true &&
@@ -167,7 +168,11 @@ export const constructionHits = (
           card,
           person,
           word: w,
-          tokens: [...slot, ...found.run].sort((a, b) => a - b),
+          tokens: [
+            ...slot,
+            ...found.run,
+            ...(card.withNext === true && hasNext && next > s ? [next] : []),
+          ].sort((a, b) => a - b),
           length: run.length,
           gap: found.gap,
           slot: s,

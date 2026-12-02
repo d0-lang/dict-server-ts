@@ -131,10 +131,11 @@ describe("construction cards", () => {
       "тебе нельзя",
     );
     assert.strictEqual(lemma("нельзя", "Ему нельзя не помочь."), undefined);
-    assert.strictEqual(
-      lemma("до", "Мне сейчас не до разговоров."),
-      "мне не до этого",
-    );
+    assert.deepStrictEqual(card("этого", "Мне сейчас не до этого."), {
+      lemma: "мне не до этого",
+      gloss: "I'm not up for that",
+      match: ["Мне", "не до этого"],
+    });
     assert.strictEqual(lemma("до", "Мне не до конца понятно."), undefined);
   });
 

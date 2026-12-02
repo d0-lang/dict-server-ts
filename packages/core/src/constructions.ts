@@ -83,6 +83,11 @@ const Card = Schema.Struct({
    */
   notBeforeVerb: Schema.optionalKey(Schema.Boolean),
   /**
+   * The word right after the words is part of the match: what someone isn't
+   * up for in `не до этого`, `не до разговоров`.
+   */
+  withNext: Schema.optionalKey(Schema.Boolean),
+  /**
    * What the card means and how it's built, the same for every person. In a
    * card with `meanings`, `{someone}` is the word's gloss said of someone
    * (`Someone has nowhere to go`), `{literal}` its literal reading (`,

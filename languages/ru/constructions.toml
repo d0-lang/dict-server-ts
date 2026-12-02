@@ -404,6 +404,8 @@ words = ["не до"]
 headword = "не до этого"
 # мне не до конца понятно: "not entirely clear to me".
 except = ["конца"]
+# What someone isn't up for: не до этого, не до разговоров.
+withNext = true
 glosses = ["I'm not up for that", "you're not up for that", "he's not up for that", "she's not up for that", "we're not up for that", "you're not up for that", "they're not up for that"]
 explanation = "Someone isn't up for something, literally “it's not the time for it for someone”."
 examples = [
