@@ -40,8 +40,7 @@ export const JMDICT: Source = {
 
 /**
  * Hermit Dave's FrequencyWords, word counts from the OpenSubtitles 2018
- * subtitles (`supplements`): lookups rank entries by them and leave out rare
- * ones. The languages are those whose `language.toml` names it.
+ * subtitles (`supplements`): lookups rank entries by them. The languages are those whose `language.toml` names it.
  */
 export const FREQUENCY_WORDS: Source = {
   name: "FrequencyWords (OpenSubtitles 2018)",

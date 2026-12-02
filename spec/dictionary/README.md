@@ -40,8 +40,6 @@ One SQLite file per language pair, `data/<source>_<target>.sqlite` (e.g. `data/r
   - `Redirect`: a kana spelling whose Wiktionary page only points at its lemmas in kanji (a Japanese soft redirect: `つまり` → `詰まり`), for a word with no entry of its own. It is the word itself, so lookups rank it with `Lemma`.
   - `Spelled`: a form of the entry that another entry shows instead: a word spelled from it (`import.derivedWords`: `izmantojot` is a form of `izmantot`, and an entry of its own), or, for an entry of only out-of-use senses, any other entry with the form. A lookup of the form skips this row; phrase matching counts it, so `ņēmis vērā` finds `ņemt vērā`.
 
-- **`form_counts`**: with word counts, how often each form occurs, for the forms of more than one entry (not counting `Spelled` rows) that occur at all: lookups need it only to choose between a form's entries. A file without word counts has no rows.
-
 ## Normalization
 
 **`lookupKey(word)`** is the spelling words are indexed and searched by:

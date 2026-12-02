@@ -180,8 +180,7 @@ describe("findEntriesByForm ranking", () => {
 
 /**
  * `word`'s entries, by their first gloss, in a file with word counts:
- * entries [lemma, pos, frequency, form count, forms with their source],
- * and the count of each form of several entries.
+ * entries [lemma, pos, frequency, form count, forms with their source].
  */
 const counted = (
   entries: ReadonlyArray<
@@ -193,9 +192,7 @@ const counted = (
       forms: ReadonlyArray<readonly [form: string, source: number]>,
     ]
   >,
-  formCounts: Readonly<Record<string, number>>,
   word: string,
-  rareEntries = 100,
 ) => {
   const db = createDictionaryFile(":memory:");
   entries.forEach(([lemma, pos, frequency, formCount, forms], i) => {
@@ -223,10 +220,7 @@ const counted = (
       ]);
     }
   });
-  for (const [form, count] of Object.entries(formCounts)) {
-    db.$client.run("INSERT INTO form_counts VALUES (?, ?)", [form, count]);
-  }
-  return findEntriesByForm(db, word, { rareEntries }).map(
+  return findEntriesByForm(db, word).map(
     (entry) => entry.senses[0]!.glosses[0],
   );
 };
@@ -234,38 +228,21 @@ const counted = (
 const { Lemma, Inflection } = FormSource;
 
 describe("findEntriesByForm with word counts", () => {
-  const kaka = [
-    ["как", "ADV", 989, null, [["как", Lemma]]],
-    [
-      "ка́ка",
-      "NOUN",
-      21,
-      4,
-      [
-        ["кака", Lemma],
-        ["как", Inflection],
-      ],
-    ],
-  ] as const;
-
-  it("leaves out a rare word the form only reaches as one of its forms", () => {
-    assert.deepStrictEqual(counted(kaka, { как: 4000 }, "как"), ["как ADV"]);
-    // Not when the form isn't `rareEntries` times as common as the word,
-    // nor with `rareEntries` 0.
-    assert.deepStrictEqual(counted(kaka, { как: 2000 }, "как"), [
-      "как ADV",
-      "ка́ка NOUN",
-    ]);
-    assert.deepStrictEqual(counted(kaka, { как: 4000 }, "как", 0), [
-      "как ADV",
-      "ка́ка NOUN",
-    ]);
-  });
-
-  it("keeps a word that is a form of the more common one, and the word itself", () => {
+  it("keeps the order of words that are forms of one another", () => {
+    // `лю́ди` is a form of `челове́к`: their counts can't be told apart.
     assert.deepStrictEqual(
       counted(
         [
+          [
+            "лю́ди",
+            "NOUN",
+            2000,
+            6,
+            [
+              ["люди", Lemma],
+              ["людей", Inflection],
+            ],
+          ],
           [
             "челове́к",
             "NOUN",
@@ -277,41 +254,10 @@ describe("findEntriesByForm with word counts", () => {
               ["люди", Inflection],
             ],
           ],
-          [
-            "лю́ди",
-            "NOUN",
-            2000,
-            6,
-            [
-              ["люди", Lemma],
-              ["людей", Inflection],
-            ],
-          ],
         ],
-        { людей: 60000, люди: 90000 },
         "людей",
       ),
-      ["челове́к NOUN", "лю́ди NOUN"],
-    );
-    assert.deepStrictEqual(
-      counted(
-        [
-          ["все", "PRON", 100000, 8, [["все", Lemma]]],
-          [
-            "всё",
-            "PRON",
-            10,
-            1,
-            [
-              ["всё", Lemma],
-              ["все", Inflection],
-            ],
-          ],
-        ],
-        { все: 60000 },
-        "все",
-      ),
-      ["все PRON", "всё PRON"],
+      ["лю́ди NOUN", "челове́к NOUN"],
     );
   });
 
@@ -340,7 +286,6 @@ describe("findEntriesByForm with word counts", () => {
             ],
           ],
         ],
-        { лет: 50000 },
         "лет",
       ),
       ["год NOUN", "ле́то NOUN"],
@@ -374,7 +319,6 @@ describe("findEntriesByForm with word counts", () => {
             ],
           ],
         ],
-        { soutiens: 3000 },
         "soutiens",
       ),
       ["soutenir VERB", "soutien NOUN"],
@@ -407,7 +351,6 @@ describe("findEntriesByForm with word counts", () => {
             ],
           ],
         ],
-        { pars: 20000 },
         "pars",
       ),
       ["partir VERB", "par NOUN"],

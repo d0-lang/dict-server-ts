@@ -56,8 +56,8 @@ unmarkedStressForms = true
 # `richiesta`, `posta`, `messa`): with only forms no other word has (r2),
 # `proposte`, `posta`, `detta` and `messa` lost their verbs.
 participleDeclension = { tags = ["participle", "past"], ending = "o", endings = ["a", "i", "e"] }
-# Word counts from film and TV subtitles: lookups rank entries by them and
-# leave out rare words that only share a form with a common one.
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first.
 supplements = ["frequencywords"]
 
 [context]

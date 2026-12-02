@@ -99,11 +99,10 @@ export const entries = sqliteTable("entries", {
    */
   pages: text("pages", { mode: "json" }).$type<ReadonlyArray<string>>(),
   /**
-   * How often the entry's word occurs in the language's word counts
-   * (`form_counts`), estimated from its forms: a form no other word has
+   * How often the entry's word occurs in the language's word counts,
+   * estimated from its forms: a form no other word has
    * counts whole, a form it shares by the share its own evidence gives it.
-   * Lookups rank by it and leave out rare words a common one only shares a
-   * form with. Null without word counts and for entries of several words.
+   * Lookups rank by it. Null without word counts and for entries of several words.
    */
   frequency: integer("frequency"),
   /**
@@ -213,19 +212,6 @@ export const forms = sqliteTable(
 );
 
 /**
- * How often a form occurs in a corpus (the language's word counts,
- * `import.supplements`: film and TV subtitles): `form` is a `forms.form` key,
- * `count` the occurrences of every spelling with that key. Only forms of more
- * than one entry (not counting `Spelled` rows) have a row, since lookups need
- * a count only to choose between a form's entries; nor do forms that never
- * occur. A file without word counts has none.
- */
-export const formCounts = sqliteTable("form_counts", {
-  form: text("form").primaryKey(),
-  count: integer("count").notNull(),
-});
-
-/**
  * The DDL, kept by hand in `spec/dictionary/schema.sql` so that it is data any
  * implementation can read. `schema.test.ts` checks it matches the Drizzle
  * tables above. Read on demand: only the importer creates files.
@@ -247,5 +233,4 @@ export const schema = {
   senses,
   pronunciations,
   forms,
-  formCounts,
 };

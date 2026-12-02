@@ -16,8 +16,8 @@ standardPronNotes = []
 # Only where no other entry has the form: Wiktionary lists many participles
 # as adjectives (bestehend "existing"), whose own tables already have them.
 participleDeclension = { tags = ["participle"], ending = "", endings = ["e", "en", "em", "er", "es"], onlyNew = true }
-# Word counts from film and TV subtitles: lookups rank entries by them and
-# leave out rare words that only share a form with a common one.
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first.
 supplements = ["frequencywords"]
 
 [context]

@@ -35,8 +35,8 @@ ownEntryForms = ["passive", "active participle"]
 # Ukrainian stress is unpredictable and moves in inflection, as in Russian:
 # learners need it to say the word. 58,232 forms carry a stressed `canonical`.
 stressedLemmas = true
-# Word counts from film and TV subtitles: lookups rank entries by them and
-# leave out rare words that only share a form with a common one.
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first.
 supplements = ["frequencywords"]
 
 [context]

@@ -45,8 +45,3 @@ CREATE TABLE forms (
   source   INTEGER NOT NULL,
   PRIMARY KEY (form, entry_id)
 ) WITHOUT ROWID;
-
-CREATE TABLE form_counts (
-  form  TEXT PRIMARY KEY,
-  count INTEGER NOT NULL
-) WITHOUT ROWID;

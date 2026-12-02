@@ -3,10 +3,9 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, FormSource } from "@dict/core/schema";
 
 /**
- * Word counts into the finished file (`supplements`: `frequencywords`): the
- * count of each form of several entries in `form_counts`, and each entry's
- * `frequency`, how often its word occurs, with the `form_count` that is
- * spread over. Counts belong to spellings, and spellings are shared (`как` is
+ * Word counts into the finished file (`supplements`: `frequencywords`): each
+ * entry's `frequency`, how often its word occurs, with the `form_count` that
+ * is spread over. Counts belong to spellings, and spellings are shared (`как` is
  * "how" and the genitive plural of `ка́ка` "poo"), so an entry's frequency is
  * estimated from its forms:
  *
@@ -131,9 +130,6 @@ export const addFrequencies = (
   const update = sqlite.prepare<void, [number, number | null, number]>(
     "UPDATE entries SET frequency = ?, form_count = ? WHERE id = ?",
   );
-  const insertCount = sqlite.prepare(
-    "INSERT INTO form_counts (form, count) VALUES (?, ?)",
-  );
   const totals = new Map<string, number>();
   const total = (form: string) => {
     let sum = totals.get(form);
@@ -156,16 +152,6 @@ export const addFrequencies = (
         ownForm.has(entry.id) ? (byEntry.get(entry.id) ?? []).length : null,
         entry.id,
       );
-    }
-    // Lookups need a form's count only to choose between its entries.
-    for (const row of sqlite
-      .query<{ form: string }, []>(
-        `SELECT form FROM forms WHERE source <> ${FormSource.Spelled}
-         GROUP BY form HAVING count(*) > 1`,
-      )
-      .all()) {
-      const n = count(row.form);
-      if (n > 0) insertCount.run(row.form, n);
     }
   })();
 };

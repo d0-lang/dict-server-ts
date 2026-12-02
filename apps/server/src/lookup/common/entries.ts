@@ -121,13 +121,9 @@ const dropRedundantSynonyms = (
 type RankedRow = {
   readonly id: number;
   readonly lemma: string;
-  readonly sourcePos: string;
-  readonly source: FormSource;
   readonly frequency: number | null;
   readonly formCount: number | null;
   readonly caseClass: CaseClass;
-  /** The case rank (step 1): 0 suits the word best. */
-  readonly caseRank: number;
   /** Steps 1 to 5, joined: rows with the same tier tie. */
   readonly tier: string;
 };
@@ -189,11 +185,10 @@ const rankedRows = (
 ): ReadonlyArray<RankedRow> =>
   db.$client
     .query<RankedRow, [string, number, number, number, number, number]>(
-      `SELECT id, lemma, sourcePos, source, frequency, formCount, caseClass,
-         caseRank,
+      `SELECT id, lemma, frequency, formCount, caseClass,
          caseRank || ',' || t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 AS tier
-       FROM (SELECT f.entry_id AS id, e.lemma, e.source_pos AS sourcePos,
-         f.source, e.frequency, e.form_count AS formCount,
+       FROM (SELECT f.entry_id AS id, e.lemma,
+         e.frequency, e.form_count AS formCount,
          e.case_class AS caseClass,
          CASE
            WHEN ?2 = ${CaseClass.AllCaps} THEN e.case_class <> ${CaseClass.AllCaps}
@@ -356,65 +351,8 @@ const byWordFrequency = (
 };
 
 /**
- * A spelling's letters without their marks and the punctuation between them:
- * `все` is `всё` written plainly, `м` the abbreviation `м.`, `ne` `N.-É.`.
- */
-const letters = (key: string): string =>
-  key.normalize("NFD").replace(/[\p{M}\p{P}\s]/gu, "");
-
-/**
- * With word counts, `rows` without the rare words that only share a spelling
- * with a common one (`language.rareEntries`): an entry the form reaches only
- * as an inflected form of another headword, when the form occurs at least
- * `ratio` times as often as the entry's word is estimated to, and another
- * of the form's entries, ranked no lower by case, is more common. `как`
- * "how" leaves out `ка́ка` "poo", whose genitive plural it is. Kept: an entry
- * `related` to that more common one (`люди` to `человек`, `следующий` to
- * `следующее`), the word itself spelled with other marks or
- * punctuation (`всё` for `все`, `м.` for `м`), entries of several words and
- * the grammar file's.
- */
-const withoutRareEntries = (
-  db: DictionaryDb,
-  key: string,
-  rows: ReadonlyArray<RankedRow>,
-  ratio: number,
-): ReadonlyArray<RankedRow> => {
-  if (ratio <= 0 || rows.length < 2) return rows;
-  const count =
-    db.$client
-      .query<{ count: number }, [string]>(
-        "SELECT count FROM form_counts WHERE form = ?",
-      )
-      .get(key)?.count ?? 0;
-  if (count === 0) return rows;
-  return rows.filter((row) => {
-    const lemmaKey = lookupKey(row.lemma);
-    const rare =
-      row.frequency !== null &&
-      (row.frequency + 1) * ratio <= count &&
-      row.source !== FormSource.Lemma &&
-      row.source !== FormSource.Redirect &&
-      letters(lemmaKey) !== letters(key) &&
-      !lemmaKey.includes(" ") &&
-      row.sourcePos !== GRAMMAR_SOURCE_POS;
-    return (
-      !rare ||
-      !rows.some(
-        (other) =>
-          other.id !== row.id &&
-          other.frequency !== null &&
-          other.frequency > row.frequency! &&
-          other.caseRank <= row.caseRank &&
-          !related(db, key, row, other),
-      )
-    );
-  });
-};
-
-/**
  * Entry ids for a normalized form, best first: `rankedRows`, then, with
- * word counts, by how common the words are, without rare ones.
+ * word counts, by how common the words are.
  */
 const rankedIds = (
   db: DictionaryDb,
@@ -424,25 +362,19 @@ const rankedIds = (
   capitalInside: boolean,
   capitalNext: boolean,
   nominalized: boolean,
-  rareEntries: number,
 ): ReadonlyArray<number> =>
-  withoutRareEntries(
+  byWordFrequency(
     db,
     key,
-    byWordFrequency(
+    rankedRows(
       db,
       key,
-      rankedRows(
-        db,
-        key,
-        wordClass,
-        abbreviations,
-        capitalInside,
-        capitalNext,
-        nominalized,
-      ),
+      wordClass,
+      abbreviations,
+      capitalInside,
+      capitalNext,
+      nominalized,
     ),
-    rareEntries,
   ).map((row) => row.id);
 
 /** `entries.source_pos` of entries for what a character means (`LookupEntry.characterMeaning`). */
@@ -560,8 +492,7 @@ export const loadEntries = (
 /**
  * All entries a surface word resolves to (deinflection included), ranked by
  * `rankedIds`. `abbreviations: false` leaves out `bzw` -> `bzw.` rows, for
- * compound parts. `rareEntries` leaves out rare words (`withoutRareEntries`),
- * for the clicked word. `capitalInside`: the context shows the capitalised word
+ * compound parts. `capitalInside`: the context shows the capitalised word
  * inside a sentence, not at its start; `capitalNext`: and the next word is
  * capitalised too; `nominalized`: and the word before is a nominalizer.
  */
@@ -573,14 +504,11 @@ export const findEntriesByForm = (
     capitalInside = false,
     capitalNext = false,
     nominalized = false,
-    rareEntries = 0,
   }: {
     readonly abbreviations?: boolean;
     readonly capitalInside?: boolean;
     readonly capitalNext?: boolean;
     readonly nominalized?: boolean;
-    /** `language.rareEntries`; 0 (the default) leaves no entry out. */
-    readonly rareEntries?: number;
   } = {},
 ): ReadonlyArray<LookupEntry> =>
   dropRedundantSynonyms(
@@ -594,7 +522,6 @@ export const findEntriesByForm = (
         capitalInside,
         capitalNext,
         nominalized,
-        rareEntries,
       ),
     ),
   );

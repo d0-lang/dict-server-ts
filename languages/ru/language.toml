@@ -18,9 +18,8 @@ standardPronNotes = []
 untrustedFormTags = ["error-unrecognized-form"]
 # Russian stress is unpredictable, and learners need it to say the word.
 stressedLemmas = true
-# Word counts from film and TV subtitles: lookups rank entries by them and
-# leave out rare words that only share a form with a common one (`как`
-# without `ка́ка` "poo", `уже` without `уж` "grass snake").
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first (`лет` gives `год` "year" before `ле́то` "summer").
 supplements = ["frequencywords"]
 
 [context]

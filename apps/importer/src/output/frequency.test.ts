@@ -52,20 +52,12 @@ const estimate = (
       )
       .all()
       .map((row) => [row.frequency, row.formCount]),
-    formCounts: Object.fromEntries(
-      db.$client
-        .query<{ form: string; count: number }, []>(
-          "SELECT form, count FROM form_counts ORDER BY form",
-        )
-        .all()
-        .map((row) => [row.form, row.count]),
-    ),
   };
 };
 
 describe("addFrequencies", () => {
   it("counts a word's own forms whole and gives a rare word little of a shared one", () => {
-    const { entries, formCounts } = estimate(
+    const { entries } = estimate(
       [
         ["как", "ADV", ["как"]],
         ["ка́ка", "NOUN", ["ка́ка", "ка́ки", "ка́ку", "как"]],
@@ -77,8 +69,6 @@ describe("addFrequencies", () => {
       [989, null],
       [21, 4],
     ]);
-    // Only forms of more than one entry, and only those that occur.
-    assert.deepStrictEqual(formCounts, { как: 1000 });
   });
 
   it("doesn't take a word's own forms as evidence when they are few of its forms", () => {
