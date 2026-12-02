@@ -17,6 +17,9 @@ negationPrefix = "ne"
 optionalLetters = [["ō", "o"]]
 
 [import]
+# A letter's own line and the noun naming it: beginners read them as meanings
+# of the word.
+skippedPos = ["character", "letter-name"]
 # No sense, form or sound carries an Old Latvian tag.
 historicalStages = []
 # A reflexive verb is the verb with a suffix (`sākt` "to begin", `sākties`
