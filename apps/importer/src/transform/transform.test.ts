@@ -25,6 +25,40 @@ const glossesOf = (result: ReturnType<typeof transformEntry>) =>
   result.entry?.senses.map((s) => s.glosses);
 
 describe("transformEntry", () => {
+  it("skips a noun that only names its letter, by the first sense it keeps", () => {
+    // Russian skips `letter-name` lines. The first sense has no gloss, so the
+    // letter's name is the first one kept.
+    const letter = transformEntry(
+      ru,
+      entry({
+        word: "а",
+        lang_code: "ru",
+        senses: [
+          { glosses: [] },
+          { glosses: ["The name of the Cyrillic letter А."] },
+          { glosses: ["the sound expressed by the letter"] },
+        ],
+      }),
+    );
+    assert.strictEqual(letter.entry, undefined);
+    // A line whose letter-name sense is dropped keeps its other senses.
+    const word = transformEntry(
+      ru,
+      entry({
+        word: "а",
+        lang_code: "ru",
+        senses: [
+          {
+            glosses: ["The name of the Cyrillic letter А."],
+            tags: ["obsolete"],
+          },
+          { glosses: ["first item in a list"] },
+        ],
+      }),
+    );
+    assert.deepStrictEqual(glossesOf(word), [["first item in a list"]]);
+  });
+
   it("keeps real senses, groups nested ones, and skips senses out of use", () => {
     const result = transformEntry(
       pl,

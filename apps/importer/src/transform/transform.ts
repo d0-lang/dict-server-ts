@@ -837,39 +837,39 @@ export const transformEntry = (
 ): TransformResult => {
   const lemma = cleanWord(raw.word);
   const lemmaKey = lookupKey(lemma);
+  /** Nothing from this line (but a soft redirect's targets). */
+  const noEntry = (): TransformResult => ({
+    entry: undefined,
+    formOf: [],
+    parentGlosses: [],
+    skippedSenses: {
+      archaic: 0,
+      obsolete: 0,
+      "historical-stage": 0,
+      "other-variety": 0,
+      "no-gloss": 0,
+      placeholder: 0,
+    },
+    droppedForms: 0,
+    ...(raw.pos === "soft-redirect" && lemma !== ""
+      ? {
+          redirect: {
+            form: lemmaKey,
+            targets: (raw.redirects ?? []).map(cleanWord),
+          },
+        }
+      : {}),
+  });
   // A page about a space (French has one for the narrow no-break space) has
   // no word to look up, nor a line the language skips (a kana's `syllable`,
-  // a letter's `character` line, or a noun that only names the letter).
+  // a letter's `character` line; a noun that only names the letter is
+  // skipped below, by the senses it keeps).
   if (
     raw.pos === "soft-redirect" ||
     lemma === "" ||
-    rules.skippedPos?.includes(raw.pos) ||
-    (rules.skippedPos?.includes(LETTER_NAME_POS) === true &&
-      [...lemma].length === 1 &&
-      LETTER_NAME.test(raw.senses?.[0]?.glosses?.[0] ?? ""))
+    rules.skippedPos?.includes(raw.pos)
   ) {
-    return {
-      entry: undefined,
-      formOf: [],
-      parentGlosses: [],
-      skippedSenses: {
-        archaic: 0,
-        obsolete: 0,
-        "historical-stage": 0,
-        "other-variety": 0,
-        "no-gloss": 0,
-        placeholder: 0,
-      },
-      droppedForms: 0,
-      ...(raw.pos === "soft-redirect" && lemma !== ""
-        ? {
-            redirect: {
-              form: lemmaKey,
-              targets: (raw.redirects ?? []).map(cleanWord),
-            },
-          }
-        : {}),
-    };
+    return noEntry();
   }
   const added = addedToLemma(rules, raw);
   const shownLemma = rules.stressedLemmas
@@ -1165,6 +1165,18 @@ export const transformEntry = (
           }
         : {}),
     };
+  }
+
+  // A noun that only names its letter (`letter-name`, as `makeEntry` tells
+  // by its first kept sense), for a language that skips them.
+  if (
+    rules.skippedPos?.includes(LETTER_NAME_POS) === true &&
+    isLetterName(
+      lemma,
+      senses.groups.size > 0 ? senses.senses() : laterSenses.senses(),
+    )
+  ) {
+    return noEntry();
   }
 
   const links = dedupeLinks(formOf);
