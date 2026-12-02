@@ -1049,9 +1049,9 @@ export const Language = doc(
     rareEntries: orDefault(
       doc(
         Schema.Number,
-        'With word counts (`import.supplements`), an entry a word reaches only as an inflected form is left out when the word occurs at least this many times as often as the entry\'s word, and another of the word\'s entries, as suited to its capitals, is more common: `как` "how" leaves out `ка́ка` "poo" (`как` is its genitive plural), `уже` "already" `уж` "grass snake". An entry stays when its headword is a form of that other entry or the other way round (`люди` of `человек`, the noun `следующее` of the adjective `следующий`), and so do the word itself with other marks or punctuation (`всё` for `все`), entries of several words and the grammar file\'s. Measured on the corpus of every language with word counts (2026-12-02): below 25, real words a learner meets go too (`cara` "expensive" for `caro`, `bitte` of `bitten`, Latvian `viņu` of `viņas`). 0 leaves none out.',
+        'With word counts (`import.supplements`), an entry a word reaches only as an inflected form is left out when the word occurs at least this many times as often as the entry\'s word, and another of the word\'s entries, as suited to its capitals, is more common: `как` "how" leaves out `ка́ка` "poo" (`как` is its genitive plural), `уже` "already" `уж` "grass snake". An entry stays when its headword is a form of that other entry or the other way round (`люди` of `человек`, the noun `следующее` of the adjective `следующий`), and so do the word itself with other marks or punctuation (`всё` for `все`), entries of several words and the grammar file\'s. Measured on the corpus of every language with word counts (2026-12-02): below 100, words a sentence means go too (`sommes` "sums" of `somme` at 43 times, Polish `dobra` "estates" of `dobro` at 30, Russian `чаще` "thicket" of `ча́ща` at 26), while the noise it is for is far rarer (`ка́ка` 1,600 times, `та́ка` 800). 0 leaves none out.',
       ),
-      25,
+      100,
     ),
     import: orDefault(Import, {}),
     context: orDefault(Context, {}),

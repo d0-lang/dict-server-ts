@@ -195,7 +195,7 @@ const counted = (
   >,
   formCounts: Readonly<Record<string, number>>,
   word: string,
-  rareEntries = 25,
+  rareEntries = 100,
 ) => {
   const db = createDictionaryFile(":memory:");
   entries.forEach(([lemma, pos, frequency, formCount, forms], i) => {
@@ -249,14 +249,14 @@ describe("findEntriesByForm with word counts", () => {
   ] as const;
 
   it("leaves out a rare word the form only reaches as one of its forms", () => {
-    assert.deepStrictEqual(counted(kaka, { как: 1000 }, "как"), ["как ADV"]);
+    assert.deepStrictEqual(counted(kaka, { как: 4000 }, "как"), ["как ADV"]);
     // Not when the form isn't `rareEntries` times as common as the word,
     // nor with `rareEntries` 0.
-    assert.deepStrictEqual(counted(kaka, { как: 500 }, "как"), [
+    assert.deepStrictEqual(counted(kaka, { как: 2000 }, "как"), [
       "как ADV",
       "ка́ка NOUN",
     ]);
-    assert.deepStrictEqual(counted(kaka, { как: 1000 }, "как", 0), [
+    assert.deepStrictEqual(counted(kaka, { как: 4000 }, "как", 0), [
       "как ADV",
       "ка́ка NOUN",
     ]);
