@@ -64,11 +64,10 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
         );
       }
       glosses.forEach((gloss, idx) =>
-        db.$client.run("INSERT INTO senses VALUES (?, ?, ?, NULL)", [
-          id,
-          idx,
-          JSON.stringify([gloss]),
-        ]),
+        db.$client.run(
+          "INSERT INTO senses (entry_id, idx, glosses) VALUES (?, ?, ?)",
+          [id, idx, JSON.stringify([gloss])],
+        ),
       );
       for (const [form, source] of [
         [lemma, FormSource.Lemma],

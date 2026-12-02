@@ -4,6 +4,7 @@ import {
   CaseClass,
   FormSource,
   GRAMMAR_SOURCE_POS,
+  type SenseExample,
   type UdPos,
 } from "@dict/core/schema";
 import { notAnAcronym } from "./forms.ts";
@@ -38,6 +39,7 @@ export type LookupEntry = {
   readonly senses: ReadonlyArray<{
     readonly glosses: ReadonlyArray<string>;
     readonly see?: ReadonlyArray<string>;
+    readonly examples?: ReadonlyArray<SenseExample>;
   }>;
   /**
    * Until `presentResult`: the titles of the Wiktionary pages the entry is
@@ -235,6 +237,7 @@ type SenseRow = {
   readonly entryId: number;
   readonly glosses: string;
   readonly see: string | null;
+  readonly examples: string | null;
 };
 type PronRow = {
   readonly entryId: number;
@@ -275,7 +278,7 @@ export const loadEntries = (
   const senseRows = byEntry(
     db.$client
       .query<SenseRow, [string]>(
-        `SELECT entry_id AS entryId, glosses, see FROM senses
+        `SELECT entry_id AS entryId, glosses, see, examples FROM senses
          WHERE entry_id IN (SELECT value FROM json_each(?1)) ORDER BY entry_id, idx`,
       )
       .all(list),
@@ -321,12 +324,19 @@ export const loadEntries = (
         : {}),
       ...(pages.length > 0 ? { pages } : {}),
       ...(Object.keys(pron).length > 0 ? { pron } : {}),
-      senses: (senseRows.get(id) ?? []).map((s) => ({
-        glosses: JSON.parse(s.glosses) as ReadonlyArray<string>,
-        ...(s.see !== null
-          ? { see: JSON.parse(s.see) as ReadonlyArray<string> }
-          : {}),
-      })),
+      senses: (senseRows.get(id) ?? []).map((s) => {
+        const examples =
+          s.examples === null
+            ? []
+            : (JSON.parse(s.examples) as ReadonlyArray<SenseExample>);
+        return {
+          glosses: JSON.parse(s.glosses) as ReadonlyArray<string>,
+          ...(s.see !== null
+            ? { see: JSON.parse(s.see) as ReadonlyArray<string> }
+            : {}),
+          ...(examples.length > 0 ? { examples } : {}),
+        };
+      }),
     };
   });
 };

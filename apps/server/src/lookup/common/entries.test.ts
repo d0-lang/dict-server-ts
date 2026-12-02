@@ -37,13 +37,16 @@ const ranked = (
       "INSERT OR IGNORE INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL)",
       [i + 1, lemma, pos, sourcePos, caseClass(lemma), features ?? null],
     );
-    db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL)", [
-      i + 1,
-      JSON.stringify([
-        `${lemma} ${pos}`,
-        ...(gloss === undefined ? [] : [gloss]),
-      ]),
-    ]);
+    db.$client.run(
+      "INSERT INTO senses (entry_id, idx, glosses) VALUES (?, 0, ?)",
+      [
+        i + 1,
+        JSON.stringify([
+          `${lemma} ${pos}`,
+          ...(gloss === undefined ? [] : [gloss]),
+        ]),
+      ],
+    );
     db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [form, i + 1, source]);
   });
   return findEntriesByForm(db, word).map(
