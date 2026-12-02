@@ -73,6 +73,14 @@ describe("label explanations", () => {
       "takes the accusative or prepositional",
     );
     assert.strictEqual(explainFormLabel(labels, "dat")?.name, "dative");
+    assert.strictEqual(
+      explainFormLabel(labels, "nom/gen/dat/acc/prep sg")?.name,
+      "nom, gen, dat, acc or prep singular",
+    );
+    assert.match(
+      explainFormLabel(labels, "+gen")!.text!,
+      /^The word after it is in this case\. Whose/,
+    );
     assert.isUndefined(explainFormLabel(labels, "abl sg"));
   });
 

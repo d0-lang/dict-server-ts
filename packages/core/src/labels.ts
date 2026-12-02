@@ -113,8 +113,9 @@ export const explainLabel = (
 /**
  * The explanation of a form's case label (`readingLabels`): `gen/acc sg` is
  * "genitive or accusative singular", `+gen` "takes the genitive", from the
- * names of `form:gen`, `form:sg` and so on, with the cases' texts. Undefined
- * when a part has no name or the name doesn't fit.
+ * names of `form:gen`, `form:sg` and so on, with the cases' texts. A name too
+ * long for the protocol says the cases as the label does (`nom, gen, dat,
+ * acc or prep singular`). Undefined when a part has no name.
  */
 export const explainFormLabel = (
   labels: Labels,
@@ -128,20 +129,29 @@ export const explainFormLabel = (
   if (names.some((name) => name === undefined) || numberName === undefined) {
     return undefined;
   }
-  const joined =
-    names.length === 1
-      ? names[0]!
-      : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
-  const name = takes
-    ? `takes the ${joined}`
-    : numberName === ""
-      ? joined
-      : `${joined} ${numberName}`;
+  const said = (words: ReadonlyArray<string>) => {
+    const joined =
+      words.length === 1
+        ? words[0]!
+        : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
+    return takes
+      ? `takes the ${joined}`
+      : numberName === ""
+        ? joined
+        : `${joined} ${numberName}`;
+  };
+  const full = said(names as ReadonlyArray<string>);
+  const name = full.length <= 60 ? full : said(parts);
   if (name.length > 60) return undefined;
   const texts = parts.flatMap((part) => {
     const text = labels[`form:${part}`]?.text;
     return text === undefined ? [] : [text];
   });
-  const text = texts.join(" ");
+  const text = [
+    ...(takes && texts.length > 0
+      ? ["The word after it is in this case."]
+      : []),
+    ...texts,
+  ].join(" ");
   return text === "" || text.length > 1000 ? { name } : { name, text };
 };
