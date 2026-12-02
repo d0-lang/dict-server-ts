@@ -40,6 +40,10 @@ describe("construction cards", () => {
       "ему нравится",
     );
     assert.strictEqual(lemma("пора", "Извини, мне уже пора."), "мне пора");
+    assert.strictEqual(
+      lemma("удастся", "Тебе обязательно удастся."),
+      "тебе удалось",
+    );
     // Not a word that isn't one of the file's `between`.
     assert.strictEqual(lemma("пора", "Мне нравится эта пора года."), undefined);
   });
