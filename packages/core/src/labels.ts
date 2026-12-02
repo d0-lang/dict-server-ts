@@ -109,3 +109,39 @@ export const explainLabel = (
   const name = `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
   return name.length <= 60 ? { name } : undefined;
 };
+
+/**
+ * The explanation of a form's case label (`readingLabels`): `gen/acc sg` is
+ * "genitive or accusative singular", `+gen` "takes the genitive", from the
+ * names of `form:gen`, `form:sg` and so on, with the cases' texts. Undefined
+ * when a part has no name or the name doesn't fit.
+ */
+export const explainFormLabel = (
+  labels: Labels,
+  label: string,
+): LabelExplanation | undefined => {
+  const takes = label.startsWith("+");
+  const [cases = "", number] = (takes ? label.slice(1) : label).split(" ");
+  const parts = cases.split("/");
+  const names = parts.map((part) => labels[`form:${part}`]?.name);
+  const numberName = number === undefined ? "" : labels[`form:${number}`]?.name;
+  if (names.some((name) => name === undefined) || numberName === undefined) {
+    return undefined;
+  }
+  const joined =
+    names.length === 1
+      ? names[0]!
+      : `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
+  const name = takes
+    ? `takes the ${joined}`
+    : numberName === ""
+      ? joined
+      : `${joined} ${numberName}`;
+  if (name.length > 60) return undefined;
+  const texts = parts.flatMap((part) => {
+    const text = labels[`form:${part}`]?.text;
+    return text === undefined ? [] : [text];
+  });
+  const text = texts.join(" ");
+  return text === "" || text.length > 1000 ? { name } : { name, text };
+};

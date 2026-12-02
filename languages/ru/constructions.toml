@@ -2,11 +2,13 @@
 # English (мне нравится "I like", literally "it pleases me"). See
 # packages/core/src/constructions.ts.
 #
-# A card has a slot for a person, filled by a pronoun in the slot's case
-# (тебе нравится, ему нравится), and its words, written out in every form the
-# card takes (нравится, понравился, ...): a form left out doesn't match
-# (болеет "is ill" is not болит "hurts"). A noun in the slot (брату нравится)
-# needs grammatical case on forms, which the dictionary doesn't have yet.
+# A card has a slot in a case (`slot`, a label of formGrammar.cases in
+# language.toml), filled by a person pronoun (тебе нравится, ему нравится) or
+# a noun (брату нравится) in that case, and its words, written out in every
+# form the card takes (нравится, понравился, ...): a form left out doesn't
+# match (болеет "is ill" is not болит "hurts"). grammar.tsv says which
+# pronoun form is which person and case (мне is я: dat), and which ones stand
+# only after a preposition (у него, not у его).
 #
 # Lookups show the card first when the sentence matches it, underlining the
 # slot and the words, then the clicked word's own entries. The importer writes
@@ -31,20 +33,10 @@ between = [
 ]
 maxBetween = 2
 
-[slots.GEN]
-forms = ["меня", "тебя", "его", "её", "нас", "вас", "их"]
-afterPreposition = ["меня", "тебя", "него", "неё", "нас", "вас", "них"]
-
-[slots.DAT]
-forms = ["мне", "тебе", "ему", "ей", "нам", "вам", "им"]
-
-[slots.ACC]
-forms = ["меня", "тебя", "его", "её", "нас", "вас", "их"]
-
 [[card]]
 id = "have"
 level = "A1"
-slot = "GEN"
+slot = "gen"
 before = "у"
 words = ["есть", "был", "была", "было", "были", "будет", "будут"]
 slotAfter = true
@@ -58,7 +50,7 @@ examples = [
 [[card]]
 id = "havenot"
 level = "A1"
-slot = "GEN"
+slot = "gen"
 before = "у"
 words = ["нет", "не было", "не будет"]
 slotAfter = true
@@ -72,7 +64,7 @@ examples = [
 [[card]]
 id = "name"
 level = "A1"
-slot = "ACC"
+slot = "acc"
 words = ["зовут", "звали"]
 glosses = ["my name is", "your name is", "his name is", "her name is", "our names are", "your name is", "their names are"]
 explanation = "Someone's name is …, literally “they call someone …”. It really is just “they call”: меня зовут на ужин is they're calling me to dinner. Past: его звали Саша, his name was Sasha."
@@ -84,7 +76,7 @@ examples = [
 [[card]]
 id = "like"
 level = "A1"
-slot = "DAT"
+slot = "dat"
 words = [
   "нравится", "нравятся", "нравился", "нравилась", "нравилось", "нравились",
   "понравится", "понравятся", "понравился", "понравилась", "понравилось",
@@ -101,7 +93,7 @@ examples = [
 [[card]]
 id = "need"
 level = "A1"
-slot = "DAT"
+slot = "dat"
 words = ["нужно", "нужна", "нужен", "нужны", "надо"]
 slotAfter = true
 glosses = ["I need", "you need", "he needs", "she needs", "we need", "you need", "they need"]
@@ -114,7 +106,7 @@ examples = [
 [[card]]
 id = "may"
 level = "A1"
-slot = "DAT"
+slot = "dat"
 words = ["можно"]
 slotAfter = true
 glosses = ["I'm allowed to", "you're allowed to", "he's allowed to", "she's allowed to", "we're allowed to", "you're allowed to", "they're allowed to"]
@@ -127,7 +119,7 @@ examples = [
 [[card]]
 id = "mustnt"
 level = "A1"
-slot = "DAT"
+slot = "dat"
 words = ["нельзя"]
 # нельзя не: "can't not", so "must".
 except = ["не"]
@@ -141,7 +133,7 @@ examples = [
 [[card]]
 id = "age"
 level = "A1"
-slot = "DAT"
+slot = "dat"
 words = ["лет", "год", "года"]
 headword = "… лет"
 numbers = true
@@ -157,7 +149,7 @@ examples = [
 [[card]]
 id = "hurt"
 level = "A1"
-slot = "GEN"
+slot = "gen"
 before = "у"
 words = ["болит", "болят", "болело", "болела", "болел", "болели", "заболит", "заболят", "заболело"]
 glosses = ["my … hurts", "your … hurts", "his … hurts", "her … hurts", "our … hurts", "your … hurts", "their … hurts"]
@@ -170,7 +162,7 @@ examples = [
 [[card]]
 id = "feel"
 level = "A1"
-slot = "DAT"
+slot = "dat"
 words = [
   "холодно", "жарко", "тепло", "прохладно", "хорошо", "плохо", "весело",
   "грустно", "скучно", "интересно", "страшно", "больно", "трудно", "тяжело",
@@ -221,7 +213,7 @@ examples = [
 [[card]]
 id = "want"
 level = "A2"
-slot = "DAT"
+slot = "dat"
 words = ["хочется", "хотелось", "захочется", "захотелось"]
 glosses = ["I feel like", "you feel like", "he feels like", "she feels like", "we feel like", "you feel like", "they feel like"]
 explanation = "Someone feels like doing something. Softer than я хочу, I want."
@@ -233,7 +225,7 @@ examples = [
 [[card]]
 id = "time"
 level = "A2"
-slot = "DAT"
+slot = "dat"
 words = ["пора"]
 slotAfter = true
 glosses = ["it's time for me to", "it's time for you to", "it's time for him to", "it's time for her to", "it's time for us to", "it's time for you to", "it's time for them to"]
@@ -246,7 +238,7 @@ examples = [
 [[card]]
 id = "sorry"
 level = "A2"
-slot = "DAT"
+slot = "dat"
 words = ["жаль", "жалко"]
 headword = "жаль"
 glosses = ["I'm sorry", "you're sorry", "he's sorry", "she's sorry", "we're sorry", "you're sorry", "they're sorry"]
@@ -259,7 +251,7 @@ examples = [
 [[card]]
 id = "seem"
 level = "A2"
-slot = "DAT"
+slot = "dat"
 words = ["кажется", "казалось", "покажется", "показалось"]
 slotAfter = true
 glosses = ["I think", "you think", "he thinks", "she thinks", "we think", "you think", "they think"]
@@ -272,7 +264,7 @@ examples = [
 [[card]]
 id = "nothing"
 level = "B1"
-slot = "DAT"
+slot = "dat"
 words = ["нечего", "некого", "негде", "некуда", "некогда"]
 # {someone} is the word's gloss said of someone. Of the two "nowhere" words,
 # некуда isn't in others and негде stands last, so neither names the other.
@@ -293,7 +285,7 @@ examples = [
 [[card]]
 id = "managed"
 level = "B1"
-slot = "DAT"
+slot = "dat"
 words = ["удалось", "удаётся", "удастся", "удавалось"]
 glosses = ["I managed to", "you managed to", "he managed to", "she managed to", "we managed to", "you managed to", "they managed to"]
 explanation = "Someone managed to, literally “it succeeded for someone”."
@@ -305,7 +297,7 @@ examples = [
 [[card]]
 id = "hadto"
 level = "B1"
-slot = "DAT"
+slot = "dat"
 words = ["пришлось", "придётся", "приходится", "приходилось"]
 glosses = ["I had to", "you had to", "he had to", "she had to", "we had to", "you had to", "they had to"]
 explanation = "Someone had to, with no choice, literally “it fell to someone”. Future: придётся, will have to."
@@ -317,7 +309,7 @@ examples = [
 [[card]]
 id = "luck"
 level = "B1"
-slot = "DAT"
+slot = "dat"
 words = ["повезло", "везёт", "повезёт", "везло"]
 glosses = ["I was lucky", "you were lucky", "he was lucky", "she was lucky", "we were lucky", "you were lucky", "they were lucky"]
 explanation = "Someone was lucky. In the present: тебе везёт! you're lucky!"
@@ -329,7 +321,7 @@ examples = [
 [[card]]
 id = "works"
 level = "B1"
-slot = "GEN"
+slot = "gen"
 before = "у"
 words = [
   "получается", "получаются", "получилось", "получился", "получилась",
@@ -345,7 +337,7 @@ examples = [
 [[card]]
 id = "suits"
 level = "A2"
-slot = "DAT"
+slot = "dat"
 words = ["идёт", "идут", "шёл", "шла", "шло", "шли", "пойдёт", "пойдут"]
 glosses = ["it suits me", "it suits you", "it suits him", "it suits her", "it suits us", "it suits you", "it suits them"]
 explanation = "Something suits someone, literally “it goes to someone”."
@@ -357,7 +349,7 @@ examples = [
 [[card]]
 id = "care"
 level = "A2"
-slot = "DAT"
+slot = "dat"
 words = ["всё равно"]
 # я тебе всё равно позвоню: "I'll call you anyway".
 notBeforeVerb = true
@@ -371,7 +363,7 @@ examples = [
 [[card]]
 id = "lazy"
 level = "A2"
-slot = "DAT"
+slot = "dat"
 words = ["лень"]
 glosses = ["I can't be bothered", "you can't be bothered", "he can't be bothered", "she can't be bothered", "we can't be bothered", "you can't be bothered", "they can't be bothered"]
 explanation = "Someone can't be bothered. On its own, лень is laziness."
@@ -383,7 +375,7 @@ examples = [
 [[card]]
 id = "dream"
 level = "B1"
-slot = "DAT"
+slot = "dat"
 words = [
   "снится", "снятся", "снился", "снилась", "снилось", "снились",
   "приснится", "приснятся", "приснился", "приснилась", "приснилось",
@@ -399,7 +391,7 @@ examples = [
 [[card]]
 id = "notnow"
 level = "B1"
-slot = "DAT"
+slot = "dat"
 words = ["не до"]
 headword = "не до этого"
 # мне не до конца понятно: "not entirely clear to me".
@@ -416,7 +408,7 @@ examples = [
 [[card]]
 id = "nochoice"
 level = "B1"
-slot = "DAT"
+slot = "dat"
 words = ["ничего не оставалось", "ничего не остаётся", "ничего не останется"]
 glosses = ["I had no choice but", "you had no choice but", "he had no choice but", "she had no choice but", "we had no choice but", "you had no choice but", "they had no choice but"]
 explanation = "Someone had no choice, literally “nothing was left to someone”."

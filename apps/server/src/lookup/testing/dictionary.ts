@@ -9,8 +9,10 @@ import { FormSource, type UdPos } from "@dict/core/schema";
 import {
   CONSTRUCTION_SOURCE_POS,
   constructionEntries,
+  pronounForms,
   readConstructions,
 } from "@dict/core/constructions";
+import { pronounLines } from "../features/constructions.ts";
 import { lookupWord } from "../lookup.ts";
 
 /** The pair's language record, read once, as the server does at startup. */
@@ -35,6 +37,8 @@ export type Word = readonly [
   features?: string,
   /** Its reading (`pron.reading`), such as kana for Japanese. */
   reading?: string,
+  /** What the lemma and forms are in the grammar (`forms.grammar`), by form. */
+  grammar?: Readonly<Record<string, string>>,
 ];
 
 /** A dictionary; each sense is one gloss, by default the lemma in brackets. */
@@ -50,6 +54,7 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
         sourcePos = "",
         features,
         reading,
+        grammar = {},
       ],
       i,
     ) => {
@@ -78,11 +83,10 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
         [lemma, FormSource.Lemma],
         ...forms.map((form) => [form, FormSource.Inflection] as const),
       ] as const) {
-        db.$client.run("INSERT OR IGNORE INTO forms VALUES (?, ?, ?)", [
-          lookupKey(form),
-          id,
-          source,
-        ]);
+        db.$client.run(
+          "INSERT OR IGNORE INTO forms (form, entry_id, source, grammar) VALUES (?, ?, ?, ?)",
+          [lookupKey(form), id, source, grammar[form] ?? null],
+        );
       }
     },
   );
@@ -98,12 +102,17 @@ export const withConstructions = (
   code: string,
 ): DictionaryDb => {
   const file = readConstructions(code);
-  if (file === undefined) return db;
+  const settings = readPairLanguage(`${code}_en`).formGrammar;
+  if (file === undefined || settings === undefined) return db;
+  const slotForm = pronounForms(
+    file,
+    pronounLines(db, new Set(Object.values(settings.numbers))),
+  );
   let id =
     db.$client
       .query<{ id: number }, []>("SELECT max(id) AS id FROM entries")
       .get()?.id ?? 0;
-  for (const entry of constructionEntries(file)) {
+  for (const entry of constructionEntries(file, slotForm)) {
     id++;
     db.$client.run(
       "INSERT INTO entries VALUES (?, ?, 'X', ?, 0, ?, NULL, NULL)",
@@ -120,11 +129,10 @@ export const withConstructions = (
         ],
       ),
     );
-    db.$client.run("INSERT OR IGNORE INTO forms VALUES (?, ?, ?)", [
-      lookupKey(entry.lemma),
-      id,
-      FormSource.Lemma,
-    ]);
+    db.$client.run(
+      "INSERT OR IGNORE INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+      [lookupKey(entry.lemma), id, FormSource.Lemma],
+    );
   }
   return db;
 };

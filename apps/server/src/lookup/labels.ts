@@ -3,7 +3,9 @@ import {
   CONSTRUCTION_SOURCE_POS,
 } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import { parseReadings, readingLabels } from "@dict/core/formGrammar";
 import {
+  explainFormLabel,
   explainLabel,
   readLabels,
   type LabelExplanation,
@@ -72,10 +74,53 @@ export const pairLabels = (
   ) {
     shown.add(CONSTRUCTION_LABEL);
   }
+  const forms = formLabelsOf(db, language);
   return Object.fromEntries(
-    [...shown].sort().flatMap((label) => {
-      const explanation = explainLabel(explanations, label);
+    [...shown, ...forms].sort().flatMap((label) => {
+      const explanation = forms.has(label)
+        ? explainFormLabel(explanations, label)
+        : explainLabel(explanations, label);
       return explanation === undefined ? [] : [[label, explanation]];
     }),
   );
+};
+
+/**
+ * The case labels a form's grammar can show (`gen/acc sg`), and those a
+ * preposition before it narrows it to (`gen sg`): each set of its cases.
+ */
+const formLabelsOf = (
+  db: DictionaryDb,
+  language: Language,
+): ReadonlySet<string> => {
+  const settings = language.formGrammar;
+  if (settings === undefined) return new Set();
+  const numbers = new Set(Object.values(settings.numbers));
+  const order = Object.values(settings.cases);
+  const labels = new Set<string>();
+  const rows = db.$client
+    .query<{ grammar: string }, []>(
+      "SELECT DISTINCT grammar FROM forms WHERE grammar IS NOT NULL",
+    )
+    .all();
+  for (const { grammar } of rows) {
+    const readings = parseReadings(grammar, numbers);
+    const cases = [
+      ...new Set(
+        readings.flatMap((r) => (r.case === undefined ? [] : [r.case])),
+      ),
+    ];
+    // Every set of its cases a preposition could leave (at most 2^n).
+    for (let mask = 1; mask < 1 << cases.length; mask++) {
+      const kept = new Set(cases.filter((_, i) => (mask & (1 << i)) !== 0));
+      for (const label of readingLabels(
+        readings.filter((r) => r.case === undefined || kept.has(r.case)),
+        order,
+      )) {
+        labels.add(label);
+      }
+    }
+    for (const label of readingLabels(readings, order)) labels.add(label);
+  }
+  return labels;
 };

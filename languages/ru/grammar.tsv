@@ -19,56 +19,64 @@
 # brackets when the English alone doesn't settle it ("the means or channel:
 # on the phone (по телефону)"). No notes on case: the sentence shows those.
 # A form names its base word, which links it: "past of быть: was → быть".
+#
+# A fourth column gives the cases (labels of formGrammar.cases in
+# language.toml), which lookups show as labels and construction cards fill
+# their slots with: a pronoun's, after the person pronoun it is a form of
+# (мне: "я: dat, prep"; им: "он: ins; оно: ins; они: dat"), a preposition's
+# with + (у: "+gen"), which narrows the next word's. A fifth column tags the
+# н-forms "after-prep": they stand only after a preposition (у него), and
+# the forms without н only elsewhere (у его брата is "his").
 
 ## Personal pronouns
-я	PRON	I
-меня́	PRON	me | у меня: I have, at my place
-мне	PRON	me, to me: give me (дай мне) | how I feel, said with мне: I'm cold (мне холодно) | me: about me (обо мне)
-мной	PRON	me: with me (со мной)
-мно́ю	PRON	me: a bookish мной → мной
-ты	PRON	you, to one person you know well; strangers get вы → вы
-тебя́	PRON	you | у тебя: you have
-тебе́	PRON	you, to you: you like it (тебе нравится) | you: about you (о тебе)
-тобо́й	PRON	you: with you (с тобой)
-тобо́ю	PRON	you: a bookish тобой → тобой
-он	PRON	he | it, for a masculine noun: Russian nouns keep their gender, so a table is он
-оно́	PRON	it, for a neuter noun
-она́	PRON	she | it, for a feminine noun
-они́	PRON	they
-его́	PRON	him, it: he isn't here (нет его), I see him (вижу его)
+я	PRON	I	я: nom
+меня́	PRON	me | у меня: I have, at my place	я: gen, acc
+мне	PRON	me, to me: give me (дай мне) | how I feel, said with мне: I'm cold (мне холодно) | me: about me (обо мне)	я: dat, prep
+мной	PRON	me: with me (со мной)	я: ins
+мно́ю	PRON	me: a bookish мной → мной	я: ins
+ты	PRON	you, to one person you know well; strangers get вы → вы	ты: nom
+тебя́	PRON	you | у тебя: you have	ты: gen, acc
+тебе́	PRON	you, to you: you like it (тебе нравится) | you: about you (о тебе)	ты: dat, prep
+тобо́й	PRON	you: with you (с тобой)	ты: ins
+тобо́ю	PRON	you: a bookish тобой → тобой	ты: ins
+он	PRON	he | it, for a masculine noun: Russian nouns keep their gender, so a table is он	он: nom
+оно́	PRON	it, for a neuter noun	оно: nom
+она́	PRON	she | it, for a feminine noun	она: nom
+они́	PRON	they	они: nom
+его́	PRON	him, it: he isn't here (нет его), I see him (вижу его)	он: gen, acc; оно: gen, acc
 его́	DET	his, its; the same form whatever follows
-него́	PRON	him, it: его after a preposition: he has (у него), for him (для него) → его
-ему́	PRON	him, to him, to it: give him (дай ему)
-нему́	PRON	him, it: ему after a preposition: to him (к нему) → ему
-им	PRON	him, it: pleased with him (доволен им) | them, to them: tell them (скажи им)
-ним	PRON	him, it, them: им after a preposition: with him (с ним) → им
-нём	PRON	him, it: about him (о нём)
-её	PRON	her, it: I see her (вижу её)
+него́	PRON	him, it: его after a preposition: he has (у него), for him (для него) → его	он: gen, acc; оно: gen, acc	after-prep
+ему́	PRON	him, to him, to it: give him (дай ему)	он: dat; оно: dat
+нему́	PRON	him, it: ему after a preposition: to him (к нему) → ему	он: dat; оно: dat	after-prep
+им	PRON	him, it: pleased with him (доволен им) | them, to them: tell them (скажи им)	он: ins; оно: ins; они: dat
+ним	PRON	him, it, them: им after a preposition: with him (с ним) → им	он: ins; оно: ins; они: dat	after-prep
+нём	PRON	him, it: about him (о нём)	он: prep; оно: prep	after-prep
+её	PRON	her, it: I see her (вижу её)	она: gen, acc
 её	DET	her, hers, its; the same form whatever follows
-неё	PRON	her, it: её after a preposition: she has (у неё) → её
-ей	PRON	her, to her: give her (дай ей)
-ней	PRON	her, it: ей after a preposition: to her (к ней), with her (с ней) → ей
-е́ю	PRON	her: a bookish ей → ей
-не́ю	PRON	her: a bookish ней → ней
-мы	PRON	we
-нас	PRON	us | у нас: we have, at our place, in our country
-нам	PRON	us, to us: it's time for us to go (нам пора)
-на́ми	PRON	us: with us (с нами)
-вы	PRON	you, to several people, or politely to one; people you know well get ты → ты
-вас	PRON	you | у вас: you have
-вам	PRON	you, to you
-ва́ми	PRON	you: with you (с вами)
-их	PRON	them: I see them (вижу их)
+неё	PRON	her, it: её after a preposition: she has (у неё) → её	она: gen, acc	after-prep
+ей	PRON	her, to her: give her (дай ей)	она: dat, ins
+ней	PRON	her, it: ей after a preposition: to her (к ней), with her (с ней) → ей	она: dat, ins, prep	after-prep
+е́ю	PRON	her: a bookish ей → ей	она: ins
+не́ю	PRON	her: a bookish ней → ней	она: ins	after-prep
+мы	PRON	we	мы: nom
+нас	PRON	us | у нас: we have, at our place, in our country	мы: gen, acc, prep
+нам	PRON	us, to us: it's time for us to go (нам пора)	мы: dat
+на́ми	PRON	us: with us (с нами)	мы: ins
+вы	PRON	you, to several people, or politely to one; people you know well get ты → ты	вы: nom
+вас	PRON	you | у вас: you have	вы: gen, acc, prep
+вам	PRON	you, to you	вы: dat
+ва́ми	PRON	you: with you (с вами)	вы: ins
+их	PRON	them: I see them (вижу их)	они: gen, acc
 их	DET	their, theirs; the same form whatever follows
-них	PRON	them: их after a preposition: they have (у них) → их
-и́ми	PRON	them: pleased with them (доволен ими)
-ни́ми	PRON	them: ими after a preposition: with them (с ними) → ими
+них	PRON	them: их after a preposition: they have (у них) → их	они: gen, acc, prep	after-prep
+и́ми	PRON	them: pleased with them (доволен ими)	они: ins
+ни́ми	PRON	them: ими after a preposition: with them (с ними) → ими	они: ins	after-prep
 
 ## Reflexive
-себя́	PRON	oneself: myself, yourself, himself, herself, ourselves, themselves: the action goes back to whoever does it | у себя: at one's own place, at home
-себе́	PRON	oneself, to oneself: bought it for himself (купил себе) | think about oneself (думать о себе)
-собо́й	PRON	oneself: take along (взять с собой), among themselves (между собой)
-собо́ю	PRON	oneself: a bookish собой → собой
+себя́	PRON	oneself: myself, yourself, himself, herself, ourselves, themselves: the action goes back to whoever does it | у себя: at one's own place, at home	gen, acc
+себе́	PRON	oneself, to oneself: bought it for himself (купил себе) | think about oneself (думать о себе)	dat, prep
+собо́й	PRON	oneself: take along (взять с собой), among themselves (между собой)	ins
+собо́ю	PRON	oneself: a bookish собой → собой	ins
 
 ## Possessives
 мой	DET	my, mine
@@ -164,18 +172,18 @@
 те́ми	DET	those
 
 ## Interrogatives and relatives
-кто	PRON	who | whoever, anyone who: whoever wants (кто хочет) | someone, in speech: if someone comes (если кто придёт)
-кого́	PRON	whom, who: who did you see? (кого ты видел?) | with ни, nobody: nobody has (ни у кого нет)
-кому́	PRON	to whom, who: who did you call? (кому ты звонил?)
-кем	PRON	whom, with whom: with whom? (с кем?) | кем ты работаешь?: what do you do for a living?
-ком	PRON	whom: about whom? (о ком?)
-что	PRON	what | which, that: the house that stands there (дом, что стоит там)
+кто	PRON	who | whoever, anyone who: whoever wants (кто хочет) | someone, in speech: if someone comes (если кто придёт)	nom
+кого́	PRON	whom, who: who did you see? (кого ты видел?) | with ни, nobody: nobody has (ни у кого нет)	gen, acc
+кому́	PRON	to whom, who: who did you call? (кому ты звонил?)	dat
+кем	PRON	whom, with whom: with whom? (с кем?) | кем ты работаешь?: what do you do for a living?	ins
+ком	PRON	whom: about whom? (о ком?)	prep
+что	PRON	what | which, that: the house that stands there (дом, что стоит там)	nom, acc
 что	SCONJ	that: I know that ... (я знаю, что ...)
-чего́	PRON	what: what do you want? (чего ты хочешь?) | why, in speech: why are you silent? (чего ты молчишь?)
-чему́	PRON	what, to what: what for? (к чему?), what are you happy about? (чему ты рад?)
-чем	PRON	what, with what: what are you doing? (чем ты занят?)
+чего́	PRON	what: what do you want? (чего ты хочешь?) | why, in speech: why are you silent? (чего ты молчишь?)	gen
+чему́	PRON	what, to what: what for? (к чему?), what are you happy about? (чему ты рад?)	dat
+чем	PRON	what, with what: what are you doing? (чем ты занят?)	ins
 чем	SCONJ	than: better than (лучше, чем) | чем ..., тем ...: the more ..., the more ... | rather than: rather than wait (чем ждать)
-чём	PRON	what: about what? (о чём?), what's the matter? (в чём дело?)
+чём	PRON	what: about what? (о чём?), what's the matter? (в чём дело?)	prep
 кото́рый	PRON	which, who, that: joins a description to a noun | which: what time is it? (который час?)
 кото́рая	PRON	which, who, that
 кото́рое	PRON	which, that
@@ -215,46 +223,46 @@
 самому́	PRON	himself, to himself
 сами́м	PRON	himself; themselves
 сами́х	PRON	themselves
-никто́	PRON	nobody, no one; the verb takes не as well: nobody knows (никто не знает)
-никого́	PRON	nobody, no one: there's nobody (никого нет)
-никому́	PRON	nobody, to no one
-нике́м	PRON	nobody
-ничто́	PRON	nothing; the verb takes не as well
-ничего́	PRON	nothing; the verb takes не as well: I know nothing (ничего не знаю)
-ничему́	PRON	nothing, to nothing
-ниче́м	PRON	nothing, with nothing: no worse (ничем не хуже)
+никто́	PRON	nobody, no one; the verb takes не as well: nobody knows (никто не знает)	nom
+никого́	PRON	nobody, no one: there's nobody (никого нет)	gen, acc
+никому́	PRON	nobody, to no one	dat
+нике́м	PRON	nobody	ins
+ничто́	PRON	nothing; the verb takes не as well	nom, acc
+ничего́	PRON	nothing; the verb takes не as well: I know nothing (ничего не знаю)	gen
+ничему́	PRON	nothing, to nothing	dat
+ниче́м	PRON	nothing, with nothing: no worse (ничем не хуже)	ins
 
 ## Prepositions
 # Each sense says what relation the preposition sets up; the noun's ending
 # shows the case, so the senses don't name it.
-в	ADP	where something is: in, at: in the house (в доме), in May (в мае) | where something goes; the noun's ending changes: into, to: to Moscow (в Москву) | a point in time: at five (в пять часов), on Wednesday (в среду)
-во	ADP	в, spelled во before some groups of consonants: in the yard (во дворе), during (во время) → в
-на	ADP	where something is, on a surface or at a place or event: on the table (на столе), at work (на работе) | where something goes; the noun's ending changes: onto the table (на стол), to the south (на юг) | how long or what for, planned ahead: for a week (на неделю) | what you look at, hope for or get angry at: look at (смотреть на), hope for (надеяться на)
-с	ADP	together with: with a friend (с другом) | down from, out of, starting from: from work (с работы), since the morning (с утра) | about, roughly, with a size: about a kilometre (с километр)
-со	ADP	с, spelled со before some groups of consonants: with me (со мной) → с
-к	ADP	toward, to someone or something: to the doctor (к врачу) | by a time: by five (к пяти)
-ко	ADP	к, spelled ко before some groups of consonants: to me (ко мне) → к
-о	ADP	about: about the book (о книге) | against, hitting: against the wall (о стену)
-об	ADP	о, spelled об before a vowel: about this (об этом) → о
-обо	ADP	о, spelled обо before мне, всём, всех: about me (обо мне) → о
-у	ADP	next to, at someone's: by the window (у окна), at a friend's (у друга) | having: Russian says "by me there is" for "I have": I have (у меня есть), he hasn't got (у него нет)
-из	ADP	out of, from inside: out of the house (из дома), from Russia (из России) | made of, or one of: of wood (из дерева), one of us (один из нас)
-от	ADP	away from: from a friend (от друга), far from (далеко от) | from a point: to the right of (справа от) | against, to protect or cure: cough medicine (лекарство от кашля) | because of a feeling: from fear (от страха)
-до	ADP	until, before: until morning (до утра), before the war (до войны) | as far as: to the centre (до центра)
-по	ADP	moving over a surface or through an area: along the street (по улице), around the city (по городу) | the means or channel: on the phone (по телефону), on TV (по телевизору) | following a plan, a rule or a source: according to the plan (по плану) | the field something belongs to: a history specialist (специалист по истории) | with numbers, what each one gets: two each (по два)
-за	ADP	on the other side of something: behind the house (за домом) | what you thank or pay for: thanks for the help (спасибо за помощь) | how long something took: in an hour (за час) | going to fetch something: went for bread (пошёл за хлебом)
-под	ADP	under, below: under the table (под столом) | near a city: near Moscow (под Москвой) | toward a time: toward morning (под утро)
-над	ADP	over, above: over the city (над городом) | working on something: work on a project (работать над проектом)
-пе́ред	ADP	in front of: in front of the house (перед домом) | just before: before lunch (перед обедом)
-при	ADP	with someone there: in front of everyone (при всех) | in someone's time: under Peter the Great (при Петре) | given, if there is: if you want (при желании)
-без	ADP	without: without sugar (без сахара) | less, in amounts: five years less a month (пять лет без месяца) | to, telling the time: five to three (без пяти три)
-для	ADP	for, meant for: for you (для тебя), for work (для работы)
-че́рез	ADP	through, across: through the forest (через лес) | after a time from now: in an hour (через час) | by way of, via
-про	ADP	about, in everyday speech: a film about the war (фильм про войну)
-ме́жду	ADP	between, among: between us (между нами)
-ра́ди	ADP	for the sake of: for the children's sake (ради детей)
-кро́ме	ADP	except, apart from: everyone except him (все, кроме него) | besides, in addition to
-среди́	ADP	among, in the middle of: among friends (среди друзей)
+в	ADP	where something is: in, at: in the house (в доме), in May (в мае) | where something goes; the noun's ending changes: into, to: to Moscow (в Москву) | a point in time: at five (в пять часов), on Wednesday (в среду)	+acc, +prep, +loc
+во	ADP	в, spelled во before some groups of consonants: in the yard (во дворе), during (во время) → в	+acc, +prep, +loc
+на	ADP	where something is, on a surface or at a place or event: on the table (на столе), at work (на работе) | where something goes; the noun's ending changes: onto the table (на стол), to the south (на юг) | how long or what for, planned ahead: for a week (на неделю) | what you look at, hope for or get angry at: look at (смотреть на), hope for (надеяться на)	+acc, +prep, +loc
+с	ADP	together with: with a friend (с другом) | down from, out of, starting from: from work (с работы), since the morning (с утра) | about, roughly, with a size: about a kilometre (с километр)	+gen, +ins
+со	ADP	с, spelled со before some groups of consonants: with me (со мной) → с	+gen, +ins
+к	ADP	toward, to someone or something: to the doctor (к врачу) | by a time: by five (к пяти)	+dat
+ко	ADP	к, spelled ко before some groups of consonants: to me (ко мне) → к	+dat
+о	ADP	about: about the book (о книге) | against, hitting: against the wall (о стену)	+prep, +acc
+об	ADP	о, spelled об before a vowel: about this (об этом) → о	+prep, +acc
+обо	ADP	о, spelled обо before мне, всём, всех: about me (обо мне) → о	+prep, +acc
+у	ADP	next to, at someone's: by the window (у окна), at a friend's (у друга) | having: Russian says "by me there is" for "I have": I have (у меня есть), he hasn't got (у него нет)	+gen
+из	ADP	out of, from inside: out of the house (из дома), from Russia (из России) | made of, or one of: of wood (из дерева), one of us (один из нас)	+gen
+от	ADP	away from: from a friend (от друга), far from (далеко от) | from a point: to the right of (справа от) | against, to protect or cure: cough medicine (лекарство от кашля) | because of a feeling: from fear (от страха)	+gen
+до	ADP	until, before: until morning (до утра), before the war (до войны) | as far as: to the centre (до центра)	+gen
+по	ADP	moving over a surface or through an area: along the street (по улице), around the city (по городу) | the means or channel: on the phone (по телефону), on TV (по телевизору) | following a plan, a rule or a source: according to the plan (по плану) | the field something belongs to: a history specialist (специалист по истории) | with numbers, what each one gets: two each (по два)	+dat
+за	ADP	on the other side of something: behind the house (за домом) | what you thank or pay for: thanks for the help (спасибо за помощь) | how long something took: in an hour (за час) | going to fetch something: went for bread (пошёл за хлебом)	+acc, +ins
+под	ADP	under, below: under the table (под столом) | near a city: near Moscow (под Москвой) | toward a time: toward morning (под утро)	+acc, +ins
+над	ADP	over, above: over the city (над городом) | working on something: work on a project (работать над проектом)	+ins
+пе́ред	ADP	in front of: in front of the house (перед домом) | just before: before lunch (перед обедом)	+ins
+при	ADP	with someone there: in front of everyone (при всех) | in someone's time: under Peter the Great (при Петре) | given, if there is: if you want (при желании)	+prep
+без	ADP	without: without sugar (без сахара) | less, in amounts: five years less a month (пять лет без месяца) | to, telling the time: five to three (без пяти три)	+gen
+для	ADP	for, meant for: for you (для тебя), for work (для работы)	+gen
+че́рез	ADP	through, across: through the forest (через лес) | after a time from now: in an hour (через час) | by way of, via	+acc
+про	ADP	about, in everyday speech: a film about the war (фильм про войну)	+acc
+ме́жду	ADP	between, among: between us (между нами)	+ins
+ра́ди	ADP	for the sake of: for the children's sake (ради детей)	+gen
+кро́ме	ADP	except, apart from: everyone except him (все, кроме него) | besides, in addition to	+gen
+среди́	ADP	among, in the middle of: among friends (среди друзей)	+gen
 
 ## Forms of быть and мочь
 был	AUX	past of быть: was: he was at home (он был дома), was built (был построен) → быть

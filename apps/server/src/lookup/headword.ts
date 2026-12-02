@@ -1,3 +1,4 @@
+import { parseReadings, readingLabels } from "@dict/core/formGrammar";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { hiragana } from "@dict/core/kana";
 import {
@@ -97,6 +98,19 @@ const seeHeadwords = (
 
 const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
 
+/** The labels of what a form is in its entry's grammar (`gen/acc sg`). */
+export const formLabels = (
+  language: Language,
+  grammar: string | undefined,
+): ReadonlyArray<string> => {
+  const settings = language.formGrammar;
+  if (settings === undefined || grammar === undefined) return [];
+  return readingLabels(
+    parseReadings(grammar, new Set(Object.values(settings.numbers))),
+    Object.values(settings.cases),
+  );
+};
+
 /**
  * `result` as the protocol sends it: each entry with its headword and labels,
  * `see` words written as their targets' headwords, and entries that share a
@@ -160,10 +174,15 @@ export const presentResult = (
     const segment = segmentOf.get(i);
     const lemma = spelled[i]!.lemma;
     const grammar = headwordOf(language, lemma, entry.pos, entry.features);
-    // Labels the lookup added stay after the grammar's (`て form`).
+    // The form's case and number come after the headword's grammar (`m anim
+    // dat sg`), and labels the lookup added after those (`て form`).
     const head = {
       ...grammar,
-      labels: unique([...grammar.labels, ...(entry.labels ?? [])]),
+      labels: unique([
+        ...grammar.labels,
+        ...formLabels(language, entry.formGrammar),
+        ...(entry.labels ?? []),
+      ]),
     };
     // A context entry stays apart from an own entry with the same headword,
     // and what a character means from the word it spells (`的` "target" in

@@ -47,7 +47,10 @@ const ranked = (
         ]),
       ],
     );
-    db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [form, i + 1, source]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+      [form, i + 1, source],
+    );
   });
   return findEntriesByForm(db, word).map(
     (entry) => entry.senses[0]!.glosses[0],

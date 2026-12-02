@@ -970,6 +970,30 @@ const Headword = doc(
   "How the headword shows its grammar.",
 );
 
+const FormGrammar = doc(
+  Schema.Struct({
+    cases: doc(
+      Schema.Record(Schema.String, Schema.String),
+      'Wiktionary\'s case tags and their labels, in the order labels list them (`{ nominative = "nom", genitive = "gen" }`). Grammar-file lines use the labels too.',
+    ),
+    numbers: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'Wiktionary\'s number tags and their labels (`{ singular = "sg", plural = "pl" }`).',
+      ),
+      {},
+    ),
+    pos: orDefault(
+      doc(
+        strings,
+        "wiktextract parts of speech whose table forms keep their case and number (`noun`, `name`).",
+      ),
+      ["noun", "name"],
+    ),
+  }),
+  "Case and number on forms (`forms.grammar`): a noun's table forms from Wiktionary's tags, a grammar word's from its grammar-file line. A lookup shows them as labels (`dat sg`), a preposition before the word narrows them, and construction cards fill their slots by case. Leave the table out for none.",
+);
+
 const Compounds = doc(
   Schema.Struct({
     linkers: doc(
@@ -1037,6 +1061,7 @@ export const Language = doc(
     context: orDefault(Context, {}),
     compounds: Schema.optionalKey(Compounds),
     headword: orDefault(Headword, {}),
+    formGrammar: Schema.optionalKey(FormGrammar),
   }),
   "A language record, languages/<code>/language.toml. Every key but code, name and target may be left out.",
 );

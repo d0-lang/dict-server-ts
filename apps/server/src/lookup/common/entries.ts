@@ -29,6 +29,11 @@ export type LookupEntry = {
    */
   readonly characterMeaning?: true;
   readonly labels?: ReadonlyArray<string>;
+  /**
+   * Until `presentResult`: what the clicked form is in the entry's grammar
+   * (`forms.grammar`: `gen sg, acc sg`), which it shows as labels.
+   */
+  readonly formGrammar?: string;
   /** For an entry the context adds: the parts of `context` it covers. */
   readonly match?: ReadonlyArray<string>;
   readonly pron?: {
@@ -170,10 +175,13 @@ const rankedIds = (
   capitalInside: boolean,
   capitalNext: boolean,
   nominalized: boolean,
-): ReadonlyArray<number> =>
+): ReadonlyArray<{ readonly id: number; readonly grammar: string | null }> =>
   db.$client
-    .query<{ id: number }, [string, number, number, number, number, number]>(
-      `SELECT f.entry_id AS id FROM forms f JOIN entries e ON e.id = f.entry_id
+    .query<
+      { id: number; grammar: string | null },
+      [string, number, number, number, number, number]
+    >(
+      `SELECT f.entry_id AS id, f.grammar AS grammar FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND (?3 = 1 OR f.source <> ${FormSource.Abbreviation})
          AND f.source <> ${FormSource.Spelled}
          AND ${notAnAcronym("?1", "?2", `(?3 = 1 OR o.source <> ${FormSource.Abbreviation}) AND o.source <> ${FormSource.Spelled}`)}
@@ -218,8 +226,7 @@ const rankedIds = (
       capitalInside ? 1 : 0,
       capitalNext ? 1 : 0,
       nominalized ? 1 : 0,
-    )
-    .map((row) => row.id);
+    );
 
 /** `entries.source_pos` of entries for what a character means (`LookupEntry.characterMeaning`). */
 const CHARACTER_MEANING: ReadonlySet<string> = new Set(["character", "affix"]);
@@ -347,6 +354,7 @@ export const loadEntries = (
  * compound parts. `capitalInside`: the context shows the capitalised word
  * inside a sentence, not at its start; `capitalNext`: and the next word is
  * capitalised too; `nominalized`: and the word before is a nominalizer.
+ * Each entry carries what the form is in its grammar (`formGrammar`).
  */
 export const findEntriesByForm = (
   db: DictionaryDb,
@@ -362,21 +370,26 @@ export const findEntriesByForm = (
     readonly capitalNext?: boolean;
     readonly nominalized?: boolean;
   } = {},
-): ReadonlyArray<LookupEntry> =>
-  dropRedundantSynonyms(
+): ReadonlyArray<LookupEntry> => {
+  const rows = rankedIds(
+    db,
+    lookupKey(word),
+    caseClass(cleanWord(word)),
+    abbreviations,
+    capitalInside,
+    capitalNext,
+    nominalized,
+  );
+  return dropRedundantSynonyms(
     loadEntries(
       db,
-      rankedIds(
-        db,
-        lookupKey(word),
-        caseClass(cleanWord(word)),
-        abbreviations,
-        capitalInside,
-        capitalNext,
-        nominalized,
-      ),
-    ),
+      rows.map((row) => row.id),
+    ).map((entry, i) => {
+      const grammar = rows[i]!.grammar;
+      return grammar === null ? entry : { ...entry, formGrammar: grammar };
+    }),
   );
+};
 
 /** How the word as sent splits into parts; see `segments` in the protocol. */
 export type Segment = {

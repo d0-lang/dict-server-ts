@@ -40,8 +40,9 @@ export const addAbbreviations = ({ sqlite, counts }: WriterContext) => {
 
 /**
  * `все` -> `всё`: texts often write an optional letter plainly. Runs last,
- * so every form, phrase and abbreviation row gets its variant; the primary
- * key keeps a form already spelled that way.
+ * so every form, phrase and abbreviation row gets its variant, with its
+ * grammar (`ее` is what `её` is); the primary key keeps a form already
+ * spelled that way.
  */
 export const addLetterVariants = ({
   sqlite,
@@ -50,10 +51,19 @@ export const addLetterVariants = ({
 }: WriterContext) => {
   for (const [letter, plain] of optionalLetters) {
     counts.letterVariants += sqlite.run(
-      `INSERT OR IGNORE INTO forms (form, entry_id, source)
-       SELECT replace(form, ?1, ?2), entry_id, ${FormSource.LetterVariant} FROM forms
+      `INSERT OR IGNORE INTO forms (form, entry_id, source, grammar)
+       SELECT replace(form, ?1, ?2), entry_id, ${FormSource.LetterVariant}, grammar FROM forms
        WHERE instr(form, ?1) > 0`,
       [letter, plain],
     ).changes;
+    // A row the plain spelling already had (`нее`, a form-of row of `неё`)
+    // takes the grammar too.
+    sqlite.run(
+      `UPDATE forms AS f SET grammar = o.grammar FROM forms AS o
+       WHERE instr(o.form, ?1) > 0 AND o.grammar IS NOT NULL
+         AND f.form = replace(o.form, ?1, ?2) AND f.entry_id = o.entry_id
+         AND f.grammar IS NULL`,
+      [letter, plain],
+    );
   }
 };

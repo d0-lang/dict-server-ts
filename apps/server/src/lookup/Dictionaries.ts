@@ -64,7 +64,7 @@ export class Dictionaries extends Context.Service<
           if (context) {
             phraseIndex(db, language);
             yield* Effect.try({
-              try: () => preparedOf(language),
+              try: () => preparedOf(db, language),
               catch: (cause) =>
                 new Error(`construction cards of ${pair}: ${String(cause)}`, {
                   cause,

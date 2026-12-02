@@ -42,5 +42,6 @@ CREATE TABLE forms (
   form     TEXT NOT NULL,
   entry_id INTEGER NOT NULL,
   source   INTEGER NOT NULL,
+  grammar  TEXT,
   PRIMARY KEY (form, entry_id)
 ) WITHOUT ROWID;

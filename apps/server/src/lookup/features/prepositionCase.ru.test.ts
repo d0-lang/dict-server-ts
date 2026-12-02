@@ -1,0 +1,52 @@
+import { assert, describe, it } from "@effect/vitest";
+import { lookupWord } from "../lookup.ts";
+import { languageOf } from "../testing/dictionary.ts";
+import { russian } from "../testing/russian.ts";
+
+/** The labels of the entry with `lemma` for `word` in `context`. */
+const labels = (lemma: string, word: string, context?: string) =>
+  lookupWord(russian, languageOf("ru_en"), word, context).entries.find(
+    (entry) => entry.lemma === lemma,
+  )?.labels;
+
+describe("case labels", () => {
+  it("shows what the form is, after the headword's grammar", () => {
+    assert.deepStrictEqual(labels("брат", "брата"), [
+      "m",
+      "anim",
+      "gen/acc sg",
+    ]);
+    assert.deepStrictEqual(labels("брат", "братьев"), [
+      "m",
+      "anim",
+      "gen/acc pl",
+    ]);
+    assert.deepStrictEqual(labels("мне", "мне"), ["dat/prep"]);
+    assert.deepStrictEqual(labels("у", "у"), ["+gen"]);
+  });
+
+  it("narrows them to the cases the preposition before takes", () => {
+    assert.deepStrictEqual(labels("брат", "брата", "Я вижу брата."), [
+      "m",
+      "anim",
+      "gen/acc sg",
+    ]);
+    assert.deepStrictEqual(labels("дом", "дома", "Мы стояли у дома."), [
+      "m",
+      "inan",
+      "gen sg",
+    ]);
+    // Past an adjective.
+    assert.deepStrictEqual(
+      labels("дом", "дома", "Мы стояли у большого дома."),
+      ["m", "inan", "gen sg"],
+    );
+    // A preposition that takes none of the form's cases leaves them all.
+    assert.deepStrictEqual(labels("дом", "дома", "Иду к дома."), [
+      "m",
+      "inan",
+      "gen sg",
+      "nom/acc pl",
+    ]);
+  });
+});

@@ -24,6 +24,14 @@ Corpus: `../corpus/ru`, mostly openly licensed or official written texts, few vi
 
 - It replaces Wiktionary's entries for pronouns, possessives, demonstratives, `кто`/`что`/`который`, `весь`, `сам` and prepositions, because one shared pronoun table made `мне` reach every personal pronoun. Each sense names its case.
 - A phrase with its own entry (`так себе`) is left to that entry, which context shows first.
+- **Cases on pronouns and prepositions** (fourth and fifth columns) are written by hand: Wiktionary's shared pronoun table tags `мне` and `нам` alike ("dative, first person"), so only the file can tell `я` from `мы`. The `н`-forms are tagged `after-prep`, which keeps `у его брата` ("his") from being `у него`.
+
+## Case and number
+
+- **Nouns** (`noun`, `name`) keep their table's case and number (`бра́та` `gen sg, acc sg`), shown as labels after the headword's grammar. Adjectives don't: their labels would list every gender too.
+- **Animacy decides the accusative** where the table gives both (`ма́ма`: `мам`, not `ма́мы`).
+- **A preposition narrows the label** (`у брата`: `gen sg`), past up to two adjectives or determiners. When it takes none of the form's cases (`по колено`) the label keeps them all. `по` is `+dat` only: its accusative and prepositional uses are rare, and they keep the full label.
+- **A noun fills a card's slot** (`брату нравится` "брат likes", `у моей сестры есть`), said with the `он`/`они` gloss, the noun in its dictionary form.
 
 ## With the sentence
 

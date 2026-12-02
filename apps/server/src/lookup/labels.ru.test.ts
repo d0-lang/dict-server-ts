@@ -36,4 +36,16 @@ describe("pairLabels", () => {
     const labels = pairLabels(russian, languageOf("ru_en"));
     assert.strictEqual(labels["construction"]!.name, "construction");
   });
+
+  it("explains case labels, and the ones a preposition narrows them to", () => {
+    const labels = pairLabels(russian, languageOf("ru_en"));
+    assert.strictEqual(
+      labels["gen/acc sg"]!.name,
+      "genitive or accusative singular",
+    );
+    assert.include(labels["gen/acc sg"]!.text!, "вижу брата");
+    assert.strictEqual(labels["gen sg"]!.name, "genitive singular");
+    assert.strictEqual(labels["dat/prep"]!.name, "dative or prepositional");
+    assert.strictEqual(labels["+gen"]!.name, "takes the genitive");
+  });
 });

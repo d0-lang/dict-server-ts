@@ -1,15 +1,24 @@
 import {
+  cardLemma,
   CONSTRUCTION_SOURCE_POS,
   type ConstructionCard,
   type Constructions,
   constructionLemma,
   constructionWords,
+  type PronounLine,
+  pronounForms,
   readConstructions,
-  slotForms,
+  type SlotForm,
 } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import {
+  AFTER_PREPOSITION,
+  parseReadings,
+  type Reading,
+} from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
+import { FormSource, GRAMMAR_SOURCE_POS, type UdPos } from "@dict/core/schema";
 import { formRows, tokenInfos } from "../common/forms.ts";
 import {
   type ContextHit,
@@ -20,17 +29,20 @@ import {
 
 /**
  * Construction cards (`languages/<lang>/constructions.toml`,
- * `@dict/core/constructions`): a pronoun in the card's slot and the card's
- * words around the clicked word (`тебе нравится`, `у него нет`, `мне уже
- * пора`) show the card's entry for that person first, the slot and the words
- * underlined. Of the cards that match, the one with the most words wins:
- * `у меня не было` is "I didn't have", not `у меня было` "I had".
+ * `@dict/core/constructions`): a word in the card's slot and the card's words
+ * around the clicked word (`тебе нравится`, `у него нет`, `мне уже пора`,
+ * `брату нравится`) show the card's entry first, the slot and the words
+ * underlined. A slot takes a form whose grammar (`forms.grammar`) has the
+ * slot's case: a person pronoun (`мне` is `я: dat`), which picks the card's
+ * entry for that person, or a noun, shown with the entry of `он` or `они`
+ * said of the noun (`брат likes`). Of the cards that match, the one with the
+ * most words wins: `у меня не было` is "I didn't have", not `у меня было`
+ * "I had".
  */
 
 /** A card with its words as the matcher compares them (`Prepared.fold`). */
 type PreparedCard = {
   readonly card: ConstructionCard;
-  readonly forms: ReadonlyArray<string>;
   readonly before: string | undefined;
   readonly except: ReadonlySet<string>;
   readonly words: ReadonlyArray<ReadonlyArray<string>>;
@@ -41,49 +53,101 @@ type Prepared = {
   /** A word's key with optional letters written plainly (`ее` for `её`). */
   readonly fold: (text: string) => string;
   readonly between: ReadonlySet<string>;
-  /** Every slot form: a sentence without one matches no card. */
-  readonly slots: ReadonlySet<string>;
+  readonly numbers: ReadonlySet<string>;
+  /** Each person's form in each card's slot (`мне`). */
+  readonly slotForm: SlotForm;
+  /** `он gen`: the person has a form for after a preposition in that case (`него`). */
+  readonly afterPreposition: ReadonlySet<string>;
   readonly cards: ReadonlyArray<PreparedCard>;
 };
 
-const prepared = new Map<string, Prepared | undefined>();
+/** Words that may stand between a card's preposition and a noun in its slot. */
+const MODIFIERS: ReadonlySet<UdPos> = new Set(["ADJ", "DET", "NUM"]);
+
+/** Most of them. */
+const MAX_MODIFIERS = 2;
+
+/** Persons whose noun shows: `он` for one, `они` for more. */
+const HE = 2;
+const THEY = 6;
+
+const prepared = new WeakMap<DictionaryDb, Prepared | null>();
+
+/** The grammar file's lines that say what person pronoun they are a form of. */
+export const pronounLines = (
+  db: DictionaryDb,
+  numbers: ReadonlySet<string>,
+): ReadonlyArray<PronounLine> =>
+  db.$client
+    .query<{ lemma: string; grammar: string }, []>(
+      `SELECT e.lemma AS lemma, f.grammar AS grammar FROM forms f JOIN entries e ON e.id = f.entry_id
+       WHERE e.source_pos = '${GRAMMAR_SOURCE_POS}' AND f.source = ${FormSource.Lemma}
+         AND f.grammar LIKE '%:%' ORDER BY e.id`,
+    )
+    .all()
+    .map((row) => ({
+      lemma: row.lemma,
+      readings: parseReadings(row.grammar, numbers),
+    }));
 
 /**
- * The language's cards, read and prepared once; the server calls it at
- * startup, so an invalid file stops it there.
+ * The language's cards, read and prepared once per dictionary; the server
+ * calls it at startup, so an invalid file, or one whose persons the grammar
+ * file gives no form, stops it there.
  */
-export const preparedOf = (language: Language): Prepared | undefined => {
-  if (prepared.has(language.code)) return prepared.get(language.code);
+export const preparedOf = (
+  db: DictionaryDb,
+  language: Language,
+): Prepared | undefined => {
+  const known = prepared.get(db);
+  if (known !== undefined) return known ?? undefined;
   const file = readConstructions(language.code);
+  if (file === undefined || language.formGrammar === undefined) {
+    prepared.set(db, null);
+    return undefined;
+  }
   const fold = (text: string) =>
     language.optionalLetters.reduce(
       (folded, [letter, plain]) => folded.replaceAll(letter, plain),
       lookupKey(text),
     );
-  const cards = (file?.card ?? []).map((card) => ({
-    card,
-    forms: slotForms(file!, card).map(fold),
-    before: card.before === undefined ? undefined : fold(card.before),
-    except: new Set((card.except ?? []).map(fold)),
-    words: constructionWords(card).map((run) => run.map(fold)),
-  }));
-  const result =
-    file === undefined
-      ? undefined
-      : {
-          file,
-          fold,
-          between: new Set(file.between.map(fold)),
-          slots: new Set(cards.flatMap((card) => card.forms)),
-          cards,
-        };
-  prepared.set(language.code, result);
+  const numbers = new Set(Object.values(language.formGrammar.numbers));
+  const lines = pronounLines(db, numbers);
+  const result: Prepared = {
+    file,
+    fold,
+    between: new Set(file.between.map(fold)),
+    numbers,
+    slotForm: pronounForms(file, lines),
+    afterPreposition: new Set(
+      lines.flatMap((line) =>
+        line.readings.flatMap((r) =>
+          r.tags.includes(AFTER_PREPOSITION) ? [`${r.of} ${r.case}`] : [],
+        ),
+      ),
+    ),
+    cards: file.card.map((card) => ({
+      card,
+      before: card.before === undefined ? undefined : fold(card.before),
+      except: new Set((card.except ?? []).map(fold)),
+      words: constructionWords(card).map((run) => run.map(fold)),
+    })),
+  };
+  prepared.set(db, result);
   return result;
 };
 
+/** What fills a card's slot: a person, or a noun (its sentence form and nominative). */
+type Filler =
+  | { readonly person: number }
+  | {
+      readonly person: number;
+      readonly noun: { readonly form: string; readonly name: string };
+    };
+
 type Match = {
   readonly card: ConstructionCard;
-  readonly person: number;
+  readonly filler: Filler;
   /** Which of the card's `words` matched. */
   readonly word: number;
   readonly tokens: ReadonlyArray<number>;
@@ -91,7 +155,7 @@ type Match = {
   readonly length: number;
   /** Words between the slot and the card's words. */
   readonly gap: number;
-  /** The slot's pronoun. */
+  /** The slot's word. */
   readonly slot: number;
   /** The card's words stand before the slot (`есть у тебя`). */
   readonly slotAfter: boolean;
@@ -99,6 +163,11 @@ type Match = {
 
 const rank = (a: Match, b: Match) =>
   b.length - a.length || b.tokens.length - a.tokens.length || a.gap - b.gap;
+
+/** A card's hit; for a noun in the slot, the headword and noun it shows. */
+export type CardHit = ContextHit & {
+  readonly noun?: { readonly lemma: string; readonly name: string };
+};
 
 /**
  * The entry ids of the card that matches around `word` in `context`, with the
@@ -110,13 +179,12 @@ export const constructionHits = (
   context: string,
   language: Language,
   at?: number,
-): ReadonlyArray<ContextHit> => {
-  const ready = preparedOf(language);
+): ReadonlyArray<CardHit> => {
+  const ready = preparedOf(db, language);
   if (ready === undefined) return [];
-  const { file, fold, between } = ready;
+  const { file, fold, between, numbers } = ready;
   const tokens = tokenize(context, language.code);
   const keys = tokens.map((token) => fold(token.key));
-  if (!keys.some((key) => ready.slots.has(key))) return [];
   const clicked = positionsOf(tokens, word, language.code, { context, at });
   if (clicked.length === 0) return [];
   const info = tokenInfos(db);
@@ -124,18 +192,111 @@ export const constructionHits = (
     /^\d+$/u.test(keys[i]!) ||
     formRows(db, tokens[i]!.key).some((row) => row.pos === "NUM");
 
+  // Per word: its person pronoun readings, and its noun readings.
+  const readings = new Map<
+    number,
+    {
+      readonly pronoun: ReadonlyArray<Reading>;
+      readonly noun: ReadonlyArray<{
+        readonly reading: Reading;
+        readonly id: number;
+        readonly lemma: string;
+        readonly proper: boolean;
+      }>;
+    }
+  >();
+  const readingsAt = (i: number) => {
+    let found = readings.get(i);
+    if (found === undefined) {
+      const rows = formRows(db, tokens[i]!.key);
+      found = {
+        pronoun: rows.flatMap((row) =>
+          parseReadings(row.grammar, numbers).filter(
+            (r) => r.of !== undefined && file.persons.includes(r.of),
+          ),
+        ),
+        noun: rows.flatMap((row) =>
+          row.pos === "NOUN" || row.pos === "PROPN"
+            ? parseReadings(row.grammar, numbers).map((reading) => ({
+                reading,
+                id: row.id,
+                lemma: row.lemma,
+                proper: row.pos === "PROPN",
+              }))
+            : [],
+        ),
+      };
+      readings.set(i, found);
+    }
+    return found;
+  };
+  /** What fills `card`'s slot at word `s`, if anything does. */
+  const fillerAt = (card: ConstructionCard, s: number): Filler | undefined => {
+    const { pronoun, noun } = readingsAt(s);
+    const afterPreposition = card.before !== undefined;
+    const person = pronoun.find(
+      (r) =>
+        r.case === card.slot &&
+        (r.tags.includes(AFTER_PREPOSITION)
+          ? afterPreposition
+          : !afterPreposition ||
+            !ready.afterPreposition.has(`${r.of} ${r.case}`)),
+    );
+    if (person !== undefined) {
+      return { person: file.persons.indexOf(person.of!) };
+    }
+    if (pronoun.length > 0) return undefined;
+    const filled = noun.find(({ reading }) => reading.case === card.slot);
+    if (filled === undefined) return undefined;
+    const plural =
+      filled.reading.number !== undefined &&
+      filled.reading.number !== singular(language);
+    const text = context.slice(tokens[s]!.start, tokens[s]!.end);
+    return {
+      person: plural ? THEY : HE,
+      noun: {
+        form: filled.proper ? text : text.toLowerCase(),
+        name: plural
+          ? (nominative(db, filled.id, language, true) ?? text)
+          : unstressed(filled.lemma),
+      },
+    };
+  };
+
   const matches: Array<Match> = [];
-  for (const { card, forms, before, except, words } of ready.cards) {
-    for (let s = 0; s < tokens.length; s++) {
-      const person = forms.indexOf(keys[s]!);
-      if (person < 0) continue;
+  /**
+   * Where the card's preposition stands before the slot at `s`: right before
+   * it, or for a noun, before at most `MAX_MODIFIERS` words that can be
+   * adjectives or determiners (`у моей сестры`, `у его брата`); undefined
+   * when it doesn't.
+   */
+  const prepositionAt = (
+    before: string,
+    s: number,
+    noun: boolean,
+  ): number | undefined => {
+    for (let p = s - 1; p >= 0 && p >= s - 1 - MAX_MODIFIERS; p--) {
+      if (tokens[p + 1]!.breakBefore) return undefined;
+      if (keys[p] === before) return p;
       if (
-        before !== undefined &&
-        (s === 0 || keys[s - 1] !== before || tokens[s]!.breakBefore)
+        !noun ||
+        !formRows(db, tokens[p]!.key).some((row) => MODIFIERS.has(row.pos))
       ) {
-        continue;
+        return undefined;
       }
-      const slot = before === undefined ? [s] : [s - 1, s];
+    }
+    return undefined;
+  };
+
+  for (const { card, before, except, words } of ready.cards) {
+    for (let s = 0; s < tokens.length; s++) {
+      if (before !== undefined && s === 0) continue;
+      const filler = fillerAt(card, s);
+      if (filler === undefined) continue;
+      const p =
+        before === undefined ? s : prepositionAt(before, s, "noun" in filler);
+      if (p === undefined) continue;
+      const slot = Array.from({ length: s - p + 1 }, (_, i) => p + i);
       words.forEach((run, w) => {
         const forward = after(
           tokens,
@@ -172,7 +333,7 @@ export const constructionHits = (
         }
         matches.push({
           card,
-          person,
+          filler,
           word: w,
           tokens: [
             ...slot,
@@ -200,16 +361,56 @@ export const constructionHits = (
     )
     .sort(rank)[0];
   if (best === undefined) return [];
+  const meaning =
+    best.card.meanings === undefined ? undefined : best.card.words[best.word];
   const lemma = constructionLemma(
-    file,
+    ready.slotForm,
     best.card,
-    best.person,
-    best.card.meanings === undefined ? undefined : best.card.words[best.word],
+    best.filler.person,
+    meaning,
   );
+  const noun =
+    "noun" in best.filler
+      ? {
+          lemma: cardLemma(best.card, best.filler.noun.form, meaning),
+          name: best.filler.noun.name,
+        }
+      : undefined;
   return entryIds(db, lookupKey(lemma)).map((id) => ({
     id,
     tokens: best.tokens,
+    ...(noun === undefined ? {} : { noun }),
   }));
+};
+
+/** The language's singular label (`sg`). */
+const singular = (language: Language) =>
+  language.formGrammar?.numbers["singular"];
+
+/** `word` without stress marks. */
+const unstressed = (word: string) =>
+  word.normalize("NFD").replace(/[̀́]/gu, "").normalize("NFC");
+
+/** The entry's nominative plural (`бра́тья`), as its forms row spells it. */
+const nominative = (
+  db: DictionaryDb,
+  id: number,
+  language: Language,
+  plural: boolean,
+): string | undefined => {
+  const grammar = language.formGrammar;
+  if (grammar === undefined) return undefined;
+  const kase = grammar.cases["nominative"];
+  const number = grammar.numbers[plural ? "plural" : "singular"];
+  if (kase === undefined || number === undefined) return undefined;
+  return (
+    db.$client
+      .query<{ form: string }, [number, string]>(
+        `SELECT form FROM forms WHERE entry_id = ?1 AND source = ${FormSource.Inflection}
+         AND (', ' || grammar || ', ') LIKE '%, ' || ?2 || ', %' LIMIT 1`,
+      )
+      .get(id, `${kase} ${number}`)?.form ?? undefined
+  );
 };
 
 type Found = {

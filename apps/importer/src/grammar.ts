@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES_DIR } from "@dict/core/language";
+import type { Reading } from "@dict/core/formGrammar";
 import { cleanWord } from "@dict/core/lookupKey";
 import { UD_POS, type UdPos } from "@dict/core/schema";
 
@@ -22,6 +23,16 @@ import { UD_POS, type UdPos } from "@dict/core/schema";
  * entry, in the file or the dictionary, is dropped (`resolveSee`).
  * A word may have other spellings after a `/`, which find its line
  * (`ようとする/うとする`: `行こうとする` has no `よう`).
+ *
+ * In a language with `formGrammar`, a fourth column may say what the word is
+ * in the grammar, by the case labels of `formGrammar.cases`: a pronoun's
+ * cases, after the person pronoun it is a form of (`я: dat, prep` for `мне`;
+ * `они: dat; он: ins` for `им`), or a preposition's, each after `+` (`+acc,
+ * +prep` for `в`). A fifth column gives tags for all of them (`after-prep`
+ * for `него`, used only after a preposition).
+ *
+ *     мне	PRON	me, to me: give me (дай мне)	я: dat, prep
+ *     него	PRON	him: его after a preposition	он: gen, acc	after-prep
  */
 
 export type GrammarEntry = {
@@ -32,6 +43,32 @@ export type GrammarEntry = {
   readonly forms?: ReadonlyArray<string>;
   /** Each sense's `see` words, by the sense's index, when any has some. */
   readonly see?: ReadonlyArray<ReadonlyArray<string>>;
+  /** What the word is in the grammar (the fourth and fifth columns). */
+  readonly readings?: ReadonlyArray<Reading>;
+};
+
+/** The fourth and fifth columns as readings: `я: dat, prep`, `+gen`. */
+const parseReadingColumns = (
+  grammar: string,
+  tags: string,
+  where: string,
+): ReadonlyArray<Reading> => {
+  const extra = tags.split(" ").filter((tag) => tag !== "");
+  return grammar.split(";").flatMap((group) => {
+    const colon = group.indexOf(":");
+    const of = colon < 0 ? undefined : group.slice(0, colon).trim();
+    const cases = (colon < 0 ? group : group.slice(colon + 1))
+      .split(",")
+      .map((part) => part.trim());
+    if (of === "" || cases.some((part) => part === "" || part === "+")) {
+      throw new Error(`${where}: empty grammar`);
+    }
+    return cases.map((part) => ({
+      ...(of === undefined ? {} : { of: cleanWord(of) }),
+      ...(part.startsWith("+") ? { takes: part.slice(1) } : { case: part }),
+      tags: extra,
+    }));
+  });
 };
 
 /**
@@ -64,10 +101,21 @@ export const parseGrammarFile = (
     if (line.trim() === "" || line.trimStart().startsWith("#")) return [];
     const where = `${file}:${i + 1}`;
     const columns = line.split("\t");
-    if (columns.length !== 3) {
-      throw new Error(`${where}: expected 3 tab-separated columns`);
+    if (columns.length < 3 || columns.length > 5) {
+      throw new Error(`${where}: expected 3 to 5 tab-separated columns`);
     }
-    const [word, pos, meanings] = columns as [string, string, string];
+    const [word, pos, meanings, grammar = "", tags = ""] = columns as [
+      string,
+      string,
+      string,
+      string?,
+      string?,
+    ];
+    if (grammar.trim() === "" && tags.trim() !== "") {
+      throw new Error(`${where}: tags without grammar`);
+    }
+    const readings =
+      grammar.trim() === "" ? [] : parseReadingColumns(grammar, tags, where);
     const [lemma = "", ...forms] = word.split("/").map(cleanWord);
     if (lemma === "" || forms.includes("")) {
       throw new Error(`${where}: empty word`);
@@ -100,6 +148,7 @@ export const parseGrammarFile = (
         senses,
         ...(forms.length > 0 ? { forms } : {}),
         ...(see.some((words) => words.length > 0) ? { see } : {}),
+        ...(readings.length > 0 ? { readings } : {}),
       },
     ];
   });
