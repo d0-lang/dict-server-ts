@@ -1,5 +1,5 @@
-# Russian construction cards: patterns whose meaning isn't in their words
-# (мне нравится "I like", literally "it pleases me"). See
+# Russian construction cards: set patterns Russian builds differently from
+# English (мне нравится "I like", literally "it pleases me"). See
 # packages/core/src/constructions.ts.
 #
 # A card has a slot for a person, filled by a pronoun in the slot's case
@@ -63,7 +63,7 @@ before = "у"
 words = ["нет", "не было", "не будет"]
 slotAfter = true
 glosses = ["I don't have", "you don't have", "he doesn't have", "she doesn't have", "we don't have", "you don't have", "they don't have"]
-explanation = "Someone doesn't have something, literally “by someone there is none”. The missing thing changes its ending: машина → нет машины. Past: не было, future: не будет."
+explanation = "Someone doesn't have something, literally “by someone there is none”. When negating, the ending changes: у меня есть машина → у меня нет машины. Past: не было, future: не будет."
 examples = [
   { text = "Извини, у меня сейчас нет наличных.", translation = "Sorry, I don't have any cash on me." },
   { text = "Завтра у них не будет уроков.", translation = "They won't have any classes tomorrow." },

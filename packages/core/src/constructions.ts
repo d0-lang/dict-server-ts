@@ -6,9 +6,9 @@ import { lookupKey } from "./lookupKey.ts";
 import type { SenseExample } from "./schema.ts";
 
 /**
- * Construction cards, in `languages/<lang>/constructions.toml`: patterns whose
- * meaning isn't in their words (Russian `мне нравится` "I like", literally
- * "it pleases me"). A card has a slot for a person, which a pronoun in the
+ * Construction cards, in `languages/<lang>/constructions.toml`: set patterns
+ * the language builds differently from the target language (Russian `мне
+ * нравится` "I like", literally "it pleases me"). A card has a slot for a person, which a pronoun in the
  * slot's case fills (`тебе нравится`, `ему нравится`), and the words around
  * it. The importer writes one entry per card and person (and per word, for
  * a card with `meanings`), with the person's gloss, the card's explanation
