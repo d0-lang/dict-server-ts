@@ -1,5 +1,9 @@
 import { formatFeatures, parseFeatures } from "@dict/core/features";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import {
+  CONSTRUCTION_SOURCE_POS,
+  type ConstructionEntry,
+} from "@dict/core/constructions";
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
 import {
   FormSource,
@@ -132,6 +136,8 @@ export const makeWriter = (
   naming: Naming = {},
   /** The server reads the language with an analyzer (`yieldToOtherEntries`). */
   analyzed = false,
+  /** The language's construction cards, an entry per card and person. */
+  constructions: ReadonlyArray<ConstructionEntry> = [],
 ) => {
   const sqlite = db.$client;
   sqlite.run(`CREATE TEMP TABLE form_of_pending (
@@ -460,6 +466,37 @@ export const makeWriter = (
         insertSense.run(id, idx, JSON.stringify([sense]), null);
         counts.senses++;
       });
+      counts.entries++;
+    }
+  })();
+
+  /**
+   * Construction cards' entries (`@dict/core/constructions`), found by their
+   * whole headword (`у тебя есть`), which the server builds from the match.
+   */
+  const insertExampleSense = sqlite.prepare(
+    "INSERT INTO senses (entry_id, idx, glosses, see, examples) VALUES (?, 0, ?, NULL, ?)",
+  );
+  sqlite.transaction(() => {
+    for (const entry of constructions) {
+      const id = ++lastId;
+      insertEntry.run(
+        id,
+        entry.lemma,
+        "X",
+        CONSTRUCTION_SOURCE_POS,
+        0,
+        caseClass(entry.lemma),
+        null,
+        null,
+      );
+      insertForm.run(lookupKey(entry.lemma), id, FormSource.Lemma);
+      insertExampleSense.run(
+        id,
+        JSON.stringify(entry.glosses),
+        entry.examples.length > 0 ? JSON.stringify(entry.examples) : null,
+      );
+      counts.senses++;
       counts.entries++;
     }
   })();

@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { CONSTRUCTION_LABEL, readConstructions } from "./constructions.ts";
 import { FEATURE_LABELS } from "./features.ts";
 import { explainLabel, readLabels } from "./labels.ts";
 import { decodeLanguage, languageCodes, readLanguage } from "./language.ts";
@@ -29,6 +30,8 @@ describe("label explanations", () => {
         ...(language.context.analyzer?.formLabels ?? []).map(
           (rule) => rule.label,
         ),
+        // And to a construction card's entry.
+        ...(readConstructions(code) !== undefined ? [CONSTRUCTION_LABEL] : []),
       ]);
       const labels = readLabels(language);
       // A language's own spellings of feature labels (`-ot`).

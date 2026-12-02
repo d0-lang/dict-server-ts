@@ -1,3 +1,7 @@
+import {
+  CONSTRUCTION_LABEL,
+  CONSTRUCTION_SOURCE_POS,
+} from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import {
   explainLabel,
@@ -57,6 +61,16 @@ export const pairLabels = (
   }
   for (const rule of language.context.analyzer?.formLabels ?? []) {
     shown.add(rule.label);
+  }
+  // And to a construction card's entry, in a dictionary that has cards.
+  if (
+    db.$client
+      .query<{ one: number }, []>(
+        `SELECT 1 AS one FROM entries WHERE source_pos = '${CONSTRUCTION_SOURCE_POS}' LIMIT 1`,
+      )
+      .get() !== null
+  ) {
+    shown.add(CONSTRUCTION_LABEL);
   }
   return Object.fromEntries(
     [...shown].sort().flatMap((label) => {

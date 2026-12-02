@@ -7,6 +7,11 @@ import { ImportError, importFailure } from "./errors.ts";
 import { loadGrammar, type GrammarEntry } from "./grammar.ts";
 import { loadNumerals } from "./numerals.ts";
 import {
+  type ConstructionEntry,
+  constructionEntries,
+  readConstructions,
+} from "@dict/core/constructions";
+import {
   countForms,
   finalizeDatabase,
   prepareOutput,
@@ -82,6 +87,8 @@ export type ImportOptions = {
   readonly jmdict?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
+  /** construction cards' entries to use instead of `languages/<lang>/constructions.toml` (tests) */
+  readonly constructions?: ReadonlyArray<ConstructionEntry>;
 };
 
 /** The import rules of `lang`, from `languages/<lang>/language.toml`. */
@@ -183,6 +190,14 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     try: () => loadNumerals(rules.code),
     catch: importFailure("cannot read the numerals file"),
   });
+  const constructions = yield* Effect.try({
+    try: () => {
+      if (options.constructions !== undefined) return options.constructions;
+      const file = readConstructions(rules.code);
+      return file === undefined ? [] : constructionEntries(file);
+    },
+    catch: importFailure("cannot read the constructions file"),
+  });
   // A suffix the grammar file lists keeps its table (`てます` of `ている`):
   // the grammar line shows it.
   const withGrammar = {
@@ -200,6 +215,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     (rules.otherScriptTags ?? []).length > 0,
     rules,
     rules.analyzed,
+    constructions,
   );
   const tally = makeTally();
 

@@ -28,3 +28,7 @@ text = "The action is seen as a whole, usually completed. Most verbs come in pai
 
 [pl]
 text = "The noun has no singular: ножницы (scissors), деньги (money). It takes plural adjectives and verbs."
+
+[construction]
+name = "construction"
+text = "A pattern whose meaning isn't in its words, underlined in the sentence. The person in it changes: мне нравится is I like, тебе нравится you like."

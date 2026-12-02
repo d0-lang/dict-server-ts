@@ -1,4 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import { CONSTRUCTION_SOURCE_POS } from "@dict/core/constructions";
 import type { Language } from "@dict/core/language";
 import { FormSource, type UdPos } from "@dict/core/schema";
 import { tokenize } from "../../common/tokenize.ts";
@@ -66,6 +67,8 @@ export const phraseIndex = (
     .query<{ form: string; id: number; pos: UdPos; sourcePos: string }, []>(
       `SELECT f.form AS form, e.id AS id, e.pos AS pos, e.source_pos AS sourcePos FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE instr(f.form, ' ') > 0 AND instr(e.lemma, ' ') > 0 AND f.source <> ${FormSource.Abbreviation}
+         -- a construction card matches its own pattern (features/constructions.ts)
+         AND e.source_pos <> '${CONSTRUCTION_SOURCE_POS}'
        ORDER BY f.form, e.id`,
     )
     .iterate();

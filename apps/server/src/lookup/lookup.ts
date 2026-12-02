@@ -1,9 +1,11 @@
 import { compoundRules } from "./features/compounds/split.ts";
 import { abbreviationEntryIds } from "./features/abbreviations.ts";
+import { constructionHits as constructionHitsOf } from "./features/constructions.ts";
 import { hyphenEntryIds } from "./features/hyphenWords.ts";
 import { phraseEntryIds } from "./features/phrases/match.ts";
 import { separableEntryIds } from "./features/separableVerbs.ts";
 import { analyzedLookup } from "./features/analyzedWords/lookup.ts";
+import { CONSTRUCTION_LABEL } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import {
@@ -37,8 +39,8 @@ import { articleLookup, presentResult } from "./headword.ts";
  * - With an analyzer (`context.analyzer`, a script without spaces), the
  *   analyzer's features alone (`features/analyzedWords/`): the whole word the
  *   clicked piece is part of, and the phrases and constructions around it.
- * - Otherwise, the features of a language written with spaces: the phrases
- *   the word is part of, the abbreviation or hyphen-joined word it is a piece
+ * - Otherwise, the features of a language written with spaces: the
+ *   construction card and the phrases the word is part of, the abbreviation or hyphen-joined word it is a piece
  *   of, the separable verb it belongs to, and its neighbours' say in the
  *   order of its own entries.
  *
@@ -122,8 +124,8 @@ const contextLookup = (
 
 /**
  * The entries for `word` in `context`, in a language written with spaces:
- * the entries that match the sentence come first, the phrases the word is
- * part of there, then the abbreviation it is a piece of (`т` in `т.д.`), then
+ * the entries that match the sentence come first: the construction card the
+ * word is part of there (`мне нравится`), the phrases it is part of, then the abbreviation it is a piece of (`т` in `т.д.`), then
  * the hyphen-joined word it is part of (`что` in `что-нибудь`), then the
  * separable verb it belongs to, then the word's own entries (and their
  * segments, re-indexed), in the order its neighbours give them
@@ -161,6 +163,7 @@ const spacedLookup = (
 
   const among = (hits: ReadonlyArray<ContextHit>) => (hit: ContextHit) =>
     hits.some((other) => other.id === hit.id);
+  const constructionHits = constructionHitsOf(db, word, context, language, at);
   const phraseHits = phraseEntryIds(db, word, context, language, at);
   const abbreviationHits = abbreviationEntryIds(
     db,
@@ -178,6 +181,7 @@ const spacedLookup = (
       )
     : [];
   const hits = [
+    ...constructionHits,
     ...phraseHits,
     ...abbreviationHits,
     ...hyphenHits,
@@ -190,6 +194,10 @@ const spacedLookup = (
       hits.map((hit) => hit.id),
     ).map((entry, i) => ({
       ...entry,
+      // A card says what it is (`languages/<lang>/labels.toml`).
+      ...(i < constructionHits.length
+        ? { labels: [...(entry.labels ?? []), CONSTRUCTION_LABEL] }
+        : {}),
       match: matchStrings(context, tokens, hits[i]!.tokens),
     })),
   ).filter((entry) => {
