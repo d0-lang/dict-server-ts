@@ -245,10 +245,10 @@ samo	DET	alone, by itself | to samo: the same thing
 # cases it takes, for case labels (`w domu`: loc sg).
 w	ADP	where something is: in, at: in the house (w domu), in May (w maju) | where something goes: into, to: into the forest (w las), to the mountains (w góry) | a day or a time span: on Monday (w poniedziałek), within an hour (w godzinę) | a state or a way: all right (w porządku), in a hurry (w pośpiechu) | a pattern: checked (w kratkę)	+loc, +acc
 we	ADP	w, spelled we before some groups of consonants: in Wrocław (we Wrocławiu), in me (we mnie) → w	+loc, +acc
-na	ADP	where something is, on a surface or at a place or event: on the table (na stole), at a concert (na koncercie) | where something goes, onto or to: onto the table (na stół), to the post office (na pocztę) | how long or what for, planned ahead: for a week (na tydzień) | per, a: once a week (raz na tydzień) | what you wait for or look at: wait for (czekać na), look at (patrzeć na) | how something is done: by heart (na pamięć)	+loc, +acc
+na	ADP	where something is, on a surface or at a place or event: on the table (na stole), at a concert (na koncercie) | where something goes, onto or to: onto the table (na stół), to the post office (na pocztę) | how long, planned ahead: for a week (na tydzień) | what it is for: medicine for the flu (lek na grypę), a sonata for piano (sonata na fortepian) | per, a: once a week (raz na tydzień) | what you wait for or look at: wait for (czekać na), look at (patrzeć na) | how something is done: by heart (na pamięć)	+loc, +acc
 z	ADP	together with: with a friend (z przyjacielem), coffee with milk (kawa z mlekiem) | out of or off a place: from home (z domu), off the table (ze stołu) | what something is made of: made of wood (z drewna) | one out of a group: one of us (jeden z nas) | the cause: out of fear (ze strachu)	+gen, +ins
 z	PART	about, roughly, before an amount: about five apples (z pięć jabłek)
-ze	ADP	z, spelled ze before some groups of consonants: with me (ze mną), from school (ze szkoły) → z	+gen, +ins
+ze	ADP	z, spelled ze before some groups of consonants: with me (ze mną), from school (ze szkoły), one of her children (jedno ze swoich dzieci) → z	+gen, +ins
 do	ADP	where something goes, to or into: to Warsaw (do Warszawy), into the house (do domu) | until: until morning (do rana) | what something is for: a tea cup (filiżanka do herbaty) | who you speak or write to: a letter to mom (list do mamy) | up to, with numbers: up to ten (do dziesięciu) | by a deadline: by Friday (do piątku)	+gen
 od	ADP	away from: from a friend (od przyjaciela), far from (daleko od) | since, starting from a time: since Monday (od poniedziałku) | for how long, until now: for a year (od roku) | what something belongs to: the door key (klucz od drzwi) | than, comparing: older than me (starszy ode mnie)	+gen
 ode	ADP	od, spelled ode before mnie: than me (ode mnie) → od	+gen
@@ -264,12 +264,12 @@ przed	ADP	in front of: in front of the house (przed domem) | before: before lunc
 przede	ADP	przed, spelled przede before mną and wszystkim: above all (przede wszystkim) → przed	+ins, +acc
 za	ADP	behind, beyond: behind the house (za domem) | going behind: went behind the house (poszedł za dom) | following, after: one after another (jeden za drugim) | for, in return or in favour: thanks for the help (dziękuję za pomoc) | in, from now: in an hour (za godzinę) | holding by: by the hand (za rękę) | in someone's time: in the old days (za dawnych czasów)	+ins, +acc, +gen
 za	PART	too, more than fits: too small (za mały), too late (za późno)
-pod	ADP	under: under the table (pod stołem) | going under: crawled under the table (wszedł pod stół) | near a town: near Kraków (pod Krakowem) | at an address or number: at this number (pod tym numerem) | up a slope: uphill (pod górę) | under someone's control: under control (pod kontrolą)	+ins, +acc
+pod	ADP	under: under the table (pod stołem) | going under: crawled under the table (wszedł pod stół) | near a town: near Kraków (pod Krakowem) | at an address or number: at this number (pod tym numerem) | under a name or title: published under the title (wydany pod tytułem) | up a slope: uphill (pod górę) | under someone's control: under control (pod kontrolą)	+ins, +acc
 pode	ADP	pod, spelled pode before mną: under me (pode mną) → pod	+ins, +acc
 nad	ADP	over, above: over the city (nad miastem) | by a sea, lake or river: by the sea (nad morzem) | going to the water: to the sea (nad morze) | what you work or think on: work on (pracować nad), think about (zastanawiać się nad)	+ins, +acc
 nade	ADP	nad, spelled nade before mną and wszystko: above all (nade wszystko) → nad	+ins, +acc
 między	ADP	between, among: between us (między nami), among friends (między przyjaciółmi) | going between: put it between the books (włożył między książki)	+ins, +acc
-przy	ADP	by, next to: by the window (przy oknie), at the table (przy stole) | with someone there: in front of everyone (przy wszystkich) | while doing: at work (przy pracy) | on you, with you: I have no money on me (nie mam przy sobie pieniędzy)	+loc
+przy	ADP	by, next to: by the window (przy oknie), at the table (przy stole) | with someone there: in front of everyone (przy wszystkich) | at a level or speed: at a high temperature (przy wysokiej temperaturze) | while doing: at work (przy pracy) | on you, with you: I have no money on me (nie mam przy sobie pieniędzy)	+loc
 ku	ADP	toward: toward the sea (ku morzu) | what follows, a feeling or purpose: to my surprise (ku mojemu zdziwieniu)	+dat
 obok	ADP	next to, beside: next to the house (obok domu) | besides, apart from	+gen
 około	ADP	about, roughly: about an hour (około godziny), around noon (około południa)	+gen
@@ -282,14 +282,14 @@ podczas	ADP	during: during the war (podczas wojny)	+gen
 dzięki	ADP	thanks to: thanks to you (dzięki tobie)	+dat
 wobec	ADP	toward, in relation to: fair toward others (uczciwy wobec innych) | in the face of: in the face of danger (wobec zagrożenia)	+gen
 przeciwko	ADP	against: against the war (przeciwko wojnie)	+dat
-przeciw	ADP	against, a shorter przeciwko → przeciwko	+dat
+przeciw	ADP	against, a shorter przeciwko: drugs against the flu (leki przeciw grypie) → przeciwko	+dat
 koło	ADP	near, next to: near the house (koło domu) | about, roughly: about five o'clock (koło piątej)	+gen
 poza	ADP	outside, beyond: outside the city (poza miastem) | except, apart from: apart from that (poza tym) | going beyond: go beyond the limits (wyjść poza granice)	+ins, +acc
 ponad	ADP	more than: more than an hour (ponad godzinę) | over, above: above the clouds (ponad chmurami)	+acc, +ins
 spod	ADP	from under: from under the table (spod stołu) | from near a town: from near Kraków (spod Krakowa)	+gen
 zza	ADP	from behind: from behind the wall (zza ściany) | from beyond: from abroad (zza granicy)	+gen
 znad	ADP	from over, from by the water: from the sea (znad morza)	+gen
-sprzed	ADP	from in front of: from in front of the house (sprzed domu) | from before a time: from before the war (sprzed wojny)	+gen
+sprzed	ADP	from in front of: from in front of the house (sprzed domu) | from before a time, or ago: from before the war (sprzed wojny), from ten years ago (sprzed dziesięciu lat)	+gen
 
 ## Conjunctions the dump lacks (wiktextract has no Polish line for i)
 i	CCONJ	and: you and I (ty i ja), and so on (i tak dalej) | too, even: even he knows it (i on to wie)
