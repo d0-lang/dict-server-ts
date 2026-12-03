@@ -25,6 +25,21 @@ describe("case labels", () => {
     assert.deepStrictEqual(labels("у", "у"), ["+gen"]);
   });
 
+  it("keeps two etymologies of a word one entry, with what the form is in either", () => {
+    const entries = lookupWord(
+      russian,
+      languageOf("ru_en"),
+      "друзья",
+    ).entries.filter((entry) => entry.lemma === "друг");
+    assert.deepStrictEqual(
+      entries.map((entry) => ({
+        labels: entry.labels,
+        glosses: entry.senses.map((sense) => sense.glosses[0]),
+      })),
+      [{ labels: ["m", "anim", "nom pl"], glosses: ["friend", "other"] }],
+    );
+  });
+
   it("narrows them to the cases the preposition before takes", () => {
     assert.deepStrictEqual(labels("брат", "брата", "Я вижу брата."), [
       "m",

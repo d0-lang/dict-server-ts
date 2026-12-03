@@ -85,6 +85,39 @@ const nouns: ReadonlyArray<Word> = [
       сынам: "dat pl",
     },
   ],
+  // Two etymologies, whose tables differ: only the first gives `друзья`
+  // what it is.
+  [
+    "друг",
+    "NOUN",
+    ["друзья"],
+    ["friend"],
+    undefined,
+    "Animacy=Anim|Gender=Masc",
+    undefined,
+    { друг: "nom sg", друзья: "nom pl" },
+  ],
+  [
+    "друг",
+    "NOUN",
+    ["друзья"],
+    ["other"],
+    undefined,
+    "Animacy=Anim|Gender=Masc",
+  ],
+  [
+    "пустынь",
+    "NOUN",
+    ["пустыни"],
+    undefined,
+    undefined,
+    "Animacy=Inan|Gender=Fem",
+    undefined,
+    {
+      пустынь: "nom sg, acc sg",
+      пустыни: "gen sg, dat sg, prep sg, nom pl, acc pl",
+    },
+  ],
   [
     "люди",
     "NOUN",

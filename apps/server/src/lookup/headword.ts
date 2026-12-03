@@ -135,6 +135,11 @@ export const presentResult = (
   const merged: Array<{
     lemma: string;
     pos: LookupEntry["pos"];
+    /** The headword's grammar labels (`m anim`). */
+    grammar: ReadonlyArray<string>;
+    /** What the form is in each merged entry's grammar (`forms.grammar`). */
+    formGrammar: Array<string>;
+    /** Labels the lookup added (`て form`). */
     labels: ReadonlyArray<string>;
     match: ReadonlyArray<string> | undefined;
     ipa: Array<string>;
@@ -173,24 +178,17 @@ export const presentResult = (
     const entry = result.entries[i]!;
     const segment = segmentOf.get(i);
     const lemma = spelled[i]!.lemma;
-    const grammar = headwordOf(language, lemma, entry.pos, entry.features);
-    // The form's case and number come after the headword's grammar (`m anim
-    // dat sg`), and labels the lookup added after those (`て form`).
-    const head = {
-      ...grammar,
-      labels: unique([
-        ...grammar.labels,
-        ...formLabels(language, entry.formGrammar),
-        ...(entry.labels ?? []),
-      ]),
-    };
+    const head = headwordOf(language, lemma, entry.pos, entry.features);
     // A context entry stays apart from an own entry with the same headword,
     // and what a character means from the word it spells (`的` "target" in
-    // compounds, and `的` "-ic", both てき).
+    // compounds, and `的` "-ic", both てき). What the form is in each entry's
+    // grammar doesn't keep them apart: two etymologies of `друг` show as one
+    // entry, labelled with what the form is in either.
     const key = JSON.stringify([
       head.lemma,
       entry.pos,
       head.labels,
+      entry.labels ?? [],
       segment,
       entry.match,
       entry.characterMeaning === true,
@@ -217,7 +215,9 @@ export const presentResult = (
       merged.push({
         lemma: head.lemma,
         pos: entry.pos,
-        labels: head.labels,
+        grammar: head.labels,
+        formGrammar: [],
+        labels: entry.labels ?? [],
         match: entry.match,
         ipa: [],
         audio: [],
@@ -240,6 +240,9 @@ export const presentResult = (
       ...(entry.pages ?? []).map((page) => pageUrl(page, language.name)),
     ]);
     target.reading ??= entry.pron?.reading;
+    if (entry.formGrammar !== undefined) {
+      target.formGrammar.push(entry.formGrammar);
+    }
     target.senses.push(
       ...entry.senses.map((sense) =>
         sense.see === undefined
@@ -257,6 +260,16 @@ export const presentResult = (
   }
 
   const entries: Array<LookupEntry> = merged.map((entry) => {
+    // The form's case and number come after the headword's grammar (`m anim
+    // dat sg`), and labels the lookup added after those (`て form`).
+    const labels = unique([
+      ...entry.grammar,
+      ...formLabels(
+        language,
+        entry.formGrammar.length > 0 ? entry.formGrammar.join(", ") : undefined,
+      ),
+      ...entry.labels,
+    ]);
     const pron = {
       ...(entry.ipa.length > 0 ? { ipa: entry.ipa } : {}),
       ...(entry.audio.length > 0 ? { audio: entry.audio } : {}),
@@ -265,7 +278,7 @@ export const presentResult = (
     return {
       lemma: entry.lemma,
       pos: entry.pos,
-      ...(entry.labels.length > 0 ? { labels: entry.labels } : {}),
+      ...(labels.length > 0 ? { labels } : {}),
       ...(Object.keys(pron).length > 0 ? { pron } : {}),
       senses: entry.senses,
       ...(entry.sources.length > 0 ? { sources: entry.sources } : {}),
