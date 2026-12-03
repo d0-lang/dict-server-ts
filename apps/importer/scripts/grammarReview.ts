@@ -2,9 +2,13 @@
  * The grammar-file lines that changed against a git ref, each drawn as the
  * extension's popover draws it, before and after, on one HTML page.
  *
- *   bun apps/importer/scripts/grammarReview.ts --base main --out review.html [--langs de,ja]
+ *   bun apps/importer/scripts/grammarReview.ts --base main --out review.html [--langs de,ja] [--base-data data/main]
  *
- * Readings and IPA come from `DATA_DIR` (default `data`), when imported.
+ * Readings and IPA come from `DATA_DIR` (default `data`), when imported. A
+ * line new against the ref shows, before, the entries `--base-data`'s
+ * dictionary had for the word and part of speech (Wiktionary's senses). What
+ * a line says a word is in the grammar (its fourth and fifth columns) isn't
+ * in the popover, so a line changed only there isn't listed.
  */
 import { Database } from "bun:sqlite";
 import { execFileSync } from "node:child_process";
@@ -18,6 +22,7 @@ const { values } = parseArgs({
     base: { type: "string", default: "main" },
     out: { type: "string", default: "grammar-review.html" },
     langs: { type: "string" },
+    "base-data": { type: "string" },
   },
 });
 const dataDir = process.env.DATA_DIR ?? "data";
@@ -112,6 +117,27 @@ const popover = (
   <ol>${e.senses.map((s, i) => `<li>${sense(s, e.see?.[i] ?? [])}</li>`).join("")}</ol>
 </div>`;
 
+/** The base dictionary's senses for a word the file didn't list there, as one popover. */
+const baseEntry = (lang: string, e: GrammarEntry): GrammarEntry | undefined => {
+  const file =
+    values["base-data"] === undefined
+      ? undefined
+      : join(values["base-data"], `${lang}_en.sqlite`);
+  if (file === undefined || !existsSync(file)) return undefined;
+  const db = new Database(file, { readonly: true });
+  const senses = db
+    .query<{ glosses: string }, [string, string]>(
+      `SELECT s.glosses FROM entries e JOIN senses s ON s.entry_id = e.id
+       WHERE e.lemma = ?1 AND e.pos = ?2 ORDER BY e.id, s.idx`,
+    )
+    .all(e.lemma, e.pos)
+    .map((row) => (JSON.parse(row.glosses) as Array<string>).join("; "));
+  db.close();
+  return senses.length === 0
+    ? undefined
+    : { lemma: e.lemma, pos: e.pos, senses };
+};
+
 const sections = langs.flatMap((lang) => {
   const before = new Map(read(lang, values.base).map((e) => [key(e), e]));
   const after = read(lang);
@@ -131,9 +157,13 @@ const sections = langs.flatMap((lang) => {
       ipa: rows.find((r) => r.kind === "ipa")?.value,
     };
   };
+  const shown = (e: GrammarEntry | undefined) =>
+    e === undefined ? undefined : JSON.stringify({ ...e, readings: undefined });
   const changed = after.flatMap((e) => {
     const old = before.get(key(e));
-    return JSON.stringify(old) === JSON.stringify(e) ? [] : [{ old, e }];
+    return shown(old) === shown(e)
+      ? []
+      : [{ old: old ?? baseEntry(lang, e), e }];
   });
   if (changed.length === 0) return [];
   const rows = changed

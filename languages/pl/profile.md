@@ -20,6 +20,14 @@ Corpus: `../corpus/pl`. Written texts are mostly Wikipedia; news and blogs would
 
 - `i` "and" has no Polish line in the dump, so it is a grammar line.
 - Forms of `być`, the conditional particles (`by`, `bym`), units, fillers and set phrases Wiktionary lacks are lines.
+- **Prepositions** are lines, so they say the cases they take (`w`: `+loc, +acc`): Wiktionary's senses named them in jargon ("denotes inessive position"). Pronouns give their person pronoun and cases (`mnie`: `ja: gen, acc, dat, loc`), the `n`-forms tagged `after-prep`.
+
+## Case and number
+
+- As in Russian: nouns keep their table's case and number, shown as labels last (`kobiety`: `nom pl`, `gen sg`, `acc pl`), narrowed by a preposition before (`dla kobiety`: `gen sg`). The tables already resolve masculine personal and animate accusatives per noun, so animacy picks nothing.
+- **Vocative** (`voc sg`) only where it is a form of its own (`kobieto!`, `panie!`): every nominative plural and neuter nominative singular is one too (`psy`, `okno`), which would add a label telling the reader nothing (`onlyUnlikeNominative`).
+- **The Middle Polish table** some nouns have besides today's (`pl-mid-decl-noun`, `historicalTables`) gives no case: it lists `kobietę` as a genitive.
+- No construction cards.
 
 ## With the sentence
 

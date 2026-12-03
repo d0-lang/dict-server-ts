@@ -25,3 +25,27 @@ text = "The action is seen as a whole, usually completed. Most verbs come in pai
 
 [pl]
 text = "The noun has no singular: ножиці (scissors), двері (door). It takes plural adjectives and verbs."
+
+# What each case does, for a form's case label (`dat sg`). Names
+# come from languages/labels.en.toml.
+
+["form:nom"]
+text = "The one who does it, and the form a dictionary lists: брат прийшов."
+
+["form:gen"]
+text = "Whose, or of what: дім брата. Also after до, від, без, для, у, after немає, and after numbers from five: п'ять братів."
+
+["form:dat"]
+text = "To or for whom: дай братові. Also the one who feels or likes something: братові холодно, братові подобається."
+
+["form:acc"]
+text = "What the action is done to: бачу брата, читаю книгу. Also where to, after в and на: в школу."
+
+["form:ins"]
+text = "With what or by what means: пишу ручкою. Also after з meaning with (з братом), and for what someone becomes: став лікарем."
+
+["form:loc"]
+text = "Only after a preposition: в or на meaning in or at, and о, по, при: у місті, на столі."
+
+["form:voc"]
+text = "Calling someone: брате!, мамо!, пане Іване!"
