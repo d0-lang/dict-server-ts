@@ -123,7 +123,9 @@ export const explainFormLabel = (
   const caseName = labels[`form:${kase}`]?.name;
   const numberName = number === undefined ? "" : labels[`form:${number}`]?.name;
   if (caseName === undefined || numberName === undefined) return undefined;
-  const name = numberName === "" ? caseName : `${caseName} ${numberName}`;
+  const full = numberName === "" ? caseName : `${caseName} ${numberName}`;
+  // The protocol's limit; past it, the label as it is (`gen sg`).
+  const name = full.length <= 60 ? full : label;
   const text = labels[`form:${kase}`]?.text;
   return text === undefined ? { name } : { name, text };
 };

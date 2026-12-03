@@ -26,26 +26,51 @@ const BETWEEN: ReadonlySet<UdPos> = new Set(["ADJ", "DET", "NUM"]);
 /** Most of them. */
 const MAX_BETWEEN = 2;
 
-/** The cases the preposition before word `at` takes, if one stands there. */
-const takenCases = (
+/**
+ * Where a preposition (`isPreposition`) stands before word `at`: right
+ * before it, or with `past`, before at most `MAX_BETWEEN` words that can be
+ * adjectives, determiners or numbers (`у моего брата`, `у его брата`: `его`
+ * is a pronoun first); undefined when none does. A word that is a noun first
+ * isn't one of them, though it can be an adjective too.
+ */
+export const prepositionBefore = (
   db: DictionaryDb,
-  numbers: ReadonlySet<string>,
   tokens: ReadonlyArray<Token>,
   at: number,
-): ReadonlySet<string> | undefined => {
+  isPreposition: (i: number) => boolean,
+  past: boolean,
+): number | undefined => {
   for (let i = at - 1; i >= Math.max(0, at - 1 - MAX_BETWEEN); i--) {
     if (tokens[i + 1]!.breakBefore) return undefined;
+    if (isPreposition(i)) return i;
     const rows = formRows(db, tokens[i]!.key);
-    const takes = rows.flatMap((row) =>
-      parseReadings(row.grammar, numbers).flatMap((r) =>
-        r.takes === undefined ? [] : [r.takes],
-      ),
-    );
-    if (takes.length > 0) return new Set(takes);
-    if (rows[0] === undefined || !BETWEEN.has(rows[0].pos)) return undefined;
+    if (
+      !past ||
+      rows[0] === undefined ||
+      rows[0].pos === "NOUN" ||
+      rows[0].pos === "PROPN" ||
+      !rows.some((row) => BETWEEN.has(row.pos))
+    ) {
+      return undefined;
+    }
   }
   return undefined;
 };
+
+/** The cases the word at `i` takes as a preposition (`у`: `gen`). */
+const takes = (
+  db: DictionaryDb,
+  numbers: ReadonlySet<string>,
+  tokens: ReadonlyArray<Token>,
+  i: number,
+): ReadonlySet<string> =>
+  new Set(
+    formRows(db, tokens[i]!.key).flatMap((row) =>
+      parseReadings(row.grammar, numbers).flatMap((r) =>
+        r.takes === undefined ? [] : [r.takes],
+      ),
+    ),
+  );
 
 /**
  * `result` with each entry's form grammar narrowed to the cases the
@@ -62,8 +87,15 @@ export const narrowedByPreposition = (
     return result;
   }
   const numbers = new Set(Object.values(language.formGrammar.numbers));
-  const taken = takenCases(db, numbers, tokens, clicked[0]!);
-  if (taken === undefined) return result;
+  const at = prepositionBefore(
+    db,
+    tokens,
+    clicked[0]!,
+    (i) => takes(db, numbers, tokens, i).size > 0,
+    true,
+  );
+  if (at === undefined) return result;
+  const taken = takes(db, numbers, tokens, at);
   const narrow = (grammar: string): string => {
     const readings = parseReadings(grammar, numbers);
     const kept = readings.filter(

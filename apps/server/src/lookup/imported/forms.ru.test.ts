@@ -135,6 +135,34 @@ describe("importWiktextract", () => {
                 senses: [{ glosses: ["fir tree"] }],
                 forms: [cell("ёлке", "dative", "singular")],
               }),
+              line({
+                word: "жена",
+                pos: "noun",
+                tags: ["animate", "feminine"],
+                senses: [{ glosses: ["wife"] }],
+                forms: [
+                  cell("жены́", "genitive", "singular"),
+                  cell("жёны", "nominative", "plural"),
+                  // A row Wiktionary couldn't read gives no grammar.
+                  cell(
+                    "жене́",
+                    "instrumental",
+                    "plural",
+                    "error-unrecognized-form",
+                  ),
+                  cell("жене́", "dative", "singular"),
+                ],
+              }),
+              line({
+                word: "робот",
+                pos: "noun",
+                tags: ["animate", "inanimate", "masculine"],
+                senses: [{ glosses: ["robot"] }],
+                forms: [
+                  cell("робо́та", "accusative", "animate", "singular"),
+                  cell("робо́т", "accusative", "inanimate", "singular"),
+                ],
+              }),
               // A form-of line that already gives `нее` a row.
               line({
                 word: "нее",
@@ -197,6 +225,12 @@ describe("importWiktextract", () => {
         // The е spelling of a form keeps its grammar.
         assert.deepStrictEqual(grammar("ёлке"), ["dat sg"]);
         assert.deepStrictEqual(grammar("елке"), ["dat sg"]);
+        // Written without ё, `жены` is both.
+        assert.deepStrictEqual(grammar("жены"), ["gen sg, nom pl"]);
+        assert.deepStrictEqual(grammar("жене"), ["dat sg"]);
+        // Animate and inanimate: both accusatives.
+        assert.deepStrictEqual(grammar("робота"), ["acc sg"]);
+        assert.deepStrictEqual(grammar("робот"), ["acc sg"]);
         assert.deepStrictEqual(grammar("читаю"), [null]);
         assert.deepStrictEqual(grammar("нее"), [
           "она:gen after-prep, она:acc after-prep",

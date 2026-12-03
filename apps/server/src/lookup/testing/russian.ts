@@ -129,6 +129,20 @@ const nouns: ReadonlyArray<Word> = [
     { люди: "nom pl", людям: "dat pl", людей: "gen pl, acc pl" },
   ],
   [
+    "Иванов",
+    "PROPN",
+    ["Ивановы", "Ивановых"],
+    undefined,
+    undefined,
+    "Animacy=Anim|Gender=Masc",
+    undefined,
+    {
+      Иванов: "nom sg",
+      Ивановы: "nom pl",
+      Ивановых: "gen pl, acc pl, prep pl",
+    },
+  ],
+  [
     "Анна",
     "PROPN",
     ["Анны", "Анне"],

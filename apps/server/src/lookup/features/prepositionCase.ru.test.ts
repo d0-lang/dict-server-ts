@@ -55,10 +55,14 @@ describe("case labels", () => {
       "inan",
       "gen sg",
     ]);
-    // Past an adjective.
+    // Past an adjective, and past `его`, a pronoun first and a determiner too.
     assert.deepStrictEqual(
       labels("дом", "дома", "Мы стояли у большого дома."),
       ["m", "inan", "gen sg"],
+    );
+    assert.deepStrictEqual(
+      labels("брат", "брата", "У его брата есть машина."),
+      ["m", "anim", "gen sg"],
     );
     // A preposition that takes none of the form's cases leaves them all.
     assert.deepStrictEqual(labels("дом", "дома", "Иду к дома."), [

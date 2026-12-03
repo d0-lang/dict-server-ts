@@ -167,6 +167,10 @@ describe("construction cards", () => {
       gloss: "Анна has",
       match: ["У Анны есть"],
     });
+    assert.strictEqual(
+      card("есть", "У Ивановых есть дача.")?.gloss,
+      "Ивановы have",
+    );
     assert.deepStrictEqual(card("есть", "У братьев есть машина."), {
       lemma: "у братьев есть",
       gloss: "братья have",

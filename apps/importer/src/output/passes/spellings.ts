@@ -56,14 +56,30 @@ export const addLetterVariants = ({
        WHERE instr(form, ?1) > 0`,
       [letter, plain],
     ).changes;
-    // A row the plain spelling already had (`нее`, a form-of row of `неё`)
-    // takes the grammar too.
-    sqlite.run(
-      `UPDATE forms AS f SET grammar = o.grammar FROM forms AS o
-       WHERE instr(o.form, ?1) > 0 AND o.grammar IS NOT NULL
-         AND f.form = replace(o.form, ?1, ?2) AND f.entry_id = o.entry_id
-         AND f.grammar IS NULL`,
-      [letter, plain],
+    // A row the plain spelling already had takes the grammar too: `нее`, a
+    // form-of row of `неё`, and `жены` (`gen sg`), which is also what `жёны`
+    // is (`nom pl`).
+    const rows = sqlite
+      .query<
+        { form: string; id: number; own: string | null; other: string },
+        [string, string]
+      >(
+        `SELECT f.form AS form, f.entry_id AS id, f.grammar AS own, o.grammar AS other
+         FROM forms AS o JOIN forms AS f
+           ON f.form = replace(o.form, ?1, ?2) AND f.entry_id = o.entry_id
+         WHERE instr(o.form, ?1) > 0 AND o.grammar IS NOT NULL
+           AND (f.grammar IS NULL OR f.grammar <> o.grammar)`,
+      )
+      .all(letter, plain);
+    const update = sqlite.prepare(
+      "UPDATE forms SET grammar = ?1 WHERE form = ?2 AND entry_id = ?3",
     );
+    for (const row of rows) {
+      const readings = [
+        ...(row.own === null ? [] : row.own.split(", ")),
+        ...row.other.split(", "),
+      ];
+      update.run([...new Set(readings)].join(", "), row.form, row.id);
+    }
   }
 };

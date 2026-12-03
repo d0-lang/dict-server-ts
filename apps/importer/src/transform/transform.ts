@@ -1050,6 +1050,7 @@ export const transformEntry = (
     rawForms,
     new Set(forms),
     features,
+    (form) => keepForm(rules, lemma, form, false, raw.pos),
   );
   // A page without a table (`arhitektūra`) gets the forms `declensions`
   // spells, kept, like declined participles, only where no other entry has them.

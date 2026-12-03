@@ -1,3 +1,4 @@
+import { parseFeatures } from "@dict/core/features";
 import { formatReading, type Reading } from "@dict/core/formGrammar";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { WiktextractForm } from "../source/wiktextract.ts";
@@ -11,10 +12,11 @@ export type FormReading = {
 
 /**
  * The case and number of each form a noun's table lists (`formGrammar`):
- * `бра́ту` is `dat sg`. Only table rows (the headword line gives a case
- * without its number), only forms the entry keeps (`forms`, and the lemma),
- * and of an accusative given for animate and inanimate nouns, the one the
- * noun's `Animacy` says (`мам` for `ма́ма`, not `ма́мы`).
+ * `бра́ту` is `dat sg`. Only table rows the entry keeps (`keep`: the headword
+ * line gives a case without its number), only forms the entry keeps
+ * (`forms`, and the lemma), and of an accusative given for animate and
+ * inanimate nouns, the one the noun's `Animacy` says (`мам` for `ма́ма`, not
+ * `ма́мы`); a noun that is both keeps both.
  */
 export const tableReadings = (
   rules: LanguageRules,
@@ -23,21 +25,22 @@ export const tableReadings = (
   rawForms: ReadonlyArray<WiktextractForm>,
   forms: ReadonlySet<string>,
   features: string | undefined,
+  keep: (form: WiktextractForm) => boolean,
 ): ReadonlyArray<FormReading> => {
   const grammar = rules.formGrammar;
   if (grammar === undefined || !grammar.pos.includes(pos)) return [];
-  const animacy = /Animacy=(\w+)/u.exec(features ?? "")?.[1];
+  const animacy = parseFeatures(features ?? "")["Animacy"] ?? [];
   const lemmaKey = lookupKey(lemma);
   const seen = new Set<string>();
   return rawForms.flatMap((form) => {
-    if (form.source === undefined) return [];
+    if (form.source === undefined || !keep(form)) return [];
     const tags = form.tags ?? [];
     const kase = tags.find((tag) => grammar.cases[tag] !== undefined);
     if (kase === undefined) return [];
     if (
-      animacy !== undefined &&
-      ((animacy === "Anim" && tags.includes("inanimate")) ||
-        (animacy === "Inan" && tags.includes("animate")))
+      animacy.length > 0 &&
+      ((tags.includes("inanimate") && !animacy.includes("Inan")) ||
+        (tags.includes("animate") && !animacy.includes("Anim")))
     ) {
       return [];
     }

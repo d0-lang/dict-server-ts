@@ -71,6 +71,17 @@ describe("label explanations", () => {
     assert.match(explainFormLabel(labels, "gen sg")!.text!, /^Whose/);
     assert.strictEqual(explainFormLabel(labels, "dat")?.name, "dative");
     assert.isUndefined(explainFormLabel(labels, "abl sg"));
+    // A name past the protocol's 60 characters is the label itself.
+    assert.strictEqual(
+      explainFormLabel(
+        {
+          "form:gen": { name: "g".repeat(55) },
+          "form:sg": { name: "singular" },
+        },
+        "gen sg",
+      )?.name,
+      "gen sg",
+    );
   });
 
   it("names a combined label by its parts", () => {

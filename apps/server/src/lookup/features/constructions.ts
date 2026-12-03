@@ -18,8 +18,9 @@ import {
 } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
-import { FormSource, GRAMMAR_SOURCE_POS, type UdPos } from "@dict/core/schema";
+import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { formRows, tokenInfos } from "../common/forms.ts";
+import { prepositionBefore } from "./prepositionCase.ts";
 import {
   type ContextHit,
   positionsOf,
@@ -62,12 +63,6 @@ type Prepared = {
   readonly prepositional: ReadonlySet<string>;
   readonly cards: ReadonlyArray<PreparedCard>;
 };
-
-/** Words that may stand between a card's preposition and a noun in its slot. */
-const MODIFIERS: ReadonlySet<UdPos> = new Set(["ADJ", "DET", "NUM"]);
-
-/** Most of them. */
-const MAX_MODIFIERS = 2;
 
 /** Persons whose noun shows: `он` for one, `они` for more. */
 const HE = 2;
@@ -257,30 +252,6 @@ export const constructionHits = (
     return found;
   };
   const matches: Array<Match> = [];
-  /**
-   * Where a preposition (`isPreposition`) stands before the slot at `s`:
-   * right before it, or for a noun, before at most `MAX_MODIFIERS` words that
-   * can be adjectives or determiners (`у моей сестры`, `у его брата`);
-   * undefined when none does.
-   */
-  const prepositionAt = (
-    isPreposition: (p: number) => boolean,
-    s: number,
-    noun: boolean,
-  ): number | undefined => {
-    for (let p = s - 1; p >= 0 && p >= s - 1 - MAX_MODIFIERS; p--) {
-      if (tokens[p + 1]!.breakBefore) return undefined;
-      if (isPreposition(p)) return p;
-      if (
-        !noun ||
-        !formRows(db, tokens[p]!.key).some((row) => MODIFIERS.has(row.pos))
-      ) {
-        return undefined;
-      }
-    }
-    return undefined;
-  };
-
   const anyPreposition = (p: number) =>
     formRows(db, tokens[p]!.key).some((row) => row.pos === "ADP");
 
@@ -309,7 +280,7 @@ export const constructionHits = (
     // `dat sg, prep sg`).
     if (
       !afterPreposition &&
-      (prepositionAt(anyPreposition, s, true) !== undefined ||
+      (prepositionBefore(db, tokens, s, anyPreposition, true) !== undefined ||
         [...cases].some(
           (kase) => kase !== card.slot && !ready.prepositional.has(kase),
         ))
@@ -333,7 +304,13 @@ export const constructionHits = (
       const p =
         before === undefined
           ? s
-          : prepositionAt((at) => keys[at] === before, s, "noun" in filler);
+          : prepositionBefore(
+              db,
+              tokens,
+              s,
+              (at) => keys[at] === before,
+              "noun" in filler,
+            );
       if (p === undefined) continue;
       const slot = Array.from({ length: s - p + 1 }, (_, i) => p + i);
       words.forEach((run, w) => {
@@ -410,9 +387,14 @@ export const constructionHits = (
   );
   const noun =
     "noun" in best.filler
-      ? nounOf(db, language, best.filler.noun, best.card, meaning, {
-          text: context.slice(tokens[best.slot]!.start, tokens[best.slot]!.end),
-        })
+      ? nounOf(
+          db,
+          language,
+          best.filler.noun,
+          best.card,
+          meaning,
+          context.slice(tokens[best.slot]!.start, tokens[best.slot]!.end),
+        )
       : undefined;
   return entryIds(db, lookupKey(lemma)).map((id) => ({
     id,
@@ -446,14 +428,26 @@ const nounOf = (
   },
   card: ConstructionCard,
   meaning: string | undefined,
-  { text }: { readonly text: string },
-) => ({
-  lemma: cardLemma(card, noun.proper ? text : text.toLowerCase(), meaning),
-  name:
-    (noun.plural
-      ? closest(nominativePlurals(db, language, noun), text.toLowerCase())
-      : undefined) ?? unstressed(noun.lemma),
-});
+  text: string,
+) => {
+  const lemma = cardLemma(
+    card,
+    noun.proper ? text : text.toLowerCase(),
+    meaning,
+  );
+  const plural = noun.plural
+    ? closest(nominativePlurals(db, language, noun), text.toLowerCase())
+    : undefined;
+  if (plural === undefined) return { lemma, name: unstressed(noun.lemma) };
+  // Forms are stored as lookup keys: a name's plural (`ивановы`) takes its
+  // capital back.
+  return {
+    lemma,
+    name: noun.proper
+      ? plural.charAt(0).toUpperCase() + plural.slice(1)
+      : plural,
+  };
+};
 
 /**
  * The entry's nominative plurals, but none in another script than its lemma
