@@ -11,6 +11,7 @@
 !apps/server/scripts/kiwi-model.ts
 !languages/*/language.toml
 !languages/*/labels.toml
+!languages/*/constructions.toml
 !languages/labels.*.toml
 !legal/*.example.md
 **/*.test.ts

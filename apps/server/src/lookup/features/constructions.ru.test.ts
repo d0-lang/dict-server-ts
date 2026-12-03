@@ -1,7 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
 import { lookupWord } from "../lookup.ts";
-import { languageOf } from "../testing/dictionary.ts";
+import { dictionary, languageOf } from "../testing/dictionary.ts";
 import { russian } from "../testing/russian.ts";
+import { preparedOf } from "./constructions.ts";
 
 /** The construction card shown first for `word` in `context`, with its gloss and match. */
 const card = (word: string, context: string) => {
@@ -225,6 +226,26 @@ describe("construction cards", () => {
     assert.strictEqual(lemma("лет", "Ему 20 лет."), "ему … лет");
     assert.strictEqual(
       lemma("лет", "Мне подарили книгу десять лет назад."),
+      undefined,
+    );
+  });
+});
+
+describe("the cards file", () => {
+  // As in an image built without the file: no `languages/xx/constructions.toml`.
+  const withoutFile = { ...languageOf("ru_en"), code: "xx" };
+
+  it("stops a dictionary imported with cards that has no file for them", () => {
+    const db = dictionary([
+      ["брат", "NOUN"],
+      ["брату нравится", "X", [], ["брат likes"], "construction"],
+    ]);
+    assert.throws(() => preparedOf(db, withoutFile), /constructions\.toml/);
+  });
+
+  it("is not needed by a dictionary without cards", () => {
+    assert.strictEqual(
+      preparedOf(dictionary([["брат", "NOUN"]]), withoutFile),
       undefined,
     );
   });
