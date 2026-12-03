@@ -23,6 +23,9 @@ untrustedFormTags = ["error-unrecognized-form"]
 # are on the headword line (`es-noun`, `es-adj`). 60,451 of 130,820 noun
 # entries have no forms row besides it.
 headwordInflections = true
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first.
+supplements = ["frequencywords"]
 
 [context]
 # The prepositions de and a merge with the article el (del, al). A phrase

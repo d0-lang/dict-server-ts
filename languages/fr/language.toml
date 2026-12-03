@@ -37,6 +37,9 @@ verbChainsThroughEntries = true
 # `elle est arrivée`); another word's does (`plus` the adverb isn't `plu` + s:
 # 464 popovers of `plus` gained `plaire` without this).
 participleDeclension = { tags = ["participle", "past"], ending = "", endings = ["e", "s", "es"], onlyNew = true, sharedWithParticiple = true }
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first.
+supplements = ["frequencywords"]
 
 [context]
 # Words are hyphen-joined (`peut-être`, `c'est-à-dire`, `lui-même`), and the

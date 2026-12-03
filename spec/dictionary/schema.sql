@@ -20,7 +20,9 @@ CREATE TABLE entries (
   etymology  INTEGER NOT NULL,
   case_class INTEGER NOT NULL,
   features   TEXT,
-  pages      TEXT
+  pages      TEXT,
+  frequency  INTEGER,
+  form_count INTEGER
 );
 
 CREATE TABLE senses (

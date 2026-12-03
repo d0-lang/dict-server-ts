@@ -59,14 +59,10 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
       i,
     ) => {
       const id = i + 1;
-      db.$client.run("INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL)", [
-        id,
-        lemma,
-        pos,
-        sourcePos,
-        caseClass(lemma),
-        features ?? null,
-      ]);
+      db.$client.run(
+        "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, NULL)",
+        [id, lemma, pos, sourcePos, caseClass(lemma), features ?? null],
+      );
       if (reading !== undefined) {
         db.$client.run(
           "INSERT INTO pronunciations VALUES (?, 0, 'reading', ?)",
@@ -115,7 +111,7 @@ export const withConstructions = (
   for (const entry of constructionEntries(file, slotForm)) {
     id++;
     db.$client.run(
-      "INSERT INTO entries VALUES (?, ?, 'X', ?, 0, ?, NULL, NULL)",
+      "INSERT INTO entries VALUES (?, ?, 'X', ?, 0, ?, NULL, NULL, NULL, NULL)",
       [id, entry.lemma, CONSTRUCTION_SOURCE_POS, caseClass(entry.lemma)],
     );
     entry.senses.forEach((sense, idx) =>

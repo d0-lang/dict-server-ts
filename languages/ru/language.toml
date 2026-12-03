@@ -18,6 +18,9 @@ standardPronNotes = []
 untrustedFormTags = ["error-unrecognized-form"]
 # Russian stress is unpredictable, and learners need it to say the word.
 stressedLemmas = true
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first (`лет` gives `год` "year" before `ле́то` "summer").
+supplements = ["frequencywords"]
 # A letter's own line and the noun naming it (`у` "the twenty-first letter",
 # "the name of the letter У"): beginners read them as meanings of the word.
 skippedPos = ["character", "letter-name"]

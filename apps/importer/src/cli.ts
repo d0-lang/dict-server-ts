@@ -6,6 +6,7 @@ import { languagePair } from "./transform/languages.ts";
 import {
   DEFAULT_JMDICT,
   RAW_DUMP_URL,
+  defaultWordCounts,
   importWiktextract,
   languageRules,
 } from "./Importer.ts";
@@ -53,6 +54,12 @@ const command = Command.make(
       ),
       Flag.optional,
     ),
+    frequency: Flag.String("frequency").pipe(
+      Flag.withDescription(
+        "word counts (FrequencyWords <lang>_full.txt, plain or .gz) for a language whose supplements name frequencywords (default data/raw/FrequencyWords-<lang>.txt.gz)",
+      ),
+      Flag.optional,
+    ),
     limit: Flag.Int("limit").pipe(
       Flag.withDescription("stop after this many lines of the language"),
       Flag.optional,
@@ -66,6 +73,7 @@ const command = Command.make(
     noFormOfFallback,
     dump,
     jmdict,
+    frequency,
     limit,
   }) {
     const rules = yield* languageRules(lang);
@@ -83,6 +91,9 @@ const command = Command.make(
       dump: Option.getOrUndefined(dump),
       jmdict: (rules.supplements ?? []).includes("jmdict")
         ? Option.getOrElse(jmdict, () => DEFAULT_JMDICT)
+        : undefined,
+      frequency: (rules.supplements ?? []).includes("frequencywords")
+        ? Option.getOrElse(frequency, () => defaultWordCounts(lang))
         : undefined,
       limit: Option.getOrUndefined(limit),
       progressEvery: 20_000,

@@ -28,7 +28,7 @@ export type Pins = Readonly<Record<string, string>>;
  * a snapshot, beside the languages' files: the dump canary downloads it when
  * it stores a snapshot, so a language and its supplement are pinned together.
  */
-export const SUPPLEMENT_FILES = { jmdict: "JMdict_e.gz" } as const;
+export { supplementFile } from "@dict/core/language";
 
 /** The pins in `dumps.toml`; none when it is missing. Throws when it is invalid. */
 export const readPins = (file = DUMPS_FILE): Pins =>

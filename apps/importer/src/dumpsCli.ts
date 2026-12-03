@@ -8,7 +8,7 @@ import {
   isSnapshot,
   readPins,
   reportComparisons,
-  SUPPLEMENT_FILES,
+  supplementFile,
   writePins,
 } from "./dumps.ts";
 import { languageRules } from "./Importer.ts";
@@ -33,12 +33,12 @@ const supplements = Command.make(
   Effect.fn(function* ({ lang }) {
     const rules = yield* languageRules(lang);
     for (const name of rules.supplements ?? []) {
-      yield* Console.log(SUPPLEMENT_FILES[name]);
+      yield* Console.log(supplementFile(name, lang));
     }
   }),
 ).pipe(
   Command.withDescription(
-    "Print the snapshot files a language's supplements need besides its own (JMdict_e.gz), one per line",
+    "Print the snapshot files a language's supplements need besides its own (JMdict_e.gz, FrequencyWords-<lang>.txt.gz), one per line",
   ),
 );
 

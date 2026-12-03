@@ -1,5 +1,5 @@
 import type { FeatureName } from "@dict/core/features";
-import type { Language } from "@dict/core/language";
+import type { Language, Supplement } from "@dict/core/language";
 
 /**
  * Per-language import rules, read from `languages/<lang>/language.toml`
@@ -98,8 +98,8 @@ export type LanguageRules = {
   readonly headwordInflections?: boolean;
   /** A verb form's chain goes on through a word with no verb entry (`partie` -> `parti` -> `partir`). */
   readonly verbChainsThroughEntries?: boolean;
-  /** Dictionaries that fill Wiktionary's gaps (`jmdict`). */
-  readonly supplements?: ReadonlyArray<"jmdict">;
+  /** Data read besides Wiktionary (`jmdict`, `frequencywords`). */
+  readonly supplements?: ReadonlyArray<Supplement>;
   /** wiktextract parts of speech whose lines are not imported (Japanese `syllable`). */
   readonly skippedPos?: ReadonlyArray<string>;
   /** wiktextract parts of speech whose inflection tables are not indexed (Japanese `suffix`), unless the word is in `grammarWords`. */

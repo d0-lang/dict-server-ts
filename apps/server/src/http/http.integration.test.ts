@@ -103,6 +103,22 @@ describe("HTTP API", () => {
         license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
         languages: ["ja_en"],
       },
+      {
+        name: "FrequencyWords (OpenSubtitles 2018)",
+        url: "https://github.com/hermitdave/FrequencyWords",
+        license: "CC-BY-SA-4.0",
+        license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+        languages: [
+          "de_en",
+          "es_en",
+          "fr_en",
+          "it_en",
+          "lv_en",
+          "pl_en",
+          "ru_en",
+          "uk_en",
+        ],
+      },
     ]);
 
     // The documents' source text, not short texts.

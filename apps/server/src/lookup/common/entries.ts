@@ -124,8 +124,20 @@ const dropRedundantSynonyms = (
   return kept.length > 0 ? kept : results;
 };
 
+/** A form's entry, with what `rankedRows` ranked it by. */
+type RankedRow = {
+  readonly id: number;
+  readonly lemma: string;
+  readonly frequency: number | null;
+  readonly formCount: number | null;
+  readonly caseClass: CaseClass;
+  /** Steps 1 to 5, joined: rows with the same tier tie. */
+  readonly tier: string; /** `forms.grammar`: what the form is in the entry's grammar. */
+  readonly grammar: string | null;
+};
+
 /**
- * Entry ids for a normalized form, best first. One query, using what the
+ * The entries of a normalized form, best first. One query, using what the
  * import stored. A lowercase word is no acronym, so all-caps lemmas are left
  * out when it has another entry (`notAnAcronym`: `ne` without `NE`).
  *
@@ -165,7 +177,200 @@ const dropRedundantSynonyms = (
  *    Russian `звучать`, which the dump also lists as an adjective. An entry
  *    with the `Participle` feature comes after the form's other words:
  *    Latvian `gribētos` gives `gribēties` "would like" before `gribēts`.
- * 5. Import order (`entries.id`): grammar-file entries, then the dump's order.
+ * 5. The grammar file's lines, then the rest.
+ * 6. Import order (`entries.id`): the grammar file's, then the dump's order.
+ *    With word counts, `byWordFrequency` first puts the words a form
+ *    belongs to in the order of how common they are.
+ */
+const rankedRows = (
+  db: DictionaryDb,
+  key: string,
+  wordClass: CaseClass,
+  abbreviations: boolean,
+  capitalInside: boolean,
+  capitalNext: boolean,
+  nominalized: boolean,
+): ReadonlyArray<RankedRow> =>
+  db.$client
+    .query<RankedRow, [string, number, number, number, number, number]>(
+      `SELECT id, lemma, frequency, formCount, caseClass, grammar,
+         caseRank || ',' || t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 AS tier
+       FROM (SELECT f.entry_id AS id, e.lemma, f.grammar AS grammar,
+         e.frequency, e.form_count AS formCount,
+         e.case_class AS caseClass,
+         CASE
+           WHEN ?2 = ${CaseClass.AllCaps} THEN e.case_class <> ${CaseClass.AllCaps}
+           WHEN e.case_class = ${CaseClass.AllCaps} THEN 2
+           WHEN ?2 = ${CaseClass.Lower} THEN e.case_class <> ${CaseClass.Lower}
+           WHEN ?4 = 1 THEN e.case_class <> ${CaseClass.Capitalised}
+             AND NOT (?5 = 1 AND e.pos = 'ADJ')
+             AND NOT (?6 = 1 AND e.pos = 'VERB' AND f.source = ${FormSource.Lemma})
+           ELSE 0
+         END AS caseRank,
+         e.source_pos IN ('character', 'letter-name', 'syllable') AS t1,
+         -- a grammar-file ending that only adds (な after a な-adjective)
+         e.source_pos = '${GRAMMAR_SOURCE_POS}' AND e.pos = 'X' AS t2,
+         -- a redirect spells the word itself, in kana, so it ranks with the lemma
+         f.source NOT IN (${FormSource.Lemma}, ${FormSource.Redirect}) AS t3,
+         -- of those, a word spelled so (採る, from とる's notes) before
+         -- the words it is a form of
+         f.source IN (${FormSource.Lemma}, ${FormSource.Redirect}) OR e.lemma <> f.form AS t4,
+         instr(?1, ' ') = 0 AND instr(e.lemma, ' ') > 0 AS t5,
+         f.source = ${FormSource.Degree} AS t6,
+         f.source = ${FormSource.LetterVariant} AS t7,
+         e.pos = 'VERB'
+           AND EXISTS (
+             SELECT 1 FROM senses ps
+             WHERE ps.entry_id = e.id AND ps.glosses LIKE '%participle of %'
+           )
+           AND EXISTS (
+             SELECT 1 FROM forms af JOIN entries ae ON ae.id = af.entry_id
+             WHERE af.form = ?1 AND ae.pos = 'ADJ' AND ae.lemma = e.lemma
+           ) AS t8,
+         -- a participle after the other words the form belongs to
+         COALESCE(e.features, '') LIKE '%Participle=%' AS t9,
+         -- the grammar file's lines before the dump's entries
+         e.source_pos <> '${GRAMMAR_SOURCE_POS}' AS t10
+       FROM forms f JOIN entries e ON e.id = f.entry_id
+       WHERE f.form = ?1 AND (?3 = 1 OR f.source <> ${FormSource.Abbreviation})
+         AND f.source <> ${FormSource.Spelled}
+         AND ${notAnAcronym("?1", "?2", `(?3 = 1 OR o.source <> ${FormSource.Abbreviation}) AND o.source <> ${FormSource.Spelled}`)})
+       ORDER BY caseRank, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, id`,
+    )
+    .all(
+      key,
+      wordClass,
+      abbreviations ? 1 : 0,
+      capitalInside ? 1 : 0,
+      capitalNext ? 1 : 0,
+      nominalized ? 1 : 0,
+    );
+
+/** Whether `form` reaches entry `id`: is it one of that entry's forms. */
+const isFormOf = (db: DictionaryDb, form: string, id: number): boolean =>
+  db.$client
+    .query<{ one: number }, [string, number]>(
+      "SELECT 1 AS one FROM forms WHERE form = ? AND entry_id = ?",
+    )
+    .get(form, id) !== null;
+
+/**
+ * Whether two of the entries of form `key` are forms of one word: the
+ * headword of either is a form of the other (`люди` of `человек`, the noun
+ * `следующее` of the adjective `следующий`, which is a participle of
+ * `следовать`), other than by being `key` itself (`как` is a form of `ка́ка`
+ * only as the word looked up). Their counts can't be told apart, since they
+ * share their forms.
+ */
+const related = (
+  db: DictionaryDb,
+  key: string,
+  a: RankedRow,
+  b: RankedRow,
+): boolean => {
+  // One spelling capitalised two ways (`alpha`, the name `Alpha`) is two
+  // words with their own counts, each a form of the other only by spelling.
+  if (lookupKey(a.lemma) === lookupKey(b.lemma)) return false;
+  const formOf = (x: RankedRow, y: RankedRow) => {
+    const headword = lookupKey(x.lemma);
+    return headword !== key && isFormOf(db, headword, y.id);
+  };
+  return formOf(a, b) || formOf(b, a);
+};
+
+/**
+ * How many times as common a word must be to go before another of a tier,
+ * each word's count divided by the square root of its number of forms (a
+ * verb has many more forms than a noun, but its common ones are as common).
+ * Measured on fr, es and ru swaps (2026-12-02): by whole words, `notions`
+ * "notions" went to `noter` (11 times as common) and `actuales` to `actuar`;
+ * per form, `soutiens` to `soutien` (14 times) and `m'inquiète` to `inquiet`.
+ * By the square root the wrong ones were all under 3 times and the right ones
+ * (`лет` as `год`, `cuestiones` as `cuestión`, `versions` as `version`)
+ * nearly all over 5.
+ */
+const CLEARLY_MORE_COMMON = 5;
+
+/**
+ * Step 6, with word counts (`entries.frequency`): within a tier, a word the
+ * form belongs to goes before the ones the import put first when it is
+ * `CLEARLY_MORE_COMMON` and capitalised alike (the counts are
+ * lowercased), so `лет` gives `год` "year" before `лето` "summer", and
+ * `подам` `подать` "to give" before `под` "hearth". A tier with words that
+ * are forms of one another (`related`) keeps its order. A word's own entries
+ * keep theirs (Wiktionary's, by etymology and part of speech): the counts
+ * are of spellings, which they share.
+ */
+const byWordFrequency = (
+  db: DictionaryDb,
+  key: string,
+  rows: ReadonlyArray<RankedRow>,
+): ReadonlyArray<RankedRow> => {
+  const out: Array<RankedRow> = [];
+  for (let start = 0; start < rows.length;) {
+    let end = start + 1;
+    while (end < rows.length && rows[end]!.tier === rows[start]!.tier) end++;
+    const words = new Map<string, Array<RankedRow>>();
+    for (const row of rows.slice(start, end)) {
+      // Capitals make another word: the name `Vale` is not `vale`.
+      const word = `${row.caseClass} ${lookupKey(row.lemma)}`;
+      const list = words.get(word);
+      if (list === undefined) words.set(word, [row]);
+      else list.push(row);
+    }
+    const lists = [...words.values()];
+    // A word's weighed count; a guess from its headword (no form count) is
+    // no reason to rank it up, but, at most the whole headword's, can be
+    // passed.
+    const weight = (list: ReadonlyArray<RankedRow>, guess: boolean) =>
+      Math.max(
+        0,
+        ...list.map((row) =>
+          row.frequency === null || (row.formCount === null && !guess)
+            ? 0
+            : row.frequency / Math.sqrt(row.formCount ?? 1),
+        ),
+      );
+    // Only a word after the first with a count of its own can move up
+    // (none without word counts), so the others need no `related` queries.
+    const canMove = lists.slice(1).some((list) => weight(list, false) > 0);
+    const anyRelated =
+      canMove &&
+      lists.some((list, i) =>
+        lists
+          .slice(i + 1)
+          .some((other) =>
+            list.some((a) => other.some((b) => related(db, key, a, b))),
+          ),
+      );
+    if (!canMove || anyRelated) {
+      out.push(...rows.slice(start, end));
+    } else {
+      // Next, the import order's next word, unless another of its case is
+      // clearly more common.
+      while (lists.length > 0) {
+        let next = 0;
+        for (let i = 1; i < lists.length; i++) {
+          if (
+            lists[i]![0]!.caseClass === lists[next]![0]!.caseClass &&
+            weight(lists[i]!, false) >=
+              Math.max(1, CLEARLY_MORE_COMMON * weight(lists[next]!, true))
+          ) {
+            next = i;
+          }
+        }
+        out.push(...lists.splice(next, 1)[0]!);
+      }
+    }
+    start = end;
+  }
+  return out;
+};
+
+/**
+ * Entry ids for a normalized form, with what the form is in each one's
+ * grammar, best first: `rankedRows`, then, with
+ * word counts, by how common the words are.
  */
 const rankedIds = (
   db: DictionaryDb,
@@ -176,57 +381,19 @@ const rankedIds = (
   capitalNext: boolean,
   nominalized: boolean,
 ): ReadonlyArray<{ readonly id: number; readonly grammar: string | null }> =>
-  db.$client
-    .query<
-      { id: number; grammar: string | null },
-      [string, number, number, number, number, number]
-    >(
-      `SELECT f.entry_id AS id, f.grammar AS grammar FROM forms f JOIN entries e ON e.id = f.entry_id
-       WHERE f.form = ?1 AND (?3 = 1 OR f.source <> ${FormSource.Abbreviation})
-         AND f.source <> ${FormSource.Spelled}
-         AND ${notAnAcronym("?1", "?2", `(?3 = 1 OR o.source <> ${FormSource.Abbreviation}) AND o.source <> ${FormSource.Spelled}`)}
-       ORDER BY
-         CASE
-           WHEN ?2 = ${CaseClass.AllCaps} THEN e.case_class <> ${CaseClass.AllCaps}
-           WHEN e.case_class = ${CaseClass.AllCaps} THEN 2
-           WHEN ?2 = ${CaseClass.Lower} THEN e.case_class <> ${CaseClass.Lower}
-           WHEN ?4 = 1 THEN e.case_class <> ${CaseClass.Capitalised}
-             AND NOT (?5 = 1 AND e.pos = 'ADJ')
-             AND NOT (?6 = 1 AND e.pos = 'VERB' AND f.source = ${FormSource.Lemma})
-           ELSE 0
-         END,
-         e.source_pos IN ('character', 'letter-name', 'syllable'),
-         -- a grammar-file ending that only adds (な after a な-adjective)
-         e.source_pos = '${GRAMMAR_SOURCE_POS}' AND e.pos = 'X',
-         -- a redirect spells the word itself, in kana, so it ranks with the lemma
-         f.source NOT IN (${FormSource.Lemma}, ${FormSource.Redirect}),
-         -- of those, a word spelled so (採る, from とる's notes) before
-         -- the words it is a form of
-         f.source IN (${FormSource.Lemma}, ${FormSource.Redirect}) OR e.lemma <> f.form,
-         instr(?1, ' ') = 0 AND instr(e.lemma, ' ') > 0,
-         f.source = ${FormSource.Degree},
-         f.source = ${FormSource.LetterVariant},
-         e.pos = 'VERB'
-           AND EXISTS (
-             SELECT 1 FROM senses ps
-             WHERE ps.entry_id = e.id AND ps.glosses LIKE '%participle of %'
-           )
-           AND EXISTS (
-             SELECT 1 FROM forms af JOIN entries ae ON ae.id = af.entry_id
-             WHERE af.form = ?1 AND ae.pos = 'ADJ' AND ae.lemma = e.lemma
-           ),
-         -- a participle after the other words the form belongs to
-         COALESCE(e.features, '') LIKE '%Participle=%',
-         e.id`,
-    )
-    .all(
+  byWordFrequency(
+    db,
+    key,
+    rankedRows(
+      db,
       key,
       wordClass,
-      abbreviations ? 1 : 0,
-      capitalInside ? 1 : 0,
-      capitalNext ? 1 : 0,
-      nominalized ? 1 : 0,
-    );
+      abbreviations,
+      capitalInside,
+      capitalNext,
+      nominalized,
+    ),
+  ).map(({ id, grammar }) => ({ id, grammar }));
 
 /** `entries.source_pos` of entries for what a character means (`LookupEntry.characterMeaning`). */
 const CHARACTER_MEANING: ReadonlySet<string> = new Set(["character", "affix"]);

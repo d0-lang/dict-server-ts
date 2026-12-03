@@ -20,6 +20,9 @@ reflexive = "after"
 # wymagany also gives wymaganego, wymaganej, wymaganemu, wymaganym, wymaganymi,
 # wymaganych, wymaganą (-ący likewise: należącej, dominującą).
 participleDeclension = { ending = "y", endings = ["ego", "ej", "emu", "ym", "ymi", "ych", "ą"] }
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first.
+supplements = ["frequencywords"]
 
 [context]
 # Negation puts the verb's object in the genitive (`mieć znaczenie` -> `nie ma

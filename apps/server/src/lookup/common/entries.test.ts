@@ -34,7 +34,7 @@ const ranked = (
   const db = createDictionaryFile(":memory:");
   rows.forEach(([lemma, pos, sourcePos, form, source, gloss, features], i) => {
     db.$client.run(
-      "INSERT OR IGNORE INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL)",
+      "INSERT OR IGNORE INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, NULL)",
       [i + 1, lemma, pos, sourcePos, caseClass(lemma), features ?? null],
     );
     db.$client.run(
@@ -180,6 +180,240 @@ describe("findEntriesByForm ranking", () => {
         "все",
       ),
       ["весь DET", "всё PRON"],
+    );
+  });
+});
+
+/**
+ * `word`'s entries, by their first gloss, in a file with word counts:
+ * entries [lemma, pos, frequency, form count, forms with their source].
+ */
+const counted = (
+  entries: ReadonlyArray<
+    readonly [
+      lemma: string,
+      pos: string,
+      frequency: number,
+      formCount: number | null,
+      forms: ReadonlyArray<readonly [form: string, source: number]>,
+    ]
+  >,
+  word: string,
+) => {
+  const db = createDictionaryFile(":memory:");
+  entries.forEach(([lemma, pos, frequency, formCount, forms], i) => {
+    db.$client.run(
+      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, NULL, ?, ?)",
+      [
+        i + 1,
+        lemma,
+        pos,
+        pos.toLowerCase(),
+        caseClass(lemma),
+        frequency,
+        formCount,
+      ],
+    );
+    db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL, NULL)", [
+      i + 1,
+      JSON.stringify([`${lemma} ${pos}`]),
+    ]);
+    for (const [form, source] of forms) {
+      db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
+        form,
+        i + 1,
+        source,
+      ]);
+    }
+  });
+  return findEntriesByForm(db, word).map(
+    (entry) => entry.senses[0]!.glosses[0],
+  );
+};
+
+const { Lemma, Inflection } = FormSource;
+
+describe("findEntriesByForm with word counts", () => {
+  it("keeps the order of words that are forms of one another", () => {
+    // `лю́ди` is a form of `челове́к`: their counts can't be told apart.
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "лю́ди",
+            "NOUN",
+            2000,
+            6,
+            [
+              ["люди", Lemma],
+              ["людей", Inflection],
+            ],
+          ],
+          [
+            "челове́к",
+            "NOUN",
+            100000,
+            12,
+            [
+              ["человек", Lemma],
+              ["людей", Inflection],
+              ["люди", Inflection],
+            ],
+          ],
+        ],
+        "людей",
+      ),
+      ["лю́ди NOUN", "челове́к NOUN"],
+    );
+  });
+
+  it("puts a clearly more common word first", () => {
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "ле́то",
+            "NOUN",
+            10237,
+            18,
+            [
+              ["лето", Lemma],
+              ["лет", Inflection],
+            ],
+          ],
+          [
+            "год",
+            "NOUN",
+            205396,
+            26,
+            [
+              ["год", Lemma],
+              ["лет", Inflection],
+            ],
+          ],
+        ],
+        "лет",
+      ),
+      ["год NOUN", "ле́то NOUN"],
+    );
+  });
+
+  it("doesn't put a word of few forms before a verb it isn't clearly more common than", () => {
+    // `soutiens` "(I) support": the noun `soutien` is 14 times as common per
+    // form as the verb `soutenir`, but its common forms are as common.
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "soutenir",
+            "VERB",
+            14977,
+            42,
+            [
+              ["soutenir", Lemma],
+              ["soutiens", Inflection],
+            ],
+          ],
+          [
+            "soutien",
+            "NOUN",
+            9844,
+            2,
+            [
+              ["soutien", Lemma],
+              ["soutiens", Inflection],
+            ],
+          ],
+        ],
+        "soutiens",
+      ),
+      ["soutenir VERB", "soutien NOUN"],
+    );
+  });
+
+  it("doesn't rank a word up on the count of its capitalised namesake", () => {
+    // At the start of a sentence every capitalisation ranks alike; `alpha`
+    // and the name `Alpha` are one key, but `Alpha`'s count isn't `alpha`'s.
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "beta",
+            "NOUN",
+            100,
+            1,
+            [
+              ["beta", Lemma],
+              ["x", Inflection],
+            ],
+          ],
+          [
+            "alpha",
+            "NOUN",
+            1,
+            1,
+            [
+              ["alpha", Lemma],
+              ["x", Inflection],
+            ],
+          ],
+          [
+            "Alpha",
+            "PROPN",
+            10000,
+            1,
+            [
+              ["alpha", Lemma],
+              ["x", Inflection],
+            ],
+          ],
+          [
+            "gamma",
+            "NOUN",
+            1000000,
+            1,
+            [
+              ["gamma", Lemma],
+              ["x", Inflection],
+            ],
+          ],
+        ],
+        "X",
+      ),
+      // Nor do the two keep the rest in place: `gamma` still goes first.
+      ["gamma NOUN", "beta NOUN", "alpha NOUN", "Alpha PROPN"],
+    );
+  });
+
+  it("doesn't put first a word whose count is only its headword's", () => {
+    // The golf `par` is the preposition `par` to the counts.
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "partir",
+            "VERB",
+            300000,
+            40,
+            [
+              ["partir", Lemma],
+              ["pars", Inflection],
+            ],
+          ],
+          [
+            "par",
+            "NOUN",
+            1000000,
+            null,
+            [
+              ["par", Lemma],
+              ["pars", Inflection],
+            ],
+          ],
+        ],
+        "pars",
+      ),
+      ["partir VERB", "par NOUN"],
     );
   });
 });

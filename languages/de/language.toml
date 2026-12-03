@@ -19,6 +19,9 @@ standardPronNotes = []
 # Only where no other entry has the form: Wiktionary lists many participles
 # as adjectives (bestehend "existing"), whose own tables already have them.
 participleDeclension = { tags = ["participle"], ending = "", endings = ["e", "en", "em", "er", "es"], onlyNew = true }
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first.
+supplements = ["frequencywords"]
 
 [context]
 # The rest of a verb phrase goes to the end of the clause (`Er nimmt an der

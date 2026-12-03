@@ -470,16 +470,13 @@
         "supplements": {
           "type": "array",
           "items": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "jmdict"
-                ]
-              }
+            "type": "string",
+            "enum": [
+              "jmdict",
+              "frequencywords"
             ]
           },
-          "description": "Dictionaries that fill Wiktionary's gaps: an entry of theirs is added only where no Wiktionary entry has any of its spellings, and is credited to its own page. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`). The import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default)."
+          "description": "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words."
         },
         "skippedPos": {
           "type": "array",
