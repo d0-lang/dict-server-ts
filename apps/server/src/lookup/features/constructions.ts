@@ -19,7 +19,7 @@ import {
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
-import { formRows, tokenInfos } from "../common/forms.ts";
+import { type FormRow, formRows, tokenInfos } from "../common/forms.ts";
 import { prepositionBefore } from "./prepositionCase.ts";
 import {
   type ContextHit,
@@ -140,6 +140,62 @@ export const preparedOf = (
   return result;
 };
 
+/** A word's readings as the cards read them. */
+type WordReadings = {
+  /** Its person pronoun readings (`я:dat`). */
+  readonly pronoun: ReadonlyArray<Reading>;
+  /** Every case it can be in. */
+  readonly cases: ReadonlySet<string>;
+  /** Its noun readings, with the noun. */
+  readonly noun: ReadonlyArray<{
+    readonly reading: Reading;
+    readonly id: number;
+    readonly lemma: string;
+    readonly proper: boolean;
+    readonly plural: boolean;
+  }>;
+};
+
+/**
+ * Readings per word, kept with its rows: `formRows` keeps those per file, so
+ * a common word's grammar is read once, not in every sentence it is in.
+ */
+const readingsOfRows = new WeakMap<ReadonlyArray<FormRow>, WordReadings>();
+
+const wordReadings = (
+  rows: ReadonlyArray<FormRow>,
+  { file, numbers }: Prepared,
+  language: Language,
+): WordReadings => {
+  const known = readingsOfRows.get(rows);
+  if (known !== undefined) return known;
+  const pronoun: Array<Reading> = [];
+  const cases = new Set<string>();
+  const noun: Array<WordReadings["noun"][number]> = [];
+  for (const row of rows) {
+    for (const reading of parseReadings(row.grammar, numbers)) {
+      if (reading.case !== undefined) cases.add(reading.case);
+      if (reading.of !== undefined && file.persons.includes(reading.of)) {
+        pronoun.push(reading);
+      }
+      if (row.pos === "NOUN" || row.pos === "PROPN") {
+        noun.push({
+          reading,
+          id: row.id,
+          lemma: row.lemma,
+          proper: row.pos === "PROPN",
+          plural:
+            reading.number !== undefined &&
+            reading.number !== singular(language),
+        });
+      }
+    }
+  }
+  const found = { pronoun, cases, noun };
+  readingsOfRows.set(rows, found);
+  return found;
+};
+
 /** What fills a card's slot: a person, or a noun (its entry). */
 type Filler =
   | { readonly person: number }
@@ -200,57 +256,13 @@ export const constructionHits = (
     /^\d+$/u.test(keys[i]!) ||
     formRows(db, tokens[i]!.key).some((row) => row.pos === "NUM");
 
-  // Per word: its person pronoun readings, its noun readings, and every case
-  // it can be in.
-  const readings = new Map<
-    number,
-    {
-      readonly pronoun: ReadonlyArray<Reading>;
-      readonly cases: ReadonlySet<string>;
-      readonly noun: ReadonlyArray<{
-        readonly reading: Reading;
-        readonly id: number;
-        readonly lemma: string;
-        readonly proper: boolean;
-        readonly plural: boolean;
-      }>;
-    }
-  >();
-  const readingsAt = (i: number) => {
-    let found = readings.get(i);
-    if (found === undefined) {
-      const rows = formRows(db, tokens[i]!.key);
-      found = {
-        pronoun: rows.flatMap((row) =>
-          parseReadings(row.grammar, numbers).filter(
-            (r) => r.of !== undefined && file.persons.includes(r.of),
-          ),
-        ),
-        cases: new Set(
-          rows.flatMap((row) =>
-            parseReadings(row.grammar, numbers).flatMap((r) =>
-              r.case === undefined ? [] : [r.case],
-            ),
-          ),
-        ),
-        noun: rows.flatMap((row) =>
-          row.pos === "NOUN" || row.pos === "PROPN"
-            ? parseReadings(row.grammar, numbers).map((reading) => ({
-                reading,
-                id: row.id,
-                lemma: row.lemma,
-                proper: row.pos === "PROPN",
-                plural:
-                  reading.number !== undefined &&
-                  reading.number !== singular(language),
-              }))
-            : [],
-        ),
-      };
-      readings.set(i, found);
-    }
-    return found;
-  };
+  const readings: Array<WordReadings | undefined> = [];
+  const readingsAt = (i: number) =>
+    (readings[i] ??= wordReadings(
+      formRows(db, tokens[i]!.key),
+      ready,
+      language,
+    ));
   const matches: Array<Match> = [];
   const anyPreposition = (p: number) =>
     formRows(db, tokens[p]!.key).some((row) => row.pos === "ADP");
@@ -280,10 +292,10 @@ export const constructionHits = (
     // `dat sg, prep sg`).
     if (
       !afterPreposition &&
-      (prepositionBefore(db, tokens, s, anyPreposition, true) !== undefined ||
-        [...cases].some(
-          (kase) => kase !== card.slot && !ready.prepositional.has(kase),
-        ))
+      ([...cases].some(
+        (kase) => kase !== card.slot && !ready.prepositional.has(kase),
+      ) ||
+        prepositionBefore(db, tokens, s, anyPreposition, true) !== undefined)
     ) {
       return undefined;
     }

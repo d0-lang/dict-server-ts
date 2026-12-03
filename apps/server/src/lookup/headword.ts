@@ -98,6 +98,15 @@ const seeHeadwords = (
 
 const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
 
+/**
+ * Labels per grammar, per language. A dictionary has few distinct grammars
+ * (`labels.ts` reads them all for get-labels), so this stays small.
+ */
+const labelsOfGrammar = new WeakMap<
+  Language,
+  Map<string, ReadonlyArray<string>>
+>();
+
 /** The labels of what a form is in its entry's grammar (`gen sg`, `acc sg`). */
 export const formLabels = (
   language: Language,
@@ -105,10 +114,20 @@ export const formLabels = (
 ): ReadonlyArray<string> => {
   const settings = language.formGrammar;
   if (settings === undefined || grammar === undefined) return [];
-  return readingLabels(
-    parseReadings(grammar, new Set(Object.values(settings.numbers))),
-    Object.values(settings.cases),
-  );
+  let known = labelsOfGrammar.get(language);
+  if (known === undefined) {
+    known = new Map();
+    labelsOfGrammar.set(language, known);
+  }
+  let labels = known.get(grammar);
+  if (labels === undefined) {
+    labels = readingLabels(
+      parseReadings(grammar, new Set(Object.values(settings.numbers))),
+      Object.values(settings.cases),
+    );
+    known.set(grammar, labels);
+  }
+  return labels;
 };
 
 /**
