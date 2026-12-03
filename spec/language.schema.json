@@ -483,7 +483,7 @@
           "items": {
             "type": "string"
           },
-          "description": "wiktextract parts of speech whose lines are not imported. Japanese `syllable` is a kana's own line (\"The hiragana syllable は\"), which names no word a reader looks up."
+          "description": "wiktextract parts of speech whose lines are not imported. Japanese `syllable` is a kana's own line (\"The hiragana syllable は\"), which names no word a reader looks up. `character` is a letter's own line (\"The third letter of the Russian alphabet\"), and `letter-name` a one-letter noun that only names the letter: a beginner clicking `в` or `у` reads them as meanings of the word."
         },
         "formlessPos": {
           "type": "array",
@@ -1265,6 +1265,44 @@
       },
       "additionalProperties": false,
       "description": "How the headword shows its grammar."
+    },
+    "formGrammar": {
+      "type": "object",
+      "properties": {
+        "cases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Wiktionary's case tags and their labels, in the order labels list them (`{ nominative = \"nom\", genitive = \"gen\" }`). Grammar-file lines use the labels too."
+        },
+        "numbers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Wiktionary's number tags and their labels (`{ singular = \"sg\", plural = \"pl\" }`)."
+        },
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "wiktextract parts of speech whose table forms keep their case and number (`noun`, `name`)."
+        },
+        "onlyAfterPreposition": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Cases (keys of `cases`) a noun is in only after a preposition (`prepositional`): with none before it, a construction card asking whether a noun can be in another case than its slot's doesn't count them."
+        }
+      },
+      "required": [
+        "cases"
+      ],
+      "additionalProperties": false,
+      "description": "Case and number on forms (`forms.grammar`): a noun's table forms from Wiktionary's tags, a grammar word's from its grammar-file line. A lookup shows them as labels (`dat sg`), a preposition before the word narrows them, and construction cards fill their slots by case. Leave the table out for none."
     }
   },
   "required": [

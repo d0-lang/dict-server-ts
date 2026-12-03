@@ -25,18 +25,20 @@ describe("replaceNumerals", () => {
       );
     }
     for (const id of [1, 2, 3, 4, 6, 7]) {
-      db.$client.run("INSERT INTO forms VALUES ('九', ?, ?)", [
-        id,
-        FormSource.Lemma,
-      ]);
+      db.$client.run(
+        "INSERT INTO forms (form, entry_id, source) VALUES ('九', ?, ?)",
+        [id, FormSource.Lemma],
+      );
     }
     // the kana この, whose page lists 九; 九つ is a word of its own
-    db.$client.run("INSERT INTO forms VALUES ('九', 5, ?)", [
-      FormSource.Inflection,
-    ]);
-    db.$client.run("INSERT INTO forms VALUES ('九つ', 8, ?)", [
-      FormSource.Lemma,
-    ]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES ('九', 5, ?)",
+      [FormSource.Inflection],
+    );
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES ('九つ', 8, ?)",
+      [FormSource.Lemma],
+    );
     replaceNumerals({ sqlite: db.$client } as unknown as WriterContext);
     const reached = (form: string) =>
       db.$client

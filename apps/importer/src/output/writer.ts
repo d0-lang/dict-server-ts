@@ -1,5 +1,10 @@
+import { formatReadings } from "@dict/core/formGrammar";
 import { formatFeatures, parseFeatures } from "@dict/core/features";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import {
+  CONSTRUCTION_SOURCE_POS,
+  type ConstructionEntry,
+} from "@dict/core/constructions";
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
 import {
   FormSource,
@@ -132,6 +137,8 @@ export const makeWriter = (
   naming: Naming = {},
   /** The server reads the language with an analyzer (`yieldToOtherEntries`). */
   analyzed = false,
+  /** The language's construction cards, an entry per card and person. */
+  constructions: ReadonlyArray<ConstructionEntry> = [],
 ) => {
   const sqlite = db.$client;
   sqlite.run(`CREATE TEMP TABLE form_of_pending (
@@ -181,6 +188,35 @@ export const makeWriter = (
   const insertForm = sqlite.prepare(
     "INSERT OR IGNORE INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
   );
+  /** entry id -> form -> what the form is in the grammar (`gen sg`), in order. */
+  const formGrammar = new Map<number, Map<string, Array<string>>>();
+  const addReadings = (
+    id: number,
+    readings: ReadonlyArray<{
+      readonly form: string;
+      readonly reading: string;
+    }>,
+  ) => {
+    if (readings.length === 0) return;
+    const byForm = formGrammar.get(id) ?? new Map<string, Array<string>>();
+    for (const { form, reading } of readings) {
+      const list = byForm.get(form) ?? [];
+      if (!list.includes(reading)) list.push(reading);
+      byForm.set(form, list);
+    }
+    formGrammar.set(id, byForm);
+  };
+  /** `forms.grammar` of the rows still there, before their spelling variants copy it. */
+  const writeFormGrammar = () => {
+    const update = sqlite.prepare(
+      "UPDATE forms SET grammar = ?3 WHERE form = ?1 AND entry_id = ?2",
+    );
+    for (const [id, byForm] of formGrammar) {
+      for (const [form, readings] of byForm) {
+        update.run(form, id, readings.join(", "));
+      }
+    }
+  };
   // Two links between the same words: the less weak one wins whole, as in
   // `dedupeLinks`, so a marked link and a pointer link don't merge into a
   // plain one. (A chain instead takes the weaker value of each flag.)
@@ -365,6 +401,7 @@ export const makeWriter = (
       state.prons.add(k);
       counts.pronunciations++;
     }
+    addReadings(state.id, entry.formReadings ?? []);
     if (reflexive && entry.pos === "VERB") {
       shareForms(entry, state.id, features);
     } else {
@@ -415,6 +452,16 @@ export const makeWriter = (
         null,
       );
       insertForm.run(lookupKey(entry.lemma), id, FormSource.Lemma);
+      const reading = formatReadings(entry.readings ?? []);
+      addReadings(
+        id,
+        reading === ""
+          ? []
+          : [entry.lemma, ...(entry.forms ?? [])].map((form) => ({
+              form: lookupKey(form),
+              reading,
+            })),
+      );
       // In a language written in two scripts, a line's other spelling is the
       // word in the other script (`還/还`), a lemma as Wiktionary's are.
       for (const form of entry.forms ?? []) {
@@ -458,6 +505,40 @@ export const makeWriter = (
       counts.pronunciations++;
       entry.senses.forEach((sense, idx) => {
         insertSense.run(id, idx, JSON.stringify([sense]), null);
+        counts.senses++;
+      });
+      counts.entries++;
+    }
+  })();
+
+  /**
+   * Construction cards' entries (`@dict/core/constructions`), found by their
+   * whole headword (`у тебя есть`), which the server builds from the match.
+   */
+  const insertExampleSense = sqlite.prepare(
+    "INSERT INTO senses (entry_id, idx, glosses, see, examples) VALUES (?, ?, ?, NULL, ?)",
+  );
+  sqlite.transaction(() => {
+    for (const entry of constructions) {
+      const id = ++lastId;
+      insertEntry.run(
+        id,
+        entry.lemma,
+        "X",
+        CONSTRUCTION_SOURCE_POS,
+        0,
+        caseClass(entry.lemma),
+        null,
+        null,
+      );
+      insertForm.run(lookupKey(entry.lemma), id, FormSource.Lemma);
+      entry.senses.forEach((sense, idx) => {
+        insertExampleSense.run(
+          id,
+          idx,
+          JSON.stringify(sense.glosses),
+          sense.examples !== undefined ? JSON.stringify(sense.examples) : null,
+        );
         counts.senses++;
       });
       counts.entries++;
@@ -1004,6 +1085,7 @@ export const makeWriter = (
       dropUnreachedEntries(ctx);
       addUnspacedAbbreviations(ctx);
       addAbbreviations(ctx);
+      writeFormGrammar();
       addLetterVariants(ctx);
       takeSharedSpellings();
       dropUnreachedEntries(ctx);

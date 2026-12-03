@@ -2,8 +2,9 @@ import { assert, describe, it } from "@effect/vitest";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { CONSTRUCTION_LABEL, readConstructions } from "./constructions.ts";
 import { FEATURE_LABELS } from "./features.ts";
-import { explainLabel, readLabels } from "./labels.ts";
+import { explainFormLabel, explainLabel, readLabels } from "./labels.ts";
 import { decodeLanguage, languageCodes, readLanguage } from "./language.ts";
 
 const SINGLE = new Set(Object.values(FEATURE_LABELS));
@@ -29,14 +30,26 @@ describe("label explanations", () => {
         ...(language.context.analyzer?.formLabels ?? []).map(
           (rule) => rule.label,
         ),
+        // And to a construction card's entry.
+        ...(readConstructions(code) !== undefined ? [CONSTRUCTION_LABEL] : []),
       ]);
       const labels = readLabels(language);
       // A language's own spellings of feature labels (`-ot`).
       const spelled = new Set(Object.values(language.headword.labelSpellings));
+      // The parts a form's case label is named by (`form:gen`).
+      const formParts = new Set(
+        [
+          ...Object.values(language.formGrammar?.cases ?? {}),
+          ...Object.values(language.formGrammar?.numbers ?? {}),
+        ].map((part) => `form:${part}`),
+      );
       for (const label of Object.keys(labels)) {
         assert.isTrue(
           forms.has(label) ||
             spelled.has(label) ||
+            formParts.has(label) ||
+            // Names every language may use, in the shared file.
+            (label.startsWith("form:") && labels[label]!.text === undefined) ||
             label.split("/").every((part) => SINGLE.has(part)),
           `${code}: ${label}`,
         );
@@ -47,6 +60,28 @@ describe("label explanations", () => {
       name: "perfective",
       text: "The action is seen as a whole, usually completed. Most verbs come in pairs: писать (impf) and написать (pf).",
     });
+  });
+
+  it("names a form's case label by its parts", () => {
+    const labels = readLabels(readLanguage("ru"));
+    assert.strictEqual(
+      explainFormLabel(labels, "gen sg")?.name,
+      "genitive singular",
+    );
+    assert.match(explainFormLabel(labels, "gen sg")!.text!, /^Whose/);
+    assert.strictEqual(explainFormLabel(labels, "dat")?.name, "dative");
+    assert.isUndefined(explainFormLabel(labels, "abl sg"));
+    // A name past the protocol's 60 characters is the label itself.
+    assert.strictEqual(
+      explainFormLabel(
+        {
+          "form:gen": { name: "g".repeat(55) },
+          "form:sg": { name: "singular" },
+        },
+        "gen sg",
+      )?.name,
+      "gen sg",
+    );
   });
 
   it("names a combined label by its parts", () => {

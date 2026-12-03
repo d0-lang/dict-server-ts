@@ -1,6 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import { pairLabels } from "./labels.ts";
 import { dictionary, languageOf } from "./testing/dictionary.ts";
+import { russian } from "./testing/russian.ts";
 
 describe("pairLabels", () => {
   it("explains the labels a Russian lookup can show, and no others", () => {
@@ -29,5 +30,19 @@ describe("pairLabels", () => {
     assert.strictEqual(labels["anim"]!.name, "animate");
     assert.include(labels["anim"]!.text!, "вижу брата");
     assert.deepStrictEqual(labels["m/f"], { name: "masculine or feminine" });
+  });
+
+  it("explains the construction label in a dictionary with cards", () => {
+    const labels = pairLabels(russian, languageOf("ru_en"));
+    assert.strictEqual(labels["construction"]!.name, "construction");
+  });
+
+  it("explains each case label", () => {
+    const labels = pairLabels(russian, languageOf("ru_en"));
+    assert.strictEqual(labels["acc sg"]!.name, "accusative singular");
+    assert.include(labels["acc sg"]!.text!, "вижу брата");
+    assert.strictEqual(labels["gen sg"]!.name, "genitive singular");
+    assert.strictEqual(labels["dat"]!.name, "dative");
+    assert.isUndefined(labels["+gen"]);
   });
 });

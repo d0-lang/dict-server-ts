@@ -60,6 +60,15 @@ export const LookupEntry = Schema.Struct({
     Schema.Struct({
       glosses: Schema.Array(Schema.String),
       see: Schema.optionalKey(Schema.Array(Schema.String)),
+      /** Sentences that show the sense in use. */
+      examples: Schema.optionalKey(
+        Schema.Array(
+          Schema.Struct({
+            text: Schema.String,
+            translation: Schema.optionalKey(Schema.String),
+          }),
+        ),
+      ),
     }),
   ),
   /** Links to the pages the entry is built from (its Wiktionary page or pages). */

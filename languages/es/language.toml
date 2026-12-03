@@ -6,6 +6,9 @@ name = "Spanish"
 target = "en"
 
 [import]
+# A letter's own line and the noun naming it: beginners read them as meanings
+# of the word.
+skippedPos = ["character", "letter-name"]
 # Old Spanish is a separate language in the dump (osp), not tags on Spanish
 # senses.
 historicalStages = []

@@ -32,12 +32,12 @@ const estimate = (
       "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, NULL, NULL, NULL)",
       [i + 1, lemma, pos, pos.toLowerCase(), caseClass(lemma)],
     );
-    db.$client.run("INSERT INTO senses VALUES (?, 0, '[\"x\"]', ?)", [
+    db.$client.run("INSERT INTO senses VALUES (?, 0, '[\"x\"]', ?, NULL)", [
       i + 1,
       see === undefined ? null : JSON.stringify([see]),
     ]);
     forms.forEach((form, j) =>
-      db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [
+      db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
         lookupKey(form),
         i + 1,
         j === 0 ? FormSource.Lemma : FormSource.Inflection,

@@ -17,6 +17,9 @@ negationPrefix = "ne"
 optionalLetters = [["ō", "o"]]
 
 [import]
+# A letter's own line and the noun naming it: beginners read them as meanings
+# of the word.
+skippedPos = ["character", "letter-name"]
 # No sense, form or sound carries an Old Latvian tag.
 historicalStages = []
 # Word counts from film and TV subtitles: lookups put a clearly more common

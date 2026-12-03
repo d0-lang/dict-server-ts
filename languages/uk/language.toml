@@ -14,6 +14,9 @@ target = "en"
 optionalLetters = []
 
 [import]
+# A letter's own line and the noun naming it: beginners read them as meanings
+# of the word.
+skippedPos = ["character", "letter-name"]
 # Old East Slavic is a separate language in the dump (orv), and no sense,
 # form or sound carries an Old Ukrainian tag.
 historicalStages = []

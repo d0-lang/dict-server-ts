@@ -4,6 +4,7 @@ import {
   CaseClass,
   FormSource,
   GRAMMAR_SOURCE_POS,
+  type SenseExample,
   type UdPos,
 } from "@dict/core/schema";
 import { notAnAcronym } from "./forms.ts";
@@ -28,6 +29,11 @@ export type LookupEntry = {
    */
   readonly characterMeaning?: true;
   readonly labels?: ReadonlyArray<string>;
+  /**
+   * Until `presentResult`: what the clicked form is in the entry's grammar
+   * (`forms.grammar`: `gen sg, acc sg`), which it shows as labels.
+   */
+  readonly formGrammar?: string;
   /** For an entry the context adds: the parts of `context` it covers. */
   readonly match?: ReadonlyArray<string>;
   readonly pron?: {
@@ -38,6 +44,7 @@ export type LookupEntry = {
   readonly senses: ReadonlyArray<{
     readonly glosses: ReadonlyArray<string>;
     readonly see?: ReadonlyArray<string>;
+    readonly examples?: ReadonlyArray<SenseExample>;
   }>;
   /**
    * Until `presentResult`: the titles of the Wiktionary pages the entry is
@@ -125,7 +132,8 @@ type RankedRow = {
   readonly formCount: number | null;
   readonly caseClass: CaseClass;
   /** Steps 1 to 5, joined: rows with the same tier tie. */
-  readonly tier: string;
+  readonly tier: string; /** `forms.grammar`: what the form is in the entry's grammar. */
+  readonly grammar: string | null;
 };
 
 /**
@@ -185,9 +193,9 @@ const rankedRows = (
 ): ReadonlyArray<RankedRow> =>
   db.$client
     .query<RankedRow, [string, number, number, number, number, number]>(
-      `SELECT id, lemma, frequency, formCount, caseClass,
+      `SELECT id, lemma, frequency, formCount, caseClass, grammar,
          caseRank || ',' || t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 AS tier
-       FROM (SELECT f.entry_id AS id, e.lemma,
+       FROM (SELECT f.entry_id AS id, e.lemma, f.grammar AS grammar,
          e.frequency, e.form_count AS formCount,
          e.case_class AS caseClass,
          CASE
@@ -360,7 +368,8 @@ const byWordFrequency = (
 };
 
 /**
- * Entry ids for a normalized form, best first: `rankedRows`, then, with
+ * Entry ids for a normalized form, with what the form is in each one's
+ * grammar, best first: `rankedRows`, then, with
  * word counts, by how common the words are.
  */
 const rankedIds = (
@@ -371,7 +380,7 @@ const rankedIds = (
   capitalInside: boolean,
   capitalNext: boolean,
   nominalized: boolean,
-): ReadonlyArray<number> =>
+): ReadonlyArray<{ readonly id: number; readonly grammar: string | null }> =>
   byWordFrequency(
     db,
     key,
@@ -384,7 +393,7 @@ const rankedIds = (
       capitalNext,
       nominalized,
     ),
-  ).map((row) => row.id);
+  ).map(({ id, grammar }) => ({ id, grammar }));
 
 /** `entries.source_pos` of entries for what a character means (`LookupEntry.characterMeaning`). */
 const CHARACTER_MEANING: ReadonlySet<string> = new Set(["character", "affix"]);
@@ -402,6 +411,7 @@ type SenseRow = {
   readonly entryId: number;
   readonly glosses: string;
   readonly see: string | null;
+  readonly examples: string | null;
 };
 type PronRow = {
   readonly entryId: number;
@@ -442,7 +452,7 @@ export const loadEntries = (
   const senseRows = byEntry(
     db.$client
       .query<SenseRow, [string]>(
-        `SELECT entry_id AS entryId, glosses, see FROM senses
+        `SELECT entry_id AS entryId, glosses, see, examples FROM senses
          WHERE entry_id IN (SELECT value FROM json_each(?1)) ORDER BY entry_id, idx`,
       )
       .all(list),
@@ -488,12 +498,19 @@ export const loadEntries = (
         : {}),
       ...(pages.length > 0 ? { pages } : {}),
       ...(Object.keys(pron).length > 0 ? { pron } : {}),
-      senses: (senseRows.get(id) ?? []).map((s) => ({
-        glosses: JSON.parse(s.glosses) as ReadonlyArray<string>,
-        ...(s.see !== null
-          ? { see: JSON.parse(s.see) as ReadonlyArray<string> }
-          : {}),
-      })),
+      senses: (senseRows.get(id) ?? []).map((s) => {
+        const examples =
+          s.examples === null
+            ? []
+            : (JSON.parse(s.examples) as ReadonlyArray<SenseExample>);
+        return {
+          glosses: JSON.parse(s.glosses) as ReadonlyArray<string>,
+          ...(s.see !== null
+            ? { see: JSON.parse(s.see) as ReadonlyArray<string> }
+            : {}),
+          ...(examples.length > 0 ? { examples } : {}),
+        };
+      }),
     };
   });
 };
@@ -504,6 +521,7 @@ export const loadEntries = (
  * compound parts. `capitalInside`: the context shows the capitalised word
  * inside a sentence, not at its start; `capitalNext`: and the next word is
  * capitalised too; `nominalized`: and the word before is a nominalizer.
+ * Each entry carries what the form is in its grammar (`formGrammar`).
  */
 export const findEntriesByForm = (
   db: DictionaryDb,
@@ -519,21 +537,26 @@ export const findEntriesByForm = (
     readonly capitalNext?: boolean;
     readonly nominalized?: boolean;
   } = {},
-): ReadonlyArray<LookupEntry> =>
-  dropRedundantSynonyms(
+): ReadonlyArray<LookupEntry> => {
+  const rows = rankedIds(
+    db,
+    lookupKey(word),
+    caseClass(cleanWord(word)),
+    abbreviations,
+    capitalInside,
+    capitalNext,
+    nominalized,
+  );
+  return dropRedundantSynonyms(
     loadEntries(
       db,
-      rankedIds(
-        db,
-        lookupKey(word),
-        caseClass(cleanWord(word)),
-        abbreviations,
-        capitalInside,
-        capitalNext,
-        nominalized,
-      ),
-    ),
+      rows.map((row) => row.id),
+    ).map((entry, i) => {
+      const grammar = rows[i]!.grammar;
+      return grammar === null ? entry : { ...entry, formGrammar: grammar };
+    }),
   );
+};
 
 /** How the word as sent splits into parts; see `segments` in the protocol. */
 export type Segment = {

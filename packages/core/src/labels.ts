@@ -109,3 +109,23 @@ export const explainLabel = (
   const name = `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
   return name.length <= 60 ? { name } : undefined;
 };
+
+/**
+ * The explanation of a form's case label (`readingLabels`): `gen sg` is
+ * "genitive singular", from the names of `form:gen` and `form:sg`, with the
+ * case's text. Undefined when a part has no name.
+ */
+export const explainFormLabel = (
+  labels: Labels,
+  label: string,
+): LabelExplanation | undefined => {
+  const [kase = "", number] = label.split(" ");
+  const caseName = labels[`form:${kase}`]?.name;
+  const numberName = number === undefined ? "" : labels[`form:${number}`]?.name;
+  if (caseName === undefined || numberName === undefined) return undefined;
+  const full = numberName === "" ? caseName : `${caseName} ${numberName}`;
+  // The protocol's limit; past it, the label as it is (`gen sg`).
+  const name = full.length <= 60 ? full : label;
+  const text = labels[`form:${kase}`]?.text;
+  return text === undefined ? { name } : { name, text };
+};

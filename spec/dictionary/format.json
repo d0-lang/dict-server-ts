@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 7,
+  "schemaVersion": 9,
   "udPos": [
     "ADJ",
     "ADP",
@@ -37,6 +37,7 @@
   },
   "sourcePos": {
     "grammar": "grammar",
+    "construction": "construction",
     "letterName": "letter-name"
   },
   "metaKeys": [

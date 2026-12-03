@@ -1,9 +1,14 @@
 import { compoundRules } from "./features/compounds/split.ts";
 import { abbreviationEntryIds } from "./features/abbreviations.ts";
+import {
+  type CardHit,
+  constructionHits as constructionHitsOf,
+} from "./features/constructions.ts";
 import { hyphenEntryIds } from "./features/hyphenWords.ts";
 import { phraseEntryIds } from "./features/phrases/match.ts";
 import { separableEntryIds } from "./features/separableVerbs.ts";
 import { analyzedLookup } from "./features/analyzedWords/lookup.ts";
+import { CONSTRUCTION_LABEL, nounGloss } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import {
@@ -16,6 +21,7 @@ import { findEntriesWithCompounds } from "./features/compounds/lookup.ts";
 import { elidedResult } from "./features/elision.ts";
 import { negatedResult } from "./features/negationPrefix.ts";
 import { orderByNeighbours } from "./features/neighbours.ts";
+import { narrowedByPreposition } from "./features/prepositionCase.ts";
 import {
   capitalisedInside,
   capitalisedNext,
@@ -37,10 +43,10 @@ import { articleLookup, presentResult } from "./headword.ts";
  * - With an analyzer (`context.analyzer`, a script without spaces), the
  *   analyzer's features alone (`features/analyzedWords/`): the whole word the
  *   clicked piece is part of, and the phrases and constructions around it.
- * - Otherwise, the features of a language written with spaces: the phrases
- *   the word is part of, the abbreviation or hyphen-joined word it is a piece
- *   of, the separable verb it belongs to, and its neighbours' say in the
- *   order of its own entries.
+ * - Otherwise, the features of a language written with spaces: the
+ *   construction card and the phrases the word is part of, the abbreviation or hyphen-joined word it is a piece
+ *   of, the separable verb it belongs to, its neighbours' say in the
+ *   order of its own entries, and the preposition's in their case.
  *
  * The two never call each other (`paths.test.ts`), so a change for one kind
  * of language leaves the other alone. Which features a language uses, and
@@ -120,10 +126,28 @@ const contextLookup = (
   return spacedLookup(db, language, word, context, at);
 };
 
+/** A card's entry with the noun of its slot: headword and first gloss. */
+const nounCard = (entry: LookupEntry, hit: CardHit): Partial<LookupEntry> => {
+  if (hit.noun === undefined) return {};
+  const [first, ...rest] = entry.senses;
+  return {
+    lemma: hit.noun.lemma,
+    senses: [
+      {
+        ...first!,
+        glosses: first!.glosses.map((gloss) =>
+          nounGloss(gloss, hit.noun!.name),
+        ),
+      },
+      ...rest,
+    ],
+  };
+};
+
 /**
  * The entries for `word` in `context`, in a language written with spaces:
- * the entries that match the sentence come first, the phrases the word is
- * part of there, then the abbreviation it is a piece of (`т` in `т.д.`), then
+ * the entries that match the sentence come first: the construction card the
+ * word is part of there (`мне нравится`), the phrases it is part of, then the abbreviation it is a piece of (`т` in `т.д.`), then
  * the hyphen-joined word it is part of (`что` in `что-нибудь`), then the
  * separable verb it belongs to, then the word's own entries (and their
  * segments, re-indexed), in the order its neighbours give them
@@ -143,24 +167,32 @@ const spacedLookup = (
     language.context.capitalNouns &&
     capitalisedInside(context, tokens, clicked);
   // The word's own entries, ordered by its neighbours where the language
-  // says how (`je passe` opens on `passer`).
-  const base = orderByNeighbours(
+  // says how (`je passe` opens on `passer`), their case narrowed by a
+  // preposition before (`у брата`: genitive).
+  const base = narrowedByPreposition(
     db,
     language,
-    word,
     tokens,
     clicked,
-    ownEntries(db, language, word, {
-      capitalInside,
-      capitalNext: capitalInside && capitalisedNext(tokens, clicked),
-      nominalized:
-        capitalInside &&
-        preceded(tokens, clicked, new Set(language.context.nominalizers)),
-    }),
+    orderByNeighbours(
+      db,
+      language,
+      word,
+      tokens,
+      clicked,
+      ownEntries(db, language, word, {
+        capitalInside,
+        capitalNext: capitalInside && capitalisedNext(tokens, clicked),
+        nominalized:
+          capitalInside &&
+          preceded(tokens, clicked, new Set(language.context.nominalizers)),
+      }),
+    ),
   );
 
   const among = (hits: ReadonlyArray<ContextHit>) => (hit: ContextHit) =>
     hits.some((other) => other.id === hit.id);
+  const constructionHits = constructionHitsOf(db, word, context, language, at);
   const phraseHits = phraseEntryIds(db, word, context, language, at);
   const abbreviationHits = abbreviationEntryIds(
     db,
@@ -178,6 +210,7 @@ const spacedLookup = (
       )
     : [];
   const hits = [
+    ...constructionHits,
     ...phraseHits,
     ...abbreviationHits,
     ...hyphenHits,
@@ -190,6 +223,14 @@ const spacedLookup = (
       hits.map((hit) => hit.id),
     ).map((entry, i) => ({
       ...entry,
+      // A card says what it is (`languages/<lang>/labels.toml`), and with a
+      // noun in its slot, says it of the noun (`брату нравится`, `брат likes`).
+      ...(i < constructionHits.length
+        ? {
+            labels: [...(entry.labels ?? []), CONSTRUCTION_LABEL],
+            ...nounCard(entry, constructionHits[i]!),
+          }
+        : {}),
       match: matchStrings(context, tokens, hits[i]!.tokens),
     })),
   ).filter((entry) => {

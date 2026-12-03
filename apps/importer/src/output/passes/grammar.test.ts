@@ -27,7 +27,10 @@ const file = (
     );
   }
   for (const row of forms) {
-    db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [...row]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+      [...row],
+    );
   }
   return db.$client;
 };
@@ -147,7 +150,9 @@ describe("replaceGrammarWords", () => {
         ["va", 5, FormSource.Inflection],
       ],
     );
-    sqlite.run(`INSERT INTO senses VALUES (1, 0, '["goes"]', '["aller"]')`);
+    sqlite.run(
+      `INSERT INTO senses (entry_id, idx, glosses, see) VALUES (1, 0, '["goes"]', '["aller"]')`,
+    );
     run(sqlite);
     assert.deepStrictEqual(reached(sqlite, "va"), [
       "va VERB",

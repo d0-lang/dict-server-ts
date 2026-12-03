@@ -37,14 +37,20 @@ const ranked = (
       "INSERT OR IGNORE INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, NULL)",
       [i + 1, lemma, pos, sourcePos, caseClass(lemma), features ?? null],
     );
-    db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL)", [
-      i + 1,
-      JSON.stringify([
-        `${lemma} ${pos}`,
-        ...(gloss === undefined ? [] : [gloss]),
-      ]),
-    ]);
-    db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [form, i + 1, source]);
+    db.$client.run(
+      "INSERT INTO senses (entry_id, idx, glosses) VALUES (?, 0, ?)",
+      [
+        i + 1,
+        JSON.stringify([
+          `${lemma} ${pos}`,
+          ...(gloss === undefined ? [] : [gloss]),
+        ]),
+      ],
+    );
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+      [form, i + 1, source],
+    );
   });
   return findEntriesByForm(db, word).map(
     (entry) => entry.senses[0]!.glosses[0],
@@ -208,12 +214,12 @@ const counted = (
         formCount,
       ],
     );
-    db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL)", [
+    db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL, NULL)", [
       i + 1,
       JSON.stringify([`${lemma} ${pos}`]),
     ]);
     for (const [form, source] of forms) {
-      db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [
+      db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
         form,
         i + 1,
         source,

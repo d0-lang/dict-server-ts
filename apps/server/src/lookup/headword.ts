@@ -1,3 +1,4 @@
+import { parseReadings, readingLabels } from "@dict/core/formGrammar";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { hiragana } from "@dict/core/kana";
 import {
@@ -98,6 +99,38 @@ const seeHeadwords = (
 const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
 
 /**
+ * Labels per grammar, per language. A dictionary has few distinct grammars
+ * (`labels.ts` reads them all for get-labels), so this stays small.
+ */
+const labelsOfGrammar = new WeakMap<
+  Language,
+  Map<string, ReadonlyArray<string>>
+>();
+
+/** The labels of what a form is in its entry's grammar (`gen sg`, `acc sg`). */
+export const formLabels = (
+  language: Language,
+  grammar: string | undefined,
+): ReadonlyArray<string> => {
+  const settings = language.formGrammar;
+  if (settings === undefined || grammar === undefined) return [];
+  let known = labelsOfGrammar.get(language);
+  if (known === undefined) {
+    known = new Map();
+    labelsOfGrammar.set(language, known);
+  }
+  let labels = known.get(grammar);
+  if (labels === undefined) {
+    labels = readingLabels(
+      parseReadings(grammar, new Set(Object.values(settings.numbers))),
+      Object.values(settings.cases),
+    );
+    known.set(grammar, labels);
+  }
+  return labels;
+};
+
+/**
  * `result` as the protocol sends it: each entry with its headword and labels,
  * `see` words written as their targets' headwords, and entries that share a
  * headword (and segment) merged in the order they first appear.
@@ -121,6 +154,11 @@ export const presentResult = (
   const merged: Array<{
     lemma: string;
     pos: LookupEntry["pos"];
+    /** The headword's grammar labels (`m anim`). */
+    grammar: ReadonlyArray<string>;
+    /** What the form is in each merged entry's grammar (`forms.grammar`). */
+    formGrammar: Array<string>;
+    /** Labels the lookup added (`て form`). */
     labels: ReadonlyArray<string>;
     match: ReadonlyArray<string> | undefined;
     ipa: Array<string>;
@@ -159,19 +197,17 @@ export const presentResult = (
     const entry = result.entries[i]!;
     const segment = segmentOf.get(i);
     const lemma = spelled[i]!.lemma;
-    const grammar = headwordOf(language, lemma, entry.pos, entry.features);
-    // Labels the lookup added stay after the grammar's (`て form`).
-    const head = {
-      ...grammar,
-      labels: unique([...grammar.labels, ...(entry.labels ?? [])]),
-    };
+    const head = headwordOf(language, lemma, entry.pos, entry.features);
     // A context entry stays apart from an own entry with the same headword,
     // and what a character means from the word it spells (`的` "target" in
-    // compounds, and `的` "-ic", both てき).
+    // compounds, and `的` "-ic", both てき). What the form is in each entry's
+    // grammar doesn't keep them apart: two etymologies of `друг` show as one
+    // entry, labelled with what the form is in either.
     const key = JSON.stringify([
       head.lemma,
       entry.pos,
       head.labels,
+      entry.labels ?? [],
       segment,
       entry.match,
       entry.characterMeaning === true,
@@ -198,7 +234,9 @@ export const presentResult = (
       merged.push({
         lemma: head.lemma,
         pos: entry.pos,
-        labels: head.labels,
+        grammar: head.labels,
+        formGrammar: [],
+        labels: entry.labels ?? [],
         match: entry.match,
         ipa: [],
         audio: [],
@@ -221,6 +259,9 @@ export const presentResult = (
       ...(entry.pages ?? []).map((page) => pageUrl(page, language.name)),
     ]);
     target.reading ??= entry.pron?.reading;
+    if (entry.formGrammar !== undefined) {
+      target.formGrammar.push(entry.formGrammar);
+    }
     target.senses.push(
       ...entry.senses.map((sense) =>
         sense.see === undefined
@@ -238,6 +279,16 @@ export const presentResult = (
   }
 
   const entries: Array<LookupEntry> = merged.map((entry) => {
+    // The headword's grammar, labels the lookup added (`construction`), then
+    // last what the form is, one label per reading (`m anim nom pl gen sg`).
+    const labels = unique([
+      ...entry.grammar,
+      ...entry.labels,
+      ...formLabels(
+        language,
+        entry.formGrammar.length > 0 ? entry.formGrammar.join(", ") : undefined,
+      ),
+    ]);
     const pron = {
       ...(entry.ipa.length > 0 ? { ipa: entry.ipa } : {}),
       ...(entry.audio.length > 0 ? { audio: entry.audio } : {}),
@@ -246,7 +297,7 @@ export const presentResult = (
     return {
       lemma: entry.lemma,
       pos: entry.pos,
-      ...(entry.labels.length > 0 ? { labels: entry.labels } : {}),
+      ...(labels.length > 0 ? { labels } : {}),
       ...(Object.keys(pron).length > 0 ? { pron } : {}),
       senses: entry.senses,
       ...(entry.sources.length > 0 ? { sources: entry.sources } : {}),

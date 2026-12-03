@@ -6,6 +6,9 @@ name = "Polish"
 target = "en"
 
 [import]
+# A letter's own line and the noun naming it: beginners read them as meanings
+# of the word.
+skippedPos = ["character", "letter-name"]
 # wiktextract splits "Middle Polish" into the tags "Middle" and "Polish".
 historicalStages = [["Middle", "Polish"], ["Old", "Polish"]]
 standardPronNotes = ["normal speech", "prescriptive"]

@@ -176,7 +176,7 @@ export const addDegreeForms = ({
     "SELECT count(*) AS n FROM forms WHERE form = ? AND entry_id = ?",
   );
   const insert = sqlite.prepare(
-    `INSERT OR IGNORE INTO forms VALUES (?, ?, ${FormSource.Degree})`,
+    `INSERT OR IGNORE INTO forms (form, entry_id, source) VALUES (?, ?, ${FormSource.Degree})`,
   );
   sqlite.transaction(() => {
     for (const [baseId, forms] of degreeFormsByEntry) {

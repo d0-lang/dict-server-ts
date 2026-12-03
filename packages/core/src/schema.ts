@@ -16,7 +16,7 @@ import {
  * is stored as `PRAGMA user_version`. The constants here are mirrored in
  * `spec/dictionary/format.json` (checked by `format.test.ts`).
  */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 9;
 
 /** Universal Dependencies part-of-speech tags (https://universaldependencies.org/u/pos/). */
 export const UD_POS = [
@@ -116,9 +116,16 @@ export const entries = sqliteTable("entries", {
   formCount: integer("form_count"),
 });
 
+/** A sentence that shows a sense in use, and its translation. */
+export type SenseExample = {
+  readonly text: string;
+  readonly translation?: string;
+};
+
 /**
- * Ordered senses; `glosses` is a JSON array of strings (never empty) and
- * `see` a JSON array of words with an entry, or null.
+ * Ordered senses; `glosses` is a JSON array of strings (never empty), `see` a
+ * JSON array of words with an entry, or null, and `examples` a JSON array of
+ * `SenseExample`s, or null.
  */
 export const senses = sqliteTable(
   "senses",
@@ -129,6 +136,9 @@ export const senses = sqliteTable(
       .$type<ReadonlyArray<string>>()
       .notNull(),
     see: text("see", { mode: "json" }).$type<ReadonlyArray<string>>(),
+    examples: text("examples", { mode: "json" }).$type<
+      ReadonlyArray<SenseExample>
+    >(),
   },
   (t) => [primaryKey({ columns: [t.entryId, t.idx] })],
 );
@@ -207,6 +217,11 @@ export const forms = sqliteTable(
     form: text("form").notNull(),
     entryId: integer("entry_id").notNull(),
     source: integer("source").$type<FormSource>().notNull(),
+    /**
+     * What the form is in the entry's grammar (`gen sg, acc sg`), or null;
+     * see `@dict/core/formGrammar`.
+     */
+    grammar: text("grammar"),
   },
   (t) => [primaryKey({ columns: [t.form, t.entryId] })],
 );

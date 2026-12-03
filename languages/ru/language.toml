@@ -21,6 +21,9 @@ stressedLemmas = true
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first (`лет` gives `год` "year" before `ле́то` "summer").
 supplements = ["frequencywords"]
+# A letter's own line and the noun naming it (`у` "the twenty-first letter",
+# "the name of the letter У"): beginners read them as meanings of the word.
+skippedPos = ["character", "letter-name"]
 
 [context]
 # Hyphen-joined words (`что-нибудь`, `по-русски`, `какого-то`): the segmenter
@@ -49,3 +52,13 @@ adjectiveEndings = [
   "ого", "его", "ому", "ему", "ым", "им", "ых", "их", "ую", "юю", "ей",
   "ыми", "ими",
 ]
+
+[formGrammar]
+# Case and number on a noun's forms, shown as labels (`dat sg`), and the case
+# a card's slot takes. Pronouns and prepositions get theirs from grammar.tsv.
+# Locative and partitive are the second forms some nouns have (`в лесу́`,
+# `ча́ю`).
+cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "acc", instrumental = "ins", prepositional = "prep", locative = "loc", partitive = "part" }
+numbers = { singular = "sg", plural = "pl" }
+# Without a preposition before it, `Анне` (dat sg, prep sg) is a dative.
+onlyAfterPreposition = ["prepositional", "locative"]
