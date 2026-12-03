@@ -33,7 +33,7 @@ text = "The noun has no singular: ножницы (scissors), деньги (money
 name = "construction"
 text = "A set pattern that Russian builds differently from English; its words are underlined in the sentence. The person in it changes: мне нравится is I like, тебе нравится you like."
 
-# What each case does, for a form's case label (`dat sg`, `+gen`). Names
+# What each case does, for a form's case label (`dat sg`). Names
 # come from languages/labels.en.toml.
 
 ["form:nom"]

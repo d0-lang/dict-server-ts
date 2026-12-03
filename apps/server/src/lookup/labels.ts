@@ -85,10 +85,7 @@ export const pairLabels = (
   );
 };
 
-/**
- * The case labels a form's grammar can show (`gen/acc sg`), and those a
- * preposition before it narrows it to (`gen sg`): each set of its cases.
- */
+/** The case labels the file's forms can show (`gen sg`, `dat`). */
 const formLabelsOf = (
   db: DictionaryDb,
   language: Language,
@@ -97,30 +94,14 @@ const formLabelsOf = (
   if (settings === undefined) return new Set();
   const numbers = new Set(Object.values(settings.numbers));
   const order = Object.values(settings.cases);
-  const labels = new Set<string>();
-  const rows = db.$client
-    .query<{ grammar: string }, []>(
-      "SELECT DISTINCT grammar FROM forms WHERE grammar IS NOT NULL",
-    )
-    .all();
-  for (const { grammar } of rows) {
-    const readings = parseReadings(grammar, numbers);
-    const cases = [
-      ...new Set(
-        readings.flatMap((r) => (r.case === undefined ? [] : [r.case])),
+  return new Set(
+    db.$client
+      .query<{ grammar: string }, []>(
+        "SELECT DISTINCT grammar FROM forms WHERE grammar IS NOT NULL",
+      )
+      .all()
+      .flatMap(({ grammar }) =>
+        readingLabels(parseReadings(grammar, numbers), order),
       ),
-    ];
-    // Every set of its cases a preposition could leave (at most 2^n).
-    for (let mask = 1; mask < 1 << cases.length; mask++) {
-      const kept = new Set(cases.filter((_, i) => (mask & (1 << i)) !== 0));
-      for (const label of readingLabels(
-        readings.filter((r) => r.case === undefined || kept.has(r.case)),
-        order,
-      )) {
-        labels.add(label);
-      }
-    }
-    for (const label of readingLabels(readings, order)) labels.add(label);
-  }
-  return labels;
+  );
 };

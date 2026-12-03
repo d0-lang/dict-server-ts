@@ -98,7 +98,7 @@ const seeHeadwords = (
 
 const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
 
-/** The labels of what a form is in its entry's grammar (`gen/acc sg`). */
+/** The labels of what a form is in its entry's grammar (`gen sg`, `acc sg`). */
 export const formLabels = (
   language: Language,
   grammar: string | undefined,
@@ -260,15 +260,15 @@ export const presentResult = (
   }
 
   const entries: Array<LookupEntry> = merged.map((entry) => {
-    // The form's case and number come after the headword's grammar (`m anim
-    // dat sg`), and labels the lookup added after those (`て form`).
+    // The headword's grammar, labels the lookup added (`construction`), then
+    // last what the form is, one label per reading (`m anim nom pl gen sg`).
     const labels = unique([
       ...entry.grammar,
+      ...entry.labels,
       ...formLabels(
         language,
         entry.formGrammar.length > 0 ? entry.formGrammar.join(", ") : undefined,
       ),
-      ...entry.labels,
     ]);
     const pron = {
       ...(entry.ipa.length > 0 ? { ipa: entry.ipa } : {}),

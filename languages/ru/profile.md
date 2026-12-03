@@ -28,9 +28,9 @@ Corpus: `../corpus/ru`, mostly openly licensed or official written texts, few vi
 
 ## Case and number
 
-- **Nouns** (`noun`, `name`) keep their table's case and number (`бра́та` `gen sg, acc sg`), shown as labels after the headword's grammar. Adjectives don't: their labels would list every gender too.
+- **Nouns** (`noun`, `name`) keep their table's case and number (`бра́та` `gen sg, acc sg`), shown as labels after the headword's grammar, one per reading (`gen sg`, `acc sg`), last. A preposition's case (`+gen` on `у`) is in the data for narrowing and cards, not a label: its senses' examples show it. Adjectives don't: their labels would list every gender too.
 - **Animacy decides the accusative** where the table gives both (`ма́ма`: `мам`, not `ма́мы`).
-- **A preposition narrows the label** (`у брата`: `gen sg`), past up to two adjectives or determiners. When it takes none of the form's cases (`по колено`) the label keeps them all. `по` is `+dat` only: its accusative and prepositional uses are rare, and they keep the full label.
+- **A preposition narrows the label** (`у брата`: `gen sg`), past up to two adjectives or determiners. When it takes none of the form's cases (`по колено`) the labels keep them all. `по` is `+dat` only: its accusative and prepositional uses are rare, and they keep every label.
 - **A noun fills a card's slot** (`брату нравится` "брат likes", `у моей сестры есть`), said with the `он`/`они` gloss, the noun in its dictionary form.
 
 ## With the sentence

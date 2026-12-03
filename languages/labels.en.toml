@@ -85,9 +85,8 @@ name = "diminutive"
 [deb]
 name = "debitive"
 
-# The parts of a form's case label (`dat sg`, `gen/acc sg`, `+gen` on a
-# preposition: "takes the genitive"), which `explainFormLabel` names from
-# these: "genitive or accusative singular".
+# The parts of a form's case label (`dat sg`, `dat`), which `explainFormLabel`
+# names from these: "dative singular".
 
 ["form:nom"]
 name = "nominative"

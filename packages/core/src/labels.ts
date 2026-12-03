@@ -111,47 +111,19 @@ export const explainLabel = (
 };
 
 /**
- * The explanation of a form's case label (`readingLabels`): `gen/acc sg` is
- * "genitive or accusative singular", `+gen` "takes the genitive", from the
- * names of `form:gen`, `form:sg` and so on, with the cases' texts. A name too
- * long for the protocol says the cases as the label does (`nom, gen, dat,
- * acc or prep singular`). Undefined when a part has no name.
+ * The explanation of a form's case label (`readingLabels`): `gen sg` is
+ * "genitive singular", from the names of `form:gen` and `form:sg`, with the
+ * case's text. Undefined when a part has no name.
  */
 export const explainFormLabel = (
   labels: Labels,
   label: string,
 ): LabelExplanation | undefined => {
-  const takes = label.startsWith("+");
-  const [cases = "", number] = (takes ? label.slice(1) : label).split(" ");
-  const parts = cases.split("/");
-  const names = parts.map((part) => labels[`form:${part}`]?.name);
+  const [kase = "", number] = label.split(" ");
+  const caseName = labels[`form:${kase}`]?.name;
   const numberName = number === undefined ? "" : labels[`form:${number}`]?.name;
-  if (names.some((name) => name === undefined) || numberName === undefined) {
-    return undefined;
-  }
-  const said = (words: ReadonlyArray<string>) => {
-    const joined =
-      words.length === 1
-        ? words[0]!
-        : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
-    return takes
-      ? `takes the ${joined}`
-      : numberName === ""
-        ? joined
-        : `${joined} ${numberName}`;
-  };
-  const full = said(names as ReadonlyArray<string>);
-  const name = full.length <= 60 ? full : said(parts);
-  if (name.length > 60) return undefined;
-  const texts = parts.flatMap((part) => {
-    const text = labels[`form:${part}`]?.text;
-    return text === undefined ? [] : [text];
-  });
-  const text = [
-    ...(takes && texts.length > 0
-      ? ["The word after it is in this case."]
-      : []),
-    ...texts,
-  ].join(" ");
-  return text === "" || text.length > 1000 ? { name } : { name, text };
+  if (caseName === undefined || numberName === undefined) return undefined;
+  const name = numberName === "" ? caseName : `${caseName} ${numberName}`;
+  const text = labels[`form:${kase}`]?.text;
+  return text === undefined ? { name } : { name, text };
 };

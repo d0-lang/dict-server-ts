@@ -67,36 +67,32 @@ export const formatReadings = (readings: ReadonlyArray<Reading>): string =>
   [...new Set(readings.map(formatReading))].join(", ");
 
 /**
- * The labels a form's readings show next to its headword, cases of one
- * number joined with `/` in `caseOrder`: `gen/acc sg` for `бра́та`,
- * `dat/prep` for `мне`, `+gen` for `у`, `+acc/prep` for `в`.
+ * The labels a form's readings show next to its headword, one per reading
+ * with a case, in `caseOrder`: `nom pl`, `gen sg`, `acc pl` for `го́да`, `dat`
+ * and `prep` for `мне`. What a preposition takes (`+gen`) is no label: its
+ * senses show it.
  */
 export const readingLabels = (
   readings: ReadonlyArray<Reading>,
   caseOrder: ReadonlyArray<string>,
 ): ReadonlyArray<string> => {
-  const order = (a: string, b: string) =>
-    caseOrder.indexOf(a) - caseOrder.indexOf(b);
-  const takes = [
-    ...new Set(
-      readings.flatMap((r) => (r.takes === undefined ? [] : [r.takes])),
-    ),
-  ].sort(order);
-  const byNumber = new Map<string, Set<string>>();
-  for (const reading of readings) {
-    if (reading.case === undefined) continue;
-    const number = reading.number ?? "";
-    const cases = byNumber.get(number) ?? new Set();
-    cases.add(reading.case);
-    byNumber.set(number, cases);
-  }
+  const labels = readings.flatMap((r) =>
+    r.case === undefined
+      ? []
+      : [
+          {
+            kase: r.case,
+            label: [r.case, ...(r.number === undefined ? [] : [r.number])].join(
+              " ",
+            ),
+          },
+        ],
+  );
   return [
-    ...(takes.length > 0 ? [`+${takes.join("/")}`] : []),
-    ...[...byNumber].map(([number, cases]) =>
-      [
-        [...cases].sort(order).join("/"),
-        ...(number === "" ? [] : [number]),
-      ].join(" "),
+    ...new Set(
+      labels
+        .sort((a, b) => caseOrder.indexOf(a.kase) - caseOrder.indexOf(b.kase))
+        .map(({ label }) => label),
     ),
   ];
 };

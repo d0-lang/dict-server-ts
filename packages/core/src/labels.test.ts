@@ -65,22 +65,11 @@ describe("label explanations", () => {
   it("names a form's case label by its parts", () => {
     const labels = readLabels(readLanguage("ru"));
     assert.strictEqual(
-      explainFormLabel(labels, "gen/acc sg")?.name,
-      "genitive or accusative singular",
+      explainFormLabel(labels, "gen sg")?.name,
+      "genitive singular",
     );
-    assert.strictEqual(
-      explainFormLabel(labels, "+acc/prep")?.name,
-      "takes the accusative or prepositional",
-    );
+    assert.match(explainFormLabel(labels, "gen sg")!.text!, /^Whose/);
     assert.strictEqual(explainFormLabel(labels, "dat")?.name, "dative");
-    assert.strictEqual(
-      explainFormLabel(labels, "nom/gen/dat/acc/prep sg")?.name,
-      "nom, gen, dat, acc or prep singular",
-    );
-    assert.match(
-      explainFormLabel(labels, "+gen")!.text!,
-      /^The word after it is in this case\. Whose/,
-    );
     assert.isUndefined(explainFormLabel(labels, "abl sg"));
   });
 

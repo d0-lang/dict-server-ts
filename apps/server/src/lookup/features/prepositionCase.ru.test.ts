@@ -10,19 +10,22 @@ const labels = (lemma: string, word: string, context?: string) =>
   )?.labels;
 
 describe("case labels", () => {
-  it("shows what the form is, after the headword's grammar", () => {
+  it("shows what the form is, one label per reading, after the headword's grammar", () => {
     assert.deepStrictEqual(labels("брат", "брата"), [
       "m",
       "anim",
-      "gen/acc sg",
+      "gen sg",
+      "acc sg",
     ]);
     assert.deepStrictEqual(labels("брат", "братьев"), [
       "m",
       "anim",
-      "gen/acc pl",
+      "gen pl",
+      "acc pl",
     ]);
-    assert.deepStrictEqual(labels("мне", "мне"), ["dat/prep"]);
-    assert.deepStrictEqual(labels("у", "у"), ["+gen"]);
+    assert.deepStrictEqual(labels("мне", "мне"), ["dat", "prep"]);
+    // What a preposition takes is in its senses.
+    assert.deepStrictEqual(labels("у", "у"), undefined);
   });
 
   it("keeps two etymologies of a word one entry, with what the form is in either", () => {
@@ -44,7 +47,8 @@ describe("case labels", () => {
     assert.deepStrictEqual(labels("брат", "брата", "Я вижу брата."), [
       "m",
       "anim",
-      "gen/acc sg",
+      "gen sg",
+      "acc sg",
     ]);
     assert.deepStrictEqual(labels("дом", "дома", "Мы стояли у дома."), [
       "m",
@@ -60,8 +64,9 @@ describe("case labels", () => {
     assert.deepStrictEqual(labels("дом", "дома", "Иду к дома."), [
       "m",
       "inan",
+      "nom pl",
       "gen sg",
-      "nom/acc pl",
+      "acc pl",
     ]);
   });
 });

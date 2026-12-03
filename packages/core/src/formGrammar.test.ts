@@ -20,15 +20,17 @@ describe("form grammar", () => {
     assert.deepStrictEqual(parseReadings(null, NUMBERS), []);
   });
 
-  it("labels cases of one number together, in the language's order", () => {
+  it("labels each reading, in the language's order of cases", () => {
     const labels = (text: string) =>
       readingLabels(parseReadings(text, NUMBERS), CASES);
-    assert.deepStrictEqual(labels("acc sg, gen sg"), ["gen/acc sg"]);
+    assert.deepStrictEqual(labels("acc sg, gen sg"), ["gen sg", "acc sg"]);
     assert.deepStrictEqual(labels("gen sg, nom pl, acc pl"), [
+      "nom pl",
       "gen sg",
-      "nom/acc pl",
+      "acc pl",
     ]);
-    assert.deepStrictEqual(labels("я:dat, я:prep"), ["dat/prep"]);
-    assert.deepStrictEqual(labels("+acc, +prep, +loc"), ["+acc/prep/loc"]);
+    assert.deepStrictEqual(labels("я:dat, я:prep"), ["dat", "prep"]);
+    // What a preposition takes is in its senses, not a label.
+    assert.deepStrictEqual(labels("+acc, +prep, +loc"), []);
   });
 });
