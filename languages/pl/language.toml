@@ -12,6 +12,9 @@ skippedPos = ["character", "letter-name"]
 # wiktextract splits "Middle Polish" into the tags "Middle" and "Polish".
 historicalStages = [["Middle", "Polish"], ["Old", "Polish"]]
 standardPronNotes = ["normal speech", "prescriptive"]
+# The Middle Polish table some nouns have besides today's (`kobieta`): its
+# forms are kept, but give no case (it lists `kobietę` as a genitive).
+historicalTables = ["pl-mid-decl-noun"]
 # Learners learn reflexive verbs as words of their own: bawić "to amuse",
 # bawić się "to play". Senses labelled "reflexive with się" (or sobie) become
 # their own entry, bawić się, with the verb's forms.
@@ -33,3 +36,15 @@ negation = "nie"
 # A reflexive verb's particle (bawić się) often stands before the verb, and
 # apart from it: "Dobrze się bawię", "Bardzo się dziś bawiliśmy".
 reflexiveParticles = ["się", "sobie"]
+
+[formGrammar]
+# Case and number on a noun's forms, shown as labels (`dat sg`). Pronouns and
+# prepositions get theirs from grammar.tsv.
+cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "acc", instrumental = "ins", locative = "loc", vocative = "voc" }
+numbers = { singular = "sg", plural = "pl" }
+# The locative comes only after a preposition (`w domu`, `o kotach`).
+onlyAfterPreposition = ["locative"]
+# Every nominative plural, and every neuter nominative singular, is the
+# vocative too (`psy`, `okno`): only a vocative of its own is labelled
+# (`kobieto!`, `panie!`).
+onlyUnlikeNominative = ["vocative"]

@@ -112,6 +112,9 @@ name = "locative"
 ["form:part"]
 name = "partitive"
 
+["form:voc"]
+name = "vocative"
+
 ["form:sg"]
 name = "singular"
 

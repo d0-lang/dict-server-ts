@@ -25,3 +25,27 @@ text = "The action is seen as a whole, usually completed. Most verbs come in pai
 
 [pl]
 text = "The noun has no singular: drzwi (door), nożyczki (scissors). It takes plural adjectives and verbs."
+
+# What each case does, for a form's case label (`dat sg`). Names
+# come from languages/labels.en.toml.
+
+["form:nom"]
+text = "The one who does it, and the form a dictionary lists: brat przyszedł."
+
+["form:gen"]
+text = "Whose, or of what: dom brata. Also after do, od, bez, dla, u, after a verb with nie (nie mam brata), and after numbers from five: pięć kotów."
+
+["form:dat"]
+text = "To or for whom: daj bratu. Also the one who feels or likes something: bratu jest zimno, podoba mu się."
+
+["form:acc"]
+text = "What the action is done to: widzę brata, czytam książkę. Also where to, after w and na: na pocztę."
+
+["form:ins"]
+text = "With what or by what means: piszę długopisem. Also after z meaning with (z bratem), and for what someone is: jest lekarzem."
+
+["form:loc"]
+text = "Only after a preposition: o meaning about, and w or na meaning in or at: o bracie, w domu."
+
+["form:voc"]
+text = "Calling someone: Piotrze!, mamo!, panie doktorze!"

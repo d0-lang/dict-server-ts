@@ -71,3 +71,15 @@ adjectiveEndings = [
   "ий", "ій", "ого", "ього", "ому", "ьому", "им", "ім", "их", "іх",
   "ими", "іми", "ої", "ьої", "ою", "ьою",
 ]
+
+[formGrammar]
+# Case and number on a noun's forms, shown as labels (`dat sg`). Pronouns and
+# prepositions get theirs from grammar.tsv.
+cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "acc", instrumental = "ins", locative = "loc", vocative = "voc" }
+numbers = { singular = "sg", plural = "pl" }
+# The locative comes only after a preposition (`у місті`, `на столі`): with
+# none before it, `братові` (dat sg, loc sg) is a dative.
+onlyAfterPreposition = ["locative"]
+# Every nominative plural is the vocative too (`брати`): only a vocative of
+# its own is labelled (`брате!`, `мамо!`).
+onlyUnlikeNominative = ["vocative"]

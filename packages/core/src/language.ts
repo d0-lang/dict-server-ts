@@ -403,7 +403,7 @@ const Import = doc(
     historicalTables: orDefault(
       doc(
         strings,
-        "Inflection templates whose tables are a historical stage's. A `formlessPos` line indexes its tables when the grammar file lists the word (`ている`), but not when they are all such tables: Japanese `ja-conj-bungo` is the Classical conjugation, and Classical `ず`'s spells `な`, `に`, `ね`, `ぬ`.",
+        "Inflection templates whose tables are a historical stage's. A `formlessPos` line indexes its tables when the grammar file lists the word (`ている`), but not when they are all such tables: Japanese `ja-conj-bungo` is the Classical conjugation, and Classical `ず`'s spells `な`, `に`, `ね`, `ぬ`. Their rows give no case (`formGrammar`): Middle Polish `pl-mid-decl-noun` lists `kobietę` as a genitive.",
       ),
       [],
     ),
@@ -997,6 +997,13 @@ const FormGrammar = doc(
       doc(
         strings,
         "Cases (keys of `cases`) a noun is in only after a preposition (`prepositional`): with none before it, a construction card asking whether a noun can be in another case than its slot's doesn't count them.",
+      ),
+      [],
+    ),
+    onlyUnlikeNominative: orDefault(
+      doc(
+        strings,
+        'Cases (keys of `cases`) a form isn\'t labelled with where it is the nominative of the same number too: Polish `psy` "dogs" is the vocative plural as well, as every nominative plural is, which tells a reader nothing; `kobieto` "woman!" stays `voc sg`.',
       ),
       [],
     ),

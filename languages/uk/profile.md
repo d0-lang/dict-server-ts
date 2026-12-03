@@ -26,6 +26,13 @@ Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда.
 - **Order matters.** `що SCONJ` before `що PRON`, `та CCONJ` before `та DET`, `як CCONJ` before `як ADV`: the other way round made hundreds of popovers worse.
 - **No phrase line for `так як`:** transcripts write the manner reading without a comma, so it fired on both.
 - `року` has a line, or "rock music" comes before the year.
+- **Cases on pronouns and prepositions** (fourth and fifth columns), as in Russian: `мені` is `я: dat, loc`, `у` takes `+gen, +acc, +loc`. The `н`-forms after a preposition (`нього`, `неї`, `них`) are tagged `after-prep`; `ним` and `нею` aren't, being the only instrumentals.
+
+## Case and number
+
+- As in Russian: nouns keep their table's case and number, shown as labels last (`братові`: `dat sg`, `loc sg`), narrowed by a preposition before (`при братові`: `loc sg`). Animacy picks the accusative only for the few nouns whose table gives both.
+- **Vocative** (`voc sg`) only where it is a form of its own (`брате!`, `мамо!`): every nominative plural is one too (`onlyUnlikeNominative`).
+- No construction cards.
 
 ## With the sentence and compounds
 
