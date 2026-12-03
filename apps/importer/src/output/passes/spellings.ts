@@ -74,12 +74,27 @@ export const addLetterVariants = ({
     const update = sqlite.prepare(
       "UPDATE forms SET grammar = ?1 WHERE form = ?2 AND entry_id = ?3",
     );
+    // Two spellings of one entry can have the same plain spelling, and each
+    // row holds its grammar from before any update: merge, then write once.
+    const merged = new Map<
+      string,
+      { form: string; id: number; readings: Set<string> }
+    >();
     for (const row of rows) {
-      const readings = [
-        ...(row.own === null ? [] : row.own.split(", ")),
-        ...row.other.split(", "),
-      ];
-      update.run([...new Set(readings)].join(", "), row.form, row.id);
+      const key = `${row.id}\u0000${row.form}`;
+      let target = merged.get(key);
+      if (target === undefined) {
+        target = {
+          form: row.form,
+          id: row.id,
+          readings: new Set(row.own === null ? [] : row.own.split(", ")),
+        };
+        merged.set(key, target);
+      }
+      for (const reading of row.other.split(", ")) target.readings.add(reading);
+    }
+    for (const { form, id, readings } of merged.values()) {
+      update.run([...readings].join(", "), form, id);
     }
   }
 };

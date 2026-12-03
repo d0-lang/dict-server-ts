@@ -151,6 +151,9 @@ describe("importWiktextract", () => {
                     "error-unrecognized-form",
                   ),
                   cell("жене́", "dative", "singular"),
+                  // Two ё spellings (made up) with the plain spelling `жене`.
+                  cell("жёне", "locative", "singular"),
+                  cell("женё", "prepositional", "singular"),
                 ],
               }),
               line({
@@ -227,7 +230,11 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(grammar("елке"), ["dat sg"]);
         // Written without ё, `жены` is both.
         assert.deepStrictEqual(grammar("жены"), ["gen sg, nom pl"]);
-        assert.deepStrictEqual(grammar("жене"), ["dat sg"]);
+        // Both ё spellings' readings join its own.
+        assert.deepStrictEqual(
+          grammar("жене").map((g) => g?.split(", ").sort()),
+          [["dat sg", "loc sg", "prep sg"]],
+        );
         // Animate and inanimate: both accusatives.
         assert.deepStrictEqual(grammar("робота"), ["acc sg"]);
         assert.deepStrictEqual(grammar("робот"), ["acc sg"]);
