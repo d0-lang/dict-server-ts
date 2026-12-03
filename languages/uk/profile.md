@@ -26,7 +26,7 @@ Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда.
 - **Order matters.** `що SCONJ` before `що PRON`, `та CCONJ` before `та DET`, `як CCONJ` before `як ADV`: the other way round made hundreds of popovers worse.
 - **No phrase line for `так як`:** transcripts write the manner reading without a comma, so it fired on both.
 - `року` has a line, or "rock music" comes before the year.
-- **Cases on pronouns and prepositions** (fourth and fifth columns), as in Russian: `мені` is `я: dat, loc`, `у` takes `+gen, +acc, +loc`. The `н`-forms after a preposition (`нього`, `неї`, `них`) are tagged `after-prep`; `ним` and `нею` aren't, being the only instrumentals.
+- **Cases on pronouns and prepositions** (fourth and fifth columns), as in Russian: `мені` is `я: dat, loc`, `у` and `в` take `+gen, +acc, +loc`: they alternate for sound, so `в мене є` "I have" is a genitive too. The `н`-forms after a preposition (`нього`, `неї`, `них`) are tagged `after-prep`; `ним` and `нею` aren't, being the only instrumentals.
 
 ## Case and number
 
