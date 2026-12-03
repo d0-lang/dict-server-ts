@@ -57,3 +57,5 @@ adjectiveEndings = [
 # `ча́ю`).
 cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "acc", instrumental = "ins", prepositional = "prep", locative = "loc", partitive = "part" }
 numbers = { singular = "sg", plural = "pl" }
+# Without a preposition before it, `Анне` (dat sg, prep sg) is a dative.
+onlyAfterPreposition = ["prepositional", "locative"]

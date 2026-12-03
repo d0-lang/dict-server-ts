@@ -1292,6 +1292,13 @@
             "type": "string"
           },
           "description": "wiktextract parts of speech whose table forms keep their case and number (`noun`, `name`)."
+        },
+        "onlyAfterPreposition": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Cases (keys of `cases`) a noun is in only after a preposition (`prepositional`): with none before it, a construction card asking whether a noun can be in another case than its slot's doesn't count them."
         }
       },
       "required": [

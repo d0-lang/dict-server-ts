@@ -990,6 +990,13 @@ const FormGrammar = doc(
       ),
       ["noun", "name"],
     ),
+    onlyAfterPreposition: orDefault(
+      doc(
+        strings,
+        "Cases (keys of `cases`) a noun is in only after a preposition (`prepositional`): with none before it, a construction card asking whether a noun can be in another case than its slot's doesn't count them.",
+      ),
+      [],
+    ),
   }),
   "Case and number on forms (`forms.grammar`): a noun's table forms from Wiktionary's tags, a grammar word's from its grammar-file line. A lookup shows them as labels (`dat sg`), a preposition before the word narrows them, and construction cards fill their slots by case. Leave the table out for none.",
 );

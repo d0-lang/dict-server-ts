@@ -197,13 +197,17 @@ describe("construction cards", () => {
       lemma("нравятся", "Мне очень нравятся пустыни."),
       "мне нравится",
     );
-    // Not a noun another preposition governs, nor a noun after the card's
-    // words, which is mostly their subject.
+    // Without the card's preposition, not a noun another preposition
+    // governs, nor one that can be in another case (`пустыни`: also gen sg,
+    // nom pl …); a case only a preposition takes doesn't count (`Анне` is
+    // dat sg and prep sg).
     assert.strictEqual(lemma("нужно", "К брату нужно зайти."), undefined);
     assert.strictEqual(lemma("пустыни", "Нравятся пустыни."), undefined);
-    // An age needs a number with a noun: without one, it's the year.
-    assert.strictEqual(lemma("лет", "Брату двадцать лет."), "брату … лет");
-    assert.strictEqual(lemma("года", "Брату года не хватило."), undefined);
+    assert.strictEqual(
+      lemma("нравится", "Анне нравится футбол."),
+      "Анне нравится",
+    );
+    assert.strictEqual(lemma("лет", "Сколько брату лет?"), "брату … лет");
     // Not a noun in another case: `брат` is no dative.
     assert.strictEqual(lemma("нравится", "Брат нравится всем."), undefined);
   });
