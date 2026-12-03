@@ -192,6 +192,18 @@ describe("construction cards", () => {
       card("нравится", "Людям нравится футбол.")?.gloss,
       "люди like",
     );
+    // A pronoun in the slot's case over a noun that may be in it.
+    assert.strictEqual(
+      lemma("нравятся", "Мне очень нравятся пустыни."),
+      "мне нравится",
+    );
+    // Not a noun another preposition governs, nor a noun after the card's
+    // words, which is mostly their subject.
+    assert.strictEqual(lemma("нужно", "К брату нужно зайти."), undefined);
+    assert.strictEqual(lemma("пустыни", "Нравятся пустыни."), undefined);
+    // An age needs a number with a noun: without one, it's the year.
+    assert.strictEqual(lemma("лет", "Брату двадцать лет."), "брату … лет");
+    assert.strictEqual(lemma("года", "Брату года не хватило."), undefined);
     // Not a noun in another case: `брат` is no dative.
     assert.strictEqual(lemma("нравится", "Брат нравится всем."), undefined);
   });

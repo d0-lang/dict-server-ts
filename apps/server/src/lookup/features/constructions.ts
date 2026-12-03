@@ -164,8 +164,16 @@ type Match = {
   readonly slotAfter: boolean;
 };
 
+/**
+ * Most card words first; then a person pronoun in the slot over a noun, whose
+ * case is often one of several (`мне очень нравятся пустыни`: `мне`, not
+ * `пустыни`, which can be dative); then most words, then fewest between.
+ */
 const rank = (a: Match, b: Match) =>
-  b.length - a.length || b.tokens.length - a.tokens.length || a.gap - b.gap;
+  b.length - a.length ||
+  Number("noun" in a.filler) - Number("noun" in b.filler) ||
+  b.tokens.length - a.tokens.length ||
+  a.gap - b.gap;
 
 /** A card's hit; for a noun in the slot, the headword and noun it shows. */
 export type CardHit = ContextHit & {
@@ -269,19 +277,19 @@ export const constructionHits = (
 
   const matches: Array<Match> = [];
   /**
-   * Where the card's preposition stands before the slot at `s`: right before
-   * it, or for a noun, before at most `MAX_MODIFIERS` words that can be
-   * adjectives or determiners (`у моей сестры`, `у его брата`); undefined
-   * when it doesn't.
+   * Where a preposition (`isPreposition`) stands before the slot at `s`:
+   * right before it, or for a noun, before at most `MAX_MODIFIERS` words that
+   * can be adjectives or determiners (`у моей сестры`, `у его брата`);
+   * undefined when none does.
    */
   const prepositionAt = (
-    before: string,
+    isPreposition: (p: number) => boolean,
     s: number,
     noun: boolean,
   ): number | undefined => {
     for (let p = s - 1; p >= 0 && p >= s - 1 - MAX_MODIFIERS; p--) {
       if (tokens[p + 1]!.breakBefore) return undefined;
-      if (keys[p] === before) return p;
+      if (isPreposition(p)) return p;
       if (
         !noun ||
         !formRows(db, tokens[p]!.key).some((row) => MODIFIERS.has(row.pos))
@@ -292,13 +300,31 @@ export const constructionHits = (
     return undefined;
   };
 
+  const anyPreposition = (p: number) =>
+    formRows(db, tokens[p]!.key).some((row) => row.pos === "ADP");
+
+  const present = new Set(keys);
   for (const { card, before, except, words } of ready.cards) {
+    // Most sentences have none of a card's words: then no slot is looked for.
+    if (!words.some((run) => present.has(run[0]!))) continue;
     for (let s = 0; s < tokens.length; s++) {
       if (before !== undefined && s === 0) continue;
       const filler = fillerAt(card, s);
       if (filler === undefined) continue;
+      const noun = "noun" in filler;
+      // A noun that another preposition governs is no slot of a card without
+      // one: `по итогам года`, `на улице холодно`.
+      if (
+        before === undefined &&
+        noun &&
+        prepositionAt(anyPreposition, s, true) !== undefined
+      ) {
+        continue;
+      }
       const p =
-        before === undefined ? s : prepositionAt(before, s, "noun" in filler);
+        before === undefined
+          ? s
+          : prepositionAt((at) => keys[at] === before, s, noun);
       if (p === undefined) continue;
       const slot = Array.from({ length: s - p + 1 }, (_, i) => p + i);
       words.forEach((run, w) => {
@@ -312,12 +338,19 @@ export const constructionHits = (
           between,
           isNumber,
         );
+        // A noun after the card's words is mostly their subject (`нужны
+        // запчасти`), so only a pronoun takes a slot there.
         const found =
           forward ??
-          (card.slotAfter === true
+          (card.slotAfter === true && !noun
             ? beforeSlot(tokens, keys, run, slot[0]!)
             : undefined);
         if (found === undefined) return;
+        // A noun before the words of an age has a number with it (`брату
+        // пять лет`), or it is a year of something (`итогам года`).
+        if (noun && card.numbers === true && found.run.length === run.length) {
+          return;
+        }
         const next = found.end;
         const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
         // After the words, past `between` words (`нельзя было не`, `всё
