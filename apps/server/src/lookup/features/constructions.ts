@@ -114,7 +114,11 @@ export const preparedOf = (
     // showing none.
     if (hasCards(db)) {
       throw new Error(
-        `the dictionary has construction cards, but there is no ${constructionsFile(language.code)}`,
+        `the dictionary has construction cards, but ${
+          file === undefined
+            ? `there is no ${constructionsFile(language.code)}`
+            : `languages/${language.code}/language.toml has no formGrammar`
+        }`,
       );
     }
     prepared.set(db, null);

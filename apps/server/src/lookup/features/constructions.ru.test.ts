@@ -243,6 +243,14 @@ describe("the cards file", () => {
     assert.throws(() => preparedOf(db, withoutFile), /constructions\.toml/);
   });
 
+  it("says when it is the language's form grammar that is missing", () => {
+    const db = dictionary([
+      ["брату нравится", "X", [], ["брат likes"], "construction"],
+    ]);
+    const { formGrammar: _, ...withoutGrammar } = languageOf("ru_en");
+    assert.throws(() => preparedOf(db, withoutGrammar), /has no formGrammar/);
+  });
+
   it("is not needed by a dictionary without cards", () => {
     assert.strictEqual(
       preparedOf(dictionary([["брат", "NOUN"]]), withoutFile),
