@@ -38,6 +38,8 @@ export type LanguageRules = {
   readonly reflexiveParticles?: ReadonlyArray<string>;
   /** The language has `context.analyzer`, whose lookups read every forms row. */
   readonly analyzed?: boolean;
+  /** `formGrammar`: case and number on a noun's table forms. */
+  readonly formGrammar?: Language["formGrammar"];
   /**
    * Form tags that mark a misparsed table in this language's data, so the row
    * is dropped. Per language: Polish adjective tables carry
@@ -169,6 +171,7 @@ export const importRules = (language: Language): LanguageRules => ({
   articles: language.headword.articles,
   reflexiveParticles: language.context.reflexiveParticles,
   analyzed: language.context.analyzer !== undefined,
+  formGrammar: language.formGrammar,
 });
 
 export const languagePair = (rules: LanguageRules): string =>

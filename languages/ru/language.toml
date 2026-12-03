@@ -49,3 +49,13 @@ adjectiveEndings = [
   "ого", "его", "ому", "ему", "ым", "им", "ых", "их", "ую", "юю", "ей",
   "ыми", "ими",
 ]
+
+[formGrammar]
+# Case and number on a noun's forms, shown as labels (`dat sg`), and the case
+# a card's slot takes. Pronouns and prepositions get theirs from grammar.tsv.
+# Locative and partitive are the second forms some nouns have (`в лесу́`,
+# `ча́ю`).
+cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "acc", instrumental = "ins", prepositional = "prep", locative = "loc", partitive = "part" }
+numbers = { singular = "sg", plural = "pl" }
+# Without a preposition before it, `Анне` (dat sg, prep sg) is a dative.
+onlyAfterPreposition = ["prepositional", "locative"]

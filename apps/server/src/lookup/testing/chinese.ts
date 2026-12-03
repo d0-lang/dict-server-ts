@@ -82,11 +82,10 @@ export const chinese = (() => {
   );
   words.forEach(([traditional, simplified], i) => {
     if (simplified !== traditional) {
-      db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [
-        lookupKey(simplified),
-        i + 1,
-        FormSource.Lemma,
-      ]);
+      db.$client.run(
+        "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+        [lookupKey(simplified), i + 1, FormSource.Lemma],
+      );
     }
   });
   db.$client.run("INSERT INTO meta VALUES (?, ?)", [

@@ -1,3 +1,4 @@
+import { type FormReading, tableReadings } from "./formGrammar.ts";
 import {
   featuresOfTags,
   FEATURE_POS,
@@ -69,6 +70,8 @@ export type ImportEntry = {
   }>;
   /** Normalized (`lookupKey`) inflected forms, lemma excluded, deduplicated. */
   readonly forms: ReadonlyArray<string>;
+  /** What forms are in the grammar (`бра́ту` `dat sg`, `formGrammar`), lemma included. */
+  readonly formReadings?: ReadonlyArray<FormReading>;
   /** Senses whose gloss only names another word; the writer adds its meaning. */
   readonly derived: ReadonlyArray<DerivedSense>;
   /** Normalized verbal nouns from the table, used only if they have no entry. */
@@ -1040,6 +1043,15 @@ export const transformEntry = (
     }
   }
   const features = lineFeatures(rules, raw, toUdPos(raw.pos));
+  const formReadings = tableReadings(
+    rules,
+    lemma,
+    raw.pos,
+    rawForms,
+    new Set(forms),
+    features,
+    (form) => keepForm(rules, lemma, form, false, raw.pos),
+  );
   // A page without a table (`arhitektūra`) gets the forms `declensions`
   // spells, kept, like declined participles, only where no other entry has them.
   const participles = [
@@ -1085,6 +1097,9 @@ export const transformEntry = (
       .map((form) => lookupKey(form.form)),
     degreeForms: degreeOnlyForms(raw.forms ?? []),
     ...(participles.length > 0 ? { participleForms: participles } : {}),
+    ...(particle === undefined && formReadings.length > 0
+      ? { formReadings }
+      : {}),
     ...(features !== undefined ? { features } : {}),
     ...(particle !== undefined ? { reflexiveOf: shownLemma } : {}),
     ...(added !== "" ? { bareLemma: lemma } : {}),

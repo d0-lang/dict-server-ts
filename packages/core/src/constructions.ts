@@ -2,15 +2,17 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Schema } from "effect";
 import { LANGUAGES_DIR } from "./language.ts";
+import { AFTER_PREPOSITION, type Reading } from "./formGrammar.ts";
 import { lookupKey } from "./lookupKey.ts";
 import type { SenseExample } from "./schema.ts";
 
 /**
  * Construction cards, in `languages/<lang>/constructions.toml`: set patterns
  * the language builds differently from the target language (Russian `мне
- * нравится` "I like", literally "it pleases me"). A card has a slot for a person, which a pronoun in the
- * slot's case fills (`тебе нравится`, `ему нравится`), and the words around
- * it. The importer writes one entry per card and person (and per word, for
+ * нравится` "I like", literally "it pleases me"). A card has a slot in a
+ * case, which a person pronoun in that case fills (`тебе нравится`, `ему
+ * нравится`; the grammar file says which form is which, `pronounForms`) or a
+ * noun (`брату нравится`), and the words around it. The importer writes one entry per card and person (and per word, for
  * a card with `meanings`), with the person's gloss, the card's explanation
  * and its examples (`constructionEntries`). The server matches the pattern in
  * the sentence and shows that entry first, underlining the words it matched.
@@ -30,20 +32,13 @@ const Example = Schema.Struct({
   translation: Schema.optionalKey(Text.check(Schema.isMaxLength(300))),
 });
 
-const Slot = Schema.Struct({
-  /** The slot's pronoun per person, in `persons` order (`мне`, `тебе`, ...). */
-  forms: Words,
-  /** The forms after a preposition, if they differ (`у него`, not `у его`). */
-  afterPreposition: Schema.optionalKey(Words),
-});
-
 const Meaning = Schema.Struct({ gloss: Text, literal: Text });
 
 const Card = Schema.Struct({
   id: Text,
   /** CEFR level, for whoever edits the file. */
   level: Text,
-  /** The slot's case, a key of `slots`. */
+  /** The slot's case, as `formGrammar.cases` labels it (`dat`). */
   slot: Text,
   /** A preposition right before the slot (`у` of `у меня есть`). */
   before: Schema.optionalKey(Text),
@@ -100,9 +95,11 @@ const Card = Schema.Struct({
 export type ConstructionCard = typeof Card.Type;
 
 const File = Schema.Struct({
-  /** Who the slot's forms are, in order (`я`, `ты`, ...); the glosses follow it. */
+  /**
+   * The person pronouns that fill a slot, in order (`я`, `ты`, ...); the
+   * glosses follow it. The grammar file gives their forms (`я: dat` on `мне`).
+   */
   persons: Words,
-  slots: Schema.Record(Text, Slot),
   /** Words that may stand between the slot and the words (`мне уже пора`). */
   between: Schema.Array(Text),
   /** Most of them in a row. */
@@ -122,8 +119,8 @@ const keys = (phrase: string) => phrase.split(/\s+/u).map(lookupKey);
 
 /**
  * The language's construction cards, or undefined without a file. Throws when
- * the file is invalid: a card naming a slot the file lacks, glosses that don't
- * follow `persons`, a card with both or neither of `glosses` and `meanings`.
+ * the file is invalid: glosses that don't follow `persons`, a card with both
+ * or neither of `glosses` and `meanings`.
  */
 export const readConstructions = (
   code: string,
@@ -144,22 +141,10 @@ export const readConstructions = (
     return fail(cause instanceof Error ? cause.message : String(cause));
   }
   const persons = parsed.persons.length;
-  for (const [name, slot] of Object.entries(parsed.slots)) {
-    if (
-      slot.forms.length !== persons ||
-      (slot.afterPreposition !== undefined &&
-        slot.afterPreposition.length !== persons)
-    ) {
-      fail(`slot ${name} needs one form per person`);
-    }
-  }
   const ids = new Set<string>();
   for (const card of parsed.card) {
     if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
     ids.add(card.id);
-    if (parsed.slots[card.slot] === undefined) {
-      fail(`card ${card.id}: no slot ${card.slot}`);
-    }
     if ((card.glosses === undefined) === (card.meanings === undefined)) {
       fail(`card ${card.id}: give glosses or meanings, not both`);
     }
@@ -193,15 +178,58 @@ export const readConstructions = (
   return parsed;
 };
 
-/** The slot's form for `person` in `card`: after its preposition, if it has one. */
-export const slotForms = (
+/** A grammar-file line with what it says the word is (`мне`, `я: dat, prep`). */
+export type PronounLine = {
+  readonly lemma: string;
+  readonly readings: ReadonlyArray<Reading>;
+};
+
+/** The form of a person (an index into `persons`) in a card's slot: `мне`. */
+export type SlotForm = (card: ConstructionCard, person: number) => string;
+
+/** `word` without stress marks, as the card's words are written. */
+const unstressed = (word: string) =>
+  word
+    .normalize("NFD")
+    .replace(/[\u0300\u0301]/gu, "")
+    .normalize("NFC");
+
+/**
+ * The slot forms the grammar file gives: the first line that is a form of
+ * the person in the slot's case, after a preposition (`before`) one tagged
+ * `after-prep` where the person has one (`у него`), elsewhere one that isn't
+ * (`ему`). Throws when a person has no form for a card's slot.
+ */
+export const pronounForms = (
   file: Constructions,
-  card: ConstructionCard,
-): ReadonlyArray<string> => {
-  const slot = file.slots[card.slot]!;
-  return card.before !== undefined && slot.afterPreposition !== undefined
-    ? slot.afterPreposition
-    : slot.forms;
+  lines: ReadonlyArray<PronounLine>,
+): SlotForm => {
+  const forms = new Map<string, string>();
+  for (const card of file.card) {
+    file.persons.forEach((person, i) => {
+      const key = `${card.slot} ${card.before !== undefined} ${i}`;
+      if (forms.has(key)) return;
+      const fits = (line: PronounLine, after: boolean) =>
+        line.readings.some(
+          (r) =>
+            r.of === person &&
+            r.case === card.slot &&
+            r.tags.includes(AFTER_PREPOSITION) === after,
+        );
+      const line =
+        (card.before !== undefined
+          ? lines.find((line) => fits(line, true))
+          : undefined) ?? lines.find((line) => fits(line, false));
+      if (line === undefined) {
+        throw new Error(
+          `card ${card.id}: the grammar file gives ${person} no ${card.slot} form`,
+        );
+      }
+      forms.set(key, unstressed(line.lemma));
+    });
+  }
+  return (card, person) =>
+    forms.get(`${card.slot} ${card.before !== undefined} ${person}`)!;
 };
 
 /**
@@ -209,14 +237,21 @@ export const slotForms = (
  * card with `meanings`, the matched `word`: `у тебя есть`, `ему холодно`.
  */
 export const constructionLemma = (
-  file: Constructions,
+  slotForm: SlotForm,
   card: ConstructionCard,
   person: number,
+  word?: string,
+): string => cardLemma(card, slotForm(card, person), word);
+
+/** The headword of `card` with `filler` in its slot (`у брата есть`). */
+export const cardLemma = (
+  card: ConstructionCard,
+  filler: string,
   word?: string,
 ): string =>
   [
     ...(card.before !== undefined ? [card.before] : []),
-    slotForms(file, card)[person]!,
+    filler,
     card.meanings !== undefined
       ? (word ?? card.words[0]!)
       : (card.headword ?? card.words[0]!),
@@ -274,6 +309,17 @@ const subjectGloss = (
       third ? `${subject} ${verb}s` : `${subject} ${verb}`,
     );
 
+/**
+ * The gloss of `он` or `они` (`he likes`, `his … hurts`, `it's time for them
+ * to`) said of a noun in the slot (`брат likes`, `брат's … hurts`).
+ */
+export const nounGloss = (gloss: string, noun: string): string =>
+  gloss
+    .replace(/\bhe's\b/gu, `${noun} is`)
+    .replace(/\bthey're\b/gu, `${noun} are`)
+    .replace(/\b(?:his|their)\b/gu, `${noun}'s`)
+    .replace(/\b(?:he|him|they|them)\b/gu, noun);
+
 export type ConstructionEntry = {
   readonly lemma: string;
   /**
@@ -295,7 +341,7 @@ const glossOf = (meaning: string | typeof Meaning.Type) =>
  * and the card's other words filled in.
  */
 const explain = (
-  file: Constructions,
+  slotForm: SlotForm,
   card: ConstructionCard,
   word: string | undefined,
 ): string => {
@@ -305,7 +351,7 @@ const explain = (
   const meaning = card.meanings[word]!;
   const literal =
     typeof meaning === "string" ? "" : `, literally “${meaning.literal}”`;
-  const first = slotForms(file, card)[0]!;
+  const first = slotForm(card, 0);
   const others = (card.others ?? [])
     .filter((other) => other !== word)
     .slice(0, OTHERS)
@@ -321,15 +367,16 @@ const explain = (
 /** One entry per card and person, and per word of a card with `meanings`. */
 export const constructionEntries = (
   file: Constructions,
+  slotForm: SlotForm,
 ): ReadonlyArray<ConstructionEntry> =>
   file.card.flatMap((card) =>
     file.persons.flatMap((_, person) => {
       const entry = (word: string | undefined, gloss: string) => ({
-        lemma: constructionLemma(file, card, person, word),
+        lemma: constructionLemma(slotForm, card, person, word),
         senses: [
           { glosses: [gloss] },
           {
-            glosses: [explain(file, card, word)],
+            glosses: [explain(slotForm, card, word)],
             ...(card.examples.length > 0 ? { examples: card.examples } : {}),
           },
         ],

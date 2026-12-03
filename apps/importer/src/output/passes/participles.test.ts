@@ -44,7 +44,10 @@ const file = () => {
     ["arrivée", 7, FormSource.Lemma],
   ];
   for (const row of forms) {
-    db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [...row]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+      [...row],
+    );
   }
   // The writer's table of out-of-use entries, empty here.
   db.$client.run("CREATE TEMP TABLE out_of_use (id INTEGER PRIMARY KEY)");

@@ -53,6 +53,38 @@ describe("parseGrammarFile", () => {
     );
   });
 
+  it("reads what a word is in the grammar, and its tags", () => {
+    const [me, him, them, inside] = parseGrammarFile(
+      [
+        "мне\tPRON\tme\tя: dat, prep",
+        "него\tPRON\thim\tон: gen, acc\tafter-prep",
+        "им\tPRON\tthem | him\tони: dat; он: ins",
+        "в\tADP\tin\t+acc, +prep",
+      ].join("\n"),
+      "t.tsv",
+    );
+    assert.deepStrictEqual(me?.readings, [
+      { of: "я", case: "dat", tags: [] },
+      { of: "я", case: "prep", tags: [] },
+    ]);
+    assert.deepStrictEqual(him?.readings, [
+      { of: "он", case: "gen", tags: ["after-prep"] },
+      { of: "он", case: "acc", tags: ["after-prep"] },
+    ]);
+    assert.deepStrictEqual(
+      them?.readings?.map((r) => `${r.of}:${r.case}`),
+      ["они:dat", "он:ins"],
+    );
+    assert.deepStrictEqual(inside?.readings, [
+      { takes: "acc", tags: [] },
+      { takes: "prep", tags: [] },
+    ]);
+    assert.throws(
+      () => parseGrammarFile("него\tPRON\thim\t\tafter-prep", "t.tsv"),
+      /tags without grammar/,
+    );
+  });
+
   it("rejects bad lines with their position", () => {
     assert.throws(() => parseGrammarFile("im ADP in the", "t.tsv"), /t\.tsv:1/);
     assert.throws(() => parseGrammarFile("im\tPREP\tin", "t.tsv"), /PREP/);

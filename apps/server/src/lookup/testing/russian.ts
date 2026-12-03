@@ -1,4 +1,168 @@
-import { dictionary, withConstructions } from "./dictionary.ts";
+import type { UdPos } from "@dict/core/schema";
+import { dictionary, withConstructions, type Word } from "./dictionary.ts";
+
+/**
+ * A grammar-file line that says what the word is (`мне`, `я:dat, я:prep`),
+ * and its spelling with `е` for `ё`, as the importer indexes it.
+ */
+const line = (lemma: string, pos: UdPos, grammar: string): Word => {
+  const plain = lemma.replaceAll("ё", "е");
+  return [
+    lemma,
+    pos,
+    plain === lemma ? [] : [plain],
+    [`[${lemma}]`],
+    "grammar",
+    undefined,
+    undefined,
+    { [lemma]: grammar, [plain]: grammar },
+  ];
+};
+
+/** The person pronouns in the cases the cards' slots take, as grammar.tsv has them. */
+const pronouns: ReadonlyArray<Word> = [
+  line("мне", "PRON", "я:dat, я:prep"),
+  line("тебе", "PRON", "ты:dat, ты:prep"),
+  line("ему", "PRON", "он:dat, оно:dat"),
+  line("ей", "PRON", "она:dat, она:ins"),
+  line("нам", "PRON", "мы:dat"),
+  line("вам", "PRON", "вы:dat"),
+  line("им", "PRON", "он:ins, оно:ins, они:dat"),
+  line("меня", "PRON", "я:gen, я:acc"),
+  line("тебя", "PRON", "ты:gen, ты:acc"),
+  line("его", "PRON", "он:gen, он:acc, оно:gen, оно:acc"),
+  ["его", "DET", [], ["his"], "grammar"],
+  line("него", "PRON", "он:gen after-prep, он:acc after-prep"),
+  line("её", "PRON", "она:gen, она:acc"),
+  line("неё", "PRON", "она:gen after-prep, она:acc after-prep"),
+  line("нас", "PRON", "мы:gen, мы:acc, мы:prep"),
+  line("вас", "PRON", "вы:gen, вы:acc, вы:prep"),
+  line("их", "PRON", "они:gen, они:acc"),
+  line(
+    "них",
+    "PRON",
+    "они:gen after-prep, они:acc after-prep, они:prep after-prep",
+  ),
+  line("у", "ADP", "+gen"),
+  line("в", "ADP", "+acc, +prep, +loc"),
+  line("к", "ADP", "+dat"),
+];
+
+/** Nouns with what their forms are (`forms.grammar`). */
+const nouns: ReadonlyArray<Word> = [
+  [
+    "брат",
+    "NOUN",
+    ["брата", "брату", "братья", "братьев", "brátʹja"],
+    undefined,
+    undefined,
+    "Animacy=Anim|Gender=Masc",
+    undefined,
+    {
+      брат: "nom sg",
+      брата: "gen sg, acc sg",
+      брату: "dat sg",
+      братья: "nom pl",
+      братьев: "gen pl, acc pl",
+      // A table's transliteration, which Wiktionary lists as a form.
+      brátʹja: "nom pl",
+    },
+  ],
+  [
+    "сын",
+    "NOUN",
+    ["сыну", "сыновья", "сыновьям", "сыны", "сынам"],
+    undefined,
+    undefined,
+    "Animacy=Anim|Gender=Masc",
+    undefined,
+    {
+      сын: "nom sg",
+      сыну: "dat sg",
+      сыновья: "nom pl",
+      сыновьям: "dat pl",
+      сыны: "nom pl",
+      сынам: "dat pl",
+    },
+  ],
+  // Two etymologies, whose tables differ: only the first gives `друзья`
+  // what it is.
+  [
+    "друг",
+    "NOUN",
+    ["друзья"],
+    ["friend"],
+    undefined,
+    "Animacy=Anim|Gender=Masc",
+    undefined,
+    { друг: "nom sg", друзья: "nom pl" },
+  ],
+  [
+    "друг",
+    "NOUN",
+    ["друзья"],
+    ["other"],
+    undefined,
+    "Animacy=Anim|Gender=Masc",
+  ],
+  [
+    "пустынь",
+    "NOUN",
+    ["пустыни"],
+    undefined,
+    undefined,
+    "Animacy=Inan|Gender=Fem",
+    undefined,
+    {
+      пустынь: "nom sg, acc sg",
+      пустыни: "gen sg, dat sg, prep sg, nom pl, acc pl",
+    },
+  ],
+  [
+    "люди",
+    "NOUN",
+    ["людям", "людей"],
+    undefined,
+    undefined,
+    "Animacy=Anim",
+    undefined,
+    { люди: "nom pl", людям: "dat pl", людей: "gen pl, acc pl" },
+  ],
+  [
+    "Иванов",
+    "PROPN",
+    ["Ивановы", "Ивановых"],
+    undefined,
+    undefined,
+    "Animacy=Anim|Gender=Masc",
+    undefined,
+    {
+      Иванов: "nom sg",
+      Ивановы: "nom pl",
+      Ивановых: "gen pl, acc pl, prep pl",
+    },
+  ],
+  [
+    "Анна",
+    "PROPN",
+    ["Анны", "Анне"],
+    undefined,
+    undefined,
+    "Animacy=Anim|Gender=Fem",
+    undefined,
+    { Анна: "nom sg", Анны: "gen sg", Анне: "dat sg, prep sg" },
+  ],
+  [
+    "дом",
+    "NOUN",
+    ["дома", "доме"],
+    undefined,
+    undefined,
+    "Animacy=Inan|Gender=Masc",
+    undefined,
+    { дом: "nom sg, acc sg", дома: "gen sg, nom pl, acc pl", доме: "prep sg" },
+  ],
+];
 
 const words = dictionary([
   ["кто", "PRON", ["кого"]],
@@ -88,6 +252,9 @@ const words = dictionary([
   ["поднимать", "VERB"],
   ["двадцать", "NUM"],
   ["десять", "NUM"],
+  ["большой", "ADJ", ["большого", "большом"]],
+  ...pronouns,
+  ...nouns,
 ]);
 
 /** With the cards of `languages/ru/constructions.toml`. */

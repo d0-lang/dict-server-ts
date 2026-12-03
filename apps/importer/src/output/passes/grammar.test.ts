@@ -27,7 +27,10 @@ const file = (
     );
   }
   for (const row of forms) {
-    db.$client.run("INSERT INTO forms VALUES (?, ?, ?)", [...row]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+      [...row],
+    );
   }
   return db.$client;
 };

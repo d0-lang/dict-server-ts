@@ -420,9 +420,10 @@ describe("words found by the analyzer, in a script without spaces", () => {
       ["米", "NOUN", [], ["rice"]],
       ["そうですね", "INTJ", [], ["that's right"]],
     ]);
-    db.$client.run("INSERT INTO forms VALUES ('よね', 3, ?)", [
-      FormSource.Redirect,
-    ]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES ('よね', 3, ?)",
+      [FormSource.Redirect],
+    );
     const language = languageOf("ja_en");
     // both words as parts of the clicked piece, with nothing underlined
     const { entries, segments } = lookupWord(
@@ -458,9 +459,10 @@ describe("words found by the analyzer, in a script without spaces", () => {
       ["見る", "VERB", ["みる"], ["to see"]],
       ["海", "NOUN", [], ["sea"]],
     ]);
-    db.$client.run("INSERT INTO forms VALUES ('みる', 1, ?)", [
-      FormSource.Redirect,
-    ]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES ('みる', 1, ?)",
+      [FormSource.Redirect],
+    );
     const { entries } = lookupWord(
       db,
       languageOf("ja_en"),
@@ -684,9 +686,10 @@ describe("words found by the analyzer, in a script without spaces", () => {
       ["常", "NOUN", [], ["eternal"]],
       ["所", "NOUN", [], ["place"]],
     ]);
-    db.$client.run("INSERT INTO forms VALUES ('とこ', 2, ?)", [
-      FormSource.Redirect,
-    ]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES ('とこ', 2, ?)",
+      [FormSource.Redirect],
+    );
     const language = languageOf("ja_en");
     assert.strictEqual(
       lookupWord(db, language, "暗く", "暗くなる前に行こう。", 1).entries[0]!
@@ -843,7 +846,7 @@ describe("words found by the analyzer, in a script without spaces", () => {
       ["所", "NOUN", [], ["a place"], "noun", undefined, "ところ"],
     ]);
     db.$client.run(
-      "INSERT INTO forms VALUES ('ところ', 1, 6), ('ところ', 2, 6)",
+      "INSERT INTO forms (form, entry_id, source) VALUES ('ところ', 1, 6), ('ところ', 2, 6)",
     );
     const { entries } = lookupWord(
       db,

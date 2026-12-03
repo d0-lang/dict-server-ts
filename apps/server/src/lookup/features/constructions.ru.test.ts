@@ -69,8 +69,12 @@ describe("construction cards", () => {
       gloss: "he has",
       match: ["У него есть"],
     });
-    // `его` after `у` is "his": the pronoun would be `него`.
-    assert.strictEqual(lemma("есть", "У его брата есть машина."), undefined);
+    // `его` after `у` is "his", not the person: the pronoun would be `него`.
+    assert.deepStrictEqual(card("есть", "У его брата есть машина."), {
+      lemma: "у брата есть",
+      gloss: "брат has",
+      match: ["У его брата есть"],
+    });
     assert.strictEqual(lemma("нет", "У нее нет времени."), "у неё нет");
   });
 
@@ -150,6 +154,66 @@ describe("construction cards", () => {
       match: ["Мне", "не до этого"],
     });
     assert.strictEqual(lemma("до", "Мне не до конца понятно."), undefined);
+  });
+
+  it("takes a noun in the slot's case, said of the noun", () => {
+    assert.deepStrictEqual(card("нравится", "Брату нравится футбол."), {
+      lemma: "брату нравится",
+      gloss: "брат likes",
+      match: ["Брату нравится"],
+    });
+    assert.deepStrictEqual(card("есть", "У Анны есть кошка."), {
+      lemma: "у Анны есть",
+      gloss: "Анна has",
+      match: ["У Анны есть"],
+    });
+    assert.strictEqual(
+      card("есть", "У Ивановых есть дача.")?.gloss,
+      "Ивановы have",
+    );
+    assert.deepStrictEqual(card("есть", "У братьев есть машина."), {
+      lemma: "у братьев есть",
+      gloss: "братья have",
+      match: ["У братьев есть"],
+    });
+    // Past an adjective after the preposition, which the match covers.
+    assert.deepStrictEqual(card("есть", "У большого брата есть машина."), {
+      lemma: "у брата есть",
+      gloss: "брат has",
+      match: ["У большого брата есть"],
+    });
+    // A plural noun is called by its nominative plural: of two, the one
+    // like its form in the sentence; a noun with only a plural by its lemma.
+    assert.strictEqual(
+      card("нравится", "Сыновьям нравится футбол.")?.gloss,
+      "сыновья like",
+    );
+    assert.strictEqual(
+      card("нравится", "Сынам нравится футбол.")?.gloss,
+      "сыны like",
+    );
+    assert.strictEqual(
+      card("нравится", "Людям нравится футбол.")?.gloss,
+      "люди like",
+    );
+    // A pronoun in the slot's case over a noun that may be in it.
+    assert.strictEqual(
+      lemma("нравятся", "Мне очень нравятся пустыни."),
+      "мне нравится",
+    );
+    // Without the card's preposition, not a noun another preposition
+    // governs, nor one that can be in another case (`пустыни`: also gen sg,
+    // nom pl …); a case only a preposition takes doesn't count (`Анне` is
+    // dat sg and prep sg).
+    assert.strictEqual(lemma("нужно", "К брату нужно зайти."), undefined);
+    assert.strictEqual(lemma("пустыни", "Нравятся пустыни."), undefined);
+    assert.strictEqual(
+      lemma("нравится", "Анне нравится футбол."),
+      "Анне нравится",
+    );
+    assert.strictEqual(lemma("лет", "Сколько брату лет?"), "брату … лет");
+    // Not a noun in another case: `брат` is no dative.
+    assert.strictEqual(lemma("нравится", "Брат нравится всем."), undefined);
   });
 
   it("lets numbers stand between the slot and the words of an age", () => {

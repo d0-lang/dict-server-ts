@@ -1,7 +1,9 @@
 -- The dictionary file format: one SQLite file per language pair
 -- (data/<pair>.sqlite). Kept by hand instead of migrations, because the files
 -- are write-once build artifacts and the tables are WITHOUT ROWID: the
--- composite primary key *is* the table, so `forms` needs no second index.
+-- composite primary key *is* the table. `forms` has one more index, by entry
+-- for the forms with grammar (a noun's nominative plural, `братья`); a
+-- language without case on its forms has no rows in it.
 -- Files are rebuilt, not migrated; `PRAGMA user_version` holds the schema
 -- version (format.json). See README.md.
 
@@ -42,5 +44,7 @@ CREATE TABLE forms (
   form     TEXT NOT NULL,
   entry_id INTEGER NOT NULL,
   source   INTEGER NOT NULL,
+  grammar  TEXT,
   PRIMARY KEY (form, entry_id)
 ) WITHOUT ROWID;
+CREATE INDEX forms_with_grammar ON forms (entry_id) WHERE grammar IS NOT NULL;

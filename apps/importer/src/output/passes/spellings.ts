@@ -40,8 +40,9 @@ export const addAbbreviations = ({ sqlite, counts }: WriterContext) => {
 
 /**
  * `все` -> `всё`: texts often write an optional letter plainly. Runs last,
- * so every form, phrase and abbreviation row gets its variant; the primary
- * key keeps a form already spelled that way.
+ * so every form, phrase and abbreviation row gets its variant, with its
+ * grammar (`ее` is what `её` is); the primary key keeps a form already
+ * spelled that way.
  */
 export const addLetterVariants = ({
   sqlite,
@@ -50,10 +51,50 @@ export const addLetterVariants = ({
 }: WriterContext) => {
   for (const [letter, plain] of optionalLetters) {
     counts.letterVariants += sqlite.run(
-      `INSERT OR IGNORE INTO forms (form, entry_id, source)
-       SELECT replace(form, ?1, ?2), entry_id, ${FormSource.LetterVariant} FROM forms
+      `INSERT OR IGNORE INTO forms (form, entry_id, source, grammar)
+       SELECT replace(form, ?1, ?2), entry_id, ${FormSource.LetterVariant}, grammar FROM forms
        WHERE instr(form, ?1) > 0`,
       [letter, plain],
     ).changes;
+    // A row the plain spelling already had takes the grammar too: `нее`, a
+    // form-of row of `неё`, and `жены` (`gen sg`), which is also what `жёны`
+    // is (`nom pl`).
+    const rows = sqlite
+      .query<
+        { form: string; id: number; own: string | null; other: string },
+        [string, string]
+      >(
+        `SELECT f.form AS form, f.entry_id AS id, f.grammar AS own, o.grammar AS other
+         FROM forms AS o JOIN forms AS f
+           ON f.form = replace(o.form, ?1, ?2) AND f.entry_id = o.entry_id
+         WHERE instr(o.form, ?1) > 0 AND o.grammar IS NOT NULL
+           AND (f.grammar IS NULL OR f.grammar <> o.grammar)`,
+      )
+      .all(letter, plain);
+    const update = sqlite.prepare(
+      "UPDATE forms SET grammar = ?1 WHERE form = ?2 AND entry_id = ?3",
+    );
+    // Two spellings of one entry can have the same plain spelling, and each
+    // row holds its grammar from before any update: merge, then write once.
+    const merged = new Map<
+      string,
+      { form: string; id: number; readings: Set<string> }
+    >();
+    for (const row of rows) {
+      const key = `${row.id}\u0000${row.form}`;
+      let target = merged.get(key);
+      if (target === undefined) {
+        target = {
+          form: row.form,
+          id: row.id,
+          readings: new Set(row.own === null ? [] : row.own.split(", ")),
+        };
+        merged.set(key, target);
+      }
+      for (const reading of row.other.split(", ")) target.readings.add(reading);
+    }
+    for (const { form, id, readings } of merged.values()) {
+      update.run([...readings].join(", "), form, id);
+    }
   }
 };

@@ -32,3 +32,30 @@ text = "The noun has no singular: ножницы (scissors), деньги (money
 [construction]
 name = "construction"
 text = "A set pattern that Russian builds differently from English; its words are underlined in the sentence. The person in it changes: мне нравится is I like, тебе нравится you like."
+
+# What each case does, for a form's case label (`dat sg`). Names
+# come from languages/labels.en.toml.
+
+["form:nom"]
+text = "The one who does it, and the form a dictionary lists: брат пришёл."
+
+["form:gen"]
+text = "Whose, or of what: дом брата. Also after у, без, для, из, от, до, after нет, and after numbers from five: пять братьев."
+
+["form:dat"]
+text = "To or for whom: дай брату. Also the one who feels, likes or needs something: брату холодно, брату нравится."
+
+["form:acc"]
+text = "What the action is done to: вижу брата, читаю книгу. Also where to, after в and на: в школу."
+
+["form:ins"]
+text = "With what or by what means: пишу ручкой. Also after с meaning with: с братом."
+
+["form:prep"]
+text = "Only after a preposition: о meaning about, and в or на meaning in or at: о брате, в доме."
+
+["form:loc"]
+text = "A second prepositional some nouns have after в and на meaning in or at: в лесу, на мосту."
+
+["form:part"]
+text = "A second genitive some nouns have for an amount of something: чашка чаю."

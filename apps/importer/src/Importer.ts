@@ -9,6 +9,7 @@ import { loadNumerals } from "./numerals.ts";
 import {
   type ConstructionEntry,
   constructionEntries,
+  pronounForms,
   readConstructions,
 } from "@dict/core/constructions";
 import {
@@ -87,7 +88,10 @@ export type ImportOptions = {
   readonly jmdict?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
-  /** construction cards' entries to use instead of `languages/<lang>/constructions.toml` (tests) */
+  /**
+   * construction cards' entries to use instead of `languages/<lang>/constructions.toml`
+   * (tests); with `grammar` given, there are none unless given here too
+   */
   readonly constructions?: ReadonlyArray<ConstructionEntry>;
 };
 
@@ -164,6 +168,28 @@ const readJmdict = (input: string) =>
  * Parsing and SQLite writes are synchronous CPU work, so the pipeline is
  * sequential; the only async part is reading/decompressing the input.
  */
+/**
+ * The grammar file's lines, after checking that what they say a word is uses
+ * the language's case labels (`formGrammar.cases`).
+ */
+const checkReadings = (
+  grammar: ReadonlyArray<GrammarEntry>,
+  formGrammar: LanguageRules["formGrammar"],
+): ReadonlyArray<GrammarEntry> => {
+  const cases = new Set(Object.values(formGrammar?.cases ?? {}));
+  for (const entry of grammar) {
+    for (const reading of entry.readings ?? []) {
+      const kase = reading.case ?? reading.takes;
+      if (kase === undefined || !cases.has(kase)) {
+        throw new Error(
+          `grammar.tsv: ${entry.lemma} ${entry.pos}: "${kase}" is no case of formGrammar.cases in language.toml`,
+        );
+      }
+    }
+  }
+  return grammar;
+};
+
 export const importWiktextract = Effect.fn("importWiktextract")(function* (
   options: ImportOptions,
 ) {
@@ -183,7 +209,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     (db) => Effect.sync(() => db.$client.close(false)),
   );
   const grammar = yield* Effect.try({
-    try: () => options.grammar ?? loadGrammar(rules.code),
+    try: () =>
+      checkReadings(
+        options.grammar ?? loadGrammar(rules.code),
+        rules.formGrammar,
+      ),
     catch: importFailure("cannot read the grammar file"),
   });
   const numerals = yield* Effect.try({
@@ -193,8 +223,22 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
   const constructions = yield* Effect.try({
     try: () => {
       if (options.constructions !== undefined) return options.constructions;
+      // The cards' pronouns are the grammar file's: grammar lines given
+      // instead of the file (tests) come without them.
+      if (options.grammar !== undefined) return [];
       const file = readConstructions(rules.code);
-      return file === undefined ? [] : constructionEntries(file);
+      return file === undefined
+        ? []
+        : constructionEntries(
+            file,
+            pronounForms(
+              file,
+              grammar.map((entry) => ({
+                lemma: entry.lemma,
+                readings: entry.readings ?? [],
+              })),
+            ),
+          );
     },
     catch: importFailure("cannot read the constructions file"),
   });

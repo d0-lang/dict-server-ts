@@ -93,4 +93,158 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(lemmas(db, "ж.д"), ["ж. д./NOUN"]);
       }),
   );
+
+  it.effect(
+    "stores the case and number of a noun's table forms, and what the grammar file says a word is",
+    () =>
+      Effect.gen(function* () {
+        const dir = yield* tempDir;
+        const input = join(dir, "ru.jsonl");
+        const out = join(dir, "ru_en.sqlite");
+        const line = (entry: object) =>
+          JSON.stringify({ lang: "Russian", lang_code: "ru", ...entry });
+        const cell = (form: string, ...tags: ReadonlyArray<string>) => ({
+          form,
+          tags,
+          source: "declension",
+        });
+        yield* Effect.promise(() =>
+          writeFile(
+            input,
+            [
+              line({
+                word: "мама",
+                pos: "noun",
+                tags: ["animate", "feminine"],
+                senses: [{ glosses: ["mom"] }],
+                forms: [
+                  // The headword line's case, without a number.
+                  { form: "ма́мы", tags: ["genitive"] },
+                  cell("ма́ма", "nominative", "singular"),
+                  cell("ма́мы", "genitive", "singular"),
+                  cell("ма́мы", "nominative", "plural"),
+                  cell("ма́ме", "dative", "singular"),
+                  cell("ма́ме", "prepositional", "singular"),
+                  cell("ма́м", "accusative", "animate", "plural"),
+                  cell("ма́мы", "accusative", "inanimate", "plural"),
+                ],
+              }),
+              line({
+                word: "ёлка",
+                pos: "noun",
+                senses: [{ glosses: ["fir tree"] }],
+                forms: [cell("ёлке", "dative", "singular")],
+              }),
+              line({
+                word: "жена",
+                pos: "noun",
+                tags: ["animate", "feminine"],
+                senses: [{ glosses: ["wife"] }],
+                forms: [
+                  cell("жены́", "genitive", "singular"),
+                  cell("жёны", "nominative", "plural"),
+                  // A row Wiktionary couldn't read gives no grammar.
+                  cell(
+                    "жене́",
+                    "instrumental",
+                    "plural",
+                    "error-unrecognized-form",
+                  ),
+                  cell("жене́", "dative", "singular"),
+                  // Two ё spellings (made up) with the plain spelling `жене`.
+                  cell("жёне", "locative", "singular"),
+                  cell("женё", "prepositional", "singular"),
+                ],
+              }),
+              line({
+                word: "робот",
+                pos: "noun",
+                tags: ["animate", "inanimate", "masculine"],
+                senses: [{ glosses: ["robot"] }],
+                forms: [
+                  cell("робо́та", "accusative", "animate", "singular"),
+                  cell("робо́т", "accusative", "inanimate", "singular"),
+                ],
+              }),
+              // A form-of line that already gives `нее` a row.
+              line({
+                word: "нее",
+                pos: "pron",
+                senses: [
+                  {
+                    glosses: ["alternative spelling of неё"],
+                    alt_of: [{ word: "неё" }],
+                    tags: ["alt-of"],
+                  },
+                ],
+              }),
+              line({
+                word: "читать",
+                pos: "verb",
+                senses: [{ glosses: ["to read"] }],
+                forms: [cell("чита́ю", "first-person", "singular", "present")],
+              }),
+            ].join("\n") + "\n",
+          ),
+        );
+        yield* importWiktextract({
+          grammar: [
+            {
+              lemma: "него́",
+              pos: "PRON",
+              senses: ["him"],
+              readings: [
+                { of: "он", case: "gen", tags: ["after-prep"] },
+                { of: "он", case: "acc", tags: ["after-prep"] },
+              ],
+            },
+            {
+              lemma: "неё",
+              pos: "PRON",
+              senses: ["her"],
+              readings: [
+                { of: "она", case: "gen", tags: ["after-prep"] },
+                { of: "она", case: "acc", tags: ["after-prep"] },
+              ],
+            },
+          ],
+          lang: "ru",
+          input,
+          out,
+        });
+        const db = yield* openDictionary(out);
+        const grammar = (form: string) =>
+          db.$client
+            .query<{ grammar: string | null }, [string]>(
+              "SELECT grammar FROM forms WHERE form = ?",
+            )
+            .all(form)
+            .map((row) => row.grammar);
+        assert.deepStrictEqual(grammar("мама"), ["nom sg"]);
+        // Animate: its accusative plural is `мам`, not `мамы`.
+        assert.deepStrictEqual(grammar("мамы"), ["gen sg, nom pl"]);
+        assert.deepStrictEqual(grammar("мам"), ["acc pl"]);
+        assert.deepStrictEqual(grammar("маме"), ["dat sg, prep sg"]);
+        // The е spelling of a form keeps its grammar.
+        assert.deepStrictEqual(grammar("ёлке"), ["dat sg"]);
+        assert.deepStrictEqual(grammar("елке"), ["dat sg"]);
+        // Written without ё, `жены` is both.
+        assert.deepStrictEqual(grammar("жены"), ["gen sg, nom pl"]);
+        // Both ё spellings' readings join its own.
+        assert.deepStrictEqual(
+          grammar("жене").map((g) => g?.split(", ").sort()),
+          [["dat sg", "loc sg", "prep sg"]],
+        );
+        // Animate and inanimate: both accusatives.
+        assert.deepStrictEqual(grammar("робота"), ["acc sg"]);
+        assert.deepStrictEqual(grammar("робот"), ["acc sg"]);
+        assert.deepStrictEqual(grammar("читаю"), [null]);
+        assert.deepStrictEqual(grammar("нее"), [
+          "она:gen after-prep, она:acc after-prep",
+        ]);
+        assert.deepStrictEqual(grammar("него"), [
+          "он:gen after-prep, он:acc after-prep",
+        ]);
+      }),
+  );
 });

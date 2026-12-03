@@ -16,7 +16,7 @@ import {
  * is stored as `PRAGMA user_version`. The constants here are mirrored in
  * `spec/dictionary/format.json` (checked by `format.test.ts`).
  */
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 
 /** Universal Dependencies part-of-speech tags (https://universaldependencies.org/u/pos/). */
 export const UD_POS = [
@@ -201,6 +201,11 @@ export const forms = sqliteTable(
     form: text("form").notNull(),
     entryId: integer("entry_id").notNull(),
     source: integer("source").$type<FormSource>().notNull(),
+    /**
+     * What the form is in the entry's grammar (`gen sg, acc sg`), or null;
+     * see `@dict/core/formGrammar`.
+     */
+    grammar: text("grammar"),
   },
   (t) => [primaryKey({ columns: [t.form, t.entryId] })],
 );

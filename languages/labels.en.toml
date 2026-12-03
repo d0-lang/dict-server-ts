@@ -84,3 +84,36 @@ name = "diminutive"
 
 [deb]
 name = "debitive"
+
+# The parts of a form's case label (`dat sg`, `dat`), which `explainFormLabel`
+# names from these: "dative singular".
+
+["form:nom"]
+name = "nominative"
+
+["form:gen"]
+name = "genitive"
+
+["form:dat"]
+name = "dative"
+
+["form:acc"]
+name = "accusative"
+
+["form:ins"]
+name = "instrumental"
+
+["form:prep"]
+name = "prepositional"
+
+["form:loc"]
+name = "locative"
+
+["form:part"]
+name = "partitive"
+
+["form:sg"]
+name = "singular"
+
+["form:pl"]
+name = "plural"

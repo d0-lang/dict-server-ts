@@ -39,6 +39,8 @@ export type FormRow = {
   /** `entries.source_pos`: wiktextract's part of speech (`prefix`, `syllable`, ...). */
   readonly sourcePos: string;
   readonly source: number;
+  /** `forms.grammar`: what the form is in the entry's grammar (`dat sg`). */
+  readonly grammar: string | null;
 };
 
 /**
@@ -104,7 +106,7 @@ const queryFormRows = (
 ): ReadonlyArray<FormRow> =>
   db.$client
     .query<FormRow, [string, number]>(
-      `SELECT e.id AS id, e.lemma AS lemma, e.pos AS pos, e.source_pos AS sourcePos, f.source AS source FROM forms f JOIN entries e ON e.id = f.entry_id
+      `SELECT e.id AS id, e.lemma AS lemma, e.pos AS pos, e.source_pos AS sourcePos, f.source AS source, f.grammar AS grammar FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND f.source <> ${FormSource.Abbreviation}
          AND ${notAnAcronym("?1", "?2", `o.source <> ${FormSource.Abbreviation}`)}
        ORDER BY

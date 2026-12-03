@@ -3,7 +3,9 @@ import {
   CONSTRUCTION_SOURCE_POS,
 } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import { parseReadings, readingLabels } from "@dict/core/formGrammar";
 import {
+  explainFormLabel,
   explainLabel,
   readLabels,
   type LabelExplanation,
@@ -72,10 +74,34 @@ export const pairLabels = (
   ) {
     shown.add(CONSTRUCTION_LABEL);
   }
+  const forms = formLabelsOf(db, language);
   return Object.fromEntries(
-    [...shown].sort().flatMap((label) => {
-      const explanation = explainLabel(explanations, label);
+    [...shown, ...forms].sort().flatMap((label) => {
+      const explanation = forms.has(label)
+        ? explainFormLabel(explanations, label)
+        : explainLabel(explanations, label);
       return explanation === undefined ? [] : [[label, explanation]];
     }),
+  );
+};
+
+/** The case labels the file's forms can show (`gen sg`, `dat`). */
+const formLabelsOf = (
+  db: DictionaryDb,
+  language: Language,
+): ReadonlySet<string> => {
+  const settings = language.formGrammar;
+  if (settings === undefined) return new Set();
+  const numbers = new Set(Object.values(settings.numbers));
+  const order = Object.values(settings.cases);
+  return new Set(
+    db.$client
+      .query<{ grammar: string }, []>(
+        "SELECT DISTINCT grammar FROM forms WHERE grammar IS NOT NULL",
+      )
+      .all()
+      .flatMap(({ grammar }) =>
+        readingLabels(parseReadings(grammar, numbers), order),
+      ),
   );
 };

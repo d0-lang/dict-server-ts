@@ -1,11 +1,14 @@
 import { compoundRules } from "./features/compounds/split.ts";
 import { abbreviationEntryIds } from "./features/abbreviations.ts";
-import { constructionHits as constructionHitsOf } from "./features/constructions.ts";
+import {
+  type CardHit,
+  constructionHits as constructionHitsOf,
+} from "./features/constructions.ts";
 import { hyphenEntryIds } from "./features/hyphenWords.ts";
 import { phraseEntryIds } from "./features/phrases/match.ts";
 import { separableEntryIds } from "./features/separableVerbs.ts";
 import { analyzedLookup } from "./features/analyzedWords/lookup.ts";
-import { CONSTRUCTION_LABEL } from "@dict/core/constructions";
+import { CONSTRUCTION_LABEL, nounGloss } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import {
@@ -18,6 +21,7 @@ import { findEntriesWithCompounds } from "./features/compounds/lookup.ts";
 import { elidedResult } from "./features/elision.ts";
 import { negatedResult } from "./features/negationPrefix.ts";
 import { orderByNeighbours } from "./features/neighbours.ts";
+import { narrowedByPreposition } from "./features/prepositionCase.ts";
 import {
   capitalisedInside,
   capitalisedNext,
@@ -41,8 +45,8 @@ import { articleLookup, presentResult } from "./headword.ts";
  *   clicked piece is part of, and the phrases and constructions around it.
  * - Otherwise, the features of a language written with spaces: the
  *   construction card and the phrases the word is part of, the abbreviation or hyphen-joined word it is a piece
- *   of, the separable verb it belongs to, and its neighbours' say in the
- *   order of its own entries.
+ *   of, the separable verb it belongs to, its neighbours' say in the
+ *   order of its own entries, and the preposition's in their case.
  *
  * The two never call each other (`paths.test.ts`), so a change for one kind
  * of language leaves the other alone. Which features a language uses, and
@@ -122,6 +126,24 @@ const contextLookup = (
   return spacedLookup(db, language, word, context, at);
 };
 
+/** A card's entry with the noun of its slot: headword and first gloss. */
+const nounCard = (entry: LookupEntry, hit: CardHit): Partial<LookupEntry> => {
+  if (hit.noun === undefined) return {};
+  const [first, ...rest] = entry.senses;
+  return {
+    lemma: hit.noun.lemma,
+    senses: [
+      {
+        ...first!,
+        glosses: first!.glosses.map((gloss) =>
+          nounGloss(gloss, hit.noun!.name),
+        ),
+      },
+      ...rest,
+    ],
+  };
+};
+
 /**
  * The entries for `word` in `context`, in a language written with spaces:
  * the entries that match the sentence come first: the construction card the
@@ -145,20 +167,27 @@ const spacedLookup = (
     language.context.capitalNouns &&
     capitalisedInside(context, tokens, clicked);
   // The word's own entries, ordered by its neighbours where the language
-  // says how (`je passe` opens on `passer`).
-  const base = orderByNeighbours(
+  // says how (`je passe` opens on `passer`), their case narrowed by a
+  // preposition before (`у брата`: genitive).
+  const base = narrowedByPreposition(
     db,
     language,
-    word,
     tokens,
     clicked,
-    ownEntries(db, language, word, {
-      capitalInside,
-      capitalNext: capitalInside && capitalisedNext(tokens, clicked),
-      nominalized:
-        capitalInside &&
-        preceded(tokens, clicked, new Set(language.context.nominalizers)),
-    }),
+    orderByNeighbours(
+      db,
+      language,
+      word,
+      tokens,
+      clicked,
+      ownEntries(db, language, word, {
+        capitalInside,
+        capitalNext: capitalInside && capitalisedNext(tokens, clicked),
+        nominalized:
+          capitalInside &&
+          preceded(tokens, clicked, new Set(language.context.nominalizers)),
+      }),
+    ),
   );
 
   const among = (hits: ReadonlyArray<ContextHit>) => (hit: ContextHit) =>
@@ -194,9 +223,13 @@ const spacedLookup = (
       hits.map((hit) => hit.id),
     ).map((entry, i) => ({
       ...entry,
-      // A card says what it is (`languages/<lang>/labels.toml`).
+      // A card says what it is (`languages/<lang>/labels.toml`), and with a
+      // noun in its slot, says it of the noun (`брату нравится`, `брат likes`).
       ...(i < constructionHits.length
-        ? { labels: [...(entry.labels ?? []), CONSTRUCTION_LABEL] }
+        ? {
+            labels: [...(entry.labels ?? []), CONSTRUCTION_LABEL],
+            ...nounCard(entry, constructionHits[i]!),
+          }
         : {}),
       match: matchStrings(context, tokens, hits[i]!.tokens),
     })),

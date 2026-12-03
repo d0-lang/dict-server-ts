@@ -36,4 +36,13 @@ describe("pairLabels", () => {
     const labels = pairLabels(russian, languageOf("ru_en"));
     assert.strictEqual(labels["construction"]!.name, "construction");
   });
+
+  it("explains each case label", () => {
+    const labels = pairLabels(russian, languageOf("ru_en"));
+    assert.strictEqual(labels["acc sg"]!.name, "accusative singular");
+    assert.include(labels["acc sg"]!.text!, "вижу брата");
+    assert.strictEqual(labels["gen sg"]!.name, "genitive singular");
+    assert.strictEqual(labels["dat"]!.name, "dative");
+    assert.isUndefined(labels["+gen"]);
+  });
 });
