@@ -58,6 +58,8 @@ type Prepared = {
   readonly slotForm: SlotForm;
   /** `он gen`: the person has a form for after a preposition in that case (`него`). */
   readonly afterPreposition: ReadonlySet<string>;
+  /** Each entry's nominative plurals (`братья`): what a plural noun in a slot is called. */
+  readonly plurals: ReadonlyMap<number, ReadonlyArray<string>>;
   readonly cards: ReadonlyArray<PreparedCard>;
 };
 
@@ -126,6 +128,7 @@ export const preparedOf = (
         ),
       ),
     ),
+    plurals: nominativePlurals(db, language),
     cards: file.card.map((card) => ({
       card,
       before: card.before === undefined ? undefined : fold(card.before),
@@ -257,7 +260,8 @@ export const constructionHits = (
       noun: {
         form: filled.proper ? text : text.toLowerCase(),
         name: plural
-          ? (nominative(db, filled.id, language, true) ?? text)
+          ? (closest(ready.plurals.get(filled.id), text.toLowerCase()) ??
+            unstressed(filled.lemma))
           : unstressed(filled.lemma),
       },
     };
@@ -391,26 +395,64 @@ const singular = (language: Language) =>
 const unstressed = (word: string) =>
   word.normalize("NFD").replace(/[̀́]/gu, "").normalize("NFC");
 
-/** The entry's nominative plural (`бра́тья`), as its forms row spells it. */
-const nominative = (
+/**
+ * Each entry's nominative plurals (`братья`), read once: `forms` has no index
+ * by entry, so asking per lookup scans the whole table. A form in another
+ * script than its lemma (`brátʹja`, a table's transliteration) is not one. A
+ * noun without one is plural only (`лю́ди`), and its lemma is its name.
+ */
+const nominativePlurals = (
   db: DictionaryDb,
-  id: number,
   language: Language,
-  plural: boolean,
-): string | undefined => {
+): ReadonlyMap<number, ReadonlyArray<string>> => {
   const grammar = language.formGrammar;
-  if (grammar === undefined) return undefined;
-  const kase = grammar.cases["nominative"];
-  const number = grammar.numbers[plural ? "plural" : "singular"];
-  if (kase === undefined || number === undefined) return undefined;
-  return (
-    db.$client
-      .query<{ form: string }, [number, string]>(
-        `SELECT form FROM forms WHERE entry_id = ?1 AND source = ${FormSource.Inflection}
-         AND (', ' || grammar || ', ') LIKE '%, ' || ?2 || ', %' LIMIT 1`,
-      )
-      .get(id, `${kase} ${number}`)?.form ?? undefined
+  const kase = grammar?.cases["nominative"];
+  const number = grammar?.numbers["plural"];
+  const plurals = new Map<number, Array<string>>();
+  if (kase === undefined || number === undefined) return plurals;
+  const rows = db.$client
+    .query<{ id: number; lemma: string; form: string }, [string]>(
+      `SELECT f.entry_id AS id, e.lemma AS lemma, f.form AS form FROM forms f JOIN entries e ON e.id = f.entry_id
+       WHERE f.source = ${FormSource.Inflection} AND e.pos IN ('NOUN', 'PROPN')
+         AND (', ' || f.grammar || ', ') LIKE '%, ' || ?1 || ', %'`,
+    )
+    .all(`${kase} ${number}`);
+  for (const row of rows) {
+    if (!sameScript(row.lemma, row.form)) continue;
+    const known = plurals.get(row.id);
+    if (known === undefined) plurals.set(row.id, [row.form]);
+    else known.push(row.form);
+  }
+  return plurals;
+};
+
+/**
+ * Of a noun's nominative plurals, the one that shares most letters at the
+ * start with its form in the sentence, then the one closest to it in length:
+ * `сыновьям` is `сыновья`, `сынам` `сыны`.
+ */
+const closest = (
+  plurals: ReadonlyArray<string> | undefined,
+  form: string,
+): string | undefined => {
+  const shared = (plural: string) => {
+    let n = 0;
+    while (n < plural.length && plural[n] === form[n]) n++;
+    return n;
+  };
+  const distance = (plural: string) => Math.abs(plural.length - form.length);
+  return plurals?.reduce((best, plural) =>
+    shared(plural) - shared(best) > 0 ||
+    (shared(plural) === shared(best) && distance(plural) < distance(best))
+      ? plural
+      : best,
   );
+};
+
+/** `form` is written in the script of `lemma`'s first letter. */
+const sameScript = (lemma: string, form: string): boolean => {
+  const latin = /\p{Script=Latin}/u;
+  return latin.test(lemma.charAt(0)) === latin.test(form);
 };
 
 type Found = {

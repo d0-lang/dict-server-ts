@@ -178,6 +178,20 @@ describe("construction cards", () => {
       gloss: "брат has",
       match: ["У большого брата есть"],
     });
+    // A plural noun is called by its nominative plural: of two, the one
+    // like its form in the sentence; a noun with only a plural by its lemma.
+    assert.strictEqual(
+      card("нравится", "Сыновьям нравится футбол.")?.gloss,
+      "сыновья like",
+    );
+    assert.strictEqual(
+      card("нравится", "Сынам нравится футбол.")?.gloss,
+      "сыны like",
+    );
+    assert.strictEqual(
+      card("нравится", "Людям нравится футбол.")?.gloss,
+      "люди like",
+    );
     // Not a noun in another case: `брат` is no dative.
     assert.strictEqual(lemma("нравится", "Брат нравится всем."), undefined);
   });
