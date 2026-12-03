@@ -4,6 +4,7 @@ import {
   type ConstructionCard,
   type Constructions,
   constructionLemma,
+  constructionsFile,
   constructionWords,
   type PronounLine,
   pronounForms,
@@ -87,6 +88,14 @@ export const pronounLines = (
       readings: parseReadings(row.grammar, numbers),
     }));
 
+/** Whether the dictionary was imported with construction cards. */
+const hasCards = (db: DictionaryDb): boolean =>
+  db.$client
+    .query<{ one: number }, [string]>(
+      "SELECT 1 AS one FROM entries WHERE source_pos = ? LIMIT 1",
+    )
+    .get(CONSTRUCTION_SOURCE_POS) !== null;
+
 /**
  * The language's cards, read and prepared once per dictionary; the server
  * calls it at startup, so an invalid file, or one whose persons the grammar
@@ -100,6 +109,18 @@ export const preparedOf = (
   if (known !== undefined) return known ?? undefined;
   const file = readConstructions(language.code);
   if (file === undefined || language.formGrammar === undefined) {
+    // A dictionary imported with cards needs them to show them: without the
+    // file (left out of an image), the server stops instead of quietly
+    // showing none.
+    if (hasCards(db)) {
+      throw new Error(
+        `the dictionary has construction cards, but ${
+          file === undefined
+            ? `there is no ${constructionsFile(language.code)}`
+            : `languages/${language.code}/language.toml has no formGrammar`
+        }`,
+      );
+    }
     prepared.set(db, null);
     return undefined;
   }
