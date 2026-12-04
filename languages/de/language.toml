@@ -76,3 +76,10 @@ nounLinkers = ["s", "es"]
 # noun tables (`pos`), so nouns get no case labels.
 cases = { dative = "dat" }
 pos = []
+# A plural noun form is labelled: German plurals change the word in ways a
+# reader can't guess (Kind → Kinder, Haus → Häuser, Mutter → Mütter), and
+# without the label `Kinder` reads as "child". Not `pl`: that is "plural
+# only", on `Eltern`. A form that is singular too (`Lehrer`) gets none.
+[[formGrammar.tagged]]
+pos = ["noun"]
+tags = { plural = "plural" }

@@ -1303,6 +1303,34 @@
             "type": "string"
           },
           "description": "Cases (keys of `cases`) a form isn't labelled with where it is the nominative of the same number too: Polish `psy` \"dogs\" is the vocative plural as well, as every nominative plural is, which tells a reader nothing; `kobieto` \"woman!\" stays `voc sg`."
+        },
+        "tagged": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pos": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "wiktextract parts of speech whose table forms get these labels (`noun`)."
+              },
+              "tags": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Wiktionary tags and the label a form with one shows (`{ plural = \"plural\" }`). A label must not be one the language's headwords show for something else (German `pl` is \"plural only\", on `Eltern`)."
+              }
+            },
+            "required": [
+              "pos",
+              "tags"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Labels with no case on a part of speech's table forms, from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets them only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none."
         }
       },
       "required": [

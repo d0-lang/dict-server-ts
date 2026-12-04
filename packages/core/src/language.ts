@@ -1007,6 +1007,24 @@ const FormGrammar = doc(
       ),
       [],
     ),
+    tagged: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            pos: doc(
+              strings,
+              "wiktextract parts of speech whose table forms get these labels (`noun`).",
+            ),
+            tags: doc(
+              Schema.Record(Schema.String, Schema.String),
+              'Wiktionary tags and the label a form with one shows (`{ plural = "plural" }`). A label must not be one the language\'s headwords show for something else (German `pl` is "plural only", on `Eltern`).',
+            ),
+          }),
+        ),
+        "Labels with no case on a part of speech's table forms, from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets them only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none.",
+      ),
+      [],
+    ),
   }),
   "Case and number on forms (`forms.grammar`): a noun's table forms from Wiktionary's tags, a grammar word's from its grammar-file line. A lookup shows them as labels (`dat sg`), a preposition before the word narrows them, and construction cards fill their slots by case. Leave the table out for none.",
 );

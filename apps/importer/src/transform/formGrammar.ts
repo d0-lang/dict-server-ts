@@ -14,6 +14,24 @@ export type FormReading = {
 const NOMINATIVE = "nominative";
 
 /**
+ * The rows of a page's tables the entry keeps (`keep`), not those of a
+ * historical stage's table (`historicalTables`).
+ */
+const tableRows = (
+  rules: LanguageRules,
+  rawForms: ReadonlyArray<WiktextractForm>,
+  keep: (form: WiktextractForm) => boolean,
+): ReadonlyArray<WiktextractForm> => {
+  let historical = false;
+  return rawForms.filter((form) => {
+    if ((form.tags ?? []).includes("inflection-template")) {
+      historical = (rules.historicalTables ?? []).includes(form.form);
+    }
+    return form.source !== undefined && !historical && keep(form);
+  });
+};
+
+/**
  * The case and number of each form a noun's table lists (`formGrammar`):
  * `бра́ту` is `dat sg`. Only table rows the entry keeps (`keep`: the headword
  * line gives a case without its number), only forms the entry keeps
@@ -37,13 +55,7 @@ export const tableReadings = (
   if (grammar === undefined || !grammar.pos.includes(pos)) return [];
   const animacy = parseFeatures(features ?? "")["Animacy"] ?? [];
   const lemmaKey = lookupKey(lemma);
-  let historical = false;
-  const rows = rawForms.filter((form) => {
-    if ((form.tags ?? []).includes("inflection-template")) {
-      historical = (rules.historicalTables ?? []).includes(form.form);
-    }
-    return form.source !== undefined && !historical && keep(form);
-  });
+  const rows = tableRows(rules, rawForms, keep);
   const numberOf = (tags: ReadonlyArray<string>) =>
     tags.find((tag) => grammar.numbers[tag] !== undefined);
   const nominatives = new Set(
@@ -84,4 +96,67 @@ export const tableReadings = (
     seen.add(`${key}\u0000${text}`);
     return [{ form: key, reading: text }];
   });
+};
+
+/**
+ * The labels with no case a part of speech's table forms get
+ * (`formGrammar.tagged`): German `Kinder` is `=plural` of `Kind`. A form gets
+ * them only where every table row spelling it has one of the tags, so
+ * `Lehrer`, singular too, gets none, and neither does `Menschen`, the only
+ * genitive singular of `Mensch`. A row that is one of its cell's spellings
+ * (rows with the same tags) doesn't count against it: `Freunde`, the old
+ * dative singular beside `Freund`, and `Frauen`, the genitive singular of an
+ * old second table beside `Frau`, are plurals. The lemma gets none, and
+ * neither does a form the entry doesn't keep.
+ */
+export const taggedReadings = (
+  rules: LanguageRules,
+  lemma: string,
+  pos: string,
+  rawForms: ReadonlyArray<WiktextractForm>,
+  forms: ReadonlySet<string>,
+  keep: (form: WiktextractForm) => boolean,
+): ReadonlyArray<FormReading> => {
+  const labelOf = (rules.formGrammar?.tagged ?? [])
+    .filter((set) => set.pos.includes(pos))
+    .reduce<Record<string, string>>(
+      (all, set) => ({ ...all, ...set.tags }),
+      {},
+    );
+  if (Object.keys(labelOf).length === 0) return [];
+  const lemmaKey = lookupKey(lemma);
+  const rows = tableRows(rules, rawForms, keep);
+  const cellOf = (row: WiktextractForm) =>
+    [...(row.tags ?? [])].sort().join(" ");
+  /** A cell (its tags) -> the forms spelling it. */
+  const spellings = new Map<string, Set<string>>();
+  for (const row of rows) {
+    const cell = cellOf(row);
+    spellings.set(
+      cell,
+      (spellings.get(cell) ?? new Set()).add(lookupKey(row.form)),
+    );
+  }
+  /** form -> its rows' labels, or null where a row spelling it has none. */
+  const labels = new Map<string, Array<string> | null>();
+  for (const row of rows) {
+    const key = lookupKey(row.form);
+    if (key === lemmaKey || !forms.has(key)) continue;
+    const label = (row.tags ?? [])
+      .map((tag) => labelOf[tag])
+      .find((l) => l !== undefined);
+    const known = labels.get(key);
+    if (label === undefined) {
+      if (spellings.get(cellOf(row))!.size === 1) labels.set(key, null);
+    } else if (known === undefined) labels.set(key, [label]);
+    else if (known !== null && !known.includes(label)) known.push(label);
+  }
+  return [...labels].flatMap(([form, list]) =>
+    list === null
+      ? []
+      : list.map((label) => ({
+          form,
+          reading: formatReading({ label, tags: [] }),
+        })),
+  );
 };

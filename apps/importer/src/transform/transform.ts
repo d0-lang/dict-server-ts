@@ -1,4 +1,8 @@
-import { type FormReading, tableReadings } from "./formGrammar.ts";
+import {
+  type FormReading,
+  tableReadings,
+  taggedReadings,
+} from "./formGrammar.ts";
 import {
   featuresOfTags,
   FEATURE_POS,
@@ -1043,15 +1047,27 @@ export const transformEntry = (
     }
   }
   const features = lineFeatures(rules, raw, toUdPos(raw.pos));
-  const formReadings = tableReadings(
-    rules,
-    lemma,
-    raw.pos,
-    rawForms,
-    new Set(forms),
-    features,
-    (form) => keepForm(rules, lemma, form, false, raw.pos),
-  );
+  const keepTableForm = (form: WiktextractForm) =>
+    keepForm(rules, lemma, form, false, raw.pos);
+  const formReadings = [
+    ...tableReadings(
+      rules,
+      lemma,
+      raw.pos,
+      rawForms,
+      new Set(forms),
+      features,
+      keepTableForm,
+    ),
+    ...taggedReadings(
+      rules,
+      lemma,
+      raw.pos,
+      rawForms,
+      new Set(forms),
+      keepTableForm,
+    ),
+  ];
   // A page without a table (`arhitektūra`) gets the forms `declensions`
   // spells, kept, like declined participles, only where no other entry has them.
   const participles = [

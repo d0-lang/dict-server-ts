@@ -11,6 +11,9 @@
  *   grammar words;
  * - tags that say where the form stands (`after-prep` on `него`: only after
  *   a preposition, where `его` isn't used).
+ *
+ * A reading may instead be a label of its own, after `=`, for a form whose
+ * label is no case (`formGrammar.tagged`): German `Kinder` is `=plural`.
  */
 
 export type Reading = {
@@ -22,6 +25,8 @@ export type Reading = {
   readonly takes?: string;
   readonly number?: string;
   readonly tags: ReadonlyArray<string>;
+  /** A label with no case (`plural` on German `Kinder`): the reading is only that. */
+  readonly label?: string;
 };
 
 /** Tag of a pronoun form used only after a preposition (`него`, `у него`). */
@@ -29,13 +34,17 @@ export const AFTER_PREPOSITION = "after-prep";
 
 /** `reading` as `forms.grammar` writes it: `я:dat`, `gen sg`, `+gen`. */
 export const formatReading = (reading: Reading): string =>
-  [
-    `${reading.of === undefined ? "" : `${reading.of}:`}${
-      reading.takes === undefined ? (reading.case ?? "") : `+${reading.takes}`
-    }`,
-    ...(reading.number === undefined ? [] : [reading.number]),
-    ...reading.tags,
-  ].join(" ");
+  reading.label !== undefined
+    ? `=${reading.label}`
+    : [
+        `${reading.of === undefined ? "" : `${reading.of}:`}${
+          reading.takes === undefined
+            ? (reading.case ?? "")
+            : `+${reading.takes}`
+        }`,
+        ...(reading.number === undefined ? [] : [reading.number]),
+        ...reading.tags,
+      ].join(" ");
 
 /** The readings `grammar` holds; `numbers` are the language's number labels. */
 export const parseReadings = (
@@ -44,7 +53,8 @@ export const parseReadings = (
 ): ReadonlyArray<Reading> =>
   grammar === null || grammar === undefined || grammar === ""
     ? []
-    : grammar.split(", ").map((text) => {
+    : grammar.split(", ").map((text): Reading => {
+        if (text.startsWith("=")) return { label: text.slice(1), tags: [] };
         const [head = "", ...rest] = text.split(" ");
         const colon = head.indexOf(":");
         const of = colon < 0 ? undefined : head.slice(0, colon);
@@ -69,8 +79,9 @@ export const formatReadings = (readings: ReadonlyArray<Reading>): string =>
 /**
  * The labels a form's readings show next to its headword, one per reading
  * with a case, in `caseOrder`: `nom pl`, `gen sg`, `acc pl` for `го́да`, `dat`
- * and `prep` for `мне`. What a preposition takes (`+gen`) is no label: its
- * senses show it.
+ * and `prep` for `мне`; then the labels with no case, in the order given
+ * (`plural`). What a preposition takes (`+gen`) is no label: its senses show
+ * it.
  */
 export const readingLabels = (
   readings: ReadonlyArray<Reading>,
@@ -89,10 +100,11 @@ export const readingLabels = (
         ],
   );
   return [
-    ...new Set(
-      labels
+    ...new Set([
+      ...labels
         .sort((a, b) => caseOrder.indexOf(a.kase) - caseOrder.indexOf(b.kase))
         .map(({ label }) => label),
-    ),
+      ...readings.flatMap((r) => (r.label === undefined ? [] : [r.label])),
+    ]),
   ];
 };
