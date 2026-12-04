@@ -205,4 +205,56 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(hablara, [null]);
       }),
   );
+  it.effect(
+    "labels an Italian verb's unmarked spellings, not a form that is a subjunctive too",
+    () =>
+      Effect.gen(function* () {
+        const [dicevo, direi, direbbe, diceste] = yield* grammarOf(
+          "it",
+          {
+            lang: "Italian",
+            word: "dire",
+            pos: "verb",
+            senses: [{ glosses: ["to say"] }],
+            forms: [
+              cell("it-conj", "inflection-template"),
+              cell("dire", "infinitive"),
+              cell("dìco", "first-person", "indicative", "present", "singular"),
+              cell(
+                "dicévo",
+                "first-person",
+                "imperfect",
+                "indicative",
+                "singular",
+              ),
+              cell("dirèi", "conditional", "first-person", "singular"),
+              cell("dirèbbe", "conditional", "singular", "third-person"),
+              cell("dirébbe", "conditional", "singular", "third-person"),
+              cell(
+                "dicéste",
+                "historic",
+                "indicative",
+                "past",
+                "plural",
+                "second-person",
+              ),
+              cell(
+                "dicéste",
+                "imperfect",
+                "plural",
+                "second-person",
+                "subjunctive",
+              ),
+            ],
+          },
+          ["dicevo", "direi", "direbbe", "diceste"],
+        );
+        assert.deepStrictEqual(dicevo, ["=past"]);
+        assert.deepStrictEqual(direi, ["=conditional"]);
+        // Two marks, one spelling.
+        assert.deepStrictEqual(direbbe, ["=conditional"]);
+        // Past historic and imperfect subjunctive alike.
+        assert.deepStrictEqual(diceste, [null]);
+      }),
+  );
 });

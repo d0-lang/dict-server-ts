@@ -3,6 +3,7 @@ import { formatReading, type Reading } from "@dict/core/formGrammar";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { WiktextractForm } from "../source/wiktextract.ts";
 import type { LanguageRules } from "./languages.ts";
+import { withoutInnerStress } from "./stress.ts";
 
 /** A form of an entry and one thing it is in the grammar (`gen sg`). */
 export type FormReading = {
@@ -138,26 +139,33 @@ export const taggedReadings = (
   );
   const cellOf = (row: WiktextractForm) =>
     [...(row.tags ?? [])].sort().join(" ");
+  // Italian tables write stress marks texts don't (`dicévo`): a row labels
+  // its unmarked spelling too, and `pàrlo` beside `parlo` is one spelling
+  // of its cell, not two.
+  const unmarked = (key: string) =>
+    rules.unmarkedStressForms ? withoutInnerStress(key) : key;
   /** A cell (its tags) -> the forms spelling it. */
   const spellings = new Map<string, Set<string>>();
   for (const row of rows) {
     const cell = cellOf(row);
     spellings.set(
       cell,
-      (spellings.get(cell) ?? new Set()).add(lookupKey(row.form)),
+      (spellings.get(cell) ?? new Set()).add(unmarked(lookupKey(row.form))),
     );
   }
   /** form -> its rows' labels, or null where a row spelling it has none. */
   const labels = new Map<string, Array<string> | null>();
   for (const row of rows) {
-    const key = lookupKey(row.form);
-    if (key === lemmaKey || !forms.has(key)) continue;
     const label = labelOf(row);
-    const known = labels.get(key);
-    if (label === undefined) {
-      if (spellings.get(cellOf(row))!.size === 1) labels.set(key, null);
-    } else if (known === undefined) labels.set(key, [label]);
-    else if (known !== null && !known.includes(label)) known.push(label);
+    const marked = lookupKey(row.form);
+    for (const key of new Set([marked, unmarked(marked)])) {
+      if (key === lemmaKey || !forms.has(key)) continue;
+      const known = labels.get(key);
+      if (label === undefined) {
+        if (spellings.get(cellOf(row))!.size === 1) labels.set(key, null);
+      } else if (known === undefined) labels.set(key, [label]);
+      else if (known !== null && !known.includes(label)) known.push(label);
+    }
   }
   return [...labels].flatMap(([form, list]) =>
     list === null
