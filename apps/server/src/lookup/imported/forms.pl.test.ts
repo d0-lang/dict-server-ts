@@ -19,6 +19,40 @@ const cell = (form: string, ...tags: ReadonlyArray<string>) => ({
 
 const template = (name: string) => cell(name, "inflection-template");
 
+/** A cell of a verb's conjugation table. */
+const conjugated = (form: string, ...tags: ReadonlyArray<string>) => ({
+  form,
+  tags,
+  source: "conjugation",
+});
+
+/** `forms.grammar` of each of `forms`, after importing `entry` as `lang`. */
+const grammarOf = (lang: string, entry: object, forms: ReadonlyArray<string>) =>
+  Effect.gen(function* () {
+    const dir = yield* tempDir;
+    const input = join(dir, `${lang}.jsonl`);
+    const out = join(dir, `${lang}_en.sqlite`);
+    yield* Effect.promise(() =>
+      writeFile(input, JSON.stringify({ lang_code: lang, ...entry }) + "\n"),
+    );
+    yield* importWiktextract({
+      grammar: [],
+      constructions: [],
+      lang,
+      input,
+      out,
+    });
+    const db = yield* openDictionary(out);
+    return forms.map((form) =>
+      db.$client
+        .query<{ grammar: string | null }, [string]>(
+          "SELECT grammar FROM forms WHERE form = ?",
+        )
+        .all(form)
+        .map((row) => row.grammar),
+    );
+  });
+
 describe("importWiktextract", () => {
   it.effect(
     "stores the case and number of Polish table forms: a vocative only where it isn't the nominative, none from the Middle Polish table",
@@ -90,5 +124,90 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(grammar("okno"), ["nom sg, acc sg"]);
         assert.deepStrictEqual(grammar("oknie"), ["loc sg"]);
       }),
+  );
+  it.effect(
+    "labels a Polish verb's past forms, not its present, future or conditional",
+    () =>
+      Effect.gen(function* () {
+        const [byłam, byli, jestem, będę, byłbym, będący] = yield* grammarOf(
+          "pl",
+          {
+            lang: "Polish",
+            word: "być",
+            pos: "verb",
+            senses: [{ glosses: ["to be"] }],
+            forms: [
+              conjugated("l", "inflection-template"),
+              conjugated("być", "infinitive"),
+              conjugated("jestem", "first-person", "present", "singular"),
+              conjugated(
+                "byłam",
+                "feminine",
+                "first-person",
+                "past",
+                "singular",
+              ),
+              conjugated("byli", "past", "plural", "third-person", "virile"),
+              conjugated("będę", "first-person", "future", "singular"),
+              conjugated(
+                "byłbym",
+                "conditional",
+                "first-person",
+                "masculine",
+                "singular",
+              ),
+              conjugated(
+                "będący",
+                "active",
+                "adjectival",
+                "masculine",
+                "participle",
+              ),
+            ],
+          },
+          ["byłam", "byli", "jestem", "będę", "byłbym", "będący"],
+        );
+        assert.deepStrictEqual(byłam, ["=past"]);
+        assert.deepStrictEqual(byli, ["=past"]);
+        assert.deepStrictEqual(jestem, [null]);
+        assert.deepStrictEqual(będę, [null]);
+        assert.deepStrictEqual(byłbym, [null]);
+        assert.deepStrictEqual(będący, [null]);
+      }),
+  );
+  it.effect("labels a Polish reflexive verb's past forms too", () =>
+    Effect.gen(function* () {
+      const [lubiła, lubię] = yield* grammarOf(
+        "pl",
+        {
+          lang: "Polish",
+          word: "lubić",
+          pos: "verb",
+          senses: [
+            { glosses: ["to like"], raw_glosses: ["to like"] },
+            {
+              glosses: ["to like each other"],
+              raw_glosses: ["(reflexive with się) to like each other"],
+            },
+          ],
+          forms: [
+            conjugated("l", "inflection-template"),
+            conjugated("lubić", "infinitive"),
+            conjugated("lubię", "first-person", "present", "singular"),
+            conjugated(
+              "lubiła",
+              "feminine",
+              "past",
+              "singular",
+              "third-person",
+            ),
+          ],
+        },
+        ["lubiła", "lubię"],
+      );
+      // `lubić` and `lubić się` alike.
+      assert.deepStrictEqual(lubiła, ["=past", "=past"]);
+      assert.deepStrictEqual(lubię, [null, null]);
+    }),
   );
 });

@@ -15,6 +15,40 @@ const tempDir = Effect.acquireRelease(
 const lemmas = (db: Parameters<typeof findEntriesByForm>[0], word: string) =>
   findEntriesByForm(db, word).map((e) => `${e.lemma}/${e.pos}`);
 
+/** A cell of a verb's conjugation table. */
+const conjugated = (form: string, ...tags: ReadonlyArray<string>) => ({
+  form,
+  tags,
+  source: "conjugation",
+});
+
+/** `forms.grammar` of each of `forms`, after importing `entry` as `lang`. */
+const grammarOf = (lang: string, entry: object, forms: ReadonlyArray<string>) =>
+  Effect.gen(function* () {
+    const dir = yield* tempDir;
+    const input = join(dir, `${lang}.jsonl`);
+    const out = join(dir, `${lang}_en.sqlite`);
+    yield* Effect.promise(() =>
+      writeFile(input, JSON.stringify({ lang_code: lang, ...entry }) + "\n"),
+    );
+    yield* importWiktextract({
+      grammar: [],
+      constructions: [],
+      lang,
+      input,
+      out,
+    });
+    const db = yield* openDictionary(out);
+    return forms.map((form) =>
+      db.$client
+        .query<{ grammar: string | null }, [string]>(
+          "SELECT grammar FROM forms WHERE form = ?",
+        )
+        .all(form)
+        .map((row) => row.grammar),
+    );
+  });
+
 describe("importWiktextract", () => {
   it.effect(
     "indexes Russian forms without stress, with е for ё, abbreviations without spaces, and without misparsed tables",
@@ -245,6 +279,32 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(grammar("него"), [
           "он:gen after-prep, он:acc after-prep",
         ]);
+      }),
+  );
+  it.effect(
+    "labels a Russian verb's past forms, not its participles, tagged past too",
+    () =>
+      Effect.gen(function* () {
+        const [сделал, сделанный, сделав] = yield* grammarOf(
+          "ru",
+          {
+            lang: "Russian",
+            word: "сде́лать",
+            pos: "verb",
+            senses: [{ glosses: ["to do"] }],
+            forms: [
+              conjugated("ru-conj", "inflection-template"),
+              conjugated("сде́лать", "infinitive"),
+              conjugated("сде́лал", "masculine", "past", "singular"),
+              conjugated("сде́ланный", "participle", "passive", "past"),
+              conjugated("сде́лав", "adverbial", "participle", "past"),
+            ],
+          },
+          ["сделал", "сделанный", "сделав"],
+        );
+        assert.deepStrictEqual(сделал, ["=past"]);
+        assert.deepStrictEqual(сделанный, [null]);
+        assert.deepStrictEqual(сделав, [null]);
       }),
   );
 });
