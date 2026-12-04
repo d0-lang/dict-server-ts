@@ -110,4 +110,99 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(сделав, [null]);
       }),
   );
+  it.effect(
+    "labels a Spanish verb's past, future, conditional and past participle, not a form that is present too",
+    () =>
+      Effect.gen(function* () {
+        const [hablé, hablaba, hablaré, hablaría, hablado, hablamos, hablara] =
+          yield* grammarOf(
+            "es",
+            {
+              lang: "Spanish",
+              word: "hablar",
+              pos: "verb",
+              senses: [{ glosses: ["to speak"] }],
+              forms: [
+                cell("es-conj", "inflection-template"),
+                cell("hablar", "infinitive"),
+                cell(
+                  "hablo",
+                  "first-person",
+                  "indicative",
+                  "present",
+                  "singular",
+                ),
+                cell(
+                  "hablamos",
+                  "first-person",
+                  "indicative",
+                  "plural",
+                  "present",
+                ),
+                cell(
+                  "hablé",
+                  "first-person",
+                  "indicative",
+                  "preterite",
+                  "singular",
+                ),
+                cell(
+                  "hablamos",
+                  "first-person",
+                  "indicative",
+                  "plural",
+                  "preterite",
+                ),
+                cell(
+                  "hablaba",
+                  "first-person",
+                  "imperfect",
+                  "indicative",
+                  "singular",
+                ),
+                cell(
+                  "hablara",
+                  "first-person",
+                  "imperfect",
+                  "singular",
+                  "subjunctive",
+                ),
+                cell(
+                  "hablaré",
+                  "first-person",
+                  "future",
+                  "indicative",
+                  "singular",
+                ),
+                cell(
+                  "hablaría",
+                  "conditional",
+                  "first-person",
+                  "indicative",
+                  "singular",
+                ),
+                cell("hablado", "participle", "past"),
+              ],
+            },
+            [
+              "hablé",
+              "hablaba",
+              "hablaré",
+              "hablaría",
+              "hablado",
+              "hablamos",
+              "hablara",
+            ],
+          );
+        assert.deepStrictEqual(hablé, ["=past"]);
+        assert.deepStrictEqual(hablaba, ["=past"]);
+        assert.deepStrictEqual(hablaré, ["=future"]);
+        assert.deepStrictEqual(hablaría, ["=conditional"]);
+        assert.deepStrictEqual(hablado, ["=past participle"]);
+        // Present and preterite alike.
+        assert.deepStrictEqual(hablamos, [null]);
+        // The subjunctive's tenses aren't labelled.
+        assert.deepStrictEqual(hablara, [null]);
+      }),
+  );
 });

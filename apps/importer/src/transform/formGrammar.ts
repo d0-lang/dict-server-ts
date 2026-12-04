@@ -122,10 +122,15 @@ export const taggedReadings = (
     set.pos.includes(pos),
   );
   if (sets.length === 0) return [];
-  const labelOf: Record<string, string> = Object.assign(
-    {},
-    ...sets.map((set) => set.tags),
-  );
+  // A key may name several tags (`imperfect indicative`): a row with all of
+  // them gets its label, the key with the most tags winning.
+  const keys = sets
+    .flatMap((set) => Object.entries(set.tags))
+    .map(([key, label]) => ({ tags: key.split(" "), label }))
+    .sort((a, b) => b.tags.length - a.tags.length);
+  const labelOf = (row: WiktextractForm) =>
+    keys.find(({ tags }) => tags.every((tag) => row.tags?.includes(tag)))
+      ?.label;
   const skip = new Set(sets.flatMap((set) => set.skip));
   const lemmaKey = lookupKey(lemma);
   const rows = tableRows(rules, rawForms, keep).filter(
@@ -147,9 +152,7 @@ export const taggedReadings = (
   for (const row of rows) {
     const key = lookupKey(row.form);
     if (key === lemmaKey || !forms.has(key)) continue;
-    const label = (row.tags ?? [])
-      .map((tag) => labelOf[tag])
-      .find((l) => l !== undefined);
+    const label = labelOf(row);
     const known = labels.get(key);
     if (label === undefined) {
       if (spellings.get(cellOf(row))!.size === 1) labels.set(key, null);

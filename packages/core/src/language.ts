@@ -1017,7 +1017,7 @@ const FormGrammar = doc(
             ),
             tags: doc(
               Schema.Record(Schema.String, Schema.String),
-              'Wiktionary tags and the label a form with one shows (`{ plural = "plural" }`). A label must not be one the language\'s headwords show for something else (German `pl` is "plural only", on `Eltern`).',
+              'Wiktionary tags and the label a form with one shows (`{ plural = "plural" }`). A key may name several tags, all of which the row must have (`"imperfect indicative" = "past"`), and the key with the most tags wins. A label must not be one the language\'s headwords show for something else (German `pl` is "plural only", on `Eltern`).',
             ),
             skip: orDefault(
               doc(

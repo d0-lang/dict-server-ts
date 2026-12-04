@@ -128,3 +128,12 @@ name = "plural"
 
 ["form:past"]
 name = "past"
+
+["form:future"]
+name = "future"
+
+["form:conditional"]
+name = "conditional"
+
+["form:past participle"]
+name = "past participle"

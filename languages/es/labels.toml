@@ -21,3 +21,15 @@ text = "A set pattern that Spanish builds differently from English; its words ar
 
 ["form:dat"]
 text = "To or for whom: me, te, le, nos, os, les. Also the one who likes or feels something: me gusta, nos encanta."
+
+["form:past"]
+text = "The word you clicked is a past-tense form: leí is \"I read\" (leer), estaban \"they were\" (estar). It covers both Spanish pasts, the preterite (fui, hablé) and the imperfect (era, hablaba)."
+
+["form:future"]
+text = "The word you clicked is a future form: ayudarás is \"you will help\" (ayudar)."
+
+["form:conditional"]
+text = "The word you clicked is a conditional form, \"would\": haría is \"I would do\" (hacer)."
+
+["form:past participle"]
+text = "The word you clicked is the verb's past participle: hecho is \"done, made\" (hacer). With haber it makes the perfect: he hecho \"I have done\"; with ser or estar it describes: está hecho \"it is done\"."

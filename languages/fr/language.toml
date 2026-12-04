@@ -73,3 +73,19 @@ noVerbAfter = ["un", "une", "des", "du", "au", "aux", "ce", "cet", "cette", "ces
 # os 6, ï 7, ort 2), so after être or avoir `partie`, `dit`, `mis` and `vue`
 # open on their verb, not the noun.
 participleEndings = ["é", "i", "u", "û", "ï", "is", "it", "int", "ert", "ort", "os", "us"]
+
+[formGrammar]
+# No cases: French nouns don't decline, and its person pronouns get no case
+# labels.
+cases = {}
+pos = []
+
+# A verb's past, future and conditional forms, and its past participle, are
+# labelled (`étions` is `past` of `être`, `allé` `past participle` of
+# `aller`): a reader who doesn't know the endings would read them as the
+# infinitive. Past historic and imperfect are both `past`. Present, person,
+# mood and the subjunctive's tenses aren't labelled. A form that is also a
+# present (`fait`, il fait) gets none.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { "historic past" = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle" }

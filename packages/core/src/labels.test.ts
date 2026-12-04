@@ -75,6 +75,11 @@ describe("label explanations", () => {
     assert.match(explainFormLabel(labels, "gen sg")!.text!, /^Whose/);
     assert.strictEqual(explainFormLabel(labels, "dat")?.name, "dative");
     assert.isUndefined(explainFormLabel(labels, "abl sg"));
+    // A label with no case, named whole.
+    assert.strictEqual(
+      explainFormLabel(readLabels(readLanguage("es")), "past participle")?.name,
+      "past participle",
+    );
     // A name past the protocol's 60 characters is the label itself.
     assert.strictEqual(
       explainFormLabel(
