@@ -1039,6 +1039,14 @@ export const transformEntry = (
   const features = lineFeatures(rules, raw, toUdPos(raw.pos));
   const keepTableForm = (form: WiktextractForm) =>
     keepForm(rules, lemma, form, false, raw.pos);
+  const tagged = taggedReadings(
+    rules,
+    lemma,
+    raw.pos,
+    rawForms,
+    new Set(forms),
+    keepTableForm,
+  );
   const formReadings = [
     ...tableReadings(
       rules,
@@ -1049,14 +1057,7 @@ export const transformEntry = (
       features,
       keepTableForm,
     ),
-    ...taggedReadings(
-      rules,
-      lemma,
-      raw.pos,
-      rawForms,
-      new Set(forms),
-      keepTableForm,
-    ),
+    ...tagged,
   ];
   // A page without a table (`arhitektūra`) gets the forms `declensions`
   // spells, kept, like declined participles, only where no other entry has them.
@@ -1103,9 +1104,13 @@ export const transformEntry = (
       .map((form) => lookupKey(form.form)),
     degreeForms: degreeOnlyForms(raw.forms ?? []),
     ...(participles.length > 0 ? { participleForms: participles } : {}),
+    // A reflexive verb's forms are the verb's, and so are their tenses
+    // (`lubiła` is past of `lubić się` too); cases belong to the bare verb.
     ...(particle === undefined && formReadings.length > 0
       ? { formReadings }
-      : {}),
+      : particle !== undefined && tagged.length > 0
+        ? { formReadings: tagged }
+        : {}),
     ...(features !== undefined ? { features } : {}),
     ...(particle !== undefined ? { reflexiveOf: shownLemma } : {}),
     ...(added !== "" ? { bareLemma: lemma } : {}),

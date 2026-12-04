@@ -110,6 +110,35 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(сделав, [null]);
       }),
   );
+  it.effect("labels a Polish reflexive verb's past forms too", () =>
+    Effect.gen(function* () {
+      const [lubiła, lubię] = yield* grammarOf(
+        "pl",
+        {
+          lang: "Polish",
+          word: "lubić",
+          pos: "verb",
+          senses: [
+            { glosses: ["to like"], raw_glosses: ["to like"] },
+            {
+              glosses: ["to like each other"],
+              raw_glosses: ["(reflexive with się) to like each other"],
+            },
+          ],
+          forms: [
+            cell("l", "inflection-template"),
+            cell("lubić", "infinitive"),
+            cell("lubię", "first-person", "present", "singular"),
+            cell("lubiła", "feminine", "past", "singular", "third-person"),
+          ],
+        },
+        ["lubiła", "lubię"],
+      );
+      // `lubić` and `lubić się` alike.
+      assert.deepStrictEqual(lubiła, ["=past", "=past"]);
+      assert.deepStrictEqual(lubię, [null, null]);
+    }),
+  );
   it.effect(
     "labels a Spanish verb's past, future, conditional and past participle, not a form that is present too",
     () =>
