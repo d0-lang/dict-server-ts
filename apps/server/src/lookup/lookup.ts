@@ -232,9 +232,6 @@ const spacedLookup = (
       hits.map((hit) => hit.id),
     ).map((entry, i) => ({
       ...entry,
-      ...(ownGrammar.has(entryId(entry))
-        ? { formGrammar: ownGrammar.get(entryId(entry))! }
-        : {}),
       // A card says what it is (`languages/<lang>/labels.toml`), and with a
       // noun in its slot, says it of the noun (`брату нравится`, `брат likes`).
       ...(i < constructionHits.length
@@ -245,12 +242,19 @@ const spacedLookup = (
         : {}),
       match: matchStrings(context, tokens, hits[i]!.tokens),
     })),
-  ).filter((entry) => {
-    const id = entryId(entry);
-    if (seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
+  )
+    // Matched without literal pointers, as the own entries were read and as
+    // `shown` below compares them.
+    .map((entry) => {
+      const grammar = ownGrammar.get(entryId(entry));
+      return grammar === undefined ? entry : { ...entry, formGrammar: grammar };
+    })
+    .filter((entry) => {
+      const id = entryId(entry);
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
   if (first.length === 0) return base;
 
   const shown = new Set(first.map(entryId));

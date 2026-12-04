@@ -79,7 +79,11 @@ export const polish = dictionary([
     "bawić się",
     "VERB",
     ["bawić", "bawię", "bawiliśmy"],
-    ["to play"],
+    [
+      "to play",
+      // dropped from the own entry, not from the phrase hit until later
+      "Used other than figuratively or idiomatically: see bawić, się.",
+    ],
     "verb",
     undefined,
     undefined,
