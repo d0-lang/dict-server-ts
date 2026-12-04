@@ -30,7 +30,6 @@ maxBetween = 2
 
 [[card]]
 id = "like"
-level = "A1"
 slot = "dat"
 words = [
   "podoba", "podobają", "podobał", "podobała", "podobało", "podobały",
@@ -48,7 +47,6 @@ examples = [
 
 [[card]]
 id = "managed"
-level = "A2"
 slot = "dat"
 words = ["udało", "udaje", "uda", "udawało"]
 headword = "się udało"
@@ -62,7 +60,6 @@ examples = [
 
 [[card]]
 id = "seem"
-level = "A2"
 slot = "dat"
 words = ["wydaje", "wydawało", "wydało"]
 headword = "się wydaje"
@@ -76,7 +73,6 @@ examples = [
 
 [[card]]
 id = "feel"
-level = "A1"
 slot = "dat"
 words = [
   "zimno", "gorąco", "ciepło", "chłodno", "dobrze", "źle", "smutno", "nudno",
@@ -115,7 +111,6 @@ examples = [
 
 [[card]]
 id = "may"
-level = "A2"
 slot = "dat"
 words = ["wolno"]
 slotAfter = true
@@ -128,7 +123,6 @@ examples = [
 
 [[card]]
 id = "miss"
-level = "A2"
 slot = "dat"
 words = ["brakuje", "brakowało", "zabraknie", "zabrakło"]
 slotAfter = true
@@ -141,7 +135,6 @@ examples = [
 
 [[card]]
 id = "hurt"
-level = "A1"
 slot = "acc"
 words = ["boli", "bolą", "bolał", "bolała", "bolało", "bolały", "rozbolała", "rozbolał", "rozbolało"]
 headword = "boli"
@@ -155,7 +148,6 @@ examples = [
 
 [[card]]
 id = "care"
-level = "B1"
 slot = "dat"
 words = ["zależy", "zależało", "zależeć"]
 slotAfter = true
@@ -168,7 +160,6 @@ examples = [
 
 [[card]]
 id = "luck"
-level = "B1"
 slot = "dat"
 words = ["poszczęściło", "szczęści", "poszczęści"]
 headword = "się poszczęściło"

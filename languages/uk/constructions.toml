@@ -33,7 +33,6 @@ maxBetween = 2
 
 [[card]]
 id = "have"
-level = "A1"
 slot = "gen"
 before = "у"
 alsoBefore = ["в"]
@@ -48,7 +47,6 @@ examples = [
 
 [[card]]
 id = "havenot"
-level = "A1"
 slot = "gen"
 before = "у"
 alsoBefore = ["в"]
@@ -63,7 +61,6 @@ examples = [
 
 [[card]]
 id = "name"
-level = "A1"
 slot = "acc"
 words = ["звати", "звали"]
 glosses = ["my name is", "your name is", "his name is", "her name is", "our names are", "your name is", "their names are"]
@@ -75,7 +72,6 @@ examples = [
 
 [[card]]
 id = "like"
-level = "A1"
 slot = "dat"
 words = [
   "подобається", "подобаються", "подобався", "подобалася", "подобалась",
@@ -93,7 +89,6 @@ examples = [
 
 [[card]]
 id = "need"
-level = "A1"
 slot = "dat"
 words = ["треба", "потрібно", "потрібен", "потрібна", "потрібне", "потрібні"]
 slotAfter = true
@@ -106,7 +101,6 @@ examples = [
 
 [[card]]
 id = "may"
-level = "A1"
 slot = "dat"
 words = ["можна"]
 slotAfter = true
@@ -119,7 +113,6 @@ examples = [
 
 [[card]]
 id = "mustnt"
-level = "A1"
 slot = "dat"
 words = ["не можна"]
 glosses = ["I mustn't", "you mustn't", "he mustn't", "she mustn't", "we mustn't", "you mustn't", "they mustn't"]
@@ -131,7 +124,6 @@ examples = [
 
 [[card]]
 id = "age"
-level = "A1"
 slot = "dat"
 words = ["років", "рік", "роки"]
 headword = "… років"
@@ -147,7 +139,6 @@ examples = [
 
 [[card]]
 id = "hurt"
-level = "A1"
 slot = "gen"
 before = "у"
 alsoBefore = ["в"]
@@ -161,7 +152,6 @@ examples = [
 
 [[card]]
 id = "feel"
-level = "A1"
 slot = "dat"
 words = [
   "холодно", "жарко", "тепло", "прохолодно", "добре", "погано", "весело",
@@ -210,7 +200,6 @@ examples = [
 
 [[card]]
 id = "want"
-level = "A2"
 slot = "dat"
 words = ["хочеться", "хотілося", "хотілось", "захочеться", "захотілося", "захотілось"]
 glosses = ["I feel like", "you feel like", "he feels like", "she feels like", "we feel like", "you feel like", "they feel like"]
@@ -222,7 +211,6 @@ examples = [
 
 [[card]]
 id = "time"
-level = "A2"
 slot = "dat"
 words = ["пора", "час"]
 headword = "пора"
@@ -238,7 +226,6 @@ examples = [
 
 [[card]]
 id = "sorry"
-level = "A2"
 slot = "dat"
 words = ["шкода", "жаль"]
 headword = "шкода"
@@ -251,7 +238,6 @@ examples = [
 
 [[card]]
 id = "seem"
-level = "A2"
 slot = "dat"
 words = ["здається", "здавалося", "здавалось", "здалося", "здалось", "видається"]
 slotAfter = true
@@ -264,7 +250,6 @@ examples = [
 
 [[card]]
 id = "managed"
-level = "B1"
 slot = "dat"
 words = ["вдалося", "вдалось", "удалося", "удалось", "вдається", "вдасться", "вдавалося"]
 glosses = ["I managed to", "you managed to", "he managed to", "she managed to", "we managed to", "you managed to", "they managed to"]
@@ -276,7 +261,6 @@ examples = [
 
 [[card]]
 id = "hadto"
-level = "B1"
 slot = "dat"
 words = ["довелося", "довелось", "доведеться", "доводиться", "доводилося"]
 glosses = ["I had to", "you had to", "he had to", "she had to", "we had to", "you had to", "they had to"]
@@ -288,7 +272,6 @@ examples = [
 
 [[card]]
 id = "luck"
-level = "B1"
 slot = "dat"
 words = ["пощастило", "щастить", "пощастить", "щастило"]
 glosses = ["I was lucky", "you were lucky", "he was lucky", "she was lucky", "we were lucky", "you were lucky", "they were lucky"]
@@ -300,7 +283,6 @@ examples = [
 
 [[card]]
 id = "works"
-level = "B1"
 slot = "gen"
 before = "у"
 alsoBefore = ["в"]
@@ -314,7 +296,6 @@ examples = [
 
 [[card]]
 id = "care"
-level = "A2"
 slot = "dat"
 words = ["все одно", "байдуже"]
 headword = "все одно"
@@ -328,7 +309,6 @@ examples = [
 
 [[card]]
 id = "lazy"
-level = "A2"
 slot = "dat"
 words = ["лінь", "ліньки"]
 headword = "лінь"
@@ -341,7 +321,6 @@ examples = [
 
 [[card]]
 id = "dream"
-level = "B1"
 slot = "dat"
 words = [
   "сниться", "сняться", "снився", "снилася", "снилось", "снилося", "снилися",

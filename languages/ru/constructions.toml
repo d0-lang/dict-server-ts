@@ -35,7 +35,6 @@ maxBetween = 2
 
 [[card]]
 id = "have"
-level = "A1"
 slot = "gen"
 before = "у"
 words = ["есть", "был", "была", "было", "были", "будет", "будут"]
@@ -49,7 +48,6 @@ examples = [
 
 [[card]]
 id = "havenot"
-level = "A1"
 slot = "gen"
 before = "у"
 words = ["нет", "не было", "не будет"]
@@ -63,7 +61,6 @@ examples = [
 
 [[card]]
 id = "name"
-level = "A1"
 slot = "acc"
 words = ["зовут", "звали"]
 glosses = ["my name is", "your name is", "his name is", "her name is", "our names are", "your name is", "their names are"]
@@ -75,7 +72,6 @@ examples = [
 
 [[card]]
 id = "like"
-level = "A1"
 slot = "dat"
 words = [
   "нравится", "нравятся", "нравился", "нравилась", "нравилось", "нравились",
@@ -92,7 +88,6 @@ examples = [
 
 [[card]]
 id = "need"
-level = "A1"
 slot = "dat"
 words = ["нужно", "нужна", "нужен", "нужны", "надо"]
 slotAfter = true
@@ -105,7 +100,6 @@ examples = [
 
 [[card]]
 id = "may"
-level = "A1"
 slot = "dat"
 words = ["можно"]
 slotAfter = true
@@ -118,7 +112,6 @@ examples = [
 
 [[card]]
 id = "mustnt"
-level = "A1"
 slot = "dat"
 words = ["нельзя"]
 # нельзя не: "can't not", so "must".
@@ -132,7 +125,6 @@ examples = [
 
 [[card]]
 id = "age"
-level = "A1"
 slot = "dat"
 words = ["лет", "год", "года"]
 headword = "… лет"
@@ -148,7 +140,6 @@ examples = [
 
 [[card]]
 id = "hurt"
-level = "A1"
 slot = "gen"
 before = "у"
 words = ["болит", "болят", "болело", "болела", "болел", "болели", "заболит", "заболят", "заболело"]
@@ -161,7 +152,6 @@ examples = [
 
 [[card]]
 id = "feel"
-level = "A1"
 slot = "dat"
 words = [
   "холодно", "жарко", "тепло", "прохладно", "хорошо", "плохо", "весело",
@@ -212,7 +202,6 @@ examples = [
 
 [[card]]
 id = "want"
-level = "A2"
 slot = "dat"
 words = ["хочется", "хотелось", "захочется", "захотелось"]
 glosses = ["I feel like", "you feel like", "he feels like", "she feels like", "we feel like", "you feel like", "they feel like"]
@@ -224,7 +213,6 @@ examples = [
 
 [[card]]
 id = "time"
-level = "A2"
 slot = "dat"
 words = ["пора"]
 slotAfter = true
@@ -237,7 +225,6 @@ examples = [
 
 [[card]]
 id = "sorry"
-level = "A2"
 slot = "dat"
 words = ["жаль", "жалко"]
 headword = "жаль"
@@ -250,7 +237,6 @@ examples = [
 
 [[card]]
 id = "seem"
-level = "A2"
 slot = "dat"
 words = ["кажется", "казалось", "покажется", "показалось"]
 slotAfter = true
@@ -263,7 +249,6 @@ examples = [
 
 [[card]]
 id = "nothing"
-level = "B1"
 slot = "dat"
 words = ["нечего", "некого", "негде", "некуда", "некогда"]
 # {someone} is the word's gloss said of someone. Of the two "nowhere" words,
@@ -284,7 +269,6 @@ examples = [
 
 [[card]]
 id = "managed"
-level = "B1"
 slot = "dat"
 words = ["удалось", "удаётся", "удастся", "удавалось"]
 glosses = ["I managed to", "you managed to", "he managed to", "she managed to", "we managed to", "you managed to", "they managed to"]
@@ -296,7 +280,6 @@ examples = [
 
 [[card]]
 id = "hadto"
-level = "B1"
 slot = "dat"
 words = ["пришлось", "придётся", "приходится", "приходилось"]
 glosses = ["I had to", "you had to", "he had to", "she had to", "we had to", "you had to", "they had to"]
@@ -308,7 +291,6 @@ examples = [
 
 [[card]]
 id = "luck"
-level = "B1"
 slot = "dat"
 words = ["повезло", "везёт", "повезёт", "везло"]
 glosses = ["I was lucky", "you were lucky", "he was lucky", "she was lucky", "we were lucky", "you were lucky", "they were lucky"]
@@ -320,7 +302,6 @@ examples = [
 
 [[card]]
 id = "works"
-level = "B1"
 slot = "gen"
 before = "у"
 words = [
@@ -336,7 +317,6 @@ examples = [
 
 [[card]]
 id = "suits"
-level = "A2"
 slot = "dat"
 words = ["идёт", "идут", "шёл", "шла", "шло", "шли", "пойдёт", "пойдут"]
 glosses = ["it suits me", "it suits you", "it suits him", "it suits her", "it suits us", "it suits you", "it suits them"]
@@ -348,7 +328,6 @@ examples = [
 
 [[card]]
 id = "care"
-level = "A2"
 slot = "dat"
 words = ["всё равно"]
 # я тебе всё равно позвоню: "I'll call you anyway".
@@ -362,7 +341,6 @@ examples = [
 
 [[card]]
 id = "lazy"
-level = "A2"
 slot = "dat"
 words = ["лень"]
 glosses = ["I can't be bothered", "you can't be bothered", "he can't be bothered", "she can't be bothered", "we can't be bothered", "you can't be bothered", "they can't be bothered"]
@@ -374,7 +352,6 @@ examples = [
 
 [[card]]
 id = "dream"
-level = "B1"
 slot = "dat"
 words = [
   "снится", "снятся", "снился", "снилась", "снилось", "снились",
@@ -390,7 +367,6 @@ examples = [
 
 [[card]]
 id = "notnow"
-level = "B1"
 slot = "dat"
 words = ["не до"]
 headword = "не до этого"
@@ -407,7 +383,6 @@ examples = [
 
 [[card]]
 id = "nochoice"
-level = "B1"
 slot = "dat"
 words = ["ничего не оставалось", "ничего не остаётся", "ничего не останется"]
 glosses = ["I had no choice but", "you had no choice but", "he had no choice but", "she had no choice but", "we had no choice but", "you had no choice but", "they had no choice but"]

@@ -27,7 +27,6 @@ maxBetween = 2
 
 [[card]]
 id = "like"
-level = "A1"
 slot = "dat"
 words = ["gefällt", "gefallen", "gefiel", "gefielen", "gefällt es", "gefallen hat", "gefallen haben"]
 slotAfter = true
@@ -40,7 +39,6 @@ examples = [
 
 [[card]]
 id = "taste"
-level = "A1"
 slot = "dat"
 words = ["schmeckt", "schmecken", "schmeckte", "schmeckten", "geschmeckt", "schmeckt es"]
 slotAfter = true
@@ -53,7 +51,6 @@ examples = [
 
 [[card]]
 id = "miss"
-level = "A2"
 slot = "dat"
 words = ["fehlt", "fehlen", "fehlst", "fehlte", "fehlten", "gefehlt"]
 slotAfter = true
@@ -66,7 +63,6 @@ examples = [
 
 [[card]]
 id = "feel"
-level = "A1"
 slot = "dat"
 words = ["kalt", "warm", "heiß", "schlecht", "übel", "langweilig", "schwindelig", "egal"]
 notBeforeVerb = true

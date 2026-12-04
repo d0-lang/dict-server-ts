@@ -21,7 +21,6 @@ maxBetween = 1
 
 [[card]]
 id = "like"
-level = "A1"
 slot = "dat"
 words = [
   "piace", "piacciono", "piaceva", "piacevano", "piacque", "piacerà",
@@ -36,7 +35,6 @@ examples = [
 
 [[card]]
 id = "wouldlike"
-level = "A1"
 slot = "dat"
 words = ["piacerebbe", "piacerebbero"]
 glosses = ["I'd like", "you'd like", "he'd like", "she'd like", "we'd like", "you all would like"]
@@ -48,7 +46,6 @@ examples = [
 
 [[card]]
 id = "need"
-level = "A2"
 slot = "dat"
 words = ["serve", "servono", "serviva", "servivano", "servirà", "serviranno", "servito", "servita", "serviti", "servite"]
 glosses = ["I need", "you need", "he needs", "she needs", "we need", "you all need"]
@@ -60,7 +57,6 @@ examples = [
 
 [[card]]
 id = "miss"
-level = "A2"
 slot = "dat"
 words = ["manca", "mancano", "manchi", "mancava", "mancavano", "mancherà", "mancato", "mancata"]
 glosses = ["I miss", "you miss", "he misses", "she misses", "we miss", "you all miss"]
@@ -72,7 +68,6 @@ examples = [
 
 [[card]]
 id = "seem"
-level = "A2"
 slot = "dat"
 words = ["sembra", "sembrava", "sembrato", "sembrata", "pare", "pareva"]
 glosses = ["I think", "you think", "he thinks", "she thinks", "we think", "you all think"]
@@ -84,7 +79,6 @@ examples = [
 
 [[card]]
 id = "sorry"
-level = "A1"
 slot = "dat"
 words = ["dispiace", "dispiaceva", "dispiaciuto", "dispiaciuta"]
 glosses = ["I'm sorry", "you're sorry", "he's sorry", "she's sorry", "we're sorry", "you're sorry"]

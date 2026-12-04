@@ -36,8 +36,6 @@ const Meaning = Schema.Struct({ gloss: Text, literal: Text });
 
 const Card = Schema.Struct({
   id: Text,
-  /** CEFR level, for whoever edits the file. */
-  level: Text,
   /** The slot's case, as `formGrammar.cases` labels it (`dat`). */
   slot: Text,
   /** A preposition right before the slot (`у` of `у меня есть`). */

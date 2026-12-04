@@ -22,7 +22,6 @@ maxBetween = 1
 
 [[card]]
 id = "like"
-level = "A1"
 slot = "dat"
 words = ["gusta", "gustan", "gustó", "gustaron", "gustaba", "gustaban", "gustará", "gustado"]
 glosses = ["I like", "you like", "he or she likes", "we like", "you all like", "they like"]
@@ -34,7 +33,6 @@ examples = [
 
 [[card]]
 id = "wouldlike"
-level = "A1"
 slot = "dat"
 words = ["gustaría", "gustarían"]
 glosses = ["I'd like", "you'd like", "he or she would like", "we'd like", "you all would like", "they'd like"]
@@ -46,7 +44,6 @@ examples = [
 
 [[card]]
 id = "love"
-level = "A1"
 slot = "dat"
 words = ["encanta", "encantan", "encantó", "encantaron", "encantaba", "encantaban", "encantaría", "encantado"]
 glosses = ["I love", "you love", "he or she loves", "we love", "you all love", "they love"]
@@ -58,7 +55,6 @@ examples = [
 
 [[card]]
 id = "interest"
-level = "A2"
 slot = "dat"
 words = ["interesa", "interesan", "interesó", "interesaba", "interesaban", "interesado"]
 glosses = ["I'm interested in", "you're interested in", "he or she is interested in", "we're interested in", "you all are interested in", "they're interested in"]
@@ -70,7 +66,6 @@ examples = [
 
 [[card]]
 id = "hurt"
-level = "A1"
 slot = "dat"
 words = ["duele", "duelen", "dolía", "dolían", "dolió", "dolieron", "dolido"]
 glosses = ["my … hurts", "your … hurts", "his or her … hurts", "our … hurts", "your … hurts", "their … hurts"]
@@ -82,7 +77,6 @@ examples = [
 
 [[card]]
 id = "care"
-level = "A2"
 slot = "dat"
 words = ["importa", "importan", "importaba", "importó"]
 glosses = ["I care", "you care", "he or she cares", "we care", "you all care", "they care"]
@@ -94,7 +88,6 @@ examples = [
 
 [[card]]
 id = "seem"
-level = "A2"
 slot = "dat"
 words = ["parece", "parecía", "pareció"]
 glosses = ["I think", "you think", "he or she thinks", "we think", "you all think", "they think"]
@@ -106,7 +99,6 @@ examples = [
 
 [[card]]
 id = "feellike"
-level = "A2"
 slot = "dat"
 words = ["apetece", "apetecen", "apetecía", "apeteció"]
 glosses = ["I feel like", "you feel like", "he or she feels like", "we feel like", "you all feel like", "they feel like"]
