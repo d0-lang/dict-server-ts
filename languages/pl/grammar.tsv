@@ -126,6 +126,13 @@ ta	PRON	this one, that one
 to	DET	this, that
 to	PRON	this, that, it: this is good (to jest dobre) | stands for "is" between two things: Warsaw is the capital (Warszawa to stolica)
 to	PART	so, then, well: moves things on: so are we going? (to idziemy?)
+to jest	PART	this is, pointing at something: this is my brother (to jest mój brat) | that is, in other words: that is, on Monday (to jest w poniedziałek)
+co to za	PRON	what kind of, what: what kind of book is that? (co to za książka?)
+już	ADV	already: he's already here (już jest) | no longer, with nie: not anymore (już nie) | now, right away: I'm coming! (już idę)
+tak	INTJ	agreeing: yes
+tak	PART	i tak: anyway, all the same: he'll come anyway (i tak przyjdzie)
+raz	ADV	once, one time: once a week (raz w tygodniu)
+pewnego dnia	ADV	one day, in a story: one day he left (pewnego dnia wyjechał)
 tego	DET	this, that
 tego	PRON	this, that, it: I don't know that (nie wiem tego)
 tej	DET	this, that
@@ -254,7 +261,7 @@ od	ADP	away from: from a friend (od przyjaciela), far from (daleko od) | since, 
 ode	ADP	od, spelled ode before mnie: than me (ode mnie) → od	+gen
 u	ADP	at someone's or by someone: at grandma's (u babci), at the doctor's (u lekarza) | belonging to something: the door handle (klamka u drzwi) | in someone, in their case: common in children (częste u dzieci)	+gen
 o	ADP	about: about the book (o książce) | at, telling the time: at five (o piątej) | with, describing: a man with blue eyes (mężczyzna o niebieskich oczach) | against, hitting: against the wall (o ścianę) | what you ask or fight for: ask for help (prosić o pomoc) | by, a difference: by two years (o dwa lata)	+loc, +acc
-o	PART	calling on someone: O God! (o Boże!) | pointing something out: there, look (o, tam)
+o	PART	pointing something out: there, look (o, tam) | calling on someone: O God! (o Boże!)
 po	ADP	after: after lunch (po obiedzie) | moving around or over: around the city (po mieście) | going to fetch: go for bread (iść po chleb) | up to: up to the knees (po kolana) | the way or language: in Polish (po polsku)	+loc, +acc
 przez	ADP	through, across: through the forest (przez las), across the street (przez ulicę) | by, who did it: written by (napisany przez) | because of: because of you (przez ciebie) | for how long: for an hour (przez godzinę) | by way of: by phone (przez telefon)	+acc
 przeze	ADP	przez, spelled przeze before mnie: because of me (przeze mnie) → przez	+acc
