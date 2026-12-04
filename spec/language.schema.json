@@ -1322,6 +1322,13 @@
                   "type": "string"
                 },
                 "description": "Wiktionary tags and the label a form with one shows (`{ plural = \"plural\" }`). A label must not be one the language's headwords show for something else (German `pl` is \"plural only\", on `Eltern`)."
+              },
+              "skip": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Tags whose rows are left out, as if the table had no such row: Russian `participle`, as `сде́ланный` is a past participle, not the past (`сде́лал`)."
               }
             },
             "required": [

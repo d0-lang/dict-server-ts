@@ -21,7 +21,7 @@ text = "A masculine noun that names a thing or an idea. Its accusative singular 
 text = "The action is seen as a process: going on, repeated or habitual, without saying whether it is finished. Most verbs come in pairs: pisać (impf) and napisać (pf)."
 
 [pf]
-text = "The action is seen as a whole, usually completed. Most verbs come in pairs: pisać (impf) and napisać (pf)."
+text = "The action is seen as a whole, usually completed. Most verbs come in pairs: pisać (impf) and napisać (pf). Its present-tense forms speak of the future: zrobię \"I will do\"."
 
 [pl]
 text = "The noun has no singular: drzwi (door), nożyczki (scissors). It takes plural adjectives and verbs."
@@ -53,3 +53,6 @@ text = "Only after a preposition: o meaning about, and w or na meaning in or at:
 
 ["form:voc"]
 text = "Calling someone: Piotrze!, mamo!, panie doktorze!"
+
+["form:past"]
+text = "The word you clicked is a past-tense form: byłam is \"I was\" (być). Its ending shows the person and, in the singular, the gender: byłem said by a man, byłam by a woman."

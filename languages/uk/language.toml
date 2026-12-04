@@ -83,3 +83,13 @@ onlyAfterPreposition = ["locative"]
 # Every nominative plural is the vocative too (`брати`): only a vocative of
 # its own is labelled (`брате!`, `мамо!`).
 onlyUnlikeNominative = ["vocative"]
+
+# A past-tense verb form is labelled (`зробив` is `past` of `зробити`).
+# Present and future aren't labelled: a perfective verb's present forms
+# speak of the future (`зроблю` "I will do"), which its `pf` label explains.
+# Participles, active, passive and adverbial, are tagged past too, and have
+# their own entries.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { past = "past" }
+skip = ["participle", "active", "passive", "adverbial"]

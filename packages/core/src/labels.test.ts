@@ -62,7 +62,7 @@ describe("label explanations", () => {
     // A language's own text, under the shared name.
     assert.deepStrictEqual(readLabels(readLanguage("ru")).pf, {
       name: "perfective",
-      text: "The action is seen as a whole, usually completed. Most verbs come in pairs: писать (impf) and написать (pf).",
+      text: 'The action is seen as a whole, usually completed. Most verbs come in pairs: писать (impf) and написать (pf). Its present-tense forms speak of the future: сделаю "I will do".',
     });
   });
 

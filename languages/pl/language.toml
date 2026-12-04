@@ -48,3 +48,13 @@ onlyAfterPreposition = ["locative"]
 # vocative too (`psy`, `okno`): only a vocative of its own is labelled
 # (`kobieto!`, `panie!`).
 onlyUnlikeNominative = ["vocative"]
+
+# A past-tense verb form is labelled (`byłam` is `past` of `być`): Polish
+# has no other past, and the label tells "I was" from "to be". Present and
+# future aren't labelled: a perfective verb's present forms speak of the
+# future (`zrobię` "I will do"), which its `pf` label explains. Participles
+# have their own entries.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { past = "past" }
+skip = ["participle"]

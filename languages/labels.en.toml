@@ -125,3 +125,6 @@ name = "plural"
 
 ["form:plural"]
 name = "plural"
+
+["form:past"]
+name = "past"

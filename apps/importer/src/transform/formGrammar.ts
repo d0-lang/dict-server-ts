@@ -106,8 +106,9 @@ export const tableReadings = (
  * genitive singular of `Mensch`. A row that is one of its cell's spellings
  * (rows with the same tags) doesn't count against it: `Freunde`, the old
  * dative singular beside `Freund`, and `Frauen`, the genitive singular of an
- * old second table beside `Frau`, are plurals. The lemma gets none, and
- * neither does a form the entry doesn't keep.
+ * old second table beside `Frau`, are plurals. Rows with a `skip` tag are
+ * left out (Russian participles, tagged `past` too). The lemma gets none,
+ * and neither does a form the entry doesn't keep.
  */
 export const taggedReadings = (
   rules: LanguageRules,
@@ -117,15 +118,19 @@ export const taggedReadings = (
   forms: ReadonlySet<string>,
   keep: (form: WiktextractForm) => boolean,
 ): ReadonlyArray<FormReading> => {
-  const labelOf = (rules.formGrammar?.tagged ?? [])
-    .filter((set) => set.pos.includes(pos))
-    .reduce<Record<string, string>>(
-      (all, set) => ({ ...all, ...set.tags }),
-      {},
-    );
-  if (Object.keys(labelOf).length === 0) return [];
+  const sets = (rules.formGrammar?.tagged ?? []).filter((set) =>
+    set.pos.includes(pos),
+  );
+  if (sets.length === 0) return [];
+  const labelOf: Record<string, string> = Object.assign(
+    {},
+    ...sets.map((set) => set.tags),
+  );
+  const skip = new Set(sets.flatMap((set) => set.skip));
   const lemmaKey = lookupKey(lemma);
-  const rows = tableRows(rules, rawForms, keep);
+  const rows = tableRows(rules, rawForms, keep).filter(
+    (row) => !(row.tags ?? []).some((tag) => skip.has(tag)),
+  );
   const cellOf = (row: WiktextractForm) =>
     [...(row.tags ?? [])].sort().join(" ");
   /** A cell (its tags) -> the forms spelling it. */

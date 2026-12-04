@@ -1019,6 +1019,13 @@ const FormGrammar = doc(
               Schema.Record(Schema.String, Schema.String),
               'Wiktionary tags and the label a form with one shows (`{ plural = "plural" }`). A label must not be one the language\'s headwords show for something else (German `pl` is "plural only", on `Eltern`).',
             ),
+            skip: orDefault(
+              doc(
+                strings,
+                "Tags whose rows are left out, as if the table had no such row: Russian `participle`, as `сде́ланный` is a past participle, not the past (`сде́лал`).",
+              ),
+              [],
+            ),
           }),
         ),
         "Labels with no case on a part of speech's table forms, from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets them only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none.",

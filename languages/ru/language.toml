@@ -62,3 +62,12 @@ cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "ac
 numbers = { singular = "sg", plural = "pl" }
 # Without a preposition before it, `Анне` (dat sg, prep sg) is a dative.
 onlyAfterPreposition = ["prepositional", "locative"]
+
+# A past-tense verb form is labelled (`сде́лал` is `past` of `сде́лать`).
+# Present and future aren't labelled: a perfective verb's present forms
+# speak of the future (`сде́лаю` "I will do"), which its `pf` label explains.
+# Participles are tagged past too, and have their own entries.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { past = "past" }
+skip = ["participle"]
