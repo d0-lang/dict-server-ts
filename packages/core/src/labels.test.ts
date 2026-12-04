@@ -41,6 +41,10 @@ describe("label explanations", () => {
         [
           ...Object.values(language.formGrammar?.cases ?? {}),
           ...Object.values(language.formGrammar?.numbers ?? {}),
+          // And its labels with no case (`plural`).
+          ...(language.formGrammar?.tagged ?? []).flatMap((set) =>
+            Object.values(set.tags),
+          ),
         ].map((part) => `form:${part}`),
       );
       for (const label of Object.keys(labels)) {
@@ -58,7 +62,7 @@ describe("label explanations", () => {
     // A language's own text, under the shared name.
     assert.deepStrictEqual(readLabels(readLanguage("ru")).pf, {
       name: "perfective",
-      text: "The action is seen as a whole, usually completed. Most verbs come in pairs: писать (impf) and написать (pf).",
+      text: 'The action is seen as a whole, usually completed. Most verbs come in pairs: писать (impf) and написать (pf). Its present-tense forms speak of the future: сделаю "I will do".',
     });
   });
 
@@ -71,6 +75,11 @@ describe("label explanations", () => {
     assert.match(explainFormLabel(labels, "gen sg")!.text!, /^Whose/);
     assert.strictEqual(explainFormLabel(labels, "dat")?.name, "dative");
     assert.isUndefined(explainFormLabel(labels, "abl sg"));
+    // A label with no case, named whole.
+    assert.strictEqual(
+      explainFormLabel(readLabels(readLanguage("es")), "past participle")?.name,
+      "past participle",
+    );
     // A name past the protocol's 60 characters is the label itself.
     assert.strictEqual(
       explainFormLabel(

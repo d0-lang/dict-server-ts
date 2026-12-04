@@ -63,9 +63,32 @@ export const polish = dictionary([
   ["móc", "VERB", ["może"]],
   ["może być", "INTJ"],
   ["gorzki", "ADJ"],
-  ["bawić", "VERB", ["bawię", "bawiliśmy"], ["to amuse"]],
-  // a reflexive verb, found by the verb's forms (as the importer makes it)
-  ["bawić się", "VERB", ["bawić", "bawię", "bawiliśmy"], ["to play"]],
+  [
+    "bawić",
+    "VERB",
+    ["bawię", "bawiliśmy"],
+    ["to amuse"],
+    "verb",
+    undefined,
+    undefined,
+    { bawiliśmy: "=past" },
+  ],
+  // a reflexive verb, found by the verb's forms, with their tenses (as the
+  // importer makes it)
+  [
+    "bawić się",
+    "VERB",
+    ["bawić", "bawię", "bawiliśmy"],
+    [
+      "to play",
+      // dropped from the own entry, not from the phrase hit until later
+      "Used other than figuratively or idiomatically: see bawić, się.",
+    ],
+    "verb",
+    undefined,
+    undefined,
+    { bawiliśmy: "=past" },
+  ],
   ["się", "PRON", [], ["oneself"]],
   ["dobrze", "ADV"],
   ["bardzo", "ADV"],

@@ -21,7 +21,7 @@ text = "The noun names a thing or an idea. Its accusative is the same as its nom
 text = "The action is seen as a process: going on, repeated or habitual, without saying whether it is finished. Most verbs come in pairs: писати (impf) and написати (pf)."
 
 [pf]
-text = "The action is seen as a whole, usually completed. Most verbs come in pairs: писати (impf) and написати (pf)."
+text = "The action is seen as a whole, usually completed. Most verbs come in pairs: писати (impf) and написати (pf). Its present-tense forms speak of the future: зроблю \"I will do\"."
 
 [pl]
 text = "The noun has no singular: ножиці (scissors), двері (door). It takes plural adjectives and verbs."
@@ -53,3 +53,6 @@ text = "Only after a preposition: в or на meaning in or at, and о, по, п�
 
 ["form:voc"]
 text = "Calling someone: брате!, мамо!, пане Іване!"
+
+["form:past"]
+text = "The word you clicked is a past-tense form: зробив is \"did\" (зробити). Its ending shows the gender and number of who did it, not the person: він зробив, вона зробила, вони зробили."

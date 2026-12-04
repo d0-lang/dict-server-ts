@@ -1,4 +1,8 @@
-import { type FormReading, tableReadings } from "./formGrammar.ts";
+import {
+  type FormReading,
+  tableReadings,
+  taggedReadings,
+} from "./formGrammar.ts";
 import {
   featuresOfTags,
   FEATURE_POS,
@@ -21,6 +25,7 @@ import {
   type SpelledWord,
 } from "./derivedWords.ts";
 import { toUdPos } from "./pos.ts";
+import { withoutInnerStress } from "./stress.ts";
 import {
   grammarPointerTarget,
   hasDeadLabel,
@@ -709,17 +714,6 @@ const collectForms = (
   };
 };
 
-/** A vowel with a stress mark, followed by another letter of its word. */
-const INNER_STRESS = /[àèéìíòóùú](?=\p{L})/gu;
-
-/**
- * The spelling without the stress marks before a word's last letter
- * (`bisógna` -> `bisogna`, `abbandonerèbbe` -> `abbandonerebbe`), for
- * `unmarkedStressForms`; a final accent is spelling (`città`, `perché`).
- */
-export const withoutInnerStress = (word: string): string =>
-  word.replace(INNER_STRESS, (vowel) => vowel.normalize("NFD").charAt(0));
-
 /**
  * The declined forms of an adjectival participle the table lists in one form
  * only (`wymagany` -> `wymaganego`, `wymaganej`; `ausgelegt` ->
@@ -1043,15 +1037,28 @@ export const transformEntry = (
     }
   }
   const features = lineFeatures(rules, raw, toUdPos(raw.pos));
-  const formReadings = tableReadings(
+  const keepTableForm = (form: WiktextractForm) =>
+    keepForm(rules, lemma, form, false, raw.pos);
+  const tagged = taggedReadings(
     rules,
     lemma,
     raw.pos,
     rawForms,
     new Set(forms),
-    features,
-    (form) => keepForm(rules, lemma, form, false, raw.pos),
+    keepTableForm,
   );
+  const formReadings = [
+    ...tableReadings(
+      rules,
+      lemma,
+      raw.pos,
+      rawForms,
+      new Set(forms),
+      features,
+      keepTableForm,
+    ),
+    ...tagged,
+  ];
   // A page without a table (`arhitektūra`) gets the forms `declensions`
   // spells, kept, like declined participles, only where no other entry has them.
   const participles = [
@@ -1097,9 +1104,13 @@ export const transformEntry = (
       .map((form) => lookupKey(form.form)),
     degreeForms: degreeOnlyForms(raw.forms ?? []),
     ...(participles.length > 0 ? { participleForms: participles } : {}),
+    // A reflexive verb's forms are the verb's, and so are their tenses
+    // (`lubiła` is past of `lubić się` too); cases belong to the bare verb.
     ...(particle === undefined && formReadings.length > 0
       ? { formReadings }
-      : {}),
+      : particle !== undefined && tagged.length > 0
+        ? { formReadings: tagged }
+        : {}),
     ...(features !== undefined ? { features } : {}),
     ...(particle !== undefined ? { reflexiveOf: shownLemma } : {}),
     ...(added !== "" ? { bareLemma: lemma } : {}),

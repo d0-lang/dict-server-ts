@@ -11,6 +11,8 @@ describe("form grammar", () => {
       "я:dat, я:prep",
       "он:gen after-prep",
       "+acc, +prep, +loc",
+      "=plural",
+      "=past, =cond",
     ]) {
       assert.strictEqual(formatReadings(parseReadings(text, NUMBERS)), text);
     }
@@ -18,6 +20,9 @@ describe("form grammar", () => {
       { of: "он", case: "gen", tags: ["after-prep"] },
     ]);
     assert.deepStrictEqual(parseReadings(null, NUMBERS), []);
+    assert.deepStrictEqual(parseReadings("=plural", NUMBERS), [
+      { label: "plural", tags: [] },
+    ]);
   });
 
   it("labels each reading, in the language's order of cases", () => {
@@ -32,5 +37,8 @@ describe("form grammar", () => {
     assert.deepStrictEqual(labels("я:dat, я:prep"), ["dat", "prep"]);
     // What a preposition takes is in its senses, not a label.
     assert.deepStrictEqual(labels("+acc, +prep, +loc"), []);
+    // A label with no case comes after the case labels, as given.
+    assert.deepStrictEqual(labels("=plural"), ["plural"]);
+    assert.deepStrictEqual(labels("=past, dat"), ["dat", "past"]);
   });
 });

@@ -21,3 +21,15 @@ text = "A set pattern that Italian builds differently from English; its words ar
 
 ["form:dat"]
 text = "To or for whom: mi, ti, gli, le, ci, vi. Also the one who likes something: mi piace, ti piacerebbe."
+
+["form:past"]
+text = "The word you clicked is a past-tense form: dicevo is \"I was saying\" (dire), parlò \"he spoke\" (parlare). It covers the imperfect (ero, parlavo) and the past historic (fui, parlò)."
+
+["form:future"]
+text = "The word you clicked is a future form: farò is \"I will do\" (fare)."
+
+["form:conditional"]
+text = "The word you clicked is a conditional form, \"would\": direi is \"I would say\" (dire)."
+
+["form:past participle"]
+text = "The word you clicked is the verb's past participle: visto is \"seen\" (vedere). With avere or essere it makes the past: ho visto \"I saw, I have seen\", sono arrivata \"I arrived\"."

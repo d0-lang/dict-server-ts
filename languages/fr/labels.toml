@@ -14,3 +14,15 @@ text = "The noun is masculine or feminine according to who is meant (un or une �
 
 [pl]
 text = "The noun is used in the plural only, or only in the plural in this sense: les gens (people), les mœurs (customs). It takes plural articles, adjectives and verbs."
+
+["form:past"]
+text = "The word you clicked is a past-tense form: étions is \"we were\" (être), entra \"he entered\" (entrer). It covers the imperfect (était, parlait) and the past historic of written stories (fut, parla)."
+
+["form:future"]
+text = "The word you clicked is a future form: raconterai is \"I will tell\" (raconter)."
+
+["form:conditional"]
+text = "The word you clicked is a conditional form, \"would\": trouverait is \"he would find\" (trouver)."
+
+["form:past participle"]
+text = "The word you clicked is the verb's past participle: mangé is \"eaten\" (manger). With avoir or être it makes the past: j'ai mangé \"I ate, I have eaten\", je suis allé \"I went\"."

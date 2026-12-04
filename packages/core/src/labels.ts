@@ -113,12 +113,16 @@ export const explainLabel = (
 /**
  * The explanation of a form's case label (`readingLabels`): `gen sg` is
  * "genitive singular", from the names of `form:gen` and `form:sg`, with the
- * case's text. Undefined when a part has no name.
+ * case's text; a label with no case (`past participle`) is `form:` and the
+ * label. Undefined when a part has no name.
  */
 export const explainFormLabel = (
   labels: Labels,
   label: string,
 ): LabelExplanation | undefined => {
+  // A label with no case is named whole (`past participle`).
+  const whole = labels[`form:${label}`];
+  if (whole !== undefined) return whole;
   const [kase = "", number] = label.split(" ");
   const caseName = labels[`form:${kase}`]?.name;
   const numberName = number === undefined ? "" : labels[`form:${number}`]?.name;

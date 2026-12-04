@@ -24,7 +24,7 @@ text = "The noun names a thing or an idea. Its accusative is the same as its nom
 text = "The action is seen as a process: going on, repeated or habitual, without saying whether it is finished. Most verbs come in pairs: писать (impf) and написать (pf)."
 
 [pf]
-text = "The action is seen as a whole, usually completed. Most verbs come in pairs: писать (impf) and написать (pf)."
+text = "The action is seen as a whole, usually completed. Most verbs come in pairs: писать (impf) and написать (pf). Its present-tense forms speak of the future: сделаю \"I will do\"."
 
 [pl]
 text = "The noun has no singular: ножницы (scissors), деньги (money). It takes plural adjectives and verbs."
@@ -59,3 +59,6 @@ text = "A second prepositional some nouns have after в and на meaning in or a
 
 ["form:part"]
 text = "A second genitive some nouns have for an amount of something: чашка чаю."
+
+["form:past"]
+text = "The word you clicked is a past-tense form: сделал is \"did\" (сделать). Its ending shows the gender and number of who did it, not the person: он сделал, она сделала, они сделали."

@@ -216,6 +216,15 @@ const spacedLookup = (
     ...hyphenHits,
     ...separableHits,
   ];
+  // A hit that is one of the word's own entries (`lubiła bawić się`:
+  // `lubić się`) keeps what the form is in it (`past`).
+  const ownGrammar = new Map(
+    base.entries.flatMap((entry) =>
+      entry.formGrammar === undefined
+        ? []
+        : [[entryId(entry), entry.formGrammar] as const],
+    ),
+  );
   const seen = new Set<string>();
   const first = dropLiteralPointers(
     loadEntries(
@@ -233,12 +242,19 @@ const spacedLookup = (
         : {}),
       match: matchStrings(context, tokens, hits[i]!.tokens),
     })),
-  ).filter((entry) => {
-    const id = entryId(entry);
-    if (seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
+  )
+    // Matched without literal pointers, as the own entries were read and as
+    // `shown` below compares them.
+    .map((entry) => {
+      const grammar = ownGrammar.get(entryId(entry));
+      return grammar === undefined ? entry : { ...entry, formGrammar: grammar };
+    })
+    .filter((entry) => {
+      const id = entryId(entry);
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
   if (first.length === 0) return base;
 
   const shown = new Set(first.map(entryId));

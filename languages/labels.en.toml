@@ -120,3 +120,20 @@ name = "singular"
 
 ["form:pl"]
 name = "plural"
+
+# Labels with no case on a form (`formGrammar.tagged`), named as they are.
+
+["form:plural"]
+name = "plural"
+
+["form:past"]
+name = "past"
+
+["form:future"]
+name = "future"
+
+["form:conditional"]
+name = "conditional"
+
+["form:past participle"]
+name = "past participle"

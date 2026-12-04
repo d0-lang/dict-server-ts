@@ -8,3 +8,6 @@ text = "A set pattern that German builds differently from English; its words are
 
 ["form:dat"]
 text = "To or for whom: gib mir das Buch. Also the one who likes or feels something: das gefällt mir, mir ist kalt."
+
+["form:plural"]
+text = "The word you clicked is the noun's plural: Kinder is the plural of Kind \"child\", so it means \"children\". German plurals often change the word: Haus, Häuser; Mutter, Mütter."
