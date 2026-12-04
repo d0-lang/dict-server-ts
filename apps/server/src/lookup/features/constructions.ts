@@ -45,7 +45,7 @@ import {
 /** A card with its words as the matcher compares them (`Prepared.fold`). */
 type PreparedCard = {
   readonly card: ConstructionCard;
-  readonly before: string | undefined;
+  readonly before: ReadonlySet<string> | undefined;
   readonly except: ReadonlySet<string>;
   readonly words: ReadonlyArray<ReadonlyArray<string>>;
 };
@@ -97,9 +97,9 @@ const hasCards = (db: DictionaryDb): boolean =>
     .get(CONSTRUCTION_SOURCE_POS) !== null;
 
 /**
- * The language's cards, read and prepared once per dictionary; the server
- * calls it at startup, so an invalid file, or one whose persons the grammar
- * file gives no form, stops it there.
+ * The language's cards, read and prepared once per dictionary imported with
+ * them; the server calls it at startup, so an invalid file, or one whose
+ * persons the grammar file gives no form, stops it there.
  */
 export const preparedOf = (
   db: DictionaryDb,
@@ -108,11 +108,12 @@ export const preparedOf = (
   const known = prepared.get(db);
   if (known !== undefined) return known ?? undefined;
   const file = readConstructions(language.code);
-  if (file === undefined || language.formGrammar === undefined) {
+  const cards = hasCards(db);
+  if (file === undefined || language.formGrammar === undefined || !cards) {
     // A dictionary imported with cards needs them to show them: without the
     // file (left out of an image), the server stops instead of quietly
-    // showing none.
-    if (hasCards(db)) {
+    // showing none. One imported without cards has none to show.
+    if (cards) {
       throw new Error(
         `the dictionary has construction cards, but ${
           file === undefined
@@ -152,7 +153,10 @@ export const preparedOf = (
     ),
     cards: file.card.map((card) => ({
       card,
-      before: card.before === undefined ? undefined : fold(card.before),
+      before:
+        card.before === undefined
+          ? undefined
+          : new Set([card.before, ...(card.alsoBefore ?? [])].map(fold)),
       except: new Set((card.except ?? []).map(fold)),
       words: constructionWords(card).map((run) => run.map(fold)),
     })),
@@ -341,7 +345,7 @@ export const constructionHits = (
               db,
               tokens,
               s,
-              (at) => keys[at] === before,
+              (at) => before.has(keys[at]!),
               "noun" in filler,
             );
       if (p === undefined) continue;
@@ -365,11 +369,13 @@ export const constructionHits = (
         if (found === undefined) return;
         const next = found.end;
         const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
-        // After the words, past `between` words (`нельзя было не`, `всё
-        // равно завтра позвоню`): an exception, or for `notBeforeVerb` a
-        // verb other than an infinitive, makes the match something else.
-        if (next > s) {
-          for (let at = next; at < tokens.length; at++) {
+        // After the match, past `between` words (`нельзя было не`, `всё
+        // равно завтра позвоню`, `dobrze mi idzie`): an exception, or for
+        // `notBeforeVerb` a verb other than an infinitive, makes the match
+        // something else.
+        {
+          const from = forward === undefined ? s + 1 : next;
+          for (let at = from; at < tokens.length; at++) {
             if (tokens[at]!.breakBefore) break;
             if (except.has(keys[at]!)) return;
             if (between.has(keys[at]!)) continue;

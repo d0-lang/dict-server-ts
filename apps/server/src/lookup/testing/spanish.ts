@@ -1,4 +1,8 @@
-import { dictionary } from "./dictionary.ts";
+import {
+  dictionary,
+  grammarLine as line,
+  withConstructions,
+} from "./dictionary.ts";
 
 export const spanish = dictionary([
   ["el", "DET", [], ["the"]],
@@ -35,3 +39,19 @@ export const spanish = dictionary([
   ["estado", "NOUN", [], ["state"]],
   ["estar", "VERB", ["estado"], ["to be"]],
 ]);
+
+/**
+ * The dative person pronouns, as grammar.tsv has them, with the cards of
+ * `languages/es/constructions.toml`.
+ */
+export const spanishCards = withConstructions(
+  dictionary([
+    line("me", "PRON", "yo:dat"),
+    line("te", "PRON", "tú:dat"),
+    line("le", "PRON", "él:dat"),
+    line("nos", "PRON", "nosotros:dat"),
+    line("os", "PRON", "vosotros:dat"),
+    line("les", "PRON", "ellos:dat"),
+  ]),
+  "es",
+);

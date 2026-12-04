@@ -1,17 +1,9 @@
-import type { UdPos } from "@dict/core/schema";
-import { dictionary, type Word } from "./dictionary.ts";
-
-/** A grammar-file line that says what the word is (`мені`, `я:dat, я:loc`). */
-const line = (lemma: string, pos: UdPos, grammar: string): Word => [
-  lemma,
-  pos,
-  [],
-  [`[${lemma}]`],
-  "grammar",
-  undefined,
-  undefined,
-  { [lemma]: grammar },
-];
+import {
+  dictionary,
+  grammarLine as line,
+  withConstructions,
+  type Word,
+} from "./dictionary.ts";
 
 export const ukrainian = dictionary([
   line("мені", "PRON", "я:dat, я:loc"),
@@ -52,3 +44,33 @@ export const ukrainian = dictionary([
     },
   ],
 ]);
+
+/**
+ * The person pronouns in the cases the cards' slots take, as grammar.tsv has
+ * them, with the cards of `languages/uk/constructions.toml`.
+ */
+export const ukrainianCards = withConstructions(
+  dictionary([
+    line("мені", "PRON", "я:dat, я:loc"),
+    line("тобі", "PRON", "ти:dat, ти:loc"),
+    line("йому", "PRON", "він:dat, воно:dat"),
+    line("їй", "PRON", "вона:dat"),
+    line("нам", "PRON", "ми:dat"),
+    line("вам", "PRON", "ви:dat"),
+    line("їм", "PRON", "вони:dat"),
+    line("мене", "PRON", "я:gen, я:acc"),
+    line("тебе", "PRON", "ти:gen, ти:acc"),
+    line("його", "PRON", "він:gen, він:acc, воно:gen, воно:acc"),
+    line("нього", "PRON", "він:gen after-prep, він:acc after-prep"),
+    line("її", "PRON", "вона:gen, вона:acc"),
+    line("неї", "PRON", "вона:gen after-prep, вона:acc after-prep"),
+    line("нас", "PRON", "ми:gen, ми:acc, ми:loc"),
+    line("вас", "PRON", "ви:gen, ви:acc, ви:loc"),
+    line("їх", "PRON", "вони:gen, вони:acc"),
+    line("них", "PRON", "вони:gen after-prep, вони:acc after-prep"),
+    line("у", "ADP", "+gen, +acc, +loc"),
+    line("в", "ADP", "+gen, +acc, +loc"),
+    ["двадцять", "NUM"],
+  ]),
+  "uk",
+);

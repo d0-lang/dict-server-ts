@@ -42,6 +42,25 @@ export type Word = readonly [
 ];
 
 /** A dictionary; each sense is one gloss, by default the lemma in brackets. */
+/**
+ * A grammar-file line that says what the word is in the grammar (`mnie`,
+ * `ja:gen, ja:acc`), as the importer writes it.
+ */
+export const grammarLine = (
+  lemma: string,
+  pos: UdPos,
+  grammar: string,
+): Word => [
+  lemma,
+  pos,
+  [],
+  [`[${lemma}]`],
+  "grammar",
+  undefined,
+  undefined,
+  { [lemma]: grammar },
+];
+
 export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
   const db = createDictionaryFile(":memory:");
   words.forEach(
@@ -143,3 +162,23 @@ export const lemmas = (
   lookupWord(db, languageOf(pair), word, context, at).entries.map(
     (entry) => entry.lemma,
   );
+
+/**
+ * The construction card shown first for `word` in `context`, with its gloss
+ * and match; undefined when the first entry isn't a card.
+ */
+export const firstCard = (
+  db: DictionaryDb,
+  pair: string,
+  word: string,
+  context: string,
+) => {
+  const [first] = lookupWord(db, languageOf(pair), word, context).entries;
+  return first?.match === undefined || first.pos !== "X"
+    ? undefined
+    : {
+        lemma: first.lemma,
+        gloss: first.senses[0]!.glosses[0],
+        match: first.match,
+      };
+};

@@ -42,6 +42,8 @@ const Card = Schema.Struct({
   slot: Text,
   /** A preposition right before the slot (`у` of `у меня есть`). */
   before: Schema.optionalKey(Text),
+  /** Other spellings of `before` the sentence may have (`в` of `в мене є`). */
+  alsoBefore: Schema.optionalKey(Words),
   /**
    * The words after the slot, each way they're written, each one or more
    * words (`есть`, `был`, `не будет`).

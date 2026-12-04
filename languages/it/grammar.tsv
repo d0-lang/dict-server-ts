@@ -28,9 +28,9 @@ la	DET	the, for a feminine noun
 la	PRON	her, it: I see her (la vedo) | you, politely, written La: thank you (La ringrazio)
 i	DET	the, for masculine plural nouns: the books (i libri)
 gli	DET	the, for masculine plural nouns starting with a vowel or the lo sounds: the friends (gli amici)
-gli	PRON	to him, to it: I told him (gli ho detto) | to them, in speech
+gli	PRON	to him, to it: I told him (gli ho detto) | to them, in speech	lui: dat
 le	DET	the, for feminine plural nouns
-le	PRON	to her, to you politely: I told her (le ho detto) | them, for women or feminine nouns: I see them (le vedo)
+le	PRON	to her, to you politely: I told her (le ho detto) | them, for women or feminine nouns: I see them (le vedo)	lei: dat
 l'	DET	the: il, lo or la, shortened before a vowel: the year (l'anno), the water (l'acqua) → il, lo, la
 l'	PRON	him, her, it: lo or la, shortened before a vowel: I saw him (l'ho visto) → lo, la
 un	DET	a, an, for a masculine noun
@@ -83,11 +83,11 @@ col	ADP	con and il joined: with the → con
 coi	ADP	con and i joined: with the → con
 
 ## Clitic pronouns
-mi	PRON	me, to me: he sees me (mi vede) | myself: I wash (mi lavo)
-ti	PRON	you, to you: I see you (ti vedo) | yourself
+mi	PRON	me, to me: he sees me (mi vede) | myself: I wash (mi lavo)	io: dat
+ti	PRON	you, to you: I see you (ti vedo) | yourself	tu: dat
 si	PRON	oneself, himself, herself, themselves: the action goes back to the one doing it: he washes (si lava) | each other: they love each other (si amano) | one, people, you: anyone at all: people say (si dice) | makes the verb passive: houses are sold (si vendono case) | part of many verbs, not translated: it's about (si tratta di)
-ci	PRON	us, to us: he sees us (ci vede) | ourselves, each other: see you (ci vediamo) | there: there are (ci sono), I go there (ci vado) | about it: I think about it (ci penso) | with volere, it takes: it takes time (ci vuole tempo)
-vi	PRON	you, to you, to several people: I see you all (vi vedo) | yourselves | (formal) there: there are (vi sono)
+ci	PRON	us, to us: he sees us (ci vede) | ourselves, each other: see you (ci vediamo) | there: there are (ci sono), I go there (ci vado) | about it: I think about it (ci penso) | with volere, it takes: it takes time (ci vuole tempo)	noi: dat
+vi	PRON	you, to you, to several people: I see you all (vi vedo) | yourselves | (formal) there: there are (vi sono)	voi: dat
 ne	PRON	of it, of them, some: I have two of them (ne ho due), I talk about it (ne parlo) | from there: I'm leaving (me ne vado)
 ce	PRON	us, to us; there: ci, spelled ce before lo, la, ne: I have it (ce l'ho), there are some (ce ne sono) → ci
 me	PRON	me, after a preposition: for me (per me) | mi, spelled me before lo, la, ne: you give it to me (me lo dai) → mi

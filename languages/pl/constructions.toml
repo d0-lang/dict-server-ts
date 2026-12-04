@@ -1,0 +1,181 @@
+# Polish construction cards: set patterns Polish builds differently from
+# English (podoba mi się "I like", literally "it pleases me"). See
+# packages/core/src/constructions.ts and languages/ru/constructions.toml.
+#
+# A card has a slot in a case (`slot`, a label of formGrammar.cases in
+# language.toml), filled by a person pronoun (podoba ci się, podoba mu się)
+# or a noun (mamie się podoba) in that case, and its words, written out in
+# every form the card takes. grammar.tsv says which pronoun form is which
+# person and case (mi is ja: dat); the first line of a person in a case is
+# the one headwords show (mi, not mnie).
+#
+# Explanations: what the card means about someone, then "literally" and a
+# grammatical English reading that keeps the Polish structure, if one
+# helps, then at most one thing a reader couldn't guess. No "you" for the
+# reader.
+
+persons = ["ja", "ty", "on", "ona", "my", "wy", "oni"]
+
+# Words that may stand between the slot and the card's words (mi się
+# podoba, bardzo mi się podobało), at most maxBetween of them in a row.
+between = [
+  "się", "nie", "już", "jeszcze", "bardzo", "tak", "zupełnie", "teraz",
+  "dziś", "dzisiaj", "jutro", "wczoraj", "wtedy", "zawsze", "nigdy", "często",
+  "rzadko", "czasem", "czasami", "nagle", "wreszcie", "znowu", "znów", "też",
+  "także", "również", "przecież", "nawet", "tylko", "naprawdę", "chyba",
+  "pewnie", "było", "będzie", "by", "czy", "trochę", "za", "strasznie",
+  "jest", "jakoś", "całkiem", "tu", "tutaj", "tam",
+]
+maxBetween = 2
+
+[[card]]
+id = "like"
+level = "A1"
+slot = "dat"
+words = [
+  "podoba", "podobają", "podobał", "podobała", "podobało", "podobały",
+  "podobali", "spodoba", "spodobają", "spodobał", "spodobała", "spodobało",
+  "spodobały", "spodobali",
+]
+headword = "się podoba"
+slotAfter = true
+glosses = ["I like", "you like", "he likes", "she likes", "we like", "you like", "they like"]
+explanation = "Someone likes something, literally “something pleases itself to someone”. So the verb follows the thing: podobają mi się koty, I like cats."
+examples = [
+  { text = "Podoba ci się ta piosenka?", translation = "Do you like this song?" },
+  { text = "Dzieciom bardzo spodobało się zoo.", translation = "The kids really liked the zoo." },
+]
+
+[[card]]
+id = "managed"
+level = "A2"
+slot = "dat"
+words = ["udało", "udaje", "uda", "udawało"]
+headword = "się udało"
+slotAfter = true
+glosses = ["I managed to", "you managed to", "he managed to", "she managed to", "we managed to", "you managed to", "they managed to"]
+explanation = "Someone managed to, literally “it succeeded for someone”. Alone, udało mi się! is I did it!"
+examples = [
+  { text = "Wreszcie udało nam się znaleźć mieszkanie.", translation = "We finally managed to find a flat." },
+  { text = "Rzadko jej się udaje wyjść z pracy na czas.", translation = "She rarely manages to leave work on time." },
+]
+
+[[card]]
+id = "seem"
+level = "A2"
+slot = "dat"
+words = ["wydaje", "wydawało", "wydało"]
+headword = "się wydaje"
+slotAfter = true
+glosses = ["I think", "you think", "he thinks", "she thinks", "we think", "you think", "they think"]
+explanation = "Someone thinks so, literally “it seems to someone”: a soft way to give an opinion."
+examples = [
+  { text = "Wydaje mi się, że się zgubiliśmy.", translation = "I think we're lost." },
+  { text = "Wydawało mu się, że ktoś zapukał.", translation = "He thought someone knocked." },
+]
+
+[[card]]
+id = "feel"
+level = "A1"
+slot = "dat"
+words = [
+  "zimno", "gorąco", "ciepło", "chłodno", "dobrze", "źle", "smutno", "nudno",
+  "przykro", "wstyd", "głupio", "miło", "łatwo", "trudno", "ciężko", "wesoło",
+  "duszno", "niedobrze", "słabo",
+]
+slotAfter = true
+notBeforeVerb = true
+explanation = "How someone feels{literal}. Other feelings work the same way: {others}."
+others = ["zimno", "nudno", "smutno", "głupio"]
+examples = [
+  { text = "Zamknij okno, proszę, zimno mi.", translation = "Close the window, please, I'm cold." },
+  { text = "Przykro mi, ale nie mogę przyjść.", translation = "I'm sorry, but I can't come." },
+]
+
+[card.meanings]
+"zimno" = { gloss = "I'm cold", literal = "it's cold for someone" }
+"gorąco" = { gloss = "I'm hot", literal = "it's hot for someone" }
+"ciepło" = { gloss = "I'm warm", literal = "it's warm for someone" }
+"chłodno" = { gloss = "I'm chilly", literal = "it's cool for someone" }
+"dobrze" = { gloss = "I feel good", literal = "it's good for someone" }
+"źle" = { gloss = "I feel bad", literal = "it's bad for someone" }
+"smutno" = { gloss = "I'm sad", literal = "it's sad for someone" }
+"nudno" = { gloss = "I'm bored", literal = "it's boring for someone" }
+"przykro" = { gloss = "I'm sorry", literal = "it's sad for someone" }
+"wstyd" = { gloss = "I'm ashamed", literal = "it's a shame for someone" }
+"głupio" = { gloss = "I feel awkward", literal = "it's silly for someone" }
+"miło" = { gloss = "I'm pleased", literal = "it's nice for someone" }
+"łatwo" = "it's easy for me"
+"trudno" = "it's hard for me"
+"ciężko" = { gloss = "it's hard for me", literal = "it's heavy for someone" }
+"wesoło" = { gloss = "I'm having fun", literal = "it's merry for someone" }
+"duszno" = { gloss = "I can't breathe, it's stuffy", literal = "it's stuffy for someone" }
+"niedobrze" = { gloss = "I feel sick", literal = "it's not good for someone" }
+"słabo" = { gloss = "I feel faint", literal = "it's weak for someone" }
+
+[[card]]
+id = "may"
+level = "A2"
+slot = "dat"
+words = ["wolno"]
+slotAfter = true
+glosses = ["I'm allowed to", "you're allowed to", "he's allowed to", "she's allowed to", "we're allowed to", "you're allowed to", "they're allowed to"]
+explanation = "Someone is allowed to, literally “it's allowed for someone”. With nie: nie wolno ci tu palić, you mustn't smoke here."
+examples = [
+  { text = "Lekarz powiedział, że już mi wolno biegać.", translation = "The doctor said I'm allowed to run now." },
+  { text = "Dzieciom nie wolno tu wchodzić.", translation = "Children mustn't go in here." },
+]
+
+[[card]]
+id = "miss"
+level = "A2"
+slot = "dat"
+words = ["brakuje", "brakowało", "zabraknie", "zabrakło"]
+slotAfter = true
+glosses = ["I miss", "you miss", "he misses", "she misses", "we miss", "you miss", "they miss"]
+explanation = "Someone misses something or is short of it, literally “something is lacking to someone”: brakuje mi ciebie, I miss you; brakuje mi czasu, I'm short of time."
+examples = [
+  { text = "Bardzo mi brakuje domu.", translation = "I really miss home." },
+  { text = "Zabrakło nam pieniędzy na bilety.", translation = "We ran out of money for the tickets." },
+]
+
+[[card]]
+id = "hurt"
+level = "A1"
+slot = "acc"
+words = ["boli", "bolą", "bolał", "bolała", "bolało", "bolały", "rozbolała", "rozbolał", "rozbolało"]
+headword = "boli"
+slotAfter = true
+glosses = ["my … hurts", "your … hurts", "his … hurts", "her … hurts", "our … hurts", "your … hurts", "their … hurts"]
+explanation = "Something hurts someone, literally “the head hurts someone”: boli mnie głowa, my head hurts. For more than one: bolą mnie nogi, my legs hurt."
+examples = [
+  { text = "Czy jeszcze boli cię gardło?", translation = "Does your throat still hurt?" },
+  { text = "Po spacerze bolały nas nogi.", translation = "Our legs hurt after the walk." },
+]
+
+[[card]]
+id = "care"
+level = "B1"
+slot = "dat"
+words = ["zależy", "zależało", "zależeć"]
+slotAfter = true
+glosses = ["I care about", "you care about", "he cares about", "she cares about", "we care about", "you care about", "they care about"]
+explanation = "Someone cares about something, with na: zależy mi na tobie, I care about you, literally “it depends to me on you”. Without a person, to zależy is it depends."
+examples = [
+  { text = "Bardzo mi zależy na tej pracy.", translation = "This job really matters to me." },
+  { text = "Jej nie zależy na pieniądzach.", translation = "She doesn't care about money." },
+]
+
+[[card]]
+id = "luck"
+level = "B1"
+slot = "dat"
+words = ["poszczęściło", "szczęści", "poszczęści"]
+headword = "się poszczęściło"
+slotAfter = true
+glosses = ["I was lucky", "you were lucky", "he was lucky", "she was lucky", "we were lucky", "you were lucky", "they were lucky"]
+explanation = "Someone was lucky, literally “it went happily for someone”. In the present: szczęści ci się! you're lucky!"
+examples = [
+  { text = "Poszczęściło ci się, że zdążyłeś na autobus.", translation = "You were lucky to catch the bus." },
+  { text = "Jemu zawsze szczęści się w kartach.", translation = "He's always lucky at cards." },
+]

@@ -26,6 +26,10 @@ text = "The action is seen as a whole, usually completed. Most verbs come in pai
 [pl]
 text = "The noun has no singular: drzwi (door), nożyczki (scissors). It takes plural adjectives and verbs."
 
+[construction]
+name = "construction"
+text = "A set pattern that Polish builds differently from English; its words are underlined in the sentence. The person in it changes: podoba mi się is I like, podoba ci się you like."
+
 # What each case does, for a form's case label (`dat sg`). Names
 # come from languages/labels.en.toml.
 

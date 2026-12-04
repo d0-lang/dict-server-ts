@@ -1,0 +1,89 @@
+# German construction cards: set patterns German builds differently from
+# English (das gefällt mir "I like it", literally "it pleases me"). See
+# packages/core/src/constructions.ts and languages/ru/constructions.toml.
+#
+# A card's slot is a dative pronoun (mir, dir, ihm, ihr, uns, euch, ihnen,
+# Ihnen: grammar.tsv tags them `ich: dat`) before or after its words,
+# written out in every form the card takes. Nouns don't fill slots here:
+# German nouns have no case tables in this dictionary. The last person,
+# Sie, is they and the polite you, which share the dative ihnen.
+#
+# Explanations: what the card means about someone, then "literally" and a
+# grammatical English reading that keeps the German structure, if one
+# helps, then at most one thing a reader couldn't guess. No "you" for the
+# reader.
+
+persons = ["ich", "du", "er", "sie", "wir", "ihr", "Sie"]
+
+# Words that may stand between the pronoun and the card's words (mir ist
+# kalt, das hat mir gut gefallen), at most maxBetween of them in a row.
+between = [
+  "ist", "war", "wird", "wurde", "hat", "hatte", "sehr", "so", "zu", "echt",
+  "total", "wirklich", "gut", "nicht", "auch", "ganz", "besonders", "schon",
+  "jetzt", "immer", "noch", "heute", "doch", "denn", "aber", "gar", "richtig",
+  "ein", "bisschen", "oft", "nie",
+]
+maxBetween = 2
+
+[[card]]
+id = "like"
+level = "A1"
+slot = "dat"
+words = ["gefällt", "gefallen", "gefiel", "gefielen", "gefällt es", "gefallen hat", "gefallen haben"]
+slotAfter = true
+glosses = ["I like", "you like", "he likes", "she likes", "we like", "you like", "they like, or you like (polite)"]
+explanation = "Someone likes something, literally “something pleases someone”: die Stadt gefällt mir, I like the town. For food: es schmeckt mir."
+examples = [
+  { text = "Wie gefällt dir die neue Wohnung?", translation = "How do you like the new flat?" },
+  { text = "Der Film hat uns sehr gut gefallen.", translation = "We really liked the film." },
+]
+
+[[card]]
+id = "taste"
+level = "A1"
+slot = "dat"
+words = ["schmeckt", "schmecken", "schmeckte", "schmeckten", "geschmeckt", "schmeckt es"]
+slotAfter = true
+glosses = ["I like the taste", "you like the taste", "he likes the taste", "she likes the taste", "we like the taste", "you like the taste", "they like the taste, or you do (polite)"]
+explanation = "Someone likes how something tastes, literally “it tastes to someone”: schmeckt's dir? do you like it?"
+examples = [
+  { text = "Die Suppe schmeckt mir sehr gut.", translation = "I really like the soup." },
+  { text = "Hat es euch geschmeckt?", translation = "Did you enjoy the meal?" },
+]
+
+[[card]]
+id = "miss"
+level = "A2"
+slot = "dat"
+words = ["fehlt", "fehlen", "fehlst", "fehlte", "fehlten", "gefehlt"]
+slotAfter = true
+glosses = ["I miss", "you miss", "he misses", "she misses", "we miss", "you miss", "they miss, or you miss (polite)"]
+explanation = "Someone misses something or lacks it, literally “something is missing to someone”: du fehlst mir, I miss you; mir fehlt die Zeit, I don't have the time."
+examples = [
+  { text = "Meine Familie fehlt mir sehr.", translation = "I really miss my family." },
+  { text = "Uns fehlen noch zwei Stühle.", translation = "We're still two chairs short." },
+]
+
+[[card]]
+id = "feel"
+level = "A1"
+slot = "dat"
+words = ["kalt", "warm", "heiß", "schlecht", "übel", "langweilig", "schwindelig", "egal"]
+notBeforeVerb = true
+# {literal} is the word's own literal reading, {others} other words.
+explanation = "How someone feels{literal}. Other feelings work the same way: {others}."
+others = ["kalt", "schlecht", "langweilig", "egal"]
+examples = [
+  { text = "Mach bitte das Fenster zu, mir ist kalt.", translation = "Close the window, please, I'm cold." },
+  { text = "Nach dem Essen wurde ihr schlecht.", translation = "She felt sick after the meal." },
+]
+
+[card.meanings]
+"kalt" = { gloss = "I'm cold", literal = "it's cold to someone" }
+"warm" = { gloss = "I'm warm", literal = "it's warm to someone" }
+"heiß" = { gloss = "I'm hot", literal = "it's hot to someone" }
+"schlecht" = { gloss = "I feel sick", literal = "it's bad to someone" }
+"übel" = { gloss = "I feel sick", literal = "it's nasty to someone" }
+"langweilig" = { gloss = "I'm bored", literal = "it's boring to someone" }
+"schwindelig" = { gloss = "I feel dizzy", literal = "it's dizzy to someone" }
+"egal" = { gloss = "I don't care", literal = "it's all the same to someone" }

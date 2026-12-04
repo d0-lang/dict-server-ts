@@ -50,12 +50,12 @@ vosotros	PRON	you, to several people you know well; used in Spain, Latin America
 vosotras	PRON	you, to several women you know well; used in Spain
 ellos	PRON	they, them, for men or mixed groups: for them (para ellos)
 ellas	PRON	they, them, for women
-me	PRON	me, to me: he sees me (me ve), he gave me (me dio) | myself: I wash (me lavo)
-te	PRON	you, to you, to someone you call tú: I see you (te veo) | yourself
-nos	PRON	us, to us: he sees us (nos ve) | ourselves, each other: see you (nos vemos)
-os	PRON	you, to you, to several people you know well, in Spain | yourselves, each other
-le	PRON	to him, to her, to you politely: I told him (le dije) | him, in Spain: I see him (le veo)
-les	PRON	to them, to you all: I told them (les dije)
+me	PRON	me, to me: he sees me (me ve), he gave me (me dio) | myself: I wash (me lavo)	yo: dat
+te	PRON	you, to you, to someone you call tú: I see you (te veo) | yourself	tú: dat
+nos	PRON	us, to us: he sees us (nos ve) | ourselves, each other: see you (nos vemos)	nosotros: dat
+os	PRON	you, to you, to several people you know well, in Spain | yourselves, each other	vosotros: dat
+le	PRON	to him, to her, to you politely: I told him (le dije) | him, in Spain: I see him (le veo)	él: dat
+les	PRON	to them, to you all: I told them (les dije)	ellos: dat
 mí	PRON	me, after a preposition: for me (para mí)
 ti	PRON	you, after a preposition: for you (para ti)
 

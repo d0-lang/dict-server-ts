@@ -1,0 +1,10 @@
+# What German's labels mean, in English (the pair's target language), for
+# `/v1/get-labels`. Names come from `languages/labels.en.toml` unless given
+# here. `text` at most 1000 characters, plain text.
+
+[construction]
+name = "construction"
+text = "A set pattern that German builds differently from English; its words are underlined in the sentence. The person in it changes: es gefällt mir is I like it, es gefällt dir you like it."
+
+["form:dat"]
+text = "To or for whom: gib mir das Buch. Also the one who likes or feels something: das gefällt mir, mir ist kalt."

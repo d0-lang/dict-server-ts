@@ -57,28 +57,28 @@ keines	PRON	none, not one
 ## Personal pronouns
 ich	PRON	I
 mich	PRON	me | myself
-mir	PRON	me, to me | myself, to myself
+mir	PRON	me, to me | myself, to myself	ich: dat
 meiner	PRON	of me
 du	PRON	you, to one person you know well; strangers get Sie → Sie
 dich	PRON	you, to one person you know well | yourself
-dir	PRON	you, to you, to one person you know well | yourself, to yourself
+dir	PRON	you, to you, to one person you know well | yourself, to yourself	du: dat
 deiner	PRON	of you, to one person you know well
 er	PRON	he | it, for a masculine noun: German nouns keep their gender, so a table is er
 ihn	PRON	him | it, for a masculine noun
-ihm	PRON	him, to him | it, to it, for a masculine or neuter noun
+ihm	PRON	him, to him | it, to it, for a masculine or neuter noun	er: dat
 seiner	PRON	of him, of it
 sie	PRON	she | her | it, for a feminine noun | they | them
 Sie	PRON	you, politely, to one person or more; people you know well get du → du
-ihr	PRON	you, to several people you know well | her, to her | it, to it, for a feminine noun
+ihr	PRON	you, to several people you know well | her, to her | it, to it, for a feminine noun	sie: dat
 ihrer	PRON	of her, of them
 Ihrer	PRON	of you, politely
-ihnen	PRON	them, to them
-Ihnen	PRON	you, to you, politely
+ihnen	PRON	them, to them	Sie: dat
+Ihnen	PRON	you, to you, politely	Sie: dat
 es	PRON	it | there, it: a subject that means nothing, as in there is (es gibt) or it's raining (es regnet)
 wir	PRON	we
-uns	PRON	us, to us | ourselves, each other
+uns	PRON	us, to us | ourselves, each other	wir: dat
 unser	PRON	of us
-euch	PRON	you, to you, to several people you know well | yourselves, each other
+euch	PRON	you, to you, to several people you know well | yourselves, each other	ihr: dat
 euer	PRON	of you, to several people you know well
 sich	PRON	himself, herself, itself, themselves: the action goes back to the one doing it | yourself, with Sie | each other | part of many verbs, not translated: to be glad (sich freuen)
 man	PRON	one, you, people: anyone at all: people say (man sagt)

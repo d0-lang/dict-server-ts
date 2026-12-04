@@ -53,3 +53,10 @@ noVerbAfter = ["el", "un", "una", "unos", "unas", "del", "mi", "mis", "tu", "tus
 # gender and number after ser and estar (`está cerrada`). So after haber,
 # ser or estar, `estado` and `partido` open on their verb, not the noun.
 participleEndings = ["ado", "ada", "ados", "adas", "ido", "ida", "idos", "idas", "ído", "ída", "ídos", "ídas", "to", "ta", "tos", "tas", "cho", "cha", "chos", "chas", "so", "sa", "sos", "sas"]
+
+[formGrammar]
+# Only the dative, and only on the person pronouns the grammar file tags
+# (me is yo: dat): the case construction cards fill their slot with. No
+# noun tables (`pos`), so nouns get no case labels.
+cases = { dative = "dat" }
+pos = []

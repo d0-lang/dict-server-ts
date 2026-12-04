@@ -97,3 +97,10 @@ noVerbAfter = ["il", "i", "un", "uno", "una", "un'", "del", "dello", "della", "d
 # end present participles and verb forms (`sono presenti` opened on
 # `presentare`).
 participleEndings = ["ato", "ata", "ati", "ate", "ito", "ita", "iti", "ite", "uto", "uta", "uti", "ute", "tto", "tta", "tti", "tte", "sto", "sta", "sti", "ste", "rto", "rta", "rti", "rte", "lto", "lta", "lti", "lte", "nto", "nta", "so", "sa", "si", "se"]
+
+[formGrammar]
+# Only the dative, and only on the person pronouns the grammar file tags
+# (mi is io: dat): the case construction cards fill their slot with. No
+# noun tables (`pos`), so nouns get no case labels.
+cases = { dative = "dat" }
+pos = []

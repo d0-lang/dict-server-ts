@@ -1,0 +1,117 @@
+# Spanish construction cards: set patterns Spanish builds differently from
+# English (me gusta "I like", literally "it pleases me"). See
+# packages/core/src/constructions.ts and languages/ru/constructions.toml.
+#
+# A card's slot is a dative pronoun (me, te, le, nos, os, les: grammar.tsv
+# tags them `yo: dat`) right before its words, written out in every form
+# the card takes. Nouns don't fill slots: Spanish nouns have no case (a
+# Juan le gusta has le anyway). le is him, her or you politely, so its
+# gloss says he or she; the explanation names the polite you.
+#
+# Explanations: what the card means about someone, then "literally" and a
+# grammatical English reading that keeps the Spanish structure, if one
+# helps, then at most one thing a reader couldn't guess. No "you" for the
+# reader.
+
+persons = ["yo", "tú", "él", "nosotros", "vosotros", "ellos"]
+
+# Words that may stand between the pronoun and the card's words: the
+# perfect's haber (me ha gustado).
+between = ["ha", "han", "había", "habían", "habría", "habrá", "hubiera"]
+maxBetween = 1
+
+[[card]]
+id = "like"
+level = "A1"
+slot = "dat"
+words = ["gusta", "gustan", "gustó", "gustaron", "gustaba", "gustaban", "gustará", "gustado"]
+glosses = ["I like", "you like", "he or she likes", "we like", "you all like", "they like"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb follows the thing: me gustan los gatos, I like cats. a mí or a ti before it adds stress: a mí me gusta, I do like it."
+examples = [
+  { text = "¿Te gusta esta canción?", translation = "Do you like this song?" },
+  { text = "A los niños les gustó mucho el zoo.", translation = "The kids really liked the zoo." },
+]
+
+[[card]]
+id = "wouldlike"
+level = "A1"
+slot = "dat"
+words = ["gustaría", "gustarían"]
+glosses = ["I'd like", "you'd like", "he or she would like", "we'd like", "you all would like", "they'd like"]
+explanation = "Someone would like something, literally “something would please someone”: the polite way to ask or wish. Before a verb: me gustaría viajar, I'd like to travel."
+examples = [
+  { text = "Me gustaría un café con leche, por favor.", translation = "I'd like a white coffee, please." },
+  { text = "¿Te gustaría venir con nosotros?", translation = "Would you like to come with us?" },
+]
+
+[[card]]
+id = "love"
+level = "A1"
+slot = "dat"
+words = ["encanta", "encantan", "encantó", "encantaron", "encantaba", "encantaban", "encantaría", "encantado"]
+glosses = ["I love", "you love", "he or she loves", "we love", "you all love", "they love"]
+explanation = "Someone loves something, literally “something delights someone”: stronger than gustar. For people, te quiero is I love you."
+examples = [
+  { text = "Me encanta cocinar los domingos.", translation = "I love cooking on Sundays." },
+  { text = "Nos encantó la playa.", translation = "We loved the beach." },
+]
+
+[[card]]
+id = "interest"
+level = "A2"
+slot = "dat"
+words = ["interesa", "interesan", "interesó", "interesaba", "interesaban", "interesado"]
+glosses = ["I'm interested in", "you're interested in", "he or she is interested in", "we're interested in", "you all are interested in", "they're interested in"]
+explanation = "Someone is interested in something, literally “something interests someone”."
+examples = [
+  { text = "Me interesa mucho la historia.", translation = "I'm very interested in history." },
+  { text = "¿Os interesan los museos?", translation = "Are you interested in museums?" },
+]
+
+[[card]]
+id = "hurt"
+level = "A1"
+slot = "dat"
+words = ["duele", "duelen", "dolía", "dolían", "dolió", "dolieron", "dolido"]
+glosses = ["my … hurts", "your … hurts", "his or her … hurts", "our … hurts", "your … hurts", "their … hurts"]
+explanation = "Something hurts someone, literally “the head hurts to someone”: me duele la cabeza, my head hurts. Spanish says la, the, where English says my."
+examples = [
+  { text = "¿Todavía te duele la garganta?", translation = "Does your throat still hurt?" },
+  { text = "Después del paseo nos dolían los pies.", translation = "Our feet hurt after the walk." },
+]
+
+[[card]]
+id = "care"
+level = "A2"
+slot = "dat"
+words = ["importa", "importan", "importaba", "importó"]
+glosses = ["I care", "you care", "he or she cares", "we care", "you all care", "they care"]
+explanation = "Something matters to someone, literally “it matters to someone”. With no: no me importa, I don't care, or I don't mind."
+examples = [
+  { text = "No me importa esperar un poco.", translation = "I don't mind waiting a bit." },
+  { text = "¿Te importa si abro la ventana?", translation = "Do you mind if I open the window?" },
+]
+
+[[card]]
+id = "seem"
+level = "A2"
+slot = "dat"
+words = ["parece", "parecía", "pareció"]
+glosses = ["I think", "you think", "he or she thinks", "we think", "you all think", "they think"]
+explanation = "Someone thinks so, literally “it seems to someone”: me parece que va a llover, I think it's going to rain. me parece bien is that's fine with me."
+examples = [
+  { text = "Me parece que nos hemos perdido.", translation = "I think we're lost." },
+  { text = "¿Qué te pareció la película?", translation = "What did you think of the film?" },
+]
+
+[[card]]
+id = "feellike"
+level = "A2"
+slot = "dat"
+words = ["apetece", "apetecen", "apetecía", "apeteció"]
+glosses = ["I feel like", "you feel like", "he or she feels like", "we feel like", "you all feel like", "they feel like"]
+explanation = "Someone feels like something, literally “something appeals to someone”. Common in Spain: ¿te apetece un café? do you fancy a coffee?"
+examples = [
+  { text = "Hoy no me apetece salir.", translation = "I don't feel like going out today." },
+  { text = "¿Os apetece ir al cine?", translation = "Do you fancy going to the cinema?" },
+]

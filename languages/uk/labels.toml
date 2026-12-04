@@ -26,6 +26,10 @@ text = "The action is seen as a whole, usually completed. Most verbs come in pai
 [pl]
 text = "The noun has no singular: ножиці (scissors), двері (door). It takes plural adjectives and verbs."
 
+[construction]
+name = "construction"
+text = "A set pattern that Ukrainian builds differently from English; its words are underlined in the sentence. The person in it changes: мені подобається is I like, тобі подобається you like."
+
 # What each case does, for a form's case label (`dat sg`). Names
 # come from languages/labels.en.toml.
 
