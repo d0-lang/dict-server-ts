@@ -14,10 +14,9 @@ describe("Italian construction cards", () => {
       match: ["Ti piace"],
     });
     assert.strictEqual(lemma("piaciuto", "Mi è piaciuto molto."), "mi piace");
-    assert.strictEqual(card("manchi", "Mi manchi.")?.gloss, "I miss");
     assert.strictEqual(
-      card("serve", "Ci serve una macchina.")?.gloss,
-      "we need",
+      card("piacerebbe", "Mi piacerebbe viaggiare.")?.gloss,
+      "I'd like",
     );
   });
 

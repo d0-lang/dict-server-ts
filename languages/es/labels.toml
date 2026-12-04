@@ -20,4 +20,4 @@ name = "construction"
 text = "A set pattern that Spanish builds differently from English; its words are underlined in the sentence. The person in it changes: me gusta is I like, te gusta you like."
 
 ["form:dat"]
-text = "To or for whom: me, te, le, nos, os, les. Also the one who likes or feels something: me gusta, le duele la cabeza."
+text = "To or for whom: me, te, le, nos, os, les. Also the one who likes or feels something: me gusta, nos encanta."

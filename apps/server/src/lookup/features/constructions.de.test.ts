@@ -17,7 +17,6 @@ describe("German construction cards", () => {
       lemma("gefallen", "Das hat uns gut gefallen."),
       "uns gefällt",
     );
-    assert.strictEqual(lemma("fehlst", "Du fehlst mir."), "mir fehlt");
   });
 
   it("gives a feeling its own gloss, past ist", () => {

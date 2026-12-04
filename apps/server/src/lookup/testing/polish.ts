@@ -95,7 +95,6 @@ export const polishCards = withConstructions(
     line("wam", "PRON", "wy:dat"),
     line("ich", "PRON", "oni:gen, oni:acc, one:gen"),
     line("im", "PRON", "oni:dat, one:dat"),
-    ["iść", "VERB", ["idzie"]],
   ]),
   "pl",
 );

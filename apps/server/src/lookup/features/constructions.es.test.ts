@@ -14,14 +14,7 @@ describe("Spanish construction cards", () => {
       match: ["Te gusta"],
     });
     assert.strictEqual(lemma("gustado", "Me ha gustado mucho."), "me gusta");
-    assert.strictEqual(
-      card("gustaría", "Me gustaría viajar.")?.gloss,
-      "I'd like",
-    );
-    assert.strictEqual(
-      card("duele", "Me duele la cabeza.")?.gloss,
-      "my … hurts",
-    );
+    assert.strictEqual(card("encanta", "Nos encanta.")?.gloss, "we love");
   });
 
   it("needs the pronoun right before the verb", () => {

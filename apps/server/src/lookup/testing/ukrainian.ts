@@ -70,7 +70,6 @@ export const ukrainianCards = withConstructions(
     line("них", "PRON", "вони:gen after-prep, вони:acc after-prep"),
     line("у", "ADP", "+gen, +acc, +loc"),
     line("в", "ADP", "+gen, +acc, +loc"),
-    ["двадцять", "NUM"],
   ]),
   "uk",
 );

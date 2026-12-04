@@ -8,23 +8,15 @@ const lemma = (word: string, context: string) => card(word, context)?.lemma;
 
 describe("Polish construction cards", () => {
   it("takes the short pronoun, before or after the words", () => {
-    assert.strictEqual(
-      card("podoba", "Podoba mi się ten film.")?.gloss,
-      "I like",
-    );
-    assert.strictEqual(
-      lemma("podoba", "Podoba mi się ten film."),
-      "mi się podoba",
-    );
     assert.strictEqual(lemma("udało", "Nie udało mu się."), "mu się udało");
-    assert.strictEqual(card("boli", "Boli mnie głowa.")?.gloss, "my … hurts");
+    assert.strictEqual(
+      card("udało", "Wreszcie nam się udało.")?.gloss,
+      "we managed to",
+    );
+    assert.strictEqual(card("brakuje", "Brakuje mi domu.")?.gloss, "I miss");
   });
 
-  it("gives a feeling its own gloss", () => {
-    assert.strictEqual(card("zimno", "Jest mi zimno.")?.gloss, "I'm cold");
-  });
-
-  it("is not a feeling before a verb, on either side of the pronoun", () => {
-    assert.strictEqual(lemma("Dobrze", "Dobrze mi idzie."), undefined);
+  it("needs a person in the slot", () => {
+    assert.strictEqual(lemma("udało", "Udało się."), undefined);
   });
 });

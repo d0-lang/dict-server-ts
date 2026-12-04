@@ -38,30 +38,6 @@ examples = [
 ]
 
 [[card]]
-id = "taste"
-slot = "dat"
-words = ["schmeckt", "schmecken", "schmeckte", "schmeckten", "geschmeckt", "schmeckt es"]
-slotAfter = true
-glosses = ["I like the taste", "you like the taste", "he likes the taste", "she likes the taste", "we like the taste", "you like the taste", "they like the taste, or you do (polite)"]
-explanation = "Someone likes how something tastes, literally “it tastes to someone”: schmeckt's dir? do you like it?"
-examples = [
-  { text = "Die Suppe schmeckt mir sehr gut.", translation = "I really like the soup." },
-  { text = "Hat es euch geschmeckt?", translation = "Did you enjoy the meal?" },
-]
-
-[[card]]
-id = "miss"
-slot = "dat"
-words = ["fehlt", "fehlen", "fehlst", "fehlte", "fehlten", "gefehlt"]
-slotAfter = true
-glosses = ["I miss", "you miss", "he misses", "she misses", "we miss", "you miss", "they miss, or you miss (polite)"]
-explanation = "Someone misses something or lacks it, literally “something is missing to someone”: du fehlst mir, I miss you; mir fehlt die Zeit, I don't have the time."
-examples = [
-  { text = "Meine Familie fehlt mir sehr.", translation = "I really miss my family." },
-  { text = "Uns fehlen noch zwei Stühle.", translation = "We're still two chairs short." },
-]
-
-[[card]]
 id = "feel"
 slot = "dat"
 words = ["kalt", "warm", "heiß", "schlecht", "übel", "langweilig", "schwindelig", "egal"]

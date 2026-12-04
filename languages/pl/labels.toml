@@ -28,7 +28,7 @@ text = "The noun has no singular: drzwi (door), nożyczki (scissors). It takes p
 
 [construction]
 name = "construction"
-text = "A set pattern that Polish builds differently from English; its words are underlined in the sentence. The person in it changes: podoba mi się is I like, podoba ci się you like."
+text = "A set pattern that Polish builds differently from English; its words are underlined in the sentence. The person in it changes: udało mi się is I managed, udało ci się you managed."
 
 # What each case does, for a form's case label (`dat sg`). Names
 # come from languages/labels.en.toml.
