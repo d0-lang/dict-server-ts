@@ -29,5 +29,4 @@ describe("Ukrainian construction cards", () => {
     assert.strictEqual(lemma("є", "Є у тебе хвилинка?"), "у тебе є");
     assert.strictEqual(lemma("є", "Ще в мене тут є книга."), "у мене є");
   });
-
 });
