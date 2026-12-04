@@ -1,4 +1,8 @@
-import { dictionary } from "./dictionary.ts";
+import {
+  dictionary,
+  grammarLine as line,
+  withConstructions,
+} from "./dictionary.ts";
 
 export const german = dictionary([
   ["finden", "VERB", ["fand", "findet"]],
@@ -82,3 +86,21 @@ export const german = dictionary([
     ],
   );
 }
+
+/**
+ * The dative person pronouns, as grammar.tsv has them, with the cards of
+ * `languages/de/constructions.toml`.
+ */
+export const germanCards = withConstructions(
+  dictionary([
+    line("mir", "PRON", "ich:dat"),
+    line("dir", "PRON", "du:dat"),
+    line("ihm", "PRON", "er:dat"),
+    line("ihr", "PRON", "sie:dat"),
+    line("uns", "PRON", "wir:dat"),
+    line("euch", "PRON", "ihr:dat"),
+    line("Ihnen", "PRON", "Sie:dat"),
+    line("ihnen", "PRON", "Sie:dat"),
+  ]),
+  "de",
+);

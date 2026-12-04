@@ -69,3 +69,10 @@ linkers = ["", "s", "es", "n", "en", "er", "e", "ens"]
 # `s` and `es` join a modifier to any noun (`Arbeit|s|zeit`); the others
 # mostly mark a plural (`Blume|n|topf`).
 nounLinkers = ["s", "es"]
+
+[formGrammar]
+# Only the dative, and only on the person pronouns the grammar file tags
+# (mir is ich: dat): the case construction cards fill their slot with. No
+# noun tables (`pos`), so nouns get no case labels.
+cases = { dative = "dat" }
+pos = []

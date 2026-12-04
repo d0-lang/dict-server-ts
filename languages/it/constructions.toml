@@ -1,0 +1,45 @@
+# Italian construction cards: set patterns Italian builds differently from
+# English (mi piace "I like", literally "it pleases me"). See
+# packages/core/src/constructions.ts and languages/ru/constructions.toml.
+#
+# A card's slot is a dative pronoun (mi, ti, gli, le, ci, vi: grammar.tsv
+# tags them `io: dat`) right before its words, written out in every form
+# the card takes. Nouns don't fill slots: Italian nouns have no case. le is
+# her or you politely; the explanation names the polite you.
+#
+# Explanations: what the card means about someone, then "literally" and a
+# grammatical English reading that keeps the Italian structure, if one
+# helps, then at most one thing a reader couldn't guess. No "you" for the
+# reader.
+
+persons = ["io", "tu", "lui", "lei", "noi", "voi"]
+
+# Words that may stand between the pronoun and the card's words: the
+# perfect's essere (mi è piaciuto).
+between = ["è", "era", "sarebbe", "sono", "erano", "sarà"]
+maxBetween = 1
+
+[[card]]
+id = "like"
+slot = "dat"
+words = [
+  "piace", "piacciono", "piaceva", "piacevano", "piacque", "piacerà",
+  "piaceranno", "piaciuto", "piaciuta", "piaciuti", "piaciute",
+]
+glosses = ["I like", "you like", "he likes", "she likes", "we like", "you all like"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb follows the thing: mi piacciono i gatti, I like cats. a me, a te add stress: a me piace, I do like it."
+examples = [
+  { text = "Ti piace questa canzone?", translation = "Do you like this song?" },
+  { text = "Ai bambini è piaciuto molto lo zoo.", translation = "The kids really liked the zoo." },
+]
+
+[[card]]
+id = "wouldlike"
+slot = "dat"
+words = ["piacerebbe", "piacerebbero"]
+glosses = ["I'd like", "you'd like", "he'd like", "she'd like", "we'd like", "you all would like"]
+explanation = "Someone would like something, literally “something would please someone”: the polite way to wish. Before a verb: mi piacerebbe viaggiare, I'd like to travel."
+examples = [
+  { text = "Mi piacerebbe vivere al mare.", translation = "I'd like to live by the sea." },
+  { text = "Ti piacerebbe venire con noi?", translation = "Would you like to come with us?" },
+]

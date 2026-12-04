@@ -1,17 +1,9 @@
-import type { UdPos } from "@dict/core/schema";
-import { dictionary, type Word } from "./dictionary.ts";
-
-/** A grammar-file line that says what the word is (`mnie`, `ja:gen, ja:acc`). */
-const line = (lemma: string, pos: UdPos, grammar: string): Word => [
-  lemma,
-  pos,
-  [],
-  [`[${lemma}]`],
-  "grammar",
-  undefined,
-  undefined,
-  { [lemma]: grammar },
-];
+import {
+  dictionary,
+  grammarLine as line,
+  withConstructions,
+  type Word,
+} from "./dictionary.ts";
 
 /** Nouns with what their forms are (`forms.grammar`), as the importer writes it. */
 const nouns: ReadonlyArray<Word> = [
@@ -81,3 +73,28 @@ export const polish = dictionary([
   ["dziecko", "NOUN", ["dzieci"]],
   ...nouns,
 ]);
+
+/**
+ * The person pronouns in the cases the cards' slots take, as grammar.tsv has
+ * them (the short forms first), with the cards of
+ * `languages/pl/constructions.toml`.
+ */
+export const polishCards = withConstructions(
+  dictionary([
+    line("mi", "PRON", "ja:dat"),
+    line("mnie", "PRON", "ja:gen, ja:acc, ja:dat, ja:loc"),
+    line("cię", "PRON", "ty:gen, ty:acc"),
+    line("ci", "PRON", "ty:dat, nom"),
+    line("go", "PRON", "on:gen, on:acc, ono:gen"),
+    line("mu", "PRON", "on:dat, ono:dat"),
+    line("jej", "PRON", "ona:gen, ona:dat"),
+    line("ją", "PRON", "ona:acc"),
+    line("nas", "PRON", "my:gen, my:acc, my:loc"),
+    line("nam", "PRON", "my:dat"),
+    line("was", "PRON", "wy:gen, wy:acc, wy:loc"),
+    line("wam", "PRON", "wy:dat"),
+    line("ich", "PRON", "oni:gen, oni:acc, one:gen"),
+    line("im", "PRON", "oni:dat, one:dat"),
+  ]),
+  "pl",
+);

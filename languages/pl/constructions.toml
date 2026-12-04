@@ -1,0 +1,54 @@
+# Polish construction cards: set patterns Polish builds differently from
+# English (udało mi się "I managed", literally "it succeeded for me"). See
+# packages/core/src/constructions.ts and languages/ru/constructions.toml.
+#
+# A card has a slot in a case (`slot`, a label of formGrammar.cases in
+# language.toml), filled by a person pronoun (udało ci się, udało mu się)
+# or a noun (mamie się udało) in that case, and its words, written out in
+# every form the card takes. grammar.tsv says which pronoun form is which
+# person and case (mi is ja: dat); the first line of a person in a case is
+# the one headwords show (mi, not mnie).
+#
+# Explanations: what the card means about someone, then "literally" and a
+# grammatical English reading that keeps the Polish structure, if one
+# helps, then at most one thing a reader couldn't guess. No "you" for the
+# reader.
+
+persons = ["ja", "ty", "on", "ona", "my", "wy", "oni"]
+
+# Words that may stand between the slot and the card's words (mi się
+# udało, bardzo mi brakuje), at most maxBetween of them in a row.
+between = [
+  "się", "nie", "już", "jeszcze", "bardzo", "tak", "zupełnie", "teraz",
+  "dziś", "dzisiaj", "jutro", "wczoraj", "wtedy", "zawsze", "nigdy", "często",
+  "rzadko", "czasem", "czasami", "nagle", "wreszcie", "znowu", "znów", "też",
+  "także", "również", "przecież", "nawet", "tylko", "naprawdę", "chyba",
+  "pewnie", "było", "będzie", "by", "czy", "trochę", "za", "strasznie",
+  "jest", "jakoś", "całkiem", "tu", "tutaj", "tam",
+]
+maxBetween = 2
+
+[[card]]
+id = "managed"
+slot = "dat"
+words = ["udało", "udaje", "uda", "udawało"]
+headword = "się udało"
+slotAfter = true
+glosses = ["I managed to", "you managed to", "he managed to", "she managed to", "we managed to", "you managed to", "they managed to"]
+explanation = "Someone managed to, literally “it succeeded for someone”. Alone, udało mi się! is I did it!"
+examples = [
+  { text = "Wreszcie udało nam się znaleźć mieszkanie.", translation = "We finally managed to find a flat." },
+  { text = "Rzadko jej się udaje wyjść z pracy na czas.", translation = "She rarely manages to leave work on time." },
+]
+
+[[card]]
+id = "miss"
+slot = "dat"
+words = ["brakuje", "brakowało", "zabraknie", "zabrakło"]
+slotAfter = true
+glosses = ["I miss", "you miss", "he misses", "she misses", "we miss", "you miss", "they miss"]
+explanation = "Someone misses something or is short of it, literally “something is lacking to someone”: brakuje mi ciebie, I miss you; brakuje mi czasu, I'm short of time."
+examples = [
+  { text = "Bardzo mi brakuje domu.", translation = "I really miss home." },
+  { text = "Zabrakło nam pieniędzy na bilety.", translation = "We ran out of money for the tickets." },
+]

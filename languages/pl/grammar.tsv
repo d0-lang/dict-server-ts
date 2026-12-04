@@ -12,22 +12,22 @@
 
 ## Personal pronouns
 ja	PRON	I	ja: nom
-mnie	PRON	me: I'm not here (nie ma mnie), you see me (widzisz mnie) | to me: the long form of mi, when the word is stressed → mi | me: about me (o mnie), at my place (u mnie)	ja: gen, acc, dat, loc
 mi	PRON	me, to me: the everyday short form of mnie: give me (daj mi), I like it (podoba mi się) → mnie	ja: dat
+mnie	PRON	me: I'm not here (nie ma mnie), you see me (widzisz mnie) | to me: the long form of mi, when the word is stressed → mi | me: about me (o mnie), at my place (u mnie)	ja: gen, acc, dat, loc
 mną	PRON	me: with me (ze mną)	ja: ins
 ty	PRON	you, to one person you know well; strangers get pan or pani → pan, pani	ty: nom
-ciebie	PRON	you: the long form of cię, when the word is stressed or follows a preposition: for you (dla ciebie) → cię	ty: gen, acc
 cię	PRON	you: the everyday short form of ciebie: I love you (kocham cię) → ciebie	ty: gen, acc
-tobie	PRON	to you, the long form, when the word is stressed | you: about you (o tobie)	ty: dat, loc
+ciebie	PRON	you: the long form of cię, when the word is stressed or follows a preposition: for you (dla ciebie) → cię	ty: gen, acc
 ci	PRON	to you: the everyday short form of tobie: thank you (dziękuję ci) → tobie | these, those, for men or mixed groups: these people (ci ludzie)	ty: dat; nom
+tobie	PRON	to you, the long form, when the word is stressed | you: about you (o tobie)	ty: dat, loc
 tobą	PRON	you: with you (z tobą)	ty: ins
 on	PRON	he | it, for a masculine noun: Polish nouns keep their gender, so a table is on	on: nom
+go	PRON	him, it: the everyday short form of jego: I see him (widzę go) → jego	on: gen, acc; ono: gen
 jego	PRON	him, it: the long form of go, when the word is stressed: he isn't here (nie ma jego) → go	on: gen, acc; ono: gen
 jego	DET	his, its
-go	PRON	him, it: the everyday short form of jego: I see him (widzę go) → jego	on: gen, acc; ono: gen
 niego	PRON	him, it: jego after a preposition: for him (dla niego), to him (do niego) → jego	on: gen, acc; ono: gen	after-prep
-jemu	PRON	to him, to it: the long form of mu, when the word is stressed → mu	on: dat; ono: dat
 mu	PRON	to him, to it: the everyday short form of jemu: give him (daj mu) → jemu	on: dat; ono: dat
+jemu	PRON	to him, to it: the long form of mu, when the word is stressed → mu	on: dat; ono: dat
 niemu	PRON	him, it: jemu after a preposition: towards him (ku niemu) → jemu	on: dat; ono: dat	after-prep
 nim	PRON	him, it: with him (z nim), about him (o nim)	on: ins, loc; ono: ins, loc
 nim	SCONJ	(literary) before; the everyday word is zanim → zanim
@@ -126,6 +126,7 @@ ta	PRON	this one, that one
 to	DET	this, that
 to	PRON	this, that, it: this is good (to jest dobre) | stands for "is" between two things: Warsaw is the capital (Warszawa to stolica)
 to	PART	so, then, well: moves things on: so are we going? (to idziemy?)
+pewnego dnia	ADV	one day, in a story: one day he left (pewnego dnia wyjechał)
 tego	DET	this, that
 tego	PRON	this, that, it: I don't know that (nie wiem tego)
 tej	DET	this, that

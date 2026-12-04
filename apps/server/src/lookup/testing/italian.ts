@@ -1,4 +1,8 @@
-import { dictionary } from "./dictionary.ts";
+import {
+  dictionary,
+  grammarLine as line,
+  withConstructions,
+} from "./dictionary.ts";
 
 export const italian = dictionary([
   // Elided words and the words they are written onto.
@@ -23,3 +27,19 @@ export const italian = dictionary([
   ["aiuto", "NOUN", [], ["help"]],
   ["pioggia", "NOUN", [], ["rain"]],
 ]);
+
+/**
+ * The dative person pronouns, as grammar.tsv has them, with the cards of
+ * `languages/it/constructions.toml`.
+ */
+export const italianCards = withConstructions(
+  dictionary([
+    line("mi", "PRON", "io:dat"),
+    line("ti", "PRON", "tu:dat"),
+    line("gli", "PRON", "lui:dat"),
+    line("le", "PRON", "lei:dat"),
+    line("ci", "PRON", "noi:dat"),
+    line("vi", "PRON", "voi:dat"),
+  ]),
+  "it",
+);

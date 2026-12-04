@@ -1,0 +1,69 @@
+# Ukrainian construction cards: set patterns Ukrainian builds differently
+# from English (у мене є "I have", literally "by me there is"). See
+# packages/core/src/constructions.ts and languages/ru/constructions.toml,
+# which these follow.
+#
+# A card has a slot in a case (`slot`, a label of formGrammar.cases in
+# language.toml), filled by a person pronoun (тобі треба, йому треба) or a
+# noun (братові треба) in that case, and its words,
+# written out in every form the card takes. grammar.tsv says which pronoun
+# form is which person and case (мені is я: dat), and which ones stand only
+# after a preposition (у нього, not у його). A card's preposition `у` is
+# also written `в` after a vowel (в мене є): `alsoBefore`.
+#
+# Explanations: what the card means about someone, then "literally" and a
+# grammatical English reading that keeps the Ukrainian structure, if one
+# helps, then at most one thing a reader couldn't guess. No "you" for the
+# reader.
+
+persons = ["я", "ти", "він", "вона", "ми", "ви", "вони"]
+
+# Words that may stand between the slot and the card's words (мені вже треба,
+# у мене тут є), at most maxBetween of them in a row.
+between = [
+  "не", "вже", "уже", "ще", "дуже", "так", "зовсім", "зараз", "сьогодні",
+  "завтра", "вчора", "тепер", "тоді", "завжди", "ніколи", "часто", "рідко",
+  "іноді", "інколи", "раптом", "нарешті", "знову", "теж", "також", "же", "ж",
+  "адже", "ось", "навіть", "тільки", "лише", "просто", "справді", "точно",
+  "звичайно", "мабуть", "взагалі", "терміново", "все", "було", "буде",
+  "стало", "стане", "б", "би", "чи", "дійсно", "сильно", "трохи", "занадто",
+  "особливо", "скоро", "обов'язково", "зазвичай", "тут", "там",
+]
+maxBetween = 2
+
+[[card]]
+id = "have"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["є", "був", "була", "було", "були", "буде", "будуть"]
+slotAfter = true
+glosses = ["I have", "you have", "he has", "she has", "we have", "you have", "they have"]
+explanation = "Someone has something, literally “by someone there is something”: the everyday way to say “have”, next to мати. In the past: у мене був собака, I had a dog."
+examples = [
+  { text = "У мене є сьогодні трохи вільного часу.", translation = "I have a bit of free time today." },
+  { text = "У дитинстві в нас був великий пес.", translation = "We had a big dog when we were kids." },
+]
+
+[[card]]
+id = "name"
+slot = "acc"
+words = ["звати", "звали"]
+glosses = ["my name is", "your name is", "his name is", "her name is", "our names are", "your name is", "their names are"]
+explanation = "Someone's name is …, literally “to call someone …”. Past: його звали Сашко, his name was Sashko."
+examples = [
+  { text = "Як тебе звати? — Мене звати Оля.", translation = "What's your name? — My name is Olya." },
+  { text = "Нашу першу кішку звали Мурка.", translation = "Our first cat was called Murka." },
+]
+
+[[card]]
+id = "need"
+slot = "dat"
+words = ["треба", "потрібно", "потрібен", "потрібна", "потрібне", "потрібні"]
+slotAfter = true
+glosses = ["I need", "you need", "he needs", "she needs", "we need", "you need", "they need"]
+explanation = "Someone needs something or needs to, literally “it's needed for someone”. With a thing: мені потрібна ручка, I need a pen, literally “a pen is needed by me”."
+examples = [
+  { text = "Нам треба купити квитки заздалегідь.", translation = "We need to buy tickets in advance." },
+  { text = "Йому терміново потрібна твоя допомога.", translation = "He needs your help urgently." },
+]

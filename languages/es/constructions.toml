@@ -1,0 +1,43 @@
+# Spanish construction cards: set patterns Spanish builds differently from
+# English (me gusta "I like", literally "it pleases me"). See
+# packages/core/src/constructions.ts and languages/ru/constructions.toml.
+#
+# A card's slot is a dative pronoun (me, te, le, nos, os, les: grammar.tsv
+# tags them `yo: dat`) right before its words, written out in every form
+# the card takes. Nouns don't fill slots: Spanish nouns have no case (a
+# Juan le gusta has le anyway). le is him, her or you politely, so its
+# gloss says he or she; the explanation names the polite you.
+#
+# Explanations: what the card means about someone, then "literally" and a
+# grammatical English reading that keeps the Spanish structure, if one
+# helps, then at most one thing a reader couldn't guess. No "you" for the
+# reader.
+
+persons = ["yo", "tú", "él", "nosotros", "vosotros", "ellos"]
+
+# Words that may stand between the pronoun and the card's words: the
+# perfect's haber (me ha gustado).
+between = ["ha", "han", "había", "habían", "habría", "habrá", "hubiera"]
+maxBetween = 1
+
+[[card]]
+id = "like"
+slot = "dat"
+words = ["gusta", "gustan", "gustó", "gustaron", "gustaba", "gustaban", "gustará", "gustado"]
+glosses = ["I like", "you like", "he or she likes", "we like", "you all like", "they like"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb follows the thing: me gustan los gatos, I like cats. a mí or a ti before it adds stress: a mí me gusta, I do like it."
+examples = [
+  { text = "¿Te gusta esta canción?", translation = "Do you like this song?" },
+  { text = "A los niños les gustó mucho el zoo.", translation = "The kids really liked the zoo." },
+]
+
+[[card]]
+id = "love"
+slot = "dat"
+words = ["encanta", "encantan", "encantó", "encantaron", "encantaba", "encantaban", "encantaría", "encantado"]
+glosses = ["I love", "you love", "he or she loves", "we love", "you all love", "they love"]
+explanation = "Someone loves something, literally “something delights someone”: stronger than gustar. For people, te quiero is I love you."
+examples = [
+  { text = "Me encanta cocinar los domingos.", translation = "I love cooking on Sundays." },
+  { text = "Nos encantó la playa.", translation = "We loved the beach." },
+]

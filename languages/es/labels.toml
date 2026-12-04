@@ -14,3 +14,10 @@ text = "The noun is masculine or feminine according to who is meant (el or la es
 
 [pl]
 text = "The noun is used in the plural only, or only in the plural in this sense: las gafas (glasses), los víveres (provisions). It takes plural articles, adjectives and verbs."
+
+[construction]
+name = "construction"
+text = "A set pattern that Spanish builds differently from English; its words are underlined in the sentence. The person in it changes: me gusta is I like, te gusta you like."
+
+["form:dat"]
+text = "To or for whom: me, te, le, nos, os, les. Also the one who likes or feels something: me gusta, nos encanta."

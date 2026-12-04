@@ -50,13 +50,14 @@ vosotros	PRON	you, to several people you know well; used in Spain, Latin America
 vosotras	PRON	you, to several women you know well; used in Spain
 ellos	PRON	they, them, for men or mixed groups: for them (para ellos)
 ellas	PRON	they, them, for women
-me	PRON	me, to me: he sees me (me ve), he gave me (me dio) | myself: I wash (me lavo)
-te	PRON	you, to you, to someone you call tú: I see you (te veo) | yourself
-nos	PRON	us, to us: he sees us (nos ve) | ourselves, each other: see you (nos vemos)
-os	PRON	you, to you, to several people you know well, in Spain | yourselves, each other
-le	PRON	to him, to her, to you politely: I told him (le dije) | him, in Spain: I see him (le veo)
-les	PRON	to them, to you all: I told them (les dije)
+me	PRON	me, to me: he sees me (me ve), he gave me (me dio) | myself: I wash (me lavo)	yo: dat
+te	PRON	you, to you, to someone you call tú: I see you (te veo) | yourself	tú: dat
+nos	PRON	us, to us: he sees us (nos ve) | ourselves, each other: see you (nos vemos)	nosotros: dat
+os	PRON	you, to you, to several people you know well, in Spain | yourselves, each other	vosotros: dat
+le	PRON	to him, to her, to you politely: I told him (le dije) | him, in Spain: I see him (le veo)	él: dat
+les	PRON	to them, to you all: I told them (les dije)	ellos: dat
 mí	PRON	me, after a preposition: for me (para mí)
+se	PRON	part of many verbs, often not translated: he leaves (se va), it melts (se derrite) | the action goes back to the doer: himself, herself: he washes (se lava) | each other: they love each other (se quieren) | people in general, or is done: Spanish is spoken (se habla español) | le, spelled se before lo, la: I give it to him (se lo doy)
 ti	PRON	you, after a preposition: for you (para ti)
 
 ## Possessives
@@ -133,6 +134,7 @@ he	AUX	form of haber: have, making the past: I have said (he dicho) → haber
 has	AUX	form of haber: have, making the past: you have said (has dicho) → haber
 hemos	AUX	form of haber: have, making the past: we have said (hemos dicho) → haber
 había	AUX	form of haber: had, making the past: had said (había dicho) → haber | there was, there were: there were a lot of people (había mucha gente)
+del revés	ADV	upside down, inside out, the wrong way round
 habían	AUX	form of haber: had, making the past: they had said (habían dicho) → haber
 haya	AUX	form of haber after que: has: that he has said (que haya dicho) → haber | that there be (que haya)
 hubo	AUX	past of haber: there was, there were → haber | (literary) had, making the past

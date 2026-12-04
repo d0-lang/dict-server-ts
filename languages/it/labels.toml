@@ -14,3 +14,10 @@ text = "The noun is masculine or feminine according to who is meant (il or la gi
 
 [pl]
 text = "The noun is used in the plural only, or only in the plural in this sense: gli occhiali (glasses), le forbici (scissors). It takes plural articles, adjectives and verbs."
+
+[construction]
+name = "construction"
+text = "A set pattern that Italian builds differently from English; its words are underlined in the sentence. The person in it changes: mi piace is I like, ti piace you like."
+
+["form:dat"]
+text = "To or for whom: mi, ti, gli, le, ci, vi. Also the one who likes something: mi piace, ti piacerebbe."
