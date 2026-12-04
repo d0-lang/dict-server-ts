@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { lemmas } from "../../testing/dictionary.ts";
+import { languageOf, lemmas } from "../../testing/dictionary.ts";
+import { lookupWord } from "../../lookup.ts";
 import { polish } from "../../testing/polish.ts";
 
 describe("lookup with context", () => {
@@ -52,6 +53,19 @@ describe("lookup with context", () => {
     assert.deepStrictEqual(
       lemmas(polish, "pl_en", "się", "Dobrze się bawię.")[0],
       "bawić się",
+    );
+    // first, it keeps what the clicked form is in it
+    assert.deepStrictEqual(
+      lookupWord(
+        polish,
+        languageOf("pl_en"),
+        "bawiliśmy",
+        "Bardzo się dziś bawiliśmy.",
+      ).entries.map((entry) => [entry.lemma, entry.labels]),
+      [
+        ["bawić się", ["past"]],
+        ["bawić", ["past"]],
+      ],
     );
     // without the particle, the verb's own entry comes first
     assert.deepStrictEqual(lemmas(polish, "pl_en", "bawię", "Bawię dzieci."), [

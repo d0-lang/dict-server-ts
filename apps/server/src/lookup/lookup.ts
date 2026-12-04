@@ -216,6 +216,15 @@ const spacedLookup = (
     ...hyphenHits,
     ...separableHits,
   ];
+  // A hit that is one of the word's own entries (`lubiła bawić się`:
+  // `lubić się`) keeps what the form is in it (`past`).
+  const ownGrammar = new Map(
+    base.entries.flatMap((entry) =>
+      entry.formGrammar === undefined
+        ? []
+        : [[entryId(entry), entry.formGrammar] as const],
+    ),
+  );
   const seen = new Set<string>();
   const first = dropLiteralPointers(
     loadEntries(
@@ -223,6 +232,9 @@ const spacedLookup = (
       hits.map((hit) => hit.id),
     ).map((entry, i) => ({
       ...entry,
+      ...(ownGrammar.has(entryId(entry))
+        ? { formGrammar: ownGrammar.get(entryId(entry))! }
+        : {}),
       // A card says what it is (`languages/<lang>/labels.toml`), and with a
       // noun in its slot, says it of the noun (`брату нравится`, `брат likes`).
       ...(i < constructionHits.length
