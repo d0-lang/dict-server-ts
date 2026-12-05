@@ -596,6 +596,13 @@ const Context = doc(
       ),
       [],
     ),
+    participleStemEndings: orDefault(
+      doc(
+        strings,
+        "With `separableVerbs`: what a verb's participle ends in before an adjective ending (`import.participleDeclension.endings`), so a declined participle counts as an adjective (`befestigt` + `en`) and a past form (`stand` + `en`) doesn't. A comma between two adjectives with the same ending is a list's, inside the clause (`lassen sich in isolierten, befestigten Außenposten nieder`).",
+      ),
+      [],
+    ),
     reflexiveParticles: orDefault(
       doc(
         strings,

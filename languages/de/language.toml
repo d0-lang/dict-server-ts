@@ -50,6 +50,12 @@ separableVerbs = true
 # Words that may follow the clause's last word without punctuation, so the
 # bracket and a separable particle can end there (`rief an und ging`).
 clauseConjunctions = ["und", "oder", "aber", "sondern", "denn", "sowie", "bzw"]
+# A comma between two words of a list stays inside the clause, so a separable
+# verb reaches across it (`lassen sich in isolierten, befestigten Außenposten
+# nieder`). Adjectives are list words when they share an ending
+# (`participleDeclension.endings`); a participle (`befestigt`, `befestigend`)
+# declines like one, a past form (`stand`, in `standen`) doesn't.
+participleStemEndings = ["t", "end"]
 
 # Nouns are written with a capital letter, so a capitalised word inside a
 # sentence is a noun (or a name): `In wenigen Tagen` gets `der Tag` before the

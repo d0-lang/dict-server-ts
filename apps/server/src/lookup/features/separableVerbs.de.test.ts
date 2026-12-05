@@ -92,6 +92,136 @@ describe("lookup with context", () => {
       ["mitkommen", "kommen"],
     );
   });
+
+  it("reads a comma between two words of a list as inside the clause", () => {
+    const context =
+      "und lassen sich in isolierten,\nbefestigten Außenposten nieder.";
+    assert.deepStrictEqual(lemmas(german, "de_en", "nieder", context), [
+      "sich niederlassen",
+      "nieder",
+    ]);
+    assert.deepStrictEqual(lemmas(german, "de_en", "lassen", context), [
+      "sich niederlassen",
+      "lassen",
+    ]);
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "lud", "Er lud Freunde, Nachbarn und mich ein."),
+      ["einladen", "laden"],
+    );
+  });
+
+  it("takes a particle before a listing comma", () => {
+    assert.deepStrictEqual(
+      lemmas(
+        german,
+        "de_en",
+        "kamen",
+        "Alle kamen zusammen, standen beieinander.",
+      )[0],
+      "zusammenkommen",
+    );
+  });
+
+  it("takes no adjective before a listing comma for the verb", () => {
+    assert.deepStrictEqual(
+      lemmas(
+        german,
+        "de_en",
+        "auf",
+        "Ich hänge den frischen, kleinen Kranz auf.",
+      ),
+      ["aufhängen", "auf"],
+    );
+  });
+
+  it("leaves a particle past a listing comma to a verb after it", () => {
+    const context = "Sie räumten, kauften ein.";
+    assert.deepStrictEqual(lemmas(german, "de_en", "räumten", context), [
+      "räumen",
+    ]);
+    assert.deepStrictEqual(lemmas(german, "de_en", "kauften", context), [
+      "einkaufen",
+      "kaufen",
+    ]);
+  });
+
+  it("reads lists of pronouns, nouns with articles, and nouns in any case", () => {
+    const lud = (context: string, word = "lud") =>
+      lemmas(german, "de_en", word, context)[0];
+    assert.strictEqual(lud("Er lud mich, dich und ihn ein."), "einladen");
+    assert.strictEqual(
+      lud("er lud freunde, nachbarn und mich ein."),
+      "einladen",
+    );
+    assert.strictEqual(
+      lud("ER LUD FREUNDE, NACHBARN UND MICH EIN.", "LUD"),
+      "einladen",
+    );
+    assert.strictEqual(
+      lemmas(german, "de_en", "nahm", "Er nahm den Hut, die Jacke ab.")[0],
+      "abnehmen",
+    );
+  });
+
+  it("leaves a particle after a comma between two clauses to its own verb", () => {
+    const context = "Er rief sie, sie kam an.";
+    assert.notInclude(lemmas(german, "de_en", "rief", context), "anrufen");
+    assert.strictEqual(lemmas(german, "de_en", "an", context)[0], "ankommen");
+  });
+
+  it("reads a list of three or more", () => {
+    assert.strictEqual(
+      lemmas(
+        german,
+        "de_en",
+        "lud",
+        "Er lud Freunde, Nachbarn, Kollegen und mich ein.",
+      )[0],
+      "einladen",
+    );
+  });
+
+  it("takes a pronoun after a comma for a new clause unless the list goes on", () => {
+    assert.notInclude(
+      lemmas(german, "de_en", "rief", "Er rief sie, sie kommt morgen an."),
+      "anrufen",
+    );
+  });
+
+  it("keeps a particle past the first conjunction for a verb after it", () => {
+    const context =
+      "Sie räumten gestern und kauften den frischen, kleinen Kranz ein.";
+    assert.notInclude(lemmas(german, "de_en", "räumten", context), "einräumen");
+    assert.strictEqual(
+      lemmas(german, "de_en", "kauften", context)[0],
+      "einkaufen",
+    );
+    assert.strictEqual(lemmas(german, "de_en", "ein", context)[0], "einkaufen");
+  });
+
+  it("reads lists for each copy of the word", () => {
+    assert.includeMembers(
+      lemmas(
+        german,
+        "de_en",
+        "an",
+        "Er rief sie an. Sie kam mit Freunden, Nachbarn und mir an.",
+      ),
+      ["anrufen", "ankommen"],
+    );
+  });
+
+  it("finds a particle before a comma that a list doesn't take", () => {
+    const context = "Er stellt das sicher, schneller geht es nicht.";
+    assert.strictEqual(
+      lemmas(german, "de_en", "stellt", context)[0],
+      "sicherstellen",
+    );
+    assert.strictEqual(
+      lemmas(german, "de_en", "sicher", context)[0],
+      "sicherstellen",
+    );
+  });
 });
 
 describe("reflexive separable verbs", () => {

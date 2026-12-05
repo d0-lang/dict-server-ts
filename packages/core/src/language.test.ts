@@ -59,6 +59,7 @@ describe("language records", () => {
       maxGap: 1,
       separableVerbs: false,
       clauseConjunctions: [],
+      participleStemEndings: [],
       contractions: {},
       verbAfter: [],
       verbBeforeJoined: [],
