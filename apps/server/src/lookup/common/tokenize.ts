@@ -238,6 +238,8 @@ export const endsClause = (
 export type ContextHit = {
   readonly id: number;
   readonly tokens: ReadonlyArray<number>;
+  /** Shown after the word's own entries, not before (an impersonal `se dice`). */
+  readonly after?: boolean;
 };
 
 /** `hits` with each entry once, at its first hit. */

@@ -48,6 +48,11 @@ describe("reflexive verbs", () => {
       ),
       ["ritenere", "ritenersi"],
     );
+    // A reflexive's page shares no plain forms: it still comes, last.
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "pensava", "Si pensava che fosse vero."),
+      ["pensare", "pensarsi"],
+    );
     assert.deepStrictEqual(
       lemmas(italian, "it_en", "ritiene", "Lui si ritiene che sia.")[0],
       "ritenersi",

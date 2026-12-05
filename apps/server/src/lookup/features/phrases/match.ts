@@ -216,6 +216,8 @@ type PhraseMatch = {
   readonly exact: number;
   /** The context word each phrase word stands for. */
   readonly placed: ReadonlyArray<number>;
+  /** Used impersonally (`impersonalUse`): shown after the word's own entries. */
+  readonly after?: boolean;
 };
 
 const exactCount = (
@@ -331,9 +333,9 @@ const impersonalUse = (
 
 /**
  * How `phrase` covers the context word `clicked`, if it does, with its
- * reflexive pronouns agreeing (`reflexivesAgree`), no infinitive after it
- * that its pronoun may belong to (`climbsToInfinitive`), and not used
- * impersonally (`impersonalUse`).
+ * reflexive pronouns agreeing (`reflexivesAgree`) and no infinitive after it
+ * that its pronoun may belong to (`climbsToInfinitive`). Used impersonally
+ * (`impersonalUse`), it is marked `after`.
  */
 const placePhrase = (
   m: Matcher,
@@ -341,12 +343,14 @@ const placePhrase = (
   clicked: number,
 ): PhraseMatch | undefined => {
   const match = placeWords(m, phrase, clicked);
-  return match === undefined ||
-    (reflexivesAgree(m, phrase, match.placed) &&
-      !climbsToInfinitive(m, phrase, match) &&
-      !impersonalUse(m, phrase, match))
-    ? match
-    : undefined;
+  if (
+    match === undefined ||
+    !reflexivesAgree(m, phrase, match.placed) ||
+    climbsToInfinitive(m, phrase, match)
+  ) {
+    return undefined;
+  }
+  return impersonalUse(m, phrase, match) ? { ...match, after: true } : match;
 };
 
 /**
@@ -634,12 +638,17 @@ export const phraseEntryIds = (
       .sort(rank)
       .slice(0, MAX_PHRASES)
       .flatMap((match) =>
-        match.phrase.entryIds.map((id) => ({ id, tokens: match.placed })),
+        match.phrase.entryIds.map((id) => ({
+          id,
+          tokens: match.placed,
+          ...(match.after === true ? { after: true } : {}),
+        })),
       ),
   );
 };
 
 const rank = (a: PhraseMatch, b: PhraseMatch): number =>
+  Number(a.after === true) - Number(b.after === true) ||
   b.phrase.tokens.length - a.phrase.tokens.length ||
   Number(b.contiguous) - Number(a.contiguous) ||
   b.exact - a.exact;

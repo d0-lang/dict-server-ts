@@ -152,6 +152,8 @@ const nounCard = (entry: LookupEntry, hit: CardHit): Partial<LookupEntry> => {
  * separable verb it belongs to, then the word's own entries (and their
  * segments, re-indexed), in the order its neighbours give them
  * (`features/neighbours.ts`). An own entry already shown that way is dropped.
+ * A reflexive used impersonally (`si ritiene che`: `ritenersi`) comes last,
+ * unless it is one of the word's own entries, which keep their place.
  */
 const spacedLookup = (
   db: DictionaryDb,
@@ -193,7 +195,10 @@ const spacedLookup = (
   const among = (hits: ReadonlyArray<ContextHit>) => (hit: ContextHit) =>
     hits.some((other) => other.id === hit.id);
   const constructionHits = constructionHitsOf(db, word, context, language, at);
-  const phraseHits = phraseEntryIds(db, word, context, language, at);
+  const allPhraseHits = phraseEntryIds(db, word, context, language, at);
+  // An impersonal `se dice` is shown after the word's own entries.
+  const phraseHits = allPhraseHits.filter((hit) => hit.after !== true);
+  const afterHits = allPhraseHits.filter((hit) => hit.after === true);
   const abbreviationHits = abbreviationEntryIds(
     db,
     word,
@@ -255,7 +260,20 @@ const spacedLookup = (
       seen.add(id);
       return true;
     });
-  if (first.length === 0) return base;
+  const ownIds = new Set(base.entries.map(entryId));
+  const firstIds = new Set(first.map(entryId));
+  const last = dropLiteralPointers(
+    loadEntries(
+      db,
+      afterHits.map((hit) => hit.id),
+    ),
+  ).filter((entry) => {
+    const id = entryId(entry);
+    if (ownIds.has(id) || firstIds.has(id)) return false;
+    firstIds.add(id);
+    return true;
+  });
+  if (first.length === 0 && last.length === 0) return base;
 
   const shown = new Set(first.map(entryId));
   const newIndex = new Map<number, number>();
@@ -274,7 +292,7 @@ const spacedLookup = (
       : { text: segment.text, entries };
   });
   return {
-    entries: [...first, ...rest],
+    entries: [...first, ...rest, ...last],
     ...(segments !== undefined ? { segments } : {}),
   };
 };
