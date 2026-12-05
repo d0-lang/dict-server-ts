@@ -144,4 +144,28 @@ describe("lookup with context", () => {
       "kaufen",
     ]);
   });
+
+  it("reads lists of pronouns, nouns with articles, and nouns in any case", () => {
+    const lud = (context: string, word = "lud") =>
+      lemmas(german, "de_en", word, context)[0];
+    assert.strictEqual(lud("Er lud mich, dich und ihn ein."), "einladen");
+    assert.strictEqual(
+      lud("er lud freunde, nachbarn und mich ein."),
+      "einladen",
+    );
+    assert.strictEqual(
+      lud("ER LUD FREUNDE, NACHBARN UND MICH EIN.", "LUD"),
+      "einladen",
+    );
+    assert.strictEqual(
+      lemmas(german, "de_en", "nahm", "Er nahm den Hut, die Jacke ab.")[0],
+      "abnehmen",
+    );
+  });
+
+  it("leaves a particle after a comma between two clauses to its own verb", () => {
+    const context = "Er rief sie, sie kam an.";
+    assert.notInclude(lemmas(german, "de_en", "rief", context), "anrufen");
+    assert.strictEqual(lemmas(german, "de_en", "an", context)[0], "ankommen");
+  });
 });

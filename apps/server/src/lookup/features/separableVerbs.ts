@@ -1,11 +1,12 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
-import { CaseClass } from "@dict/core/schema";
+import { CaseClass, type UdPos } from "@dict/core/schema";
 import { contextRules } from "../common/contextRules.ts";
 import { formRows } from "../common/forms.ts";
 import {
   capitalisedInside,
+  endsClause,
   positionsOf,
   tokenize,
   type ContextHit,
@@ -33,26 +34,34 @@ const separableIds = (
       .map((row) => row.id),
   );
 
-/** Endings of a declined adjective, longest first. */
-const ADJECTIVE_ENDINGS = ["em", "en", "er", "es", "e"] as const;
+/** The parts of speech `key` may be, from its forms. */
+const readings = (db: DictionaryDb, key: string): ReadonlySet<UdPos> =>
+  new Set(formRows(db, key).map((row) => row.pos));
 
 /**
- * The ending of `key` if it may be a declined adjective: a form of an
- * adjective, or of a verb's participle (`befestigten`, from `befestigt`;
- * `befestigenden`), not of its past (`standen`, from `stand`).
+ * The ending of `key` if it may be a declined adjective
+ * (`import.participleDeclension.endings`): a form of an adjective, or of a
+ * verb's participle (`befestigten`, from `befestigt`;
+ * `context.participleStemEndings`), not of its past (`standen`, from `stand`).
  */
-const adjectiveEnding = (db: DictionaryDb, key: string): string | undefined => {
-  const ending = ADJECTIVE_ENDINGS.find(
-    (e) => key.endsWith(e) && key.length > e.length + 1,
-  );
+const adjectiveEnding = (
+  db: DictionaryDb,
+  language: Language,
+  key: string,
+): string | undefined => {
+  const ending = [...(language.import.participleDeclension?.endings ?? [])]
+    .sort((a, b) => b.length - a.length)
+    .find((e) => key.endsWith(e) && key.length > e.length + 1);
   if (ending === undefined) return undefined;
-  const rows = formRows(db, key, CaseClass.Lower);
+  const rows = formRows(db, key);
   if (rows.some((row) => row.pos === "ADJ")) return ending;
   const participle = key.slice(0, -ending.length);
-  if (!participle.endsWith("t") && !participle.endsWith("end")) {
+  if (
+    !language.context.participleStemEndings.some((e) => participle.endsWith(e))
+  ) {
     return undefined;
   }
-  const stem = formRows(db, participle, CaseClass.Lower);
+  const stem = formRows(db, participle);
   return rows.some(
     (row) =>
       row.pos === "VERB" &&
@@ -62,19 +71,61 @@ const adjectiveEnding = (db: DictionaryDb, key: string): string | undefined => {
     : undefined;
 };
 
+/** Most adjectives between a list's article and its noun (`die neue, rote Jacke`). */
+const MAX_LIST_ADJECTIVES = 2;
+
+type ListWords = {
+  readonly db: DictionaryDb;
+  readonly language: Language;
+  readonly context: string;
+  readonly tokens: ReadonlyArray<Token>;
+};
+
 /**
- * Only a comma between two words of a list stands before `tokens[i]`, which
- * goes on in the clause: adjectives with one ending (`in isolierten,
- * befestigten Außenposten`), or, where nouns are capitalised, nouns (`lud
- * Freunde, Nachbarn und mich ein`).
+ * The word at `i` is a noun: capitalised inside the sentence where nouns are
+ * (`Musiala, Coman`), or a noun's form. Where nouns are capitalised, a
+ * lowercase word must be nothing else (`freunde`, not `spielen`).
  */
-const listComma = (
-  db: DictionaryDb,
-  language: Language,
-  context: string,
-  tokens: ReadonlyArray<Token>,
-  i: number,
-): boolean => {
+const isNoun = ({ db, language, context, tokens }: ListWords, i: number) => {
+  const { capitalNouns } = language.context;
+  if (capitalNouns && capitalisedInside(context, tokens, [i])) return true;
+  const pos = [...readings(db, tokens[i]!.key)];
+  const noun = (p: UdPos) => p === "NOUN" || p === "PROPN";
+  return (
+    pos.some(noun) &&
+    (!capitalNouns ||
+      tokens[i]!.caseClass !== CaseClass.Lower ||
+      pos.every(noun))
+  );
+};
+
+/** A noun, or one after an article and adjectives (`die neue Jacke`), starts at `i`. */
+const nounPhraseAt = (words: ListWords, i: number): boolean => {
+  if (isNoun(words, i)) return true;
+  const { db, language, tokens } = words;
+  if (!readings(db, tokens[i]!.key).has("DET")) return false;
+  for (let j = i + 1; j <= i + 1 + MAX_LIST_ADJECTIVES; j++) {
+    if (tokens[j] === undefined || tokens[j]!.breakBefore) return false;
+    if (isNoun(words, j)) return true;
+    if (adjectiveEnding(db, language, tokens[j]!.key) === undefined) {
+      return false;
+    }
+  }
+  return false;
+};
+
+const DIGITS = /^\p{Nd}+$/u;
+
+/**
+ * Only a comma between two words of a list stands before `tokens[i]`, and the
+ * list goes on in the clause: nouns (`lud Freunde, Nachbarn und Kollegen
+ * ein`; `nahm den Hut, die Jacke ab`), pronouns (`mich, dich und ihn`),
+ * adjectives with one ending (`in isolierten, befestigten Außenposten`) or
+ * numbers. A pronoun after the comma that may be an article (`ihn, der krank
+ * war`) starts a relative clause instead.
+ */
+const listComma = (words: ListWords, i: number): boolean => {
+  const { db, language, tokens } = words;
   const [before, after, next] = [tokens[i - 1], tokens[i], tokens[i + 1]];
   if (
     before === undefined ||
@@ -85,83 +136,76 @@ const listComma = (
   ) {
     return false;
   }
+  if (DIGITS.test(before.key) && DIGITS.test(after.key)) return true;
+  if (isNoun(words, i - 1) && nounPhraseAt(words, i)) return true;
+  const pos = readings(db, after.key);
   if (
-    language.context.capitalNouns &&
-    capitalisedInside(context, tokens, [i - 1]) &&
-    capitalisedInside(context, tokens, [i])
+    pos.has("PRON") &&
+    !pos.has("DET") &&
+    readings(db, before.key).has("PRON")
   ) {
     return true;
   }
-  if (
-    before.caseClass !== CaseClass.Lower ||
-    after.caseClass !== CaseClass.Lower
-  ) {
-    return false;
-  }
-  const ending = adjectiveEnding(db, before.key);
-  return ending !== undefined && adjectiveEnding(db, after.key) === ending;
-};
-
-/**
- * Where the clauses break for a separable verb: at punctuation, but not at a
- * comma inside a list (`listComma`). `clause[i]` numbers `tokens[i]`'s clause.
- */
-type Clauses = {
-  readonly clause: ReadonlyArray<number>;
-  readonly breakBefore: ReadonlyArray<boolean>;
-  /** Only a comma inside a list stands before the word. */
-  readonly listBefore: ReadonlyArray<boolean>;
-};
-
-const clausesOf = (
-  db: DictionaryDb,
-  language: Language,
-  context: string,
-  tokens: ReadonlyArray<Token>,
-): Clauses => {
-  const listBefore = tokens.map(
-    (token, i) =>
-      token.breakBefore && listComma(db, language, context, tokens, i),
-  );
-  const breakBefore = tokens.map(
-    (token, i) => token.breakBefore && !listBefore[i],
-  );
-  let n = 0;
-  const clause = breakBefore.map((b) => (b ? ++n : n));
-  return { clause, breakBefore, listBefore };
-};
-
-/**
- * The word at `i` ends its clause, where a separated particle stands: a
- * clause break, a comma inside a list (`kamen zusammen, standen`), or one of
- * `conjunctions` follows it.
- */
-const endsClause = (
-  tokens: ReadonlyArray<Token>,
-  clauses: Clauses,
-  i: number,
-  conjunctions: ReadonlySet<string>,
-): boolean => {
-  const next = tokens[i + 1];
+  const ending = adjectiveEnding(db, language, before.key);
   return (
-    next === undefined ||
-    clauses.breakBefore[i + 1] === true ||
-    clauses.listBefore[i + 1] === true ||
-    conjunctions.has(next.key)
+    ending !== undefined && adjectiveEnding(db, language, after.key) === ending
   );
+};
+
+/** Where clauses break for a separable verb. */
+type Breaks = {
+  /** A clause break stands before word `i`. */
+  readonly at: (i: number) => boolean;
+  /** Only a comma inside a list stands before word `i`. */
+  readonly list: (i: number) => boolean;
+};
+
+/** Every punctuation mark breaks the clause. */
+const plainBreaks = (
+  tokens: ReadonlyArray<Token>,
+): Breaks & { readonly stoppedAtComma: () => boolean } => {
+  // A search asks `at` only where it stops.
+  let comma = false;
+  return {
+    at: (i) => {
+      if (tokens[i]?.breakBefore !== true) return false;
+      comma ||= tokens[i]!.commaBefore;
+      return true;
+    },
+    list: () => false,
+    stoppedAtComma: () => comma,
+  };
+};
+
+/** A list's comma (`listComma`) doesn't break the clause; each comma is judged when reached. */
+const listBreaks = (words: ListWords): Breaks => {
+  const judged = new Map<number, boolean>();
+  const list = (i: number) => {
+    if (words.tokens[i]?.breakBefore !== true) return false;
+    let isList = judged.get(i);
+    if (isList === undefined) {
+      isList = listComma(words, i);
+      judged.set(i, isList);
+    }
+    return isList;
+  };
+  return {
+    at: (i) => words.tokens[i]?.breakBefore === true && !list(i),
+    list,
+  };
 };
 
 /** The nearest word before `particle`, from `from` on, that may be a verb and forms a separable verb with it. */
 const nearestVerb = (
   db: DictionaryDb,
   tokens: ReadonlyArray<Token>,
-  clauses: Clauses,
+  breaks: Breaks,
   particle: number,
   from: number,
   mayBeVerb: (i: number) => boolean,
 ): number | undefined => {
   for (let j = particle - 1; j >= from; j--) {
-    if (clauses.clause[j] !== clauses.clause[particle]) return undefined;
+    if (breaks.at(j + 1)) return undefined;
     if (
       mayBeVerb(j) &&
       separableIds(db, tokens[j]!.key, tokens[particle]!.key).length > 0
@@ -181,13 +225,15 @@ const nearestVerb = (
  * Gesetzgebung und Verwaltung mit`), so from the verb every such end is tried
  * in turn. A particle found past a conjunction is the verb's only if no word
  * after that conjunction forms one with it (`geht heim und kommt mit`: `mit`
- * is `kommen`'s). A comma inside a list is no end of the clause (`lassen
- * sich in isolierten, befestigten Außenposten nieder`), but is tried and
- * passed like a conjunction (`kamen zusammen, standen`; `räumten, kauften
- * ein`: `ein` is `kaufen`'s), and the word before it is no verb (`hänge den
- * frischen, kleinen Kranz auf`). Where nouns are capitalised
- * (`context.capitalNouns`), a capitalised word inside the sentence is no verb
- * (`die Spiele ... an`), and no particle (`habe ... in der Hand`).
+ * is `kommen`'s). Where nouns are capitalised (`context.capitalNouns`), a
+ * capitalised word inside the sentence is no verb (`die Spiele ... an`), and
+ * no particle (`habe ... in der Hand`).
+ *
+ * Only when that finds nothing, a comma inside a list is read as no end of
+ * the clause (`lassen sich in isolierten, befestigten Außenposten nieder`),
+ * but passed like a conjunction (`räumten, kauften ein`: `ein` is
+ * `kaufen`'s), and the word before it is no verb (`hänge den frischen,
+ * kleinen Kranz auf`). So only a search that stopped at a comma judges one.
  */
 export const separableEntryIds = (
   db: DictionaryDb,
@@ -199,48 +245,63 @@ export const separableEntryIds = (
   const locale = language.code;
   const { conjunctions } = contextRules(language);
   const tokens = tokenize(context, locale);
-  const clauses = clausesOf(db, language, context, tokens);
-  const hits: Array<ContextHit> = [];
-  const add = (ids: ReadonlyArray<number>, verb: number, particle: number) =>
-    hits.push(...ids.map((id) => ({ id, tokens: [verb, particle] })));
-  const mayBeVerb = (i: number) =>
-    !clauses.listBefore[i + 1] &&
-    !(language.context.capitalNouns && capitalisedInside(context, tokens, [i]));
-  for (const clicked of positionsOf(tokens, word, locale, { context, at })) {
-    const { key } = tokens[clicked]!;
-    const clause = clauses.clause[clicked];
-    // The clicked word is the verb: its particle ends the clause.
-    let pastConjunction: number | undefined;
-    for (let j = clicked + 1; mayBeVerb(clicked) && j < tokens.length; j++) {
-      if (clauses.clause[j] !== clause) break;
-      if (clauses.listBefore[j]) pastConjunction = j;
-      if (!endsClause(tokens, clauses, j, conjunctions)) continue;
-      const found = mayBeVerb(j) ? separableIds(db, key, tokens[j]!.key) : [];
-      if (found.length === 0) {
-        // The end of the clause, or a conjunction or list comma inside it: look past it.
-        if (j + 1 >= tokens.length || clauses.breakBefore[j + 1]) break;
-        if (!clauses.listBefore[j + 1]) pastConjunction = j + 2;
-        continue;
+  const clicks = positionsOf(tokens, word, locale, { context, at });
+  const mayBeVerbForm = (key: string) => {
+    const pos = readings(db, key);
+    return pos.has("VERB") || pos.has("AUX");
+  };
+  /** With `lists`, only a clicked word that may be a verb form starts from the verb, to judge fewer commas. */
+  const search = (
+    breaks: Breaks,
+    lists: boolean,
+  ): ReadonlyArray<ContextHit> => {
+    const hits: Array<ContextHit> = [];
+    const add = (ids: ReadonlyArray<number>, verb: number, particle: number) =>
+      hits.push(...ids.map((id) => ({ id, tokens: [verb, particle] })));
+    const mayBeVerb = (i: number) =>
+      !breaks.list(i + 1) &&
+      !(
+        language.context.capitalNouns && capitalisedInside(context, tokens, [i])
+      );
+    for (const clicked of clicks) {
+      const { key } = tokens[clicked]!;
+      // The clicked word is the verb: its particle ends the clause.
+      const verb = mayBeVerb(clicked) && (!lists || mayBeVerbForm(key));
+      let pastConjunction: number | undefined;
+      for (let j = clicked + 1; verb && j < tokens.length; j++) {
+        if (breaks.at(j)) break;
+        if (breaks.list(j)) pastConjunction = j;
+        if (!endsClause(tokens, j, conjunctions)) continue;
+        const found = mayBeVerb(j) ? separableIds(db, key, tokens[j]!.key) : [];
+        if (found.length === 0) {
+          // The end of the clause, or a conjunction or list comma inside it: look past it.
+          if (j + 1 >= tokens.length || breaks.at(j + 1)) break;
+          if (!breaks.list(j + 1)) pastConjunction = j + 2;
+          continue;
+        }
+        if (
+          pastConjunction === undefined ||
+          nearestVerb(db, tokens, breaks, j, pastConjunction, mayBeVerb) ===
+            undefined
+        ) {
+          add(found, clicked, j);
+        }
+        break;
       }
-      if (
-        pastConjunction === undefined ||
-        nearestVerb(db, tokens, clauses, j, pastConjunction, mayBeVerb) ===
-          undefined
-      ) {
-        add(found, clicked, j);
+      // The clicked word is the particle: the nearest verb before it that forms one.
+      if (mayBeVerb(clicked) && endsClause(tokens, clicked, conjunctions)) {
+        const found = nearestVerb(db, tokens, breaks, clicked, 0, mayBeVerb);
+        if (found !== undefined) {
+          add(separableIds(db, tokens[found]!.key, key), found, clicked);
+        }
       }
-      break;
     }
-    // The clicked word is the particle: the nearest verb before it that forms one.
-    if (
-      mayBeVerb(clicked) &&
-      endsClause(tokens, clauses, clicked, conjunctions)
-    ) {
-      const verb = nearestVerb(db, tokens, clauses, clicked, 0, mayBeVerb);
-      if (verb !== undefined) {
-        add(separableIds(db, tokens[verb]!.key, key), verb, clicked);
-      }
-    }
-  }
-  return uniqueHits(hits);
+    return hits;
+  };
+  const breaks = plainBreaks(tokens);
+  const plain = search(breaks, false);
+  if (plain.length > 0 || !breaks.stoppedAtComma()) return uniqueHits(plain);
+  return uniqueHits(
+    search(listBreaks({ db, language, context, tokens }), true),
+  );
 };
