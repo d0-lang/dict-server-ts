@@ -314,7 +314,11 @@ const impersonalUse = (
   const last = match.placed.at(-1)!;
   if (m.tokens[first]!.key !== rule.pronoun) return false;
   const after = m.tokens[last + 1];
-  if (after === undefined || after.breakBefore || !rule.markers.has(after.key)) {
+  if (
+    after === undefined ||
+    after.breakBefore ||
+    !rule.markers.has(after.key)
+  ) {
     return false;
   }
   const before = m.tokens[first - 1];

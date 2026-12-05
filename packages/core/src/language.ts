@@ -566,7 +566,7 @@ const Context = doc(
             [],
           ),
         }),
-        "A reflexive verb's form opening with `pronoun` is no match where one of `markers` follows it and no subject stands right before it (`se dice que` is \"it is said that\", not `decirse`): the plain verb comes first, the reflexive after it.",
+        'A reflexive verb\'s form opening with `pronoun` is no match where one of `markers` follows it and no subject stands right before it (`se dice que` is "it is said that", not `decirse`): the plain verb comes first, the reflexive after it.',
       ),
     ),
     negation: Schema.optionalKey(
