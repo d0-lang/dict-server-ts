@@ -24,6 +24,14 @@ type Matcher = {
   readonly imperativeReflexives: ReadonlySet<string>;
   /** A pronoun before a verb may belong to the infinitive after it (`context.cliticClimbing`). */
   readonly cliticClimbing: boolean;
+  /** `se` + verb + `que` is impersonal (`context.impersonal`). */
+  readonly impersonal:
+    | {
+        readonly pronoun: string;
+        readonly markers: ReadonlySet<string>;
+        readonly subjects: ReadonlySet<string>;
+      }
+    | undefined;
   /** A capitalised word inside a clause is a noun (`context.capitalNouns`). */
   readonly capitalNouns: boolean;
   /** Words allowed between a verb and the rest of its phrase (`context.maxGap`). */
@@ -282,9 +290,46 @@ const climbsToInfinitive = (
 };
 
 /**
+ * With `impersonal`, a verb phrase opening with its pronoun, in a row and
+ * followed by a marker, with no subject or content word right before it:
+ * `se dice que` "it is said that", `si ritiene che`, not `decirse`,
+ * `ritenersi`. A content word there may be the subject (`Juan se acuerda
+ * que`), and so may a listed pronoun (`ella se acuerda que`).
+ */
+const impersonalUse = (
+  m: Matcher,
+  phrase: Phrase,
+  match: PhraseMatch,
+): boolean => {
+  const rule = m.impersonal;
+  if (
+    rule === undefined ||
+    !phrase.verb ||
+    !match.contiguous ||
+    phrase.tokens[0] !== rule.pronoun
+  ) {
+    return false;
+  }
+  const first = match.placed[0]!;
+  const last = match.placed.at(-1)!;
+  if (m.tokens[first]!.key !== rule.pronoun) return false;
+  const after = m.tokens[last + 1];
+  if (after === undefined || after.breakBefore || !rule.markers.has(after.key)) {
+    return false;
+  }
+  const before = m.tokens[first - 1];
+  return (
+    before === undefined ||
+    m.tokens[first]!.breakBefore ||
+    (!rule.subjects.has(before.key) && !m.info(before.key).content)
+  );
+};
+
+/**
  * How `phrase` covers the context word `clicked`, if it does, with its
- * reflexive pronouns agreeing (`reflexivesAgree`), and no infinitive after
- * it that its pronoun may belong to (`climbsToInfinitive`).
+ * reflexive pronouns agreeing (`reflexivesAgree`), no infinitive after it
+ * that its pronoun may belong to (`climbsToInfinitive`), and not used
+ * impersonally (`impersonalUse`).
  */
 const placePhrase = (
   m: Matcher,
@@ -294,7 +339,8 @@ const placePhrase = (
   const match = placeWords(m, phrase, clicked);
   return match === undefined ||
     (reflexivesAgree(m, phrase, match.placed) &&
-      !climbsToInfinitive(m, phrase, match))
+      !climbsToInfinitive(m, phrase, match) &&
+      !impersonalUse(m, phrase, match))
     ? match
     : undefined;
 };

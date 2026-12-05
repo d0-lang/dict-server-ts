@@ -12,6 +12,14 @@ type ContextRules = {
   readonly imperativeReflexives: ReadonlySet<string>;
   /** A pronoun before a verb may belong to the infinitive after it (`context.cliticClimbing`). */
   readonly cliticClimbing: boolean;
+  /** The pronoun that also makes a verb impersonal, the words after the verb that say so, and subjects that say not (`context.impersonal`). */
+  readonly impersonal:
+    | {
+        readonly pronoun: string;
+        readonly markers: ReadonlySet<string>;
+        readonly subjects: ReadonlySet<string>;
+      }
+    | undefined;
   /** Nouns are capitalised (`context.capitalNouns`): a capitalised word inside a clause is no verb. */
   readonly capitalNouns: boolean;
   readonly maxGap: number;
@@ -70,6 +78,14 @@ export const contextRules = (language: Language): ContextRules => {
     ),
     imperativeReflexives: new Set(context.imperativeReflexives.map(lookupKey)),
     cliticClimbing: context.cliticClimbing,
+    impersonal:
+      context.impersonal === undefined
+        ? undefined
+        : {
+            pronoun: lookupKey(context.impersonal.pronoun),
+            markers: new Set(context.impersonal.markers.map(lookupKey)),
+            subjects: new Set(context.impersonal.subjects.map(lookupKey)),
+          },
     capitalNouns: context.capitalNouns,
     maxGap: context.maxGap,
     negation: context.negation,

@@ -39,4 +39,18 @@ describe("reflexive verbs", () => {
       "alzare",
     );
   });
+
+  it("puts the plain verb first where si + verb + che is impersonal", () => {
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "ritiene", "Si ritiene che sia vero.").slice(
+        0,
+        2,
+      ),
+      ["ritenere", "ritenersi"],
+    );
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "ritiene", "Lui si ritiene che sia.")[0],
+      "ritenersi",
+    );
+  });
 });

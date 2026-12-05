@@ -547,6 +547,28 @@ const Context = doc(
       ),
       [],
     ),
+    impersonal: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pronoun: doc(
+            Schema.String,
+            "The third-person reflexive pronoun that also makes a verb impersonal or passive (Spanish `se`, Italian `si`).",
+          ),
+          markers: doc(
+            strings,
+            "Words that, right after the verb, mark it impersonal (`que`: `se dice que`, `se estima que`).",
+          ),
+          subjects: orDefault(
+            doc(
+              strings,
+              "Subject pronouns that, right before the pronoun, make it the subject's own reflexive (`ella se acuerda que`).",
+            ),
+            [],
+          ),
+        }),
+        "A reflexive verb's form opening with `pronoun` is no match where one of `markers` follows it and no subject stands right before it (`se dice que` is \"it is said that\", not `decirse`): the plain verb comes first, the reflexive after it.",
+      ),
+    ),
     negation: Schema.optionalKey(
       doc(
         Schema.String,

@@ -55,4 +55,21 @@ describe("reflexive verbs", () => {
       "poder",
     );
   });
+
+  it("puts the plain verb first where se + verb + que is impersonal", () => {
+    for (const context of ["Se dice que llueve.", "Ya, se dice que llueve."]) {
+      assert.deepStrictEqual(
+        lemmas(spanish, "es_en", "dice", context).slice(0, 2),
+        ["decir", "decirse"],
+        context,
+      );
+    }
+    for (const context of ["Ella se dice que no.", "Se dice a sí misma."]) {
+      assert.deepStrictEqual(
+        lemmas(spanish, "es_en", "dice", context)[0],
+        "decirse",
+        context,
+      );
+    }
+  });
 });

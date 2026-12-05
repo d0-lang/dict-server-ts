@@ -96,6 +96,12 @@ compound = { tags = ["participle", "past"], before = [
 # A pronoun before a verb may be the infinitive's after it (mi posso alzare, si può fare),
 # so a reflexive's form with it is no match there.
 cliticClimbing = true
+# A third-person `si` also makes a verb impersonal or passive: `si dice che`
+# "it is said that", `si ritiene che`, `si pensava che`. Every `si` + verb +
+# `che` in the corpus with no subject before `si` is that (16 of 16), so
+# there the plain verb comes first and the reflexive after it. `lui si
+# accorge che` keeps the reflexive.
+impersonal = { pronoun = "si", markers = ["che"], subjects = ["lui", "lei", "egli", "ella", "esso", "essa", "loro", "essi", "esse", "chi"] }
 # The prepositions di, a, da, in, su and con merge with the article after
 # them (del, della, dei, al, alla, nel, sul, col…), and the merged forms
 # elide before a vowel (dell', all', nell'). The dump has 14 phrases ending

@@ -36,6 +36,11 @@ export const italian = dictionary([
   ],
   ["mi", "PRON", [], ["me"]],
   ["presto", "ADV", [], ["early"]],
+  // A reflexive whose third-person form is also impersonal (`si dice che`).
+  ["ritenere", "VERB", ["ritiene"], ["to believe"]],
+  ["ritenersi", "VERB", ["ritiene", "si ritiene"], ["to consider oneself"]],
+  ["che", "SCONJ", [], ["that"]],
+  ["lui", "PRON", [], ["he"]],
 ]);
 
 /**

@@ -64,6 +64,13 @@ compound = { tags = ["participle", "past", "masculine", "singular"], before = [
 # A pronoun before a verb may be the infinitive's after it (te puedes encontrar, me voy a dar una ducha),
 # so a reflexive's form with it is no match there.
 cliticClimbing = true
+# A third-person `se` also makes a verb impersonal or passive: `se dice que`
+# "it is said that", `se estima que`, `se considera que`. In the corpus,
+# 15 of the 18 `se` + verb + `que` with no subject right before `se` are
+# that (the others: `hay peña que se cree que lo sabe todo`), so there the
+# plain verb comes first and the reflexive after it. `él se cree que` and
+# `quien se cree que` keep the reflexive.
+impersonal = { pronoun = "se", markers = ["que"], subjects = ["él", "ella", "ello", "usted", "ellos", "ellas", "ustedes", "quien", "quienes"] }
 # The prepositions de and a merge with the article el (del, al). A phrase
 # ending in one of them still matches: `a partir del`, `además del`,
 # `debido al`, `junto al`.

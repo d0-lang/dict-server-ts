@@ -69,6 +69,11 @@ export const spanish = dictionary([
   ],
   ["encontrar", "VERB", [], ["to find"]],
   ["convertir", "VERB", [], ["to convert"]],
+  // A reflexive whose third-person form is also impersonal (`se dice que`).
+  ["decir", "VERB", ["dice"], ["to say"]],
+  ["decirse", "VERB", ["decir", "dice", "se dice"], ["to say to oneself"]],
+  ["que", "SCONJ", [], ["that"]],
+  ["ella", "PRON", [], ["she"]],
 ]);
 
 /**
