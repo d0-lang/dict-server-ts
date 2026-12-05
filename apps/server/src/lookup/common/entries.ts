@@ -131,6 +131,12 @@ type RankedRow = {
   readonly frequency: number | null;
   readonly formCount: number | null;
   readonly caseClass: CaseClass;
+  /**
+   * The word a verb was split from, by `lookupKey`: the Wiktionary page it
+   * was built from, when that is another word's (`creerse` from `creer`).
+   * Null otherwise.
+   */
+  readonly splitFrom: string | null;
   /** Steps 1 to 5, joined: rows with the same tier tie. */
   readonly tier: string; /** `forms.grammar`: what the form is in the entry's grammar. */
   readonly grammar: string | null;
@@ -194,8 +200,11 @@ const rankedRows = (
   db.$client
     .query<RankedRow, [string, number, number, number, number, number]>(
       `SELECT id, lemma, frequency, formCount, caseClass, grammar,
+         CASE WHEN pos = 'VERB' AND json_array_length(pages) = 1
+           AND pages ->> 0 <> lemma THEN pages ->> 0 END AS splitFrom,
          caseRank || ',' || t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 AS tier
        FROM (SELECT f.entry_id AS id, e.lemma, f.grammar AS grammar,
+         e.pos, e.pages,
          e.frequency, e.form_count AS formCount,
          e.case_class AS caseClass,
          CASE
@@ -311,7 +320,20 @@ const byWordFrequency = (
     let end = start + 1;
     while (end < rows.length && rows[end]!.tier === rows[start]!.tier) end++;
     const words = new Map<string, Array<RankedRow>>();
+    const lemmas = new Set(
+      rows.slice(start, end).map((row) => lookupKey(row.lemma)),
+    );
+    // A verb split from another here (`creerse` from `creer`, whose forms it
+    // shares) goes after the tier's words, and doesn't count as a word of
+    // its own: `cree` is `creer`, then `crear`, then `creerse`.
+    const splitRows: Array<RankedRow> = [];
+    const tierRows: Array<RankedRow> = [];
     for (const row of rows.slice(start, end)) {
+      if (row.splitFrom !== null && lemmas.has(lookupKey(row.splitFrom))) {
+        splitRows.push(row);
+        continue;
+      }
+      tierRows.push(row);
       // Capitals make another word: the name `Vale` is not `vale`.
       const word = `${row.caseClass} ${lookupKey(row.lemma)}`;
       const list = words.get(word);
@@ -344,7 +366,7 @@ const byWordFrequency = (
           ),
       );
     if (!canMove || anyRelated) {
-      out.push(...rows.slice(start, end));
+      out.push(...tierRows);
     } else {
       // Next, the import order's next word, unless another of its case is
       // clearly more common.
@@ -362,6 +384,7 @@ const byWordFrequency = (
         out.push(...lists.splice(next, 1)[0]!);
       }
     }
+    out.push(...splitRows);
     start = end;
   }
   return out;
