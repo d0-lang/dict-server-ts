@@ -347,7 +347,9 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     (rules.supplements ?? []).includes("frequencywords")
       ? yield* readWordCounts(options.frequency)
       : undefined;
-  if (wordCounts !== undefined) addFrequencies(db.$client, wordCounts.counts);
+  if (wordCounts !== undefined) {
+    addFrequencies(db.$client, wordCounts.counts, writer.reflexiveVerbs);
+  }
   const forms = countForms(db.$client);
   finalizeDatabase(db.$client, {
     schema_version: String(SCHEMA_VERSION),

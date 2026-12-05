@@ -161,6 +161,9 @@ export const makeWriter = (
   const insertReflexiveOwn = sqlite.prepare(
     "INSERT OR IGNORE INTO reflexive_own (form, verb) VALUES (?, ?)",
   );
+  // Each reflexive entry's verb, by `lookupKey` (`creerse` -> `creer`): word
+  // counts give the verb the forms they share (`addFrequencies`).
+  const reflexiveVerbs = new Map<number, string>();
 
   // Sounds of form-of-only lines (`va`), for the words the grammar file lists.
   sqlite.run(`CREATE TEMP TABLE form_of_sounds (
@@ -414,6 +417,9 @@ export const makeWriter = (
       counts.pronunciations++;
     }
     addReadings(state.id, entry.formReadings ?? []);
+    if (entry.reflexiveOf !== undefined) {
+      reflexiveVerbs.set(state.id, lookupKey(entry.reflexiveOf));
+    }
     if (reflexive && entry.pos === "VERB") {
       shareForms(entry, state.id, features);
     } else {
@@ -1122,7 +1128,7 @@ export const makeWriter = (
     return { added, unresolved };
   };
 
-  return { counts, writeBatch, finish };
+  return { counts, writeBatch, finish, reflexiveVerbs };
 };
 
 export type Writer = ReturnType<typeof makeWriter>;

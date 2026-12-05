@@ -25,6 +25,7 @@ type Word = readonly [string, string, ReadonlyArray<string>, string?];
 const estimate = (
   words: ReadonlyArray<Word>,
   counts: Readonly<Record<string, number>>,
+  reflexiveVerbs: ReadonlyMap<number, string> = new Map(),
 ) => {
   const db = createDictionaryFile(":memory:");
   words.forEach(([lemma, pos, forms, see], i) => {
@@ -44,7 +45,7 @@ const estimate = (
       ]),
     );
   });
-  addFrequencies(db.$client, new Map(Object.entries(counts)));
+  addFrequencies(db.$client, new Map(Object.entries(counts)), reflexiveVerbs);
   return {
     entries: db.$client
       .query<{ frequency: number | null; formCount: number | null }, []>(
@@ -56,6 +57,30 @@ const estimate = (
 };
 
 describe("addFrequencies", () => {
+  it("gives a verb the forms its reflexive shares", () => {
+    // `creerse` (id 2) has all of `creer`'s forms; `cree` is also `crear`'s.
+    const words: ReadonlyArray<Word> = [
+      ["creer", "VERB", ["creer", "creo", "cree"]],
+      ["creerse", "VERB", ["creerse", "creer", "creo", "cree"]],
+      ["crear", "VERB", ["crear", "creo", "cree", "creamos"]],
+    ];
+    const counts = {
+      creer: 100,
+      creo: 600,
+      cree: 300,
+      creerse: 5,
+      crear: 50,
+      creamos: 20,
+    };
+    const { entries } = estimate(words, counts, new Map([[2, "creer"]]));
+    // `creer` keeps `creer` to itself, and its share of `creo` and `cree`
+    // goes by that evidence, not by a guess; `creerse` has only `creerse`.
+    assert.deepStrictEqual(entries[0]![1], 3);
+    assert.isAbove(entries[0]![0]!, entries[2]![0]!);
+    const { entries: unlinked } = estimate(words, counts);
+    assert.deepStrictEqual(unlinked[0]![1], null);
+  });
+
   it("counts a word's own forms whole and gives a rare word little of a shared one", () => {
     const { entries } = estimate(
       [

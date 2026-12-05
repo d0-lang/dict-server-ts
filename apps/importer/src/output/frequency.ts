@@ -12,8 +12,9 @@ import { CaseClass, FormSource } from "@dict/core/schema";
  * - A form is the entry's own when every other entry with it is the same word:
  *   the same headword, and, for the headword's own spelling, the same part of
  *   speech too (the noun `главный` "chief" declines as the adjective, but the
- *   particle `уж` is not the snake `уж`), or a grammar-file line that points
- *   at it (`мог` → `мочь`). Own forms count whole.
+ *   particle `уж` is not the snake `уж`), a grammar-file line that points
+ *   at it (`мог` → `мочь`), or one of its reflexives (`reflexiveVerbs`: `cree`
+ *   is `creer`'s, though `creerse` has it too). Own forms count whole.
  * - A shared form's count goes to its entries by their evidence: the count of
  *   their own forms, or, for an entry with none that occur, its headword's
  *   count. So
@@ -25,6 +26,7 @@ import { CaseClass, FormSource } from "@dict/core/schema";
 export const addFrequencies = (
   sqlite: Database,
   counts: ReadonlyMap<string, number>,
+  reflexiveVerbs: ReadonlyMap<number, string> = new Map(),
 ): void => {
   const count = (key: string) => counts.get(key) ?? 0;
 
@@ -83,6 +85,7 @@ export const addFrequencies = (
       if (id === entry.id) return true;
       const other = entries.get(id)!;
       if (sees.get(id)?.has(entry.key)) return true;
+      if (reflexiveVerbs.get(id) === entry.key) return true;
       return (
         other.key === entry.key &&
         (form !== entry.key || other.pos === entry.pos)
