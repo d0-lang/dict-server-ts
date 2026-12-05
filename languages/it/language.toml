@@ -63,6 +63,35 @@ participleDeclension = { tags = ["participle", "past"], ending = "o", endings = 
 # word first.
 supplements = ["frequencywords"]
 
+
+# Reflexive verbs are words of their own to a learner: alzare "to lift",
+# alzarsi "to get up". Wiktionary mostly has a page for them, whose table
+# writes the pronoun before the verb (mi àlzo): those rows are its forms, and
+# phrase matching finds them in a sentence, with the compound tenses spelled
+# from its participle (mi sono alzato). The few senses labelled "(reflexive)"
+# on the verb itself become such an entry too, with the same forms.
+reflexive = "suffix"
+reflexiveParticle = "si"
+
+[import.reflexiveForms]
+lemmaEndings = [["rre", "rsi"], ["re", "rsi"]]
+pronouns = ["mi", "ti", "si", "ci", "vi"]
+rows = [
+  { tags = ["imperative"] },
+  { tags = ["participle"] },
+  { tags = ["gerund"] },
+  { tags = ["infinitive"] },
+  { tags = ["first-person", "singular"], before = ["mi"] },
+  { tags = ["second-person", "singular"], before = ["ti"] },
+  { tags = ["third-person"], before = ["si"] },
+  { tags = ["first-person", "plural"], before = ["ci"] },
+  { tags = ["second-person", "plural"], before = ["vi"] },
+]
+compound = { tags = ["participle", "past"], before = [
+  "mi sono", "ti sei", "si è", "ci siamo", "vi siete", "si sono",
+  "mi ero", "ti eri", "si era", "ci eravamo", "vi eravate", "si erano",
+], ending = "o", endings = ["o", "a", "i", "e"] }
+
 [context]
 # The prepositions di, a, da, in, su and con merge with the article after
 # them (del, della, dei, al, alla, nel, sul, col…), and the merged forms

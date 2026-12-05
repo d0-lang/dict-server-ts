@@ -27,6 +27,38 @@ headwordInflections = true
 # word first.
 supplements = ["frequencywords"]
 
+
+# Reflexive verbs are words of their own to a learner: levantar "to lift",
+# levantarse "to get up". Wiktionary labels such senses "(reflexive)" on the
+# verb, so they become their own entry, levantarse, with the verb's forms.
+# Since the pronoun follows the person, the entry also gets the verb's forms
+# with it, which phrase matching finds in a sentence: me levanto, nos
+# levantamos, se ha levantado; and the table's forms with the pronoun written
+# on where it is the subject's own (levántate, levantarse, not levántame).
+reflexive = "suffix"
+reflexiveParticle = "se"
+
+[import.reflexiveForms]
+rows = [
+  { tags = ["combined-form", "infinitive"], endings = ["me", "te", "se", "nos", "os"] },
+  { tags = ["combined-form", "gerund"], endings = ["me", "te", "se", "nos", "os"] },
+  { tags = ["combined-form", "imperative", "formal", "object-third-person"], endings = ["se"] },
+  { tags = ["combined-form", "imperative", "second-person", "object-second-person"], endings = ["te", "os"] },
+  { tags = ["combined-form", "imperative", "first-person", "object-first-person"], endings = ["nos"] },
+  { tags = ["combined-form"] },
+  { tags = ["imperative"] },
+  { tags = ["participle"] },
+  { tags = ["first-person", "singular"], before = ["me"] },
+  { tags = ["second-person", "singular"], before = ["te"] },
+  { tags = ["third-person"], before = ["se"] },
+  { tags = ["first-person", "plural"], before = ["nos"] },
+  { tags = ["second-person", "plural"], before = ["os"] },
+]
+compound = { tags = ["participle", "past", "masculine", "singular"], before = [
+  "me he", "te has", "se ha", "nos hemos", "os habéis", "se han",
+  "me había", "te habías", "se había", "nos habíamos", "os habíais", "se habían",
+] }
+
 [context]
 # The prepositions de and a merge with the article el (del, al). A phrase
 # ending in one of them still matches: `a partir del`, `además del`,

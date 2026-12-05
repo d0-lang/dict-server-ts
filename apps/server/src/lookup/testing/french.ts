@@ -97,4 +97,41 @@ export const french = dictionary([
   // A pronoun before the verb that is also a verb's form.
   ["lui", "PRON", [], ["to him"]],
   ["luire", "VERB", ["lui"], ["to shine"]],
+  // A verb with its reflexive senses apart (`se lever`), as imported: the
+  // reflexive's own forms carry the pronoun.
+  ["lever", "VERB", ["lève", "lèves", "levons", "levé"], ["to raise"]],
+  [
+    "se lever",
+    "VERB",
+    [
+      "lever",
+      "lève",
+      "lèves",
+      "levons",
+      "levé",
+      "me lève",
+      "te lèves",
+      "se lève",
+      "te lève",
+      "nous nous levons",
+      "lève-toi",
+      "me lever",
+      "me suis levé",
+      "s'est levé",
+      "s'est levée",
+    ],
+    ["to get up"],
+  ],
+  ["je", "PRON", ["j'"], ["I"]],
+  ["me", "PRON", ["m'"], ["me"]],
+  ["se", "PRON", ["s'"], ["oneself"]],
+  ["nous", "PRON", [], ["we"]],
+  ["main", "NOUN", [], ["hand"]],
+  ["habiller", "VERB", ["habille"], ["to dress"]],
+  [
+    "s'habiller",
+    "VERB",
+    ["habiller", "habille", "m'habille", "je m'habille", "s'habille"],
+    ["to get dressed"],
+  ],
 ]);

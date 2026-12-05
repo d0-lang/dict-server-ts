@@ -21,3 +21,22 @@ describe("Italian phrases ending in a contracted word", () => {
     );
   });
 });
+
+describe("reflexive verbs", () => {
+  it("finds a reflexive verb's page by its forms with the pronoun", () => {
+    for (const [word, context] of [
+      ["alzo", "Mi alzo presto."],
+      ["alzata", "Mi sono alzata presto."],
+    ] as const) {
+      assert.deepStrictEqual(
+        lemmas(italian, "it_en", word, context)[0],
+        "alzarsi",
+        `${word} in ${context}`,
+      );
+    }
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "alzo", "Alzo la mano.")[0],
+      "alzare",
+    );
+  });
+});

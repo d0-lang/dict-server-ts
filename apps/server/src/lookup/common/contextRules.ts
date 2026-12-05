@@ -6,6 +6,10 @@ type ContextRules = {
   /** The pronoun phrases are written with (`sich`), and what it stands for; both unset without one. */
   readonly reflexive: string | undefined;
   readonly reflexives: ReadonlySet<string> | undefined;
+  /** Reflexives that are also plain objects, with the subjects that make them reflexive (`context.reflexiveSubjects`). */
+  readonly reflexiveSubjects: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Of those, the ones an imperative takes without a subject (`context.imperativeReflexives`). */
+  readonly imperativeReflexives: ReadonlySet<string>;
   readonly maxGap: number;
   readonly negation: string | undefined;
   readonly bracket: boolean;
@@ -54,6 +58,13 @@ export const contextRules = (language: Language): ContextRules => {
       context.reflexive !== undefined && context.reflexives.length > 0
         ? new Set(context.reflexives)
         : undefined,
+    reflexiveSubjects: new Map(
+      Object.entries(context.reflexiveSubjects).map(([pronoun, subjects]) => [
+        lookupKey(pronoun),
+        new Set(subjects.map(lookupKey)),
+      ]),
+    ),
+    imperativeReflexives: new Set(context.imperativeReflexives.map(lookupKey)),
     maxGap: context.maxGap,
     negation: context.negation,
     bracket: context.verbBracket,

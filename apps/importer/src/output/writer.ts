@@ -409,6 +409,10 @@ export const makeWriter = (
         insertForm.run(form, state.id, FormSource.Inflection);
       }
     }
+    // The reflexive's own forms with its pronoun (`me lève`), not its verb's.
+    for (const form of entry.reflexiveForms ?? []) {
+      insertForm.run(form, state.id, FormSource.Inflection);
+    }
     for (const form of entry.verbalNouns) {
       verbalNouns.push({ form, entryId: state.id });
     }

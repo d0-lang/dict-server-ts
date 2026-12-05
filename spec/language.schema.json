@@ -72,9 +72,129 @@
           "type": "string",
           "enum": [
             "before",
-            "after"
+            "after",
+            "suffix"
           ],
-          "description": "Senses Wiktionary labels `reflexive with <particle>` become an entry of their own, with the particle before or after the lemma (`after`: Polish `bawić się`, `wyobrażać sobie`). Learners learn these as words of their own."
+          "description": "Senses Wiktionary labels `reflexive with <particle>` (or a bare `reflexive`, with `reflexiveParticle`) become an entry of their own, with the particle before or after the lemma (`after`: Polish `bawić się`, `wyobrażać sobie`; `before`: French `se lever`), or written onto it (`suffix`: Spanish `levantarse`). A label that also names a valency (`transitive, reflexive`) leaves the sense with the verb, which means it both ways. Learners learn these as words of their own."
+        },
+        "reflexiveParticle": {
+          "type": "string",
+          "description": "The particle a sense labelled only `reflexive` (or `dative reflexive`) takes, where Wiktionary doesn't name it: French `se`, German `sich`. Without it such senses stay with the verb."
+        },
+        "reflexiveForms": {
+          "type": "object",
+          "properties": {
+            "lemmaEndings": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "description": "How a `suffix` reflexive's lemma is spelled, as [the verb's ending, the reflexive's]; the first that fits applies, and with none the particle is added: Italian `[\"rre\", \"rsi\"]` and `[\"re\", \"rsi\"]` (`porre`, `porsi`; `alzare`, `alzarsi`)."
+            },
+            "elided": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Pronouns written onto a word that starts with one of `elidesBefore`: French `se` as `s'` (`s'habiller`, `t'es levé`)."
+            },
+            "elidesBefore": {
+              "type": "string",
+              "description": "The letters a word starts with that make an `elided` pronoun elide."
+            },
+            "noElisionCategory": {
+              "type": "string",
+              "description": "A Wiktionary category whose verbs take no elision though they start with one of `elidesBefore`: French `French terms with aspirated h` (`se hâter`)."
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "before": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "after": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "endings": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "tags"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Forms of the reflexive spelled from the verb's table: the first rule whose `tags` a row has all of gives the row's form with each of `before` in front of it (`me lève`) and each of `after` behind it (`lève-toi`). A rule with `endings` gives the row's form as it is, if it ends in one of them (Spanish `levántate`, not `levántame`). A rule that gives nothing stops later rules for the row."
+            },
+            "compound": {
+              "type": "object",
+              "properties": {
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "before": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "ending": {
+                  "type": "string"
+                },
+                "endings": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "tags",
+                "before"
+              ],
+              "additionalProperties": false,
+              "description": "Compound tenses: each of `before` (a pronoun and an auxiliary, `se est`) in front of the participle the row with `tags` gives, its `ending` replaced by each of `endings` (French `s'est levé`, `s'est levée`)."
+            },
+            "pronouns": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Pronouns a reflexive page's own table writes before its forms (Italian `mi àlzo` on `alzarsi`): such rows are its forms though they have a space."
+            }
+          },
+          "additionalProperties": false,
+          "description": "How a reflexive verb is found in a sentence where its pronoun changes with the person (`je me lève`, `me levanto`, `mi alzo`): forms spelled from the verb's table, written to the reflexive entry only. A phrase lookup finds them, so the pronoun has to agree with the verb: `me levanta` (he lifts me) stays `levantar`."
         },
         "reflexiveSuffix": {
           "type": "object",
@@ -562,6 +682,23 @@
             "type": "string"
           },
           "description": "Reflexive pronouns a phrase's `reflexive` stands for."
+        },
+        "reflexiveSubjects": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`)."
+        },
+        "imperativeReflexives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Of `reflexiveSubjects`, those that stand for `reflexive` without their subject when the verb opens the clause, as an imperative's does (`Freu dich!`)."
         },
         "negation": {
           "type": "string",

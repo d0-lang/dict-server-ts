@@ -41,6 +41,44 @@ participleDeclension = { tags = ["participle", "past"], ending = "", endings = [
 # word first.
 supplements = ["frequencywords"]
 
+
+# Reflexive verbs are words of their own to a learner: lever "to raise", se
+# lever "to get up". Wiktionary labels such senses "(reflexive)" on the verb,
+# so they become their own entry, se lever (s'habiller before a vowel or mute
+# h), with the verb's forms. Since the pronoun follows the person, the entry
+# also gets the verb's forms with it, which phrase matching finds in a
+# sentence: me lève, nous nous levons, lève-toi, s'est levé(e)(s).
+reflexive = "before"
+reflexiveParticle = "se"
+
+[import.reflexiveForms]
+elided = { me = "m'", te = "t'", se = "s'" }
+elidesBefore = "aeiouyàâäéèêëîïôöùûüœæh"
+noElisionCategory = "French terms with aspirated h"
+rows = [
+  { tags = ["imperative", "second-person", "singular"], before = ["te"], after = ["-toi"] },
+  { tags = ["imperative", "first-person", "plural"], after = ["-nous"] },
+  { tags = ["imperative", "second-person", "plural"], after = ["-vous"] },
+  { tags = ["participle", "past"] },
+  # Not nous lever: a phrase's verb inflects, and nous levons alone is the
+  # plain verb with its subject.
+  { tags = ["infinitive"], before = ["me", "te", "se"] },
+  { tags = ["participle", "present"], before = ["me", "te", "se"] },
+  # m'habille alone may be "dresses me" (il m'habille): with its subject it
+  # is the reflexive.
+  { tags = ["first-person", "singular"], before = ["me", "je me", "je ne me"] },
+  { tags = ["second-person", "singular"], before = ["te", "tu te", "tu ne te"] },
+  { tags = ["third-person"], before = ["se"] },
+  # nous levons alone is the plain verb
+  { tags = ["first-person", "plural"], before = ["nous nous"] },
+  { tags = ["second-person", "plural"], before = ["vous vous"] },
+]
+compound = { tags = ["participle", "past"], before = [
+  "me suis", "te es", "se est", "nous nous sommes", "vous vous êtes", "se sont",
+  "me étais", "te étais", "se était", "nous nous étions", "vous vous étiez", "se étaient",
+  "me être", "te être", "se être", "nous être", "vous être", "se étant",
+], endings = ["", "e", "s", "es"] }
+
 [context]
 # Words are hyphen-joined (`peut-être`, `c'est-à-dire`, `lui-même`), and the
 # segmenter splits them at the hyphen.

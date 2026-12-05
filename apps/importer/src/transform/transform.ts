@@ -121,6 +121,11 @@ export type ImportEntry = {
   /** For a reflexive entry (`bawić się`), the verb it belongs to (`bawić`). */
   readonly reflexiveOf?: string;
   /**
+   * Of a reflexive, forms with its pronoun (`me lève`, `levántate`,
+   * `reflexiveForms`): its own, not shared with its verb as `forms` are.
+   */
+  readonly reflexiveForms?: ReadonlyArray<string>;
+  /**
    * The word before `lemmaSuffixes` added to it (`勉強` of `勉強する`): found
    * as the lemma is, so a kana spelling's redirect reaches the verb too.
    */
@@ -810,17 +815,218 @@ const lineFeatures = (
 
 const VALENCY = /\b(?:transitive|intransitive|ambitransitive|ditransitive)\b/u;
 
+/** A label item that makes a sense reflexive without naming its particle. */
+const BARE_REFLEXIVE = /^(?:(?:dative|accusative) )?reflexive$/u;
+
 /**
  * The particle of a sense Wiktionary labels "(reflexive with się, ...)":
- * `się`, `sobie`. Undefined for other senses, and for a bare `reflexive`
- * tag, which doesn't say which particle.
+ * `się`, `sobie`; or, with `reflexiveParticle`, of one labelled only
+ * "(reflexive, ...)" (French `se`). Undefined for other senses, and for a
+ * bare `reflexive` without the setting, which doesn't say which particle.
+ * A label that also names a valency means the plain verb too, and so does
+ * "often reflexive".
  */
-const reflexiveParticle = (sense: WiktextractSense): string | undefined => {
+const reflexiveParticle = (
+  rules: LanguageRules,
+  sense: WiktextractSense,
+): string | undefined => {
   const label = /^\(([^)]*)\)/u.exec(sense.raw_glosses?.[0] ?? "")?.[1];
   // "(transitive, reflexive with się) to guard": the plain verb means it too.
-  return label === undefined || VALENCY.test(label)
-    ? undefined
-    : /(?:^|,\s*)reflexive with (\p{L}+)(?:,|$)/u.exec(label)?.[1];
+  if (label === undefined || VALENCY.test(label)) return undefined;
+  const named = /(?:^|,\s*)reflexive with (\p{L}+)(?:,|$)/u.exec(label)?.[1];
+  if (named !== undefined || rules.reflexiveParticle === undefined) {
+    return named;
+  }
+  return label.split(",").some((item) => BARE_REFLEXIVE.test(item.trim()))
+    ? rules.reflexiveParticle
+    : undefined;
+};
+
+/** The names of a line's categories (wiktextract gives strings or `{ name }`). */
+const categoryNames = (raw: WiktextractEntry): ReadonlyArray<string> =>
+  (raw.categories ?? []).flatMap((category) =>
+    typeof category === "string"
+      ? [category]
+      : typeof category === "object" &&
+          category !== null &&
+          "name" in category &&
+          typeof category.name === "string"
+        ? [category.name]
+        : [],
+  );
+
+/**
+ * Join `words` to the word after them, eliding the last where
+ * `reflexiveForms.elided` says (`se` + `est` -> `s'est`, `se` + `habiller`
+ * -> `s'habiller`), unless `noElision` (`se hâter`).
+ */
+const joinElided = (
+  rules: LanguageRules,
+  words: string,
+  next: string,
+  noElision = false,
+): string => {
+  const spec = rules.reflexiveForms;
+  const parts = words.split(" ");
+  const last = parts.at(-1)!;
+  const elided = spec?.elided[last];
+  const first = next.normalize("NFC").charAt(0).toLowerCase();
+  if (
+    elided !== undefined &&
+    !noElision &&
+    first !== "" &&
+    spec!.elidesBefore.includes(first)
+  ) {
+    return [...parts.slice(0, -1), `${elided}${next}`].join(" ");
+  }
+  return `${words} ${next}`;
+};
+
+/**
+ * `before` (words, as `se est`) in front of `word`, each joined to the next
+ * with `joinElided`: `s'est levé`, `nous nous levons`.
+ */
+const spellBefore = (
+  rules: LanguageRules,
+  before: string,
+  word: string,
+  noElision = false,
+): string => {
+  const [first, ...rest] = before.split(" ");
+  const words = rest.reduce(
+    (spelled, next) => joinElided(rules, spelled, next),
+    first!,
+  );
+  return joinElided(rules, words, word, noElision);
+};
+
+/**
+ * A reflexive entry's lemma: the verb with `particle` before or after it, or
+ * written onto it (`suffix`: `levantar` -> `levantarse`, `porre` -> `porsi`
+ * by `reflexiveForms.lemmaEndings`).
+ */
+const reflexiveLemma = (
+  rules: LanguageRules,
+  particle: string,
+  lemma: string,
+  noElision: boolean,
+): string => {
+  switch (rules.reflexive) {
+    case "suffix": {
+      const fit = (rules.reflexiveForms?.lemmaEndings ?? []).find(([ending]) =>
+        lemma.endsWith(ending),
+      );
+      return fit === undefined
+        ? `${lemma}${particle}`
+        : `${lemma.slice(0, lemma.length - fit[0].length)}${fit[1]}`;
+    }
+    case "before":
+      return spellBefore(rules, particle, lemma, noElision);
+    default:
+      return `${lemma} ${particle}`;
+  }
+};
+
+/**
+ * The verb of a reflexive page (`se souvenir` -> `souvenir`, `alzarsi` ->
+ * `alzar`), or undefined for a page that isn't one. With `reflexive =
+ * "before"`, also an elided particle (`s'enfuir`).
+ */
+const reflexivePageVerb = (
+  rules: LanguageRules,
+  word: string,
+): string | undefined => {
+  const particle = rules.reflexiveParticle;
+  if (particle === undefined || rules.reflexiveForms === undefined) {
+    return undefined;
+  }
+  if (rules.reflexive === "suffix") {
+    return word.endsWith(particle) && word.length > particle.length
+      ? word.slice(0, -particle.length)
+      : undefined;
+  }
+  if (rules.reflexive !== "before") return undefined;
+  if (word.startsWith(`${particle} `)) return word.slice(particle.length + 1);
+  const elided = rules.reflexiveForms.elided[particle];
+  return elided !== undefined &&
+    word.startsWith(elided) &&
+    word.length > elided.length
+    ? word.slice(elided.length)
+    : undefined;
+};
+
+/**
+ * A reflexive's forms with its pronoun, from its verb's table rows
+ * (`reflexiveForms`): `rows` (`me lève`, `lève-toi`, `levántate`) and
+ * `compound` (`s'est levé`). On a reflexive page (`se souvenir`, `alzarsi`)
+ * the rows already have the pronoun, so only the compound tenses are
+ * spelled, from its participle without the particle (`alzàtosi` ->
+ * `alzàto`), and the rows with one of `pronouns` are kept (`mi àlzo`).
+ * With `unmarkedStressForms`, each also without its inner stress marks.
+ */
+export const reflexiveTableForms = (
+  rules: LanguageRules,
+  rows: ReadonlyArray<WiktextractForm>,
+  noElision: boolean,
+  page = false,
+): ReadonlyArray<string> => {
+  const spec = rules.reflexiveForms;
+  if (spec === undefined) return [];
+  const spelled = new Set<string>();
+  const add = (form: string) => {
+    const key = lookupKey(form);
+    spelled.add(key);
+    if (rules.unmarkedStressForms) {
+      spelled.add(key.split(" ").map(withoutInnerStress).join(" "));
+    }
+  };
+  const has = (form: WiktextractForm, tags: ReadonlyArray<string>) =>
+    tags.every((tag) => form.tags?.includes(tag) === true);
+  for (const row of rows) {
+    if (row.source === undefined) continue;
+    const word = cleanWord(row.form);
+    if (word === "" || word === "-" || word === "—") continue;
+    if ((row.tags ?? []).includes("multiword-construction")) continue;
+    const compound = spec.compound;
+    if (compound !== undefined && has(row, compound.tags)) {
+      const particle = rules.reflexiveParticle ?? "";
+      const participle =
+        page &&
+        rules.reflexive === "suffix" &&
+        particle !== "" &&
+        word.endsWith(particle)
+          ? word.slice(0, -particle.length)
+          : word;
+      if (!/\s/u.test(participle) && participle.endsWith(compound.ending)) {
+        const stem = participle.slice(
+          0,
+          participle.length - compound.ending.length,
+        );
+        for (const before of compound.before) {
+          for (const ending of compound.endings) {
+            add(spellBefore(rules, before, stem + ending));
+          }
+        }
+      }
+    }
+    if (page) {
+      const [first, ...rest] = word.split(" ");
+      if (rest.length > 0 && spec.pronouns.includes(first!)) add(word);
+      continue;
+    }
+    if (/\s/u.test(word)) continue;
+    const rule = spec.rows.find((r) => has(row, r.tags));
+    if (rule === undefined) continue;
+    if (rule.endings !== undefined) {
+      if (rule.endings.some((ending) => word.endsWith(ending))) add(word);
+      continue;
+    }
+    for (const before of rule.before) {
+      add(spellBefore(rules, before, word, noElision));
+    }
+    for (const after of rule.after) add(`${word}${after}`);
+  }
+  return [...spelled];
 };
 
 /** Pure mapping of one wiktextract line (already known to be `rules.code`). */
@@ -902,7 +1108,9 @@ export const transformEntry = (
   for (const sense of raw.senses ?? []) {
     const outcome = classifySense(rules, lemma, sense);
     const particle =
-      rules.reflexive === undefined ? undefined : reflexiveParticle(sense);
+      rules.reflexive === undefined
+        ? undefined
+        : reflexiveParticle(rules, sense);
     let own = { senses, derived };
     if (
       particle !== undefined &&
@@ -1075,6 +1283,29 @@ export const transformEntry = (
         .filter((key) => key !== "" && key !== lemmaKey && !/\s/u.test(key)),
     ),
   ];
+  // A reflexive's forms with its pronoun (`reflexiveForms`): spelled from
+  // the verb's table for its reflexive senses (`me lève` of `lever`), or a
+  // reflexive page's own compound tenses (`s'est souvenu`). The ones the
+  // verb's table also has (`levántate`) are the reflexive's alone.
+  const noElision =
+    rules.reflexiveForms?.noElisionCategory !== undefined &&
+    categoryNames(raw).includes(rules.reflexiveForms.noElisionCategory);
+  const isVerb = toUdPos(raw.pos) === "VERB";
+  const reflexivePage = isVerb && reflexivePageVerb(rules, lemma) !== undefined;
+  const hasReflexive = [...reflexive.values()].some(
+    (own) => own.senses.groups.size > 0,
+  );
+  const pronounForms =
+    isVerb && hasReflexive && !reflexivePage
+      ? reflexiveTableForms(rules, rawForms, noElision)
+      : [];
+  const pageForms = reflexivePage
+    ? reflexiveTableForms(rules, rawForms, noElision, true)
+    : [];
+  const verbForms =
+    pronounForms.length > 0
+      ? forms.filter((form) => !pronounForms.includes(form))
+      : forms;
   const makeEntry = (
     entrySenses: ReadonlyArray<ImportSense>,
     derivedSenses: ReadonlyArray<DerivedSense>,
@@ -1083,9 +1314,7 @@ export const transformEntry = (
     lemma:
       particle === undefined
         ? shownLemma
-        : rules.reflexive === "before"
-          ? `${particle} ${shownLemma}`
-          : `${shownLemma} ${particle}`,
+        : reflexiveLemma(rules, particle, shownLemma, noElision),
     page: lemma,
     pos: toUdPos(raw.pos),
     sourcePos: isLetterName(lemma, entrySenses) ? LETTER_NAME_POS : raw.pos,
@@ -1097,7 +1326,15 @@ export const transformEntry = (
       withAdded(reading, added),
     ),
     // A reflexive entry is found by the verb's forms, the verb itself included.
-    forms: particle === undefined ? forms : [...new Set([lemmaKey, ...forms])],
+    forms:
+      particle === undefined
+        ? verbForms
+        : [...new Set([lemmaKey, ...verbForms])],
+    ...(particle !== undefined && pronounForms.length > 0
+      ? { reflexiveForms: pronounForms }
+      : particle === undefined && pageForms.length > 0
+        ? { reflexiveForms: pageForms }
+        : {}),
     derived: derivedSenses,
     verbalNouns: (raw.forms ?? [])
       .filter(isVerbalNounForm)

@@ -26,6 +26,16 @@ export const italian = dictionary([
   ["all'", "X", [], ["to the"], "contraction"],
   ["aiuto", "NOUN", [], ["help"]],
   ["pioggia", "NOUN", [], ["rain"]],
+  // A reflexive verb's page (`alzarsi`), whose table writes the pronoun.
+  ["alzare", "VERB", ["alzo", "alza"], ["to lift"]],
+  [
+    "alzarsi",
+    "VERB",
+    ["alzati", "mi alzo", "si alza", "mi sono alzato", "mi sono alzata"],
+    ["to get up"],
+  ],
+  ["mi", "PRON", [], ["me"]],
+  ["presto", "ADV", [], ["early"]],
 ]);
 
 /**

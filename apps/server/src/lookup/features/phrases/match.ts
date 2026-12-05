@@ -18,6 +18,10 @@ type Matcher = {
   readonly info: (key: string, wordClass?: CaseClass) => TokenInfo;
   readonly reflexive: string | undefined;
   readonly reflexives: ReadonlySet<string> | undefined;
+  /** Reflexives that need their subject in the clause (`context.reflexiveSubjects`). */
+  readonly reflexiveSubjects: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Of those, the ones an imperative opening the clause takes alone. */
+  readonly imperativeReflexives: ReadonlySet<string>;
   /** Words allowed between a verb and the rest of its phrase (`context.maxGap`). */
   readonly maxGap: number;
   /** This language's verb negation (`context.negation`). */
@@ -210,6 +214,52 @@ const exactCount = (
   at.filter((position, p) => m.tokens[position]!.key === phrase.tokens[p])
     .length;
 
+/** The phrase word at `p` is its reflexive (`sich`), which any of `reflexives` stands for. */
+const isReflexiveSlot = (m: Matcher, phrase: Phrase, p: number): boolean =>
+  phrase.tokens[p] === m.reflexive && m.reflexives !== undefined;
+
+/**
+ * Each pronoun standing for the phrase's reflexive is one: `sich`, or one
+ * that is also a plain object with its subject in the clause (`ich freue
+ * mich`, not `das freut mich`), or one an imperative takes, with a verb
+ * opening the clause (`Freu dich!`).
+ */
+const reflexivesAgree = (
+  m: Matcher,
+  phrase: Phrase,
+  placed: ReadonlyArray<number>,
+): boolean =>
+  placed.every((at, p) => {
+    if (!isReflexiveSlot(m, phrase, p)) return true;
+    const { key, clause } = m.tokens[at]!;
+    const subjects = m.reflexiveSubjects.get(key);
+    if (subjects === undefined) return true;
+    const inClause = m.tokens.filter((token) => token.clause === clause);
+    if (inClause.some((token) => subjects.has(token.key))) return true;
+    const first = inClause[0];
+    return (
+      m.imperativeReflexives.has(key) &&
+      first !== undefined &&
+      first !== m.tokens[at] &&
+      m.info(first.key).verb
+    );
+  });
+
+/**
+ * How `phrase` covers the context word `clicked`, if it does, with its
+ * reflexive pronouns agreeing (`reflexivesAgree`).
+ */
+const placePhrase = (
+  m: Matcher,
+  phrase: Phrase,
+  clicked: number,
+): PhraseMatch | undefined => {
+  const match = placeWords(m, phrase, clicked);
+  return match === undefined || reflexivesAgree(m, phrase, match.placed)
+    ? match
+    : undefined;
+};
+
 /**
  * How `phrase` covers the context word `clicked`, if it does. All its words in
  * a row, or for a verb phrase, the rest in a row and the verb elsewhere in the
@@ -217,7 +267,7 @@ const exactCount = (
  * before the rest, which then ends the clause, elsewhere at most a word away. The rest has to hold a content
  * word, or `an sein` would match any `an` near `ist`.
  */
-const placePhrase = (
+const placeWords = (
   m: Matcher,
   phrase: Phrase,
   clicked: number,
@@ -275,10 +325,13 @@ const placePhrase = (
       if (at.some((i) => m.tokens[i]?.clause !== clause)) continue;
       if (!runMatches(m, phrase, rest, start)) continue;
       // The rest needs a content word, or a reflexive verb's particle
-      // (`się` of `bawić się`), which stands apart from its verb.
+      // (`się` of `bawić się`), which stands apart from its verb, as does a
+      // reflexive pronoun (`sich` of `sich freuen`: `freue mich`).
+      const onlyReflexive = rest.every((p) => isReflexiveSlot(m, phrase, p));
       if (
         !at.some((i) => isContent(m, m.tokens[i]!)) &&
-        !at.every((i) => m.reflexiveParticles.has(m.tokens[i]!.key))
+        !at.every((i) => m.reflexiveParticles.has(m.tokens[i]!.key)) &&
+        !onlyReflexive
       ) {
         continue;
       }
@@ -325,8 +378,11 @@ const placePhrase = (
       }
       // A verb after the rest stands next to it (`ums Leben kam`), which
       // the contiguous match covers. One far after it is another verb's.
+      // A reflexive pronoun alone keeps to no bracket: `ich freue mich
+      // darauf`, `dass ich mich sehr freue`, `ich habe mich gefreut`.
       if (
         m.bracket &&
+        !onlyReflexive &&
         (verbPlace > at[0]! ||
           !endsClause(m.tokens, at.at(-1)!, m.conjunctions))
       ) {
@@ -397,13 +453,18 @@ export const phraseEntryIds = (
   const rules = contextRules(language);
   // What a context word can be in a phrase: itself and its lemmas, the word
   // merged into it (`de` of `du`, which needn't be its lemma), and the word
-  // written onto an elided one (`en` of `j'en`) with its lemmas.
+  // written onto an elided one (`en` of `j'en`) with its lemmas, and the
+  // reflexive phrases are written with for a reflexive pronoun (`sich` for
+  // `mich`).
   const words = (key: string): ReadonlyArray<string> => {
     const contracted = rules.contracted(key);
     const host = elidedHost(rules.elision, key);
     return [
       key,
       ...info(key).lemmas,
+      ...(rules.reflexive !== undefined && rules.reflexives?.has(key) === true
+        ? [rules.reflexive]
+        : []),
       ...(contracted === undefined ? [] : [contracted]),
       ...(host === undefined ? [] : [host, ...info(host).lemmas]),
     ];

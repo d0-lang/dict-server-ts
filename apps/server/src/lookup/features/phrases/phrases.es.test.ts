@@ -21,3 +21,27 @@ describe("Spanish phrases ending in a contracted word", () => {
     );
   });
 });
+
+describe("reflexive verbs", () => {
+  it("finds a reflexive verb by its forms with the pronoun", () => {
+    for (const [word, context] of [
+      ["levanto", "Me levanto temprano."],
+      ["me", "Me levanto temprano."],
+      ["levantado", "Se ha levantado temprano."],
+      ["Levántate", "Levántate ya."],
+    ] as const) {
+      assert.deepStrictEqual(
+        lemmas(spanish, "es_en", word, context)[0],
+        "levantarse",
+        `${word} in ${context}`,
+      );
+    }
+  });
+
+  it("leaves the plain verb first where the pronoun is its object", () => {
+    assert.deepStrictEqual(
+      lemmas(spanish, "es_en", "levanta", "Él me levanta.")[0],
+      "levantar",
+    );
+  });
+});

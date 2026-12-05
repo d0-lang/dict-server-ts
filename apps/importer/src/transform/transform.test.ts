@@ -1270,15 +1270,15 @@ describe("transformEntry", () => {
 
   it("leaves reflexive senses with the verb in a language without the setting", () => {
     const result = transformEntry(
-      de,
+      ru,
       entry({
-        word: "freuen",
+        word: "радовать",
         pos: "verb",
-        lang_code: "de",
+        lang_code: "ru",
         senses: [
           {
             glosses: ["to be glad"],
-            raw_glosses: ["(reflexive with sich) to be glad"],
+            raw_glosses: ["(reflexive with себя) to be glad"],
             tags: ["reflexive"],
           },
         ],

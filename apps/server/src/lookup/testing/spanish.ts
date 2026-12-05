@@ -38,6 +38,27 @@ export const spanish = dictionary([
   ["he", "AUX", [], ["have"], "grammar"],
   ["estado", "NOUN", [], ["state"]],
   ["estar", "VERB", ["estado"], ["to be"]],
+  // A verb with its reflexive senses apart (`levantarse`), as imported: the
+  // reflexive's own forms carry the pronoun, and the table's forms with it
+  // written on are its alone.
+  ["levantar", "VERB", ["levanto", "levanta", "levántame"], ["to lift"]],
+  [
+    "levantarse",
+    "VERB",
+    [
+      "levantar",
+      "levanto",
+      "levanta",
+      "me levanto",
+      "se levanta",
+      "levántate",
+      "se ha levantado",
+    ],
+    ["to get up"],
+  ],
+  ["me", "PRON", [], ["me"]],
+  ["él", "PRON", [], ["he"]],
+  ["temprano", "ADV", [], ["early"]],
 ]);
 
 /**

@@ -89,3 +89,37 @@ describe("lookup with context", () => {
     );
   });
 });
+
+describe("reflexive verbs", () => {
+  it("finds a reflexive verb by its pronoun anywhere in the clause", () => {
+    for (const [word, context] of [
+      ["freue", "Ich freue mich."],
+      ["freue", "Ich freue mich sehr darauf."],
+      ["freue", "Er sagt, dass ich mich sehr freue."],
+      ["mich", "Ich freue mich sehr darauf."],
+      ["freut", "Er freut sich."],
+      ["gefreut", "Ich habe mich gefreut."],
+    ] as const) {
+      assert.deepStrictEqual(
+        lemmas(german, "de_en", word, context)[0],
+        "sich freuen",
+        `${word} in ${context}`,
+      );
+    }
+  });
+
+  it("takes an object pronoun as reflexive only with its subject, or in an imperative", () => {
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "freut", "Das freut mich."),
+      ["freuen", "sich freuen"],
+    );
+    assert.deepStrictEqual(lemmas(german, "de_en", "freue", "Freue dich!"), [
+      "sich freuen",
+      "freuen",
+    ]);
+    assert.deepStrictEqual(lemmas(german, "de_en", "freut", "Er freut mich."), [
+      "freuen",
+      "sich freuen",
+    ]);
+  });
+});

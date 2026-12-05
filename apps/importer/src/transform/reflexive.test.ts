@@ -1,0 +1,343 @@
+import { assert, describe, it } from "@effect/vitest";
+import { readLanguage } from "@dict/core/language";
+import { importRules } from "./languages.ts";
+import { transformEntry } from "./transform.ts";
+import type {
+  WiktextractEntry,
+  WiktextractForm,
+} from "../source/wiktextract.ts";
+
+const fr = importRules(readLanguage("fr"));
+const es = importRules(readLanguage("es"));
+const it_ = importRules(readLanguage("it"));
+const de = importRules(readLanguage("de"));
+
+const row = (form: string, ...tags: Array<string>): WiktextractForm => ({
+  form,
+  tags,
+  source: "conjugation",
+});
+
+const verb = (
+  lang: string,
+  word: string,
+  senses: ReadonlyArray<readonly [string, string]>,
+  forms: ReadonlyArray<WiktextractForm> = [],
+  categories: ReadonlyArray<string> = [],
+): WiktextractEntry => ({
+  word,
+  pos: "verb",
+  lang_code: lang,
+  forms: [...forms],
+  categories: [...categories],
+  senses: senses.map(([label, gloss]) => ({
+    glosses: [gloss],
+    raw_glosses: [label === "" ? gloss : `(${label}) ${gloss}`],
+  })),
+});
+
+const reflexives = (result: ReturnType<typeof transformEntry>) =>
+  result.reflexiveEntries?.map((e) => [
+    e.lemma,
+    e.senses.map((s) => s.glosses[0]),
+  ]);
+
+const LEVER = [
+  row("lever", "infinitive"),
+  row("levant", "gerund", "participle", "present"),
+  row("levé", "participle", "past"),
+  row("lève", "first-person", "indicative", "present", "singular"),
+  row("lèves", "indicative", "present", "second-person", "singular"),
+  row("lève", "indicative", "present", "singular", "third-person"),
+  row("levons", "first-person", "indicative", "plural", "present"),
+  row("levez", "indicative", "plural", "present", "second-person"),
+  row("lèvent", "indicative", "plural", "present", "third-person"),
+  row("lève", "imperative", "second-person", "singular"),
+  row("levons", "first-person", "imperative", "plural"),
+  row("avoir + past participle", "infinitive", "multiword-construction"),
+];
+
+describe("reflexive senses labelled only `reflexive`", () => {
+  it("become their own entry in French, with the particle before", () => {
+    const lever = transformEntry(
+      fr,
+      verb(
+        "fr",
+        "lever",
+        [
+          ["transitive", "to raise, lift"],
+          ["reflexive", "to rise, stand up"],
+          ["reflexive, of celestial bodies", "to rise, come up"],
+          // a valency too: the plain verb means it as well
+          ["transitive, reflexive", "to dress"],
+          // only often reflexive: the plain verb's
+          ["often reflexive", "to tire"],
+        ],
+        LEVER,
+      ),
+    );
+    assert.deepStrictEqual(
+      lever.entry?.senses.map((s) => s.glosses[0]),
+      ["to raise, lift", "to dress", "to tire"],
+    );
+    assert.deepStrictEqual(reflexives(lever), [
+      ["se lever", ["to rise, stand up", "to rise, come up"]],
+    ]);
+  });
+
+  it("spell the French pronoun with the person, elided before a vowel", () => {
+    const lever = transformEntry(
+      fr,
+      verb("fr", "lever", [["reflexive", "to get up"]], LEVER),
+    );
+    const own = lever.reflexiveEntries?.[0]?.reflexiveForms ?? [];
+    for (const form of [
+      "me lève",
+      "te lèves",
+      "se lève",
+      "nous nous levons",
+      "vous vous levez",
+      "se lèvent",
+      "te lève",
+      "lève-toi",
+      "levons-nous",
+      "me lever",
+      "se levant",
+      "me suis levé",
+      "s'est levée",
+      "t'es levé",
+      "nous nous sommes levés",
+      "m'étais levée",
+      "s'être levé",
+    ]) {
+      assert.include(own, form);
+    }
+    // the plain verb's subject, and the construction rows, are no form
+    assert.notInclude(own, "nous levons");
+    assert.notInclude(own, "nous lever");
+    assert.isFalse(own.some((form) => form.includes("+")));
+    // found by the verb's forms too, which the plain verb keeps
+    assert.include(lever.reflexiveEntries?.[0]?.forms ?? [], "lève");
+    assert.isUndefined(lever.entry);
+  });
+
+  it("elide the French particle before a vowel or mute h, not an aspirated h", () => {
+    const lemma = (word: string, categories: ReadonlyArray<string> = []) =>
+      transformEntry(
+        fr,
+        verb(
+          "fr",
+          word,
+          [["reflexive", "to do"]],
+          [row(`${word.slice(0, -2)}e`, "first-person", "present", "singular")],
+          categories,
+        ),
+      ).reflexiveEntries?.[0];
+    assert.strictEqual(lemma("habiller")?.lemma, "s'habiller");
+    assert.include(lemma("habiller")?.reflexiveForms ?? [], "m'habille");
+    assert.include(lemma("habiller")?.reflexiveForms ?? [], "je m'habille");
+    assert.include(lemma("habiller")?.reflexiveForms ?? [], "je ne m'habille");
+    assert.strictEqual(lemma("amuser")?.lemma, "s'amuser");
+    const hater = lemma("hâter", ["French terms with aspirated h"]);
+    assert.strictEqual(hater?.lemma, "se hâter");
+    assert.include(hater?.reflexiveForms ?? [], "me hâte");
+  });
+
+  it("give a French reflexive page its compound tenses, without the construction rows", () => {
+    const souvenir = transformEntry(
+      fr,
+      verb(
+        "fr",
+        "se souvenir",
+        [["", "to remember"]],
+        [
+          row("se souvenant", "gerund", "participle", "present", "reflexive"),
+          row("souvenu", "participle", "past", "reflexive"),
+          row("me souviens", "first-person", "present", "singular"),
+          row(
+            "present indicative of s'être + past participle",
+            "multiword-construction",
+          ),
+        ],
+      ),
+    );
+    assert.include(souvenir.entry?.forms ?? [], "me souviens");
+    assert.include(souvenir.entry?.reflexiveForms ?? [], "s'est souvenu");
+    assert.notInclude(
+      souvenir.entry?.forms ?? [],
+      "present indicative of s'être + past participle",
+    );
+  });
+
+  it("are written onto the Spanish verb, with the forms that agree with the person", () => {
+    const levantar = transformEntry(
+      es,
+      verb(
+        "es",
+        "levantar",
+        [
+          ["", "to lift"],
+          ["reflexive", "to get up; to get out of bed"],
+        ],
+        [
+          row("levantar", "infinitive"),
+          row("levanto", "first-person", "indicative", "present", "singular"),
+          row("levanta", "indicative", "present", "singular", "third-person"),
+          row("levantamos", "first-person", "indicative", "plural", "present"),
+          row("levantas", "indicative", "present", "second-person", "singular"),
+          row("levanta", "imperative", "informal", "second-person", "singular"),
+          row("levantado", "masculine", "participle", "past", "singular"),
+          row("levantada", "feminine", "participle", "past", "singular"),
+          row(
+            "levantarse",
+            "accusative",
+            "combined-form",
+            "infinitive",
+            "object-singular",
+            "object-third-person",
+          ),
+          row(
+            "levantarme",
+            "accusative",
+            "combined-form",
+            "infinitive",
+            "object-first-person",
+            "object-singular",
+          ),
+          row(
+            "levantarlo",
+            "accusative",
+            "combined-form",
+            "infinitive",
+            "object-singular",
+            "object-third-person",
+          ),
+          row(
+            "levántate",
+            "accusative",
+            "combined-form",
+            "imperative",
+            "object-second-person",
+            "object-singular",
+            "second-person",
+            "singular",
+          ),
+          row(
+            "levántame",
+            "accusative",
+            "combined-form",
+            "imperative",
+            "object-first-person",
+            "object-singular",
+            "second-person",
+            "singular",
+          ),
+          row(
+            "levántese",
+            "accusative",
+            "combined-form",
+            "formal",
+            "imperative",
+            "object-singular",
+            "object-third-person",
+            "second-person",
+            "singular",
+          ),
+        ],
+      ),
+    );
+    assert.deepStrictEqual(reflexives(levantar), [
+      ["levantarse", ["to get up; to get out of bed"]],
+    ]);
+    const own = levantar.reflexiveEntries?.[0]?.reflexiveForms ?? [];
+    for (const form of [
+      "me levanto",
+      "te levantas",
+      "se levanta",
+      "nos levantamos",
+      "levantarse",
+      "levantarme",
+      "levántate",
+      "levántese",
+      "se ha levantado",
+      "me he levantado",
+    ]) {
+      assert.include(own, form);
+    }
+    for (const form of [
+      "levántame",
+      "levantarlo",
+      "te levanta",
+      "se ha levantada",
+    ]) {
+      assert.notInclude(own, form);
+    }
+    // the reflexive's forms are its own: the plain verb keeps `levántame`
+    assert.notInclude(levantar.entry?.forms ?? [], "levántate");
+    assert.include(levantar.entry?.forms ?? [], "levántame");
+  });
+
+  it("keep an Italian reflexive page's rows with the pronoun, and spell its compound tenses", () => {
+    const alzarsi = transformEntry(
+      it_,
+      verb(
+        "it",
+        "alzarsi",
+        [["", "to get up"]],
+        [
+          row("alzàrsi", "infinitive"),
+          row("alzàtosi", "participle", "past"),
+          row("mi àlzo", "first-person", "indicative", "present", "singular"),
+          row("si àlza", "indicative", "present", "singular", "third-person"),
+          row("àlzati", "imperative", "second-person", "singular"),
+          row("èssere", "auxiliary"),
+        ],
+      ),
+    );
+    const own = alzarsi.entry?.reflexiveForms ?? [];
+    for (const form of [
+      "mi àlzo",
+      "mi alzo",
+      "si alza",
+      "mi sono alzato",
+      "si è alzata",
+      "ci siamo alzati",
+      "mi sono alzàto",
+    ]) {
+      assert.include(own, form);
+    }
+    assert.include(alzarsi.entry?.forms ?? [], "àlzati");
+  });
+
+  it("spell an Italian lemma by its ending", () => {
+    const lemma = (word: string) =>
+      transformEntry(it_, verb("it", word, [["reflexive", "to do"]]))
+        .reflexiveEntries?.[0]?.lemma;
+    assert.strictEqual(lemma("alzare"), "alzarsi");
+    assert.strictEqual(lemma("porre"), "porsi");
+  });
+
+  it("become `sich` entries in German, with the verb's forms", () => {
+    const freuen = transformEntry(
+      de,
+      verb(
+        "de",
+        "freuen",
+        [
+          ["transitive, often impersonal", "to gladden"],
+          ["reflexive", "to be glad"],
+          ["dative reflexive", "to treat oneself"],
+        ],
+        [row("freue", "first-person", "present", "singular")],
+      ),
+    );
+    assert.deepStrictEqual(reflexives(freuen), [
+      ["sich freuen", ["to be glad", "to treat oneself"]],
+    ]);
+    assert.deepStrictEqual(freuen.reflexiveEntries?.[0]?.forms, [
+      "freuen",
+      "freue",
+    ]);
+    assert.isUndefined(freuen.reflexiveEntries?.[0]?.reflexiveForms);
+  });
+});

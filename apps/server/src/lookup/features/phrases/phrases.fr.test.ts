@@ -109,3 +109,48 @@ describe("phrases ending in a contracted word", () => {
     );
   });
 });
+
+describe("reflexive verbs", () => {
+  it("finds a reflexive verb by its forms with the pronoun", () => {
+    for (const [word, context] of [
+      ["lève", "Je me lève tôt."],
+      ["me", "Je me lève tôt."],
+      ["lève", "Je ne me lève pas."],
+      ["levons", "Nous nous levons."],
+      ["lève", "Lève-toi !"],
+      ["lever", "Je vais me lever."],
+      ["levé", "Il s'est levé tôt."],
+      ["levé", "Je me suis levé tôt."],
+    ] as const) {
+      assert.deepStrictEqual(
+        lemmas(french, "fr_en", word, context)[0],
+        "se lever",
+        `${word} in ${context}`,
+      );
+    }
+  });
+
+  it("leaves the plain verb first without its pronoun", () => {
+    assert.deepStrictEqual(
+      lemmas(french, "fr_en", "lève", "Il lève la main.")[0],
+      "lever",
+    );
+    // `nous` before the verb is its subject
+    assert.deepStrictEqual(
+      lemmas(french, "fr_en", "levons", "Nous levons la main.")[0],
+      "lever",
+    );
+  });
+
+  it("finds a reflexive written onto its elided pronoun with its subject", () => {
+    assert.deepStrictEqual(
+      lemmas(french, "fr_en", "m'habille", "Je m'habille.")[0],
+      "s'habiller",
+    );
+    // "he dresses me"
+    assert.deepStrictEqual(
+      lemmas(french, "fr_en", "m'habille", "Il m'habille.")[0],
+      "habiller",
+    );
+  });
+});
