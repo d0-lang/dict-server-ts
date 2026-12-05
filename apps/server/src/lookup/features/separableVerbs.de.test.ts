@@ -93,3 +93,17 @@ describe("lookup with context", () => {
     );
   });
 });
+
+describe("reflexive separable verbs", () => {
+  it("finds a separable verb that is only reflexive from either half", () => {
+    const context = "Sie lassen sich hier nieder.";
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "nieder", context)[0],
+      "sich niederlassen",
+    );
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "lassen", context)[0],
+      "sich niederlassen",
+    );
+  });
+});

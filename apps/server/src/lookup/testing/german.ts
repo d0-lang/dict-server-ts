@@ -45,6 +45,16 @@ export const german = dictionary([
   ["darauf", "ADV"],
   ["sehr", "ADV"],
   ["dass", "SCONJ"],
+  // A separable verb that is only reflexive (`sich niederlassen`).
+  ["lassen", "VERB", ["lasse", "lässt"]],
+  ["nieder", "ADV"],
+  ["hier", "ADV"],
+  [
+    "sich niederlassen",
+    "VERB",
+    ["niederlassen", "niederlasse", "niederlässt", "lassen nieder"],
+    ["to settle"],
+  ],
   ["Gemüse", "NOUN"],
   ["Fonds", "NOUN"],
   ["Dort", "NOUN"],
