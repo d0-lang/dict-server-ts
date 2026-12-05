@@ -150,6 +150,18 @@ export const makeWriter = (
     PRIMARY KEY (form, lemma, source_pos)
   ) WITHOUT ROWID`);
 
+  // A reflexive's own forms with its pronoun, by the verb it belongs to: a
+  // form-of page linking one to the verb ("imperative of levantar combined
+  // with te") gives the verb nothing the reflexive doesn't show.
+  sqlite.run(`CREATE TEMP TABLE reflexive_own (
+    form TEXT NOT NULL,
+    verb TEXT NOT NULL,
+    PRIMARY KEY (form, verb)
+  ) WITHOUT ROWID`);
+  const insertReflexiveOwn = sqlite.prepare(
+    "INSERT OR IGNORE INTO reflexive_own (form, verb) VALUES (?, ?)",
+  );
+
   // Sounds of form-of-only lines (`va`), for the words the grammar file lists.
   sqlite.run(`CREATE TEMP TABLE form_of_sounds (
     form  TEXT NOT NULL,
@@ -412,6 +424,9 @@ export const makeWriter = (
     // The reflexive's own forms with its pronoun (`me lève`), not its verb's.
     for (const form of entry.reflexiveForms ?? []) {
       insertForm.run(form, state.id, FormSource.Inflection);
+      if (entry.reflexiveOf !== undefined) {
+        insertReflexiveOwn.run(form, lookupKey(entry.reflexiveOf));
+      }
     }
     for (const form of entry.verbalNouns) {
       verbalNouns.push({ form, entryId: state.id });
@@ -1055,6 +1070,9 @@ export const makeWriter = (
     writeSuffixReflexives();
     writeDerivedWords();
     addSharedForms();
+    sqlite.run(`DELETE FROM form_of_pending
+      WHERE (form, lemma) IN (SELECT form, verb FROM reflexive_own)`);
+    sqlite.run("DROP TABLE reflexive_own");
     // The word in the other script is a lemma before any link resolves, so a
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);
