@@ -92,4 +92,56 @@ describe("lookup with context", () => {
       ["mitkommen", "kommen"],
     );
   });
+
+  it("reads a comma between two words of a list as inside the clause", () => {
+    const context =
+      "und lassen sich in isolierten,\nbefestigten Außenposten nieder.";
+    assert.deepStrictEqual(lemmas(german, "de_en", "nieder", context), [
+      "niederlassen",
+      "nieder",
+    ]);
+    assert.deepStrictEqual(lemmas(german, "de_en", "lassen", context), [
+      "niederlassen",
+      "lassen",
+    ]);
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "lud", "Er lud Freunde, Nachbarn und mich ein."),
+      ["einladen", "laden"],
+    );
+  });
+
+  it("takes a particle before a listing comma", () => {
+    assert.deepStrictEqual(
+      lemmas(
+        german,
+        "de_en",
+        "kamen",
+        "Alle kamen zusammen, standen beieinander.",
+      )[0],
+      "zusammenkommen",
+    );
+  });
+
+  it("takes no adjective before a listing comma for the verb", () => {
+    assert.deepStrictEqual(
+      lemmas(
+        german,
+        "de_en",
+        "auf",
+        "Ich hänge den frischen, kleinen Kranz auf.",
+      ),
+      ["aufhängen", "auf"],
+    );
+  });
+
+  it("leaves a particle past a listing comma to a verb after it", () => {
+    const context = "Sie räumten, kauften ein.";
+    assert.deepStrictEqual(lemmas(german, "de_en", "räumten", context), [
+      "räumen",
+    ]);
+    assert.deepStrictEqual(lemmas(german, "de_en", "kauften", context), [
+      "einkaufen",
+      "kaufen",
+    ]);
+  });
 });
