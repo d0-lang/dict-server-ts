@@ -122,7 +122,9 @@ const DIGITS = /^\p{Nd}+$/u;
  * ein`; `nahm den Hut, die Jacke ab`), pronouns (`mich, dich und ihn`),
  * adjectives with one ending (`in isolierten, befestigten Außenposten`) or
  * numbers. A pronoun after the comma that may be an article (`ihn, der krank
- * war`) starts a relative clause instead.
+ * war`) starts a relative clause instead, and one followed by neither a
+ * conjunction nor another comma starts a clause of its own (`rief sie, sie
+ * kommt an`).
  */
 const listComma = (words: ListWords, i: number): boolean => {
   const { db, language, tokens } = words;
@@ -132,7 +134,8 @@ const listComma = (words: ListWords, i: number): boolean => {
     after === undefined ||
     next === undefined ||
     !after.commaBefore ||
-    next.breakBefore
+    // The list goes on in the clause, or past another of its commas.
+    (next.breakBefore && !next.commaBefore)
   ) {
     return false;
   }
@@ -142,6 +145,7 @@ const listComma = (words: ListWords, i: number): boolean => {
   if (
     pos.has("PRON") &&
     !pos.has("DET") &&
+    (next.commaBefore || contextRules(language).conjunctions.has(next.key)) &&
     readings(db, before.key).has("PRON")
   ) {
     return true;
@@ -250,8 +254,9 @@ export const separableEntryIds = (
     const pos = readings(db, key);
     return pos.has("VERB") || pos.has("AUX");
   };
-  /** With `lists`, only a clicked word that may be a verb form starts from the verb, to judge fewer commas. */
+  /** The hits of the word at `clicked`; with `lists`, only a word that may be a verb form starts from the verb, to judge fewer commas. */
   const search = (
+    clicked: number,
     breaks: Breaks,
     lists: boolean,
   ): ReadonlyArray<ContextHit> => {
@@ -263,45 +268,48 @@ export const separableEntryIds = (
       !(
         language.context.capitalNouns && capitalisedInside(context, tokens, [i])
       );
-    for (const clicked of clicks) {
-      const { key } = tokens[clicked]!;
-      // The clicked word is the verb: its particle ends the clause.
-      const verb = mayBeVerb(clicked) && (!lists || mayBeVerbForm(key));
-      let pastConjunction: number | undefined;
-      for (let j = clicked + 1; verb && j < tokens.length; j++) {
-        if (breaks.at(j)) break;
-        if (breaks.list(j)) pastConjunction = j;
-        if (!endsClause(tokens, j, conjunctions)) continue;
-        const found = mayBeVerb(j) ? separableIds(db, key, tokens[j]!.key) : [];
-        if (found.length === 0) {
-          // The end of the clause, or a conjunction or list comma inside it: look past it.
-          if (j + 1 >= tokens.length || breaks.at(j + 1)) break;
-          if (!breaks.list(j + 1)) pastConjunction = j + 2;
-          continue;
-        }
-        if (
-          pastConjunction === undefined ||
-          nearestVerb(db, tokens, breaks, j, pastConjunction, mayBeVerb) ===
-            undefined
-        ) {
-          add(found, clicked, j);
-        }
-        break;
+    const { key } = tokens[clicked]!;
+    // The clicked word is the verb: its particle ends the clause.
+    const verb = mayBeVerb(clicked) && (!lists || mayBeVerbForm(key));
+    let pastConjunction: number | undefined;
+    for (let j = clicked + 1; verb && j < tokens.length; j++) {
+      if (breaks.at(j)) break;
+      // A particle past the first conjunction or list comma may be a later verb's.
+      if (breaks.list(j)) pastConjunction ??= j;
+      if (!endsClause(tokens, j, conjunctions)) continue;
+      const found = mayBeVerb(j) ? separableIds(db, key, tokens[j]!.key) : [];
+      if (found.length === 0) {
+        // The end of the clause, or a conjunction or list comma inside it: look past it.
+        if (j + 1 >= tokens.length || breaks.at(j + 1)) break;
+        if (!breaks.list(j + 1)) pastConjunction ??= j + 2;
+        continue;
       }
-      // The clicked word is the particle: the nearest verb before it that forms one.
-      if (mayBeVerb(clicked) && endsClause(tokens, clicked, conjunctions)) {
-        const found = nearestVerb(db, tokens, breaks, clicked, 0, mayBeVerb);
-        if (found !== undefined) {
-          add(separableIds(db, tokens[found]!.key, key), found, clicked);
-        }
+      if (
+        pastConjunction === undefined ||
+        nearestVerb(db, tokens, breaks, j, pastConjunction, mayBeVerb) ===
+          undefined
+      ) {
+        add(found, clicked, j);
+      }
+      break;
+    }
+    // The clicked word is the particle: the nearest verb before it that forms one.
+    if (mayBeVerb(clicked) && endsClause(tokens, clicked, conjunctions)) {
+      const found = nearestVerb(db, tokens, breaks, clicked, 0, mayBeVerb);
+      if (found !== undefined) {
+        add(separableIds(db, tokens[found]!.key, key), found, clicked);
       }
     }
     return hits;
   };
-  const breaks = plainBreaks(tokens);
-  const plain = search(breaks, false);
-  if (plain.length > 0 || !breaks.stoppedAtComma()) return uniqueHits(plain);
+  let lists: Breaks | undefined;
   return uniqueHits(
-    search(listBreaks({ db, language, context, tokens }), true),
+    clicks.flatMap((clicked) => {
+      const breaks = plainBreaks(tokens);
+      const plain = search(clicked, breaks, false);
+      if (plain.length > 0 || !breaks.stoppedAtComma()) return plain;
+      lists ??= listBreaks({ db, language, context, tokens });
+      return search(clicked, lists, true);
+    }),
   );
 };

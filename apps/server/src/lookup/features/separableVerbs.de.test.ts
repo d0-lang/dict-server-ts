@@ -168,4 +168,58 @@ describe("lookup with context", () => {
     assert.notInclude(lemmas(german, "de_en", "rief", context), "anrufen");
     assert.strictEqual(lemmas(german, "de_en", "an", context)[0], "ankommen");
   });
+
+  it("reads a list of three or more", () => {
+    assert.strictEqual(
+      lemmas(
+        german,
+        "de_en",
+        "lud",
+        "Er lud Freunde, Nachbarn, Kollegen und mich ein.",
+      )[0],
+      "einladen",
+    );
+  });
+
+  it("takes a pronoun after a comma for a new clause unless the list goes on", () => {
+    assert.notInclude(
+      lemmas(german, "de_en", "rief", "Er rief sie, sie kommt morgen an."),
+      "anrufen",
+    );
+  });
+
+  it("keeps a particle past the first conjunction for a verb after it", () => {
+    const context =
+      "Sie räumten gestern und kauften den frischen, kleinen Kranz ein.";
+    assert.notInclude(lemmas(german, "de_en", "räumten", context), "einräumen");
+    assert.strictEqual(
+      lemmas(german, "de_en", "kauften", context)[0],
+      "einkaufen",
+    );
+    assert.strictEqual(lemmas(german, "de_en", "ein", context)[0], "einkaufen");
+  });
+
+  it("reads lists for each copy of the word", () => {
+    assert.includeMembers(
+      lemmas(
+        german,
+        "de_en",
+        "an",
+        "Er rief sie an. Sie kam mit Freunden, Nachbarn und mir an.",
+      ),
+      ["anrufen", "ankommen"],
+    );
+  });
+
+  it("finds a particle before a comma that a list doesn't take", () => {
+    const context = "Er stellt das sicher, schneller geht es nicht.";
+    assert.strictEqual(
+      lemmas(german, "de_en", "stellt", context)[0],
+      "sicherstellen",
+    );
+    assert.strictEqual(
+      lemmas(german, "de_en", "sicher", context)[0],
+      "sicherstellen",
+    );
+  });
 });
