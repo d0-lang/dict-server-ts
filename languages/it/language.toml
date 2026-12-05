@@ -93,6 +93,9 @@ compound = { tags = ["participle", "past"], before = [
 ], ending = "o", endings = ["o", "a", "i", "e"] }
 
 [context]
+# A pronoun before a verb may be the infinitive's after it (mi posso alzare, si può fare),
+# so a reflexive's form with it is no match there.
+cliticClimbing = true
 # The prepositions di, a, da, in, su and con merge with the article after
 # them (del, della, dei, al, alla, nel, sul, col…), and the merged forms
 # elide before a vowel (dell', all', nell'). The dump has 14 phrases ending

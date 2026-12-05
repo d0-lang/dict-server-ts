@@ -54,6 +54,7 @@ describe("language records", () => {
       hyphenWords: false,
       reflexives: [],
       reflexiveSubjects: {},
+      cliticClimbing: false,
       imperativeReflexives: [],
       maxGap: 1,
       separableVerbs: false,

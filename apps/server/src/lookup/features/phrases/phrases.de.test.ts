@@ -122,4 +122,20 @@ describe("reflexive verbs", () => {
       "sich freuen",
     ]);
   });
+
+  it("takes a reflexive pronoun only near its verb, and no noun for the verb", () => {
+    assert.notDeepEqual(
+      lemmas(
+        german,
+        "de_en",
+        "bekannten",
+        "Mit den bekannten Gesetzen lässt sich das nicht sagen.",
+      )[0],
+      "sich bekennen",
+    );
+    assert.notDeepEqual(
+      lemmas(german, "de_en", "Wandel", "Dass sich ein Wandel vollzog.")[0],
+      "sich wandeln",
+    );
+  });
 });

@@ -693,6 +693,10 @@
           },
           "description": "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`)."
         },
+        "cliticClimbing": {
+          "type": "boolean",
+          "description": "A pronoun before a verb may belong to the infinitive after it (Spanish `te puedes encontrar`, `me voy a dar una ducha`), so a verb phrase that ends in a verb (`te puedes`, a form of `poderse`) is no match where an infinitive follows, directly or after `a` or `de`."
+        },
         "imperativeReflexives": {
           "type": "array",
           "items": {

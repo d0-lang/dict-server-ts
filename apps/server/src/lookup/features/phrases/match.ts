@@ -22,6 +22,10 @@ type Matcher = {
   readonly reflexiveSubjects: ReadonlyMap<string, ReadonlySet<string>>;
   /** Of those, the ones an imperative opening the clause takes alone. */
   readonly imperativeReflexives: ReadonlySet<string>;
+  /** A pronoun before a verb may belong to the infinitive after it (`context.cliticClimbing`). */
+  readonly cliticClimbing: boolean;
+  /** A capitalised word inside a clause is a noun (`context.capitalNouns`). */
+  readonly capitalNouns: boolean;
   /** Words allowed between a verb and the rest of its phrase (`context.maxGap`). */
   readonly maxGap: number;
   /** This language's verb negation (`context.negation`). */
@@ -245,9 +249,42 @@ const reflexivesAgree = (
     );
   });
 
+/** Words between a verb and an infinitive its pronoun may belong to (`voy a dar`). */
+const BEFORE_INFINITIVE: ReadonlySet<string> = new Set(["a", "de"]);
+
+/**
+ * With `cliticClimbing`, a phrase ending in a verb whose words stand in a row
+ * is followed by an infinitive, directly or after `a` or `de`: its pronoun
+ * may be the infinitive's (`te puedes encontrar` is "you can find", not
+ * `poderse`; `me voy a dar una ducha`).
+ */
+const climbsToInfinitive = (
+  m: Matcher,
+  phrase: Phrase,
+  match: PhraseMatch,
+): boolean => {
+  if (!m.cliticClimbing || !match.contiguous || !phrase.verb) return false;
+  const last = match.placed.at(-1)!;
+  if (!m.info(m.tokens[last]!.key).verb) return false;
+  const next = (i: number) => {
+    const token = m.tokens[i];
+    return token === undefined || token.breakBefore ? undefined : token;
+  };
+  const after = next(last + 1);
+  if (after === undefined) return false;
+  if (m.info(after.key).verbLemma) return true;
+  const then = next(last + 2);
+  return (
+    BEFORE_INFINITIVE.has(after.key) &&
+    then !== undefined &&
+    m.info(then.key).verbLemma
+  );
+};
+
 /**
  * How `phrase` covers the context word `clicked`, if it does, with its
- * reflexive pronouns agreeing (`reflexivesAgree`).
+ * reflexive pronouns agreeing (`reflexivesAgree`), and no infinitive after
+ * it that its pronoun may belong to (`climbsToInfinitive`).
  */
 const placePhrase = (
   m: Matcher,
@@ -255,9 +292,37 @@ const placePhrase = (
   clicked: number,
 ): PhraseMatch | undefined => {
   const match = placeWords(m, phrase, clicked);
-  return match === undefined || reflexivesAgree(m, phrase, match.placed)
+  return match === undefined ||
+    (reflexivesAgree(m, phrase, match.placed) &&
+      !climbsToInfinitive(m, phrase, match))
     ? match
     : undefined;
+};
+
+/**
+ * A reflexive pronoun alone is the verb's at `verb` (German order): right
+ * after it, or with one word between (`freue mich`, `freue ich mich`), or
+ * before it where the verb ends the clause, with only verbs after it
+ * (`dass ich mich freue`, `ich habe mich gefreut`, `sich vollzogen hatte`).
+ * Not a capitalised word inside the clause, which is a noun (`ein Wandel`).
+ */
+const reflexiveNear = (m: Matcher, verb: number, pronoun: number): boolean => {
+  const token = m.tokens[verb]!;
+  if (
+    m.capitalNouns &&
+    verb > 0 &&
+    !token.breakBefore &&
+    token.caseClass === CaseClass.Capitalised
+  ) {
+    return false;
+  }
+  if (verb < pronoun) return pronoun - verb - 1 <= 1;
+  for (let i = verb + 1; i < m.tokens.length; i++) {
+    if (m.tokens[i]!.clause !== token.clause) return true;
+    if (endsClause(m.tokens, i - 1, m.conjunctions)) return true;
+    if (!m.info(m.tokens[i]!.key).verb) return false;
+  }
+  return true;
 };
 
 /**
@@ -376,10 +441,12 @@ const placeWords = (
       ) {
         continue;
       }
+      // A reflexive pronoun alone stands near its verb (`reflexiveNear`).
+      if (m.bracket && onlyReflexive && !reflexiveNear(m, verbPlace, at[0]!)) {
+        continue;
+      }
       // A verb after the rest stands next to it (`ums Leben kam`), which
       // the contiguous match covers. One far after it is another verb's.
-      // A reflexive pronoun alone keeps to no bracket: `ich freue mich
-      // darauf`, `dass ich mich sehr freue`, `ich habe mich gefreut`.
       if (
         m.bracket &&
         !onlyReflexive &&

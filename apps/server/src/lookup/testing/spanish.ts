@@ -59,6 +59,16 @@ export const spanish = dictionary([
   ["me", "PRON", [], ["me"]],
   ["él", "PRON", [], ["he"]],
   ["temprano", "ADV", [], ["early"]],
+  // A reflexive whose pronoun forms a verb's that an infinitive follows.
+  ["poder", "VERB", ["puedes", "pueden"], ["can"]],
+  [
+    "poderse",
+    "VERB",
+    ["poder", "puedes", "te puedes", "se pueden"],
+    ["to be familiar with"],
+  ],
+  ["encontrar", "VERB", [], ["to find"]],
+  ["convertir", "VERB", [], ["to convert"]],
 ]);
 
 /**

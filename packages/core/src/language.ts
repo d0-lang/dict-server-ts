@@ -533,6 +533,13 @@ const Context = doc(
       ),
       {},
     ),
+    cliticClimbing: orDefault(
+      doc(
+        Schema.Boolean,
+        "A pronoun before a verb may belong to the infinitive after it (Spanish `te puedes encontrar`, `me voy a dar una ducha`), so a verb phrase that ends in a verb (`te puedes`, a form of `poderse`) is no match where an infinitive follows, directly or after `a` or `de`.",
+      ),
+      false,
+    ),
     imperativeReflexives: orDefault(
       doc(
         strings,

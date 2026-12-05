@@ -10,6 +10,10 @@ type ContextRules = {
   readonly reflexiveSubjects: ReadonlyMap<string, ReadonlySet<string>>;
   /** Of those, the ones an imperative takes without a subject (`context.imperativeReflexives`). */
   readonly imperativeReflexives: ReadonlySet<string>;
+  /** A pronoun before a verb may belong to the infinitive after it (`context.cliticClimbing`). */
+  readonly cliticClimbing: boolean;
+  /** Nouns are capitalised (`context.capitalNouns`): a capitalised word inside a clause is no verb. */
+  readonly capitalNouns: boolean;
   readonly maxGap: number;
   readonly negation: string | undefined;
   readonly bracket: boolean;
@@ -65,6 +69,8 @@ export const contextRules = (language: Language): ContextRules => {
       ]),
     ),
     imperativeReflexives: new Set(context.imperativeReflexives.map(lookupKey)),
+    cliticClimbing: context.cliticClimbing,
+    capitalNouns: context.capitalNouns,
     maxGap: context.maxGap,
     negation: context.negation,
     bracket: context.verbBracket,

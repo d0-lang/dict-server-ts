@@ -40,8 +40,9 @@ reflexiveParticle = "se"
 
 [import.reflexiveForms]
 rows = [
-  { tags = ["combined-form", "infinitive"], endings = ["me", "te", "se", "nos", "os"] },
-  { tags = ["combined-form", "gerund"], endings = ["me", "te", "se", "nos", "os"] },
+  # Only with se: decirte is "to tell you" as often as "to tell yourself".
+  { tags = ["combined-form", "infinitive"], endings = ["se"] },
+  { tags = ["combined-form", "gerund"], endings = ["se"] },
   { tags = ["combined-form", "imperative", "formal", "object-third-person"], endings = ["se"] },
   { tags = ["combined-form", "imperative", "second-person", "object-second-person"], endings = ["te", "os"] },
   { tags = ["combined-form", "imperative", "first-person", "object-first-person"], endings = ["nos"] },
@@ -60,6 +61,9 @@ compound = { tags = ["participle", "past", "masculine", "singular"], before = [
 ] }
 
 [context]
+# A pronoun before a verb may be the infinitive's after it (te puedes encontrar, me voy a dar una ducha),
+# so a reflexive's form with it is no match there.
+cliticClimbing = true
 # The prepositions de and a merge with the article el (del, al). A phrase
 # ending in one of them still matches: `a partir del`, `además del`,
 # `debido al`, `junto al`.

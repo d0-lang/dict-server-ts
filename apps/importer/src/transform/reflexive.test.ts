@@ -273,7 +273,6 @@ describe("reflexive senses labelled only `reflexive`", () => {
       "se levanta",
       "nos levantamos",
       "levantarse",
-      "levantarme",
       "levántate",
       "levántese",
       "se ha levantado",
@@ -282,6 +281,8 @@ describe("reflexive senses labelled only `reflexive`", () => {
       assert.include(own, form);
     }
     for (const form of [
+      // "to lift me" as well as "to get up" (para levantarme)
+      "levantarme",
       "levántame",
       "levantarlo",
       "te levanta",

@@ -44,4 +44,15 @@ describe("reflexive verbs", () => {
       "levantar",
     );
   });
+
+  it("leaves a pronoun that belongs to the infinitive after the verb", () => {
+    assert.deepStrictEqual(
+      lemmas(spanish, "es_en", "puedes", "Te puedes encontrar de todo.")[0],
+      "poder",
+    );
+    assert.deepStrictEqual(
+      lemmas(spanish, "es_en", "pueden", "No se pueden convertir.")[0],
+      "poder",
+    );
+  });
 });
