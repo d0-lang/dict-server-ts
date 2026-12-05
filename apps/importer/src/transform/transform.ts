@@ -822,19 +822,23 @@ const BARE_REFLEXIVE = /^(?:(?:dative|accusative) )?reflexive$/u;
  * The particle of a sense Wiktionary labels "(reflexive with się, ...)":
  * `się`, `sobie`; or, with `reflexiveParticle`, of one labelled only
  * "(reflexive, ...)" (French `se`). Undefined for other senses, and for a
- * bare `reflexive` without the setting, which doesn't say which particle.
+ * bare `reflexive` without the setting, which doesn't say which particle,
+ * or of a word that is no verb.
  * A label that also names a valency means the plain verb too, and so does
  * "often reflexive".
  */
 const reflexiveParticle = (
   rules: LanguageRules,
   sense: WiktextractSense,
+  verb: boolean,
 ): string | undefined => {
   const label = /^\(([^)]*)\)/u.exec(sense.raw_glosses?.[0] ?? "")?.[1];
   // "(transitive, reflexive with się) to guard": the plain verb means it too.
   if (label === undefined || VALENCY.test(label)) return undefined;
   const named = /(?:^|,\s*)reflexive with (\p{L}+)(?:,|$)/u.exec(label)?.[1];
-  if (named !== undefined || rules.reflexiveParticle === undefined) {
+  // Of another word, "reflexive" says what it goes with (German `bei`
+  // "(formal, reflexive) with, on"), not that it is a reflexive verb.
+  if (named !== undefined || rules.reflexiveParticle === undefined || !verb) {
     return named;
   }
   return label.split(",").some((item) => BARE_REFLEXIVE.test(item.trim()))
@@ -1110,7 +1114,7 @@ export const transformEntry = (
     const particle =
       rules.reflexive === undefined
         ? undefined
-        : reflexiveParticle(rules, sense);
+        : reflexiveParticle(rules, sense, toUdPos(raw.pos) === "VERB");
     let own = { senses, derived };
     if (
       particle !== undefined &&

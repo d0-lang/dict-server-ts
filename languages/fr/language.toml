@@ -60,10 +60,11 @@ rows = [
   { tags = ["imperative", "first-person", "plural"], after = ["-nous"] },
   { tags = ["imperative", "second-person", "plural"], after = ["-vous"] },
   { tags = ["participle", "past"] },
-  # Not nous lever: a phrase's verb inflects, and nous levons alone is the
-  # plain verb with its subject.
-  { tags = ["infinitive"], before = ["me", "te", "se"] },
-  { tags = ["participle", "present"], before = ["me", "te", "se"] },
+  # Only se: me servir may be "serve me" (va me servir), and a phrase's
+  # verb inflects, so nous lever would take nous levons, the plain verb
+  # with its subject.
+  { tags = ["infinitive"], before = ["se"] },
+  { tags = ["participle", "present"], before = ["se"] },
   # m'habille alone may be "dresses me" (il m'habille): with its subject it
   # is the reflexive.
   { tags = ["first-person", "singular"], before = ["me", "je me", "je ne me"] },

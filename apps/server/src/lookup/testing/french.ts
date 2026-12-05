@@ -115,7 +115,6 @@ export const french = dictionary([
       "te lève",
       "nous nous levons",
       "lève-toi",
-      "me lever",
       "me suis levé",
       "s'est levé",
       "s'est levée",

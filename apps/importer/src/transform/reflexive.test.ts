@@ -85,6 +85,21 @@ describe("reflexive senses labelled only `reflexive`", () => {
     ]);
   });
 
+  it("stay with a word that is no verb, which only says what it goes with", () => {
+    const bei = transformEntry(de, {
+      ...verb("de", "bei", [
+        ["locative", "by, near"],
+        ["formal, reflexive", "with, on"],
+      ]),
+      pos: "prep",
+    });
+    assert.deepStrictEqual(
+      bei.entry?.senses.map((s) => s.glosses[0]),
+      ["by, near", "with, on"],
+    );
+    assert.isUndefined(bei.reflexiveEntries);
+  });
+
   it("spell the French pronoun with the person, elided before a vowel", () => {
     const lever = transformEntry(
       fr,
@@ -101,7 +116,7 @@ describe("reflexive senses labelled only `reflexive`", () => {
       "te lève",
       "lève-toi",
       "levons-nous",
-      "me lever",
+      "se lever",
       "se levant",
       "me suis levé",
       "s'est levée",
@@ -115,6 +130,8 @@ describe("reflexive senses labelled only `reflexive`", () => {
     // the plain verb's subject, and the construction rows, are no form
     assert.notInclude(own, "nous levons");
     assert.notInclude(own, "nous lever");
+    // "serve me" in va me servir
+    assert.notInclude(own, "me lever");
     assert.isFalse(own.some((form) => form.includes("+")));
     // found by the verb's forms too, which the plain verb keeps
     assert.include(lever.reflexiveEntries?.[0]?.forms ?? [], "lève");

@@ -118,7 +118,6 @@ describe("reflexive verbs", () => {
       ["lève", "Je ne me lève pas."],
       ["levons", "Nous nous levons."],
       ["lève", "Lève-toi !"],
-      ["lever", "Je vais me lever."],
       ["levé", "Il s'est levé tôt."],
       ["levé", "Je me suis levé tôt."],
     ] as const) {
