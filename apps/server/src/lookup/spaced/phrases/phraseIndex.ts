@@ -71,7 +71,7 @@ export const phraseIndex = (
        WHERE instr(f.form, ' ') > 0
          AND (instr(e.lemma, ' ') > 0 OR (e.pos = 'VERB' AND f.source = ${FormSource.Inflection}))
          AND f.source <> ${FormSource.Abbreviation}
-         -- a construction card matches its own pattern (features/constructions.ts)
+         -- a construction card matches its own pattern (spaced/constructions.ts)
          AND e.source_pos <> '${CONSTRUCTION_SOURCE_POS}'
        ORDER BY f.form, e.id`,
     )

@@ -12,7 +12,7 @@ Lookups rank entries in one query, using what the import stored: first by case (
 
 ## With the sentence
 
-With `context` (and `at`, which copy of the word was clicked), the entries matching the sentence come first (`apps/server/src/lookup/features/`, one file per feature; `lookup.ts` puts them in order). Each carries `match`, the parts of the sentence it covers as written, for the client to highlight:
+With `context` (and `at`, which copy of the word was clicked), the entries matching the sentence come first (`apps/server/src/lookup/spaced/`, one file per feature; `hits.ts` puts them in order; a language with an analyzer reads the sentence in `lookup/analyzed/`, see [architecture](architecture.md)). Each carries `match`, the parts of the sentence it covers as written, for the client to highlight:
 
 - phrases the word is part of: multi-word forms of multi-word entries, all in a row (`vor allem`, `Stanów Zjednoczonych`). Only a verb phrase's verb may be inflected (`miało miejsce` -> `mieć miejsce`) or stand apart from the rest in its clause (`tritt morgen in Kraft`). In German it must come first, and the rest must end the clause, so `ist an` in `Er ist an der Uni` isn't `an sein`. Longest phrase first, at most three
 - German separable verbs: the clicked verb with the particle that ends its clause, or the clicked particle with the nearest verb before it, when particle + verb is a form of a verb starting with that particle (`fand ... statt` -> `stattfinden`; `geht mit ihr` stays `gehen`)
