@@ -82,6 +82,7 @@ bun run test               # needs no dictionaries
 | Document | About |
 | --- | --- |
 | [docs/development.md](docs/development.md) | The repo's layout, running from source, the endpoints, logs, tests, Docker builds |
+| [docs/architecture.md](docs/architecture.md) | How the code is laid out, and where a new rule goes |
 | [docs/importer.md](docs/importer.md) | How a dictionary is built from Wiktionary, and what gets in |
 | [docs/lookups.md](docs/lookups.md) | How a lookup finds headwords, ranks them, splits compounds and uses the sentence |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | What helps most, and how to send a change |

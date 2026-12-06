@@ -1,0 +1,89 @@
+import { CONSTRUCTION_LABEL, nounGloss } from "@dict/core/constructions";
+import type { LookupEntry } from "../common/entries.ts";
+import type { ContextHit } from "../common/tokenize.ts";
+import { abbreviationEntryIds } from "./abbreviations.ts";
+import { type CardHit, constructionHits } from "./constructions.ts";
+import { hyphenEntryIds } from "./hyphenWords.ts";
+import { phraseEntryIds } from "./phrases/match.ts";
+import type { Sentence } from "./sentence.ts";
+import { separableEntryIds } from "./separableVerbs.ts";
+
+/**
+ * An entry the sentence adds around the clicked word, with the words it
+ * covers there; `mark` says how the entry is shown (a construction card's).
+ */
+export type Hit = ContextHit & {
+  readonly mark?: (entry: LookupEntry) => LookupEntry;
+};
+
+/**
+ * A card's entry, labelled as a card (`languages/<lang>/labels.toml`), and
+ * with a noun in its slot, said of the noun (`брату нравится`: `брат likes`).
+ */
+const cardEntry = (entry: LookupEntry, hit: CardHit): LookupEntry => {
+  const labels = [...(entry.labels ?? []), CONSTRUCTION_LABEL];
+  if (hit.noun === undefined) return { ...entry, labels };
+  const { lemma, name } = hit.noun;
+  const [first, ...rest] = entry.senses;
+  return {
+    ...entry,
+    labels,
+    lemma,
+    senses: [
+      { ...first!, glosses: first!.glosses.map((g) => nounGloss(g, name)) },
+      ...rest,
+    ],
+  };
+};
+
+/**
+ * The features that find entries the sentence adds, in the order their
+ * entries are shown. Each finds nothing in a language whose `language.toml`
+ * doesn't turn it on.
+ */
+const FEATURES: ReadonlyArray<(s: Sentence) => ReadonlyArray<Hit>> = [
+  // The construction card the word is part of (`мне нравится`).
+  (s) =>
+    constructionHits(s.db, s.word, s.context, s.language, s.at).map((hit) => ({
+      ...hit,
+      mark: (entry) => cardEntry(entry, hit),
+    })),
+  // The phrases it is part of (`и так далее`).
+  (s) => phraseEntryIds(s.db, s.word, s.context, s.language, s.at),
+  // The abbreviation it is a piece of (`т` in `т.д.`).
+  (s) => abbreviationEntryIds(s.db, s.word, s.context, s.language, s.at),
+  // The hyphen-joined word it is part of (`что` in `что-нибудь`).
+  (s) => hyphenEntryIds(s.db, s.word, s.context, s.language, s.at),
+  // The separable verb it belongs to (`fängt ... an`).
+  (s) => separableEntryIds(s.db, s.word, s.context, s.language, s.at),
+];
+
+/**
+ * What the sentence adds: `first`, shown before the word's own entries, and
+ * `last`, after them (`after`: a reflexive used impersonally, `si ritiene
+ * che`, or a reflexive separable verb whose pronoun doesn't agree, `er lässt
+ * mich ... nieder`).
+ */
+export type Hits = {
+  readonly first: ReadonlyArray<Hit>;
+  readonly last: ReadonlyArray<Hit>;
+};
+
+/** Every feature's hits, in order; an entry an earlier feature shows first is not found again. */
+export const collectHits = (s: Sentence): Hits => {
+  const first: Array<Hit> = [];
+  const last: Array<Hit> = [];
+  const shown = new Set<number>();
+  for (const feature of FEATURES) {
+    const found = feature(s).filter((hit) => !shown.has(hit.id));
+    for (const hit of found) {
+      if (hit.after === true) {
+        last.push(hit);
+      } else {
+        first.push(hit);
+      }
+    }
+    for (const hit of found) if (hit.after !== true) shown.add(hit.id);
+  }
+  return { first, last };
+};

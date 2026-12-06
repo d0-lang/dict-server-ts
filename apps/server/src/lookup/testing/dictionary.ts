@@ -12,7 +12,7 @@ import {
   pronounForms,
   readConstructions,
 } from "@dict/core/constructions";
-import { pronounLines } from "../features/constructions.ts";
+import { pronounLines } from "../spaced/constructions.ts";
 import { lookupWord } from "../lookup.ts";
 
 /** The pair's language record, read once, as the server does at startup. */

@@ -81,8 +81,8 @@ The corpus repo is private because many texts are under copyright. Never copy it
 | The context benchmark's verified cases | `languages/<lang>/gold/context.jsonl`. Generated sentences, not corpus text, so they belong in the repo |
 | Benchmark results per run | `apps/server/eval/out/<lang>/bench/<run>/` (ignored by git) |
 | Collections, samples, verdicts, false positives | `../corpus/eval/out/<lang>/` (ignored by git: big, and made from the texts) |
-| A lookup rule | the feature it belongs to in `apps/server/src/lookup/features/` (phrases, hyphen-joined words, abbreviations, separable verbs, compounds), or a new feature file |
-| An import rule | `apps/importer/src/transform/` (per entry) or `apps/importer/src/output/passes/` (after the whole dump) |
+| A lookup rule | the feature it belongs to: `apps/server/src/lookup/spaced/` (phrases, hyphen-joined words, abbreviations, separable verbs), `lookup/word/` (compounds, elision), `lookup/analyzed/` for a language with an analyzer; or a new feature file ([docs/architecture.md](../../../docs/architecture.md) says where) |
+| An import rule | the step of `apps/importer/src/transform/` it belongs to (per line) or `apps/importer/src/output/passes/` (after the whole dump) |
 | Unit tests | next to the feature, in `<feature>.<lang>.test.ts`, on the in-memory dictionary in `apps/server/src/lookup/testing/<language>.ts` |
 
 Rules are written for a mechanism, not for a language. A rule only one language needs today is still a feature named after what it does (negation changing the object's case, a verb leaving its particle at the end of the clause), switched on by a setting. Then the next language that works the same way only sets it. When a rule fits a family (the negative genitive in Slavic languages), say so in the setting's description, and check it on every language of the family that the dictionary has. Never test the language code in code.

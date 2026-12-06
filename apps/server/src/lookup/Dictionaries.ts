@@ -1,16 +1,16 @@
 import { Context, Effect, Layer } from "effect";
 import { AppConfig, DATA_DIR } from "../config.ts";
-import { compoundRules } from "./features/compounds/split.ts";
-import { phraseIndex } from "./features/phrases/phraseIndex.ts";
+import { compoundRules } from "./word/compounds/split.ts";
+import { phraseIndex } from "./spaced/phrases/phraseIndex.ts";
 import { openDictionary, type DictionaryDb } from "@dict/core/DictionaryDb";
 import { pairLanguage, type Language } from "@dict/core/language";
-import { preparedOf } from "./features/constructions.ts";
+import { preparedOf } from "./spaced/constructions.ts";
 import { lookupWord } from "./lookup.ts";
-import { warmCompounds } from "./features/compounds/stems.ts";
+import { warmCompounds } from "./word/compounds/stems.ts";
 import type { LabelExplanation } from "@dict/core/labels";
 import type { LookupBody } from "../domain/schemas.ts";
 import { pairLabels } from "./labels.ts";
-import { loadAnalyzer } from "./common/analyzer.ts";
+import { loadAnalyzer } from "./analyzed/analyzer/analyzer.ts";
 
 /** The dictionary files of the language pairs this server lists. */
 export class Dictionaries extends Context.Service<
