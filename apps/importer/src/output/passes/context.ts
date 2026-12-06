@@ -1,7 +1,7 @@
 import type { Database, Statement } from "bun:sqlite";
 import type { LanguageRules } from "../../transform/languages.ts";
 import type { Degree } from "../../transform/rules.ts";
-import type { DerivedSense } from "../../transform/transform.ts";
+import type { DerivedSense } from "../../transform/types.ts";
 import type { WriterCounts } from "../writer.ts";
 
 /** How many steps to follow from a word to the word that has an entry or meaning. */

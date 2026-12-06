@@ -19,7 +19,7 @@ import type {
   FormOfLink,
   ImportEntry,
   TransformResult,
-} from "../transform/transform.ts";
+} from "../transform/types.ts";
 import type { Naming, Redirect, WriterContext } from "./passes/context.ts";
 import { addRedirects } from "./passes/redirects.ts";
 import { splitSpellingNotes } from "./passes/spellingNotes.ts";

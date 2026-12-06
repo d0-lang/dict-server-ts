@@ -42,7 +42,8 @@ import {
   languagePair,
   type LanguageRules,
 } from "./transform/languages.ts";
-import { transformEntry, type TransformResult } from "./transform/transform.ts";
+import { transformEntry } from "./transform/transform.ts";
+import type { TransformResult } from "./transform/types.ts";
 
 export { ImportError } from "./errors.ts";
 export type { ImportStats } from "./stats.ts";

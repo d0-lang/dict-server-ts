@@ -1,0 +1,329 @@
+import {
+  featuresOfTags,
+  FEATURE_POS,
+  formatFeatures,
+} from "@dict/core/features";
+import { lookupKey } from "@dict/core/lookupKey";
+import type { UdPos } from "@dict/core/schema";
+import type { LanguageRules } from "./languages.ts";
+import { withoutInnerStress } from "./stress.ts";
+import { keepForm, type Degree } from "./rules.ts";
+import type {
+  WiktextractEntry,
+  WiktextractForm,
+} from "../source/wiktextract.ts";
+import type { DegreeForm } from "./types.ts";
+import { parseFeatures } from "@dict/core/features";
+import { hiragana } from "@dict/core/kana";
+import { declinedForms } from "./derivedWords.ts";
+import {
+  type FormReading,
+  tableReadings,
+  taggedReadings,
+} from "./formGrammar.ts";
+import { isMarkedAlternative, isOtherScriptForm } from "./rules.ts";
+import type { FormOfLink, Line } from "./types.ts";
+
+/** A line's forms from its table and headword line, and the grammar its entry has. */
+
+/** Normalized forms to index for a lemma, declined participles apart, and how many raw forms were dropped. */
+const collectForms = (
+  rules: LanguageRules,
+  lemma: string,
+  rawForms: ReadonlyArray<WiktextractForm>,
+  pos: string,
+): {
+  readonly forms: ReadonlyArray<string>;
+  readonly participles: ReadonlyArray<string>;
+  readonly dropped: number;
+} => {
+  // Tables only of a historical stage (`historicalTables`: Japanese
+  // `ja-conj-bungo`, Classical) keep a formless line formless, though the
+  // grammar file lists the word: Classical `ず`'s table spells `な`, `に`,
+  // `ね`, `ぬ`. `たい` keeps its modern table.
+  const templates = rawForms.flatMap((form) =>
+    (form.tags ?? []).includes("inflection-template") ? [form.form] : [],
+  );
+  const historical =
+    templates.length > 0 &&
+    templates.every((name) => (rules.historicalTables ?? []).includes(name));
+  const formRules: LanguageRules = historical
+    ? { ...rules, grammarWords: new Set() }
+    : rules;
+  const lemmaKey = lookupKey(lemma);
+  const forms = new Set<string>();
+  const participles = new Set<string>();
+  let dropped = 0;
+  // A table whose every cell is a dash (Ukrainian `монета`), not a missing
+  // table: without one, the headword line holds other words too (German `der`
+  // for `CIA`), except in languages whose words have no tables
+  // (`headwordInflections`: French `structure`, plural `structures`).
+  const table = rawForms.filter((form) => form.source !== undefined);
+  const noTable =
+    table.length > 0
+      ? !table.some((form) => keepForm(formRules, lemma, form))
+      : rules.headwordInflections === true;
+  // The cells (tag sets) that have a form without stress marks already, so
+  // a marked variant beside it (`vòi` next to `vuoi`) gets no unmarked twin.
+  const cell = (form: WiktextractForm) =>
+    [...(form.tags ?? [])].sort().join(" ");
+  const unmarkedCells = new Set(
+    rules.unmarkedStressForms
+      ? rawForms
+          .filter((form) => {
+            const key = lookupKey(form.form);
+            return withoutInnerStress(key) === key;
+          })
+          .map(cell)
+      : [],
+  );
+  for (const form of rawForms) {
+    if (!keepForm(formRules, lemma, form, noTable, pos)) {
+      dropped++;
+      continue;
+    }
+    const key = lookupKey(form.form);
+    const keys =
+      rules.unmarkedStressForms && !unmarkedCells.has(cell(form))
+        ? [...new Set([key, withoutInnerStress(key)])]
+        : [key];
+    for (const spelling of keys) {
+      if (spelling !== lemmaKey) forms.add(spelling);
+      for (const declined of participleForms(
+        rules,
+        spelling,
+        form.tags ?? [],
+      )) {
+        (rules.participleDeclension?.onlyNew ? participles : forms).add(
+          declined,
+        );
+      }
+    }
+  }
+  return {
+    forms: [...forms],
+    participles: [...participles].filter(
+      (form) => !forms.has(form) && form !== lemmaKey,
+    ),
+    dropped,
+  };
+};
+
+/**
+ * The declined forms of an adjectival participle the table lists in one form
+ * only (`wymagany` -> `wymaganego`, `wymaganej`; `ausgelegt` ->
+ * `ausgelegte`), for a language with `participleDeclension`.
+ */
+const participleForms = (
+  rules: LanguageRules,
+  key: string,
+  tags: ReadonlyArray<string>,
+): ReadonlyArray<string> => {
+  const declension = rules.participleDeclension;
+  if (
+    declension === undefined ||
+    !declension.tags.every((tag) => tags.includes(tag)) ||
+    !key.endsWith(declension.ending) ||
+    /\s/u.test(key)
+  ) {
+    return [];
+  }
+  const stem = key.slice(0, key.length - declension.ending.length);
+  return declension.endings.map((ending) => stem + ending);
+};
+
+const isDegreeForm = (form: WiktextractForm): boolean =>
+  form.tags?.some((tag) => tag === "comparative" || tag === "superlative") ??
+  false;
+
+/** Forms the table only ever tags comparative or superlative, with the degree when only one. */
+export const degreeOnlyForms = (
+  forms: ReadonlyArray<WiktextractForm>,
+): ReadonlyArray<DegreeForm> => {
+  const plain = new Set(
+    forms
+      .filter((form) => !isDegreeForm(form))
+      .map((form) => lookupKey(form.form)),
+  );
+  const degrees = new Map<string, Set<Degree>>();
+  for (const form of forms.filter(isDegreeForm)) {
+    const key = lookupKey(form.form);
+    if (plain.has(key)) continue;
+    const found = degrees.get(key) ?? new Set<Degree>();
+    for (const tag of form.tags ?? []) {
+      if (tag === "comparative" || tag === "superlative") found.add(tag);
+    }
+    degrees.set(key, found);
+  }
+  return [...degrees].map(([form, found]) =>
+    found.size === 1 ? { form, degree: [...found][0]! } : { form },
+  );
+};
+
+/**
+ * The grammar of a noun or verb line: what the word's own tags, its canonical
+ * form's tags (Russian) and the tags every sense shares (German, Polish) say.
+ * A tag on only some senses describes those senses, not the word (`Apfel` is
+ * not plural-only because one sense is).
+ */
+const lineFeatures = (
+  rules: LanguageRules,
+  raw: WiktextractEntry,
+  pos: UdPos,
+): string | undefined => {
+  // The shared tags for nouns and verbs; a language's own for adjectives
+  // too (a Japanese な-adjective), not for suffixes and other lines, where a
+  // tag can mean something else (`-na` on the imperative `な` is its
+  // romanization).
+  const sharedTags = FEATURE_POS.has(pos);
+  const own = sharedTags || pos === "ADJ" ? (rules.featureTags ?? {}) : {};
+  if (!sharedTags && Object.keys(own).length === 0) return undefined;
+  const senses = (raw.senses ?? []).filter(
+    (sense) =>
+      !sense.tags?.includes("form-of") && !sense.tags?.includes("alt-of"),
+  );
+  const common = senses.reduce<ReadonlySet<string> | undefined>(
+    (common, sense) => {
+      const tags = new Set(sense.tags ?? []);
+      return common === undefined
+        ? tags
+        : new Set([...common].filter((tag) => tags.has(tag)));
+    },
+    undefined,
+  );
+  const canonical = (raw.forms ?? [])
+    .filter((form) => form.tags?.includes("canonical"))
+    .flatMap((form) => form.tags ?? []);
+  return formatFeatures(
+    featuresOfTags(
+      [...(raw.tags ?? []), ...canonical, ...(common ?? [])],
+      own,
+      sharedTags,
+    ),
+  );
+};
+
+/** What `readForms` finds in a line's forms. */
+export type LineForms = {
+  /** The forms kept, as `collectForms` keeps them. */
+  readonly collected: ReturnType<typeof collectForms>;
+  /** The table rows read, those that spell the word when something is added to it. */
+  readonly rawForms: ReadonlyArray<WiktextractForm>;
+  /** The forms the entry is found by. */
+  readonly forms: ReadonlyArray<string>;
+  readonly dropped: number;
+  /** Variants on the headword line marked as such (`man` of `Mann`), pointing here. */
+  readonly alternatives: ReadonlyArray<FormOfLink>;
+  /** The grammar the line's tags give the entry (`formatFeatures`). */
+  readonly features: string | undefined;
+  /** What each form is in the grammar, from tags (`taggedReadings`). */
+  readonly tagged: ReadonlyArray<FormReading>;
+  /** ... from the table and from tags. */
+  readonly formReadings: ReadonlyArray<FormReading>;
+  readonly participles: ReadonlyArray<string>;
+  /** The word written in the language's other script (`otherScriptTags`). */
+  readonly scriptForms: ReadonlyArray<string>;
+};
+
+/**
+ * The line's forms: those its entry is found by, the readings of each form
+ * in the grammar, declined participles, spellings in the other script, and
+ * variants that point here. With a suffix added (`addedToLemma`), a table
+ * form must spell the word or its `reading` (`勉強した`, `べんきょうした`):
+ * `カール`'s table also gives `し`, `しろ`. The bare word stays a lemma
+ * (`bareLemma`).
+ */
+export const readForms = (
+  rules: LanguageRules,
+  line: Line,
+  reading: string | undefined,
+): LineForms => {
+  const { raw, lemma, lemmaKey, added, shownLemma } = line;
+  const spellsWord = (form: WiktextractForm) => {
+    // In either kana script: `ハッとした` of `はっと`.
+    const key = hiragana(lookupKey(form.form));
+    return (
+      form.source === undefined ||
+      key.startsWith(hiragana(lemmaKey)) ||
+      (reading !== undefined && key.startsWith(hiragana(lookupKey(reading))))
+    );
+  };
+  const rawForms = (raw.forms ?? []).filter(
+    (form) => added === "" || spellsWord(form),
+  );
+  const collected = collectForms(rules, lemma, rawForms, raw.pos);
+  const forms =
+    added === ""
+      ? collected.forms
+      : collected.forms.filter(
+          (form) => form !== lemmaKey && form !== lookupKey(shownLemma),
+        );
+  const dropped =
+    collected.dropped + (raw.forms ?? []).length - rawForms.length;
+  // `man` on the headword line of `Mann` ("obsolete"): the variant points here
+  // only if it turns out to be no word of its own.
+  const alternatives: Array<FormOfLink> = [];
+  for (const form of raw.forms ?? []) {
+    if (!isMarkedAlternative(form, rules)) continue;
+    const key = lookupKey(form.form);
+    if (key !== "" && key !== lemmaKey && !/\s/.test(key)) {
+      alternatives.push({
+        form: key,
+        lemma: lemmaKey,
+        sourcePos: raw.pos,
+        marked: true,
+      });
+    }
+  }
+  const features = lineFeatures(rules, raw, line.pos);
+  const keepTableForm = (form: WiktextractForm) =>
+    keepForm(rules, lemma, form, false, raw.pos);
+  const tagged = taggedReadings(
+    rules,
+    lemma,
+    raw.pos,
+    rawForms,
+    new Set(forms),
+    keepTableForm,
+  );
+  const formReadings = [
+    ...tableReadings(
+      rules,
+      lemma,
+      raw.pos,
+      rawForms,
+      new Set(forms),
+      features,
+      keepTableForm,
+    ),
+    ...tagged,
+  ];
+  // A page without a table (`arhitektūra`) gets the forms `declensions`
+  // spells, kept, like declined participles, only where no other entry has them.
+  const participles = [
+    ...collected.participles,
+    ...(collected.forms.length === 0
+      ? declinedForms(rules, lemma, line.pos, parseFeatures(features))
+      : []),
+  ];
+  const scriptForms = [
+    ...new Set(
+      (raw.forms ?? [])
+        .filter((form) => isOtherScriptForm(rules, form))
+        .map((form) => lookupKey(form.form))
+        .filter((key) => key !== "" && key !== lemmaKey && !/\s/u.test(key)),
+    ),
+  ];
+  return {
+    collected,
+    rawForms,
+    forms,
+    dropped,
+    alternatives,
+    features,
+    tagged,
+    formReadings,
+    participles,
+    scriptForms,
+  };
+};
