@@ -41,7 +41,8 @@ export const partOf = (
  * (`partOf`), and where that part opens with a conjunction and its verb or
  * a reflexive pronoun, the part before it too, whose subject it shares
  * (`ich stehe auf und freue mich`, `dass ich komme und mir keine Sorgen
- * mache`; not `ich mache das und das freut mich`).
+ * mache`, `je me lève et me douche`; not `ich mache das und das freut
+ * mich`).
  */
 const subjectPart = (
   tokens: ReadonlyArray<Token>,
@@ -52,7 +53,9 @@ const subjectPart = (
   let [start, end] = partOf(tokens, rules.conjunctions, i);
   const shares = (next: Token | undefined) =>
     next !== undefined &&
-    (info(next.key).verb || rules.reflexives?.has(next.key) === true);
+    (info(next.key).verb ||
+      rules.reflexives?.has(next.key) === true ||
+      rules.reflexiveSubjects.has(next.key));
   while (
     start > 0 &&
     !tokens[start]!.breakBefore &&

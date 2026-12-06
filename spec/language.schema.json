@@ -691,7 +691,7 @@
               "type": "string"
             }
           },
-          "description": "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`)."
+          "description": "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`). Without `reflexive`, where a reflexive's forms spell the person's pronoun, a verb phrase opening with one of these needs its subject alike (French `me lève`: `je me lève`, not `il me lève`)."
         },
         "cliticClimbing": {
           "type": "array",
@@ -804,7 +804,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Conjunctions that end a clause without punctuation, where the verb bracket and separable verbs look for the clause's end."
+          "description": "Conjunctions that end a clause without punctuation, where the verb bracket and separable verbs look for the clause's end, and a reflexive pronoun for its subject (`reflexiveSubjects`)."
         },
         "participleStemEndings": {
           "type": "array",

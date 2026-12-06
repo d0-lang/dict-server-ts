@@ -244,6 +244,18 @@ const isReflexiveSlot = (m: Matcher, phrase: Phrase, p: number): boolean =>
   phrase.tokens[p] === m.reflexive && m.reflexives !== undefined;
 
 /**
+ * The phrase word at `p` is a reflexive pronoun that needs its subject
+ * (`reflexiveAgrees`): the reflexive slot, or where phrases spell the
+ * person's pronoun (French `me lève`, `te laisse`), one of
+ * `reflexiveSubjects` opening a verb phrase, which is also a plain object
+ * (`il me montre`, `je te laisse`). Only `sich` stands apart from its verb.
+ */
+const needsSubject = (m: Matcher, phrase: Phrase, p: number): boolean =>
+  m.reflexive !== undefined
+    ? isReflexiveSlot(m, phrase, p)
+    : p === 0 && phrase.verb && m.reflexiveSubjects.has(phrase.tokens[p]!);
+
+/**
  * Each pronoun standing for the phrase's reflexive agrees with its subject
  * (`reflexiveAgrees`).
  */
@@ -254,8 +266,7 @@ const reflexivesAgree = (
 ): boolean =>
   placed.every(
     (at, p) =>
-      !isReflexiveSlot(m, phrase, p) ||
-      reflexiveAgrees(m.tokens, m.info, m, at),
+      !needsSubject(m, phrase, p) || reflexiveAgrees(m.tokens, m.info, m, at),
   );
 
 /** Words between a verb and an infinitive after it (`voy a dar`, `no para de reír`). */

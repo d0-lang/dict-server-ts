@@ -86,6 +86,12 @@ compound = { tags = ["participle", "past"], before = [
 # two, as `que` does in Spanish and Italian: `il se trouve que` and `il se
 # peut que` are the reflexive's own senses.
 impersonal = { pronoun = "se", elided = "s'", markers = [], label = "impersonal se" }
+# A reflexive's forms spell the person's pronoun (`me lève`, `te laisse`),
+# also a plain object: `il me montre` is "he shows me", `je te laisse` "I
+# leave you". Such a form is the reflexive only with its subject in its part
+# of the clause (`je me lève`, `je me lève et me douche`).
+reflexiveSubjects = { me = ["je"], te = ["tu"] }
+clauseConjunctions = ["et", "ou", "mais"]
 # Words are hyphen-joined (`peut-être`, `c'est-à-dire`, `lui-même`), and the
 # segmenter splits them at the hyphen.
 hyphenWords = true

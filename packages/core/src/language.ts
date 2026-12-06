@@ -529,7 +529,7 @@ const Context = doc(
     reflexiveSubjects: orDefault(
       doc(
         Schema.Record(Schema.String, strings),
-        "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`).",
+        "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`). Without `reflexive`, where a reflexive's forms spell the person's pronoun, a verb phrase opening with one of these needs its subject alike (French `me lève`: `je me lève`, not `il me lève`).",
       ),
       {},
     ),
@@ -628,7 +628,7 @@ const Context = doc(
     clauseConjunctions: orDefault(
       doc(
         strings,
-        "Conjunctions that end a clause without punctuation, where the verb bracket and separable verbs look for the clause's end.",
+        "Conjunctions that end a clause without punctuation, where the verb bracket and separable verbs look for the clause's end, and a reflexive pronoun for its subject (`reflexiveSubjects`).",
       ),
       [],
     ),

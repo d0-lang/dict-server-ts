@@ -43,6 +43,22 @@ export const french = dictionary([
   // Nouns written with an elided word: one made from a clause, two not.
   ["j'aime", "NOUN", [], ["a like"]],
   ["je", "PRON", ["j'"], ["I"]],
+  ["tu", "PRON", [], ["you"]],
+  ["et", "CCONJ", [], ["and"]],
+  ["manger", "VERB", ["mange"], ["to eat"]],
+  ["pouvoir", "VERB", ["peux"], ["can"]],
+  ["peux", "VERB", [], ["can"], "grammar"],
+  ["se pouvoir", "VERB", ["me peux", "je me peux"], ["to be possible"]],
+  ["rappeler", "VERB", [], ["to call back"]],
+  // A reflexive's bare forms with me and te, spelled like the plain verb's
+  // with its object: `je te laisse` is "I leave you".
+  ["laisser", "VERB", ["laisse", "laisses"], ["to leave, to let"]],
+  [
+    "se laisser",
+    "VERB",
+    ["laisser", "laisse", "laisses", "me laisse", "te laisse", "te laisses"],
+    ["to let oneself"],
+  ],
   ["aimer", "VERB", ["aime"], ["to like"]],
   ["presqu'île", "NOUN", [], ["peninsula"]],
   ["presque", "ADV", ["presqu'"], ["almost"]],

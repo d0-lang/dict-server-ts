@@ -129,6 +129,27 @@ describe("reflexive verbs", () => {
     }
   });
 
+  it("reads me and te as the reflexive's only with their subject", () => {
+    for (const [word, context, lemma] of [
+      // "he lifts me", "I leave you", "you leave me"
+      ["lève", "Il me lève.", "lever"],
+      ["laisse", "Je te laisse.", "laisser"],
+      ["laisses", "Tu me laisses.", "laisser"],
+      ["laisses", "Tu te laisses faire.", "se laisser"],
+      // the part after et shares its subject, unless it has its own
+      ["lève", "Je mange et me lève.", "se lever"],
+      ["lève", "Je mange et il me lève.", "lever"],
+      // me is the infinitive's: a form with me stays together
+      ["peux", "Je peux me rappeler.", "pouvoir"],
+    ] as const) {
+      assert.deepStrictEqual(
+        lemmas(french, "fr_en", word, context)[0],
+        lemma,
+        `${word} in ${context}`,
+      );
+    }
+  });
+
   it("leaves the plain verb first without its pronoun", () => {
     assert.deepStrictEqual(
       lemmas(french, "fr_en", "lève", "Il lève la main.")[0],
