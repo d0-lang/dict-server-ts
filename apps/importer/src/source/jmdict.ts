@@ -3,7 +3,7 @@ import { hasKanji, hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { UdPos } from "@dict/core/schema";
 import { toUdPos } from "../transform/pos.ts";
-import type { ImportEntry } from "../transform/transform.ts";
+import type { ImportEntry } from "../transform/types.ts";
 
 /**
  * EDRDG's JMdict (https://www.edrdg.org/jmdict/j_jmdict.html), English

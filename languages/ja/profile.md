@@ -12,7 +12,7 @@ The user steered the design: how words are found, and the eval's word units, cam
 
 The browser's splitter cuts inflected words short (`食べました` → 食|べ|ま|した).
 
-- **Analyzer** (`context.analyzer`, `features/analyzedWords/`): Lindera with UniDic. The word around the clicked piece is the `match`, and its parts are looked up by base form. The protocol lets `segments` split that match (user's decision).
+- **Analyzer** (`context.analyzer`, `lookup/analyzed/`): Lindera with UniDic. The word around the clicked piece is the `match`, and its parts are looked up by base form. The protocol lets `segments` split that match (user's decision).
 - **Rejected: longest dictionary match.** Five rounds of rules still guessed wrong where kana words start, and it lost to the analyzer on every gate.
 - **Cost:** UniDic takes about 600 MB. IPADIC would be about 120 MB with a 2007 dictionary. Still open.
 - **Phrases** the dictionary lists come first (`手に入る`, `かも知れない`), also written in kana, with the clicked word's endings as segments (`手を|出さ|ず`).

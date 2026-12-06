@@ -1,0 +1,134 @@
+import { formatFeatures, parseFeatures } from "@dict/core/features";
+import { lookupKey } from "@dict/core/lookupKey";
+import type { UdPos } from "@dict/core/schema";
+import {
+  type DerivationBase,
+  derivedWords,
+  plainForms,
+  type SpelledWord,
+} from "./derivedWords.ts";
+import type { MakeEntry } from "./entry.ts";
+import type { LanguageRules } from "./languages.ts";
+import { suffixReflexive } from "./reflexive.ts";
+import type { ImportEntry, Line } from "./types.ts";
+
+/**
+ * A spelled word's entry (`derivedWords`): the rule's gloss and the base's
+ * meanings, the base a link unless the entry shows the base itself.
+ */
+const spelledEntry = (
+  line: Line,
+  makeEntry: MakeEntry,
+  word: SpelledWord,
+  base: string,
+): ImportEntry => {
+  const { rule } = word;
+  const gloss = `${rule.gloss} ${base}`;
+  const {
+    features: _features,
+    scriptForms: _scriptForms,
+    bareLemma: _bareLemma,
+    ...entry
+  } = makeEntry(
+    // The base is a link unless the entry shows the base itself.
+    [{ glosses: [gloss], see: rule.meanings === "same" ? [] : [base] }],
+    rule.meanings === "link"
+      ? []
+      : [
+          {
+            gloss,
+            bases: [lookupKey(base)],
+            ...(rule.meanings === "same" ? { style: rule.meanings } : {}),
+          },
+        ],
+  );
+  const own = formatFeatures(
+    Object.fromEntries(
+      Object.entries(rule.features).map(([name, value]) => [name, [value]]),
+    ),
+  );
+  return {
+    ...entry,
+    lemma: rule.showsBase ? base : word.lemma,
+    pos: rule.pos as UdPos,
+    sourcePos: rule.pos.toLowerCase(),
+    pronunciations: [],
+    forms: rule.showsBase ? [lookupKey(word.lemma), ...word.forms] : word.forms,
+    verbalNouns: [],
+    degreeForms: [],
+    participleForms: [],
+    spelledFrom: {
+      base,
+      pos: rule.of,
+      ...(own !== undefined ? { features: own } : {}),
+      plain: plainForms(line.raw.forms ?? []),
+    },
+    ...(rule.showsBase ? { formsOnly: true as const } : {}),
+    ...(own !== undefined ? { features: own } : {}),
+  };
+};
+
+/**
+ * Words spelled from a line with senses of its own: a verb's reflexive
+ * spelled with a suffix (`reflexiveSuffix`: `sākties` from `sākt`), and the
+ * words `derivedWords` spells from the line's word and from that reflexive
+ * (`runāšana`, "verbal noun of runāt").
+ */
+export const spelledWords = (
+  rules: LanguageRules,
+  line: Line,
+  features: string | undefined,
+  makeEntry: MakeEntry,
+): {
+  readonly suffixReflexive: ImportEntry | undefined;
+  readonly derivedWords: ReadonlyArray<ImportEntry>;
+} => {
+  const { raw, lemma, lemmaKey, shownLemma } = line;
+  const reflexive =
+    line.pos === "VERB"
+      ? suffixReflexive(rules, lemma, raw.forms ?? [], raw.pos)
+      : undefined;
+  const ofVerb = `reflexive of ${shownLemma}`;
+  const bases: ReadonlyArray<readonly [DerivationBase, string]> = [
+    [
+      {
+        lemma,
+        pos: line.pos,
+        features: parseFeatures(features),
+        rows: raw.forms ?? [],
+      },
+      shownLemma,
+    ],
+    ...(reflexive === undefined
+      ? []
+      : [
+          [
+            { lemma: reflexive.lemma, pos: "VERB", features: {}, rows: [] },
+            reflexive.lemma,
+          ] as const,
+        ]),
+  ];
+  return {
+    suffixReflexive:
+      reflexive === undefined
+        ? undefined
+        : {
+            ...makeEntry(
+              [{ glosses: [ofVerb], see: [shownLemma] }],
+              [{ gloss: ofVerb, bases: [lemmaKey] }],
+            ),
+            lemma: reflexive.lemma,
+            forms: reflexive.forms,
+            sharedForms: reflexive.shared,
+            pronunciations: [],
+            verbalNouns: [],
+            degreeForms: [],
+            participleForms: [],
+          },
+    derivedWords: bases.flatMap(([base, shown]) =>
+      derivedWords(rules, base).map((word) =>
+        spelledEntry(line, makeEntry, word, shown),
+      ),
+    ),
+  };
+};

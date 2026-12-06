@@ -1,7 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
 import { readLanguage } from "@dict/core/language";
 import { importRules } from "./languages.ts";
-import { rubyReading, transformEntry } from "./transform.ts";
+import { rubyReading } from "./readings.ts";
+import { transformEntry } from "./transform.ts";
 import type { WiktextractEntry } from "../source/wiktextract.ts";
 
 const pl = importRules(readLanguage("pl"));

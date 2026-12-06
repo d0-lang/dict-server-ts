@@ -1,4 +1,4 @@
-import type { TransformResult } from "./transform/transform.ts";
+import type { TransformResult } from "./transform/types.ts";
 
 export type ImportStats = {
   readonly pair: string;

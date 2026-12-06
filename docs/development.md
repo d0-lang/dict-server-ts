@@ -13,7 +13,7 @@ How the repo is laid out, how to run the server from source, and what it serves.
 | `languages/<lang>/` | per-language data: `language.toml` (the importer's and the server's settings; keys in `spec/language.schema.json`), `grammar.tsv`, construction cards (`constructions.toml`: patterns such as Russian `мне нравится` "I like", shown first when the sentence matches), what its labels mean (`labels.toml`), the language's decisions and their reasons (`profile.md`), benchmark gold data. `languages/labels.<target>.toml` names the labels every language shares |
 | `data/` | dictionary files, raw dumps and the identity key (gitignored) |
 
-The importer and the server only share `@dict/core`; `boundaries.test.ts` fails on any other import between them (the server's tests may use the importer to build dictionaries). Run every script from the repo root: `data/` and `.env` are read from the working directory.
+The importer and the server only share `@dict/core`; `boundaries.test.ts` fails on any other import between them (the server's tests may use the importer to build dictionaries). Run every script from the repo root: `data/` and `.env` are read from the working directory. Inside the apps, [architecture.md](architecture.md) is the map.
 
 ## Running from source
 

@@ -1,0 +1,74 @@
+# How the code is laid out
+
+Two apps share one file format. The importer turns the Wiktionary dump into one SQLite file per language; the server answers lookups from those files. Both are pipelines: data goes through steps in a fixed order, each step a plain function in its own file. What differs between languages is data, in `languages/<lang>/language.toml`, never a test of the language code.
+
+```
+packages/core       the file format both share: schema, lookup keys, the Language settings
+apps/importer       wiktextract dump  ->  data/<lang>_en.sqlite
+apps/server         /v1/lookup        ->  entries, from that file
+```
+
+## A lookup (`apps/server/src/lookup/`)
+
+```
+lookup.ts       a headword with its article?  ->  reader.alone / reader.inSentence  ->  headwords (headword.ts)
+reader.ts       which reader a language takes: analyzed/ if language.toml names an analyzer, else spaced/
+word/           a word's own entries, no sentence: forms, compounds, elision, a negation prefix (both readers start here)
+spaced/         the reader of languages written with spaces
+analyzed/       the reader of scripts without spaces (ja, ko, zh)
+common/         what both use: loading entries, forms, tokenizing, the Reader type
+```
+
+A reader (`common/reader.ts`) reads a word alone and in its sentence. The two never import each other (`paths.test.ts`), so a change for one kind of language can't reach the other.
+
+**`spaced/reader.ts`**, in order:
+
+1. `sentence.ts`: the sentence cut into words once, and which one was clicked.
+2. The word's own entries (`word/`), as its capitals there say.
+3. `OWN_STEPS`: the words around it reorder them (`neighbours.ts`: `je passe` opens on `passer`) or narrow their case (`prepositionCase.ts`: `у брата`).
+4. `hits.ts`: the features that find entries the sentence adds, in the order they show: construction cards, phrases, abbreviations, hyphen-joined words, separable verbs. An entry an earlier feature found is not found again.
+5. `place.ts`: those go before the own entries (or after them, for an impersonal reflexive), and duplicates go.
+
+**`analyzed/reader.ts`**: `analyzer/` cuts the sentence into morphemes (`analyzer.ts`: the backend, Lindera, Kiwi or the dictionary's own words, then variants, kana verbs, rereading), `click.ts` finds the word around the clicked piece, and `STEPS` are tried in order until one answers: phrase, construction, known piece, number, single word, across words, piece in a word, the word around. The answer's parts come from `parts/`.
+
+## An import (`apps/importer/src/`)
+
+```
+source/       read the dump (wiktextract.ts), JMdict, word counts
+transform/    one dump line  ->  its entries      (transformEntry, pure)
+output/       entries        ->  the SQLite file  (makeWriter)
+```
+
+**`transform/transform.ts`**, one line at a time:
+
+1. `lemma.ts`, `readings.ts`: the word, as written and as shown, and its reading.
+2. `senses.ts`: each sense where it belongs: the entry's own, a reflexive's, out of use, historical, a later variety's, a link to another word.
+3. `forms.ts`: the forms it is found by, and what each is in the grammar.
+4. `reflexive.ts`: a reflexive's forms with its pronoun.
+5. `entry.ts` builds the entries; `spelled.ts` the words spelled from this one (`sākties`, `runāšana`).
+
+**`output/writer.ts`**:
+
+1. `fileEntries.ts`: the language's own files (grammar, numerals, cards), first.
+2. `writeBatch`: each batch of lines, merged into entries by word (`store.ts`). Entries that need the whole dump wait (`Later`).
+3. `finish`: the passes in `output/passes/`, in the order `finish` lists them. Each pass is one file and reads its own settings.
+
+## Where a new rule goes
+
+| A rule about | Goes in |
+| --- | --- |
+| a word alone, any language (compounds, elision) | `lookup/word/` |
+| the sentence, in a language with spaces | a feature in `lookup/spaced/`: an entry in `FEATURES` (`hits.ts`) if it adds entries, in `OWN_STEPS` (`reader.ts`) if it orders them |
+| the sentence, in a language with an analyzer | `lookup/analyzed/`: a step in `STEPS`, or the analyzer's steps in `analyzer/` |
+| one dump line | the step of `transform/` it belongs to |
+| the whole dump | a pass in `output/passes/`, called from `finish` |
+
+Each rule is switched on by a setting in the `Language` schema (`packages/core/src/language/`), described there, and tested next to its file (`<feature>.<lang>.test.ts`). A file past a few hundred lines, or a function past about 150, is a sign it holds two steps.
+
+## Effect
+
+Effect is the shell: the HTTP API, config, keys, loading dictionaries, the CLIs. The steps above are plain synchronous functions over the open file: data in, data out, no `Effect`. They are called many times per lookup, and they read best as plain code.
+
+## Checking a change
+
+A change meant to keep behaviour checks that it does: `bun run dump:all` replays every corpus word and compares the answers with a base run, and `--import` rebuilds every dictionary first ([development](development.md#checking-an-importer-change)). For a pure restructuring, the answers are all unchanged and the files' contents are the same (`sqlite3 <file> .dump`, `imported_at` aside).

@@ -5,7 +5,7 @@ This is a hobby project with one maintainer. I read everything, but a reply can 
 ## What helps most
 
 - **A wrong or missing word.** Open a "Wrong or missing word" issue with the language, the word and the sentence it was in. No code needed.
-- **A fix for one language:** a missing grammar word, a phrase, a rule. Each language's data is in `languages/<lang>/`.
+- **A fix for one language:** a missing grammar word, a phrase, a rule. Each language's data is in `languages/<lang>/`. A rule is code: write it for what it does, not for one language, and switch it on with a setting in that language's `language.toml`. [docs/architecture.md](docs/architecture.md) says which file it goes in.
 - **A server bug,** if you run a server yourself.
 
 ## Ask first for big changes
@@ -27,12 +27,13 @@ bun run import --lang pl   # builds data/pl_en.sqlite from the kaikki.org dump, 
 bun run dev
 ```
 
-The tests need no dictionary files. [docs/development.md](docs/development.md) describes the layout, [docs/importer.md](docs/importer.md) the importer and [docs/lookups.md](docs/lookups.md) how lookups work.
+The tests need no dictionary files. [docs/architecture.md](docs/architecture.md) is the map of the code, [docs/development.md](docs/development.md) describes the repo, [docs/importer.md](docs/importer.md) the importer and [docs/lookups.md](docs/lookups.md) how lookups work.
 
 ## Before you open a PR
 
 - `bun run typecheck`, `bun run test` and `bun run format:check` pass. CI runs the same three.
 - One change per PR.
+- A change to lookups or the importer says how many lookups it changes (`bun run dump:lookups`, the template has the line). A change meant to keep behaviour changes none.
 - Fill in the PR template and keep the description that short. Say what you checked and what you did not.
 
 ## Languages

@@ -246,7 +246,7 @@ const words = dictionary([
   ["ай-ой", "INTJ"],
   ["эй-ой", "INTJ"],
   ["ух-ой", "INTJ"],
-  // For the construction cards (`features/constructions.ru.test.ts`).
+  // For the construction cards (`spaced/constructions.ru.test.ts`).
   ["ответить", "VERB", ["ответили"]],
   ["позвонить", "VERB", ["позвоню"]],
   ["поднимать", "VERB"],

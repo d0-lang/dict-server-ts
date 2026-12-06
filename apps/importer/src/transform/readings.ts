@@ -1,0 +1,176 @@
+import { hiragana } from "@dict/core/kana";
+import { isHistorical, type LanguageRules } from "./languages.ts";
+import type {
+  WiktextractForm,
+  WiktextractSound,
+} from "../source/wiktextract.ts";
+import type { ImportEntry } from "./types.ts";
+import type { WiktextractEntry } from "../source/wiktextract.ts";
+
+/** A line's reading (ruby, a tagged form, or a sound) and the pronunciations its entry keeps. */
+
+/**
+ * The word in kana: the first form with ruby that spells `word` (or `word`
+ * and kana after it), with each
+ * base replaced by its reading (`食べる` with `[["食", "た"]]` is `たべる`).
+ * Words without ruby (kana, or no kanji reading given) have none. A small
+ * `ヶ` or `ヵ`, which ruby leaves bare, is read by the romanization
+ * (`smallKe`).
+ */
+export const rubyReading = (
+  word: string,
+  forms: ReadonlyArray<WiktextractForm>,
+): string | undefined => {
+  for (const form of forms) {
+    // The canonical form may add kana after the word: `勉強する` for the
+    // する-verb `勉強`. The reading then drops the same kana.
+    if (
+      !form.form.startsWith(word) ||
+      form.ruby === undefined ||
+      form.ruby.length === 0
+    )
+      continue;
+    const added = form.form.slice(word.length);
+    if (form.ruby.some(([base]) => base !== undefined && added.includes(base)))
+      continue;
+    let rest = word;
+    let reading = "";
+    const fits = form.ruby.every((pair) => {
+      const [base, kana] = pair;
+      const at =
+        base === undefined || pair.length !== 2 ? -1 : rest.indexOf(base);
+      if (at < 0) return false;
+      reading += rest.slice(0, at) + kana;
+      rest = rest.slice(at + base!.length);
+      return true;
+    });
+    if (fits) return smallKe(reading + rest, forms);
+  }
+  return undefined;
+};
+
+/**
+ * `reading` with each small `ヶ` or `ヵ` as it is read: か in a counter
+ * (`三ヶ月` is さんかげつ), が in a name (`関ヶ原` is せきがはら). Ruby gives
+ * it no reading, but the romanization tells which: read が, it has one more
+ * `g` than the rest of the reading has kana of the が row (`Chigasaki` for
+ * ち + さき; `sankagetsu` for さん + げつ has only げ's). か without a
+ * romanization: the counter is the common word.
+ */
+const smallKe = (
+  reading: string,
+  forms: ReadonlyArray<WiktextractForm>,
+): string => {
+  if (!/[ヶヵ]/u.test(reading)) return reading;
+  const romanization = forms.find((form) =>
+    form.tags?.includes("romanization"),
+  )?.form;
+  const count = (text: string, letters: RegExp) =>
+    text.match(letters)?.length ?? 0;
+  let voiced =
+    romanization === undefined
+      ? 0
+      : count(romanization, /g/giu) -
+        count(hiragana(reading), /[がぎぐげご]/gu);
+  return reading.replace(/[ヶヵ]/gu, () => (voiced-- > 0 ? "が" : "か"));
+};
+
+/**
+ * The headword's reading from a form tagged as one (`readingTags`: Korean
+ * `romanization`, `meokda` for `먹다`), the first such form.
+ */
+const taggedReading = (
+  rules: LanguageRules,
+  forms: ReadonlyArray<WiktextractForm>,
+): string | undefined => {
+  const tags = rules.readingTags ?? [];
+  if (tags.length === 0) return undefined;
+  const form = forms.find(
+    (f) =>
+      f.form.trim() !== "" && (f.tags ?? []).some((tag) => tags.includes(tag)),
+  );
+  return form?.form.trim();
+};
+
+/**
+ * The headword's reading from its sounds (`readingSounds`: Chinese pinyin,
+ * `shuō` of `shuō (shuo¹)`), each distinct one in order, joined with `, `.
+ */
+const soundReading = (
+  rules: LanguageRules,
+  sounds: ReadonlyArray<WiktextractSound>,
+  earlier: ReadonlySet<string>,
+  etymologyReading: string | undefined,
+): string | undefined => {
+  const sets = rules.readingSounds ?? [];
+  if (sets.length === 0) return undefined;
+  const sameSet = (tags: ReadonlyArray<string>, set: ReadonlyArray<string>) =>
+    tags.length === set.length && set.every((t) => tags.includes(t));
+  const readings = (all: boolean) =>
+    sounds.flatMap((sound) => {
+      const text = sound.zh_pron?.replace(/\s*\(.*$/u, "").trim() ?? "";
+      return text !== "" &&
+        (all || !earlier.has(sound.zh_pron!)) &&
+        sets.some((set) => sameSet(sound.tags ?? [], set))
+        ? [text]
+        : [];
+    });
+  const own = readings(false);
+  if (own.length > 0) return [...new Set(own)].join(", ");
+  // A line whose every sound an earlier one gave: another part of speech of
+  // an etymology read already (`安全` the verb after the noun), or an
+  // etymology with no sounds of its own, which the page's sounds read only
+  // when they are one (`喬` "to negotiate", qiáo; not `底` "which", of dǐ,
+  // de, di).
+  if (etymologyReading !== undefined) return etymologyReading;
+  const all = [...new Set(readings(true))];
+  return all.length === 1 ? all[0] : undefined;
+};
+
+export const pickPronunciations = (
+  rules: LanguageRules,
+  sounds: ReadonlyArray<WiktextractSound>,
+  reading?: string,
+): ImportEntry["pronunciations"] => {
+  const usable = sounds.filter((s) => !isHistorical(rules, s.tags));
+  const required = rules.standardPronTags ?? [];
+  const isStandard = (s: WiktextractSound) =>
+    (s.note === undefined || rules.standardPronNotes.includes(s.note)) &&
+    (required.length > 0
+      ? required.every((t) => s.tags?.includes(t) === true) &&
+        !(s.tags ?? []).includes("variant")
+      : s.tags === undefined || s.tags.every((t) => t === "standard"));
+  const withIpa = usable.filter((s) => s.ipa !== undefined && s.ipa !== "");
+  const standardIpa = withIpa.filter(isStandard);
+  const ipa = (standardIpa.length > 0 ? standardIpa : withIpa).map(
+    (s) => s.ipa!,
+  );
+  const audio = usable.flatMap((s) =>
+    [s.ogg_url, s.mp3_url].filter(
+      (u): u is string => u !== undefined && u.startsWith("https://"),
+    ),
+  );
+  return [
+    ...[...new Set(ipa)].map((value) => ({ kind: "ipa" as const, value })),
+    ...[...new Set(audio)].map((value) => ({ kind: "audio" as const, value })),
+    ...(reading !== undefined
+      ? [{ kind: "reading" as const, value: reading }]
+      : []),
+  ];
+};
+
+/**
+ * The line's reading: from ruby (`rubyReading`), a tagged form, or a sound;
+ * `earlierSounds` are those earlier lines of the page gave, and
+ * `etymologyReading` the one an earlier line of this etymology got
+ * (`readingSounds`).
+ */
+export const lineReading = (
+  rules: LanguageRules,
+  raw: WiktextractEntry,
+  earlierSounds: ReadonlySet<string>,
+  etymologyReading: string | undefined,
+): string | undefined =>
+  rubyReading(raw.word, raw.forms ?? []) ??
+  taggedReading(rules, raw.forms ?? []) ??
+  soundReading(rules, raw.sounds ?? [], earlierSounds, etymologyReading);

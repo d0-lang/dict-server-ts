@@ -1,0 +1,65 @@
+import { Schema } from "effect";
+import { strings, doc, orDefault } from "./fields.ts";
+
+export const FormGrammar = doc(
+  Schema.Struct({
+    cases: doc(
+      Schema.Record(Schema.String, Schema.String),
+      'Wiktionary\'s case tags and their labels, in the order labels list them (`{ nominative = "nom", genitive = "gen" }`). Grammar-file lines use the labels too.',
+    ),
+    numbers: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'Wiktionary\'s number tags and their labels (`{ singular = "sg", plural = "pl" }`).',
+      ),
+      {},
+    ),
+    pos: orDefault(
+      doc(
+        strings,
+        "wiktextract parts of speech whose table forms keep their case and number (`noun`, `name`).",
+      ),
+      ["noun", "name"],
+    ),
+    onlyAfterPreposition: orDefault(
+      doc(
+        strings,
+        "Cases (keys of `cases`) a noun is in only after a preposition (`prepositional`): with none before it, a construction card asking whether a noun can be in another case than its slot's doesn't count them.",
+      ),
+      [],
+    ),
+    onlyUnlikeNominative: orDefault(
+      doc(
+        strings,
+        'Cases (keys of `cases`) a form isn\'t labelled with where it is the nominative of the same number too: Polish `psy` "dogs" is the vocative plural as well, as every nominative plural is, which tells a reader nothing; `kobieto` "woman!" stays `voc sg`.',
+      ),
+      [],
+    ),
+    tagged: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            pos: doc(
+              strings,
+              "wiktextract parts of speech whose table forms get these labels (`noun`).",
+            ),
+            tags: doc(
+              Schema.Record(Schema.String, Schema.String),
+              'Wiktionary tags and the label a form with one shows (`{ plural = "plural" }`). A key may name several tags, all of which the row must have (`"imperfect indicative" = "past"`), and the key with the most tags wins. A label must not be one the language\'s headwords show for something else (German `pl` is "plural only", on `Eltern`).',
+            ),
+            skip: orDefault(
+              doc(
+                strings,
+                "Tags whose rows are left out, as if the table had no such row: Russian `participle`, as `сде́ланный` is a past participle, not the past (`сде́лал`).",
+              ),
+              [],
+            ),
+          }),
+        ),
+        "Labels with no case on a part of speech's table forms, from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets them only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none.",
+      ),
+      [],
+    ),
+  }),
+  "Case and number on forms (`forms.grammar`): a noun's table forms from Wiktionary's tags, a grammar word's from its grammar-file line. A lookup shows them as labels (`dat sg`), a preposition before the word narrows them, and construction cards fill their slots by case. Leave the table out for none.",
+);
