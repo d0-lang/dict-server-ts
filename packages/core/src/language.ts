@@ -536,7 +536,14 @@ const Context = doc(
     cliticClimbing: orDefault(
       doc(
         strings,
-        "Verbs whose pronoun may belong to the infinitive after them (Spanish `te puedes encontrar`, `me voy a dar una ducha`), each with the word that comes before the infinitive, if any (`poder`, `ir a`). A verb phrase that ends in a form of one (`te puedes`, of `poderse`) is no match where its infinitive follows. Another verb keeps its pronoun (`me levanto a comer` is `levantarse`).",
+        "Verbs whose pronoun may belong to the infinitive after them (Spanish `te puedes encontrar`, `me voy a dar una ducha`), each with the word that comes before the infinitive, if any (`poder`, `ir a`). A reflexive's form that ends in a form of one (`te puedes`, of `poderse`) is no match where its infinitive follows. Another verb keeps its pronoun (`me levanto a comer` is `levantarse`).",
+      ),
+      [],
+    ),
+    causatives: orDefault(
+      doc(
+        strings,
+        'Verbs that make or let the infinitive after them happen, or perceive it (Italian `fare`, `lasciare`, `sentire`): with a pronoun other than `impersonal.pronoun`, the pronoun is the infinitive\'s doer (`ti fa addormentare`, "it makes you fall asleep", not `farsi`), so `cliticClimbing` holds for them; with that pronoun they are the reflexive (`si fece sentire`, `farsi`).',
       ),
       [],
     ),

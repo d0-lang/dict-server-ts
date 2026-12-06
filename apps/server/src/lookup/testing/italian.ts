@@ -41,6 +41,11 @@ export const italian = dictionary([
   ["ritenersi", "VERB", ["ritiene", "si ritiene"], ["to consider oneself"]],
   ["pensare", "VERB", ["pensava"], ["to think"]],
   ["pensarsi", "VERB", ["si pensava"], ["to think of oneself"]],
+  // A causative, whose pronoun is the infinitive's doer but with si.
+  ["fare", "VERB", ["fa", "fece"], ["to do, to make"]],
+  ["farsi", "VERB", ["fa", "ti fa", "si fece"], ["to become; to get oneself"]],
+  ["ridere", "VERB", [], ["to laugh"]],
+  ["sentire", "VERB", [], ["to hear"]],
   ["che", "SCONJ", [], ["that"]],
   ["lui", "PRON", [], ["he"]],
 ]);

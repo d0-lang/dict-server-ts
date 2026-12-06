@@ -26,6 +26,11 @@ export const spanish = dictionary([
   ["como", "ADV", [], ["like, as"]],
   ["comer", "VERB", ["como"], ["to eat"]],
   ["no", "ADV", [], ["not"]],
+  // A phrase ending in its verb, and the preposition one of its forms spells.
+  ["parar", "VERB", ["para"], ["to stop"]],
+  ["para", "ADP", [], ["for, in order to"]],
+  ["no parar", "VERB", [], ["to never stop"]],
+  ["intentar", "VERB", [], ["to try"]],
   ["yo", "PRON", [], ["I"]],
   ["uno", "NUM", [], ["one"]],
   ["unir", "VERB", ["uno"], ["to unite"]],

@@ -55,6 +55,7 @@ describe("language records", () => {
       reflexives: [],
       reflexiveSubjects: {},
       cliticClimbing: [],
+      causatives: [],
       imperativeReflexives: [],
       maxGap: 1,
       separableVerbs: false,

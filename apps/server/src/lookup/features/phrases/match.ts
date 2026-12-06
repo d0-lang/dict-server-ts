@@ -37,6 +37,8 @@ type Matcher = {
     | undefined;
   /** Verbs whose pronoun may belong to the infinitive after them, with the word before it (`context.cliticClimbing`). */
   readonly cliticClimbing: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Verbs whose pronoun, unless the impersonal one, is the infinitive's doer (`context.causatives`). */
+  readonly causatives: ReadonlySet<string>;
   /** `se` + verb + `que` is impersonal (`context.impersonal`). */
   readonly impersonal: Impersonal | undefined;
   /** A capitalised word inside a clause is a noun (`context.capitalNouns`). */
@@ -256,12 +258,23 @@ const reflexivesAgree = (
       reflexiveAgrees(m.tokens, m.info, m, at),
   );
 
+/** Words between a verb and an infinitive after it (`voy a dar`, `no para de reír`). */
+const BEFORE_INFINITIVE: ReadonlySet<string> = new Set(["", "a", "de"]);
+
 /**
- * With `cliticClimbing`, a phrase ending in a verb whose words stand in a row
- * is a verb that lets its pronoun climb, followed by an infinitive, directly
- * or after the word the verb takes (`ir a`): its pronoun may be the
- * infinitive's (`te puedes encontrar` is "you can find", not `poderse`; `me
- * voy a dar una ducha`). Another verb keeps it (`me levanto a comer`).
+ * With `cliticClimbing`, a verb phrase whose words stand in a row is followed
+ * by an infinitive that takes it apart:
+ *
+ * - One whose last word, its verb, stands inflected (`no parar` as `no
+ *   para`) is that verb with an infinitive, directly or after `a` or `de`
+ *   (`no para intentar` is "not in order to try").
+ * - A reflexive's form (`te puedes`, `me levanto`) ending in a verb that lets
+ *   its pronoun climb, followed by its infinitive, directly or after the word
+ *   the verb takes (`ir a`): the pronoun may be the infinitive's (`te puedes
+ *   encontrar` is "you can find", not `poderse`; `me voy a dar una ducha`).
+ *   So may a causative's, unless it is the impersonal pronoun (`ti fa
+ *   addormentare`, not `farsi`; `si fece sentire` is `farsi`). Another verb
+ *   keeps it (`me levanto a comer`).
  */
 const climbsToInfinitive = (
   m: Matcher,
@@ -272,23 +285,32 @@ const climbsToInfinitive = (
     return false;
   }
   const last = match.placed.at(-1)!;
-  const links = new Set(
-    [...m.info(m.tokens[last]!.key).lemmas].flatMap((lemma) => [
-      ...(m.cliticClimbing.get(lemma) ?? []),
-    ]),
-  );
-  if (links.size === 0) return false;
   const next = (i: number) => {
     const token = m.tokens[i];
     return token === undefined || token.breakBefore ? undefined : token;
   };
   const after = next(last + 1);
   if (after === undefined) return false;
-  if (links.has("") && m.info(after.key).verbLemma) return true;
   const then = next(last + 2);
-  return (
-    links.has(after.key) && then !== undefined && m.info(then.key).verbLemma
+  const infinitiveAfter = (links: ReadonlySet<string>) =>
+    (links.has("") && m.info(after.key).verbLemma) ||
+    (links.has(after.key) && then !== undefined && m.info(then.key).verbLemma);
+  if (phrase.tokens.at(-1) !== m.tokens[last]!.key) {
+    return (
+      m.info(m.tokens[last]!.key).verb && infinitiveAfter(BEFORE_INFINITIVE)
+    );
+  }
+  const lemmas = [...m.info(m.tokens[last]!.key).lemmas];
+  const links = new Set(
+    lemmas.flatMap((lemma) => [...(m.cliticClimbing.get(lemma) ?? [])]),
   );
+  if (
+    lemmas.some((lemma) => m.causatives.has(lemma)) &&
+    !isImpersonalPronoun(m, match.placed[0]!)
+  ) {
+    links.add("");
+  }
+  return links.size > 0 && infinitiveAfter(links);
 };
 
 /** The context word at `i` is `impersonal.pronoun`, or it written onto the verb (`s'achète`). */
@@ -476,20 +498,25 @@ const placeWords = (
       ) {
         continue;
       }
-      // A reflexive pronoun alone is the verb's of its own part of the
-      // clause, near it (`reflexiveNear`): in `ich freue mich und er freut
-      // sich`, `sich` is `freut`'s.
+      // A reflexive pronoun alone in a part of the clause that is a clause
+      // of its own, a conjunction and a subject (`ich freue mich und er
+      // freut sich`), is the verb's of that part. Elsewhere a conjunction
+      // may join only words (`sich auf die Familie und Freunde
+      // konzentrieren`), or a verb sharing the subject (`und habe mich ...
+      // gestürzt`, whose `habe` is no `sich haben`).
       const [partStart, partEnd] = partOf(m.tokens, m.conjunctions, at[0]!);
+      const ownPart =
+        m.bracket &&
+        onlyReflexive &&
+        m.conjunctions.has(m.tokens[partStart]!.key) &&
+        partStart + 1 < at[0]! &&
+        !m.info(m.tokens[partStart + 1]!.key).verb;
       const verbAt = inClause.filter(
         (i) =>
           !at.includes(i) &&
           !inHyphenWord(m, i) &&
           wordMatches(m, phrase, verb, i) &&
-          !(
-            m.bracket &&
-            onlyReflexive &&
-            (i < partStart || i > partEnd || !reflexiveNear(m, i, at[0]!))
-          ),
+          !(ownPart && (i < partStart || i > partEnd)),
       );
       const covers = at.includes(clicked) || verbAt.includes(clicked);
       if (!covers || verbAt.length === 0) continue;
@@ -510,6 +537,10 @@ const placeWords = (
         : m.bracket
           ? verbAt[0]!
           : verbAt.reduce((best, i) => (gapAt(i) < gapAt(best) ? i : best));
+      // A reflexive pronoun alone stands near its verb (`reflexiveNear`).
+      if (m.bracket && onlyReflexive && !reflexiveNear(m, verbPlace, at[0]!)) {
+        continue;
+      }
       // A rest of verbs alone keeps the phrase's order, the verb on its own
       // side: `va faire` is `aller` with an infinitive (the near future),
       // not `faire aller` "to fool" read backwards. A verb here is a verb's

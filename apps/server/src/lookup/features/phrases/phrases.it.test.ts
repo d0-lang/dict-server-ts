@@ -60,6 +60,17 @@ describe("reflexive verbs", () => {
     );
   });
 
+  it("reads a causative's pronoun as the infinitive's doer, but si as its own", () => {
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "fa", "Ti fa ridere.")[0],
+      "fare",
+    );
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "fece", "Si fece sentire.")[0],
+      "farsi",
+    );
+  });
+
   it("says what an impersonal reflexive covers, and labels its plain verb", () => {
     const { entries } = lookupWord(
       italian,

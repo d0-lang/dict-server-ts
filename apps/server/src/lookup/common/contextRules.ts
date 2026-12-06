@@ -33,6 +33,8 @@ export type ContextRules = {
    * (`context.cliticClimbing`).
    */
   readonly cliticClimbing: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Verbs whose pronoun, unless `impersonal.pronoun`, is the infinitive's doer (`context.causatives`). */
+  readonly causatives: ReadonlySet<string>;
   /** The pronoun that also makes a verb impersonal, the words after the verb that say so, subjects that say not, and the plain verb's label (`context.impersonal`). */
   readonly impersonal: Impersonal | undefined;
   /** Nouns are capitalised (`context.capitalNouns`): a capitalised word inside a clause is no verb. */
@@ -117,6 +119,7 @@ export const contextRules = (language: Language): ContextRules => {
             notEndings: context.imperativeStem.notEndings,
           },
     cliticClimbing: climbingVerbs(context.cliticClimbing),
+    causatives: new Set(context.causatives.map(lookupKey)),
     impersonal:
       context.impersonal === undefined
         ? undefined

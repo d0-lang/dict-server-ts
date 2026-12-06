@@ -128,10 +128,20 @@ describe("reflexive verbs", () => {
       lemmas(german, "de_en", "freut", "Ich mache das und das freut mich.")[0],
       "freuen",
     );
-    // A part that opens with its verb shares the subject before it.
+    // A part that opens with its verb, or the pronoun, shares the subject
+    // before it.
     assert.deepStrictEqual(
       lemmas(german, "de_en", "freue", "Ich stehe auf und freue mich.")[0],
       "sich freuen",
+    );
+    assert.deepStrictEqual(
+      lemmas(
+        german,
+        "de_en",
+        "machen",
+        "Dass ich komme und mir Sorgen machen muss.",
+      )[0],
+      "sich Sorgen machen",
     );
   });
 
@@ -146,6 +156,11 @@ describe("reflexive verbs", () => {
     assert.deepStrictEqual(
       lemmas(german, "de_en", "freut", "Freut euch!")[0],
       "sich freuen",
+    );
+    // Nor a verb after a conjunction that shares the subject before it.
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "freue", "Ich sehe das und freue dich.")[0],
+      "freuen",
     );
   });
 

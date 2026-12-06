@@ -7,6 +7,7 @@ type Info = (key: string) => TokenInfo;
 type Rules = Pick<
   ContextRules,
   | "conjunctions"
+  | "reflexives"
   | "reflexiveSubjects"
   | "imperativeReflexives"
   | "imperativeStem"
@@ -37,25 +38,28 @@ export const partOf = (
 
 /**
  * Where the subject of the word at `i` may stand: its part of the clause
- * (`partOf`), and where that part opens with a conjunction and its verb, the
- * part before it too, whose subject it shares (`ich stehe auf und freue
- * mich`, not `ich mache das und das freut mich`).
+ * (`partOf`), and where that part opens with a conjunction and its verb or
+ * a reflexive pronoun, the part before it too, whose subject it shares
+ * (`ich stehe auf und freue mich`, `dass ich komme und mir keine Sorgen
+ * mache`; not `ich mache das und das freut mich`).
  */
 const subjectPart = (
   tokens: ReadonlyArray<Token>,
   info: Info,
-  conjunctions: ReadonlySet<string>,
+  rules: Rules,
   i: number,
 ): readonly [number, number] => {
-  let [start, end] = partOf(tokens, conjunctions, i);
+  let [start, end] = partOf(tokens, rules.conjunctions, i);
+  const shares = (next: Token | undefined) =>
+    next !== undefined &&
+    (info(next.key).verb || rules.reflexives?.has(next.key) === true);
   while (
     start > 0 &&
     !tokens[start]!.breakBefore &&
-    conjunctions.has(tokens[start]!.key) &&
-    tokens[start + 1] !== undefined &&
-    info(tokens[start + 1]!.key).verb
+    rules.conjunctions.has(tokens[start]!.key) &&
+    shares(tokens[start + 1])
   ) {
-    [start] = partOf(tokens, conjunctions, start - 1);
+    [start] = partOf(tokens, rules.conjunctions, start - 1);
   }
   return [start, end];
 };
@@ -86,8 +90,9 @@ const notImperative = (
  * The reflexive pronoun at `at` is one: `sich`, or one that is also a plain
  * object with its subject where the subject may stand (`subjectPart`: `ich
  * freue mich`, not `das freut mich`), or one an imperative takes, with the
- * imperative opening its part of the clause (`Freu dich!`, not `Freut dich
- * das?`).
+ * imperative opening the parts that share a subject (`Freu dich!`, `Setz
+ * dich und freu dich!`; not `Freut dich das?`, nor `ich habe das gesehen
+ * und habe an dich gedacht`).
  */
 export const reflexiveAgrees = (
   tokens: ReadonlyArray<Token>,
@@ -98,13 +103,12 @@ export const reflexiveAgrees = (
   const { key } = tokens[at]!;
   const subjects = rules.reflexiveSubjects.get(key);
   if (subjects === undefined) return true;
-  const [start, end] = subjectPart(tokens, info, rules.conjunctions, at);
+  const [start, end] = subjectPart(tokens, info, rules, at);
   for (let i = start; i <= end; i++) {
     if (subjects.has(tokens[i]!.key)) return true;
   }
   if (!rules.imperativeReflexives.has(key)) return false;
-  const [own] = partOf(tokens, rules.conjunctions, at);
-  const first = rules.conjunctions.has(tokens[own]!.key) ? own + 1 : own;
+  const first = rules.conjunctions.has(tokens[start]!.key) ? start + 1 : start;
   const verb = tokens[first];
   return (
     first < at &&

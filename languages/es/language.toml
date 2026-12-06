@@ -71,6 +71,10 @@ cliticClimbing = [
   "ir a", "venir a", "volver a", "empezar a", "comenzar a", "llegar a",
   "acabar de", "terminar de", "dejar de", "tratar de", "tener que", "haber de",
 ]
+# So do these, which make, let, see or hear the infinitive happen, with any
+# pronoun but se: me hace reír is hacer ("it makes me laugh"), se hace llamar
+# is hacerse.
+causatives = ["hacer", "dejar", "ver", "oír", "mandar"]
 # A third-person `se` also makes a verb impersonal or passive: `se dice que`
 # "it is said that", `se estima que`, `se considera que`. In the corpus,
 # 15 of the 18 `se` + verb + `que` with no subject right before `se` are

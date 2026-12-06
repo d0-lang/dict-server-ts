@@ -57,6 +57,17 @@ describe("reflexive verbs", () => {
     );
   });
 
+  it("reads a phrase ending in its verb, before an infinitive, as no phrase", () => {
+    assert.notStrictEqual(
+      lemmas(spanish, "es_en", "para", "No para intentar nada.")[0],
+      "no parar",
+    );
+    assert.strictEqual(
+      lemmas(spanish, "es_en", "para", "No para nunca.")[0],
+      "no parar",
+    );
+  });
+
   it("keeps the pronoun of a verb that doesn't let it climb", () => {
     assert.deepStrictEqual(
       lemmas(spanish, "es_en", "levanto", "Me levanto a comer.")[0],

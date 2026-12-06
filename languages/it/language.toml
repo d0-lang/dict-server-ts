@@ -103,6 +103,10 @@ cliticClimbing = [
   "continuare a", "riuscire a", "provare a", "stare per", "finire di",
   "smettere di",
 ]
+# So do these, which make, let, see or hear the infinitive happen, with any
+# pronoun but si: ti fa addormentare is fare ("it makes you fall asleep"), si
+# fece sentire and si lasciarono morire are farsi and lasciarsi.
+causatives = ["fare", "lasciare", "vedere", "sentire"]
 # A third-person `si` also makes a verb impersonal or passive: `si dice che`
 # "it is said that", `si ritiene che`, `si pensava che`. Every `si` + verb +
 # `che` in the corpus with no subject before `si` is that (16 of 16), so
