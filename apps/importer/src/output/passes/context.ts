@@ -1,17 +1,12 @@
 import type { Database, Statement } from "bun:sqlite";
 import type { LanguageRules } from "../../transform/languages.ts";
 import type { Degree } from "../../transform/rules.ts";
-import type { DerivedSense } from "../../transform/types.ts";
-import type { WriterCounts } from "../writer.ts";
+import type { DerivedSense, ImportEntry } from "../../transform/types.ts";
+import type { WriterCounts } from "../store.ts";
 
 /** How many steps to follow from a word to the word that has an entry or meaning. */
 export const MAX_CHAIN_STEPS = 3;
 
-/**
- * What the passes `finish` runs share with the writer: the open file, its
- * prepared statements, the counts, and what `writeEntry` collected for after
- * the last batch.
- */
 /** A soft redirect: `form` (a lookup key) spells the words `targets`. */
 export type Redirect = {
   readonly form: string;
@@ -21,6 +16,11 @@ export type Redirect = {
 /** What a sense needs to write another word as `see` shows it. */
 export type Naming = Pick<LanguageRules, "articles" | "reflexiveParticles">;
 
+/**
+ * What the passes `finish` runs share with the writer: the open file, its
+ * prepared statements, the counts, and what `writeEntry` collected for after
+ * the last batch.
+ */
 export type WriterContext = {
   readonly sqlite: Database;
   readonly redirects: ReadonlyArray<Redirect>;
@@ -52,4 +52,21 @@ export type WriterContext = {
     number,
     ReadonlyMap<string, Degree | undefined>
   >;
+};
+
+/**
+ * Entries the dump gives that are written after it, once every line's own
+ * entries are in (`writeBatch` collects them, `finish` writes them).
+ */
+export type Later = {
+  /** Entries of a historical stage's senses alone, for words with no other entry. */
+  readonly historicalEntries: Array<ImportEntry>;
+  /** Entries of out-of-use senses (`TransformResult.outOfUseEntries`). */
+  readonly outOfUseEntries: Array<ImportEntry>;
+  /** Entries of only `varieties.later` senses, so they rank last among the word's. */
+  readonly laterEntries: Array<ImportEntry>;
+  /** Reflexives spelled from a verb's table (`sākties`), written where the word has none. */
+  readonly suffixReflexives: Array<ImportEntry>;
+  /** Words spelled from another by `derivedWords` (`runāšana`), written after the reflexives where the word has none. */
+  readonly spelledWords: Array<ImportEntry>;
 };

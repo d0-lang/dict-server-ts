@@ -257,19 +257,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     ...rules,
     grammarWords: new Set(grammar.map((entry) => lookupKey(entry.lemma))),
   };
-  const writer = makeWriter(
-    db,
-    grammar,
-    rules.optionalLetters,
-    rules.reflexive !== undefined,
-    rules.participleDeclension?.sharedWithParticiple ?? false,
-    rules.verbChainsThroughEntries ?? false,
-    numerals,
-    (rules.otherScriptTags ?? []).length > 0,
-    rules,
-    rules.analyzed,
-    constructions,
-  );
+  const writer = makeWriter(db, rules, { grammar, numerals, constructions });
   const tally = makeTally();
 
   const logProgress = () =>
