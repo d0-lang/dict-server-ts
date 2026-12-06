@@ -289,15 +289,29 @@ const climbsToInfinitive = (
     const token = m.tokens[i];
     return token === undefined || token.breakBefore ? undefined : token;
   };
-  const after = next(last + 1);
-  if (after === undefined) return false;
-  const then = next(last + 2);
-  const infinitiveAfter = (links: ReadonlySet<string>) =>
-    (links.has("") && m.info(after.key).verbLemma) ||
-    (links.has(after.key) && then !== undefined && m.info(then.key).verbLemma);
-  if (phrase.tokens.at(-1) !== m.tokens[last]!.key) {
+  /**
+   * Whether `links` lead from the word at `from` to an infinitive: directly
+   * (`""`) or after one of them (`ir a`), each word passing `isVerb`.
+   */
+  const verbAfter = (
+    from: number,
+    links: ReadonlySet<string>,
+    isVerb: (info: TokenInfo) => boolean,
+  ) => {
+    const after = next(from + 1);
+    if (after === undefined) return false;
+    const then = next(from + 2);
     return (
-      m.info(m.tokens[last]!.key).verb && infinitiveAfter(BEFORE_INFINITIVE)
+      (links.has("") && isVerb(m.info(after.key))) ||
+      (links.has(after.key) && then !== undefined && isVerb(m.info(then.key)))
+    );
+  };
+  if (phrase.tokens.at(-1) !== m.tokens[last]!.key) {
+    // Any verb's lemma counts here, even a form with an entry of its own
+    // (`no se puede` is not `no sé`).
+    return (
+      m.info(m.tokens[last]!.key).verb &&
+      verbAfter(last, BEFORE_INFINITIVE, (info) => info.verbLemma)
     );
   }
   const lemmas = [...m.info(m.tokens[last]!.key).lemmas];
@@ -310,7 +324,12 @@ const climbsToInfinitive = (
   ) {
     links.add("");
   }
-  return links.size > 0 && infinitiveAfter(links);
+  // An adverb may stand before the infinitive (`ti fa sempre ridere`); a
+  // form with an entry of its own is none (`ti fai male devi pagare`).
+  const skip = next(last + 1);
+  const from =
+    skip !== undefined && m.info(skip.key).adverbFirst ? last + 1 : last;
+  return links.size > 0 && verbAfter(from, links, (info) => info.infinitive);
 };
 
 /** The context word at `i` is `impersonal.pronoun`, or it written onto the verb (`s'achète`). */
@@ -387,8 +406,15 @@ const placePhrase = (
   ) {
     return undefined;
   }
+  // A verb phrase opening with the pronoun, or with it elided (`s'est
+  // levé`), not another person's (`me suis levé`).
+  const rule = m.impersonal;
+  const first = phrase.tokens[0]!;
   const opens =
-    phrase.tokens[0] === m.impersonal?.pronoun &&
+    rule !== undefined &&
+    phrase.verb &&
+    (first === rule.pronoun ||
+      (rule.elided !== undefined && first.startsWith(rule.elided))) &&
     isImpersonalPronoun(m, match.placed[0]!);
   return {
     ...match,

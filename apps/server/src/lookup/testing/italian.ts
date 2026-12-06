@@ -36,14 +36,30 @@ export const italian = dictionary([
   ],
   ["mi", "PRON", [], ["me"]],
   ["presto", "ADV", [], ["early"]],
+  ["sempre", "ADV", [], ["always"]],
   // A reflexive whose third-person form is also impersonal (`si dice che`).
   ["ritenere", "VERB", ["ritiene"], ["to believe"]],
   ["ritenersi", "VERB", ["ritiene", "si ritiene"], ["to consider oneself"]],
   ["pensare", "VERB", ["pensava"], ["to think"]],
   ["pensarsi", "VERB", ["si pensava"], ["to think of oneself"]],
   // A causative, whose pronoun is the infinitive's doer but with si.
-  ["fare", "VERB", ["fa", "fece"], ["to do, to make"]],
-  ["farsi", "VERB", ["fa", "ti fa", "si fece"], ["to become; to get oneself"]],
+  ["fare", "VERB", ["fa", "fai", "fece"], ["to do, to make"]],
+  [
+    "farsi",
+    "VERB",
+    ["fa", "fai", "ti fa", "ti fai", "si fece"],
+    ["to become; to get oneself"],
+  ],
+  ["male", "ADV", [], ["badly"]],
+  // A form a grammar line gives an entry of its own: no infinitive.
+  ["devi", "VERB", [], ["you must"], "grammar"],
+  ["dovere", "VERB", ["devi"], ["to have to"]],
+  ["pagare", "VERB", [], ["to pay"]],
+  // An infinitive that is also another verb's form, as Wiktionary has it.
+  ["notare", "VERB", [], ["to notice"]],
+  ["nuotare", "VERB", ["notare"], ["to swim"]],
+  ["iniziare", "VERB", ["inizia"], ["to begin"]],
+  ["iniziarsi", "VERB", ["inizia", "si inizia"], ["to be initiated"]],
   ["ridere", "VERB", [], ["to laugh"]],
   ["sentire", "VERB", [], ["to hear"]],
   ["che", "SCONJ", [], ["that"]],

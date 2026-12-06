@@ -65,6 +65,21 @@ describe("reflexive verbs", () => {
       lemmas(italian, "it_en", "fa", "Ti fa ridere.")[0],
       "fare",
     );
+    // an adverb before the infinitive
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "fa", "Ti fa sempre ridere.")[0],
+      "fare",
+    );
+    // `devi` is no infinitive: "if you hurt yourself you must pay"
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "fai", "Se ti fai male devi pagare.")[0],
+      "farsi",
+    );
+    // `notare` is an infinitive, though also a form of `nuotare`
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "inizia", "Si inizia a notare.")[0],
+      "iniziare",
+    );
     assert.deepStrictEqual(
       lemmas(italian, "it_en", "fece", "Si fece sentire.")[0],
       "farsi",

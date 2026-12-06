@@ -141,6 +141,17 @@ describe("reflexive verbs", () => {
     );
   });
 
+  it("labels the plain verb where the reflexive opens with se, elided too", () => {
+    const labelled = (word: string, context: string) =>
+      lookupWord(french, languageOf("fr_en"), word, context).entries.flatMap(
+        (entry) =>
+          entry.labels?.includes("impersonal se") === true ? [entry.lemma] : [],
+      );
+    assert.deepStrictEqual(labelled("lève", "Il se lève tôt."), ["lever"]);
+    assert.deepStrictEqual(labelled("levé", "Il s'est levé tôt."), ["lever"]);
+    assert.deepStrictEqual(labelled("levé", "Je me suis levé tôt."), []);
+  });
+
   it("finds a reflexive written onto its elided pronoun with its subject", () => {
     assert.deepStrictEqual(
       lemmas(french, "fr_en", "m'habille", "Je m'habille.")[0],

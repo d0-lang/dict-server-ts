@@ -31,6 +31,13 @@ export const spanish = dictionary([
   ["para", "ADP", [], ["for, in order to"]],
   ["no parar", "VERB", [], ["to never stop"]],
   ["intentar", "VERB", [], ["to try"]],
+  // `se` spells `sé` unaccented, and `puede` has an entry of its own, as a
+  // grammar line gives it.
+  ["saber", "VERB", ["sé", "se"], ["to know"]],
+  ["sé", "VERB", [], ["I know"]],
+  ["sé", "INTJ", ["se"], ["I know"]],
+  ["no sé", "X", [], ["I don't know"]],
+  ["puede", "AUX", [], ["can"], "grammar"],
   ["yo", "PRON", [], ["I"]],
   ["uno", "NUM", [], ["one"]],
   ["unir", "VERB", ["uno"], ["to unite"]],
@@ -65,7 +72,7 @@ export const spanish = dictionary([
   ["él", "PRON", [], ["he"]],
   ["temprano", "ADV", [], ["early"]],
   // A reflexive whose pronoun forms a verb's that an infinitive follows.
-  ["poder", "VERB", ["puedes", "pueden"], ["can"]],
+  ["poder", "VERB", ["puede", "puedes", "pueden"], ["can"]],
   [
     "poderse",
     "VERB",

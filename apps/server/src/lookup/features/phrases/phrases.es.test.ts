@@ -66,6 +66,12 @@ describe("reflexive verbs", () => {
       lemmas(spanish, "es_en", "para", "No para nunca.")[0],
       "no parar",
     );
+    // "it can't be done", not "I don't know"
+    assert.notStrictEqual(
+      lemmas(spanish, "es_en", "no", "No se puede.")[0],
+      "no sé",
+    );
+    assert.strictEqual(lemmas(spanish, "es_en", "no", "No sé.")[0], "no sé");
   });
 
   it("keeps the pronoun of a verb that doesn't let it climb", () => {
