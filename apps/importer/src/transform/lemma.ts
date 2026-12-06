@@ -18,10 +18,7 @@ export const toEtymology = (value: number | string | undefined): number => {
  * What `lemmaSuffixes` adds to this line's lemma (`する` for a `ja-verb-suru`
  * line), or "" when nothing is, or the word already ends with it (`以てする`).
  */
-const addedToLemma = (
-  rules: LanguageRules,
-  raw: WiktextractEntry,
-): string => {
+const addedToLemma = (rules: LanguageRules, raw: WiktextractEntry): string => {
   const suffixes = rules.lemmaSuffixes ?? {};
   const added =
     (raw.head_templates ?? [])
