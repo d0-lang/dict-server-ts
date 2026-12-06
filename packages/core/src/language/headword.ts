@@ -1,0 +1,41 @@
+import { Schema } from "effect";
+import { doc, orDefault, FeatureName } from "./fields.ts";
+
+export const Headword = doc(
+  Schema.Struct({
+    labels: orDefault(
+      doc(
+        Schema.Array(FeatureName),
+        "Grammar features shown as labels next to the headword (`f`, `anim`, `pf`), in this order. Features an article already shows are left out.",
+      ),
+      ["Gender", "Animacy", "Aspect", "Number"],
+    ),
+    labelSpellings: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'How this language writes a feature value\'s label, where the shared one (`packages/core/src/features.ts`) doesn\'t suit its learners: Latvian names participles by their ending (`{ PresAct = "-ošs", Conv = "-ot" }`). `labels.toml` explains them under these spellings.',
+      ),
+      {},
+    ),
+    otherSpellings: orDefault(
+      doc(
+        Schema.Boolean,
+        "Show the lemma's other spelling beside it (`import.otherScriptTags`): the spelling the text uses first, the other in brackets (`学习 (學習)` in simplified text, `學習 (学习)` in traditional).",
+      ),
+      false,
+    ),
+    articles: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          Masc: Schema.optionalKey(Schema.String),
+          Fem: Schema.optionalKey(Schema.String),
+          Neut: Schema.optionalKey(Schema.String),
+          Com: Schema.optionalKey(Schema.String),
+          Ptan: Schema.optionalKey(Schema.String),
+        }),
+        "The article a noun's lemma starts with, by gender (`Ptan`: plural-only nouns), for languages whose learners learn nouns with it (German `der Hund`). Several genders give `der/das Bonbon`. The gender is then not a label.",
+      ),
+    ),
+  }),
+  "How the headword shows its grammar.",
+);

@@ -1,0 +1,476 @@
+import { Schema } from "effect";
+import { strings, doc, orDefault, FeatureName } from "./fields.ts";
+
+/** The `import` table: what the importer does differently for the language. */
+
+/** What `import.supplements` may name. */
+const SUPPLEMENTS = ["jmdict", "frequencywords"] as const;
+
+export const Import = doc(
+  Schema.Struct({
+    historicalStages: orDefault(
+      doc(
+        Schema.Array(strings),
+        'Historical stages of the language. A sense, form or pronunciation is dropped when its tags contain every tag of a stage. Each stage is a list because wiktextract splits "Middle Polish" into the tags "Middle" and "Polish".',
+      ),
+      [],
+    ),
+    standardPronNotes: orDefault(
+      doc(
+        strings,
+        "`note` values on `sounds` that still mean the standard pronunciation; other notes are regional variants, kept only when nothing else exists.",
+      ),
+      [],
+    ),
+    untrustedFormTags: orDefault(
+      doc(
+        strings,
+        "Form tags that mark a misparsed table in this language's data; such rows are dropped.",
+      ),
+      [],
+    ),
+    reflexive: Schema.optionalKey(
+      doc(
+        Schema.Literals(["before", "after", "suffix"]),
+        "Senses Wiktionary labels `reflexive with <particle>` (or a bare `reflexive`, with `reflexiveParticle`) become an entry of their own, with the particle before or after the lemma (`after`: Polish `bawić się`, `wyobrażać sobie`; `before`: French `se lever`), or written onto it (`suffix`: Spanish `levantarse`). A label that also names a valency (`transitive, reflexive`) leaves the sense with the verb, which means it both ways. Learners learn these as words of their own.",
+      ),
+    ),
+    reflexiveParticle: Schema.optionalKey(
+      doc(
+        Schema.String,
+        "The particle a sense labelled only `reflexive` (or `dative reflexive`) takes, where Wiktionary doesn't name it: French `se`, German `sich`. Without it such senses stay with the verb.",
+      ),
+    ),
+    reflexiveForms: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          lemmaEndings: orDefault(
+            doc(
+              Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
+              'How a `suffix` reflexive\'s lemma is spelled, as [the verb\'s ending, the reflexive\'s]; the first that fits applies, and with none the particle is added: Italian `["rre", "rsi"]` and `["re", "rsi"]` (`porre`, `porsi`; `alzare`, `alzarsi`).',
+            ),
+            [],
+          ),
+          elided: orDefault(
+            doc(
+              Schema.Record(Schema.String, Schema.String),
+              "Pronouns written onto a word that starts with one of `elidesBefore`: French `se` as `s'` (`s'habiller`, `t'es levé`).",
+            ),
+            {},
+          ),
+          elidesBefore: orDefault(
+            doc(
+              Schema.String,
+              "The letters a word starts with that make an `elided` pronoun elide.",
+            ),
+            "",
+          ),
+          noElisionCategory: Schema.optionalKey(
+            doc(
+              Schema.String,
+              "A Wiktionary category whose verbs take no elision though they start with one of `elidesBefore`: French `French terms with aspirated h` (`se hâter`).",
+            ),
+          ),
+          rows: orDefault(
+            doc(
+              Schema.Array(
+                Schema.Struct({
+                  tags: strings,
+                  before: orDefault(strings, []),
+                  after: orDefault(strings, []),
+                  endings: Schema.optionalKey(strings),
+                }),
+              ),
+              "Forms of the reflexive spelled from the verb's table: the first rule whose `tags` a row has all of gives the row's form with each of `before` in front of it (`me lève`) and each of `after` behind it (`lève-toi`). A rule with `endings` gives the row's form as it is, if it ends in one of them (Spanish `levántate`, not `levántame`). A rule that gives nothing stops later rules for the row.",
+            ),
+            [],
+          ),
+          compound: Schema.optionalKey(
+            doc(
+              Schema.Struct({
+                tags: strings,
+                before: strings,
+                ending: orDefault(Schema.String, ""),
+                endings: orDefault(strings, [""]),
+              }),
+              "Compound tenses: each of `before` (a pronoun and an auxiliary, `se est`) in front of the participle the row with `tags` gives, its `ending` replaced by each of `endings` (French `s'est levé`, `s'est levée`).",
+            ),
+          ),
+          pronouns: orDefault(
+            doc(
+              strings,
+              "Pronouns a reflexive page's own table writes before its forms (Italian `mi àlzo` on `alzarsi`): such rows are its forms though they have a space.",
+            ),
+            [],
+          ),
+        }),
+        "How a reflexive verb is found in a sentence where its pronoun changes with the person (`je me lève`, `me levanto`, `mi alzo`): forms spelled from the verb's table, written to the reflexive entry only. A phrase lookup finds them, so the pronoun has to agree with the verb: `me levanta` (he lifts me) stays `levantar`.",
+      ),
+    ),
+    reflexiveSuffix: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          infinitive: doc(
+            Schema.Struct({ ending: Schema.String, reflexive: Schema.String }),
+            "How the reflexive infinitive is spelled from the verb's: Latvian `t` becomes `ties` (`sākt`, `sākties`).",
+          ),
+          rules: doc(
+            Schema.Array(
+              Schema.Struct({
+                tags: strings,
+                ending: Schema.String,
+                reflexive: Schema.String,
+                keepsShared: Schema.optionalKey(Schema.Boolean),
+              }),
+            ),
+            "Each table row with all of `tags` that ends in `ending` gives the reflexive form with `reflexive` in its place; the first rule that fits a row applies, and an empty `ending` adds `reflexive` (`sākam` + `ies`). A row no rule fits gives none. With `keepsShared`, the reflexive gets the form even when another entry has it: Latvian `gribētos` would like is also a case of the participle `gribēts`.",
+          ),
+        }),
+        'A reflexive verb is the verb with a suffix (Latvian `sākt` "to begin", `sākties` "to begin, intransitive": `sākās`, `sākas`; Lithuanian works alike), and Wiktionary has a page for few of them. A verb with a table and no reflexive entry in the dump gets one, "reflexive of sākt" with the verb\'s meanings, found by the forms the rules spell from its table that no other entry has.',
+      ),
+    ),
+    participleDeclension: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          tags: orDefault(
+            doc(
+              strings,
+              "The tags a table's participle row has, all of them (Polish: the masculine singular adjectival participle; German: any participle).",
+            ),
+            ["adjectival", "participle", "masculine", "singular"],
+          ),
+          ending: Schema.String,
+          endings: strings,
+          onlyNew: orDefault(
+            doc(
+              Schema.Boolean,
+              'Add a declined form only where no other entry has it, so a participle Wiktionary lists as an adjective keeps its forms (German `bestehende` stays `bestehend`\'s). Off where those adjectives carry only figurative senses and the verb is needed (Polish `zniszczony` "beat-up" for `zniszczonych` "destroyed").',
+            ),
+            false,
+          ),
+          sharedWithParticiple: orDefault(
+            doc(
+              Schema.Boolean,
+              "With `onlyNew`: a form the participle's own adjective or noun has is added to the verb too, since only another word's form blocks it. French `adopté` \"male adoptee\" has `adoptés`, which is also `adopter`'s, and the noun `arrivée` \"arrival\" is `arrivé` + `e`, so it is `arriver`'s too, while `plus` the adverb stays out of `plu` (of `plaire`) + `s`.",
+            ),
+            false,
+          ),
+        }),
+        "Adjectival participles decline like adjectives, but verb tables list only one form (`wymagany`, `ausgelegt`). A participle row with all of `tags` that ends in `ending` also gets its stem with each of `endings` as forms of the verb (`wymaganego`, `wymaganej`; `ausgelegte`, `ausgelegten`).",
+      ),
+    ),
+    derivedWords: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            kind: doc(
+              Schema.String,
+              "What the rule makes (`verbal noun`, `diminutive`). Of the rules of one kind, only the first that fits a word applies, so a rule for `is` before one for `s` keeps `brālis` from the `s` rule.",
+            ),
+            of: doc(
+              Schema.String,
+              "The part of speech of the base word (`VERB`, `NOUN`), as a UD tag.",
+            ),
+            gender: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The gender the base must have (`Fem`), when the spelling depends on it.",
+              ),
+            ),
+            row: Schema.optionalKey(
+              doc(
+                strings,
+                "The tags of the base's table row the word is spelled from, all of them (`noun-from-verb`). Left out, the word is spelled from the base's lemma.",
+              ),
+            ),
+            ending: doc(
+              Schema.String,
+              "The rule fits a row or lemma ending in this, which is taken off to give the stem (`runāt` - `t` = `runā`).",
+            ),
+            unlessEnding: orDefault(
+              doc(
+                strings,
+                "Endings that keep a row, or for a rule without `row` the lemma, from fitting: Latvian's third person present never ends in `u`, so a headword line that lists only the first person (`runāju`) gives no debitive. Without a table, a Latvian `-st` verb gives no -dams, whose stem may take z (`mest`, `mezdams`).",
+              ),
+              [],
+            ),
+            lastRow: orDefault(
+              doc(
+                Schema.Boolean,
+                "Take the last row that fits, not the first: the headword line lists the present's first person before its third (`palieku`, `paliec`, `paliek`).",
+              ),
+              false,
+            ),
+            prefix: orDefault(
+              doc(
+                Schema.String,
+                'Written before the new word and each of its forms (Latvian `jā`: `jāpaliek` "must stay").',
+              ),
+              "",
+            ),
+            stemRow: Schema.optionalKey(
+              doc(
+                Schema.Struct({ tags: strings, ending: Schema.String }),
+                "The stem comes from this table row instead, with `ending` taken off: Latvian past active participles decline on the stem of the past (`palicis`, `palikuša`, from `paliku`).",
+              ),
+            ),
+            shifts: orDefault(
+              doc(
+                Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
+                "[end, replacement] pairs: a stem ending in `end` ends in `replacement` instead, the first that fits (`roka` -> `roc` + `iņa`; `ēst` -> `ē` + `šana`).",
+              ),
+              [],
+            ),
+            lemma: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The new word is the stem with this (`šana`). Left out, the new word is the row itself (`runājošs`).",
+              ),
+            ),
+            lemmaShifts: orDefault(
+              doc(
+                Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
+                "Like `shifts`, for the new word's lemma only: Latvian `palicis` beside `palikuša`, both from `palik`.",
+              ),
+              [],
+            ),
+            endings: doc(
+              strings,
+              "The new word's forms: the stem with each of these.",
+            ),
+            pos: doc(
+              Schema.String,
+              "The new word's part of speech, as a UD tag.",
+            ),
+            features: orDefault(
+              doc(
+                Schema.Record(Schema.String, Schema.String),
+                'The new word\'s grammar features, by name and value as in `packages/core/src/features.ts`, shown as labels (`{ VerbForm = "Vnoun", Gender = "Fem" }`).',
+              ),
+              {},
+            ),
+            gloss: doc(
+              Schema.String,
+              'The new word\'s sense, before the base\'s lemma, to which the base\'s meanings are added ("verbal noun of" gives "verbal noun of runāt: to speak").',
+            ),
+            meanings: orDefault(
+              doc(
+                Schema.Literals(["brief", "link", "same"]),
+                "How the base's meaning shows. `brief`: one sense, the gloss and the base's short meanings, at most three of five words or fewer, brackets left out, as for every derived sense of the dump (\"-ot form of izmantot: to use, to utilise, to employ\"). `link`: the gloss alone (\"one who does it, from uzvarēt\"). `same`: the base's senses as they are, for a form that means what its base means (`showsBase`). With `brief` and `link` the base's lemma is a link.",
+              ),
+              "brief",
+            ),
+            showsBase: orDefault(
+              doc(
+                Schema.Boolean,
+                "The entry shows the base's headword, found only by the spelled word: a form with its own label rather than a word (Latvian debitive `jāpaliek` shows `palikt` with `deb`).",
+              ),
+              false,
+            ),
+          }),
+        ),
+        "Words spelled from another word by a regular rule, which Wiktionary has few pages for: Latvian verbal nouns (`runāšana` from `runāt`), participles from a verb's table (`runājošs`, `runājis`), diminutives (`zupiņa` from `zupa`). Each gets an entry of its own, with its features as labels and the base's meanings (`meanings`), where the dump has none, found by the forms no other entry has; the base gives those forms up, so it doesn't show twice. Where the dump has the word and its glosses name the base (`domādams` \"participle of domāt\"), that entry gets the features. A rule fits a word of part of speech `of` (and `gender`) whose `row` or lemma ends in `ending`.",
+      ),
+      [],
+    ),
+    declensions: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            pos: doc(Schema.String, "The part of speech, as a UD tag."),
+            gender: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The gender the word must have (`Masc`), where endings depend on it.",
+              ),
+            ),
+            ending: doc(
+              Schema.String,
+              "The rule fits a lemma ending in this, which is taken off to give the stem.",
+            ),
+            endings: doc(
+              strings,
+              "The forms: the stem with each of these. Empty for lemmas whose forms can't be spelled so (Latvian `-is`, which changes its stem).",
+            ),
+          }),
+        ),
+        "Forms of a word whose Wiktionary page has no table, spelled from its lemma, for declensions regular enough to spell (Latvian `arhitektūra`: `arhitektūras`, `arhitektūrā`). The first rule whose `ending` fits applies. A form is added only where no other entry has it.",
+      ),
+      [],
+    ),
+    ownEntryForms: orDefault(
+      doc(
+        strings,
+        'Form glosses that describe a word a reader meets on its own, so the word keeps an entry with its base\'s meaning ("passive of використовувати: to use") instead of only linking to the base. Each item is a set of words, all of which must open the gloss before its "of": `passive` matches "passive of" and "adjectival past passive participle of", `active participle` matches "past active participle of". Ukrainian sets them because its participles are also adjectives (`поширений` "widespread"), which a link to the verb would rank behind it.',
+      ),
+      [],
+    ),
+    pointerWords: orDefault(
+      doc(
+        strings,
+        "Words that may make up the opening of a gloss that only names another word's form, before \"of\" and the linked word: `Yang-vowel form of -어서 (-eoseo)`, `topic-marked form of 나 (na)`, `Post-vowel and post-liquid allomorphic form of -으면`. Every word of the opening must be one of these, compared in lower case. wiktextract reads no `form-of` link there, so without this the reader gets the form's name and not its meaning: the sense becomes a link to the word, as a `form-of` sense is.",
+      ),
+      [],
+    ),
+    readingTags: orDefault(
+      doc(
+        strings,
+        "Form tags that mark a headword's reading in a script the reader can sound out, shown as `pron.reading` where the headword has no ruby: Korean `romanization`, the Revised Romanization (`먹다`: `meokda`). The first form with one of these tags is the reading. Japanese takes its reading from the headword's ruby instead.",
+      ),
+      [],
+    ),
+    otherScriptTags: orDefault(
+      doc(
+        strings,
+        'Form tags that name the word in the language\'s other script, for a language written in two whose dump keeps each word under one: Chinese `Simplified-Chinese`, on the traditional page (`學習` lists `学习`), whose own page is a soft redirect there. Such a form, and a soft redirect of a word written in that script, is the word\'s lemma too, as the lemma is found and ranked, even where the spelling is also a word of its own (`后` "empress", and `后` for `後` "after"). A form also tagged `alternative` is a variant, not the word in the other script.',
+      ),
+      [],
+    ),
+    markedAlternatives: orDefault(
+      doc(
+        Schema.Boolean,
+        'Every alternative form on a headword line is a marked spelling, not a form: it reaches the word only when it reaches nothing else. Chinese lists variant characters there, which are often other words (`悅` "joy" lists `說` "to say" and `兌`).',
+      ),
+      false,
+    ),
+    varieties: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          others: doc(
+            strings,
+            "Tags of varieties a reader of this language doesn't read (Chinese `Cantonese`, `Hokkien`, `Wu`).",
+          ),
+          keep: doc(
+            strings,
+            'Tags that keep a sense with one of `others`: it is used in this language too (`Mandarin`; `literary`, as in "(literary or Hakka) my" for `吾`).',
+          ),
+          later: Schema.optionalKey(
+            doc(
+              strings,
+              "Tags of a variety that is this language but not its main one (Chinese `Taiwanese-Mandarin`): such a sense stays, also with one of `others` (`喬` \"to negotiate\", tagged Hokkien too), after the word's other senses, and an entry of only such senses after the word's other entries.",
+            ),
+          ),
+          laterNotWith: Schema.optionalKey(
+            doc(
+              strings,
+              "Tags of `others` with which a `later` tag doesn't keep a sense: the pair notes a spelling, not a sense (Chinese `Jin`: `著` zhù \"famous\" is tagged Jin and Taiwanese Mandarin, the varieties that spell it so, though `着` doesn't mean it).",
+            ),
+          ),
+        }),
+        "Varieties written under this language's header that its readers don't use: a sense tagged with one of `others` and none of `keep` is dropped, and so is a form tagged with one of `others`. A word left with no sense has no entry (Cantonese `咩`), unlike a historical stage's.",
+      ),
+    ),
+    readingSounds: orDefault(
+      doc(
+        Schema.Array(strings),
+        'Tag sets of the `sounds` that give the headword\'s reading, each a sound\'s whole set of tags (Chinese `["Mandarin", "Pinyin"]`, and the same with `Standard-Chinese`; not `["Mandarin", "Chengdu", "Sichuanese", "Pinyin"]`): their text (`zh_pron`), without a respelling in brackets (`shuō (shuo¹)`), is `pron.reading`, several joined with `, ` (`le, liǎo`).',
+      ),
+      [],
+    ),
+    standardPronTags: orDefault(
+      doc(
+        strings,
+        "Tags the standard pronunciation has, all of them (Chinese `Mandarin`, `Standard-Chinese`), where every sound has tags: a sound without them, or tagged `variant`, is regional, kept only when there is no standard one. Left empty, the standard sound has no tags but `standard`.",
+      ),
+      [],
+    ),
+    glossLabels: orDefault(
+      doc(
+        strings,
+        "Sense tags shown in brackets before the gloss, hyphens as spaces (`(literary) to go`, `(Taiwan) potato`): where the sense is used, which the reader needs to know and the gloss doesn't say.",
+      ),
+      [],
+    ),
+    stressedLemmas: orDefault(
+      doc(
+        Schema.Boolean,
+        "Show the lemma with its stress marks: the headword's `canonical` form, when it spells the same word. Lookups still match unstressed text.",
+      ),
+      false,
+    ),
+    headwordGenders: orDefault(
+      doc(
+        Schema.Boolean,
+        'With `headwordInflections`, an adjective or determiner also has the genders its headword line gives as forms (Italian `bancario`, feminine `bancaria`, `bancari`, `bancarie`), where Wiktionary often has no page for them or only a noun\'s (`piccole` "plural of piccola", a small beer). A noun\'s other gender stays another word (`attore`, `attrice`). Off where most of those forms have pages of their own: a form both reach then opens on the adjective, by dump order (French `journaux` on "daily").',
+      ),
+      false,
+    ),
+    unmarkedStressForms: orDefault(
+      doc(
+        Schema.Boolean,
+        "Forms carry stress marks texts don't write: an accented vowel before another letter of the word (Italian tables write `bisógna`, `dàto`; texts `bisogna`, `dato`). Each such form is also indexed without those marks, unless a form with the same tags is written without any (`vuoi` beside the variant `vòi`). An accent on a word's last letter is spelling and stays (`città`, `perché`).",
+      ),
+      false,
+    ),
+    headwordInflections: orDefault(
+      doc(
+        Schema.Boolean,
+        "A word without an inflection table has the cases and numbers its headword line gives as its forms: French nouns and adjectives have no tables (`structure`, plural `structures`), and Wiktionary often has no page of its own for a regular plural. Off where headword lines also name other words (German `der` for `CIA`).",
+      ),
+      false,
+    ),
+    verbChainsThroughEntries: orDefault(
+      doc(
+        Schema.Boolean,
+        'A verb form\'s chain of links goes on through a word with entries but no verb entry, by that word\'s own verb links: French `partie` is "feminine singular of parti", whose entries are an adjective and a noun and whose verb line is "past participle of partir", so `partie` also reaches `partir`. Otherwise a chain stops at any word with an entry. Off where a participle used as an adjective is mostly read as one: the verb it reaches then ranks with the adjective, and often first (German `naheliegende`, Russian `удаленный`).',
+      ),
+      false,
+    ),
+    supplements: orDefault(
+      doc(
+        Schema.Array(Schema.Literals(SUPPLEMENTS)),
+        "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words.",
+      ),
+      [],
+    ),
+    skippedPos: orDefault(
+      doc(
+        strings,
+        'wiktextract parts of speech whose lines are not imported. Japanese `syllable` is a kana\'s own line ("The hiragana syllable は"), which names no word a reader looks up. `character` is a letter\'s own line ("The third letter of the Russian alphabet"), and `letter-name` a one-letter noun that only names the letter: a beginner clicking `в` or `у` reads them as meanings of the word.',
+      ),
+      [],
+    ),
+    formlessPos: orDefault(
+      doc(
+        strings,
+        "wiktextract parts of speech whose inflection tables are not indexed. Japanese `suffix` lines conjugate endings that the analyzer splits off and finds by their base form (`た`, `ます`), and their tables, Classical forms included, spell short words: `な` as a form of `ず`, `は` of the Old Japanese `ふ`.",
+      ),
+      [],
+    ),
+    historicalTables: orDefault(
+      doc(
+        strings,
+        "Inflection templates whose tables are a historical stage's. A `formlessPos` line indexes its tables when the grammar file lists the word (`ている`), but not when they are all such tables: Japanese `ja-conj-bungo` is the Classical conjugation, and Classical `ず`'s spells `な`, `に`, `ね`, `ぬ`. Their rows give no case (`formGrammar`): Middle Polish `pl-mid-decl-noun` lists `kobietę` as a genitive.",
+      ),
+      [],
+    ),
+    featureTags: orDefault(
+      doc(
+        Schema.Record(
+          Schema.String,
+          Schema.Tuple([FeatureName, Schema.String]),
+        ),
+        'This language\'s wiktextract tags that give a headword feature, besides the shared ones (`masculine`, `perfective`), for a line all of whose senses have the tag: `godan = ["VerbClass", "Godan"]`. They apply to nouns, verbs and adjectives (`-na` on a Japanese な-adjective), not to suffixes, where a tag may mean something else. The value must be one of the feature\'s values in `packages/core/src/features.ts`.',
+      ),
+      {},
+    ),
+    lemmaSuffixes: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        "Head templates whose words a reader learns with something added, by template name: the lemma gets it (`ja-verb-suru` = `する`: the verb on the page `勉強` is `勉強する`, its reading `べんきょうする`), the bare word stays a form, and table forms without the word are dropped (Wiktionary's tables of katakana する-verbs give `し` and `しろ` for `カール`).",
+      ),
+      {},
+    ),
+  }),
+  "How the importer reads this language's wiktextract data.",
+);
+
+export type Supplement = (typeof SUPPLEMENTS)[number];
+
+/**
+ * The file a supplement is read from, by name: `data/raw/<file>` by default,
+ * and the name it is stored as in a dump snapshot, beside the languages'
+ * extracts.
+ */
+export const supplementFile = (name: Supplement, lang: string): string =>
+  name === "jmdict" ? "JMdict_e.gz" : `FrequencyWords-${lang}.txt.gz`;

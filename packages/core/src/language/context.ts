@@ -1,0 +1,217 @@
+import { Schema } from "effect";
+import { strings, doc, orDefault } from "./fields.ts";
+import { Analyzer } from "./analyzer.ts";
+
+export const Context = doc(
+  Schema.Struct({
+    verbBracket: orDefault(
+      doc(
+        Schema.Boolean,
+        "The rest of a verb phrase goes to the end of the clause (German `tritt morgen in Kraft`).",
+      ),
+      false,
+    ),
+    hyphenWords: orDefault(
+      doc(
+        Schema.Boolean,
+        "Some words are hyphen-joined parts (`что-нибудь`), which the segmenter splits; with context the parts are joined back into one word.",
+      ),
+      false,
+    ),
+    reflexive: Schema.optionalKey(
+      doc(
+        Schema.String,
+        "The reflexive pronoun phrases are written with (German `sich` in `sich vorstellen`), which stands for any of `reflexives` in a sentence (`ich stelle mich vor`).",
+      ),
+    ),
+    reflexives: orDefault(
+      doc(strings, "Reflexive pronouns a phrase's `reflexive` stands for."),
+      [],
+    ),
+    reflexiveSubjects: orDefault(
+      doc(
+        Schema.Record(Schema.String, strings),
+        "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`). An elided subject (French `j'`) counts in the word it is written onto (`j'en ai marre et me lève`). Without `reflexive`, where a reflexive's forms spell the person's pronoun, a verb phrase opening with one of these needs its subject alike (French `me lève`: `je me lève`, not `il me lève`).",
+      ),
+      {},
+    ),
+    cliticClimbing: orDefault(
+      doc(
+        strings,
+        "Verbs whose pronoun may belong to the infinitive after them (Spanish `te puedes encontrar`, `me voy a dar una ducha`), each with the word that comes before the infinitive, if any (`poder`, `ir a`). A reflexive's form that ends in a form of one (`te puedes`, of `poderse`) is no match where its infinitive follows. Another verb keeps its pronoun (`me levanto a comer` is `levantarse`).",
+      ),
+      [],
+    ),
+    causatives: orDefault(
+      doc(
+        strings,
+        'Verbs that make or let the infinitive after them happen, or perceive it (Italian `fare`, `lasciare`, `sentire`): with a pronoun other than `impersonal.pronoun`, the pronoun is the infinitive\'s doer (`ti fa addormentare`, "it makes you fall asleep", not `farsi`), so `cliticClimbing` holds for them; with that pronoun they are the reflexive (`si fece sentire`, `farsi`).',
+      ),
+      [],
+    ),
+    imperativeReflexives: orDefault(
+      doc(
+        strings,
+        "Of `reflexiveSubjects`, those that stand for `reflexive` without their subject when the verb opens the clause, as an imperative's does (`Freu dich!`).",
+      ),
+      [],
+    ),
+    preverbalNegation: orDefault(
+      doc(
+        strings,
+        "The negation standing before a verb and its object pronouns (French `ne`, `n'`). A part of the clause opening with a conjunction, it and a reflexive pronoun shares the subject before it (`je mange et ne me lève pas`), and a clause opening with it, one of `imperativeReflexives` and a verb is an imperative (`Ne te lève pas !`).",
+      ),
+      [],
+    ),
+    imperativeStem: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pronouns: doc(
+            strings,
+            "Of `imperativeReflexives`, those whose imperative is the verb's stem, with or without `-e` (`freu dich`, `halt dich fest`).",
+          ),
+          infinitiveEndings: doc(
+            strings,
+            "Endings an infinitive drops to give the stem (`en` of `freuen`), longest first.",
+          ),
+          notEndings: doc(
+            strings,
+            "Endings that, added to the stem, make a statement or question and no imperative (`t`: `Freut dich das?`).",
+          ),
+        }),
+        "How an imperative with one of `pronouns` is told from a verb that only opens a question.",
+      ),
+    ),
+    impersonal: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pronoun: doc(
+            Schema.String,
+            "The third-person reflexive pronoun that also makes a verb impersonal or passive (Spanish `se`, Italian `si`).",
+          ),
+          markers: doc(
+            strings,
+            "Words that, right after the verb, mark it impersonal (`que`: `se dice que`, `se estima que`).",
+          ),
+          elided: Schema.optionalKey(
+            doc(
+              Schema.String,
+              "`pronoun` as written onto a verb starting with a vowel (French `s'`: `ça s'achète`).",
+            ),
+          ),
+          subjects: orDefault(
+            doc(
+              strings,
+              "Subject pronouns that, before the pronoun in its clause, make it the subject's own reflexive (`ella se acuerda que`, `ella ya se acuerda que`).",
+            ),
+            [],
+          ),
+          label: doc(
+            Schema.String,
+            "The label the plain verb gets where its reflexive's form opens with `pronoun` (`impersonal se`): the pronoun may mean people in general, or that something is done (`se venden casas`). Explained in `labels.toml`.",
+          ),
+        }),
+        'A reflexive verb\'s form opening with `pronoun` is no match where one of `markers` follows it and no subject or content word stands before it (`se dice que` is "it is said that", not `decirse`): the plain verb comes first, the reflexive after it. Wherever such a form matches, the plain verb gets `label`.',
+      ),
+    ),
+    negation: Schema.optionalKey(
+      doc(
+        Schema.String,
+        "The particle that negates a verb, where negation changes the case of the verb's object (`не имеет значения` for `иметь значение`).",
+      ),
+    ),
+    maxGap: orDefault(
+      doc(
+        Schema.Int,
+        "Words allowed between a verb and the rest of its phrase.",
+      ),
+      1,
+    ),
+    separableVerbs: orDefault(
+      doc(
+        Schema.Boolean,
+        "Separable verbs: the finite verb with its particle at the end of the clause (`fand ... statt` -> `stattfinden`).",
+      ),
+      false,
+    ),
+    clauseConjunctions: orDefault(
+      doc(
+        strings,
+        "Conjunctions that end a clause without punctuation, where the verb bracket and separable verbs look for the clause's end, and a reflexive pronoun for its subject (`reflexiveSubjects`).",
+      ),
+      [],
+    ),
+    participleStemEndings: orDefault(
+      doc(
+        strings,
+        "With `separableVerbs`: what a verb's participle ends in before an adjective ending (`import.participleDeclension.endings`), so a declined participle counts as an adjective (`befestigt` + `en`) and a past form (`stand` + `en`) doesn't. A comma between two adjectives with the same ending is a list's, inside the clause (`lassen sich in isolierten, befestigten Außenposten nieder`).",
+      ),
+      [],
+    ),
+    reflexiveParticles: orDefault(
+      doc(
+        strings,
+        "Words that make a verb reflexive (`się` in `bawić się`). In a verb phrase they may stand on either side of the verb, apart from it, though they are no content word (`Dobrze się bawię`).",
+      ),
+      [],
+    ),
+    capitalNouns: orDefault(
+      doc(
+        Schema.Boolean,
+        "Nouns are written with a capital letter (German), so a capitalised word of two or more letters inside a sentence ranks entries with a capitalised lemma first (`In wenigen Tagen`: `der Tag` before `tagen`).",
+      ),
+      false,
+    ),
+    nominalizers: orDefault(
+      doc(
+        strings,
+        "With `capitalNouns`: words after which a capitalised infinitive is likely the verb used as a noun (`zum Binden`, `das Tragen`), so the verb keeps its place among the capitalised lemmas.",
+      ),
+      [],
+    ),
+    contractions: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        "Forms a phrase's last word takes when it merges with the word after it, by form: a preposition with the article (French `du` for `de`, so `à partir du siècle` is `à partir de`; Spanish `del` for `de`), or an elided word written onto the next one, keyed by its apostrophe form, which stands for any word starting with it (`qu'` for `que`: `parce qu'il` is `parce que`).",
+      ),
+      {},
+    ),
+    verbAfter: orDefault(
+      doc(
+        strings,
+        "Words a verb follows (subject and object pronouns, the negation): after one, in its clause, a word's one-word verb and auxiliary entries come before its others (French `je passe` opens on `passer`, not the noun `passe`), a verb whose lemma is the word itself after the verbs it is a form of (`dire` before `dit` \"called\"). With `elision`, an elided word counts in either place: the host of `n'oublie` follows `n'`, and the word after `qu'il` follows `il`.",
+      ),
+      [],
+    ),
+    verbBeforeJoined: orDefault(
+      doc(
+        strings,
+        "Words a hyphen joins to the verb before them (French inverted subjects and imperative objects: `dit-il`, `donne-moi`, `vas-y`): before one, a word's verb and auxiliary entries come before its others, as after `verbAfter`.",
+      ),
+      [],
+    ),
+    noVerbAfter: orDefault(
+      doc(
+        strings,
+        "Words no verb follows (determiners that are never a pronoun: French `des`, `ces`, `mon`): after one, in its clause, a word's one-word verb entries come after its others (`des mesures` opens on the noun, not `mesurer`).",
+      ),
+      [],
+    ),
+    participleEndings: orDefault(
+      doc(
+        strings,
+        "Endings of past participles (French `é`, `i`, `it`). After a word that can be an auxiliary (it has an `AUX` entry), with at most two adverbs between, a word shaped like a past participle of a verb it is a form of shows that verb before its first noun entry, passing no adjective or adverb (`elle est partie`: `partir` before `partie` \"part\"). Shaped like one: the word, with one of `import.participleDeclension.endings` or nothing taken off, ends in one of these and is itself a form of that verb, so `j'ai envie` keeps the noun (`envi` is no form of `envier`). These hints apply with `context` only, to the word's own entries: a participle after an auxiliary first, then a verb after `verbAfter` or before `verbBeforeJoined`, then `noVerbAfter`.",
+      ),
+      [],
+    ),
+    abbreviationLeads: orDefault(
+      doc(
+        strings,
+        "Words that may stand before an abbreviation as part of it (`и` in `и т. д.`).",
+      ),
+      [],
+    ),
+    analyzer: Schema.optionalKey(Analyzer),
+  }),
+  "What the sentence around a word (`context`) adds to its lookup.",
+);
