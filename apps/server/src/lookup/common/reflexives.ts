@@ -10,6 +10,7 @@ type Rules = Pick<
   | "reflexives"
   | "reflexiveSubjects"
   | "imperativeReflexives"
+  | "preverbalNegation"
   | "imperativeStem"
 >;
 
@@ -36,13 +37,34 @@ export const partOf = (
   return [start, end];
 };
 
+/** The word at `at`, or the one after it where it is `preverbalNegation`. */
+const afterNegation = (
+  tokens: ReadonlyArray<Token>,
+  rules: Rules,
+  at: number,
+): number =>
+  tokens[at] !== undefined && rules.preverbalNegation.has(tokens[at]!.key)
+    ? at + 1
+    : at;
+
+/**
+ * The context word `key` is `subject`, or that elided subject written onto
+ * another word (`j'` in `j'en`, `j'ai`).
+ */
+const isSubject = (subjects: ReadonlySet<string>, key: string): boolean =>
+  subjects.has(key) ||
+  [...subjects].some(
+    (subject) =>
+      subject.endsWith("'") && key.startsWith(subject) && key !== subject,
+  );
+
 /**
  * Where the subject of the word at `i` may stand: its part of the clause
  * (`partOf`), and where that part opens with a conjunction and its verb or
  * a reflexive pronoun, the part before it too, whose subject it shares
  * (`ich stehe auf und freue mich`, `dass ich komme und mir keine Sorgen
- * mache`, `je me lève et me douche`; not `ich mache das und das freut
- * mich`).
+ * mache`, `je me lève et (ne) me douche (pas)`; not `ich mache das und das
+ * freut mich`).
  */
 const subjectPart = (
   tokens: ReadonlyArray<Token>,
@@ -51,16 +73,20 @@ const subjectPart = (
   i: number,
 ): readonly [number, number] => {
   let [start, end] = partOf(tokens, rules.conjunctions, i);
-  const shares = (next: Token | undefined) =>
-    next !== undefined &&
-    (info(next.key).verb ||
-      rules.reflexives?.has(next.key) === true ||
-      rules.reflexiveSubjects.has(next.key));
+  const shares = (at: number) => {
+    const next = tokens[afterNegation(tokens, rules, at)];
+    return (
+      next !== undefined &&
+      (info(next.key).verb ||
+        rules.reflexives?.has(next.key) === true ||
+        rules.reflexiveSubjects.has(next.key))
+    );
+  };
   while (
     start > 0 &&
     !tokens[start]!.breakBefore &&
     rules.conjunctions.has(tokens[start]!.key) &&
-    shares(tokens[start + 1])
+    shares(start + 1)
   ) {
     [start] = partOf(tokens, rules.conjunctions, start - 1);
   }
@@ -95,7 +121,8 @@ const notImperative = (
  * freue mich`, not `das freut mich`), or one an imperative takes, with the
  * imperative opening the parts that share a subject (`Freu dich!`, `Setz
  * dich und freu dich!`; not `Freut dich das?`, nor `ich habe das gesehen
- * und habe an dich gedacht`).
+ * und habe an dich gedacht`), or with the negation and it opening them
+ * (`Ne te lève pas !`).
  */
 export const reflexiveAgrees = (
   tokens: ReadonlyArray<Token>,
@@ -108,15 +135,27 @@ export const reflexiveAgrees = (
   if (subjects === undefined) return true;
   const [start, end] = subjectPart(tokens, info, rules, at);
   for (let i = start; i <= end; i++) {
-    if (subjects.has(tokens[i]!.key)) return true;
+    if (isSubject(subjects, tokens[i]!.key)) return true;
   }
   if (!rules.imperativeReflexives.has(key)) return false;
   const first = rules.conjunctions.has(tokens[start]!.key) ? start + 1 : start;
+  // A negative imperative opens with the negation and the pronoun (`Ne te
+  // lève pas !`).
+  const pronounAt = afterNegation(tokens, rules, first);
+  if (pronounAt > first && pronounAt === at) {
+    const next = tokens[at + 1];
+    return next !== undefined && !next.breakBefore && info(next.key).verb;
+  }
   const verb = tokens[first];
+  // An imperative has no subject (`comme je te disais` is no imperative).
+  const anySubject = new Set(
+    [...rules.reflexiveSubjects.values()].flatMap((s) => [...s]),
+  );
   return (
     first < at &&
     verb !== undefined &&
     info(verb.key).verb &&
-    !notImperative(rules, info, verb.key, key)
+    !notImperative(rules, info, verb.key, key) &&
+    !tokens.slice(first + 1, at).some((t) => isSubject(anySubject, t.key))
   );
 };

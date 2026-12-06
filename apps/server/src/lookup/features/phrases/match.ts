@@ -27,6 +27,8 @@ type Matcher = {
   readonly reflexiveSubjects: ReadonlyMap<string, ReadonlySet<string>>;
   /** Of those, the ones an imperative opening the clause takes alone. */
   readonly imperativeReflexives: ReadonlySet<string>;
+  /** The negation before a verb and its object pronouns (`context.preverbalNegation`). */
+  readonly preverbalNegation: ReadonlySet<string>;
   /** How such an imperative is told from a question (`context.imperativeStem`). */
   readonly imperativeStem:
     | {

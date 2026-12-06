@@ -69,7 +69,11 @@ export const french = dictionary([
   ["passer", "VERB", ["passe"], ["to pass"]],
   ["dit", "NOUN", [], ["a saying"]],
   ["dit", "VERB", [], ["called"]],
-  ["dire", "VERB", ["dit"], ["to say"]],
+  ["dire", "VERB", ["dit", "disais"], ["to say"]],
+  ["se dire", "VERB", ["dire", "disais", "te disais"], ["to tell oneself"]],
+  // Wiktionary has a verb with the form comme
+  ["comme", "CCONJ", [], ["as, like"]],
+  ["commer", "VERB", ["comme"], ["to comb (dialectal)"]],
   ["donne", "NOUN", [], ["deal (cards)"]],
   ["donner", "VERB", ["donne"], ["to give"]],
   ["oublie", "NOUN", [], ["wafer"]],

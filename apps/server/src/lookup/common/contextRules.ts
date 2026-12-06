@@ -19,6 +19,8 @@ export type ContextRules = {
   readonly reflexiveSubjects: ReadonlyMap<string, ReadonlySet<string>>;
   /** Of those, the ones an imperative takes without a subject (`context.imperativeReflexives`). */
   readonly imperativeReflexives: ReadonlySet<string>;
+  /** The negation before a verb and its object pronouns (`context.preverbalNegation`). */
+  readonly preverbalNegation: ReadonlySet<string>;
   /** How an imperative with one of its pronouns is told from a question (`context.imperativeStem`). */
   readonly imperativeStem:
     | {
@@ -108,6 +110,7 @@ export const contextRules = (language: Language): ContextRules => {
       ]),
     ),
     imperativeReflexives: new Set(context.imperativeReflexives.map(lookupKey)),
+    preverbalNegation: new Set(context.preverbalNegation.map(lookupKey)),
     imperativeStem:
       context.imperativeStem === undefined
         ? undefined

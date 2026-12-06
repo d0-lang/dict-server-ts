@@ -57,6 +57,7 @@ describe("language records", () => {
       cliticClimbing: [],
       causatives: [],
       imperativeReflexives: [],
+      preverbalNegation: [],
       maxGap: 1,
       separableVerbs: false,
       clauseConjunctions: [],

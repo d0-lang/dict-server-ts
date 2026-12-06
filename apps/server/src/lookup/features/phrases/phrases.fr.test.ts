@@ -139,6 +139,14 @@ describe("reflexive verbs", () => {
       // the part after et shares its subject, unless it has its own
       ["lève", "Je mange et me lève.", "se lever"],
       ["lève", "Je mange et il me lève.", "lever"],
+      ["lève", "Je mange et ne me lève pas.", "se lever"],
+      ["lève", "Il ne me lève pas.", "lever"],
+      // an elided je, written onto the next word
+      ["lève", "J'en ai marre et me lève.", "se lever"],
+      // a negative imperative takes te alone; me is its object
+      ["lève", "Ne te lève pas !", "se lever"],
+      ["laisse", "Ne me laisse pas.", "laisser"],
+      ["disais", "Comme je te disais.", "dire"],
       // me is the infinitive's: a form with me stays together
       ["peux", "Je peux me rappeler.", "pouvoir"],
     ] as const) {

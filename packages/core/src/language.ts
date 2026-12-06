@@ -529,7 +529,7 @@ const Context = doc(
     reflexiveSubjects: orDefault(
       doc(
         Schema.Record(Schema.String, strings),
-        "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`). Without `reflexive`, where a reflexive's forms spell the person's pronoun, a verb phrase opening with one of these needs its subject alike (French `me lève`: `je me lève`, not `il me lève`).",
+        "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`). An elided subject (French `j'`) counts in the word it is written onto (`j'en ai marre et me lève`). Without `reflexive`, where a reflexive's forms spell the person's pronoun, a verb phrase opening with one of these needs its subject alike (French `me lève`: `je me lève`, not `il me lève`).",
       ),
       {},
     ),
@@ -551,6 +551,13 @@ const Context = doc(
       doc(
         strings,
         "Of `reflexiveSubjects`, those that stand for `reflexive` without their subject when the verb opens the clause, as an imperative's does (`Freu dich!`).",
+      ),
+      [],
+    ),
+    preverbalNegation: orDefault(
+      doc(
+        strings,
+        "The negation standing before a verb and its object pronouns (French `ne`, `n'`). A part of the clause opening with a conjunction, it and a reflexive pronoun shares the subject before it (`je mange et ne me lève pas`), and a clause opening with it, one of `imperativeReflexives` and a verb is an imperative (`Ne te lève pas !`).",
       ),
       [],
     ),
