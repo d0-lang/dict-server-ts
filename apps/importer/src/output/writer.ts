@@ -156,10 +156,11 @@ export const makeWriter = (
   sqlite.run(`CREATE TEMP TABLE reflexive_own (
     form TEXT NOT NULL,
     verb TEXT NOT NULL,
-    PRIMARY KEY (form, verb)
+    etymology INTEGER NOT NULL,
+    PRIMARY KEY (form, verb, etymology)
   ) WITHOUT ROWID`);
   const insertReflexiveOwn = sqlite.prepare(
-    "INSERT OR IGNORE INTO reflexive_own (form, verb) VALUES (?, ?)",
+    "INSERT OR IGNORE INTO reflexive_own (form, verb, etymology) VALUES (?, ?, ?)",
   );
   // Each reflexive entry's verb, by `lookupKey` (`creerse` -> `creer`): word
   // counts give the verb the forms they share (`addFrequencies`).
@@ -431,7 +432,11 @@ export const makeWriter = (
     for (const form of entry.reflexiveForms ?? []) {
       insertForm.run(form, state.id, FormSource.Inflection);
       if (entry.reflexiveOf !== undefined) {
-        insertReflexiveOwn.run(form, lookupKey(entry.reflexiveOf));
+        insertReflexiveOwn.run(
+          form,
+          lookupKey(entry.reflexiveOf),
+          entry.etymology,
+        );
       }
     }
     for (const form of entry.verbalNouns) {
@@ -968,9 +973,10 @@ export const makeWriter = (
    */
   /**
    * A reflexive's own forms with its pronoun (`reflexive_own`: `levántate`)
-   * are not its verb's, whichever line or pass gave them to it. Forms the
-   * two readings share (`levantándote`, `levantarte`) are not listed there,
-   * so they stay on both.
+   * are not its verb's, whichever line or pass gave them to it: the verb of
+   * its page and etymology, not another verb spelled alike. Forms the two
+   * readings share (`levantándote`, `levantarte`) are not listed there, so
+   * they stay on both.
    */
   const takeReflexiveOwnForms = () => {
     sqlite.run(
@@ -979,6 +985,7 @@ export const makeWriter = (
            SELECT r.form, e.id FROM reflexive_own r
            JOIN forms l ON l.form = r.verb AND l.source = ${FormSource.Lemma}
            JOIN entries e ON e.id = l.entry_id AND e.pos = 'VERB'
+             AND e.etymology = r.etymology
            WHERE e.id NOT IN (SELECT value FROM json_each(?1))
          )`,
       [JSON.stringify([...reflexiveVerbs.keys()])],

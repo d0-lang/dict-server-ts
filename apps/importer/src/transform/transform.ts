@@ -827,15 +827,65 @@ const BARE_REFLEXIVE = /^(?:(?:dative|accusative) )?reflexive$/u;
  * or of a word that is no verb.
  * A label that also names a valency means the plain verb too, and so does
  * "often reflexive".
+ *
+ * The first label on the path from the parent sense that says either
+ * decides: a child's where its parent's says nothing (`to dress` >
+ * `(reflexive) to get dressed`), and only for a particle a parent sense of
+ * the page has (`pageParticles`). Alone, such a child makes a poor entry
+ * (`venir` > `(reflexive, colloquial) to orgasm` would be all `venirse`
+ * says, `te vienes conmigo` its first reading). A child going against its
+ * parent is mostly a dialect's (Polish `bać się` > `(intransitive, Kalisz)
+ * synonym of bać się`), so it stays with its parent.
  */
 const reflexiveParticle = (
   rules: LanguageRules,
   sense: WiktextractSense,
   verb: boolean,
+  pageParticles: ReadonlySet<string>,
 ): string | undefined => {
-  const label = /^\(([^)]*)\)/u.exec(sense.raw_glosses?.[0] ?? "")?.[1];
-  // "(transitive, reflexive with się) to guard": the plain verb means it too.
-  if (label === undefined || VALENCY.test(label)) return undefined;
+  const [parent, ...children] = sense.raw_glosses ?? [];
+  const own =
+    parent === undefined ? undefined : labelParticle(rules, parent, verb);
+  if (own !== undefined) return own === PLAIN ? undefined : own;
+  for (const gloss of children) {
+    const said = labelParticle(rules, gloss, verb);
+    if (said === undefined) continue;
+    return said !== PLAIN && pageParticles.has(said) ? said : undefined;
+  }
+  return undefined;
+};
+
+/** The particles the parent senses of a page are labelled with. */
+const parentParticles = (
+  rules: LanguageRules,
+  senses: ReadonlyArray<WiktextractSense>,
+  verb: boolean,
+): ReadonlySet<string> =>
+  new Set(
+    senses.flatMap((sense) => {
+      const parent = sense.raw_glosses?.[0];
+      const said =
+        parent === undefined ? undefined : labelParticle(rules, parent, verb);
+      return typeof said === "string" ? [said] : [];
+    }),
+  );
+
+/** A label that makes a sense the plain verb's (`transitive`). */
+const PLAIN = Symbol("plain");
+
+/**
+ * What a gloss's label says: the particle of a reflexive sense, `PLAIN` for
+ * a valency ("(transitive, reflexive with się) to guard": the plain verb
+ * means it too), or undefined for a label saying neither, or none.
+ */
+const labelParticle = (
+  rules: LanguageRules,
+  gloss: string,
+  verb: boolean,
+): string | typeof PLAIN | undefined => {
+  const label = /^\(([^)]*)\)/u.exec(gloss)?.[1];
+  if (label === undefined) return undefined;
+  if (VALENCY.test(label)) return PLAIN;
   const named = /(?:^|,\s*)reflexive with (\p{L}+)(?:,|$)/u.exec(label)?.[1];
   // Of another word, "reflexive" says what it goes with (German `bei`
   // "(formal, reflexive) with, on"), not that it is a reflexive verb.
@@ -1153,12 +1203,17 @@ export const transformEntry = (
     { senses: ReturnType<typeof makeSenseGroups>; derived: Array<DerivedSense> }
   >();
 
+  const isVerb = toUdPos(raw.pos) === "VERB";
+  const pageParticles =
+    rules.reflexive === undefined
+      ? new Set<string>()
+      : parentParticles(rules, raw.senses ?? [], isVerb);
   for (const sense of raw.senses ?? []) {
     const outcome = classifySense(rules, lemma, sense);
     const named =
       rules.reflexive === undefined
         ? undefined
-        : reflexiveParticle(rules, sense, toUdPos(raw.pos) === "VERB");
+        : reflexiveParticle(rules, sense, isVerb, pageParticles);
     const particle =
       named !== undefined && hasReflexiveParticle(rules, lemma, named)
         ? undefined
@@ -1342,7 +1397,6 @@ export const transformEntry = (
   const noElision =
     rules.reflexiveForms?.noElisionCategory !== undefined &&
     categoryNames(raw).includes(rules.reflexiveForms.noElisionCategory);
-  const isVerb = toUdPos(raw.pos) === "VERB";
   const reflexivePage = isVerb && reflexivePageVerb(rules, lemma) !== undefined;
   const hasReflexive = [...reflexive.values()].some(
     (own) => own.senses.groups.size > 0,

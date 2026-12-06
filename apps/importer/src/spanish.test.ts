@@ -141,6 +141,18 @@ const SPLIT = [
   },
 ].map((line) => JSON.stringify({ lang_code: "es", ...line }));
 
+/** The reflexive's verb, and a verb spelled alike of another etymology. */
+const HOMOGRAPHS = [
+  { ...JSON.parse(SPLIT[1]!), etymology_number: 1 },
+  {
+    word: "levantar",
+    pos: "verb",
+    etymology_number: 2,
+    forms: LEVANTAR_FORMS,
+    senses: [{ glosses: ["to lift (another word)"] }],
+  },
+].map((line) => JSON.stringify({ lang_code: "es", ...line }));
+
 const lemmasOf = (db: Database, form: string) =>
   db
     .query<{ lemma: string }, [string]>(
@@ -182,8 +194,18 @@ describe("Spanish import of a verb with reflexive senses", () => {
             "levantar",
             "levantarse",
           ]);
-          assert.include(lemmasOf(db, "levantarte"), "levantar");
+          assert.sameMembers(lemmasOf(db, "levantarte"), [
+            "levantar",
+            "levantarse",
+          ]);
         }).pipe(Effect.scoped),
     );
   }
+
+  it.effect("leaves a verb of another etymology its own forms", () =>
+    Effect.gen(function* () {
+      const db = yield* importLines(HOMOGRAPHS);
+      assert.sameMembers(lemmasOf(db, "levántate"), ["levantarse", "levantar"]);
+    }).pipe(Effect.scoped),
+  );
 });

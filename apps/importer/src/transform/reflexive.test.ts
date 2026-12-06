@@ -396,6 +396,71 @@ describe("reflexive senses labelled only `reflexive`", () => {
     assert.notInclude(own, "me levanto");
   });
 
+  it("follow their parent sense's label, else their own, for a particle the page has", () => {
+    const anziehen = transformEntry(de, {
+      ...verb("de", "anziehen", []),
+      senses: [
+        { glosses: ["to put on"], raw_glosses: ["(transitive) to put on"] },
+        // labelled under an unlabelled parent
+        {
+          glosses: ["to put on", "to get dressed"],
+          raw_glosses: ["to put on", "(reflexive) to get dressed"],
+        },
+        // a reflexive parent with a child saying nothing of either
+        {
+          glosses: ["to dress", "to dress up"],
+          raw_glosses: ["(reflexive) to dress", "(figurative) to dress up"],
+        },
+        // a child going against its parent stays with it
+        {
+          glosses: ["to clothe oneself", "to dress someone"],
+          raw_glosses: [
+            "(reflexive) to clothe oneself",
+            "(transitive) to dress someone",
+          ],
+        },
+        {
+          glosses: ["to attract", "to attract oneself"],
+          raw_glosses: [
+            "(transitive) to attract",
+            "(reflexive) to attract oneself",
+          ],
+        },
+      ],
+    });
+    assert.deepStrictEqual(
+      anziehen.entry?.senses.map((s) => s.glosses.at(-1)),
+      ["to put on", "to attract oneself"],
+    );
+    assert.deepStrictEqual(
+      anziehen.reflexiveEntries?.map((e) => [
+        e.lemma,
+        e.senses.map((s) => s.glosses.at(-1)),
+      ]),
+      [
+        [
+          "sich anziehen",
+          ["to get dressed", "to dress up", "to dress someone"],
+        ],
+      ],
+    );
+    // No parent sense is reflexive: a child alone makes no entry.
+    const venir = transformEntry(es, {
+      ...verb("es", "venir", []),
+      senses: [
+        { glosses: ["to come"], raw_glosses: ["(intransitive) to come"] },
+        {
+          glosses: ["Figurative senses.", "to orgasm"],
+          raw_glosses: [
+            "Figurative senses.",
+            "(reflexive, colloquial) to orgasm",
+          ],
+        },
+      ],
+    });
+    assert.isUndefined(venir.reflexiveEntries);
+  });
+
   it("become `sich` entries in German, with the verb's forms", () => {
     const freuen = transformEntry(
       de,
