@@ -153,6 +153,28 @@ const HOMOGRAPHS = [
   },
 ].map((line) => JSON.stringify({ lang_code: "es", ...line }));
 
+/** The same, the other verb with no table: `levántate` reaches it by its page's link. */
+const HOMOGRAPH_LINKED = [
+  { ...JSON.parse(SPLIT[1]!), etymology_number: 1 },
+  {
+    word: "levantar",
+    pos: "verb",
+    etymology_number: 2,
+    senses: [{ glosses: ["to lift (another word)"] }],
+  },
+  JSON.parse(LINES[1]!),
+].map((line) => JSON.stringify({ lang_code: "es", ...line }));
+
+/** The etymology of each entry `form` reaches, by lemma. */
+const etymologiesOf = (db: Database, form: string) =>
+  db
+    .query<{ lemma: string; etymology: number }, [string]>(
+      `SELECT e.lemma, e.etymology FROM forms f JOIN entries e ON e.id = f.entry_id
+       WHERE f.form = ? ORDER BY e.lemma, e.etymology`,
+    )
+    .all(form)
+    .map((row) => `${row.lemma} ${row.etymology}`);
+
 const lemmasOf = (db: Database, form: string) =>
   db
     .query<{ lemma: string }, [string]>(
@@ -201,6 +223,16 @@ describe("Spanish import of a verb with reflexive senses", () => {
         }).pipe(Effect.scoped),
     );
   }
+
+  it.effect("leaves a verb of another etymology the forms its links give", () =>
+    Effect.gen(function* () {
+      const db = yield* importLines(HOMOGRAPH_LINKED);
+      assert.deepStrictEqual(etymologiesOf(db, "levántate"), [
+        "levantar 2",
+        "levantarse 1",
+      ]);
+    }).pipe(Effect.scoped),
+  );
 
   it.effect("leaves a verb of another etymology its own forms", () =>
     Effect.gen(function* () {

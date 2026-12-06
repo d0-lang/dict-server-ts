@@ -25,9 +25,9 @@ export type TokenInfo = {
   /** The form is itself the lemma of a verb, so it can be a phrase's verb. */
   readonly verbLemma: boolean;
   /**
-   * The form is a verb's lemma and no other verb's inflected form, so an
-   * infinitive: `ridere`, `levantar` (also `levantarse`'s), not `devi` or
-   * `está`, which grammar lines give entries of their own (`isInfinitive`).
+   * The form is a verb's lemma from Wiktionary, so an infinitive: `ridere`,
+   * `levantar`, not `devi` or `está`, which grammar lines give entries of
+   * their own (`isInfinitive`).
    */
   readonly infinitive: boolean;
   /** The form can be a conjunction (`что`, `как`, `dass`). */
@@ -141,20 +141,17 @@ const isVerbRow = (row: FormRow) => row.pos === "VERB" || row.pos === "AUX";
 
 /**
  * `TokenInfo.infinitive`: a verb's lemma from Wiktionary (`notare`, though
- * also a form of `nuotare`), or a grammar line's that is no other verb's
- * form (`devi`, `está` are `dovere`'s, `estar`'s; `levantar` is
- * `levantarse`'s too, its own reflexive).
+ * also a form of `nuotare`; `levantar`, also `levantarse`'s). A grammar
+ * line's verb is a finite form (`devi`, `fa`, `está`), which it gives an
+ * entry of its own.
  */
-const isInfinitive = (rows: ReadonlyArray<FormRow>, key: string): boolean => {
-  const own = rows.filter(
-    (row) => isVerbRow(row) && lookupKey(row.lemma) === key,
+const isInfinitive = (rows: ReadonlyArray<FormRow>, key: string): boolean =>
+  rows.some(
+    (row) =>
+      isVerbRow(row) &&
+      lookupKey(row.lemma) === key &&
+      row.sourcePos !== GRAMMAR_SOURCE_POS,
   );
-  if (own.length === 0) return false;
-  if (own.some((row) => row.sourcePos !== GRAMMAR_SOURCE_POS)) return true;
-  return !rows.some(
-    (row) => isVerbRow(row) && !lookupKey(row.lemma).includes(key),
-  );
-};
 
 /** `TokenInfo` per word and capitalisation, cached for one lookup. */
 export const tokenInfos = (db: DictionaryDb) => {

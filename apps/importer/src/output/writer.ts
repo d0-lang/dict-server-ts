@@ -971,10 +971,19 @@ export const makeWriter = (
    * The forms reflexives get whatever else has them (`gribētos` "would like",
    * also a case of `gribēts`), once the spelled words have theirs.
    */
+  const addSharedForms = sqlite.transaction(() => {
+    for (const { lemma, form } of sharedForms) {
+      for (const id of baseIds(lemma, "VERB")) {
+        insertForm.run(form, id, FormSource.Inflection);
+      }
+    }
+  });
+
   /**
    * A reflexive's own forms with its pronoun (`reflexive_own`: `levántate`)
-   * are not its verb's, whichever line or pass gave them to it: the verb of
-   * its page and etymology, not another verb spelled alike. Forms the two
+   * are not its verb's, whichever line, pass or form-of link gave them to
+   * it: the verb of its page and etymology, not another verb spelled alike,
+   * which keeps them (a link resolves to every etymology). Forms the two
    * readings share (`levantándote`, `levantarte`) are not listed there, so
    * they stay on both.
    */
@@ -992,14 +1001,6 @@ export const makeWriter = (
     );
     sqlite.run("DROP TABLE reflexive_own");
   };
-
-  const addSharedForms = sqlite.transaction(() => {
-    for (const { lemma, form } of sharedForms) {
-      for (const id of baseIds(lemma, "VERB")) {
-        insertForm.run(form, id, FormSource.Inflection);
-      }
-    }
-  });
 
   /**
    * Out-of-use entries give up again what the spellings added last (`ёлка` ->
@@ -1105,8 +1106,6 @@ export const makeWriter = (
     writeSuffixReflexives();
     writeDerivedWords();
     addSharedForms();
-    sqlite.run(`DELETE FROM form_of_pending
-      WHERE (form, lemma) IN (SELECT form, verb FROM reflexive_own)`);
     // The word in the other script is a lemma before any link resolves, so a
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);

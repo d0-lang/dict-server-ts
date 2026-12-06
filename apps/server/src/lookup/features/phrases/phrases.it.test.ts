@@ -75,6 +75,11 @@ describe("reflexive verbs", () => {
       lemmas(italian, "it_en", "fai", "Se ti fai male devi pagare.")[0],
       "farsi",
     );
+    // nor is `fa`, a grammar line's form that `fare` spells (constructed)
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "fai", "Ti fai sempre fa.")[0],
+      "farsi",
+    );
     // `notare` is an infinitive, though also a form of `nuotare`
     assert.deepStrictEqual(
       lemmas(italian, "it_en", "inizia", "Si inizia a notare.")[0],

@@ -55,6 +55,7 @@ export const italian = dictionary([
   ["devi", "VERB", [], ["you must"], "grammar"],
   ["dovere", "VERB", ["devi"], ["to have to"]],
   ["pagare", "VERB", [], ["to pay"]],
+  ["fa", "VERB", [], ["does"], "grammar"],
   // An infinitive that is also another verb's form, as Wiktionary has it.
   ["notare", "VERB", [], ["to notice"]],
   ["nuotare", "VERB", ["notare"], ["to swim"]],

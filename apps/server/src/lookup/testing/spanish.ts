@@ -36,7 +36,7 @@ export const spanish = dictionary([
   ["saber", "VERB", ["sé", "se"], ["to know"]],
   ["sé", "VERB", [], ["I know"]],
   ["sé", "INTJ", ["se"], ["I know"]],
-  ["no sé", "X", [], ["I don't know"]],
+  ["no sé", "X", [], ["I don't know"], "phrase"],
   ["puede", "AUX", [], ["can"], "grammar"],
   ["yo", "PRON", [], ["I"]],
   ["uno", "NUM", [], ["one"]],
