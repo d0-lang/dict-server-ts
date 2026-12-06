@@ -14,6 +14,7 @@ import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import type { PronKind, UdPos } from "@dict/core/schema";
 import {
   isHistorical,
+  isOtherVariety,
   isLaterVariety,
   type LanguageRules,
 } from "./languages.ts";
@@ -907,7 +908,8 @@ const spellBefore = (
 /**
  * A reflexive entry's lemma: the verb with `particle` before or after it, or
  * written onto it (`suffix`: `levantar` -> `levantarse`, `porre` -> `porsi`
- * by `reflexiveForms.lemmaEndings`).
+ * by `reflexiveForms.lemmaEndings`), onto a phrase's first word, its verb
+ * (`sacar de la manga` -> `sacarse de la manga`).
  */
 const reflexiveLemma = (
   rules: LanguageRules,
@@ -917,17 +919,49 @@ const reflexiveLemma = (
 ): string => {
   switch (rules.reflexive) {
     case "suffix": {
+      const [verb = "", ...rest] = lemma.split(" ");
       const fit = (rules.reflexiveForms?.lemmaEndings ?? []).find(([ending]) =>
-        lemma.endsWith(ending),
+        verb.endsWith(ending),
       );
-      return fit === undefined
-        ? `${lemma}${particle}`
-        : `${lemma.slice(0, lemma.length - fit[0].length)}${fit[1]}`;
+      const spelled =
+        fit === undefined
+          ? `${verb}${particle}`
+          : `${verb.slice(0, verb.length - fit[0].length)}${fit[1]}`;
+      return [spelled, ...rest].join(" ");
     }
     case "before":
       return spellBefore(rules, particle, lemma, noElision);
     default:
       return `${lemma} ${particle}`;
+  }
+};
+
+/**
+ * `lemma` already has the reflexive `particle` where `reflexive` puts it
+ * (`carcajearse`, `farsi carico`, `s'enfuir`, `se la péter`, `sich aus den
+ * Fingern saugen`, `bać się`): the page is the reflexive, so its senses
+ * labelled "(reflexive)" are its own, not a reflexive entry's of their own.
+ */
+const hasReflexiveParticle = (
+  rules: LanguageRules,
+  lemma: string,
+  particle: string,
+): boolean => {
+  const words = lemma.split(" ");
+  switch (rules.reflexive) {
+    case "suffix":
+      return words[0]!.endsWith(particle) && words[0]!.length > particle.length;
+    case "before": {
+      if (lemma.startsWith(`${particle} `)) return true;
+      const elided = rules.reflexiveForms?.elided[particle];
+      return (
+        elided !== undefined &&
+        lemma.startsWith(elided) &&
+        lemma.length > elided.length
+      );
+    }
+    default:
+      return words.includes(particle);
   }
 };
 
@@ -990,7 +1024,17 @@ export const reflexiveTableForms = (
     if (row.source === undefined) continue;
     const word = cleanWord(row.form);
     if (word === "" || word === "-" || word === "—") continue;
-    if ((row.tags ?? []).includes("multiword-construction")) continue;
+    const tags = row.tags ?? [];
+    if (tags.includes("multiword-construction")) continue;
+    // The rows `keepForm` drops for any form (`error-unrecognized-form`, an
+    // older stage, another variety); not for having a space, as `me lève` has.
+    if (
+      tags.some((tag) => rules.untrustedFormTags?.includes(tag)) ||
+      isHistorical(rules, tags) ||
+      isOtherVariety(rules, tags)
+    ) {
+      continue;
+    }
     const compound = spec.compound;
     if (compound !== undefined && has(row, compound.tags)) {
       const particle = rules.reflexiveParticle ?? "";
@@ -1111,10 +1155,14 @@ export const transformEntry = (
 
   for (const sense of raw.senses ?? []) {
     const outcome = classifySense(rules, lemma, sense);
-    const particle =
+    const named =
       rules.reflexive === undefined
         ? undefined
         : reflexiveParticle(rules, sense, toUdPos(raw.pos) === "VERB");
+    const particle =
+      named !== undefined && hasReflexiveParticle(rules, lemma, named)
+        ? undefined
+        : named;
     let own = { senses, derived };
     if (
       particle !== undefined &&

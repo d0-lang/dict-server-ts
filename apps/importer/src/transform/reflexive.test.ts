@@ -335,6 +335,67 @@ describe("reflexive senses labelled only `reflexive`", () => {
     assert.strictEqual(lemma("porre"), "porsi");
   });
 
+  it("stay on a page that already has the particle", () => {
+    for (const [rules, lang, word] of [
+      [es, "es", "carcajearse"],
+      [it_, "it", "alzarsi"],
+      [it_, "it", "farsi carico"],
+      [fr, "fr", "se relaxer"],
+      [fr, "fr", "s'enfuir"],
+      [de, "de", "sich aus den Fingern saugen"],
+    ] as const) {
+      const page = transformEntry(
+        rules,
+        verb(lang, word, [["reflexive", "to do"]]),
+      );
+      assert.isUndefined(page.reflexiveEntries, word);
+      assert.deepStrictEqual(
+        page.entry?.senses.map((s) => s.glosses[0]),
+        ["to do"],
+        word,
+      );
+    }
+  });
+
+  it("write the Spanish particle onto a phrase's verb", () => {
+    const manga = transformEntry(
+      es,
+      verb("es", "sacar de la manga", [["reflexive", "to make up"]]),
+    );
+    assert.strictEqual(
+      manga.reflexiveEntries?.[0]?.lemma,
+      "sacarse de la manga",
+    );
+  });
+
+  it("spell no form with the pronoun from a row the language distrusts", () => {
+    const levantar = transformEntry(
+      es,
+      verb(
+        "es",
+        "levantar",
+        [
+          ["", "to lift"],
+          ["reflexive", "to get up"],
+        ],
+        [
+          row("levantar", "infinitive"),
+          row("levanta", "indicative", "present", "singular", "third-person"),
+          row(
+            "levanto",
+            "error-unrecognized-form",
+            "first-person",
+            "present",
+            "singular",
+          ),
+        ],
+      ),
+    );
+    const own = levantar.reflexiveEntries?.[0]?.reflexiveForms ?? [];
+    assert.include(own, "se levanta");
+    assert.notInclude(own, "me levanto");
+  });
+
   it("become `sich` entries in German, with the verb's forms", () => {
     const freuen = transformEntry(
       de,

@@ -685,7 +685,9 @@ export const makeWriter = (
       const verb = entry.reflexiveOf;
       if (byKey.has(entryKey(entry))) tables.push(entry);
       else if (verb !== undefined && hasEntry(lookupKey(verb))) {
-        const bare = { ...entry, lemma: verb };
+        // The verb's own line: none of the reflexive's forms with its pronoun.
+        const { reflexiveForms: _forms, reflexiveOf: _of, ...plain } = entry;
+        const bare = { ...plain, lemma: verb };
         if (byKey.has(entryKey(bare))) tables.push(bare);
       } else if (
         !spelled.has(lookupKey(entry.lemma)) &&
@@ -964,6 +966,26 @@ export const makeWriter = (
    * The forms reflexives get whatever else has them (`gribētos` "would like",
    * also a case of `gribēts`), once the spelled words have theirs.
    */
+  /**
+   * A reflexive's own forms with its pronoun (`reflexive_own`: `levántate`)
+   * are not its verb's, whichever line or pass gave them to it. Forms the
+   * two readings share (`levantándote`, `levantarte`) are not listed there,
+   * so they stay on both.
+   */
+  const takeReflexiveOwnForms = () => {
+    sqlite.run(
+      `DELETE FROM forms WHERE source <> ${FormSource.Lemma}
+         AND (form, entry_id) IN (
+           SELECT r.form, e.id FROM reflexive_own r
+           JOIN forms l ON l.form = r.verb AND l.source = ${FormSource.Lemma}
+           JOIN entries e ON e.id = l.entry_id AND e.pos = 'VERB'
+           WHERE e.id NOT IN (SELECT value FROM json_each(?1))
+         )`,
+      [JSON.stringify([...reflexiveVerbs.keys()])],
+    );
+    sqlite.run("DROP TABLE reflexive_own");
+  };
+
   const addSharedForms = sqlite.transaction(() => {
     for (const { lemma, form } of sharedForms) {
       for (const id of baseIds(lemma, "VERB")) {
@@ -1078,7 +1100,6 @@ export const makeWriter = (
     addSharedForms();
     sqlite.run(`DELETE FROM form_of_pending
       WHERE (form, lemma) IN (SELECT form, verb FROM reflexive_own)`);
-    sqlite.run("DROP TABLE reflexive_own");
     // The word in the other script is a lemma before any link resolves, so a
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);
@@ -1091,6 +1112,7 @@ export const makeWriter = (
     // After the form-of links, which add a table's forms to its base too.
     addDegreeForms(ctx);
     addParticipleForms(ctx);
+    takeReflexiveOwnForms();
     // After every form spelled so, which decide what has an entry of its own.
     if (!otherScript) addRedirects(ctx);
     // Once every spelling reaches its word, and before a supplement checks

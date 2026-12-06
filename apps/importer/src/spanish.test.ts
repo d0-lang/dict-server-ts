@@ -78,20 +78,68 @@ const LINES = [
   },
 ].map((line) => JSON.stringify({ lang_code: "es", ...line }));
 
-const imported = Effect.acquireRelease(
-  Effect.promise(() => mkdtemp(join(tmpdir(), "dict-es-"))),
-  (dir) => Effect.promise(() => rm(dir, { recursive: true, force: true })),
-).pipe(
-  Effect.flatMap((dir) =>
-    Effect.gen(function* () {
-      const input = join(dir, "es.jsonl");
-      const out = join(dir, "es.sqlite");
-      yield* Effect.promise(() => writeFile(input, LINES.join("\n") + "\n"));
-      yield* importWiktextract({ lang: "es", input, out });
-      return new Database(out, { readonly: true });
-    }),
+const importLines = (lines: ReadonlyArray<string>) =>
+  Effect.acquireRelease(
+    Effect.promise(() => mkdtemp(join(tmpdir(), "dict-es-"))),
+    (dir) => Effect.promise(() => rm(dir, { recursive: true, force: true })),
+  ).pipe(
+    Effect.flatMap((dir) =>
+      Effect.gen(function* () {
+        const input = join(dir, "es.jsonl");
+        const out = join(dir, "es.sqlite");
+        yield* Effect.promise(() => writeFile(input, lines.join("\n") + "\n"));
+        yield* importWiktextract({ lang: "es", input, out });
+        return new Database(out, { readonly: true });
+      }),
+    ),
+  );
+
+const imported = importLines(LINES);
+
+const LEVANTAR_FORMS = [
+  {
+    form: "levanto",
+    tags: ["first-person", "indicative", "present", "singular"],
+    source: "conjugation",
+  },
+  combined(
+    "levántate",
+    "imperative",
+    "object-second-person",
+    "object-singular",
+    "second-person",
+    "singular",
   ),
-);
+  combined(
+    "levantarte",
+    "infinitive",
+    "object-second-person",
+    "object-singular",
+  ),
+];
+
+/** One verb's senses on two lines, the reflexive's on one: both list `levántate`. */
+const SPLIT = [
+  {
+    word: "levantar",
+    pos: "verb",
+    forms: LEVANTAR_FORMS,
+    senses: [{ glosses: ["to lift"] }],
+  },
+  {
+    word: "levantar",
+    pos: "verb",
+    forms: LEVANTAR_FORMS,
+    senses: [
+      { glosses: ["to raise"] },
+      {
+        glosses: ["to get up"],
+        raw_glosses: ["(reflexive) to get up"],
+        tags: ["reflexive"],
+      },
+    ],
+  },
+].map((line) => JSON.stringify({ lang_code: "es", ...line }));
 
 const lemmasOf = (db: Database, form: string) =>
   db
@@ -118,4 +166,24 @@ describe("Spanish import of a verb with reflexive senses", () => {
         ]);
       }).pipe(Effect.scoped),
   );
+
+  for (const [order, lines] of [
+    ["plain line first", SPLIT],
+    ["reflexive line first", [...SPLIT].reverse()],
+  ] as const) {
+    it.effect(
+      `keeps a reflexive's own form off its verb's other line (${order})`,
+      () =>
+        Effect.gen(function* () {
+          const db = yield* importLines(lines);
+          assert.deepStrictEqual(lemmasOf(db, "levántate"), ["levantarse"]);
+          // Forms both readings have stay on both.
+          assert.sameMembers(lemmasOf(db, "levanto"), [
+            "levantar",
+            "levantarse",
+          ]);
+          assert.include(lemmasOf(db, "levantarte"), "levantar");
+        }).pipe(Effect.scoped),
+    );
+  }
 });
