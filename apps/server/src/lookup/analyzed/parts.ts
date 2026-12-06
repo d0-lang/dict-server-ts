@@ -9,7 +9,7 @@ import {
   type Segment,
 } from "../common/entries.ts";
 import { type FormRow, grammarIds } from "../common/forms.ts";
-import type { Morpheme } from "./analyzer/analyzer.ts";
+import type { Morpheme } from "./analyzer/morpheme.ts";
 import type { Click } from "./click.ts";
 import {
   dictionaryWords,

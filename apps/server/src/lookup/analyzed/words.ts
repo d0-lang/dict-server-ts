@@ -1,5 +1,5 @@
 import type { Language } from "@dict/core/language";
-import { hasPos, type Morpheme } from "./analyzer/analyzer.ts";
+import { hasPos, type Morpheme } from "./analyzer/morpheme.ts";
 
 /** Morphemes as words: the analyzer's morphemes joined by the language's rules. */
 

@@ -1,6 +1,6 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
-import type { Morpheme } from "./analyzer/analyzer.ts";
+import type { Morpheme } from "./analyzer/morpheme.ts";
 import { loadEntries } from "../common/entries.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import {

@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import type { Morpheme } from "./analyzer/analyzer.ts";
+import type { Morpheme } from "./analyzer/morpheme.ts";
 import { languageOf } from "../testing/dictionary.ts";
 import { wordsOf } from "./words.ts";
 

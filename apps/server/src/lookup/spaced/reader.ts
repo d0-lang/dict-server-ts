@@ -20,8 +20,7 @@ const OWN_STEPS: ReadonlyArray<
   (s, own) =>
     orderByNeighbours(s.db, s.language, s.word, s.tokens, s.clicked, own),
   // A preposition before it narrows its case (`у брата`: genitive).
-  (s, own) =>
-    narrowedByPreposition(s.db, s.language, s.tokens, s.clicked, own),
+  (s, own) => narrowedByPreposition(s.db, s.language, s.tokens, s.clicked, own),
 ];
 
 /**

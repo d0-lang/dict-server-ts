@@ -1,7 +1,7 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
-import type { Morpheme } from "./analyzer/analyzer.ts";
+import type { Morpheme } from "./analyzer/morpheme.ts";
 import { formRows } from "../common/forms.ts";
 import { hasPos, type Settings } from "./words.ts";
 

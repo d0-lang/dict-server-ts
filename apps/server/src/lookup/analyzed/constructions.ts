@@ -1,5 +1,5 @@
 import { lookupKey } from "@dict/core/lookupKey";
-import type { Morpheme } from "./analyzer/analyzer.ts";
+import type { Morpheme } from "./analyzer/morpheme.ts";
 import { loadEntries } from "../common/entries.ts";
 import { grammarIds } from "../common/forms.ts";
 import type { Answer, Click } from "./click.ts";

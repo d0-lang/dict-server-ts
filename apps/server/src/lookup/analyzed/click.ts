@@ -3,11 +3,8 @@ import { hiragana } from "@dict/core/kana";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
-import {
-  analyzerFor,
-  type Analyzer,
-  type Morpheme,
-} from "./analyzer/analyzer.ts";
+import { analyzerFor } from "./analyzer/analyzer.ts";
+import type { Analyzer, Morpheme } from "./analyzer/morpheme.ts";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { type FormRow, formRows } from "../common/forms.ts";
 import { copyStart } from "../common/tokenize.ts";
