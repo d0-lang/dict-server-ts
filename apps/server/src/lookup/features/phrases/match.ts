@@ -1,8 +1,13 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import { CaseClass } from "@dict/core/schema";
-import { contextRules, NO_CONJUNCTIONS } from "../../common/contextRules.ts";
+import {
+  contextRules,
+  type Impersonal,
+  NO_CONJUNCTIONS,
+} from "../../common/contextRules.ts";
 import { type TokenInfo, tokenInfos } from "../../common/forms.ts";
+import { partOf, reflexiveAgrees } from "../../common/reflexives.ts";
 import {
   endsClause,
   positionsOf,
@@ -18,6 +23,28 @@ type Matcher = {
   readonly info: (key: string, wordClass?: CaseClass) => TokenInfo;
   readonly reflexive: string | undefined;
   readonly reflexives: ReadonlySet<string> | undefined;
+  /** Reflexives that need their subject in the clause (`context.reflexiveSubjects`). */
+  readonly reflexiveSubjects: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Of those, the ones an imperative opening the clause takes alone. */
+  readonly imperativeReflexives: ReadonlySet<string>;
+  /** The negation before a verb and its object pronouns (`context.preverbalNegation`). */
+  readonly preverbalNegation: ReadonlySet<string>;
+  /** How such an imperative is told from a question (`context.imperativeStem`). */
+  readonly imperativeStem:
+    | {
+        readonly pronouns: ReadonlySet<string>;
+        readonly infinitiveEndings: ReadonlyArray<string>;
+        readonly notEndings: ReadonlyArray<string>;
+      }
+    | undefined;
+  /** Verbs whose pronoun may belong to the infinitive after them, with the word before it (`context.cliticClimbing`). */
+  readonly cliticClimbing: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Verbs whose pronoun, unless the impersonal one, is the infinitive's doer (`context.causatives`). */
+  readonly causatives: ReadonlySet<string>;
+  /** `se` + verb + `que` is impersonal (`context.impersonal`). */
+  readonly impersonal: Impersonal | undefined;
+  /** A capitalised word inside a clause is a noun (`context.capitalNouns`). */
+  readonly capitalNouns: boolean;
   /** Words allowed between a verb and the rest of its phrase (`context.maxGap`). */
   readonly maxGap: number;
   /** This language's verb negation (`context.negation`). */
@@ -200,6 +227,10 @@ type PhraseMatch = {
   readonly exact: number;
   /** The context word each phrase word stands for. */
   readonly placed: ReadonlyArray<number>;
+  /** Used impersonally (`impersonalUse`): shown after the word's own entries. */
+  readonly after?: boolean;
+  /** Opens with the pronoun that may make it impersonal (`se vende`): its plain verb gets `impersonal.label`. */
+  readonly impersonal?: boolean;
 };
 
 const exactCount = (
@@ -210,6 +241,227 @@ const exactCount = (
   at.filter((position, p) => m.tokens[position]!.key === phrase.tokens[p])
     .length;
 
+/** The phrase word at `p` is its reflexive (`sich`), which any of `reflexives` stands for. */
+const isReflexiveSlot = (m: Matcher, phrase: Phrase, p: number): boolean =>
+  phrase.tokens[p] === m.reflexive && m.reflexives !== undefined;
+
+/**
+ * The phrase word at `p` is a reflexive pronoun that needs its subject
+ * (`reflexiveAgrees`): the reflexive slot, or where phrases spell the
+ * person's pronoun (French `me lève`, `te laisse`), one of
+ * `reflexiveSubjects` opening a verb phrase, which is also a plain object
+ * (`il me montre`, `je te laisse`). Only `sich` stands apart from its verb.
+ */
+const needsSubject = (m: Matcher, phrase: Phrase, p: number): boolean =>
+  m.reflexive !== undefined
+    ? isReflexiveSlot(m, phrase, p)
+    : p === 0 && phrase.verb && m.reflexiveSubjects.has(phrase.tokens[p]!);
+
+/**
+ * Each pronoun standing for the phrase's reflexive agrees with its subject
+ * (`reflexiveAgrees`).
+ */
+const reflexivesAgree = (
+  m: Matcher,
+  phrase: Phrase,
+  placed: ReadonlyArray<number>,
+): boolean =>
+  placed.every(
+    (at, p) =>
+      !needsSubject(m, phrase, p) || reflexiveAgrees(m.tokens, m.info, m, at),
+  );
+
+/** Words between a verb and an infinitive after it (`voy a dar`, `no para de reír`). */
+const BEFORE_INFINITIVE: ReadonlySet<string> = new Set(["", "a", "de"]);
+
+/**
+ * With `cliticClimbing`, a verb phrase whose words stand in a row is followed
+ * by an infinitive that takes it apart:
+ *
+ * - One whose last word, its verb, stands inflected (`no parar` as `no
+ *   para`) is that verb with an infinitive, directly or after `a` or `de`
+ *   (`no para intentar` is "not in order to try").
+ * - A reflexive's form (`te puedes`, `me levanto`) ending in a verb that lets
+ *   its pronoun climb, followed by its infinitive, directly or after the word
+ *   the verb takes (`ir a`): the pronoun may be the infinitive's (`te puedes
+ *   encontrar` is "you can find", not `poderse`; `me voy a dar una ducha`).
+ *   So may a causative's, unless it is the impersonal pronoun (`ti fa
+ *   addormentare`, not `farsi`; `si fece sentire` is `farsi`). Another verb
+ *   keeps it (`me levanto a comer`).
+ */
+const climbsToInfinitive = (
+  m: Matcher,
+  phrase: Phrase,
+  match: PhraseMatch,
+): boolean => {
+  if (m.cliticClimbing.size === 0 || !match.contiguous || !phrase.verb) {
+    return false;
+  }
+  const last = match.placed.at(-1)!;
+  const next = (i: number) => {
+    const token = m.tokens[i];
+    return token === undefined || token.breakBefore ? undefined : token;
+  };
+  /**
+   * Whether `links` lead from the word at `from` to an infinitive: directly
+   * (`""`) or after one of them (`ir a`), each word passing `isVerb`.
+   */
+  const verbAfter = (
+    from: number,
+    links: ReadonlySet<string>,
+    isVerb: (info: TokenInfo) => boolean,
+  ) => {
+    const after = next(from + 1);
+    if (after === undefined) return false;
+    const then = next(from + 2);
+    return (
+      (links.has("") && isVerb(m.info(after.key))) ||
+      (links.has(after.key) && then !== undefined && isVerb(m.info(then.key)))
+    );
+  };
+  if (phrase.tokens.at(-1) !== m.tokens[last]!.key) {
+    // Any verb's lemma counts here, even a form with an entry of its own
+    // (`no se puede` is not `no sé`).
+    return (
+      m.info(m.tokens[last]!.key).verb &&
+      verbAfter(last, BEFORE_INFINITIVE, (info) => info.verbLemma)
+    );
+  }
+  const lemmas = [...m.info(m.tokens[last]!.key).lemmas];
+  const links = new Set(
+    lemmas.flatMap((lemma) => [...(m.cliticClimbing.get(lemma) ?? [])]),
+  );
+  if (
+    lemmas.some((lemma) => m.causatives.has(lemma)) &&
+    !isImpersonalPronoun(m, match.placed[0]!)
+  ) {
+    links.add("");
+  }
+  // An adverb may stand before the infinitive (`ti fa sempre ridere`); a
+  // form with an entry of its own is none (`ti fai male devi pagare`).
+  const skip = next(last + 1);
+  const from =
+    skip !== undefined && m.info(skip.key).adverbFirst ? last + 1 : last;
+  return links.size > 0 && verbAfter(from, links, (info) => info.infinitive);
+};
+
+/** The context word at `i` is `impersonal.pronoun`, or it written onto the verb (`s'achète`). */
+const isImpersonalPronoun = (m: Matcher, i: number): boolean => {
+  const rule = m.impersonal;
+  const key = m.tokens[i]?.key;
+  if (rule === undefined || key === undefined) return false;
+  return (
+    key === rule.pronoun ||
+    (rule.elided !== undefined &&
+      key.startsWith(rule.elided) &&
+      key.length > rule.elided.length)
+  );
+};
+
+/**
+ * With `impersonal`, a verb phrase opening with its pronoun, in a row and
+ * followed by a marker, with no subject or content word right before it:
+ * `se dice que` "it is said that", `si ritiene che`, not `decirse`,
+ * `ritenersi`. A content word there may be the subject (`Juan se acuerda
+ * que`), and so may a listed pronoun anywhere before it in its part of the
+ * clause (`ella se acuerda que`, `ella ya se acuerda que`).
+ */
+const impersonalUse = (
+  m: Matcher,
+  phrase: Phrase,
+  match: PhraseMatch,
+): boolean => {
+  const rule = m.impersonal;
+  if (
+    rule === undefined ||
+    !phrase.verb ||
+    !match.contiguous ||
+    phrase.tokens[0] !== rule.pronoun
+  ) {
+    return false;
+  }
+  const first = match.placed[0]!;
+  const last = match.placed.at(-1)!;
+  if (m.tokens[first]!.key !== rule.pronoun) return false;
+  const after = m.tokens[last + 1];
+  if (
+    after === undefined ||
+    after.breakBefore ||
+    !rule.markers.has(after.key)
+  ) {
+    return false;
+  }
+  if (m.tokens[first]!.breakBefore || first === 0) return true;
+  if (m.info(m.tokens[first - 1]!.key).content) return false;
+  const [start] = partOf(m.tokens, m.conjunctions, first);
+  for (let i = start; i < first; i++) {
+    if (rule.subjects.has(m.tokens[i]!.key)) return false;
+  }
+  return true;
+};
+
+/**
+ * How `phrase` covers the context word `clicked`, if it does, with its
+ * reflexive pronouns agreeing (`reflexivesAgree`) and no infinitive after it
+ * that its pronoun may belong to (`climbsToInfinitive`). Used impersonally
+ * (`impersonalUse`), it is marked `after`.
+ */
+const placePhrase = (
+  m: Matcher,
+  phrase: Phrase,
+  clicked: number,
+): PhraseMatch | undefined => {
+  const match = placeWords(m, phrase, clicked);
+  if (
+    match === undefined ||
+    !reflexivesAgree(m, phrase, match.placed) ||
+    climbsToInfinitive(m, phrase, match)
+  ) {
+    return undefined;
+  }
+  // A verb phrase opening with the pronoun, or with it elided (`s'est
+  // levé`), not another person's (`me suis levé`).
+  const rule = m.impersonal;
+  const first = phrase.tokens[0]!;
+  const opens =
+    rule !== undefined &&
+    phrase.verb &&
+    (first === rule.pronoun ||
+      (rule.elided !== undefined && first.startsWith(rule.elided))) &&
+    isImpersonalPronoun(m, match.placed[0]!);
+  return {
+    ...match,
+    ...(impersonalUse(m, phrase, match) ? { after: true } : {}),
+    ...(opens ? { impersonal: true } : {}),
+  };
+};
+
+/**
+ * A reflexive pronoun alone is the verb's at `verb` (German order): right
+ * after it, or with one word between (`freue mich`, `freue ich mich`), or
+ * before it where the verb ends the clause, with only verbs after it
+ * (`dass ich mich freue`, `ich habe mich gefreut`, `sich vollzogen hatte`).
+ * Not a capitalised word inside the clause, which is a noun (`ein Wandel`).
+ */
+const reflexiveNear = (m: Matcher, verb: number, pronoun: number): boolean => {
+  const token = m.tokens[verb]!;
+  if (
+    m.capitalNouns &&
+    verb > 0 &&
+    !token.breakBefore &&
+    token.caseClass === CaseClass.Capitalised
+  ) {
+    return false;
+  }
+  if (verb < pronoun) return pronoun - verb - 1 <= 1;
+  for (let i = verb + 1; i < m.tokens.length; i++) {
+    if (m.tokens[i]!.clause !== token.clause) return true;
+    if (endsClause(m.tokens, i - 1, m.conjunctions)) return true;
+    if (!m.info(m.tokens[i]!.key).verb) return false;
+  }
+  return true;
+};
+
 /**
  * How `phrase` covers the context word `clicked`, if it does. All its words in
  * a row, or for a verb phrase, the rest in a row and the verb elsewhere in the
@@ -217,7 +469,7 @@ const exactCount = (
  * before the rest, which then ends the clause, elsewhere at most a word away. The rest has to hold a content
  * word, or `an sein` would match any `an` near `ist`.
  */
-const placePhrase = (
+const placeWords = (
   m: Matcher,
   phrase: Phrase,
   clicked: number,
@@ -275,18 +527,35 @@ const placePhrase = (
       if (at.some((i) => m.tokens[i]?.clause !== clause)) continue;
       if (!runMatches(m, phrase, rest, start)) continue;
       // The rest needs a content word, or a reflexive verb's particle
-      // (`się` of `bawić się`), which stands apart from its verb.
+      // (`się` of `bawić się`), which stands apart from its verb, as does a
+      // reflexive pronoun (`sich` of `sich freuen`: `freue mich`).
+      const onlyReflexive = rest.every((p) => isReflexiveSlot(m, phrase, p));
       if (
         !at.some((i) => isContent(m, m.tokens[i]!)) &&
-        !at.every((i) => m.reflexiveParticles.has(m.tokens[i]!.key))
+        !at.every((i) => m.reflexiveParticles.has(m.tokens[i]!.key)) &&
+        !onlyReflexive
       ) {
         continue;
       }
+      // A reflexive pronoun alone in a part of the clause that is a clause
+      // of its own, a conjunction and a subject (`ich freue mich und er
+      // freut sich`), is the verb's of that part. Elsewhere a conjunction
+      // may join only words (`sich auf die Familie und Freunde
+      // konzentrieren`), or a verb sharing the subject (`und habe mich ...
+      // gestürzt`, whose `habe` is no `sich haben`).
+      const [partStart, partEnd] = partOf(m.tokens, m.conjunctions, at[0]!);
+      const ownPart =
+        m.bracket &&
+        onlyReflexive &&
+        m.conjunctions.has(m.tokens[partStart]!.key) &&
+        partStart + 1 < at[0]! &&
+        !m.info(m.tokens[partStart + 1]!.key).verb;
       const verbAt = inClause.filter(
         (i) =>
           !at.includes(i) &&
           !inHyphenWord(m, i) &&
-          wordMatches(m, phrase, verb, i),
+          wordMatches(m, phrase, verb, i) &&
+          !(ownPart && (i < partStart || i > partEnd)),
       );
       const covers = at.includes(clicked) || verbAt.includes(clicked);
       if (!covers || verbAt.length === 0) continue;
@@ -307,6 +576,10 @@ const placePhrase = (
         : m.bracket
           ? verbAt[0]!
           : verbAt.reduce((best, i) => (gapAt(i) < gapAt(best) ? i : best));
+      // A reflexive pronoun alone stands near its verb (`reflexiveNear`).
+      if (m.bracket && onlyReflexive && !reflexiveNear(m, verbPlace, at[0]!)) {
+        continue;
+      }
       // A rest of verbs alone keeps the phrase's order, the verb on its own
       // side: `va faire` is `aller` with an infinitive (the near future),
       // not `faire aller` "to fool" read backwards. A verb here is a verb's
@@ -327,6 +600,7 @@ const placePhrase = (
       // the contiguous match covers. One far after it is another verb's.
       if (
         m.bracket &&
+        !onlyReflexive &&
         (verbPlace > at[0]! ||
           !endsClause(m.tokens, at.at(-1)!, m.conjunctions))
       ) {
@@ -397,13 +671,18 @@ export const phraseEntryIds = (
   const rules = contextRules(language);
   // What a context word can be in a phrase: itself and its lemmas, the word
   // merged into it (`de` of `du`, which needn't be its lemma), and the word
-  // written onto an elided one (`en` of `j'en`) with its lemmas.
+  // written onto an elided one (`en` of `j'en`) with its lemmas, and the
+  // reflexive phrases are written with for a reflexive pronoun (`sich` for
+  // `mich`).
   const words = (key: string): ReadonlyArray<string> => {
     const contracted = rules.contracted(key);
     const host = elidedHost(rules.elision, key);
     return [
       key,
       ...info(key).lemmas,
+      ...(rules.reflexive !== undefined && rules.reflexives?.has(key) === true
+        ? [rules.reflexive]
+        : []),
       ...(contracted === undefined ? [] : [contracted]),
       ...(host === undefined ? [] : [host, ...info(host).lemmas]),
     ];
@@ -456,12 +735,18 @@ export const phraseEntryIds = (
       .sort(rank)
       .slice(0, MAX_PHRASES)
       .flatMap((match) =>
-        match.phrase.entryIds.map((id) => ({ id, tokens: match.placed })),
+        match.phrase.entryIds.map((id) => ({
+          id,
+          tokens: match.placed,
+          ...(match.after === true ? { after: true } : {}),
+          ...(match.impersonal === true ? { impersonal: true } : {}),
+        })),
       ),
   );
 };
 
 const rank = (a: PhraseMatch, b: PhraseMatch): number =>
+  Number(a.after === true) - Number(b.after === true) ||
   b.phrase.tokens.length - a.phrase.tokens.length ||
   Number(b.contiguous) - Number(a.contiguous) ||
   b.exact - a.exact;

@@ -63,10 +63,14 @@ export const phraseIndex = (
     .iterate()) {
     verbLemmas.add(form);
   }
+  // A one-word verb's forms of several words are a reflexive's with its
+  // pronoun (`me levanto` of `levantarse`, `mi alzo` of `alzarsi`).
   const rows = db.$client
     .query<{ form: string; id: number; pos: UdPos; sourcePos: string }, []>(
       `SELECT f.form AS form, e.id AS id, e.pos AS pos, e.source_pos AS sourcePos FROM forms f JOIN entries e ON e.id = f.entry_id
-       WHERE instr(f.form, ' ') > 0 AND instr(e.lemma, ' ') > 0 AND f.source <> ${FormSource.Abbreviation}
+       WHERE instr(f.form, ' ') > 0
+         AND (instr(e.lemma, ' ') > 0 OR (e.pos = 'VERB' AND f.source = ${FormSource.Inflection}))
+         AND f.source <> ${FormSource.Abbreviation}
          -- a construction card matches its own pattern (features/constructions.ts)
          AND e.source_pos <> '${CONSTRUCTION_SOURCE_POS}'
        ORDER BY f.form, e.id`,

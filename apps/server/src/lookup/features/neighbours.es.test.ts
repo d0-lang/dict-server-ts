@@ -40,10 +40,12 @@ describe("the neighbouring word orders a Spanish word's entries", () => {
     assert.deepStrictEqual(posOf("poder", "Asume el poder."), [
       "poder NOUN",
       "poder VERB",
+      "poderse VERB",
     ]);
     assert.deepStrictEqual(posOf("poder", "Conserva la fianza en su poder."), [
       "poder NOUN",
       "poder VERB",
+      "poderse VERB",
     ]);
   });
 

@@ -63,7 +63,58 @@ participleDeclension = { tags = ["participle", "past"], ending = "o", endings = 
 # word first.
 supplements = ["frequencywords"]
 
+
+# Reflexive verbs are words of their own to a learner: alzare "to lift",
+# alzarsi "to get up". Wiktionary mostly has a page for them, whose table
+# writes the pronoun before the verb (mi àlzo): those rows are its forms, and
+# phrase matching finds them in a sentence, with the compound tenses spelled
+# from its participle (mi sono alzato). The few senses labelled "(reflexive)"
+# on the verb itself become such an entry too, with the same forms.
+reflexive = "suffix"
+reflexiveParticle = "si"
+
+[import.reflexiveForms]
+lemmaEndings = [["rre", "rsi"], ["re", "rsi"]]
+pronouns = ["mi", "ti", "si", "ci", "vi"]
+rows = [
+  { tags = ["imperative"] },
+  { tags = ["participle"] },
+  { tags = ["gerund"] },
+  { tags = ["infinitive"] },
+  { tags = ["first-person", "singular"], before = ["mi"] },
+  { tags = ["second-person", "singular"], before = ["ti"] },
+  { tags = ["third-person"], before = ["si"] },
+  { tags = ["first-person", "plural"], before = ["ci"] },
+  { tags = ["second-person", "plural"], before = ["vi"] },
+]
+compound = { tags = ["participle", "past"], before = [
+  "mi sono", "ti sei", "si è", "ci siamo", "vi siete", "si sono",
+  "mi ero", "ti eri", "si era", "ci eravamo", "vi eravate", "si erano",
+], ending = "o", endings = ["o", "a", "i", "e"] }
+
 [context]
+# After these verbs a pronoun may be the infinitive's (mi posso alzare, si
+# può fare, ti vado a prendere), so a reflexive's form with it is no match
+# where the infinitive follows. Other verbs keep theirs: mi alzo a mangiare is
+# alzarsi.
+cliticClimbing = [
+  "potere", "volere", "dovere", "sapere", "solere",
+  "andare a", "venire a", "tornare a", "cominciare a", "iniziare a",
+  "continuare a", "riuscire a", "provare a", "stare per", "finire di",
+  "smettere di",
+]
+# So do these, which make, let, see or hear the infinitive happen, with any
+# pronoun but si: ti fa addormentare is fare ("it makes you fall asleep"), si
+# fece sentire and si lasciarono morire are farsi and lasciarsi.
+causatives = ["fare", "lasciare", "vedere", "sentire"]
+# A third-person `si` also makes a verb impersonal or passive: `si dice che`
+# "it is said that", `si ritiene che`, `si pensava che`. Every `si` + verb +
+# `che` in the corpus with no subject before `si` is that (16 of 16), so
+# there the plain verb comes first and the reflexive after it. `lui si
+# accorge che` keeps the reflexive. Wherever a reflexive's form with `si`
+# matches, the plain verb is labelled: si may mean people in general (si
+# vendono case, si vive bene).
+impersonal = { pronoun = "si", markers = ["che"], label = "impersonal si", subjects = ["lui", "lei", "egli", "ella", "esso", "essa", "loro", "essi", "esse", "chi"] }
 # The prepositions di, a, da, in, su and con merge with the article after
 # them (del, della, dei, al, alla, nel, sul, col…), and the merged forms
 # elide before a vowel (dell', all', nell'). The dump has 14 phrases ending

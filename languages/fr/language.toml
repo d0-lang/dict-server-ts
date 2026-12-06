@@ -41,7 +41,61 @@ participleDeclension = { tags = ["participle", "past"], ending = "", endings = [
 # word first.
 supplements = ["frequencywords"]
 
+
+# Reflexive verbs are words of their own to a learner: lever "to raise", se
+# lever "to get up". Wiktionary labels such senses "(reflexive)" on the verb,
+# so they become their own entry, se lever (s'habiller before a vowel or mute
+# h), with the verb's forms. Since the pronoun follows the person, the entry
+# also gets the verb's forms with it, which phrase matching finds in a
+# sentence: me lève, nous nous levons, lève-toi, s'est levé(e)(s).
+reflexive = "before"
+reflexiveParticle = "se"
+
+[import.reflexiveForms]
+elided = { me = "m'", te = "t'", se = "s'" }
+elidesBefore = "aeiouyàâäéèêëîïôöùûüœæh"
+noElisionCategory = "French terms with aspirated h"
+rows = [
+  { tags = ["imperative", "second-person", "singular"], before = ["te"], after = ["-toi"] },
+  { tags = ["imperative", "first-person", "plural"], after = ["-nous"] },
+  { tags = ["imperative", "second-person", "plural"], after = ["-vous"] },
+  { tags = ["participle", "past"] },
+  # Only se: me servir may be "serve me" (va me servir), and a phrase's
+  # verb inflects, so nous lever would take nous levons, the plain verb
+  # with its subject.
+  { tags = ["infinitive"], before = ["se"] },
+  { tags = ["participle", "present"], before = ["se"] },
+  # m'habille alone may be "dresses me" (il m'habille): with its subject it
+  # is the reflexive.
+  { tags = ["first-person", "singular"], before = ["me", "je me", "je ne me"] },
+  { tags = ["second-person", "singular"], before = ["te", "tu te", "tu ne te"] },
+  { tags = ["third-person"], before = ["se"] },
+  # nous levons alone is the plain verb
+  { tags = ["first-person", "plural"], before = ["nous nous"] },
+  { tags = ["second-person", "plural"], before = ["vous vous"] },
+]
+compound = { tags = ["participle", "past"], before = [
+  "me suis", "te es", "se est", "nous nous sommes", "vous vous êtes", "se sont",
+  "me étais", "te étais", "se était", "nous nous étions", "vous vous étiez", "se étaient",
+  "me être", "te être", "se être", "nous être", "vous être", "se étant",
+], endings = ["", "e", "s", "es"] }
+
 [context]
+# A reflexive's form with `se` (`s'`) labels the plain verb: se may mean that
+# something is done, by no one named (ça se vend bien). No word reorders the
+# two, as `que` does in Spanish and Italian: `il se trouve que` and `il se
+# peut que` are the reflexive's own senses.
+impersonal = { pronoun = "se", elided = "s'", markers = [], label = "impersonal se" }
+# A reflexive's forms spell the person's pronoun (`me lève`, `te laisse`),
+# also a plain object: `il me montre` is "he shows me", `je te laisse` "I
+# leave you". Such a form is the reflexive only with its subject in its part
+# of the clause (`je me lève`, `je me lève et me douche`).
+# An elided je counts on the word it is written onto (j'en ai marre et me
+# lève). A negative imperative takes te alone (Ne te lève pas !).
+reflexiveSubjects = { me = ["je", "j'"], te = ["tu"] }
+imperativeReflexives = ["te"]
+preverbalNegation = ["ne", "n'"]
+clauseConjunctions = ["et", "ou", "mais"]
 # Words are hyphen-joined (`peut-être`, `c'est-à-dire`, `lui-même`), and the
 # segmenter splits them at the hyphen.
 hyphenWords = true

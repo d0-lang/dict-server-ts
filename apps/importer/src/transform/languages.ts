@@ -92,8 +92,12 @@ export type LanguageRules = {
       readonly keepsShared?: boolean;
     }>;
   };
-  /** Reflexive senses become an entry with the particle before or after the lemma (`bawić się`). */
-  readonly reflexive?: "before" | "after";
+  /** Reflexive senses become an entry with the particle before or after the lemma (`bawić się`), or written onto it (`levantarse`). */
+  readonly reflexive?: "before" | "after" | "suffix";
+  /** The particle of a sense labelled only `reflexive` (French `se`). */
+  readonly reflexiveParticle?: string;
+  /** Forms of a reflexive spelled from its verb's table (`me lève`): see `reflexiveTableForms`. */
+  readonly reflexiveForms?: Language["import"]["reflexiveForms"];
   /** Without a table, the headword line's cases and numbers are forms (`structures` for `structure`). */
   readonly headwordInflections?: boolean;
   /** A verb form's chain goes on through a word with no verb entry (`partie` -> `parti` -> `partir`). */

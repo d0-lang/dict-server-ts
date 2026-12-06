@@ -1,11 +1,46 @@
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 
+export type Impersonal = {
+  readonly pronoun: string;
+  /** `pronoun` written onto the next word (`s'`), if it is. */
+  readonly elided: string | undefined;
+  readonly markers: ReadonlySet<string>;
+  readonly subjects: ReadonlySet<string>;
+  readonly label: string;
+};
+
 /** A language's `[context]` settings, as the matcher reads them. */
-type ContextRules = {
+export type ContextRules = {
   /** The pronoun phrases are written with (`sich`), and what it stands for; both unset without one. */
   readonly reflexive: string | undefined;
   readonly reflexives: ReadonlySet<string> | undefined;
+  /** Reflexives that are also plain objects, with the subjects that make them reflexive (`context.reflexiveSubjects`). */
+  readonly reflexiveSubjects: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Of those, the ones an imperative takes without a subject (`context.imperativeReflexives`). */
+  readonly imperativeReflexives: ReadonlySet<string>;
+  /** The negation before a verb and its object pronouns (`context.preverbalNegation`). */
+  readonly preverbalNegation: ReadonlySet<string>;
+  /** How an imperative with one of its pronouns is told from a question (`context.imperativeStem`). */
+  readonly imperativeStem:
+    | {
+        readonly pronouns: ReadonlySet<string>;
+        readonly infinitiveEndings: ReadonlyArray<string>;
+        readonly notEndings: ReadonlyArray<string>;
+      }
+    | undefined;
+  /**
+   * Verbs whose pronoun may belong to the infinitive after them, by verb, with
+   * the word before the infinitive (`""` for none): `ir` -> `a`
+   * (`context.cliticClimbing`).
+   */
+  readonly cliticClimbing: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Verbs whose pronoun, unless `impersonal.pronoun`, is the infinitive's doer (`context.causatives`). */
+  readonly causatives: ReadonlySet<string>;
+  /** The pronoun that also makes a verb impersonal, the words after the verb that say so, subjects that say not, and the plain verb's label (`context.impersonal`). */
+  readonly impersonal: Impersonal | undefined;
+  /** Nouns are capitalised (`context.capitalNouns`): a capitalised word inside a clause is no verb. */
+  readonly capitalNouns: boolean;
   readonly maxGap: number;
   readonly negation: string | undefined;
   readonly bracket: boolean;
@@ -42,6 +77,20 @@ const contractedForms = (
     )?.[1];
 };
 
+/** `context.cliticClimbing` as verb -> the words its infinitive may follow (`ir a`: `ir` -> `a`). */
+const climbingVerbs = (
+  entries: ReadonlyArray<string>,
+): ReadonlyMap<string, ReadonlySet<string>> => {
+  const verbs = new Map<string, Set<string>>();
+  for (const entry of entries) {
+    const [verb = "", link = ""] = lookupKey(entry).split(" ");
+    const links = verbs.get(verb) ?? new Set<string>();
+    links.add(link);
+    verbs.set(verb, links);
+  }
+  return verbs;
+};
+
 const rulesByLanguage = new WeakMap<Language, ContextRules>();
 
 export const contextRules = (language: Language): ContextRules => {
@@ -54,6 +103,40 @@ export const contextRules = (language: Language): ContextRules => {
       context.reflexive !== undefined && context.reflexives.length > 0
         ? new Set(context.reflexives)
         : undefined,
+    reflexiveSubjects: new Map(
+      Object.entries(context.reflexiveSubjects).map(([pronoun, subjects]) => [
+        lookupKey(pronoun),
+        new Set(subjects.map(lookupKey)),
+      ]),
+    ),
+    imperativeReflexives: new Set(context.imperativeReflexives.map(lookupKey)),
+    preverbalNegation: new Set(context.preverbalNegation.map(lookupKey)),
+    imperativeStem:
+      context.imperativeStem === undefined
+        ? undefined
+        : {
+            pronouns: new Set(context.imperativeStem.pronouns.map(lookupKey)),
+            infinitiveEndings: [
+              ...context.imperativeStem.infinitiveEndings,
+            ].sort((a, b) => b.length - a.length),
+            notEndings: context.imperativeStem.notEndings,
+          },
+    cliticClimbing: climbingVerbs(context.cliticClimbing),
+    causatives: new Set(context.causatives.map(lookupKey)),
+    impersonal:
+      context.impersonal === undefined
+        ? undefined
+        : {
+            pronoun: lookupKey(context.impersonal.pronoun),
+            elided:
+              context.impersonal.elided === undefined
+                ? undefined
+                : lookupKey(context.impersonal.elided),
+            markers: new Set(context.impersonal.markers.map(lookupKey)),
+            subjects: new Set(context.impersonal.subjects.map(lookupKey)),
+            label: context.impersonal.label,
+          },
+    capitalNouns: context.capitalNouns,
     maxGap: context.maxGap,
     negation: context.negation,
     bracket: context.verbBracket,

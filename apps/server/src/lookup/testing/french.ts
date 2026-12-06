@@ -43,6 +43,22 @@ export const french = dictionary([
   // Nouns written with an elided word: one made from a clause, two not.
   ["j'aime", "NOUN", [], ["a like"]],
   ["je", "PRON", ["j'"], ["I"]],
+  ["tu", "PRON", [], ["you"]],
+  ["et", "CCONJ", [], ["and"]],
+  ["manger", "VERB", ["mange"], ["to eat"]],
+  ["pouvoir", "VERB", ["peux"], ["can"]],
+  ["peux", "VERB", [], ["can"], "grammar"],
+  ["se pouvoir", "VERB", ["me peux", "je me peux"], ["to be possible"]],
+  ["rappeler", "VERB", [], ["to call back"]],
+  // A reflexive's bare forms with me and te, spelled like the plain verb's
+  // with its object: `je te laisse` is "I leave you".
+  ["laisser", "VERB", ["laisse", "laisses"], ["to leave, to let"]],
+  [
+    "se laisser",
+    "VERB",
+    ["laisser", "laisse", "laisses", "me laisse", "te laisse", "te laisses"],
+    ["to let oneself"],
+  ],
   ["aimer", "VERB", ["aime"], ["to like"]],
   ["presqu'île", "NOUN", [], ["peninsula"]],
   ["presque", "ADV", ["presqu'"], ["almost"]],
@@ -53,7 +69,11 @@ export const french = dictionary([
   ["passer", "VERB", ["passe"], ["to pass"]],
   ["dit", "NOUN", [], ["a saying"]],
   ["dit", "VERB", [], ["called"]],
-  ["dire", "VERB", ["dit"], ["to say"]],
+  ["dire", "VERB", ["dit", "disais"], ["to say"]],
+  ["se dire", "VERB", ["dire", "disais", "te disais"], ["to tell oneself"]],
+  // Wiktionary has a verb with the form comme
+  ["comme", "CCONJ", [], ["as, like"]],
+  ["commer", "VERB", ["comme"], ["to comb (dialectal)"]],
   ["donne", "NOUN", [], ["deal (cards)"]],
   ["donner", "VERB", ["donne"], ["to give"]],
   ["oublie", "NOUN", [], ["wafer"]],
@@ -97,4 +117,40 @@ export const french = dictionary([
   // A pronoun before the verb that is also a verb's form.
   ["lui", "PRON", [], ["to him"]],
   ["luire", "VERB", ["lui"], ["to shine"]],
+  // A verb with its reflexive senses apart (`se lever`), as imported: the
+  // reflexive's own forms carry the pronoun.
+  ["lever", "VERB", ["lève", "lèves", "levons", "levé"], ["to raise"]],
+  [
+    "se lever",
+    "VERB",
+    [
+      "lever",
+      "lève",
+      "lèves",
+      "levons",
+      "levé",
+      "me lève",
+      "te lèves",
+      "se lève",
+      "te lève",
+      "nous nous levons",
+      "lève-toi",
+      "me suis levé",
+      "s'est levé",
+      "s'est levée",
+    ],
+    ["to get up"],
+  ],
+  ["je", "PRON", ["j'"], ["I"]],
+  ["me", "PRON", ["m'"], ["me"]],
+  ["se", "PRON", ["s'"], ["oneself"]],
+  ["nous", "PRON", [], ["we"]],
+  ["main", "NOUN", [], ["hand"]],
+  ["habiller", "VERB", ["habille"], ["to dress"]],
+  [
+    "s'habiller",
+    "VERB",
+    ["habiller", "habille", "m'habille", "je m'habille", "s'habille"],
+    ["to get dressed"],
+  ],
 ]);

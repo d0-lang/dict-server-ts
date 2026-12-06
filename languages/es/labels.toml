@@ -33,3 +33,7 @@ text = "The word you clicked is a conditional form, \"would\": haría is \"I wou
 
 ["form:past participle"]
 text = "The word you clicked is the verb's past participle: hecho is \"done, made\" (hacer). With haber it makes the perfect: he hecho \"I have done\"; with ser or estar it describes: está hecho \"it is done\"."
+
+["impersonal se"]
+name = "se meaning people in general"
+text = "With se, a verb can mean that something is done without saying who does it: se dice que, people say that; se vive bien aquí, one lives well here; se venden casas, houses for sale. The verb then keeps its plain meaning, not its meaning with se (se dice is not he says to himself). Which one is meant depends on the sentence: se levanta temprano is he gets up early."

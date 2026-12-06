@@ -26,6 +26,18 @@ export const spanish = dictionary([
   ["como", "ADV", [], ["like, as"]],
   ["comer", "VERB", ["como"], ["to eat"]],
   ["no", "ADV", [], ["not"]],
+  // A phrase ending in its verb, and the preposition one of its forms spells.
+  ["parar", "VERB", ["para"], ["to stop"]],
+  ["para", "ADP", [], ["for, in order to"]],
+  ["no parar", "VERB", [], ["to never stop"]],
+  ["intentar", "VERB", [], ["to try"]],
+  // `se` spells `sé` unaccented, and `puede` has an entry of its own, as a
+  // grammar line gives it.
+  ["saber", "VERB", ["sé", "se"], ["to know"]],
+  ["sé", "VERB", [], ["I know"]],
+  ["sé", "INTJ", ["se"], ["I know"]],
+  ["no sé", "X", [], ["I don't know"], "phrase"],
+  ["puede", "AUX", [], ["can"], "grammar"],
   ["yo", "PRON", [], ["I"]],
   ["uno", "NUM", [], ["one"]],
   ["unir", "VERB", ["uno"], ["to unite"]],
@@ -38,6 +50,42 @@ export const spanish = dictionary([
   ["he", "AUX", [], ["have"], "grammar"],
   ["estado", "NOUN", [], ["state"]],
   ["estar", "VERB", ["estado"], ["to be"]],
+  // A verb with its reflexive senses apart (`levantarse`), as imported: the
+  // reflexive's own forms carry the pronoun, and the table's forms with it
+  // written on are its alone.
+  ["levantar", "VERB", ["levanto", "levanta", "levántame"], ["to lift"]],
+  [
+    "levantarse",
+    "VERB",
+    [
+      "levantar",
+      "levanto",
+      "levanta",
+      "me levanto",
+      "se levanta",
+      "levántate",
+      "se ha levantado",
+    ],
+    ["to get up"],
+  ],
+  ["me", "PRON", [], ["me"]],
+  ["él", "PRON", [], ["he"]],
+  ["temprano", "ADV", [], ["early"]],
+  // A reflexive whose pronoun forms a verb's that an infinitive follows.
+  ["poder", "VERB", ["puede", "puedes", "pueden"], ["can"]],
+  [
+    "poderse",
+    "VERB",
+    ["poder", "puedes", "te puedes", "se pueden"],
+    ["to be familiar with"],
+  ],
+  ["encontrar", "VERB", [], ["to find"]],
+  ["convertir", "VERB", [], ["to convert"]],
+  // A reflexive whose third-person form is also impersonal (`se dice que`).
+  ["decir", "VERB", ["dice"], ["to say"]],
+  ["decirse", "VERB", ["decir", "dice", "se dice"], ["to say to oneself"]],
+  ["que", "SCONJ", [], ["that"]],
+  ["ella", "PRON", [], ["she"]],
 ]);
 
 /**

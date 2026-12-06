@@ -66,8 +66,80 @@ const Import = doc(
     ),
     reflexive: Schema.optionalKey(
       doc(
-        Schema.Literals(["before", "after"]),
-        "Senses Wiktionary labels `reflexive with <particle>` become an entry of their own, with the particle before or after the lemma (`after`: Polish `bawić się`, `wyobrażać sobie`). Learners learn these as words of their own.",
+        Schema.Literals(["before", "after", "suffix"]),
+        "Senses Wiktionary labels `reflexive with <particle>` (or a bare `reflexive`, with `reflexiveParticle`) become an entry of their own, with the particle before or after the lemma (`after`: Polish `bawić się`, `wyobrażać sobie`; `before`: French `se lever`), or written onto it (`suffix`: Spanish `levantarse`). A label that also names a valency (`transitive, reflexive`) leaves the sense with the verb, which means it both ways. Learners learn these as words of their own.",
+      ),
+    ),
+    reflexiveParticle: Schema.optionalKey(
+      doc(
+        Schema.String,
+        "The particle a sense labelled only `reflexive` (or `dative reflexive`) takes, where Wiktionary doesn't name it: French `se`, German `sich`. Without it such senses stay with the verb.",
+      ),
+    ),
+    reflexiveForms: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          lemmaEndings: orDefault(
+            doc(
+              Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
+              'How a `suffix` reflexive\'s lemma is spelled, as [the verb\'s ending, the reflexive\'s]; the first that fits applies, and with none the particle is added: Italian `["rre", "rsi"]` and `["re", "rsi"]` (`porre`, `porsi`; `alzare`, `alzarsi`).',
+            ),
+            [],
+          ),
+          elided: orDefault(
+            doc(
+              Schema.Record(Schema.String, Schema.String),
+              "Pronouns written onto a word that starts with one of `elidesBefore`: French `se` as `s'` (`s'habiller`, `t'es levé`).",
+            ),
+            {},
+          ),
+          elidesBefore: orDefault(
+            doc(
+              Schema.String,
+              "The letters a word starts with that make an `elided` pronoun elide.",
+            ),
+            "",
+          ),
+          noElisionCategory: Schema.optionalKey(
+            doc(
+              Schema.String,
+              "A Wiktionary category whose verbs take no elision though they start with one of `elidesBefore`: French `French terms with aspirated h` (`se hâter`).",
+            ),
+          ),
+          rows: orDefault(
+            doc(
+              Schema.Array(
+                Schema.Struct({
+                  tags: strings,
+                  before: orDefault(strings, []),
+                  after: orDefault(strings, []),
+                  endings: Schema.optionalKey(strings),
+                }),
+              ),
+              "Forms of the reflexive spelled from the verb's table: the first rule whose `tags` a row has all of gives the row's form with each of `before` in front of it (`me lève`) and each of `after` behind it (`lève-toi`). A rule with `endings` gives the row's form as it is, if it ends in one of them (Spanish `levántate`, not `levántame`). A rule that gives nothing stops later rules for the row.",
+            ),
+            [],
+          ),
+          compound: Schema.optionalKey(
+            doc(
+              Schema.Struct({
+                tags: strings,
+                before: strings,
+                ending: orDefault(Schema.String, ""),
+                endings: orDefault(strings, [""]),
+              }),
+              "Compound tenses: each of `before` (a pronoun and an auxiliary, `se est`) in front of the participle the row with `tags` gives, its `ending` replaced by each of `endings` (French `s'est levé`, `s'est levée`).",
+            ),
+          ),
+          pronouns: orDefault(
+            doc(
+              strings,
+              "Pronouns a reflexive page's own table writes before its forms (Italian `mi àlzo` on `alzarsi`): such rows are its forms though they have a space.",
+            ),
+            [],
+          ),
+        }),
+        "How a reflexive verb is found in a sentence where its pronoun changes with the person (`je me lève`, `me levanto`, `mi alzo`): forms spelled from the verb's table, written to the reflexive entry only. A phrase lookup finds them, so the pronoun has to agree with the verb: `me levanta` (he lifts me) stays `levantar`.",
       ),
     ),
     reflexiveSuffix: Schema.optionalKey(
@@ -454,6 +526,92 @@ const Context = doc(
       doc(strings, "Reflexive pronouns a phrase's `reflexive` stands for."),
       [],
     ),
+    reflexiveSubjects: orDefault(
+      doc(
+        Schema.Record(Schema.String, strings),
+        "Reflexive pronouns that are also a plain object, with the subjects that make them reflexive: German `mich` stands for `sich` only with `ich` in its clause (`ich freue mich`, not `das freut mich`). A pronoun not listed always may (`sich`). An elided subject (French `j'`) counts in the word it is written onto (`j'en ai marre et me lève`). Without `reflexive`, where a reflexive's forms spell the person's pronoun, a verb phrase opening with one of these needs its subject alike (French `me lève`: `je me lève`, not `il me lève`).",
+      ),
+      {},
+    ),
+    cliticClimbing: orDefault(
+      doc(
+        strings,
+        "Verbs whose pronoun may belong to the infinitive after them (Spanish `te puedes encontrar`, `me voy a dar una ducha`), each with the word that comes before the infinitive, if any (`poder`, `ir a`). A reflexive's form that ends in a form of one (`te puedes`, of `poderse`) is no match where its infinitive follows. Another verb keeps its pronoun (`me levanto a comer` is `levantarse`).",
+      ),
+      [],
+    ),
+    causatives: orDefault(
+      doc(
+        strings,
+        'Verbs that make or let the infinitive after them happen, or perceive it (Italian `fare`, `lasciare`, `sentire`): with a pronoun other than `impersonal.pronoun`, the pronoun is the infinitive\'s doer (`ti fa addormentare`, "it makes you fall asleep", not `farsi`), so `cliticClimbing` holds for them; with that pronoun they are the reflexive (`si fece sentire`, `farsi`).',
+      ),
+      [],
+    ),
+    imperativeReflexives: orDefault(
+      doc(
+        strings,
+        "Of `reflexiveSubjects`, those that stand for `reflexive` without their subject when the verb opens the clause, as an imperative's does (`Freu dich!`).",
+      ),
+      [],
+    ),
+    preverbalNegation: orDefault(
+      doc(
+        strings,
+        "The negation standing before a verb and its object pronouns (French `ne`, `n'`). A part of the clause opening with a conjunction, it and a reflexive pronoun shares the subject before it (`je mange et ne me lève pas`), and a clause opening with it, one of `imperativeReflexives` and a verb is an imperative (`Ne te lève pas !`).",
+      ),
+      [],
+    ),
+    imperativeStem: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pronouns: doc(
+            strings,
+            "Of `imperativeReflexives`, those whose imperative is the verb's stem, with or without `-e` (`freu dich`, `halt dich fest`).",
+          ),
+          infinitiveEndings: doc(
+            strings,
+            "Endings an infinitive drops to give the stem (`en` of `freuen`), longest first.",
+          ),
+          notEndings: doc(
+            strings,
+            "Endings that, added to the stem, make a statement or question and no imperative (`t`: `Freut dich das?`).",
+          ),
+        }),
+        "How an imperative with one of `pronouns` is told from a verb that only opens a question.",
+      ),
+    ),
+    impersonal: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pronoun: doc(
+            Schema.String,
+            "The third-person reflexive pronoun that also makes a verb impersonal or passive (Spanish `se`, Italian `si`).",
+          ),
+          markers: doc(
+            strings,
+            "Words that, right after the verb, mark it impersonal (`que`: `se dice que`, `se estima que`).",
+          ),
+          elided: Schema.optionalKey(
+            doc(
+              Schema.String,
+              "`pronoun` as written onto a verb starting with a vowel (French `s'`: `ça s'achète`).",
+            ),
+          ),
+          subjects: orDefault(
+            doc(
+              strings,
+              "Subject pronouns that, before the pronoun in its clause, make it the subject's own reflexive (`ella se acuerda que`, `ella ya se acuerda que`).",
+            ),
+            [],
+          ),
+          label: doc(
+            Schema.String,
+            "The label the plain verb gets where its reflexive's form opens with `pronoun` (`impersonal se`): the pronoun may mean people in general, or that something is done (`se venden casas`). Explained in `labels.toml`.",
+          ),
+        }),
+        'A reflexive verb\'s form opening with `pronoun` is no match where one of `markers` follows it and no subject or content word stands before it (`se dice que` is "it is said that", not `decirse`): the plain verb comes first, the reflexive after it. Wherever such a form matches, the plain verb gets `label`.',
+      ),
+    ),
     negation: Schema.optionalKey(
       doc(
         Schema.String,
@@ -477,7 +635,7 @@ const Context = doc(
     clauseConjunctions: orDefault(
       doc(
         strings,
-        "Conjunctions that end a clause without punctuation, where the verb bracket and separable verbs look for the clause's end.",
+        "Conjunctions that end a clause without punctuation, where the verb bracket and separable verbs look for the clause's end, and a reflexive pronoun for its subject (`reflexiveSubjects`).",
       ),
       [],
     ),

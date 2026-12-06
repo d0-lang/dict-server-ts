@@ -89,3 +89,101 @@ describe("lookup with context", () => {
     );
   });
 });
+
+describe("reflexive verbs", () => {
+  it("finds a reflexive verb by its pronoun anywhere in the clause", () => {
+    for (const [word, context] of [
+      ["freue", "Ich freue mich."],
+      ["freue", "Ich freue mich sehr darauf."],
+      ["freue", "Er sagt, dass ich mich sehr freue."],
+      ["mich", "Ich freue mich sehr darauf."],
+      ["freut", "Er freut sich."],
+      ["gefreut", "Ich habe mich gefreut."],
+    ] as const) {
+      assert.deepStrictEqual(
+        lemmas(german, "de_en", word, context)[0],
+        "sich freuen",
+        `${word} in ${context}`,
+      );
+    }
+  });
+
+  it("takes an object pronoun as reflexive only with its subject, or in an imperative", () => {
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "freut", "Das freut mich."),
+      ["freuen", "sich freuen"],
+    );
+    assert.deepStrictEqual(lemmas(german, "de_en", "freue", "Freue dich!"), [
+      "sich freuen",
+      "freuen",
+    ]);
+    assert.deepStrictEqual(lemmas(german, "de_en", "freut", "Er freut mich."), [
+      "freuen",
+      "sich freuen",
+    ]);
+  });
+
+  it("takes the subject from the pronoun's own part of the sentence", () => {
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "freut", "Ich mache das und das freut mich.")[0],
+      "freuen",
+    );
+    // A part that opens with its verb, or the pronoun, shares the subject
+    // before it.
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "freue", "Ich stehe auf und freue mich.")[0],
+      "sich freuen",
+    );
+    assert.deepStrictEqual(
+      lemmas(
+        german,
+        "de_en",
+        "machen",
+        "Dass ich komme und mir Sorgen machen muss.",
+      )[0],
+      "sich Sorgen machen",
+    );
+  });
+
+  it("reads a question opening with the verb as no imperative", () => {
+    for (const context of ["Freut er dich?", "Freut dich das?"]) {
+      assert.deepStrictEqual(
+        lemmas(german, "de_en", "freut", context)[0],
+        "freuen",
+        context,
+      );
+    }
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "freut", "Freut euch!")[0],
+      "sich freuen",
+    );
+    // Nor a verb after a conjunction that shares the subject before it.
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "freue", "Ich sehe das und freue dich.")[0],
+      "freuen",
+    );
+  });
+
+  it("takes a pronoun alone as the verb's of its own part of the sentence", () => {
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "sich", "Ich freue mich und er freut sich.")[0],
+      "sich freuen",
+    );
+  });
+
+  it("takes a reflexive pronoun only near its verb, and no noun for the verb", () => {
+    assert.notDeepEqual(
+      lemmas(
+        german,
+        "de_en",
+        "bekannten",
+        "Mit den bekannten Gesetzen lässt sich das nicht sagen.",
+      )[0],
+      "sich bekennen",
+    );
+    assert.notDeepEqual(
+      lemmas(german, "de_en", "Wandel", "Dass sich ein Wandel vollzog.")[0],
+      "sich wandeln",
+    );
+  });
+});

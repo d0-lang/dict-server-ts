@@ -97,11 +97,11 @@ describe("lookup with context", () => {
     const context =
       "und lassen sich in isolierten,\nbefestigten Außenposten nieder.";
     assert.deepStrictEqual(lemmas(german, "de_en", "nieder", context), [
-      "niederlassen",
+      "sich niederlassen",
       "nieder",
     ]);
     assert.deepStrictEqual(lemmas(german, "de_en", "lassen", context), [
-      "niederlassen",
+      "sich niederlassen",
       "lassen",
     ]);
     assert.deepStrictEqual(
@@ -220,6 +220,35 @@ describe("lookup with context", () => {
     assert.strictEqual(
       lemmas(german, "de_en", "sicher", context)[0],
       "sicherstellen",
+    );
+  });
+});
+
+describe("reflexive separable verbs", () => {
+  it("finds a separable verb that is only reflexive from either half", () => {
+    const context = "Sie lassen sich hier nieder.";
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "nieder", context)[0],
+      "sich niederlassen",
+    );
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "lassen", context)[0],
+      "sich niederlassen",
+    );
+  });
+
+  it("puts one whose pronoun doesn't agree with the subject last", () => {
+    for (const context of [
+      "Sie lassen mich hier nieder.",
+      "Er lässt mich hier nieder.",
+    ]) {
+      const found = lemmas(german, "de_en", "nieder", context);
+      assert.notStrictEqual(found[0], "sich niederlassen", context);
+      assert.strictEqual(found.at(-1), "sich niederlassen", context);
+    }
+    assert.strictEqual(
+      lemmas(german, "de_en", "nieder", "Ich lasse mich hier nieder.")[0],
+      "sich niederlassen",
     );
   });
 });

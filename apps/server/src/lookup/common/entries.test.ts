@@ -186,7 +186,8 @@ describe("findEntriesByForm ranking", () => {
 
 /**
  * `word`'s entries, by their first gloss, in a file with word counts:
- * entries [lemma, pos, frequency, form count, forms with their source].
+ * entries [lemma, pos, frequency, form count, forms with their source, the
+ * Wiktionary page it was built from].
  */
 const counted = (
   entries: ReadonlyArray<
@@ -196,20 +197,22 @@ const counted = (
       frequency: number,
       formCount: number | null,
       forms: ReadonlyArray<readonly [form: string, source: number]>,
+      page?: string,
     ]
   >,
   word: string,
 ) => {
   const db = createDictionaryFile(":memory:");
-  entries.forEach(([lemma, pos, frequency, formCount, forms], i) => {
+  entries.forEach(([lemma, pos, frequency, formCount, forms, page], i) => {
     db.$client.run(
-      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, NULL, ?, ?)",
+      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, ?, ?, ?)",
       [
         i + 1,
         lemma,
         pos,
         pos.toLowerCase(),
         caseClass(lemma),
+        JSON.stringify([page ?? lemma]),
         frequency,
         formCount,
       ],
@@ -264,6 +267,56 @@ describe("findEntriesByForm with word counts", () => {
         "людей",
       ),
       ["лю́ди NOUN", "челове́к NOUN"],
+    );
+  });
+
+  it("puts a reflexive split from a verb's page after the tier's words", () => {
+    // `creerse` has all of `creer`'s forms, so they would be forms of one
+    // another and keep the tier's order; `cree` is also `crear`'s, which
+    // `creer` is far more common than.
+    const words = [
+      ["crear", "VERB", 120000, 133, [["cree", Inflection]]],
+      [
+        "creer",
+        "VERB",
+        790000,
+        127,
+        [
+          ["creer", Lemma],
+          ["cree", Inflection],
+        ],
+      ],
+      [
+        "creerse",
+        "VERB",
+        1400,
+        202,
+        [
+          ["creer", Inflection],
+          ["cree", Inflection],
+        ],
+        "creer",
+      ],
+    ] as const;
+    assert.deepStrictEqual(counted(words, "cree"), [
+      "creer VERB",
+      "crear VERB",
+      "creerse VERB",
+    ]);
+    // Built from a page of its own, it is a word of its own: the tier keeps
+    // its order.
+    assert.deepStrictEqual(
+      counted(
+        words.map(([lemma, pos, frequency, formCount, forms]) => [
+          lemma,
+          pos,
+          frequency,
+          formCount,
+          forms,
+        ]),
+        "cree",
+      ),
+      ["crear VERB", "creer VERB", "creerse VERB"],
     );
   });
 

@@ -26,3 +26,7 @@ text = "The word you clicked is a conditional form, \"would\": trouverait is \"h
 
 ["form:past participle"]
 text = "The word you clicked is the verb's past participle: mangé is \"eaten\" (manger). With avoir or être it makes the past: j'ai mangé \"I ate, I have eaten\", je suis allé \"I went\"."
+
+["impersonal se"]
+name = "se meaning people in general"
+text = "With se, a verb can mean that something is done without saying who does it: ça se vend bien, it sells well; ça ne se dit pas, people don't say that. The verb then keeps its plain meaning, not its meaning with se. Which one is meant depends on the sentence: il se lève tôt is he gets up early."

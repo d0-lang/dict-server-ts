@@ -27,7 +27,63 @@ headwordInflections = true
 # word first.
 supplements = ["frequencywords"]
 
+
+# Reflexive verbs are words of their own to a learner: levantar "to lift",
+# levantarse "to get up". Wiktionary labels such senses "(reflexive)" on the
+# verb, so they become their own entry, levantarse, with the verb's forms.
+# Since the pronoun follows the person, the entry also gets the verb's forms
+# with it, which phrase matching finds in a sentence: me levanto, nos
+# levantamos, se ha levantado; and the table's forms with the pronoun written
+# on where it is the subject's own (levántate, levantarse, not levántame).
+reflexive = "suffix"
+reflexiveParticle = "se"
+
+[import.reflexiveForms]
+rows = [
+  # Only with se: decirte is "to tell you" as often as "to tell yourself".
+  { tags = ["combined-form", "infinitive"], endings = ["se"] },
+  { tags = ["combined-form", "gerund"], endings = ["se"] },
+  { tags = ["combined-form", "imperative", "formal", "object-third-person"], endings = ["se"] },
+  { tags = ["combined-form", "imperative", "second-person", "object-second-person"], endings = ["te", "os"] },
+  { tags = ["combined-form", "imperative", "first-person", "object-first-person"], endings = ["nos"] },
+  { tags = ["combined-form"] },
+  { tags = ["imperative"] },
+  { tags = ["participle"] },
+  { tags = ["first-person", "singular"], before = ["me"] },
+  { tags = ["second-person", "singular"], before = ["te"] },
+  { tags = ["third-person"], before = ["se"] },
+  { tags = ["first-person", "plural"], before = ["nos"] },
+  { tags = ["second-person", "plural"], before = ["os"] },
+]
+compound = { tags = ["participle", "past", "masculine", "singular"], before = [
+  "me he", "te has", "se ha", "nos hemos", "os habéis", "se han",
+  "me había", "te habías", "se había", "nos habíamos", "os habíais", "se habían",
+] }
+
 [context]
+# After these verbs a pronoun may be the infinitive's (te puedes encontrar,
+# me voy a dar una ducha, lo tengo que hacer), so a reflexive's form with it is
+# no match where the infinitive follows. Other verbs keep theirs: me levanto a
+# comer is levantarse.
+cliticClimbing = [
+  "poder", "querer", "deber", "deber de", "saber", "soler", "pensar", "intentar",
+  "necesitar", "preferir", "desear", "esperar", "lograr", "conseguir",
+  "ir a", "venir a", "volver a", "empezar a", "comenzar a", "llegar a",
+  "acabar de", "terminar de", "dejar de", "tratar de", "tener que", "haber de",
+]
+# So do these, which make, let, see or hear the infinitive happen, with any
+# pronoun but se: me hace reír is hacer ("it makes me laugh"), se hace llamar
+# is hacerse.
+causatives = ["hacer", "dejar", "ver", "oír", "mandar"]
+# A third-person `se` also makes a verb impersonal or passive: `se dice que`
+# "it is said that", `se estima que`, `se considera que`. In the corpus,
+# 15 of the 18 `se` + verb + `que` with no subject right before `se` are
+# that (the others: `hay peña que se cree que lo sabe todo`), so there the
+# plain verb comes first and the reflexive after it. `él se cree que`, `ella
+# ya se cree que` and `quien se cree que` keep the reflexive. Wherever a
+# reflexive's form with `se` matches, the plain verb is labelled: se may mean
+# people in general (se venden casas, se vive bien).
+impersonal = { pronoun = "se", markers = ["que"], label = "impersonal se", subjects = ["él", "ella", "ello", "usted", "ellos", "ellas", "ustedes", "quien", "quienes"] }
 # The prepositions de and a merge with the article el (del, al). A phrase
 # ending in one of them still matches: `a partir del`, `además del`,
 # `debido al`, `junto al`.

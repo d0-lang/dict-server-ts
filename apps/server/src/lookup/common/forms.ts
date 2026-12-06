@@ -24,12 +24,20 @@ export type TokenInfo = {
   readonly content: boolean;
   /** The form is itself the lemma of a verb, so it can be a phrase's verb. */
   readonly verbLemma: boolean;
+  /**
+   * The form is a verb's lemma from Wiktionary, so an infinitive: `ridere`,
+   * `levantar`, not `devi` or `está`, which grammar lines give entries of
+   * their own (`isInfinitive`).
+   */
+  readonly infinitive: boolean;
   /** The form can be a conjunction (`что`, `как`, `dass`). */
   readonly conjunction: boolean;
   /** The form can be a verb (`будет`, `могу`). */
   readonly verb: boolean;
   /** The form's best reading, ranked as lookups rank, is a verb (`faire`, not `dość`, whose rarest reading is one). */
   readonly verbFirst: boolean;
+  /** The form's best reading is an adverb (`sempre`). */
+  readonly adverbFirst: boolean;
 };
 
 export type FormRow = {
@@ -129,6 +137,22 @@ const queryFormRows = (
     )
     .all(key, wordClass);
 
+const isVerbRow = (row: FormRow) => row.pos === "VERB" || row.pos === "AUX";
+
+/**
+ * `TokenInfo.infinitive`: a verb's lemma from Wiktionary (`notare`, though
+ * also a form of `nuotare`; `levantar`, also `levantarse`'s). A grammar
+ * line's verb is a finite form (`devi`, `fa`, `está`), which it gives an
+ * entry of its own.
+ */
+const isInfinitive = (rows: ReadonlyArray<FormRow>, key: string): boolean =>
+  rows.some(
+    (row) =>
+      isVerbRow(row) &&
+      lookupKey(row.lemma) === key &&
+      row.sourcePos !== GRAMMAR_SOURCE_POS,
+  );
+
 /** `TokenInfo` per word and capitalisation, cached for one lookup. */
 export const tokenInfos = (db: DictionaryDb) => {
   const cache = new Map<string, TokenInfo>();
@@ -148,11 +172,13 @@ export const tokenInfos = (db: DictionaryDb) => {
             (row.pos === "VERB" || row.pos === "AUX") &&
             lookupKey(row.lemma) === key,
         ),
+        infinitive: isInfinitive(rows, key),
         conjunction: rows.some(
           (row) => row.pos === "SCONJ" || row.pos === "CCONJ",
         ),
         verb: rows.some((row) => row.pos === "VERB" || row.pos === "AUX"),
         verbFirst: rows[0]?.pos === "VERB" || rows[0]?.pos === "AUX",
+        adverbFirst: rows[0]?.pos === "ADV",
       };
       cache.set(cacheKey, info);
     }
