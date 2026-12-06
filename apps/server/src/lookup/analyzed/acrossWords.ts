@@ -3,15 +3,11 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import { loadEntries } from "../common/entries.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
-import {
-  derivedWord,
-  INFLECTING,
-  morphemeParts,
-  type Part,
-  splitResult,
-  wholeIds,
-  wordParts,
-} from "./parts.ts";
+import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
+import { type Part, splitResult } from "./parts/part.ts";
+import { INFLECTING } from "./parts/pos.ts";
+import { wholeIds } from "./parts/whole.ts";
+import { wordParts } from "./parts/wordParts.ts";
 import { endOf, startOf, type Word } from "./words.ts";
 
 /**

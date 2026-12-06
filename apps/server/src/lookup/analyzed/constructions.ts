@@ -3,7 +3,7 @@ import type { Morpheme } from "./analyzer/morpheme.ts";
 import { loadEntries } from "../common/entries.ts";
 import { grammarIds } from "../common/forms.ts";
 import type { Answer, Click } from "./click.ts";
-import { wholeIds } from "./parts.ts";
+import { wholeIds } from "./parts/whole.ts";
 import { endOf, hasPos, startOf } from "./words.ts";
 
 /** Most morphemes the part after the slot may take (`に|なっ|た`). */

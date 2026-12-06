@@ -3,7 +3,9 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
-import { LEXICALIZED, morphemeParts, posRank, wholeIds } from "./parts.ts";
+import { morphemeParts } from "./parts/morphemeParts.ts";
+import { LEXICALIZED, posRank } from "./parts/pos.ts";
+import { wholeIds } from "./parts/whole.ts";
 
 /**
  * The clicked piece is the word: the plain lookup answers, unless its top

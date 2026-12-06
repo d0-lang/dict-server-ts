@@ -2,14 +2,10 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { loadEntries } from "../common/entries.ts";
 import { grammarIds } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
-import {
-  derivedWord,
-  INFLECTING,
-  morphemeParts,
-  type Part,
-  splitResult,
-  wholeIds,
-} from "./parts.ts";
+import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
+import { type Part, splitResult } from "./parts/part.ts";
+import { INFLECTING } from "./parts/pos.ts";
+import { wholeIds } from "./parts/whole.ts";
 import { endOf, hasPos, startOf } from "./words.ts";
 
 /**

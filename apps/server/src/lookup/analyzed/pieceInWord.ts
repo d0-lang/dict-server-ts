@@ -1,6 +1,6 @@
 import { loadEntries } from "../common/entries.ts";
 import type { Answer, Click } from "./click.ts";
-import { wholeIds } from "./parts.ts";
+import { wholeIds } from "./parts/whole.ts";
 import { dictionaryWords, endOf, startOf } from "./words.ts";
 
 /**

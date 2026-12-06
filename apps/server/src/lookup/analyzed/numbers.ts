@@ -3,7 +3,8 @@ import type { Morpheme } from "./analyzer/morpheme.ts";
 import { loadEntries } from "../common/entries.ts";
 import { numberSense } from "./glossNumbers.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
-import { morphemeParts, type Part, splitResult } from "./parts.ts";
+import { morphemeParts } from "./parts/morphemeParts.ts";
+import { type Part, splitResult } from "./parts/part.ts";
 import { endOf, hasPos, type Settings, startOf, type Word } from "./words.ts";
 
 /**

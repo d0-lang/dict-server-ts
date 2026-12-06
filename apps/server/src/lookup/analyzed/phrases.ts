@@ -4,7 +4,9 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
-import { morphemeParts, splitResult, wholeIds } from "./parts.ts";
+import { morphemeParts } from "./parts/morphemeParts.ts";
+import { splitResult } from "./parts/part.ts";
+import { wholeIds } from "./parts/whole.ts";
 import {
   dictionaryWords,
   endOf,

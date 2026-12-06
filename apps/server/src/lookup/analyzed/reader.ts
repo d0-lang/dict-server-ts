@@ -14,7 +14,7 @@ import { aroundWord } from "./aroundWord.ts";
 import { type Answer, type Click, clickOf, PLAIN } from "./click.ts";
 import { constructionLookup } from "./constructions.ts";
 import { numberLookup } from "./numbers.ts";
-import { fitsParticle, INFLECTING } from "./parts.ts";
+import { fitsParticle, INFLECTING } from "./parts/pos.ts";
 import { phraseLookup } from "./phrases.ts";
 import { pieceInWord } from "./pieceInWord.ts";
 import { singleWord } from "./singleWord.ts";
