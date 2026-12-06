@@ -205,8 +205,6 @@ const lineFeatures = (
 
 /** What `readForms` finds in a line's forms. */
 export type LineForms = {
-  /** The forms kept, as `collectForms` keeps them. */
-  readonly collected: ReturnType<typeof collectForms>;
   /** The table rows read, those that spell the word when something is added to it. */
   readonly rawForms: ReadonlyArray<WiktextractForm>;
   /** The forms the entry is found by. */
@@ -315,7 +313,6 @@ export const readForms = (
     ),
   ];
   return {
-    collected,
     rawForms,
     forms,
     dropped,
