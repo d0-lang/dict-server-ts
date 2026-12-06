@@ -64,6 +64,10 @@ export const pairLabels = (
   for (const rule of language.context.analyzer?.formLabels ?? []) {
     shown.add(rule.label);
   }
+  // To a plain verb whose reflexive's form opens with `se` (`se vende`).
+  if (language.context.impersonal !== undefined) {
+    shown.add(language.context.impersonal.label);
+  }
   // And to a construction card's entry, in a dictionary that has cards.
   if (
     db.$client

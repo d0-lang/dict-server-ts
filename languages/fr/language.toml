@@ -81,6 +81,11 @@ compound = { tags = ["participle", "past"], before = [
 ], endings = ["", "e", "s", "es"] }
 
 [context]
+# A reflexive's form with `se` (`s'`) labels the plain verb: se may mean that
+# something is done, by no one named (ça se vend bien). No word reorders the
+# two, as `que` does in Spanish and Italian: `il se trouve que` and `il se
+# peut que` are the reflexive's own senses.
+impersonal = { pronoun = "se", elided = "s'", markers = [], label = "impersonal se" }
 # Words are hyphen-joined (`peut-être`, `c'est-à-dire`, `lui-même`), and the
 # segmenter splits them at the hyphen.
 hyphenWords = true

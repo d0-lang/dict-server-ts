@@ -11,6 +11,7 @@ import { analyzedLookup } from "./features/analyzedWords/lookup.ts";
 import { CONSTRUCTION_LABEL, nounGloss } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
+import { lookupKey } from "@dict/core/lookupKey";
 import {
   dropLiteralPointers,
   loadEntries,
@@ -86,6 +87,51 @@ const ownEntries = (
   );
 };
 
+/**
+ * What labels the plain verbs of `hits`, reflexives' forms opening with
+ * `context.impersonal.pronoun` (`se vende`, of `venderse`): an entry is one
+ * if it is a verb whose lemma starts as the reflexive's does without the
+ * pronoun (`vender`; `alzare` of `alzarsi`; `vendre` of `se vendre`), and is
+ * no such reflexive itself. Undefined where there is none.
+ */
+const impersonalLabel = (
+  db: DictionaryDb,
+  language: Language,
+  hits: ReadonlyArray<ContextHit>,
+): ((entry: LookupEntry) => LookupEntry) | undefined => {
+  const rule = language.context.impersonal;
+  if (rule === undefined || hits.length === 0) return undefined;
+  const pronoun = lookupKey(rule.pronoun);
+  const elided = rule.elided === undefined ? undefined : lookupKey(rule.elided);
+  const reflexives = new Set(
+    loadEntries(
+      db,
+      hits.map((hit) => hit.id),
+    ).map((entry) => lookupKey(entry.lemma)),
+  );
+  const stems = [...reflexives].flatMap((lemma) => {
+    if (lemma.startsWith(`${pronoun} `))
+      return [lemma.slice(pronoun.length + 1)];
+    if (elided !== undefined && lemma.startsWith(elided)) {
+      return [lemma.slice(elided.length)];
+    }
+    if (lemma.endsWith(pronoun) && lemma.length > pronoun.length) {
+      return [lemma.slice(0, -pronoun.length)];
+    }
+    return [];
+  });
+  if (stems.length === 0) return undefined;
+  return (entry) => {
+    const lemma = lookupKey(entry.lemma);
+    return entry.pos === "VERB" &&
+      !reflexives.has(lemma) &&
+      stems.some((stem) => lemma.startsWith(stem)) &&
+      entry.labels?.includes(rule.label) !== true
+      ? { ...entry, labels: [...(entry.labels ?? []), rule.label] }
+      : entry;
+  };
+};
+
 /** Entries that read the same: same lemma (spacing aside: `и т. д.`, `и т.д.`), part of speech and senses. */
 const entryId = (entry: LookupEntry) =>
   JSON.stringify([
@@ -152,8 +198,13 @@ const nounCard = (entry: LookupEntry, hit: CardHit): Partial<LookupEntry> => {
  * separable verb it belongs to, then the word's own entries (and their
  * segments, re-indexed), in the order its neighbours give them
  * (`features/neighbours.ts`). An own entry already shown that way is dropped.
- * A reflexive used impersonally (`si ritiene che`: `ritenersi`) comes last,
- * unless it is one of the word's own entries, which keep their place.
+ * A reflexive used impersonally (`si ritiene che`: `ritenersi`), or a
+ * reflexive separable verb whose pronoun doesn't agree (`er lässt mich ...
+ * nieder`), comes last, unless it is one of the word's own entries, which
+ * keep their place; either way it says what it covers (`match`). Where a
+ * reflexive's form opens with the pronoun that may make it impersonal (`se
+ * vende`), its plain verb among the word's own entries (`vender`) gets
+ * `context.impersonal.label`.
  */
 const spacedLookup = (
   db: DictionaryDb,
@@ -198,7 +249,6 @@ const spacedLookup = (
   const allPhraseHits = phraseEntryIds(db, word, context, language, at);
   // An impersonal `se dice` is shown after the word's own entries.
   const phraseHits = allPhraseHits.filter((hit) => hit.after !== true);
-  const afterHits = allPhraseHits.filter((hit) => hit.after === true);
   const abbreviationHits = abbreviationEntryIds(
     db,
     word,
@@ -209,11 +259,15 @@ const spacedLookup = (
   const hyphenHits = hyphenEntryIds(db, word, context, language, at).filter(
     (hit) => !among(phraseHits)(hit) && !among(abbreviationHits)(hit),
   );
-  const separableHits = language.context.separableVerbs
+  const allSeparableHits = language.context.separableVerbs
     ? separableEntryIds(db, word, context, language, at).filter(
         (hit) => !among(phraseHits)(hit),
       )
     : [];
+  const separableHits = allSeparableHits.filter((hit) => hit.after !== true);
+  const afterHits = [...allPhraseHits, ...allSeparableHits].filter(
+    (hit) => hit.after === true,
+  );
   const hits = [
     ...constructionHits,
     ...phraseHits,
@@ -262,26 +316,49 @@ const spacedLookup = (
     });
   const ownIds = new Set(base.entries.map(entryId));
   const firstIds = new Set(first.map(entryId));
-  const last = dropLiteralPointers(
+  const afterEntries = dropLiteralPointers(
     loadEntries(
       db,
       afterHits.map((hit) => hit.id),
-    ),
-  ).filter((entry) => {
+    ).map((entry, i) => ({
+      ...entry,
+      match: matchStrings(context, tokens, afterHits[i]!.tokens),
+    })),
+  );
+  // What an own entry shown last would cover, had it not kept its place.
+  const afterMatch = new Map(
+    afterEntries.map((entry) => [entryId(entry), entry.match] as const),
+  );
+  const last = afterEntries.filter((entry) => {
     const id = entryId(entry);
     if (ownIds.has(id) || firstIds.has(id)) return false;
     firstIds.add(id);
     return true;
   });
-  if (first.length === 0 && last.length === 0) return base;
+  const label = impersonalLabel(
+    db,
+    language,
+    allPhraseHits.filter((hit) => hit.impersonal === true),
+  );
+  if (first.length === 0 && last.length === 0 && afterMatch.size === 0) {
+    return label === undefined
+      ? base
+      : { ...base, entries: base.entries.map(label) };
+  }
 
   const shown = new Set(first.map(entryId));
   const newIndex = new Map<number, number>();
-  const rest = base.entries.filter((entry, i) => {
-    if (shown.has(entryId(entry))) return false;
-    newIndex.set(i, first.length + newIndex.size);
-    return true;
-  });
+  const rest = base.entries
+    .filter((entry, i) => {
+      if (shown.has(entryId(entry))) return false;
+      newIndex.set(i, first.length + newIndex.size);
+      return true;
+    })
+    .map((entry) => {
+      const match = afterMatch.get(entryId(entry));
+      const matched = match === undefined ? entry : { ...entry, match };
+      return label === undefined ? matched : label(matched);
+    });
   const segments = base.segments?.map((segment) => {
     const entries = segment.entries?.flatMap((i) => {
       const moved = newIndex.get(i);

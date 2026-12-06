@@ -44,6 +44,9 @@ reflexives = ["sich", "mich", "dich", "uns", "euch", "mir", "dir"]
 # subject in the clause, or an imperative's verb opening it (`Freu dich!`).
 reflexiveSubjects = { mich = ["ich"], mir = ["ich"], dich = ["du"], dir = ["du"], uns = ["wir"], euch = ["ihr"] }
 imperativeReflexives = ["dich", "dir", "euch"]
+# The imperative with dich and dir is the verb's stem (Freu dich!, Halt dich
+# fest!); the stem + t opens a question (Freut dich das?, Freut er dich?).
+imperativeStem = { pronouns = ["dich", "dir"], infinitiveEndings = ["en", "n"], notEndings = ["t", "et"] }
 # Separable verbs: the finite verb with its particle at the end of the clause
 # (`Er fand gestern statt` -> `stattfinden`), whichever of the two was clicked.
 separableVerbs = true

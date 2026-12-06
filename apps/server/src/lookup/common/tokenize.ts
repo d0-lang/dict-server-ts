@@ -240,6 +240,8 @@ export type ContextHit = {
   readonly tokens: ReadonlyArray<number>;
   /** Shown after the word's own entries, not before (an impersonal `se dice`). */
   readonly after?: boolean;
+  /** A reflexive's form opening with `context.impersonal.pronoun` (`se vende`): its plain verb gets the rule's label. */
+  readonly impersonal?: boolean;
 };
 
 /** `hits` with each entry once, at its first hit. */

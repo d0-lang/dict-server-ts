@@ -3,7 +3,8 @@ import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, type UdPos } from "@dict/core/schema";
 import { contextRules } from "../common/contextRules.ts";
-import { formRows } from "../common/forms.ts";
+import { formRows, tokenInfos } from "../common/forms.ts";
+import { reflexiveAgrees } from "../common/reflexives.ts";
 import {
   capitalisedInside,
   endsClause,
@@ -13,6 +14,9 @@ import {
   type Token,
   uniqueHits,
 } from "../common/tokenize.ts";
+
+/** A separable verb's entry, and whether it is a reflexive one (`sich niederlassen`). */
+type Separable = { readonly id: number; readonly reflexive: boolean };
 
 /**
  * Verb entries of `particle` + `verb`, joined (`statt` + `fand`) or as a
@@ -24,23 +28,20 @@ const separableIds = (
   verb: string,
   particle: string,
   reflexive: string | undefined,
-): ReadonlyArray<number> =>
+): ReadonlyArray<Separable> =>
   [`${particle}${verb}`, `${verb} ${particle}`].flatMap((form) =>
-    formRows(db, form)
-      .filter((row) => {
-        const key = lookupKey(row.lemma);
-        const lemma =
-          reflexive !== undefined && key.startsWith(`${reflexive} `)
-            ? key.slice(reflexive.length + 1)
-            : key;
-        return (
-          row.pos === "VERB" &&
-          !lemma.includes(" ") &&
-          lemma.startsWith(particle) &&
-          lemma !== particle
-        );
-      })
-      .map((row) => row.id),
+    formRows(db, form).flatMap((row) => {
+      const key = lookupKey(row.lemma);
+      const isReflexive =
+        reflexive !== undefined && key.startsWith(`${reflexive} `);
+      const lemma = isReflexive ? key.slice(reflexive.length + 1) : key;
+      return row.pos === "VERB" &&
+        !lemma.includes(" ") &&
+        lemma.startsWith(particle) &&
+        lemma !== particle
+        ? [{ id: row.id, reflexive: isReflexive }]
+        : [];
+    }),
   );
 
 /** The parts of speech `key` may be, from its forms. */
@@ -249,6 +250,10 @@ const nearestVerb = (
  * but passed like a conjunction (`räumten, kauften ein`: `ein` is
  * `kaufen`'s), and the word before it is no verb (`hänge den frischen,
  * kleinen Kranz auf`). So only a search that stopped at a comma judges one.
+ *
+ * A reflexive one needs a reflexive pronoun between the two that agrees with
+ * its subject (`reflexiveAgrees`): `Sie lassen sich hier nieder`, not `Er
+ * lässt mich hier nieder`, where it only comes after the word's own entries.
  */
 export const separableEntryIds = (
   db: DictionaryDb,
@@ -258,8 +263,26 @@ export const separableEntryIds = (
   at?: number,
 ): ReadonlyArray<ContextHit> => {
   const locale = language.code;
-  const { conjunctions, reflexive } = contextRules(language);
+  const rules = contextRules(language);
+  const { conjunctions, reflexive } = rules;
   const tokens = tokenize(context, locale);
+  const info = tokenInfos(db);
+  /** A reflexive pronoun between the verb and its particle agrees with its subject. */
+  const pronounAgrees = (verb: number, particle: number): boolean => {
+    for (
+      let i = Math.min(verb, particle) + 1;
+      i < Math.max(verb, particle);
+      i++
+    ) {
+      if (
+        rules.reflexives?.has(tokens[i]!.key) === true &&
+        reflexiveAgrees(tokens, info, rules, i)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
   const clicks = positionsOf(tokens, word, locale, { context, at });
   const mayBeVerbForm = (key: string) => {
     const pos = readings(db, key);
@@ -272,8 +295,20 @@ export const separableEntryIds = (
     lists: boolean,
   ): ReadonlyArray<ContextHit> => {
     const hits: Array<ContextHit> = [];
-    const add = (ids: ReadonlyArray<number>, verb: number, particle: number) =>
-      hits.push(...ids.map((id) => ({ id, tokens: [verb, particle] })));
+    const add = (
+      found: ReadonlyArray<Separable>,
+      verb: number,
+      particle: number,
+    ) =>
+      hits.push(
+        ...found.map(({ id, reflexive }) => ({
+          id,
+          tokens: [verb, particle],
+          ...(reflexive && !pronounAgrees(verb, particle)
+            ? { after: true }
+            : {}),
+        })),
+      );
     const mayBeVerb = (i: number) =>
       !breaks.list(i + 1) &&
       !(

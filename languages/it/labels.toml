@@ -33,3 +33,7 @@ text = "The word you clicked is a conditional form, \"would\": direi is \"I woul
 
 ["form:past participle"]
 text = "The word you clicked is the verb's past participle: visto is \"seen\" (vedere). With avere or essere it makes the past: ho visto \"I saw, I have seen\", sono arrivata \"I arrived\"."
+
+["impersonal si"]
+name = "si meaning people in general"
+text = "With si, a verb can mean that something is done without saying who does it: si dice che, people say that; si vive bene qui, one lives well here; si vendono case, houses for sale. The verb then keeps its plain meaning, not its meaning with si (si dice is not he says to himself). Which one is meant depends on the sentence: si alza presto is he gets up early."

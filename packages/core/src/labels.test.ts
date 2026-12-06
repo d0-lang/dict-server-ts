@@ -30,6 +30,10 @@ describe("label explanations", () => {
         ...(language.context.analyzer?.formLabels ?? []).map(
           (rule) => rule.label,
         ),
+        // And to a plain verb whose reflexive's form opens with `se`.
+        ...(language.context.impersonal === undefined
+          ? []
+          : [language.context.impersonal.label]),
         // And to a construction card's entry.
         ...(readConstructions(code) !== undefined ? [CONSTRUCTION_LABEL] : []),
       ]);

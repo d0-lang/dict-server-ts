@@ -236,4 +236,19 @@ describe("reflexive separable verbs", () => {
       "sich niederlassen",
     );
   });
+
+  it("puts one whose pronoun doesn't agree with the subject last", () => {
+    for (const context of [
+      "Sie lassen mich hier nieder.",
+      "Er lässt mich hier nieder.",
+    ]) {
+      const found = lemmas(german, "de_en", "nieder", context);
+      assert.notStrictEqual(found[0], "sich niederlassen", context);
+      assert.strictEqual(found.at(-1), "sich niederlassen", context);
+    }
+    assert.strictEqual(
+      lemmas(german, "de_en", "nieder", "Ich lasse mich hier nieder.")[0],
+      "sich niederlassen",
+    );
+  });
 });

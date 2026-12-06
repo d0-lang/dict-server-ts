@@ -535,10 +535,10 @@ const Context = doc(
     ),
     cliticClimbing: orDefault(
       doc(
-        Schema.Boolean,
-        "A pronoun before a verb may belong to the infinitive after it (Spanish `te puedes encontrar`, `me voy a dar una ducha`), so a verb phrase that ends in a verb (`te puedes`, a form of `poderse`) is no match where an infinitive follows, directly or after `a` or `de`.",
+        strings,
+        "Verbs whose pronoun may belong to the infinitive after them (Spanish `te puedes encontrar`, `me voy a dar una ducha`), each with the word that comes before the infinitive, if any (`poder`, `ir a`). A verb phrase that ends in a form of one (`te puedes`, of `poderse`) is no match where its infinitive follows. Another verb keeps its pronoun (`me levanto a comer` is `levantarse`).",
       ),
-      false,
+      [],
     ),
     imperativeReflexives: orDefault(
       doc(
@@ -546,6 +546,25 @@ const Context = doc(
         "Of `reflexiveSubjects`, those that stand for `reflexive` without their subject when the verb opens the clause, as an imperative's does (`Freu dich!`).",
       ),
       [],
+    ),
+    imperativeStem: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pronouns: doc(
+            strings,
+            "Of `imperativeReflexives`, those whose imperative is the verb's stem, with or without `-e` (`freu dich`, `halt dich fest`).",
+          ),
+          infinitiveEndings: doc(
+            strings,
+            "Endings an infinitive drops to give the stem (`en` of `freuen`), longest first.",
+          ),
+          notEndings: doc(
+            strings,
+            "Endings that, added to the stem, make a statement or question and no imperative (`t`: `Freut dich das?`).",
+          ),
+        }),
+        "How an imperative with one of `pronouns` is told from a verb that only opens a question.",
+      ),
     ),
     impersonal: Schema.optionalKey(
       doc(
@@ -558,15 +577,25 @@ const Context = doc(
             strings,
             "Words that, right after the verb, mark it impersonal (`que`: `se dice que`, `se estima que`).",
           ),
+          elided: Schema.optionalKey(
+            doc(
+              Schema.String,
+              "`pronoun` as written onto a verb starting with a vowel (French `s'`: `ça s'achète`).",
+            ),
+          ),
           subjects: orDefault(
             doc(
               strings,
-              "Subject pronouns that, right before the pronoun, make it the subject's own reflexive (`ella se acuerda que`).",
+              "Subject pronouns that, before the pronoun in its clause, make it the subject's own reflexive (`ella se acuerda que`, `ella ya se acuerda que`).",
             ),
             [],
           ),
+          label: doc(
+            Schema.String,
+            "The label the plain verb gets where its reflexive's form opens with `pronoun` (`impersonal se`): the pronoun may mean people in general, or that something is done (`se venden casas`). Explained in `labels.toml`.",
+          ),
         }),
-        'A reflexive verb\'s form opening with `pronoun` is no match where one of `markers` follows it and no subject stands right before it (`se dice que` is "it is said that", not `decirse`): the plain verb comes first, the reflexive after it.',
+        'A reflexive verb\'s form opening with `pronoun` is no match where one of `markers` follows it and no subject or content word stands before it (`se dice que` is "it is said that", not `decirse`): the plain verb comes first, the reflexive after it. Wherever such a form matches, the plain verb gets `label`.',
       ),
     ),
     negation: Schema.optionalKey(

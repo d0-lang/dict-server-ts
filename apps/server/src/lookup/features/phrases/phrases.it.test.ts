@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { lemmas } from "../../testing/dictionary.ts";
+import { lookupWord } from "../../lookup.ts";
+import { languageOf, lemmas } from "../../testing/dictionary.ts";
 import { italian } from "../../testing/italian.ts";
 
 describe("Italian phrases ending in a contracted word", () => {
@@ -56,6 +57,22 @@ describe("reflexive verbs", () => {
     assert.deepStrictEqual(
       lemmas(italian, "it_en", "ritiene", "Lui si ritiene che sia.")[0],
       "ritenersi",
+    );
+  });
+
+  it("says what an impersonal reflexive covers, and labels its plain verb", () => {
+    const { entries } = lookupWord(
+      italian,
+      languageOf("it_en"),
+      "ritiene",
+      "Si ritiene che sia vero.",
+    );
+    assert.deepStrictEqual(
+      entries.map((entry) => [entry.lemma, entry.match, entry.labels]),
+      [
+        ["ritenere", undefined, ["impersonal si"]],
+        ["ritenersi", ["Si ritiene"], undefined],
+      ],
     );
   });
 });

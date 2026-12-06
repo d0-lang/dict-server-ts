@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { lemmas } from "../../testing/dictionary.ts";
+import { lookupWord } from "../../lookup.ts";
+import { languageOf, lemmas } from "../../testing/dictionary.ts";
 import { spanish } from "../../testing/spanish.ts";
 
 describe("Spanish phrases ending in a contracted word", () => {
@@ -56,6 +57,13 @@ describe("reflexive verbs", () => {
     );
   });
 
+  it("keeps the pronoun of a verb that doesn't let it climb", () => {
+    assert.deepStrictEqual(
+      lemmas(spanish, "es_en", "levanto", "Me levanto a comer.")[0],
+      "levantarse",
+    );
+  });
+
   it("puts the plain verb first where se + verb + que is impersonal", () => {
     for (const context of ["Se dice que llueve.", "Ya, se dice que llueve."]) {
       assert.deepStrictEqual(
@@ -64,12 +72,29 @@ describe("reflexive verbs", () => {
         context,
       );
     }
-    for (const context of ["Ella se dice que no.", "Se dice a sí misma."]) {
+    for (const context of [
+      "Ella se dice que no.",
+      "Ella ya se dice que no.",
+      "Se dice a sí misma.",
+    ]) {
       assert.deepStrictEqual(
         lemmas(spanish, "es_en", "dice", context)[0],
         "decirse",
         context,
       );
     }
+  });
+
+  it("labels the plain verb where its reflexive's form opens with se", () => {
+    const labelled = (word: string, context: string) =>
+      lookupWord(spanish, languageOf("es_en"), word, context).entries.flatMap(
+        (entry) =>
+          entry.labels?.includes("impersonal se") === true ? [entry.lemma] : [],
+      );
+    assert.deepStrictEqual(labelled("dice", "Se dice que llueve."), ["decir"]);
+    assert.deepStrictEqual(labelled("levanta", "Se levanta temprano."), [
+      "levantar",
+    ]);
+    assert.deepStrictEqual(labelled("levanto", "Me levanto temprano."), []);
   });
 });
