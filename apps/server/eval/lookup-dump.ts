@@ -48,12 +48,12 @@ import { parseArgs } from "node:util";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { readPairLanguage } from "@dict/core/language";
 import { schema } from "@dict/core/schema";
-import { loadAnalyzer } from "../src/lookup/common/analyzer.ts";
+import { loadAnalyzer } from "../src/lookup/analyzed/analyzer/analyzer.ts";
 import { DATA_DIR } from "../src/config.ts";
 import type { LookupResult } from "../src/lookup/common/entries.ts";
-import { compoundRules } from "../src/lookup/features/compounds/split.ts";
-import { warmCompounds } from "../src/lookup/features/compounds/stems.ts";
-import { phraseIndex } from "../src/lookup/features/phrases/phraseIndex.ts";
+import { compoundRules } from "../src/lookup/word/compounds/split.ts";
+import { warmCompounds } from "../src/lookup/word/compounds/stems.ts";
+import { phraseIndex } from "../src/lookup/spaced/phrases/phraseIndex.ts";
 import { lookupWord } from "../src/lookup/lookup.ts";
 
 const { values } = parseArgs({

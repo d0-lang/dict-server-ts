@@ -3,20 +3,20 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 /**
- * The two lookup paths (`lookup.ts`): the analyzer's features, for a script
- * without spaces, and the features of a language written with spaces. Each
- * may use `common/`, never the other's features, so a change for one kind of
- * language can't reach the other. Only `lookup.ts` picks a path, and
- * `Dictionaries.ts` loads the analyzer at startup.
+ * The two readers (`reader.ts`): `analyzed/`, for a script without spaces,
+ * and `spaced/`, for a language written with spaces. Each may use `word/`
+ * and `common/`, never the other's code, and `word/` and `common/` use
+ * neither, so a change for one kind of language can't reach the other. Only
+ * `reader.ts` picks a reader, and `Dictionaries.ts` loads what each needs at
+ * startup.
  */
 const LOOKUP = import.meta.dirname;
-const ANALYZER = ["features/analyzedWords/", "common/analyzer.ts"];
-const PICKERS = ["lookup.ts", "Dictionaries.ts"];
+const READERS = ["analyzed/", "spaced/"] as const;
+const SHARED = ["word/", "common/"];
+const PICKERS = ["reader.ts", "Dictionaries.ts"];
 
-const isAnalyzer = (file: string) =>
-  ANALYZER.some((part) => file.startsWith(part));
-const isSpacedFeature = (file: string) =>
-  file.startsWith("features/") && !isAnalyzer(file);
+const readerOf = (file: string) =>
+  READERS.find((reader) => file.startsWith(reader));
 
 const sources = (dir: string): Array<string> =>
   readdirSync(join(LOOKUP, dir), { withFileTypes: true }).flatMap((entry) => {
@@ -30,17 +30,21 @@ const sources = (dir: string): Array<string> =>
 const IMPORT = /^(?:import|export)[^"']*from\s+["']([^"']+)["']/gm;
 
 describe("lookup paths", () => {
-  it("keeps the analyzer's features and the spaced-language features apart", () => {
+  it("keeps the two readers apart, and what they share out of either", () => {
     const wrong: Array<string> = [];
     for (const file of sources(".")) {
+      if (PICKERS.includes(file)) continue;
+      const own = readerOf(file);
+      const shared = SHARED.some((dir) => file.startsWith(dir));
       const text = readFileSync(join(LOOKUP, file), "utf8");
       for (const [, spec] of text.matchAll(IMPORT)) {
         if (!spec!.startsWith(".")) continue;
         const target = relative(LOOKUP, resolve(LOOKUP, dirname(file), spec!));
-        const crosses = isAnalyzer(file)
-          ? isSpacedFeature(target)
-          : isAnalyzer(target) && !PICKERS.includes(file);
-        if (crosses) wrong.push(`${file} -> ${target}`);
+        const other = readerOf(target);
+        if (other === undefined) continue;
+        if ((shared || own !== undefined) && other !== own) {
+          wrong.push(`${file} -> ${target}`);
+        }
       }
     }
     assert.deepStrictEqual(wrong, []);

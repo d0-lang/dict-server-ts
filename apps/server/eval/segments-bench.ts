@@ -24,10 +24,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { readPairLanguage, type Language } from "@dict/core/language";
-import { compoundRules } from "../src/lookup/features/compounds/split.ts";
+import { compoundRules } from "../src/lookup/word/compounds/split.ts";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { lookupKey } from "@dict/core/lookupKey";
-import { compoundEntries } from "../src/lookup/features/compounds/lookup.ts";
+import { compoundEntries } from "../src/lookup/word/compounds/lookup.ts";
 import { schema } from "@dict/core/schema";
 
 export type SegmentCase = {
