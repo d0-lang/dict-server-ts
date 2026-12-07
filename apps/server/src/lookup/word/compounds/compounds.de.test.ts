@@ -252,10 +252,9 @@ describe("segments", () => {
         "Recht",
         "Form",
       ]);
-      // A verb spelled as the modifier goes after the nouns.
+      // Not a verb spelled as the modifier, beside a noun.
       assert.deepStrictEqual(lemmas(db, "de_en", "Firmengründer"), [
         "Firma",
-        "firmen",
         "Gründer",
       ]);
       assert.deepStrictEqual(lemmas(db, "de_en", "Kochwasser"), [
@@ -313,7 +312,6 @@ describe("segments", () => {
       ]);
       assert.deepStrictEqual(lemmas(db, "de_en", "Sprachnorm"), [
         "Sprache",
-        "sprach",
         "Norm",
       ]);
       assert.deepStrictEqual(lemmas(db, "de_en", "Elbtunnel"), [

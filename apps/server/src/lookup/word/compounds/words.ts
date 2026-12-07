@@ -223,9 +223,9 @@ export const wordCompound = (
    * A modifier spelled as a word, and the other words it may be: its prefix
    * entry (`Ober|see` is `ober-` "upper" more than `der Ober` "waiter"); in a
    * capitalised compound, the noun it is a form of (`Rechts|form` is `Recht`
-   * as much as `rechts`, `Firmen|gründer` `Firma`, not `firmen`, which goes
-   * after the nouns); the noun less its `e` (`Sprach|norm` is `Sprache`,
-   * not `sprach`; `Elb|tunnel` `Elbe` as well as `Elb` "elf"); and the verb
+   * as much as `rechts`, `Firmen|gründer` `Firma`); the noun less its `e`
+   * (`Sprach|norm` is `Sprache`; `Elb|tunnel` `Elbe` as well as `Elb`
+   * "elf"); and the verb
    * it is the stem of when that verb is the commoner word (`Koch|wasser` is
    * `kochen`; `Haus|tür` no `hausen`).
    */
@@ -236,11 +236,16 @@ export const wordCompound = (
     prefix: ReadonlyArray<LookupEntry>,
     linked: boolean,
   ) => {
-    const verbLemmas = preferred.filter((entry) => entry.pos === "VERB");
     const nouns = [
+      // One word, and its form (`Elb` is no `erwerbsfähiger
+      // Leistungsberechtigter`, abbreviated `eLb`).
       ...(capital
         ? found.filter(
-            (entry) => entry.pos === "NOUN" && !preferred.includes(entry),
+            (entry) =>
+              entry.pos === "NOUN" &&
+              !preferred.includes(entry) &&
+              !entry.lemma.includes(" ") &&
+              lookupKey(entry.lemma)[0] === part[0],
           )
         : []),
       // Not beside a grammar word or an adjective (`nicht`, no `Nichte`;
@@ -249,6 +254,17 @@ export const wordCompound = (
         ? []
         : droppedEntries(part)),
     ];
+    // A verb spelled as the modifier only where no noun is (`Firmen|gründer`
+    // is `Firma`'s plural, not `firmen` "to confirm"; `Sprach|norm` no
+    // `sprach`).
+    const verbLemmas = preferred.filter((entry) => entry.pos === "VERB");
+    const keptVerbs =
+      capital &&
+      [...preferred, ...nouns].some(
+        (entry) => entry.pos === "NOUN" || entry.pos === "PROPN",
+      )
+        ? []
+        : verbLemmas;
     // The verb's stem, or the stem and its linker (`Lese|übungen` is `lesen`
     // as well as `die Lese` "harvest").
     const stemOf = [
@@ -266,7 +282,7 @@ export const wordCompound = (
       ...preferred.filter((entry) => !verbLemmas.includes(entry)),
       ...prefix,
       ...nouns,
-      ...verbLemmas,
+      ...keptVerbs,
       ...verbs,
     ]);
   };
