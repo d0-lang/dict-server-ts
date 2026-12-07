@@ -25,6 +25,12 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 - **Verb bracket** on.
 - `import.reflexive` not used yet.
 
+## Compounds
+
+- **Of several cuts, the likeliest:** fewest parts; a noun (or infinitive) as the head of a capitalised word; a word's lemma or linked form as the modifier before a verb stem or a noun's form, and those before other forms; between the same modifier with and without a linker, the linker other compounds give it (`Geburt|s|tag`, `Zahn|seide`); then the commonest parts by word counts. Longest head first misread `Trau|erspiel`, `Supp|ortende`, `Rat|hau|sturm`.
+- **Verb stems** (`verbStems`): `Kleb|e|streifen`, `Ausweich|stelle`; the stem is often no form of its own.
+- Segments bench (cut before the etymology's second word): 97.8% → 99.0%.
+
 ## Grammar file
 
 - Past and subjunctive forms of `sein`, `haben`, `werden` and the modals: Wiktionary only said "to be".
@@ -43,6 +49,6 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 - **Hyphenated words** are split, and `hyphenWords` is off (`Orang-Utans`).
 - **Separable verbs missed:** a particle after a comma, or followed by `wie`.
 - **Phrases not placed:** a rest that is only an adverb (`daran liegen`), coordination, long gaps, `es geht um`.
-- **Trade-offs:** `die Deutschen` leads with the noun; "wanted to" lines lead where the verb is the main verb; unit lines lead for initials (`Hans M.`); a few compound splits through participle forms are wrong (`Supp|ortende`).
+- **Trade-offs:** `die Deutschen` leads with the noun; "wanted to" lines lead where the verb is the main verb; unit lines lead for initials (`Hans M.`); names without an entry split as compounds (`Hemmer|ich`, `Grüne|wald`).
 - Superlatives read "superlative degree of wichtig", which the judge dislikes; the same goes for Russian comparatives.
 - English Wiktionary lacks some senses (`eben` "namely", `gehen um`, `setzen auf`, `jünger` "recent") and many compounds and loanwords.

@@ -14,6 +14,21 @@ export const Compounds = doc(
       ),
       [],
     ),
+    verbStems: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          endings: doc(
+            strings,
+            "Endings of an infinitive that its stem drops, the first it has (German `en`, then `n`: `kleb` of `kleben`, `wander` of `wandern`).",
+          ),
+          linkers: doc(
+            strings,
+            'Of `linkers`, those that may follow a verb stem ("" and German `e`).',
+          ),
+        }),
+        "A verb joins a compound as its stem, the infinitive without its ending (`Wohn|zimmer`, `Kleb|e|streifen`, `Ausweich|stelle`), which is often no form of its own. For compounds of words, not of stems (no `stemEndings`).",
+      ),
+    ),
     stemEndings: Schema.optionalKey(
       doc(
         strings,

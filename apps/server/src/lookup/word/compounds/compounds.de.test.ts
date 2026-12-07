@@ -1,6 +1,11 @@
 import { assert, describe, it } from "@effect/vitest";
 import { lookupWord } from "../../lookup.ts";
-import { dictionary, languageOf, lemmas } from "../../testing/dictionary.ts";
+import {
+  dictionary,
+  languageOf,
+  lemmas,
+  type Word,
+} from "../../testing/dictionary.ts";
 import { german } from "../../testing/german.ts";
 
 describe("segments", () => {
@@ -61,5 +66,109 @@ describe("segments", () => {
       lookupWord(german, languageOf("de_en"), "Dortmunds").segments,
       undefined,
     );
+  });
+
+  describe("of several ways to cut a word", () => {
+    /** A dictionary whose entries have word counts, by lemma. */
+    const counted = (
+      words: ReadonlyArray<Word>,
+      counts: Readonly<Record<string, number>> = {},
+    ) => {
+      const db = dictionary(words);
+      for (const [lemma, count] of Object.entries(counts)) {
+        db.$client.run("UPDATE entries SET frequency = ? WHERE lemma = ?", [
+          count,
+          lemma,
+        ]);
+      }
+      return db;
+    };
+    const cut = (db: ReturnType<typeof dictionary>, word: string) =>
+      lookupWord(db, languageOf("de_en"), word)
+        .segments?.map((s) =>
+          s.entries === undefined ? `(${s.text})` : s.text,
+        )
+        .join("|");
+
+    it("takes the commoner parts, not the longest head", () => {
+      const db = counted(
+        [
+          ["Kult", "NOUN"],
+          ["Kultur", "NOUN"],
+          ["Urgeschichte", "NOUN"],
+          ["Geschichte", "NOUN"],
+        ],
+        { Kult: 50, Kultur: 1000, Urgeschichte: 5, Geschichte: 5000 },
+      );
+      assert.strictEqual(cut(db, "Kulturgeschichte"), "Kultur|geschichte");
+    });
+
+    it("gives a capitalised word a noun as its head", () => {
+      const db = counted([
+        ["Abschnitt", "NOUN", ["Abschnitts"]],
+        ["senden", "VERB", ["sende"]],
+        ["Ende", "NOUN"],
+        ["fern", "ADJ"],
+        ["sehen", "VERB"],
+        ["Ehe", "NOUN", ["Ehen"]],
+      ]);
+      assert.strictEqual(cut(db, "Abschnittsende"), "Abschnitt|(s)|ende");
+      // An infinitive is a noun too.
+      assert.strictEqual(cut(db, "Fernsehen"), "Fern|sehen");
+    });
+
+    it("joins a modifier as other compounds join it", () => {
+      const db = counted(
+        [
+          ["Zahn", "NOUN", ["Zahns"]],
+          ["Seide", "NOUN"],
+          ["Eid", "NOUN", ["Eide"]],
+          ["Zahnarzt", "NOUN"],
+          ["Arzt", "NOUN"],
+          ["Geburt", "NOUN"],
+          ["Tag", "NOUN"],
+          ["Stag", "NOUN"],
+          ["Geburtsort", "NOUN"],
+          ["Ort", "NOUN"],
+        ],
+        { Seide: 100, Eid: 1000, Tag: 5000, Stag: 1 },
+      );
+      assert.strictEqual(cut(db, "Zahnseide"), "Zahn|seide");
+      assert.strictEqual(cut(db, "Geburtstag"), "Geburt|(s)|tag");
+    });
+
+    it("reads a verb stem as a modifier, after a noun", () => {
+      const db = counted(
+        [
+          ["kleben", "VERB", ["klebest"]],
+          ["Streifen", "NOUN"],
+          ["Reifen", "NOUN"],
+          ["ausweichen", "VERB", ["ausweichst"]],
+          ["Stelle", "NOUN"],
+          ["Elle", "NOUN"],
+          ["leben", "VERB", ["lebe"]],
+          ["Leber", "NOUN"],
+          ["Egel", "NOUN"],
+          ["Regel", "NOUN"],
+        ],
+        { leben: 10000, Regel: 1000, Leber: 100, Egel: 1 },
+      );
+      assert.strictEqual(cut(db, "Klebestreifen"), "Kleb|(e)|streifen");
+      assert.deepStrictEqual(lemmas(db, "de_en", "Ausweichstelle"), [
+        "ausweichen",
+        "Stelle",
+      ]);
+      assert.strictEqual(cut(db, "Leberegel"), "Leber|egel");
+      // A noun's plural joins as well as a verb's stem.
+      const teeth = counted(
+        [
+          ["Zahn", "NOUN", ["Zähne"]],
+          ["zähnen", "VERB"],
+          ["putzen", "VERB"],
+        ],
+        { Zahn: 7000, zähnen: 400 },
+      );
+      assert.strictEqual(cut(teeth, "Zähneputzen"), "Zähne|putzen");
+    });
   });
 });

@@ -91,6 +91,12 @@ linkers = ["", "s", "es", "n", "en", "er", "e", "ens"]
 # `s` and `es` join a modifier to any noun (`Arbeit|s|zeit`); the others
 # mostly mark a plural (`Blume|n|topf`).
 nounLinkers = ["s", "es"]
+# A verb joins as its stem, the infinitive less `en` (or `n` in `wandern`),
+# plainly or with `e`
+# (`Wohn|zimmer`, `Kleb|e|streifen`, `Ausweich|stelle`); the stem is often no
+# form of its own, and the verb forms it is mistaken for split wrongly
+# (`Klebest|reifen`).
+verbStems = { endings = ["en", "n"], linkers = ["", "e"] }
 
 [formGrammar]
 # Only the dative, and only on the person pronouns the grammar file tags

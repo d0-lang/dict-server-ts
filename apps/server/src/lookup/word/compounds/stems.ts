@@ -249,19 +249,19 @@ export const stemCompound = (
   const isPrefix = (stem: string) => forms.has(stem);
   const partScore: PartScore = (stem, linker) => {
     if (linker === "") {
-      if (isPrefix(stem)) return 4;
+      if (isPrefix(stem)) return 5;
       // A number form spelled out beats a stem with a linker (`восьми|метровый`,
       // not `восьм|и|метровый` from `восьмой`).
-      return numberForm.get(stem)!.n > 0 ? 4 : 0;
+      return numberForm.get(stem)!.n > 0 ? 5 : 0;
     }
-    if (isPrefix(stem + linker)) return 3;
+    if (isPrefix(stem + linker)) return 4;
     // A word-forming prefix spelled as a stem and a linker (`пер|е|запуск`
     // is `перезапуск`, not `перо`).
     if (prefixEntry.get(`${stem}${linker}-`)!.n > 0) return 0;
     // A word ending like a verb takes only a combining form (`аудио|запись`):
     // `приб|е|русь` is `приберусь` "I'll tidy up".
     if (verbal) return 0;
-    return index.has(stem) ? 3 : 0;
+    return index.has(stem) ? 4 : 0;
   };
   // A head of three letters is mostly a suffix read as a word (`ранг|о|вой`).
   const headScore: PartScore = (head) => {
@@ -271,13 +271,10 @@ export const stemCompound = (
   };
   // Two parts: a modifier split again would need its own head checks
   // (`про|при|е|тарных`, `лес|о|три|станция`).
-  const pieces = splitCompound(
-    key,
-    partScore,
-    rules.linkers,
-    MAX_STEM_PARTS,
+  const pieces = splitCompound(key, partScore, rules.linkers, {
+    maxParts: MAX_STEM_PARTS,
     headScore,
-  );
+  });
   if (pieces === undefined) return undefined;
   const perPart = pieces.flatMap((piece, i) => {
     if (!piece.part) return [];

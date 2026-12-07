@@ -1420,6 +1420,31 @@
           },
           "description": "Of `linkers`, those that join a modifier to any noun (German `s`, `es`: `Arbeit|s|zeit`), so a modifier that is a noun's lemma scores with them as with a plain join; other linkers mostly mark a plural (`n`, `en`). For compounds of words, not of stems (no `stemEndings`)."
         },
+        "verbStems": {
+          "type": "object",
+          "properties": {
+            "endings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Endings of an infinitive that its stem drops, the first it has (German `en`, then `n`: `kleb` of `kleben`, `wander` of `wandern`)."
+            },
+            "linkers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Of `linkers`, those that may follow a verb stem (\"\" and German `e`)."
+            }
+          },
+          "required": [
+            "endings",
+            "linkers"
+          ],
+          "additionalProperties": false,
+          "description": "A verb joins a compound as its stem, the infinitive without its ending (`Wohn|zimmer`, `Kleb|e|streifen`, `Ausweich|stelle`), which is often no form of its own. For compounds of words, not of stems (no `stemEndings`)."
+        },
         "stemEndings": {
           "type": "array",
           "items": {

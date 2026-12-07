@@ -17,6 +17,11 @@ export type CompoundRules = {
   readonly linkers: ReadonlyArray<string>;
   /** Of `linkers`, those that join a modifier to any noun (German `s`, `es`). */
   readonly nounLinkers: ReadonlyArray<string>;
+  /** How a verb's stem joins a compound (`Wohn|zimmer`), for compounds of words. */
+  readonly verbStems?: {
+    readonly endings: ReadonlyArray<string>;
+    readonly linkers: ReadonlyArray<string>;
+  };
   /**
    * Endings a modifier drops before its linker, for languages whose
    * modifiers are stems rather than words: Russian `нефть` → `нефт|е|газовый`,
@@ -79,64 +84,174 @@ export type CompoundPiece = { readonly text: string; readonly part: boolean };
 
 /**
  * How well `stem` works as a part followed by `linker` ("" for a head or a
- * plain join): 0 not at all, 1 as some content-word form, 2 as the lemma of a
- * content word other than a verb, 3 when `stem + linker` is itself a form of
- * that noun (`spitzen` of `Spitze`, `tages` of `Tag`, `kinder` of `Kind`), 4
- * for a plain join onto a noun, adverb or number lemma (`Mais`, not `Mai` +
- * `s`). So `Spitzen|gastronomie` is `Spitze` + `n`, not the verb `spitzen`,
- * while `Wander|routen` stays the verb stem rather than `Wand` + `er`.
+ * plain join): 0 not at all, 1 as some content-word form, 2 as a verb's stem
+ * (`Kleb|e|streifen`) or a noun's form joined plainly (`Zähne|putzen`), 3 as the lemma of a content word other than a verb, 4
+ * when `stem + linker` is itself a form of that noun (`spitzen` of `Spitze`,
+ * `tages` of `Tag`, `kinder` of `Kind`), 5 for a plain join onto a noun,
+ * adverb or number lemma (`Mais`, not `Mai` + `s`). So `Spitzen|gastronomie`
+ * is `Spitze` + `n`, not the verb `spitzen`, while `Wander|routen` stays the
+ * verb stem rather than `Wand` + `er`.
  */
 export type PartScore = (stem: string, linker: string) => number;
 
-/** Score of a modifier that is itself split, below any lemma. */
-const SPLIT_SCORE = 1;
 /** The best a modifier can score; the first linker reaching it wins. */
-const BEST_SCORE = 4;
+const BEST_SCORE = 5;
 
 /**
- * Split a normalized word into known parts, longest head first: the head is
- * a word as it stands (it carries the inflection, scored by `headScore`),
- * each modifier a word or stem once its linking element is removed. Of the linkers that leave a known modifier,
- * the first whose modifier scores best wins. The pieces joined give `key`
- * back. Undefined when there is no such split.
+ * How a modifier's score ranks a split: a word's lemma or linked form (3 and
+ * up) before a verb's stem, and that before some other form of a word.
+ */
+const modifierRank = (score: number): number =>
+  score >= 3 ? 2 : score === 2 ? 1 : 0;
+
+/** How the splitter weighs a word's possible splits. */
+export type SplitOptions = {
+  /** Parts per word, at most. */
+  readonly maxParts?: number;
+  /** How well a piece works as the head; `partScore` by default. */
+  readonly headScore?: PartScore;
+  /**
+   * How common a part is as a word (its word count; 0 when unknown). Of the
+   * splits that are otherwise as good, the one whose parts are commonest (by
+   * their geometric mean) wins: `Master|arbeit`, not `Mast|erarbeit`. Without
+   * it, the longest head wins.
+   */
+  readonly frequency?: (part: string) => number;
+  /**
+   * 1 when the modifier is known to take the linker (other compounds join
+   * them so), else 0; a plain join always does. Between the same modifier
+   * with and without a linker, the one it is known to take wins. Asked only
+   * then, since it may cost more than the scores.
+   */
+  readonly attested?: PartScore;
+};
+
+type Candidate = {
+  readonly pieces: ReadonlyArray<CompoundPiece>;
+  /** Parts, not counting linkers. */
+  readonly parts: number;
+  /** The head's score, then the modifier's rank (`modifierRank`; 0 for a split one). */
+  readonly scores: readonly [number, number];
+  /** Sum over the parts of `log(1 + frequency)`. */
+  readonly weight: number;
+  /** Whether the modifier is known to take its linker (`SplitOptions.attested`). */
+  readonly attested?: () => boolean;
+};
+
+/**
+ * Whether `a` is a better split than `b`: fewer parts; then a better head
+ * (`Abschnitt|s|ende`, the noun, not `Abschnitt|sende`); then a modifier that
+ * is a word rather than some form of one (`Trauer|spiel`, not
+ * `Trau|erspiel`); then, between the same modifier with and without a
+ * linker, the way it is joined elsewhere; then commoner parts. On a tie the
+ * earlier, with the longer head, stays.
+ */
+const better = (a: Candidate, b: Candidate | undefined): boolean => {
+  if (b === undefined) return true;
+  if (a.parts !== b.parts) return a.parts < b.parts;
+  for (const i of [0, 1] as const) {
+    if (a.scores[i] !== b.scores[i]) return a.scores[i] > b.scores[i];
+  }
+  // The same modifier, with or without a linker before the head's first
+  // letters (`Zahn|seide`, `Zahn|s|eide`): the linker it takes elsewhere.
+  if (a.pieces[0]!.text === b.pieces[0]!.text) {
+    const known = a.attested?.() ?? false;
+    if (known !== (b.attested?.() ?? false)) return known;
+  }
+  return a.weight / a.parts > b.weight / b.parts;
+};
+
+/**
+ * Split a normalized word into known parts: the head is a word as it stands
+ * (it carries the inflection, scored by `headScore`), each modifier a word or
+ * stem once its linking element is removed. At each cut, of the linkers that
+ * leave a known modifier, the first whose modifier scores best wins. A split
+ * whose modifier is itself split only counts when no cut leaves a whole
+ * modifier; among the rest, see `SplitOptions.frequency`. The pieces joined
+ * give `key` back. Undefined when there is no such split.
  */
 export const splitCompound = (
   key: string,
   partScore: PartScore,
   linkers: ReadonlyArray<string>,
-  maxParts = MAX_PARTS,
-  headScore: PartScore = partScore,
-): ReadonlyArray<CompoundPiece> | undefined => {
+  options: SplitOptions = {},
+): ReadonlyArray<CompoundPiece> | undefined =>
+  bestSplit(key, partScore, linkers, options)?.pieces;
+
+const bestSplit = (
+  key: string,
+  partScore: PartScore,
+  linkers: ReadonlyArray<string>,
+  options: SplitOptions,
+): Candidate | undefined => {
+  const {
+    maxParts = MAX_PARTS,
+    headScore = partScore,
+    frequency = () => 0,
+    attested = () => 1,
+  } = options;
   if (maxParts < 2) return undefined;
+  const weigh = (part: string) => Math.log1p(frequency(part));
   const chars = [...key];
+  // Each cut that leaves a known head, with what is left of the word before it.
+  const cuts: Array<{ head: string; score: number; left: string }> = [];
   for (let cut = MIN_PART; cut <= chars.length - MIN_PART; cut++) {
     const head = chars.slice(cut).join("");
-    if (headScore(head, "") === 0) continue;
-    const left = chars.slice(0, cut).join("");
-    let best:
-      { pieces: ReadonlyArray<CompoundPiece>; score: number } | undefined;
+    const score = headScore(head, "");
+    if (score === 0) continue;
+    cuts.push({ head, score, left: chars.slice(0, cut).join("") });
+  }
+  const tail = (linker: string, head: string): Array<CompoundPiece> => [
+    ...(linker === "" ? [] : [{ text: linker, part: false }]),
+    { text: head, part: true },
+  ];
+  let best: Candidate | undefined;
+  // A whole word before the head.
+  for (const { head, score: headTier, left } of cuts) {
+    let found: { stem: string; linker: string; score: number } | undefined;
     for (const linker of linkers) {
       if (!left.endsWith(linker)) continue;
       const stem = left.slice(0, left.length - linker.length);
       if ([...stem].length < MIN_PART) continue;
-      const tail: ReadonlyArray<CompoundPiece> = [
-        ...(linker === "" ? [] : [{ text: linker, part: false }]),
-        { text: head, part: true },
-      ];
       const score = partScore(stem, linker);
-      if (score > 0) {
-        if (best === undefined || score > best.score) {
-          best = { pieces: [{ text: stem, part: true }, ...tail], score };
-        }
-      } else if (best === undefined) {
-        const inner = splitCompound(stem, partScore, linkers, maxParts - 1);
-        if (inner !== undefined) {
-          best = { pieces: [...inner, ...tail], score: SPLIT_SCORE };
-        }
+      if (score > 0 && (found === undefined || score > found.score)) {
+        found = { stem, linker, score };
       }
-      if (best !== undefined && best.score >= BEST_SCORE) break;
+      if (found !== undefined && found.score >= BEST_SCORE) break;
     }
-    if (best !== undefined) return best.pieces;
+    if (found === undefined) continue;
+    const candidate: Candidate = {
+      pieces: [{ text: found.stem, part: true }, ...tail(found.linker, head)],
+      parts: 2,
+      scores: [headTier, modifierRank(found.score)],
+      attested: () => attested(found.stem, found.linker) > 0,
+      weight: weigh(found.stem) + weigh(head),
+    };
+    if (better(candidate, best)) best = candidate;
   }
-  return undefined;
+  if (best !== undefined || maxParts < 3) return best;
+  // A modifier that is itself split, only when no whole one fits: the first
+  // linker that leaves a splittable modifier, at each cut.
+  for (const { head, score: headTier, left } of cuts) {
+    for (const linker of linkers) {
+      if (!left.endsWith(linker)) continue;
+      const stem = left.slice(0, left.length - linker.length);
+      if ([...stem].length < MIN_PART) continue;
+      const inner = bestSplit(stem, partScore, linkers, {
+        ...options,
+        maxParts: maxParts - 1,
+        headScore: partScore,
+      });
+      if (inner === undefined) continue;
+      const candidate: Candidate = {
+        pieces: [...inner.pieces, ...tail(linker, head)],
+        parts: inner.parts + 1,
+        scores: [headTier, 0],
+        weight: inner.weight + weigh(head),
+      };
+      if (better(candidate, best)) best = candidate;
+      break;
+    }
+  }
+  return best;
 };
