@@ -5,10 +5,7 @@ import { importRules } from "./languages.ts";
 import { transformEntry } from "./transform.ts";
 import type { WiktextractEntry } from "../source/wiktextract.ts";
 
-const line = (
-  word: string,
-  ...parts: Array<string>
-): WiktextractEntry => ({
+const line = (word: string, ...parts: Array<string>): WiktextractEntry => ({
   word,
   pos: "noun",
   lang_code: "de",
@@ -30,10 +27,11 @@ describe("compoundModifier", () => {
       compoundModifier(line("Rechtsform", "Recht", "-s-", "Form")),
       { form: "rechts", word: "rechtsform", base: "Recht" },
     );
-    assert.deepStrictEqual(
-      compoundModifier(line("Elbufer", "Elbe", "Ufer")),
-      { form: "elb", word: "elbufer", base: "Elbe" },
-    );
+    assert.deepStrictEqual(compoundModifier(line("Elbufer", "Elbe", "Ufer")), {
+      form: "elb",
+      word: "elbufer",
+      base: "Elbe",
+    });
     assert.deepStrictEqual(
       compoundModifier(line("Oberfläche", "ober-", "Fläche")),
       { form: "ober", word: "oberfläche", base: "ober-" },
@@ -51,7 +49,9 @@ describe("compoundModifier", () => {
       undefined,
     );
     assert.strictEqual(
-      compoundModifier(line("Grundwasserspiegel", "Grund", "Wasser", "Spiegel")),
+      compoundModifier(
+        line("Grundwasserspiegel", "Grund", "Wasser", "Spiegel"),
+      ),
       undefined,
     );
     assert.strictEqual(
