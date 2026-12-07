@@ -60,7 +60,7 @@ export const cutMatches = (
   for (const piece of split.split("|")) {
     const linker = piece.startsWith("(");
     if (!linker) starts.push(offset);
-    offset += [...(linker ? piece.slice(1, -1) : piece)].length;
+    offset += [...lookupKey(linker ? piece.slice(1, -1) : piece)].length;
   }
   return starts.includes(at);
 };

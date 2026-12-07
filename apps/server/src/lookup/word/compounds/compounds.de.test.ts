@@ -460,8 +460,12 @@ describe("segments", () => {
     it("takes as head only a word as written", () => {
       const db = counted([
         ["Taste", "NOUN"],
+        ["tasten", "VERB"],
+        ["Feld", "NOUN"],
         ["Inge", "PROPN"],
       ]);
+      // `tast` is a modifier, so only the head keeps `Tasting` whole.
+      assert.strictEqual(cut(db, "Tastfeld"), "Tast|feld");
       assert.strictEqual(cut(db, "Tasting"), undefined);
     });
 

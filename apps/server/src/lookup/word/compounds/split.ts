@@ -210,8 +210,10 @@ const bestSplit = (
     ...(linker === "" ? [] : [{ text: linker, part: false }]),
     { text: head, part: true },
   ];
-  let best: Candidate | undefined;
-  // A whole word before the head.
+  // A whole word before the head. The modifier's linkers are weighed among
+  // themselves first (by `attested`), then the best of each against the
+  // others', so the order the cuts come in can't decide.
+  const byModifier = new Map<string, Candidate>();
   for (const { head, score: headTier, left } of cuts) {
     let found: { stem: string; linker: string; score: number } | undefined;
     for (const linker of linkers) {
@@ -232,6 +234,12 @@ const bestSplit = (
       attested: () => attested(found.stem, found.linker),
       weight: weigh(found.stem) + weigh(head),
     };
+    if (better(candidate, byModifier.get(found.stem))) {
+      byModifier.set(found.stem, candidate);
+    }
+  }
+  let best: Candidate | undefined;
+  for (const candidate of byModifier.values()) {
     if (better(candidate, best)) best = candidate;
   }
   if (best !== undefined || maxParts < 3) return best;

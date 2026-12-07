@@ -20,8 +20,10 @@ export const writeOldSenses = (
   const living = sqlite.prepare<{ id: number }, [number]>(
     "SELECT id FROM entries WHERE id = ? AND id NOT IN (SELECT id FROM out_of_use)",
   );
-  const written = sqlite.prepare<{ id: number }, [number]>(
-    "SELECT e.id FROM out_of_use o JOIN entries e ON e.id = o.id WHERE o.id = ?",
+  // Written, and still found by its lemma (no later pass dropped its row).
+  const written = sqlite.prepare<{ id: number }, [number, string]>(
+    `SELECT o.id FROM out_of_use o JOIN forms f ON f.entry_id = o.id
+     WHERE o.id = ?1 AND f.form = ?2 AND f.source = ${FormSource.Lemma}`,
   );
   const wordEntry = sqlite.prepare<{ id: number }, [string, string, string]>(
     `SELECT min(e.id) AS id FROM forms f JOIN entries e ON e.id = f.entry_id
@@ -42,7 +44,11 @@ export const writeOldSenses = (
   sqlite.transaction(() => {
     for (const entry of outOfUse) {
       const own = idOf(entry);
-      if (own !== undefined && written.get(own) !== null) continue;
+      if (
+        own !== undefined &&
+        written.get(own, lookupKey(entry.lemma)) !== null
+      )
+        continue;
       const id =
         (own !== undefined ? living.get(own)?.id : undefined) ??
         wordEntry.get(lookupKey(entry.lemma), entry.lemma, entry.pos)?.id;

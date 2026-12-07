@@ -1,7 +1,11 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, FormSource } from "@dict/core/schema";
-import { findEntriesByForm, type LookupEntry } from "../../common/entries.ts";
+import {
+  entryIdOf,
+  findEntriesByForm,
+  type LookupEntry,
+} from "../../common/entries.ts";
 import { type CompoundSplit, distinctEntries } from "./parts.ts";
 import { particleVerb } from "./particles.ts";
 import { combiningForms } from "./stems.ts";
@@ -52,12 +56,6 @@ export const wordCompound = (
 ): CompoundSplit | undefined => {
   const capital = caseClass(cleanWord(word)) !== CaseClass.Lower;
   const key = lookupKey(word);
-  // A noun's first part written alone before a hyphen, with its linker
-  // (`Produktions-` in "Produktions- und Lagerkosten").
-  const alone = capital
-    ? nounWithLinker(db, word, key, nounLinkers)
-    : undefined;
-  if (alone !== undefined) return alone;
   const content = [...CONTENT_POS].map((p) => `'${p}'`).join(", ");
   const formScore = db.$client.query<{ score: number | null }, [string]>(
     `SELECT max(CASE WHEN f.source = ${FormSource.Lemma} AND e.pos <> 'VERB' THEN 2 ELSE 1 END) AS score
@@ -92,31 +90,23 @@ export const wordCompound = (
     { lemma: string; pos: string; n: number },
     [string, string]
   >(
-    `SELECT e.lemma, e.pos, count(*) AS n FROM modifiers m
+    `SELECT e.lemma, e.pos, count(DISTINCT m.word) AS n FROM modifiers m
      JOIN entries e ON e.id = m.entry_id
      WHERE m.form = ?1 AND m.word <> ?2
      GROUP BY e.lemma, e.pos ORDER BY n DESC`,
   );
   // The out-of-use senses of an entry (`old_senses`): only a compound's
   // parts show them (`Gegen|wehr`, "defence"; `Wehr` alone is a weir).
-  const oldSensesOf = db.$client.query<
-    { glosses: string },
-    [string, string, string, string | null]
-  >(
-    `SELECT o.glosses FROM forms f JOIN entries e ON e.id = f.entry_id
-     JOIN old_senses o ON o.entry_id = e.id
-     WHERE f.form = ?1 AND f.source = ${FormSource.Lemma} AND e.lemma = ?2
-       AND e.pos = ?3 AND coalesce(e.features, '') = coalesce(?4, '')
-     ORDER BY o.entry_id, o.idx`,
+  // By the entry's own id: two etymologies may share lemma, part of speech
+  // and grammar.
+  const oldSensesOf = db.$client.query<{ glosses: string }, [number]>(
+    "SELECT glosses FROM old_senses WHERE entry_id = ? ORDER BY idx",
   );
   const withOldSenses = (entry: LookupEntry): LookupEntry => {
+    const id = entryIdOf(entry);
+    if (id === undefined) return entry;
     const old = oldSensesOf
-      .all(
-        lookupKey(entry.lemma),
-        entry.lemma,
-        entry.pos,
-        entry.features ?? null,
-      )
+      .all(id)
       .map((row) => JSON.parse(row.glosses) as ReadonlyArray<string>)
       .filter(
         (glosses) =>
@@ -131,6 +121,16 @@ export const wordCompound = (
           senses: [...entry.senses, ...old.map((glosses) => ({ glosses }))],
         };
   };
+  const withOldSensesAll = (split: CompoundSplit): CompoundSplit => ({
+    ...split,
+    perPart: split.perPart.map((entries) => entries.map(withOldSenses)),
+  });
+  // A noun's first part written alone before a hyphen, with its linker
+  // (`Produktions-` in "Produktions- und Lagerkosten").
+  const alone = capital
+    ? nounWithLinker(db, word, key, nounLinkers)
+    : undefined;
+  if (alone !== undefined) return withOldSensesAll(alone);
   const nounLemma = memo(
     (form: string) =>
       db.$client
@@ -149,19 +149,21 @@ export const wordCompound = (
    */
   const attested = memo2((stem, linker) => {
     const prefix = stem + linker;
-    // The rest is a noun, and joins with no other linker (`Fleisch|sorte` is
-    // no plain join if `orte` is a noun too).
+    // The rest is a noun, and reads as no other linker plus a noun, longer
+    // or shorter (`Fleisch|sorte` is no plain join if `orte` is a noun too).
     const oneWay = (rest: string) =>
       [...rest].length >= MIN_PART &&
       nounLemma(rest) &&
-      !linkers.some(
-        (other) =>
+      !linkers.some((other) => {
+        const after = linker + rest;
+        const head = after.slice(other.length);
+        return (
           other !== linker &&
-          other.startsWith(linker) &&
-          rest.startsWith(other.slice(linker.length)) &&
-          nounLemma(rest.slice(other.length - linker.length)),
-      ) &&
-      (linker === "" || !nounLemma(linker + rest));
+          after.startsWith(other) &&
+          [...head].length >= MIN_PART &&
+          nounLemma(head)
+        );
+      });
     return nounsAfter
       .all(prefix, `${prefix}\uffff`)
       .filter(({ form }) => form !== key && oneWay(form.slice(prefix.length)))
@@ -291,7 +293,7 @@ export const wordCompound = (
     particle !== undefined &&
     (pieces === undefined || (verbForm.get(pieces.at(-1)!.text)!.n ?? 0) > 0)
   ) {
-    return particle;
+    return withOldSensesAll(particle);
   }
   if (pieces === undefined) return undefined;
   const parts = pieces.filter((piece) => piece.part);
@@ -494,7 +496,15 @@ export const wordCompound = (
         linked[i]!,
       );
     }
-    return distinctEntries(preferred.length > 0 ? preferred : found);
+    // A modifier with only another word's form (`Kleb|e|streifen`) is the
+    // verb whose stem it is as well.
+    return distinctEntries(
+      preferred.length > 0
+        ? preferred
+        : isHead
+          ? found
+          : [...found, ...verbs()],
+    );
   });
   // A modifier's readings, the way the dictionary's other compounds read it
   // first (`Elb|tunnel` is `Elbe` before `Elb` "elf", `Koch|wasser`

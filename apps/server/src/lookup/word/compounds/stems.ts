@@ -2,6 +2,7 @@ import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, FormSource } from "@dict/core/schema";
 import { findEntriesByForm, loadEntries } from "../../common/entries.ts";
+import { separableParticles } from "./particles.ts";
 import { type CompoundSplit, distinctEntries } from "./parts.ts";
 import {
   type CompoundRules,
@@ -109,6 +110,9 @@ const verbEndings = (db: DictionaryDb): ReadonlySet<string> => {
 export const warmCompounds = (db: DictionaryDb, rules: CompoundRules): void => {
   // Compounds of words (German) read prefix entries as modifiers too.
   combiningForms(db);
+  if (rules.particleInfix !== undefined) {
+    separableParticles(db, rules.particleInfix);
+  }
   if (rules.stemEndings === undefined) return;
   stemIndex(db, rules);
   verbEndings(db);

@@ -11,9 +11,19 @@ export const dedupeLinks = (links: ReadonlyArray<FormOfLink>) => {
   for (const link of links) {
     const k = `${link.form}\u0000${link.lemma}`;
     const seen = byKey.get(k);
-    if (seen === undefined || weakness(link) < weakness(seen)) {
+    if (seen === undefined) {
       byKey.set(k, link);
+      continue;
     }
+    // The kept link takes the other's meaning (`short for X: …`) if it has none.
+    const [kept, other] =
+      weakness(link) < weakness(seen) ? [link, seen] : [seen, link];
+    byKey.set(
+      k,
+      kept.gloss === undefined && other.gloss !== undefined
+        ? { ...kept, gloss: other.gloss }
+        : kept,
+    );
   }
   return [...byKey.values()];
 };

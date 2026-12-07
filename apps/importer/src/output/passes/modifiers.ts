@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { lookupKey } from "@dict/core/lookupKey";
+import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import type { CompoundModifier } from "../../transform/compounds.ts";
 
@@ -19,7 +19,7 @@ export const writeModifiers = (
   );
   sqlite.transaction(() => {
     for (const { form, word, base } of modifiers) {
-      insert.run(form, word, lookupKey(base), base);
+      insert.run(form, word, lookupKey(base), cleanWord(base));
     }
   })();
 };

@@ -38,6 +38,7 @@ export const keepShortForGlosses = (
       if (rows.some((row) => row.glosses === json)) continue;
       const idx = rows.reduce((max, row) => Math.max(max, row.idx), -1) + 1;
       insert.run(own.id, idx, json);
+      counts.senses++;
       kept++;
     }
   })();

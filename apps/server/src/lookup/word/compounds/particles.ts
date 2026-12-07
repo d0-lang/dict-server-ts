@@ -24,7 +24,7 @@ const particleIndexes = new WeakMap<
  * `infix` in a form of a verb whose lemma is that particle and the rest
  * (`an` from `anzufangen` of `anfangen`, `hinzu` from `hinzuzufügen`). An
  * inseparable prefix takes `infix` before it (`zu verstehen`), so none
- * counts. Built once per file, on first use.
+ * counts. Built once per file, at startup (`warmCompounds`).
  */
 export const separableParticles = (
   db: DictionaryDb,
@@ -34,17 +34,19 @@ export const separableParticles = (
   particleIndexes.set(db, byInfix);
   const cached = byInfix.get(infix);
   if (cached !== undefined) return cached;
+  // The lemma from `entries`: `forms` has no index by entry once written.
   const rows = db.$client
     .query<{ form: string; lemma: string }, [string]>(
-      `SELECT DISTINCT f.form AS form, l.form AS lemma
+      `SELECT f.form AS form, e.lemma AS lemma
        FROM forms f JOIN entries e ON e.id = f.entry_id
-       JOIN forms l ON l.entry_id = e.id AND l.source = ${FormSource.Lemma}
        WHERE e.pos = 'VERB' AND f.source <> ${FormSource.Lemma}
          AND instr(f.form, ?1) > 0 AND instr(f.form, ' ') = 0`,
     )
     .all(infix);
   const verbs = new Map<string, Set<string>>();
-  for (const { form, lemma } of rows) {
+  for (const row of rows) {
+    const form = row.form;
+    const lemma = lookupKey(row.lemma);
     if (form.length !== lemma.length + infix.length) continue;
     for (
       let at = form.indexOf(infix, MIN_PARTICLE);
@@ -82,7 +84,13 @@ export const particleVerb = (
   capital: boolean,
   infix: string,
 ): CompoundSplit | undefined => {
+  const chars = [...key];
+  if (chars.length < MIN_PARTICLE + MIN_PART) return undefined;
   const particles = separableParticles(db, infix);
+  const infinitives = db.$client.query<{ n: number }, [string]>(
+    `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ? AND f.source = ${FormSource.Lemma} AND e.pos = 'VERB'`,
+  );
   const verbForms = db.$client.query<{ n: number }, [string]>(
     `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
      WHERE f.form = ? AND f.source ${capital ? `= ${FormSource.Lemma}` : `<> ${FormSource.Abbreviation}`}
@@ -110,19 +118,31 @@ export const particleVerb = (
     );
     return ending === undefined ? undefined : rest.slice(0, -ending.length);
   };
-  const chars = [...key];
+  // After the infix only an infinitive (`zu|führen`) or a present participle
+  // (`zu|führend`, `zu|führende`), never another form (`zu|führt`).
+  const afterInfix = (rest: string): string | undefined => {
+    if ([...rest].length < MIN_PART) return undefined;
+    if (infinitives.get(rest)!.n > 0) return rest;
+    const participle = [...PARTICIPLE_ENDINGS, ""]
+      .map((e) => rest.slice(0, rest.length - e.length))
+      .find((form) => form.endsWith("nd"));
+    return participle !== undefined &&
+      infinitives.get(participle.slice(0, -1))!.n > 0
+      ? participle.slice(0, -1)
+      : undefined;
+  };
   for (let cut = chars.length - MIN_PART; cut >= MIN_PARTICLE; cut--) {
     const particle = chars.slice(0, cut).join("");
     if (!isParticle(particle)) continue;
     const rest = chars.slice(cut).join("");
     // A noun has no infinitive with `zu` (`Wach|zustand`).
-    const afterInfix =
+    const infixedText =
       !capital && rest.startsWith(infix) ? rest.slice(infix.length) : undefined;
-    const infixed = afterInfix === undefined ? undefined : verbForm(afterInfix);
-    const plain = infixed === undefined ? verbForm(rest) : undefined;
-    const verb = infixed ?? plain;
+    const infixed =
+      infixedText === undefined ? undefined : afterInfix(infixedText);
+    const verb = infixed ?? verbForm(rest);
     if (verb === undefined) continue;
-    const verbText = infixed !== undefined ? afterInfix! : rest;
+    const verbText = infixed !== undefined ? infixedText! : rest;
     // Two particles the dictionary has as one only in verbs (`wiederauf`
     // from `wiederaufbauen`): the first is a particle of its own.
     const explained = particleEntries(db, particle);
