@@ -143,7 +143,10 @@ export const wordCompound = (
      WHERE f.form = ?1 AND f.source = ${FormSource.Lemma} AND e.pos IN (?2, 'PROPN')`,
   );
   const lemmaFrequency = (forms: ReadonlyArray<string>, pos: string) =>
-    Math.max(0, ...forms.map((form) => lemmaFrequencyOf.get(form, pos)!.f ?? 0));
+    Math.max(
+      0,
+      ...forms.map((form) => lemmaFrequencyOf.get(form, pos)!.f ?? 0),
+    );
   /** The nouns `stem` is, less an ending it drops as a modifier (`schul` → `schule`). */
   const droppedNouns = memo((stem: string) =>
     droppedEndings
