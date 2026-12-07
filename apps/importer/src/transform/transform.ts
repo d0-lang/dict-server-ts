@@ -1,3 +1,4 @@
+import { compoundModifier } from "./compounds.ts";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import type { WiktextractEntry } from "../source/wiktextract.ts";
 import { entryMaker } from "./entry.ts";
@@ -46,7 +47,9 @@ const noEntry = (raw: WiktextractEntry): TransformResult => {
  * 3. its forms, and what each is in the grammar (`forms.ts`);
  * 4. a reflexive's forms with its pronoun (`reflexive.ts`);
  * 5. the entries, built from those (`entry.ts`), and the words spelled from
- *    the word (`spelled.ts`).
+ *    the word (`spelled.ts`);
+ * 6. for a language that compounds words, the compound's modifier from its
+ *    etymology (`compounds.ts`).
  *
  * A line with no sense of its own makes no entry: its table belongs to the
  * word it points at.
@@ -58,6 +61,18 @@ export const transformEntry = (
   earlierSounds: ReadonlySet<string> = new Set(),
   /** The reading an earlier line of this etymology got (`readingSounds`). */
   etymologyReading?: string,
+): TransformResult => {
+  const result = transformWord(rules, raw, earlierSounds, etymologyReading);
+  const modifier =
+    rules.wordCompounds === true ? compoundModifier(raw) : undefined;
+  return modifier === undefined ? result : { ...result, modifier };
+};
+
+const transformWord = (
+  rules: LanguageRules,
+  raw: WiktextractEntry,
+  earlierSounds: ReadonlySet<string>,
+  etymologyReading: string | undefined,
 ): TransformResult => {
   if (
     raw.pos === "soft-redirect" ||

@@ -1,3 +1,5 @@
+import type { CompoundModifier } from "../transform/compounds.ts";
+import { writeModifiers } from "./passes/modifiers.ts";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { SupplementEntry } from "../source/jmdict.ts";
@@ -117,6 +119,8 @@ export const makeWriter = (
   };
   /** Soft redirects, resolved once every entry is written (`addRedirects`). */
   const redirects: Array<Redirect> = [];
+  /** Compound modifiers, written once every entry is (`writeModifiers`). */
+  const modifiers: Array<CompoundModifier> = [];
 
   const writeLinks = (links: ReadonlyArray<FormOfLink>) => {
     for (const link of links) {
@@ -143,10 +147,12 @@ export const makeWriter = (
         readonly formOf: ReadonlyArray<FormOfLink>;
         readonly redirect?: Redirect;
         readonly formOfSounds?: TransformResult["formOfSounds"];
+        readonly modifier?: CompoundModifier;
       }>,
     ) => {
       for (const item of items) {
         if (item.redirect !== undefined) redirects.push(item.redirect);
+        if (item.modifier !== undefined) modifiers.push(item.modifier);
         const sounds = item.formOfSounds;
         if (sounds !== undefined && grammarKeys.has(sounds.form)) {
           for (const pron of sounds.pronunciations) {
@@ -256,6 +262,7 @@ export const makeWriter = (
     })();
     // Once no form or entry is dropped any more.
     resolveSee(ctx);
+    writeModifiers(sqlite, modifiers);
     sqlite.run("DROP TABLE form_of_pending");
     sqlite.run("DROP TABLE form_of_sounds");
     sqlite.run("DROP VIEW lemma_rows");

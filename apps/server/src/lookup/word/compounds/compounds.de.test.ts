@@ -276,6 +276,40 @@ describe("segments", () => {
       ]);
     });
 
+    it("reads a modifier first as the dictionary's other compounds do", () => {
+      const db = counted([
+        ["Elb", "NOUN"],
+        ["Elbe", "PROPN"],
+        ["Tunnel", "NOUN"],
+        ["Ufer", "NOUN"],
+      ]);
+      const read = (form: string, word: string, lemma: string) =>
+        db.$client.run(
+          `INSERT INTO modifiers (form, word, entry_id)
+           SELECT ?, ?, id FROM entries WHERE lemma = ?`,
+          [form, word, lemma],
+        );
+      // Without such compounds, the word as written comes first.
+      assert.deepStrictEqual(lemmas(db, "de_en", "Elbtunnel"), [
+        "Elb",
+        "Elbe",
+        "Tunnel",
+      ]);
+      // The word split doesn't count itself.
+      read("elb", "elbtunnel", "Elbe");
+      assert.deepStrictEqual(lemmas(db, "de_en", "Elbtunnel"), [
+        "Elb",
+        "Elbe",
+        "Tunnel",
+      ]);
+      read("elb", "elbufer", "Elbe");
+      assert.deepStrictEqual(lemmas(db, "de_en", "Elbtunnel"), [
+        "Elbe",
+        "Elb",
+        "Tunnel",
+      ]);
+    });
+
     it("offers a modifier's prefix entry, and an infinitive head's verb", () => {
       const db = counted([
         ["Ober", "NOUN"],

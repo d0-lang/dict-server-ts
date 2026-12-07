@@ -14,6 +14,8 @@ import {
 
 /** Compounds read to tell whether a modifier takes a linker. */
 const ATTESTED_SCAN = 200;
+/** How many compounds must read a modifier as a word the split doesn't offer, to add it. */
+const FAMILY_ADDS = 2;
 /** Modifiers that may be a noun less its `e` too (`Elb`, `sprach`). */
 const WORD_POS: ReadonlySet<string> = new Set(["NOUN", "PROPN", "VERB"]);
 
@@ -71,6 +73,16 @@ export const wordCompound = (
     `SELECT f.form FROM forms f JOIN entries e ON e.id = f.entry_id
      WHERE f.form > ?1 AND f.form < ?2 AND f.source = ${FormSource.Lemma} AND e.pos = 'NOUN'
      LIMIT ${ATTESTED_SCAN}`,
+  );
+  // How the dictionary's compounds other than `word` read the modifier `form`.
+  const familyOf = db.$client.query<
+    { lemma: string; pos: string; n: number },
+    [string, string]
+  >(
+    `SELECT e.lemma, e.pos, count(*) AS n FROM modifiers m
+     JOIN entries e ON e.id = m.entry_id
+     WHERE m.form = ?1 AND m.word <> ?2
+     GROUP BY e.lemma, e.pos ORDER BY n DESC`,
   );
   const nounLemma = memo(
     (form: string) =>
@@ -294,6 +306,43 @@ export const wordCompound = (
           lookupKey(entry.lemma) === noun,
       ),
     );
+  /**
+   * `entries` ordered by how many of the dictionary's compounds read the
+   * modifier `form` (linker included) as each (`modifiers`), the word split
+   * left out; a reading only they give comes in too, read so twice or more
+   * (`Einzel|…` `einzeln`).
+   * The rest keep their order, after.
+   */
+  const byFamily = (
+    form: string,
+    entries: ReadonlyArray<LookupEntry>,
+  ): ReadonlyArray<LookupEntry> => {
+    const family = familyOf.all(form, key);
+    if (family.length === 0) return entries;
+    const countOf = (entry: LookupEntry) =>
+      family.find(
+        (row) => row.lemma === entry.lemma && row.pos === entry.pos,
+      )?.n ?? 0;
+    const added = family
+      .filter(
+        (row) =>
+          row.n >= FAMILY_ADDS &&
+          !entries.some(
+            (entry) => entry.lemma === row.lemma && entry.pos === row.pos,
+          ),
+      )
+      .flatMap((row) =>
+        findEntriesByForm(db, row.lemma, { abbreviations: false }).filter(
+          (entry) => entry.lemma === row.lemma && entry.pos === row.pos,
+        ),
+      );
+    return distinctEntries(
+      [...entries, ...added]
+        .map((entry, at) => ({ entry, at, n: countOf(entry) }))
+        .sort((a, b) => b.n - a.n || a.at - b.at)
+        .map(({ entry }) => entry),
+    );
+  };
   const verbsOf = (part: string) => verbEntries(infinitives(part));
   const verbEntries = (infinitives: ReadonlyArray<string>) =>
     infinitives.flatMap((verb) =>
@@ -301,7 +350,7 @@ export const wordCompound = (
         (entry) => entry.pos === "VERB" && lookupKey(entry.lemma) === verb,
       ),
     );
-  const perPart = parts.map((piece, i) => {
+  const readings = parts.map((piece, i) => {
     const part = piece.text;
     const surface = capital ? part[0]!.toUpperCase() + part.slice(1) : part;
     const found = findEntriesByForm(db, surface, {
@@ -376,5 +425,13 @@ export const wordCompound = (
     }
     return distinctEntries(preferred.length > 0 ? preferred : found);
   });
+  // A modifier's readings, the way the dictionary's other compounds read it
+  // first (`Elb|tunnel` is `Elbe` before `Elb` "elf", `Koch|wasser`
+  // `kochen` before `Koch`).
+  const perPart = readings.map((entries, i) =>
+    i === parts.length - 1
+      ? entries
+      : byFamily(parts[i]!.text + (linkerAfter[i] ?? ""), entries),
+  );
   return { pieces, perPart };
 };

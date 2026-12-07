@@ -16,7 +16,7 @@ import {
  * is stored as `PRAGMA user_version`. The constants here are mirrored in
  * `spec/dictionary/format.json` (checked by `format.test.ts`).
  */
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 
 /** Universal Dependencies part-of-speech tags (https://universaldependencies.org/u/pos/). */
 export const UD_POS = [
@@ -227,6 +227,26 @@ export const forms = sqliteTable(
 );
 
 /**
+ * How the dictionary's compounds read a modifier, from their etymologies
+ * (`Rechtsform` is `Recht` + `-s-` + `Form`, so `rechts` reads `Recht`): one
+ * row per compound and reading. A compound splitter orders a modifier's
+ * readings by how many compounds read it so, leaving out the word it splits.
+ * Only for languages that compound words (`compounds` without `stemEndings`).
+ */
+export const modifiers = sqliteTable(
+  "modifiers",
+  {
+    /** `lookupKey` of the modifier as the compound writes it, linker included. */
+    form: text("form").notNull(),
+    /** `lookupKey` of the compound. */
+    word: text("word").notNull(),
+    /** The entry of the word the etymology names. */
+    entryId: integer("entry_id").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.form, t.word, t.entryId] })],
+);
+
+/**
  * The DDL, kept by hand in `spec/dictionary/schema.sql` so that it is data any
  * implementation can read. `schema.test.ts` checks it matches the Drizzle
  * tables above. Read on demand: only the importer creates files.
@@ -248,4 +268,5 @@ export const schema = {
   senses,
   pronunciations,
   forms,
+  modifiers,
 };
