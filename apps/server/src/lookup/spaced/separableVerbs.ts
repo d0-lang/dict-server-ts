@@ -15,21 +15,73 @@ import {
   uniqueHits,
 } from "../common/tokenize.ts";
 
+/** The parts of speech `key` may be, from its forms. */
+const readings = (db: DictionaryDb, key: string): ReadonlySet<UdPos> =>
+  new Set(formRows(db, key).map((row) => row.pos));
+
+/** `key` may be a verb form. */
+const mayBeVerbForm = (db: DictionaryDb, key: string): boolean => {
+  const pos = readings(db, key);
+  return pos.has("VERB") || pos.has("AUX");
+};
+
+/**
+ * `key` is an infinitive with `marker` inside it, after its particle
+ * (`aufzuräumen`, of `aufräumen`).
+ */
+const markedInfinitive = (
+  db: DictionaryDb,
+  key: string,
+  marker: string,
+): boolean => {
+  const lemmas = formRows(db, key)
+    .filter((row) => row.pos === "VERB" || row.pos === "AUX")
+    .map((row) => lookupKey(row.lemma));
+  for (
+    let at = key.indexOf(marker, 1);
+    at > 0;
+    at = key.indexOf(marker, at + 1)
+  ) {
+    const plain = key.slice(0, at) + key.slice(at + marker.length);
+    if (lemmas.includes(plain)) return true;
+  }
+  return false;
+};
+
 /** A separable verb's entry, and whether it is a reflexive one (`sich niederlassen`). */
 type Separable = { readonly id: number; readonly reflexive: boolean };
 
 /**
  * Verb entries of `particle` + `verb`, joined (`statt` + `fand`) or as a
  * two-word form (`rief an`), the reflexive ones too (`sich niederlassen` for
- * `lassen ... nieder`), which `reflexive` is written before.
+ * `lassen ... nieder`), which `reflexive` is written before. Joined only
+ * where `verb` may itself be a verb form: `Er ist alt` is no `altern`
+ * (`alt` + `er`), though `visiert`, found only in `visiert an`, is.
+ *
+ * A verb that `opensClause` may be an imperative, which has no joined form
+ * (`Lass dich hier nieder!`, `Komm doch mit!`): there the particle joined to
+ * its infinitive counts too (`nieder` + `lassen`).
  */
 const separableIds = (
   db: DictionaryDb,
   verb: string,
   particle: string,
   reflexive: string | undefined,
-): ReadonlyArray<Separable> =>
-  [`${particle}${verb}`, `${verb} ${particle}`].flatMap((form) =>
+  opensClause: boolean,
+): ReadonlyArray<Separable> => {
+  const verbForm = mayBeVerbForm(db, verb);
+  const infinitives =
+    opensClause && verbForm
+      ? [
+          ...new Set(
+            formRows(db, verb)
+              .filter((row) => row.pos === "VERB" || row.pos === "AUX")
+              .map((row) => lookupKey(row.lemma))
+              .filter((lemma) => !lemma.includes(" ")),
+          ),
+        ].map((lemma) => `${particle}${lemma}`)
+      : [];
+  const entries = (form: string, exact: boolean) =>
     formRows(db, form).flatMap((row) => {
       const key = lookupKey(row.lemma);
       const isReflexive =
@@ -38,15 +90,23 @@ const separableIds = (
       return row.pos === "VERB" &&
         !lemma.includes(" ") &&
         lemma.startsWith(particle) &&
-        lemma !== particle
+        lemma !== particle &&
+        (!exact || lemma === form)
         ? [{ id: row.id, reflexive: isReflexive }]
         : [];
-    }),
-  );
-
-/** The parts of speech `key` may be, from its forms. */
-const readings = (db: DictionaryDb, key: string): ReadonlySet<UdPos> =>
-  new Set(formRows(db, key).map((row) => row.pos));
+    });
+  const found = [
+    ...(verbForm ? [`${particle}${verb}`] : []),
+    `${verb} ${particle}`,
+  ].flatMap((form) => entries(form, false));
+  const seen = new Set(found.map((entry) => entry.id));
+  return [
+    ...found,
+    ...infinitives
+      .flatMap((form) => entries(form, true))
+      .filter((entry) => !seen.has(entry.id) && seen.add(entry.id)),
+  ];
+};
 
 /**
  * The ending of `key` if it may be a declined adjective
@@ -218,13 +278,19 @@ const nearestVerb = (
   from: number,
   mayBeVerb: (i: number) => boolean,
   reflexive: string | undefined,
+  opensClause: (i: number) => boolean,
 ): number | undefined => {
   for (let j = particle - 1; j >= from; j--) {
     if (breaks.at(j + 1)) return undefined;
     if (
       mayBeVerb(j) &&
-      separableIds(db, tokens[j]!.key, tokens[particle]!.key, reflexive)
-        .length > 0
+      separableIds(
+        db,
+        tokens[j]!.key,
+        tokens[particle]!.key,
+        reflexive,
+        opensClause(j),
+      ).length > 0
     ) {
       return j;
     }
@@ -245,6 +311,9 @@ const nearestVerb = (
  * capitalised word inside the sentence is no verb (`die Spiele ... an`), and
  * no particle (`habe ... in der Hand`).
  *
+ * An infinitive with its marker may follow the particle in the clause
+ * (`context.infinitiveMarkers`: `fing an zu schreien`).
+ *
  * Only when that finds nothing, a comma inside a list is read as no end of
  * the clause (`lassen sich in isolierten, befestigten Außenposten nieder`),
  * but passed like a conjunction (`räumten, kauften ein`: `ein` is
@@ -254,6 +323,9 @@ const nearestVerb = (
  * A reflexive one needs a reflexive pronoun between the two that agrees with
  * its subject (`reflexiveAgrees`): `Sie lassen sich hier nieder`, not `Er
  * lässt mich hier nieder`, where it only comes after the word's own entries.
+ * A verb opening its clause may be an imperative (`Komm doch mit!`), which
+ * has no joined form: its infinitive joined to the particle counts too.
+ *
  * Nothing in a language without separable verbs (`context.separableVerbs`).
  */
 export const separableEntryIds = (
@@ -286,9 +358,41 @@ export const separableEntryIds = (
     return false;
   };
   const clicks = positionsOf(tokens, word, locale, { context, at });
-  const mayBeVerbForm = (key: string) => {
-    const pos = readings(db, key);
-    return pos.has("VERB") || pos.has("AUX");
+  /**
+   * Where nouns are capitalised, word `i` may be an adjective between an
+   * article and its noun (`die deutsche Regierung`), so no verb (`deutsche
+   * ein`, of `eindeutschen`).
+   */
+  const attributive = (i: number): boolean => {
+    const [before, word, after] = [tokens[i - 1], tokens[i]!, tokens[i + 1]];
+    return (
+      before !== undefined &&
+      after !== undefined &&
+      !word.breakBefore &&
+      !after.breakBefore &&
+      capitalisedInside(context, tokens, [i + 1]) &&
+      readings(db, word.key).has("ADJ") &&
+      readings(db, before.key).has("DET")
+    );
+  };
+  /** Word `i` opens its sentence or clause, where an imperative stands. */
+  const opensClause = (i: number): boolean =>
+    i === 0 || tokens[i]!.breakBefore || conjunctions.has(tokens[i - 1]!.key);
+  const markers = language.context.infinitiveMarkers;
+  /**
+   * An infinitive with its marker follows word `i` in the clause, so the
+   * clause may end there (`fing an zu schreien`, `fing an aufzuräumen`).
+   */
+  const opensInfinitive = (i: number): boolean => {
+    const next = tokens[i + 1];
+    if (next === undefined || next.breakBefore) return false;
+    if (markers.includes(next.key)) {
+      const verb = tokens[i + 2];
+      return (
+        verb !== undefined && !verb.breakBefore && info(verb.key).infinitive
+      );
+    }
+    return markers.some((marker) => markedInfinitive(db, next.key, marker));
   };
   /** The hits of the word at `clicked`; with `lists`, only a word that may be a verb form starts from the verb, to judge fewer commas. */
   const search = (
@@ -314,21 +418,24 @@ export const separableEntryIds = (
     const mayBeVerb = (i: number) =>
       !breaks.list(i + 1) &&
       !(
-        language.context.capitalNouns && capitalisedInside(context, tokens, [i])
+        language.context.capitalNouns &&
+        (capitalisedInside(context, tokens, [i]) || attributive(i))
       );
     const { key } = tokens[clicked]!;
     // The clicked word is the verb: its particle ends the clause.
-    const verb = mayBeVerb(clicked) && (!lists || mayBeVerbForm(key));
+    const verb = mayBeVerb(clicked) && (!lists || mayBeVerbForm(db, key));
     let pastConjunction: number | undefined;
     for (let j = clicked + 1; verb && j < tokens.length; j++) {
       if (breaks.at(j)) break;
       // A particle past the first conjunction or list comma may be a later verb's.
       if (breaks.list(j)) pastConjunction ??= j;
-      if (!endsClause(tokens, j, conjunctions)) continue;
+      const ends = endsClause(tokens, j, conjunctions);
+      if (!ends && !opensInfinitive(j)) continue;
       const found = mayBeVerb(j)
-        ? separableIds(db, key, tokens[j]!.key, reflexive)
+        ? separableIds(db, key, tokens[j]!.key, reflexive, opensClause(clicked))
         : [];
       if (found.length === 0) {
+        if (!ends) continue;
         // The end of the clause, or a conjunction or list comma inside it: look past it.
         if (j + 1 >= tokens.length || breaks.at(j + 1)) break;
         if (!breaks.list(j + 1)) pastConjunction ??= j + 2;
@@ -344,6 +451,7 @@ export const separableEntryIds = (
           pastConjunction,
           mayBeVerb,
           reflexive,
+          opensClause,
         ) === undefined
       ) {
         add(found, clicked, j);
@@ -351,7 +459,10 @@ export const separableEntryIds = (
       break;
     }
     // The clicked word is the particle: the nearest verb before it that forms one.
-    if (mayBeVerb(clicked) && endsClause(tokens, clicked, conjunctions)) {
+    if (
+      mayBeVerb(clicked) &&
+      (endsClause(tokens, clicked, conjunctions) || opensInfinitive(clicked))
+    ) {
       const found = nearestVerb(
         db,
         tokens,
@@ -360,10 +471,17 @@ export const separableEntryIds = (
         0,
         mayBeVerb,
         reflexive,
+        opensClause,
       );
       if (found !== undefined) {
         add(
-          separableIds(db, tokens[found]!.key, key, reflexive),
+          separableIds(
+            db,
+            tokens[found]!.key,
+            key,
+            reflexive,
+            opensClause(found),
+          ),
           found,
           clicked,
         );

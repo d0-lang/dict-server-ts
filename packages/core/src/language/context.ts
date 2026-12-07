@@ -134,6 +134,13 @@ export const Context = doc(
       ),
       false,
     ),
+    infinitiveMarkers: orDefault(
+      doc(
+        strings,
+        "With `separableVerbs`: words that mark an infinitive (German `zu`), which may follow a separable verb's particle in its clause without a comma, apart (`fing an zu schreien`) or inside the infinitive after its particle (`fing an aufzuräumen`).",
+      ),
+      [],
+    ),
     clauseConjunctions: orDefault(
       doc(
         strings,

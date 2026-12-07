@@ -252,3 +252,75 @@ describe("reflexive separable verbs", () => {
     );
   });
 });
+
+describe("words that aren't the verb", () => {
+  it("joins a particle only to a word that may be a verb", () => {
+    // `alt` + `er` is `alter`, of `altern`.
+    assert.deepStrictEqual(lemmas(german, "de_en", "Er", "Er ist alt."), [
+      "er",
+    ]);
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "alt", "Er ist alt.")[0],
+      "alt",
+    );
+    // A form found only apart still counts.
+    const context = "Er visiert das Ziel an.";
+    assert.deepStrictEqual(lemmas(german, "de_en", "visiert", context), [
+      "anvisieren",
+    ]);
+    assert.strictEqual(lemmas(german, "de_en", "an", context)[0], "anvisieren");
+  });
+
+  it("takes no adjective between an article and its noun for the verb", () => {
+    const context = "Schließlich lenkt die deutsche Regierung ein.";
+    assert.notInclude(
+      lemmas(german, "de_en", "deutsche", context),
+      "eindeutschen",
+    );
+    assert.strictEqual(lemmas(german, "de_en", "ein", context)[0], "einlenken");
+  });
+});
+
+describe("an infinitive after the particle", () => {
+  it("ends the clause at a particle before zu and an infinitive", () => {
+    const context = "Er fing an zu schreien.";
+    assert.strictEqual(lemmas(german, "de_en", "fing", context)[0], "anfangen");
+    assert.strictEqual(lemmas(german, "de_en", "an", context)[0], "anfangen");
+  });
+
+  it("ends it before an infinitive with zu inside", () => {
+    assert.strictEqual(
+      lemmas(german, "de_en", "fing", "Er fing an aufzuräumen.")[0],
+      "anfangen",
+    );
+  });
+
+  it("takes zu before a word that is no infinitive for a preposition", () => {
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "kommt", "Er kommt mit zu Weihnachten."),
+      ["kommen"],
+    );
+  });
+});
+
+describe("an imperative", () => {
+  it("joins the particle to the infinitive of a verb opening the clause", () => {
+    const context = "Komm doch mit!";
+    assert.strictEqual(
+      lemmas(german, "de_en", "Komm", context)[0],
+      "mitkommen",
+    );
+    assert.strictEqual(lemmas(german, "de_en", "mit", context)[0], "mitkommen");
+    assert.strictEqual(
+      lemmas(german, "de_en", "nieder", "Lass dich hier nieder!")[0],
+      "sich niederlassen",
+    );
+  });
+
+  it("joins it only where the verb opens its clause", () => {
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "komm", "Er sagt mir komm mit."),
+      ["kommen"],
+    );
+  });
+});
