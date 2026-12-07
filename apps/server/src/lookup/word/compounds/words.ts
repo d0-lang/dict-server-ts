@@ -1,7 +1,7 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, FormSource } from "@dict/core/schema";
-import { findEntriesByForm } from "../../common/entries.ts";
+import { findEntriesByForm, type LookupEntry } from "../../common/entries.ts";
 import { type CompoundSplit, distinctEntries } from "./parts.ts";
 import { combiningForms } from "./stems.ts";
 import {
@@ -14,6 +14,8 @@ import {
 
 /** Compounds read to tell whether a modifier takes a linker. */
 const ATTESTED_SCAN = 200;
+/** Modifiers that may be a noun less its `e` too (`Elb`, `sprach`). */
+const WORD_POS: ReadonlySet<string> = new Set(["NOUN", "PROPN", "VERB"]);
 
 /** `f` remembering its answers: every cut asks about the same pieces. */
 const memo = <T>(f: (part: string) => T): ((part: string) => T) => {
@@ -210,9 +212,79 @@ export const wordCompound = (
   if (pieces === undefined) return undefined;
   const parts = pieces.filter((piece) => piece.part);
   // A modifier followed by a linker is a noun (`Spitze` + `n`), not `spitze` "great".
-  const linked = pieces.flatMap((piece, i) =>
-    piece.part ? [pieces[i + 1]?.part === false] : [],
+  // The linker after each part, if any.
+  const linkerAfter = pieces.flatMap((piece, i) =>
+    piece.part
+      ? [pieces[i + 1]?.part === false ? pieces[i + 1]!.text : undefined]
+      : [],
   );
+  const linked = linkerAfter.map((linker) => linker !== undefined);
+  /**
+   * A modifier spelled as a word, and the other words it may be: its prefix
+   * entry (`Ober|see` is `ober-` "upper" more than `der Ober` "waiter"); in a
+   * capitalised compound, the noun it is a form of (`Rechts|form` is `Recht`
+   * as much as `rechts`, `Firmen|gründer` `Firma`, not `firmen`, which goes
+   * after the nouns); the noun less its `e` (`Sprach|norm` is `Sprache`,
+   * not `sprach`; `Elb|tunnel` `Elbe` as well as `Elb` "elf"); and the verb
+   * it is the stem of when that verb is the commoner word (`Koch|wasser` is
+   * `kochen`; `Haus|tür` no `hausen`).
+   */
+  const withReadings = (
+    part: string,
+    preferred: ReadonlyArray<LookupEntry>,
+    found: ReadonlyArray<LookupEntry>,
+    prefix: ReadonlyArray<LookupEntry>,
+    linked: boolean,
+  ) => {
+    const verbLemmas = preferred.filter((entry) => entry.pos === "VERB");
+    const nouns = [
+      ...(capital
+        ? found.filter(
+            (entry) => entry.pos === "NOUN" && !preferred.includes(entry),
+          )
+        : []),
+      // Not beside a grammar word or an adjective (`nicht`, no `Nichte`;
+      // `alt`, no `Alte`).
+      ...(linked || !preferred.every((entry) => WORD_POS.has(entry.pos))
+        ? []
+        : droppedEntries(part)),
+    ];
+    // The verb's stem, or the stem and its linker (`Lese|übungen` is `lesen`
+    // as well as `die Lese` "harvest").
+    const stemOf = [
+      ...infinitives(part),
+      ...(verbStems?.linkers ?? [])
+        .filter((linker) => linker !== "" && part.endsWith(linker))
+        .flatMap((linker) => infinitives(part.slice(0, -linker.length))),
+    ];
+    const verbs =
+      stemOf.length > 0 &&
+      lemmaFrequency(stemOf, "VERB") > lemmaFrequency([part], "NOUN")
+        ? verbEntries(stemOf)
+        : [];
+    return distinctEntries([
+      ...preferred.filter((entry) => !verbLemmas.includes(entry)),
+      ...prefix,
+      ...nouns,
+      ...verbLemmas,
+      ...verbs,
+    ]);
+  };
+  const droppedEntries = (part: string) =>
+    droppedNouns(part).flatMap((noun) =>
+      findEntriesByForm(db, noun, { abbreviations: false }).filter(
+        (entry) =>
+          (entry.pos === "NOUN" || entry.pos === "PROPN") &&
+          lookupKey(entry.lemma) === noun,
+      ),
+    );
+  const verbsOf = (part: string) => verbEntries(infinitives(part));
+  const verbEntries = (infinitives: ReadonlyArray<string>) =>
+    infinitives.flatMap((verb) =>
+      findEntriesByForm(db, verb, { abbreviations: false }).filter(
+        (entry) => entry.pos === "VERB" && lookupKey(entry.lemma) === verb,
+      ),
+    );
   const perPart = parts.map((piece, i) => {
     const part = piece.text;
     const surface = capital ? part[0]!.toUpperCase() + part.slice(1) : part;
@@ -228,9 +300,17 @@ export const wordCompound = (
     const prefix = isHead
       ? []
       : findEntriesByForm(db, `${part}-`, { abbreviations: false });
+    // An infinitive head is a noun too, after the nouns it may be a form of
+    // (`Nase|rümpfen`, `Hand|aufheben`).
     const preferred = isHead
       ? capital
-        ? found.filter((entry) => entry.pos === "NOUN")
+        ? [
+            ...found.filter((entry) => entry.pos === "NOUN"),
+            ...found.filter(
+              (entry) =>
+                entry.pos === "VERB" && lookupKey(entry.lemma) === part,
+            ),
+          ]
         : []
       : found.filter(
           (entry) =>
@@ -238,12 +318,7 @@ export const wordCompound = (
             (!linked[i] || entry.pos === "NOUN" || entry.pos === "PROPN"),
         );
     if (prefix.length > 0 && preferred.length === 0) return prefix;
-    const verbs = () =>
-      infinitives(part).flatMap((verb) =>
-        findEntriesByForm(db, verb, { abbreviations: false }).filter(
-          (entry) => entry.pos === "VERB" && lookupKey(entry.lemma) === verb,
-        ),
-      );
+    const verbs = () => verbsOf(part);
     // A noun less its `e` (`Schul`). Not beside a word spelled as the
     // modifier is (`nicht`, not `Nichte`). When the modifier is a verb stem
     // too, both show, the commoner first: `Schul|buch` is mostly `Schule`,
@@ -254,13 +329,7 @@ export const wordCompound = (
       preferred.length === 0 &&
       droppedModifier(part)
     ) {
-      const nouns = droppedNouns(part).flatMap((noun) =>
-        findEntriesByForm(db, noun, { abbreviations: false }).filter(
-          (entry) =>
-            (entry.pos === "NOUN" || entry.pos === "PROPN") &&
-            lookupKey(entry.lemma) === noun,
-        ),
-      );
+      const nouns = droppedEntries(part);
       if (nouns.length > 0) {
         const stemOf = verbs();
         const nounFirst =
@@ -273,6 +342,22 @@ export const wordCompound = (
     }
     // A verb stem that is no form of its own (`ausweich`) shows the verb.
     if (!isHead && found.length === 0) return distinctEntries(verbs());
+    if (!isHead && preferred.length > 0) {
+      // With its linker, the modifier may be another noun's form too
+      // (`Studie|n|abbruch` is `Studium`).
+      const linker = linkerAfter[i];
+      const withLinker =
+        linker === undefined || !capital
+          ? []
+          : findEntriesByForm(db, surface + linker, { abbreviations: false });
+      return withReadings(
+        part,
+        preferred,
+        [...found, ...withLinker],
+        linked[i]! ? [] : prefix,
+        linked[i]!,
+      );
+    }
     return distinctEntries(preferred.length > 0 ? preferred : found);
   });
   return { pieces, perPart };

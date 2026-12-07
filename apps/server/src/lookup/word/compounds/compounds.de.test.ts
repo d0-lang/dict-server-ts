@@ -216,6 +216,113 @@ describe("segments", () => {
       ]);
     });
 
+    it("offers the other words a modifier may be", () => {
+      const db = counted(
+        [
+          ["rechts", "ADV"],
+          ["Recht", "NOUN", ["rechts"]],
+          ["Form", "NOUN"],
+          ["firmen", "VERB"],
+          ["Firma", "NOUN", ["firmen"]],
+          ["Gründer", "NOUN"],
+          ["Koch", "NOUN"],
+          ["kochen", "VERB", ["koch"]],
+          ["Wasser", "NOUN"],
+          ["Haus", "NOUN"],
+          ["hausen", "VERB", ["haus"]],
+          ["Tür", "NOUN"],
+          ["Studie", "NOUN", ["studien"]],
+          ["Studium", "NOUN", ["studien"]],
+          ["Abbruch", "NOUN"],
+          ["Lese", "NOUN"],
+          ["lesen", "VERB"],
+          ["Übung", "NOUN"],
+        ],
+        {
+          Koch: 607,
+          kochen: 11986,
+          Haus: 60000,
+          hausen: 200,
+          Lese: 1899,
+          lesen: 43201,
+        },
+      );
+      assert.deepStrictEqual(lemmas(db, "de_en", "Rechtsform"), [
+        "rechts",
+        "Recht",
+        "Form",
+      ]);
+      // A verb spelled as the modifier goes after the nouns.
+      assert.deepStrictEqual(lemmas(db, "de_en", "Firmengründer"), [
+        "Firma",
+        "firmen",
+        "Gründer",
+      ]);
+      assert.deepStrictEqual(lemmas(db, "de_en", "Kochwasser"), [
+        "Koch",
+        "kochen",
+        "Wasser",
+      ]);
+      assert.deepStrictEqual(lemmas(db, "de_en", "Haustür"), ["Haus", "Tür"]);
+      // The verb's stem and its linker.
+      assert.deepStrictEqual(lemmas(db, "de_en", "Leseübung"), [
+        "Lese",
+        "lesen",
+        "Übung",
+      ]);
+      assert.deepStrictEqual(lemmas(db, "de_en", "Studienabbruch"), [
+        "Studie",
+        "Studium",
+        "Abbruch",
+      ]);
+    });
+
+    it("offers a modifier's prefix entry, and an infinitive head's verb", () => {
+      const db = counted([
+        ["Ober", "NOUN"],
+        ["ober-", "X"],
+        ["See", "NOUN"],
+        ["Nase", "NOUN"],
+        ["Rumpf", "NOUN", ["rümpfen"]],
+        ["rümpfen", "VERB"],
+      ]);
+      assert.deepStrictEqual(lemmas(db, "de_en", "Obersee"), [
+        "Ober",
+        "ober-",
+        "See",
+      ]);
+      assert.deepStrictEqual(lemmas(db, "de_en", "Naserümpfen"), [
+        "Nase",
+        "Rumpf",
+        "rümpfen",
+      ]);
+    });
+
+    it("offers the noun less its e beside a word spelled as the modifier", () => {
+      const db = counted([
+        ["sprach", "VERB"],
+        ["Sprache", "NOUN"],
+        ["Sprachkurs", "NOUN"],
+        ["Kurs", "NOUN"],
+        ["Norm", "NOUN"],
+        ["Elb", "NOUN"],
+        ["Elbe", "PROPN"],
+        ["Elbufer", "NOUN"],
+        ["Ufer", "NOUN"],
+        ["Tunnel", "NOUN"],
+      ]);
+      assert.deepStrictEqual(lemmas(db, "de_en", "Sprachnorm"), [
+        "Sprache",
+        "sprach",
+        "Norm",
+      ]);
+      assert.deepStrictEqual(lemmas(db, "de_en", "Elbtunnel"), [
+        "Elb",
+        "Elbe",
+        "Tunnel",
+      ]);
+    });
+
     it("reads a prefix that begins nouns as a modifier, not a verb prefix", () => {
       const db = counted([
         ["gegen-", "X"],
