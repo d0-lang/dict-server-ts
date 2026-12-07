@@ -3,6 +3,7 @@ import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, FormSource } from "@dict/core/schema";
 import { findEntriesByForm, type LookupEntry } from "../../common/entries.ts";
 import { type CompoundSplit, distinctEntries } from "./parts.ts";
+import { particleVerb } from "./particles.ts";
 import { combiningForms } from "./stems.ts";
 import {
   type CompoundRules,
@@ -41,10 +42,22 @@ const memo2 = (f: PartScore): PartScore => {
 export const wordCompound = (
   db: DictionaryDb,
   word: string,
-  { linkers, nounLinkers, verbStems, droppedEndings = [] }: CompoundRules,
+  {
+    linkers,
+    nounLinkers,
+    verbStems,
+    droppedEndings = [],
+    particleInfix,
+  }: CompoundRules,
 ): CompoundSplit | undefined => {
   const capital = caseClass(cleanWord(word)) !== CaseClass.Lower;
   const key = lookupKey(word);
+  // A noun's first part written alone before a hyphen, with its linker
+  // (`Produktions-` in "Produktions- und Lagerkosten").
+  const alone = capital
+    ? nounWithLinker(db, word, key, nounLinkers)
+    : undefined;
+  if (alone !== undefined) return alone;
   const content = [...CONTENT_POS].map((p) => `'${p}'`).join(", ");
   const formScore = db.$client.query<{ score: number | null }, [string]>(
     `SELECT max(CASE WHEN f.source = ${FormSource.Lemma} AND e.pos <> 'VERB' THEN 2 ELSE 1 END) AS score
@@ -158,6 +171,14 @@ export const wordCompound = (
     `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
      WHERE f.form = ? AND f.source = ${FormSource.Lemma} AND e.pos = 'VERB'`,
   );
+  // A verb's form and no adjective's (`zuführen`, not `grau`), nor in a
+  // capitalised word a noun's (`Außen|posten` is `Posten`, not `posten`).
+  const verbForm = db.$client.query<{ n: number }, [string]>(
+    `SELECT CASE WHEN sum(e.pos IN (${capital ? "'ADJ', 'NOUN'" : "'ADJ'"})) > 0 THEN 0
+       ELSE sum(e.pos = 'VERB') END AS n
+     FROM forms f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ? AND f.source <> ${FormSource.Abbreviation}`,
+  );
   const stemEndings = verbStems?.endings ?? [];
   /**
    * The infinitives `stem` is the stem of: `kleb` of `kleben`, but not
@@ -258,6 +279,20 @@ export const wordCompound = (
     headScore,
     attested,
   });
+  // A particle verb Wiktionary lacks (`mit|zu|führen`, `herab|fallen`,
+  // `zu|geschickt`), where the split's head is a verb form too: a verb is
+  // no compound of words (`mit|zuführen`, `her|abfallen`, `zug|e|schickt`),
+  // but an adjective may be (`schiefer|grau`, not `schief|ergrau`).
+  const particle =
+    particleInfix === undefined
+      ? undefined
+      : particleVerb(db, key, capital, particleInfix);
+  if (
+    particle !== undefined &&
+    (pieces === undefined || (verbForm.get(pieces.at(-1)!.text)!.n ?? 0) > 0)
+  ) {
+    return particle;
+  }
   if (pieces === undefined) return undefined;
   const parts = pieces.filter((piece) => piece.part);
   // A modifier followed by a linker is a noun (`Spitze` + `n`), not `spitze` "great".
@@ -471,4 +506,36 @@ export const wordCompound = (
     ).map(withOldSenses),
   );
   return { pieces, perPart };
+};
+
+/**
+ * A noun lemma and the linker it takes as a modifier, as the whole word
+ * (`Produktion|s`): the first part of a compound written alone. Undefined
+ * when the word is no such noun and linker.
+ */
+const nounWithLinker = (
+  db: DictionaryDb,
+  word: string,
+  key: string,
+  nounLinkers: ReadonlyArray<string>,
+): CompoundSplit | undefined => {
+  for (const linker of nounLinkers) {
+    const noun = key.slice(0, key.length - linker.length);
+    if (!key.endsWith(linker) || [...noun].length < MIN_PART) continue;
+    const surface = cleanWord(word).slice(0, [...noun].length);
+    const entries = findEntriesByForm(db, surface, {
+      abbreviations: false,
+    }).filter(
+      (entry) => entry.pos === "NOUN" && lookupKey(entry.lemma) === noun,
+    );
+    if (entries.length === 0) continue;
+    return {
+      pieces: [
+        { text: noun, part: true },
+        { text: linker, part: false },
+      ],
+      perPart: [distinctEntries(entries)],
+    };
+  }
+  return undefined;
 };

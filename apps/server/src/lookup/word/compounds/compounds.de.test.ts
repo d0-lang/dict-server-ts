@@ -310,6 +310,60 @@ describe("segments", () => {
       ]);
     });
 
+    it("reads a particle verb Wiktionary lacks as particle and verb", () => {
+      // The particles: verbs whose infinitive with zu has it inside.
+      const db = counted(
+        [
+          ["mitbringen", "VERB", ["mitzubringen"]],
+          ["mitnehmen", "VERB", ["mitzunehmen"]],
+          ["zumachen", "VERB", ["zuzumachen"]],
+          ["zuhören", "VERB", ["zuzuhören"]],
+          ["herabsetzen", "VERB", ["herabzusetzen"]],
+          ["herablassen", "VERB", ["herabzulassen"]],
+          ["schiefgehen", "VERB", ["schiefzugehen"]],
+          ["schieflaufen", "VERB", ["schiefzulaufen"]],
+          ["mit-", "X"],
+          ["mit", "ADP"],
+          ["zu", "ADP"],
+          ["her", "ADV"],
+          ["herab", "ADV"],
+          ["führen", "VERB", ["führend"]],
+          ["zuführen", "VERB"],
+          ["abfallen", "VERB"],
+          ["fallen", "VERB"],
+          ["schicken", "VERB", ["geschickt", "schickt"]],
+          ["Zug", "NOUN"],
+          ["schief", "ADJ"],
+          ["Schiefer", "NOUN"],
+          ["grau", "ADJ"],
+          ["ergrauen", "VERB", ["ergrau"]],
+        ],
+        { Schiefer: 1000, grau: 1000 },
+      );
+      assert.strictEqual(cut(db, "mitzuführen"), "mit|(zu)|führen");
+      assert.strictEqual(cut(db, "mitzuführende"), "mit|(zu)|führende");
+      assert.strictEqual(cut(db, "herabfallen"), "herab|fallen");
+      assert.strictEqual(cut(db, "Herabfallen"), "Herab|fallen");
+      assert.strictEqual(cut(db, "zugeschickt"), "zu|geschickt");
+      assert.deepStrictEqual(lemmas(db, "de_en", "mitzuführen"), [
+        "mit-",
+        "mit",
+        "führen",
+      ]);
+      // `schief` is a particle and `ergrau` a verb form, but the split's head
+      // is an adjective: a compound of words.
+      assert.strictEqual(cut(db, "schiefergrau"), "schiefer|grau");
+    });
+
+    it("reads a noun and its linker alone as the first part of a compound", () => {
+      const db = counted([
+        ["Produktion", "NOUN"],
+        ["Produkt", "NOUN"],
+        ["Ion", "NOUN", ["ions"]],
+      ]);
+      assert.strictEqual(cut(db, "Produktions"), "Produktion|(s)");
+    });
+
     it("shows a part's out-of-use senses, which the word alone doesn't", () => {
       const db = counted([
         ["gegen-", "X"],

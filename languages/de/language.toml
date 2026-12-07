@@ -104,6 +104,11 @@ droppedEndings = ["e"]
 # form of its own, and the verb forms it is mistaken for split wrongly
 # (`Klebest|reifen`).
 verbStems = { endings = ["en", "n"], linkers = ["", "e"] }
+# A separable verb's particle comes before `zu` and `ge` (`mit|zu|führen`,
+# `zu|geschickt`); particle verbs Wiktionary lacks read as particle and verb,
+# not as the words they happen to contain (`mit|zuführen`, `her|abfallen`,
+# `zug|e|schickt`).
+particleInfix = "zu"
 
 [formGrammar]
 # Only the dative, and only on the person pronouns the grammar file tags

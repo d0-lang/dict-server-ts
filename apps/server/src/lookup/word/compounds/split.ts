@@ -24,6 +24,8 @@ export type CompoundRules = {
     readonly endings: ReadonlyArray<string>;
     readonly linkers: ReadonlyArray<string>;
   };
+  /** See `particleInfix` in `language.toml`: German `zu` (`an|zu|fangen`). */
+  readonly particleInfix?: string;
   /**
    * Endings a modifier drops before its linker, for languages whose
    * modifiers are stems rather than words: Russian `нефть` → `нефт|е|газовый`,
