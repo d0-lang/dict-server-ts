@@ -132,6 +132,16 @@ export const wordCompound = (
     `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
      WHERE f.form = ? AND f.source = ${FormSource.Lemma} AND e.pos IN ('NOUN', 'PROPN')`,
   );
+  // How common the commonest lemma `form` of these parts of speech is.
+  const lemmaFrequencyOf = db.$client.query<
+    { f: number | null },
+    [string, string]
+  >(
+    `SELECT max(e.frequency) AS f FROM forms f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ?1 AND f.source = ${FormSource.Lemma} AND e.pos IN (?2, 'PROPN')`,
+  );
+  const lemmaFrequency = (forms: ReadonlyArray<string>, pos: string) =>
+    Math.max(0, ...forms.map((form) => lemmaFrequencyOf.get(form, pos)!.f ?? 0));
   /** The nouns `stem` is, less an ending it drops as a modifier (`schul` → `schule`). */
   const droppedNouns = memo((stem: string) =>
     droppedEndings
@@ -145,6 +155,17 @@ export const wordCompound = (
   const prefixEntry = memo(
     (stem: string) => prefixLemma.get(`${stem}-`)!.n > 0,
   );
+  /**
+   * Whether `stem` is a noun less its `e` as a modifier: other compounds begin
+   * with it (`Schul|buch`, so `Schul|gebäude`; no `Got|…`, so no `Got|land`),
+   * and it is no verb prefix (`Ent|schließung` is no `Ente`).
+   */
+  const droppedModifier = memo(
+    (stem: string) =>
+      !prefixEntry(stem) &&
+      droppedNouns(stem).length > 0 &&
+      attested(stem, "") > 0,
+  );
   /** See `PartScore`: `nounLinkers` link any noun, other linkers mostly a plural. */
   const partScore: PartScore = memo2((stem, linker) => {
     const score = formScore.get(stem)!.score ?? 0;
@@ -152,10 +173,8 @@ export const wordCompound = (
     const verbStem =
       verbStems?.linkers.includes(linker) === true &&
       infinitives(stem).length > 0;
-    // So does a noun less its `e` (`Schul|gebäude`), but not a verb prefix
-    // (`Ent|schließung` is no `Ente`).
-    const dropped =
-      linker === "" && !prefixEntry(stem) && droppedNouns(stem).length > 0;
+    // So does a noun less its `e` (`Schul|gebäude`).
+    const dropped = linker === "" && droppedModifier(stem);
     if (linker === "" && score > 0 && plainLemma.get(stem)!.n > 0) return 5;
     // A prefix entry that mostly begins nouns, not verbs (`Gegen|entwurf`,
     // `Binnen|see`), scores as a lemma.
@@ -219,10 +238,22 @@ export const wordCompound = (
             (!linked[i] || entry.pos === "NOUN" || entry.pos === "PROPN"),
         );
     if (prefix.length > 0 && preferred.length === 0) return prefix;
-    // A noun less its `e` (`Schul`), before the verb it is also a form of
-    // (`schulen`). Not beside a word spelled as the modifier is (`nicht`,
-    // not `Nichte`).
-    if (!isHead && !linked[i] && preferred.length === 0) {
+    const verbs = () =>
+      infinitives(part).flatMap((verb) =>
+        findEntriesByForm(db, verb, { abbreviations: false }).filter(
+          (entry) => entry.pos === "VERB" && lookupKey(entry.lemma) === verb,
+        ),
+      );
+    // A noun less its `e` (`Schul`). Not beside a word spelled as the
+    // modifier is (`nicht`, not `Nichte`). When the modifier is a verb stem
+    // too, both show, the commoner first: `Schul|buch` is mostly `Schule`,
+    // `Schweb|stoff` `schweben`.
+    if (
+      !isHead &&
+      !linked[i] &&
+      preferred.length === 0 &&
+      droppedModifier(part)
+    ) {
       const nouns = droppedNouns(part).flatMap((noun) =>
         findEntriesByForm(db, noun, { abbreviations: false }).filter(
           (entry) =>
@@ -230,18 +261,18 @@ export const wordCompound = (
             lookupKey(entry.lemma) === noun,
         ),
       );
-      if (nouns.length > 0) return distinctEntries(nouns);
+      if (nouns.length > 0) {
+        const stemOf = verbs();
+        const nounFirst =
+          lemmaFrequency(droppedNouns(part), "NOUN") >=
+          lemmaFrequency(infinitives(part), "VERB");
+        return distinctEntries(
+          nounFirst ? [...nouns, ...stemOf] : [...stemOf, ...nouns],
+        );
+      }
     }
     // A verb stem that is no form of its own (`ausweich`) shows the verb.
-    if (!isHead && found.length === 0) {
-      return distinctEntries(
-        infinitives(part).flatMap((verb) =>
-          findEntriesByForm(db, verb, { abbreviations: false }).filter(
-            (entry) => entry.pos === "VERB",
-          ),
-        ),
-      );
-    }
+    if (!isHead && found.length === 0) return distinctEntries(verbs());
     return distinctEntries(preferred.length > 0 ? preferred : found);
   });
   return { pieces, perPart };

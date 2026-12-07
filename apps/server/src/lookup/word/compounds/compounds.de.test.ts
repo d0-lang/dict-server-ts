@@ -176,6 +176,11 @@ describe("segments", () => {
         ["Schule", "NOUN"],
         ["schulen", "VERB", ["schul"]],
         ["Gebäude", "NOUN"],
+        // Another compound begins with `Schul`.
+        ["Schulhof", "NOUN"],
+        ["Hof", "NOUN"],
+        ["Gote", "NOUN"],
+        ["Land", "NOUN"],
         ["nicht", "PART"],
         ["Nichte", "NOUN"],
         ["nicht", "ADV"],
@@ -183,11 +188,31 @@ describe("segments", () => {
       ]);
       assert.deepStrictEqual(lemmas(db, "de_en", "Schulgebäude"), [
         "Schule",
+        "schulen",
         "Gebäude",
       ]);
+      assert.strictEqual(cut(db, "Gotland"), undefined);
       assert.deepStrictEqual(lemmas(db, "de_en", "Nichtzustimmung"), [
         "nicht",
         "Zustimmung",
+      ]);
+    });
+
+    it("shows a verb stem before a noun less its e when the verb is commoner", () => {
+      const db = counted(
+        [
+          ["Schwebe", "NOUN"],
+          ["schweben", "VERB", ["schweb"]],
+          ["Stoff", "NOUN"],
+          ["Schwebteilchen", "NOUN"],
+          ["Teilchen", "NOUN"],
+        ],
+        { Schwebe: 32, schweben: 2277 },
+      );
+      assert.deepStrictEqual(lemmas(db, "de_en", "Schwebstoff"), [
+        "schweben",
+        "Schwebe",
+        "Stoff",
       ]);
     });
 
