@@ -56,6 +56,9 @@ separableVerbs = true
 # Words that may follow the clause's last word without punctuation, so the
 # bracket and a separable particle can end there (`rief an und ging`).
 clauseConjunctions = ["und", "oder", "aber", "sondern", "denn", "sowie", "bzw"]
+# An infinitive with zu may follow the particle without a comma (`fing an zu
+# schreien`, `fing an aufzuräumen`).
+infinitiveMarkers = ["zu"]
 # A comma between two words of a list stays inside the clause, so a separable
 # verb reaches across it (`lassen sich in isolierten, befestigten Außenposten
 # nieder`). Adjectives are list words when they share an ending

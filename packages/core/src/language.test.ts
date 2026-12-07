@@ -61,6 +61,7 @@ describe("language records", () => {
       preverbalNegation: [],
       maxGap: 1,
       separableVerbs: false,
+      infinitiveMarkers: [],
       clauseConjunctions: [],
       participleStemEndings: [],
       contractions: {},

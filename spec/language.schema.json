@@ -810,6 +810,13 @@
           "type": "boolean",
           "description": "Separable verbs: the finite verb with its particle at the end of the clause (`fand ... statt` -> `stattfinden`)."
         },
+        "infinitiveMarkers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "With `separableVerbs`: words that mark an infinitive (German `zu`), which may follow a separable verb's particle in its clause without a comma, apart (`fing an zu schreien`) or inside the infinitive after its particle (`fing an aufzuräumen`)."
+        },
         "clauseConjunctions": {
           "type": "array",
           "items": {
