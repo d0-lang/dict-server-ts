@@ -3,6 +3,7 @@ import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, FormSource } from "@dict/core/schema";
 import { findEntriesByForm } from "../../common/entries.ts";
 import { type CompoundSplit, distinctEntries } from "./parts.ts";
+import { combiningForms } from "./stems.ts";
 import {
   type CompoundRules,
   CONTENT_POS,
@@ -36,7 +37,7 @@ const memo2 = (f: PartScore): PartScore => {
 export const wordCompound = (
   db: DictionaryDb,
   word: string,
-  { linkers, nounLinkers, verbStems }: CompoundRules,
+  { linkers, nounLinkers, verbStems, droppedEndings = [] }: CompoundRules,
 ): CompoundSplit | undefined => {
   const capital = caseClass(cleanWord(word)) !== CaseClass.Lower;
   const key = lookupKey(word);
@@ -79,25 +80,31 @@ export const wordCompound = (
         .get(form)!.n > 0,
   );
   /**
-   * Whether other compounds the dictionary lists join `stem` with `linker`
-   * (`Geburt|s|urkunde`, so `Geburt|s|tag`; no `Fleisch|s|…`, so
-   * `Fleisch|sorte`). Only compounds that read one way count:
-   * `Fleischsorte` could be `Fleisch|s|orte` too.
+   * How many other compounds the dictionary lists join `stem` with `linker`
+   * (`Geburt|s|urkunde`, so `Geburt|s|tag`; `Fleisch|brühe` and no
+   * `Fleisch|s|…`, so `Fleisch|sorte`), as far as `ATTESTED_SCAN` reads.
+   * Only compounds that read one way count: `Fleischsorte` could be
+   * `Fleisch|s|orte` too.
    */
   const attested = memo2((stem, linker) => {
-    if (linker === "") return 1;
     const prefix = stem + linker;
-    return nounsAfter.all(prefix, `${prefix}\uffff`).some(({ form }) => {
-      if (form === key) return false;
-      const rest = form.slice(prefix.length);
-      return (
-        [...rest].length >= MIN_PART &&
-        nounLemma(rest) &&
-        !nounLemma(linker + rest)
-      );
-    })
-      ? 1
-      : 0;
+    // The rest is a noun, and joins with no other linker (`Fleisch|sorte` is
+    // no plain join if `orte` is a noun too).
+    const oneWay = (rest: string) =>
+      [...rest].length >= MIN_PART &&
+      nounLemma(rest) &&
+      !linkers.some(
+        (other) =>
+          other !== linker &&
+          other.startsWith(linker) &&
+          rest.startsWith(other.slice(linker.length)) &&
+          nounLemma(rest.slice(other.length - linker.length)),
+      ) &&
+      (linker === "" || !nounLemma(linker + rest));
+    return nounsAfter
+      .all(prefix, `${prefix}\uffff`)
+      .filter(({ form }) => form !== key && oneWay(form.slice(prefix.length)))
+      .length;
   });
   const verbLemma = db.$client.query<{ n: number }, [string]>(
     `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
@@ -121,6 +128,23 @@ export const wordCompound = (
     `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
      WHERE f.form = ? AND f.source <> ${FormSource.Abbreviation} AND e.pos = 'NOUN'`,
   );
+  const nounOrName = db.$client.query<{ n: number }, [string]>(
+    `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ? AND f.source = ${FormSource.Lemma} AND e.pos IN ('NOUN', 'PROPN')`,
+  );
+  /** The nouns `stem` is, less an ending it drops as a modifier (`schul` → `schule`). */
+  const droppedNouns = memo((stem: string) =>
+    droppedEndings
+      .map((ending) => stem + ending)
+      .filter((noun) => nounOrName.get(noun)!.n > 0),
+  );
+  const prefixLemma = db.$client.query<{ n: number }, [string]>(
+    `SELECT count(*) AS n FROM forms WHERE form = ? AND source = ${FormSource.Lemma}`,
+  );
+  /** Whether `stem-` is a prefix entry (`gegen-`, `ent-`). */
+  const prefixEntry = memo(
+    (stem: string) => prefixLemma.get(`${stem}-`)!.n > 0,
+  );
   /** See `PartScore`: `nounLinkers` link any noun, other linkers mostly a plural. */
   const partScore: PartScore = memo2((stem, linker) => {
     const score = formScore.get(stem)!.score ?? 0;
@@ -128,14 +152,23 @@ export const wordCompound = (
     const verbStem =
       verbStems?.linkers.includes(linker) === true &&
       infinitives(stem).length > 0;
-    if (score === 0) return verbStem ? 2 : 0;
-    if (linker === "" && plainLemma.get(stem)!.n > 0) return 5;
+    // So does a noun less its `e` (`Schul|gebäude`), but not a verb prefix
+    // (`Ent|schließung` is no `Ente`).
+    const dropped =
+      linker === "" && !prefixEntry(stem) && droppedNouns(stem).length > 0;
+    if (linker === "" && score > 0 && plainLemma.get(stem)!.n > 0) return 5;
+    // A prefix entry that mostly begins nouns, not verbs (`Gegen|entwurf`,
+    // `Binnen|see`), scores as a lemma.
+    if (linker === "" && combiningForms(db).has(stem)) return 3;
+    if (score === 0) return verbStem || dropped ? 2 : 0;
     if (linker !== "" && nounForm.get(stem + linker, stem)!.n > 0) return 4;
     if (score === 2 && (linker === "" || nounLinkers.includes(linker))) {
       return 3;
     }
     // So does a noun's form joined plainly (`Zähne|putzen`).
-    return verbStem || (linker === "" && nounOf.get(stem)!.n > 0) ? 2 : 1;
+    return verbStem || dropped || (linker === "" && nounOf.get(stem)!.n > 0)
+      ? 2
+      : 1;
   });
   // A capitalised compound is a noun, and so is its head: `Abschnitt|s|ende`,
   // not the verb form in `Abschnitt|sende`. An infinitive is a noun too
@@ -145,8 +178,9 @@ export const wordCompound = (
      WHERE f.form = ? AND f.source <> ${FormSource.Abbreviation}
        AND (e.pos IN ('NOUN', 'PROPN') OR (e.pos = 'VERB' AND f.source = ${FormSource.Lemma}))`,
   );
+  // A head is a word as written, not a stem (`Tast|ing` is no `Inge`).
   const headScore: PartScore = (head) => {
-    if (partScore(head, "") === 0) return 0;
+    if ((formScore.get(head)!.score ?? 0) === 0) return 0;
     return capital && nounHead.get(head)!.n > 0 ? 2 : 1;
   };
   const pieces = splitCompound(key, partScore, linkers, {
@@ -185,6 +219,19 @@ export const wordCompound = (
             (!linked[i] || entry.pos === "NOUN" || entry.pos === "PROPN"),
         );
     if (prefix.length > 0 && preferred.length === 0) return prefix;
+    // A noun less its `e` (`Schul`), before the verb it is also a form of
+    // (`schulen`). Not beside a word spelled as the modifier is (`nicht`,
+    // not `Nichte`).
+    if (!isHead && !linked[i] && preferred.length === 0) {
+      const nouns = droppedNouns(part).flatMap((noun) =>
+        findEntriesByForm(db, noun, { abbreviations: false }).filter(
+          (entry) =>
+            (entry.pos === "NOUN" || entry.pos === "PROPN") &&
+            lookupKey(entry.lemma) === noun,
+        ),
+      );
+      if (nouns.length > 0) return distinctEntries(nouns);
+    }
     // A verb stem that is no form of its own (`ausweich`) shows the verb.
     if (!isHead && found.length === 0) {
       return distinctEntries(

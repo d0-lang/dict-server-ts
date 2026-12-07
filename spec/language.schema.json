@@ -1420,6 +1420,13 @@
           },
           "description": "Of `linkers`, those that join a modifier to any noun (German `s`, `es`: `Arbeit|s|zeit`), so a modifier that is a noun's lemma scores with them as with a plain join; other linkers mostly mark a plural (`n`, `en`). For compounds of words, not of stems (no `stemEndings`)."
         },
+        "droppedEndings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Endings a noun drops as a plain modifier (German `e`: `Schul|gebäude` is `Schule`, `Grenz|soldat` is `Grenze`, `Kontroll|funktion` is `Kontrolle`). For compounds of words, not of stems (no `stemEndings`)."
+        },
         "verbStems": {
           "type": "object",
           "properties": {

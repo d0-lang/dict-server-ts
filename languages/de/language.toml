@@ -91,6 +91,10 @@ linkers = ["", "s", "es", "n", "en", "er", "e", "ens"]
 # `s` and `es` join a modifier to any noun (`Arbeit|s|zeit`); the others
 # mostly mark a plural (`Blume|n|topf`).
 nounLinkers = ["s", "es"]
+# A noun ending in `e` mostly drops it as a modifier (`Schul|gebäude`,
+# `Grenz|soldat`, `Kontroll|funktion`): without this, `Schul` reads as the verb
+# `schulen` and `Kontroll` splits as `Kon|troll`.
+droppedEndings = ["e"]
 # A verb joins as its stem, the infinitive less `en` (or `n` in `wandern`),
 # plainly or with `e`
 # (`Wohn|zimmer`, `Kleb|e|streifen`, `Ausweich|stelle`); the stem is often no

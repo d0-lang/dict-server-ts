@@ -14,6 +14,13 @@ export const Compounds = doc(
       ),
       [],
     ),
+    droppedEndings: orDefault(
+      doc(
+        strings,
+        "Endings a noun drops as a plain modifier (German `e`: `Schul|gebäude` is `Schule`, `Grenz|soldat` is `Grenze`, `Kontroll|funktion` is `Kontrolle`). For compounds of words, not of stems (no `stemEndings`).",
+      ),
+      [],
+    ),
     verbStems: Schema.optionalKey(
       doc(
         Schema.Struct({

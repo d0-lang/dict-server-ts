@@ -107,10 +107,11 @@ const verbEndings = (db: DictionaryDb): ReadonlySet<string> => {
 
 /** Builds the indexes compound lookups use, so the first lookup doesn't wait. */
 export const warmCompounds = (db: DictionaryDb, rules: CompoundRules): void => {
+  // Compounds of words (German) read prefix entries as modifiers too.
+  combiningForms(db);
   if (rules.stemEndings === undefined) return;
   stemIndex(db, rules);
   verbEndings(db);
-  combiningForms(db);
 };
 
 /** Share of the lemmas a prefix begins that may be verbs, for it to count as a combining form. */
@@ -129,7 +130,7 @@ const combiningFormIndexes = new WeakMap<DictionaryDb, ReadonlySet<string>>();
  * from the lemmas each prefix begins: a combining form begins few verbs.
  * Built once per file, on first use.
  */
-const combiningForms = (db: DictionaryDb): ReadonlySet<string> => {
+export const combiningForms = (db: DictionaryDb): ReadonlySet<string> => {
   const cached = combiningFormIndexes.get(db);
   if (cached !== undefined) return cached;
   const prefixes = new Set(

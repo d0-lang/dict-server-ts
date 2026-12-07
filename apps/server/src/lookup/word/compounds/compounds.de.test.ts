@@ -170,5 +170,73 @@ describe("segments", () => {
       );
       assert.strictEqual(cut(teeth, "Zähneputzen"), "Zähne|putzen");
     });
+
+    it("reads a noun less its e, unless the modifier is a word as it stands", () => {
+      const db = counted([
+        ["Schule", "NOUN"],
+        ["schulen", "VERB", ["schul"]],
+        ["Gebäude", "NOUN"],
+        ["nicht", "PART"],
+        ["Nichte", "NOUN"],
+        ["nicht", "ADV"],
+        ["Zustimmung", "NOUN"],
+      ]);
+      assert.deepStrictEqual(lemmas(db, "de_en", "Schulgebäude"), [
+        "Schule",
+        "Gebäude",
+      ]);
+      assert.deepStrictEqual(lemmas(db, "de_en", "Nichtzustimmung"), [
+        "nicht",
+        "Zustimmung",
+      ]);
+    });
+
+    it("reads a prefix that begins nouns as a modifier, not a verb prefix", () => {
+      const db = counted([
+        ["gegen-", "X"],
+        ["Gegenteil", "NOUN"],
+        ["Gegenwart", "NOUN"],
+        ["Entwurf", "NOUN"],
+        ["ent-", "X"],
+        // `ent-` begins verbs: five or more lemmas tell.
+        ...[
+          "entwerfen",
+          "entstehen",
+          "entdecken",
+          "entfernen",
+          "entwickeln",
+        ].map((verb): Word => [verb, "VERB"]),
+        ["Ente", "NOUN"],
+        ["Schließung", "NOUN"],
+      ]);
+      assert.strictEqual(cut(db, "Gegenentwurf"), "Gegen|entwurf");
+      assert.strictEqual(cut(db, "Entschließung"), undefined);
+    });
+
+    it("takes as head only a word as written", () => {
+      const db = counted([
+        ["Taste", "NOUN"],
+        ["Inge", "PROPN"],
+      ]);
+      assert.strictEqual(cut(db, "Tasting"), undefined);
+    });
+
+    it("joins a modifier the way more compounds do", () => {
+      const db = counted(
+        [
+          ["Aussicht", "NOUN"],
+          ["Sturm", "NOUN"],
+          ["Turm", "NOUN"],
+          ["Punkt", "NOUN"],
+          ["Plattform", "NOUN"],
+          ["Aussichtspunkt", "NOUN"],
+          ["Aussichtsplattform", "NOUN"],
+          ["Aussichtform", "NOUN"],
+          ["Form", "NOUN"],
+        ],
+        { Sturm: 3000, Turm: 2000 },
+      );
+      assert.strictEqual(cut(db, "Aussichtsturm"), "Aussicht|(s)|turm");
+    });
   });
 });

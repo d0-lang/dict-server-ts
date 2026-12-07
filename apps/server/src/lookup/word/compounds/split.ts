@@ -17,6 +17,8 @@ export type CompoundRules = {
   readonly linkers: ReadonlyArray<string>;
   /** Of `linkers`, those that join a modifier to any noun (German `s`, `es`). */
   readonly nounLinkers: ReadonlyArray<string>;
+  /** Endings a noun drops as a plain modifier (`Schul|gebäude`), for compounds of words. */
+  readonly droppedEndings?: ReadonlyArray<string>;
   /** How a verb's stem joins a compound (`Wohn|zimmer`), for compounds of words. */
   readonly verbStems?: {
     readonly endings: ReadonlyArray<string>;
@@ -118,10 +120,10 @@ export type SplitOptions = {
    */
   readonly frequency?: (part: string) => number;
   /**
-   * 1 when the modifier is known to take the linker (other compounds join
-   * them so), else 0; a plain join always does. Between the same modifier
-   * with and without a linker, the one it is known to take wins. Asked only
-   * then, since it may cost more than the scores.
+   * How many other compounds join the modifier with the linker ("" for a
+   * plain join). Between the same modifier with and without a linker, the
+   * one more compounds use wins (`Weihnacht|s|tag`, `Zahn|seide`). Asked
+   * only then, since it may cost more than the scores.
    */
   readonly attested?: PartScore;
 };
@@ -134,8 +136,8 @@ type Candidate = {
   readonly scores: readonly [number, number];
   /** Sum over the parts of `log(1 + frequency)`. */
   readonly weight: number;
-  /** Whether the modifier is known to take its linker (`SplitOptions.attested`). */
-  readonly attested?: () => boolean;
+  /** How many compounds join the modifier with its linker (`SplitOptions.attested`). */
+  readonly attested?: () => number;
 };
 
 /**
@@ -155,8 +157,9 @@ const better = (a: Candidate, b: Candidate | undefined): boolean => {
   // The same modifier, with or without a linker before the head's first
   // letters (`Zahn|seide`, `Zahn|s|eide`): the linker it takes elsewhere.
   if (a.pieces[0]!.text === b.pieces[0]!.text) {
-    const known = a.attested?.() ?? false;
-    if (known !== (b.attested?.() ?? false)) return known;
+    const known = a.attested?.() ?? 0;
+    const other = b.attested?.() ?? 0;
+    if (known !== other) return known > other;
   }
   return a.weight / a.parts > b.weight / b.parts;
 };
@@ -188,7 +191,7 @@ const bestSplit = (
     maxParts = MAX_PARTS,
     headScore = partScore,
     frequency = () => 0,
-    attested = () => 1,
+    attested = () => 0,
   } = options;
   if (maxParts < 2) return undefined;
   const weigh = (part: string) => Math.log1p(frequency(part));
@@ -224,7 +227,7 @@ const bestSplit = (
       pieces: [{ text: found.stem, part: true }, ...tail(found.linker, head)],
       parts: 2,
       scores: [headTier, modifierRank(found.score)],
-      attested: () => attested(found.stem, found.linker) > 0,
+      attested: () => attested(found.stem, found.linker),
       weight: weigh(found.stem) + weigh(head),
     };
     if (better(candidate, best)) best = candidate;

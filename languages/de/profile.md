@@ -27,9 +27,10 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 
 ## Compounds
 
-- **Of several cuts, the likeliest:** fewest parts; a noun (or infinitive) as the head of a capitalised word; a word's lemma or linked form as the modifier before a verb stem or a noun's form, and those before other forms; between the same modifier with and without a linker, the linker other compounds give it (`Geburt|s|tag`, `Zahn|seide`); then the commonest parts by word counts. Longest head first misread `Trau|erspiel`, `Supp|ortende`, `Rat|hau|sturm`.
-- **Verb stems** (`verbStems`): `Kleb|e|streifen`, `Ausweich|stelle`; the stem is often no form of its own.
-- Segments bench (cut before the etymology's second word): 97.8% → 99.0%.
+- **Of several cuts, the likeliest:** fewest parts; a noun (or infinitive) as the head of a capitalised word, and only a word as written (`Tasting` is no `Tast|ing` from `Inge`); a word's lemma or linked form as the modifier before a verb stem, a noun less its `e` or a noun's form, and those before other forms; between the same modifier with and without a linker, the way more of the dictionary's compounds join it (`Geburt|s|tag`, `Aussicht|s|turm`, `Zahn|seide`); then the commonest parts by word counts. Longest head first misread `Trau|erspiel`, `Supp|ortende`, `Rat|hau|sturm`.
+- **Modifiers that are no word as written:** verb stems (`verbStems`: `Kleb|e|streifen`, `Ausweich|stelle`); nouns less their `e` (`droppedEndings`: `Schul|gebäude` was the verb `schulen`, `Grenz|soldat` was `grenzen`), only where the modifier is no word itself (`Nicht|zustimmung`, not `Nichte`) and not a verb prefix (`ent-`, not `Ente`); prefix entries that mostly begin nouns (`Gegen|entwurf` was `Geg|en|entwurf`, `Binnen|see`).
+- Segments bench (cut before the etymology's second word): 97.8% → 99.1%.
+- **Tried and dropped:** shortest head first, or a mix with frequency (bench worse); grouping `A|BC` vs `AB|C` to the left (`Handball|spieler`: as many lost as won, and `Ostdeutsch|land`); two-letter parts (`Öl`, `Ei`): they barely occur in the corpus, and two-letter nouns (`Du`, `Do`, `Be`) would split junk.
 
 ## Grammar file
 
@@ -49,6 +50,6 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 - **Hyphenated words** are split, and `hyphenWords` is off (`Orang-Utans`).
 - **Separable verbs missed:** a particle after a comma, or followed by `wie`.
 - **Phrases not placed:** a rest that is only an adverb (`daran liegen`), coordination, long gaps, `es geht um`.
-- **Trade-offs:** `die Deutschen` leads with the noun; "wanted to" lines lead where the verb is the main verb; unit lines lead for initials (`Hans M.`); names without an entry split as compounds (`Hemmer|ich`, `Grüne|wald`).
+- **Trade-offs:** `die Deutschen` leads with the noun; "wanted to" lines lead where the verb is the main verb; unit lines lead for initials (`Hans M.`); names without an entry split as compounds (`Hemmer|ich`, `Got|land`); of `A|BC` and `AB|C`, word counts often take the common short word (`Hand|ballspieler`, `Buch|weizenmehl`); `Elb|tunnel` reads `Elb` "elf", which the counts (from film subtitles) rank above `Elbe`; `Öl` and `Ei` are never parts.
 - Superlatives read "superlative degree of wichtig", which the judge dislikes; the same goes for Russian comparatives.
 - English Wiktionary lacks some senses (`eben` "namely", `gehen um`, `setzen auf`, `jünger` "recent") and many compounds and loanwords.
