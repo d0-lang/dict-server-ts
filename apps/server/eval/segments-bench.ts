@@ -40,6 +40,31 @@ export type SegmentCase = {
 export type SegmentOutcome =
   "exact" | "combining-form" | "linker-differs" | "wrong-parts" | "no-split";
 
+/**
+ * Whether a split cuts the word where its etymology does, before the second
+ * word (`Back|ofen` for `backen` + `Ofen`, even though `Back` reads as the
+ * noun). Undefined when the word doesn't end in the second word as written
+ * (`Sperrzäune` from `Zaun`), or didn't split.
+ */
+export const cutMatches = (
+  c: SegmentCase,
+  split: string,
+): boolean | undefined => {
+  const word = [...lookupKey(c.word)];
+  const second = [...c.second];
+  if (split === "" || !word.join("").endsWith(c.second)) return undefined;
+  const at = word.length - second.length;
+  // Where each part starts; a linker (in brackets) starts none.
+  let offset = 0;
+  const starts: Array<number> = [];
+  for (const piece of split.split("|")) {
+    const linker = piece.startsWith("(");
+    if (!linker) starts.push(offset);
+    offset += [...lookupKey(linker ? piece.slice(1, -1) : piece)].length;
+  }
+  return starts.includes(at);
+};
+
 /** Clean two-word compounds from `af`/`affix`/`compound` templates in a filtered dump. */
 export const segmentCases = (
   jsonl: string,
@@ -146,7 +171,9 @@ if (import.meta.main) {
     throw new Error("Usage: segments-bench --lang <lang> --run <name>");
   const lang = values.lang;
   const pair = `${lang}_en`;
-  const client = new Database(`data/${pair}.sqlite`, {
+  // The dictionary under test; the raw dump stays in data/raw.
+  const dataDir = process.env["DATA_DIR"]?.trim() || "data";
+  const client = new Database(`${dataDir}/${pair}.sqlite`, {
     readonly: true,
     strict: true,
   });
@@ -160,7 +187,10 @@ if (import.meta.main) {
   if (values.sample !== undefined)
     cases = cases.slice(0, Number(values.sample));
   const language = readPairLanguage(pair);
-  const results = cases.map((c) => ({ ...c, ...judgeSplit(db, language, c) }));
+  const results = cases.map((c) => {
+    const judged = judgeSplit(db, language, c);
+    return { ...c, ...judged, cut: cutMatches(c, judged.split) };
+  });
   const counts: Record<SegmentOutcome, number> = {
     exact: 0,
     "combining-form": 0,
@@ -182,18 +212,35 @@ if (import.meta.main) {
   const right =
     counts.exact + counts["combining-form"] + counts["linker-differs"];
   const precision = Math.round((1000 * right) / Math.max(1, split)) / 10;
+  // The cut alone: a split before the etymology's second word is right for a
+  // reader even when the modifier reads as a related word (`Back` for
+  // `backen`), and a wrong cut is the misfire (`Trau|erspiel`).
+  const checked = results.filter((r) => r.cut !== undefined);
+  const cutRight = checked.filter((r) => r.cut).length;
+  const cutPrecision =
+    Math.round((1000 * cutRight) / Math.max(1, checked.length)) / 10;
   const outDir = join(import.meta.dirname, "out", lang, "bench", values.run);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(
     join(outDir, "segments.json"),
     JSON.stringify(
-      { cases: results.length, precision, split, summary, results },
+      {
+        cases: results.length,
+        precision,
+        cutPrecision,
+        split,
+        summary,
+        results,
+      },
       null,
       2,
     ),
   );
   console.log(
     `${results.length} compounds, ${split} split; precision ${precision}% (right parts among splits)`,
+  );
+  console.log(
+    `cut precision ${cutPrecision}% (${cutRight} of ${checked.length} splits cut before the second word)`,
   );
   for (const [k, { n, pct: p }] of Object.entries(summary))
     console.log(`${k.padEnd(16)} ${String(n).padStart(5)}  ${p}%`);

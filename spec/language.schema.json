@@ -567,6 +567,10 @@
           },
           "description": "Sense tags shown in brackets before the gloss, hyphens as spaces (`(literary) to go`, `(Taiwan) potato`): where the sense is used, which the reader needs to know and the gloss doesn't say."
         },
+        "shortForMeanings": {
+          "type": "boolean",
+          "description": "A \"short for X: meaning\" sense whose X has no entry keeps its meaning (German `Klausur`, \"short for Klausurarbeit: a formal written exam\"); where X has one, the link reads it. Off where those glosses are mostly obscure senses of common words or not meanings at all (Japanese `西` \"short for 西本願寺: a Buddhist temple in Kyoto\", Chinese classifier notes)."
+        },
         "stressedLemmas": {
           "type": "boolean",
           "description": "Show the lemma with its stress marks: the headword's `canonical` form, when it spells the same word. Lookups still match unstressed text."
@@ -1419,6 +1423,42 @@
             "type": "string"
           },
           "description": "Of `linkers`, those that join a modifier to any noun (German `s`, `es`: `Arbeit|s|zeit`), so a modifier that is a noun's lemma scores with them as with a plain join; other linkers mostly mark a plural (`n`, `en`). For compounds of words, not of stems (no `stemEndings`)."
+        },
+        "droppedEndings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Endings a noun drops as a plain modifier (German `e`: `Schul|gebäude` is `Schule`, `Grenz|soldat` is `Grenze`, `Kontroll|funktion` is `Kontrolle`). For compounds of words, not of stems (no `stemEndings`)."
+        },
+        "verbStems": {
+          "type": "object",
+          "properties": {
+            "endings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Endings of an infinitive that its stem drops, the first it has (German `en`, then `n`: `kleb` of `kleben`, `wander` of `wandern`)."
+            },
+            "linkers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Of `linkers`, those that may follow a verb stem (\"\" and German `e`)."
+            }
+          },
+          "required": [
+            "endings",
+            "linkers"
+          ],
+          "additionalProperties": false,
+          "description": "A verb joins a compound as its stem, the infinitive without its ending (`Wohn|zimmer`, `Kleb|e|streifen`, `Ausweich|stelle`), which is often no form of its own. For compounds of words, not of stems (no `stemEndings`)."
+        },
+        "particleInfix": {
+          "type": "string",
+          "description": "What a separable verb writes between its particle and stem in its infinitive with `to` (German `zu`: `anzufangen` of `anfangen`). The verbs' forms that do so tell which particles are separable, and a word with no entry that is such a particle before a verb form reads so (`mit|zu|führen`, `herab|fallen`, `zu|geschickt`), not as a compound of words (`mit|zuführen`, `her|abfallen`, `zug|e|schickt`). For compounds of words, not of stems (no `stemEndings`)."
         },
         "stemEndings": {
           "type": "array",

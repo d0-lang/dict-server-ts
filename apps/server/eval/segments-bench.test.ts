@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { segmentCases } from "./segments-bench.ts";
+import { cutMatches, segmentCases } from "./segments-bench.ts";
 
 const entry = (word: string, ...parts: ReadonlyArray<string>) =>
   JSON.stringify({
@@ -49,5 +49,20 @@ describe("segmentCases", () => {
         entry("ігрмайданчик", "ігри/ігор", "майданчик"),
       ),
     ).toEqual([]);
+  });
+});
+
+describe("cutMatches", () => {
+  it("counts letters as the lookup key spells them", () => {
+    const decomposed = "Gemu\u0308sefonds";
+    const c = {
+      word: decomposed,
+      first: "gemüse",
+      linker: "",
+      second: "fonds",
+    };
+    expect(cutMatches(c, "gemüse|fonds")).toBe(true);
+    expect(cutMatches(c, "gemu\u0308se|fonds")).toBe(true);
+    expect(cutMatches(c, "gemü|sefonds")).toBe(false);
   });
 });

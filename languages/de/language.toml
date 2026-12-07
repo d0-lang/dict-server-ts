@@ -13,6 +13,9 @@ skippedPos = ["character", "letter-name"]
 # not tags on German senses.
 historicalStages = []
 standardPronNotes = []
+# "short for Klausurarbeit: a formal written exam": Klausurarbeit has no entry,
+# so Klausur keeps the meaning (3 of 12 such senses in the dump).
+shortForMeanings = true
 # Participles decline like adjectives, but tables list them undeclined:
 # ausgelegt also gives ausgelegte, ausgelegten, ausgelegtem, ausgelegter,
 # ausgelegtes (vorspringend likewise: vorspringende).
@@ -91,6 +94,21 @@ linkers = ["", "s", "es", "n", "en", "er", "e", "ens"]
 # `s` and `es` join a modifier to any noun (`Arbeit|s|zeit`); the others
 # mostly mark a plural (`Blume|n|topf`).
 nounLinkers = ["s", "es"]
+# A noun ending in `e` mostly drops it as a modifier (`Schul|gebäude`,
+# `Grenz|soldat`, `Kontroll|funktion`): without this, `Schul` reads as the verb
+# `schulen` and `Kontroll` splits as `Kon|troll`.
+droppedEndings = ["e"]
+# A verb joins as its stem, the infinitive less `en` (or `n` in `wandern`),
+# plainly or with `e`
+# (`Wohn|zimmer`, `Kleb|e|streifen`, `Ausweich|stelle`); the stem is often no
+# form of its own, and the verb forms it is mistaken for split wrongly
+# (`Klebest|reifen`).
+verbStems = { endings = ["en", "n"], linkers = ["", "e"] }
+# A separable verb's particle comes before `zu` and `ge` (`mit|zu|führen`,
+# `zu|geschickt`); particle verbs Wiktionary lacks read as particle and verb,
+# not as the words they happen to contain (`mit|zuführen`, `her|abfallen`,
+# `zug|e|schickt`).
+particleInfix = "zu"
 
 [formGrammar]
 # Only the dative, and only on the person pronouns the grammar file tags

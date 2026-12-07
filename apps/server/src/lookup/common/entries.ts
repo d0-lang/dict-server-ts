@@ -119,7 +119,8 @@ const dropRedundantSynonyms = (
         (!isBareSynonym(sense) ||
           !sense.see!.every((word) => shown.has(lookupKey(word)))),
     );
-    return senses.length > 0 ? [{ ...entry, senses }] : [];
+    if (senses.length === entry.senses.length) return [entry];
+    return senses.length > 0 ? [sameEntry(entry, { ...entry, senses })] : [];
   });
   return kept.length > 0 ? kept : results;
 };
@@ -460,6 +461,24 @@ const byEntry = <R extends { readonly entryId: number }>(
  * in as one JSON list (`json_each`), so each query is prepared once and kept
  * (`query`), whatever the number of ids.
  */
+const entryIds = new WeakMap<LookupEntry, number>();
+
+/**
+ * The `entries.id` an entry was read from, while it is the object
+ * `loadEntries` or `findEntriesByForm` gave: compound parts read the rows
+ * kept for an entry (`old_senses`) by it. Kept off the entry itself, so no
+ * response carries it.
+ */
+export const entryIdOf = (entry: LookupEntry): number | undefined =>
+  entryIds.get(entry);
+
+/** `copy`, an altered copy of `entry`, read from the same row. */
+const sameEntry = (entry: LookupEntry, copy: LookupEntry): LookupEntry => {
+  const id = entryIds.get(entry);
+  if (id !== undefined) entryIds.set(copy, id);
+  return copy;
+};
+
 export const loadEntries = (
   db: DictionaryDb,
   ids: ReadonlyArray<number>,
@@ -512,7 +531,7 @@ export const loadEntries = (
       head.pages === null
         ? []
         : (JSON.parse(head.pages) as ReadonlyArray<string>);
-    return {
+    const entry: LookupEntry = {
       lemma: head.lemma,
       pos: head.pos,
       ...(head.features !== null ? { features: head.features } : {}),
@@ -535,6 +554,8 @@ export const loadEntries = (
         };
       }),
     };
+    entryIds.set(entry, id);
+    return entry;
   });
 };
 
@@ -576,7 +597,8 @@ export const findEntriesByForm = (
       rows.map((row) => row.id),
     ).map((entry, i) => {
       const grammar = rows[i]!.grammar;
-      return grammar === null ? entry : { ...entry, formGrammar: grammar };
+      if (grammar === null) return entry;
+      return sameEntry(entry, { ...entry, formGrammar: grammar });
     }),
   );
 };

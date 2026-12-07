@@ -52,6 +52,7 @@ export type LanguageRules = {
    * match unstressed text, since `lookupKey` drops the marks.
    */
   readonly stressedLemmas?: boolean;
+  readonly shortForMeanings?: boolean;
   /** With `headwordInflections`, an adjective's or determiner's headword genders are forms too (`bancaria` of `bancario`). */
   readonly headwordGenders?: boolean;
   /** Forms are also indexed without the stress marks before their last letter (`bisógna` -> `bisogna`). */
@@ -135,6 +136,8 @@ export type LanguageRules = {
   readonly standardPronTags?: ReadonlyArray<string>;
   /** Sense tags shown in brackets before the gloss (`(literary) to go`). */
   readonly glossLabels?: ReadonlyArray<string>;
+  /** The language compounds words (`compounds` without `stemEndings`): its compounds' modifiers are written (`modifiers`). */
+  readonly wordCompounds?: boolean;
 };
 
 /** One `import.derivedWords` rule, as `packages/core/src/language.ts` describes it. */
@@ -176,6 +179,9 @@ export const importRules = (language: Language): LanguageRules => ({
   reflexiveParticles: language.context.reflexiveParticles,
   analyzed: language.context.analyzer !== undefined,
   formGrammar: language.formGrammar,
+  wordCompounds:
+    language.compounds !== undefined &&
+    language.compounds.stemEndings === undefined,
 });
 
 export const languagePair = (rules: LanguageRules): string =>

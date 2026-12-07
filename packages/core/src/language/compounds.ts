@@ -14,6 +14,34 @@ export const Compounds = doc(
       ),
       [],
     ),
+    droppedEndings: orDefault(
+      doc(
+        strings,
+        "Endings a noun drops as a plain modifier (German `e`: `Schul|gebäude` is `Schule`, `Grenz|soldat` is `Grenze`, `Kontroll|funktion` is `Kontrolle`). For compounds of words, not of stems (no `stemEndings`).",
+      ),
+      [],
+    ),
+    verbStems: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          endings: doc(
+            strings,
+            "Endings of an infinitive that its stem drops, the first it has (German `en`, then `n`: `kleb` of `kleben`, `wander` of `wandern`).",
+          ),
+          linkers: doc(
+            strings,
+            'Of `linkers`, those that may follow a verb stem ("" and German `e`).',
+          ),
+        }),
+        "A verb joins a compound as its stem, the infinitive without its ending (`Wohn|zimmer`, `Kleb|e|streifen`, `Ausweich|stelle`), which is often no form of its own. For compounds of words, not of stems (no `stemEndings`).",
+      ),
+    ),
+    particleInfix: Schema.optionalKey(
+      doc(
+        Schema.String,
+        "What a separable verb writes between its particle and stem in its infinitive with `to` (German `zu`: `anzufangen` of `anfangen`). The verbs' forms that do so tell which particles are separable, and a word with no entry that is such a particle before a verb form reads so (`mit|zu|führen`, `herab|fallen`, `zu|geschickt`), not as a compound of words (`mit|zuführen`, `her|abfallen`, `zug|e|schickt`). For compounds of words, not of stems (no `stemEndings`).",
+      ),
+    ),
     stemEndings: Schema.optionalKey(
       doc(
         strings,

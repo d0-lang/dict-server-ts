@@ -31,6 +31,10 @@ export type ImportStats = {
   readonly formOfLinks: number;
   readonly formOfUnresolved: number;
   readonly historicalEntries: number;
+  /** "short for X: meaning" glosses kept as senses, X having no entry. */
+  readonly shortForSenses: number;
+  /** Out-of-use senses kept for compounds' parts (`old_senses`). */
+  readonly oldSenses: number;
   /** Entries of out-of-use senses alone, for words nothing else answers. */
   readonly outOfUseEntries: number;
   readonly derivedCopied: number;

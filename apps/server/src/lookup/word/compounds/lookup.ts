@@ -13,25 +13,28 @@ import { wordCompound } from "./words.ts";
 
 /**
  * `pieces` of `lookupKey(word)` as slices of `word` itself, which segments
- * must spell exactly. Undefined when normalizing changed the length of the
- * word (surrounding spaces, decomposed accents), so slices can't be mapped.
+ * must spell exactly. Each letter of the key is a letter of `word` with its
+ * combining marks, so a word sent decomposed (`a` and `¨` for `ä`, as text
+ * copied from some PDFs is) slices too. Undefined when normalizing changed
+ * the word some other way (surrounding spaces), so slices can't be mapped.
  */
 export const surfaceSlices = (
   word: string,
   pieces: ReadonlyArray<string>,
 ): ReadonlyArray<string> | undefined => {
-  const original = [...word];
+  const letters = word.match(/\P{M}\p{M}*/gu) ?? [];
   const key = [...lookupKey(word)];
   if (
-    original.length !== key.length ||
-    original.some((char, i) => char.toLowerCase() !== key[i])
+    letters.join("") !== word ||
+    letters.length !== key.length ||
+    letters.some((letter, i) => lookupKey(letter) !== key[i])
   ) {
     return undefined;
   }
   let at = 0;
   return pieces.map((piece) => {
     const length = [...piece].length;
-    const slice = original.slice(at, at + length).join("");
+    const slice = letters.slice(at, at + length).join("");
     at += length;
     return slice;
   });

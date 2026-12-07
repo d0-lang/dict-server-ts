@@ -382,6 +382,8 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     formOfLinks: writer.counts.formOfLinks,
     formOfUnresolved: formOf.unresolved,
     historicalEntries: writer.counts.historicalEntries,
+    shortForSenses: writer.counts.shortForSenses,
+    oldSenses: writer.counts.oldSenses,
     outOfUseEntries: writer.counts.outOfUseEntries,
     derivedCopied: writer.counts.derivedCopied,
     derivedBare: writer.counts.derivedBare,

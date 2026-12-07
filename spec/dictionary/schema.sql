@@ -50,3 +50,17 @@ CREATE TABLE forms (
   PRIMARY KEY (form, entry_id)
 ) WITHOUT ROWID;
 CREATE INDEX forms_with_grammar ON forms (entry_id) WHERE grammar IS NOT NULL;
+
+CREATE TABLE modifiers (
+  form     TEXT NOT NULL,
+  word     TEXT NOT NULL,
+  entry_id INTEGER NOT NULL,
+  PRIMARY KEY (form, word, entry_id)
+) WITHOUT ROWID;
+
+CREATE TABLE old_senses (
+  entry_id INTEGER NOT NULL,
+  idx      INTEGER NOT NULL,
+  glosses  TEXT NOT NULL,
+  PRIMARY KEY (entry_id, idx)
+) WITHOUT ROWID;

@@ -37,6 +37,7 @@ describe("language records", () => {
       readingSounds: [],
       standardPronTags: [],
       glossLabels: [],
+      shortForMeanings: false,
       stressedLemmas: false,
       headwordGenders: false,
       unmarkedStressForms: false,

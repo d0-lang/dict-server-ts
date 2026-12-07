@@ -2,6 +2,7 @@ import type { FormReading } from "./formGrammar.ts";
 import type { PronKind, UdPos } from "@dict/core/schema";
 import type { Degree, SkippedSenseReason } from "./rules.ts";
 import type { WiktextractEntry } from "../source/wiktextract.ts";
+import type { CompoundModifier } from "./compounds.ts";
 
 /** One sense of an entry: a parent gloss first, then what was nested under it. */
 export type ImportSense = {
@@ -128,6 +129,13 @@ export type FormOfLink = {
    * resolves when the form reaches no entry in any other way.
    */
   readonly marked?: true;
+  /**
+   * The sense's own meaning, when its gloss gives one after the word it
+   * points at ("short for Klausurarbeit: a formal written exam"): the word
+   * keeps it as a sense if that word has no entry (`import.shortForMeanings`,
+   * `keepShortForGlosses`).
+   */
+  readonly gloss?: string;
 };
 
 export type TransformResult = {
@@ -164,6 +172,8 @@ export type TransformResult = {
    * gives the word no entry, with the forms no other entry has.
    */
   readonly derivedWords?: ReadonlyArray<ImportEntry>;
+  /** For `rules.wordCompounds`: the line's compound modifier, from its etymology (`compoundModifier`). */
+  readonly modifier?: CompoundModifier;
   readonly formOf: ReadonlyArray<FormOfLink>;
   /** Distinct parent glosses of this line, to spot new templates across words. */
   readonly parentGlosses: ReadonlyArray<string>;
