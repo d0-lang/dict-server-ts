@@ -187,6 +187,8 @@ type SenseOutcome =
       readonly targets: ReadonlyArray<string>;
       readonly pointer?: true;
       readonly marked?: true;
+      /** See `FormOfLink.gloss`. */
+      readonly gloss?: string;
     }
   | {
       readonly kind: "derived";
@@ -217,6 +219,9 @@ const pointerTarget = (
     : (grammarPointerTarget(rules, gloss, sense.links ?? []) ??
         languagePointerTarget(rules, gloss, sense.links ?? []));
 };
+
+/** "short for X: its meaning": a pointer that says what the word means too. */
+const SHORT_FOR_MEANING = /^short(?: form)? (?:for|of)\s+[^:]+:\s+\S/i;
 
 const classifySense = (
   rules: LanguageRules,
@@ -258,6 +263,11 @@ const classifySense = (
       kind: "link",
       targets: links.map((l) => lookupKey(l.word)),
       ...(isMarked(tags) ? { marked: true as const } : {}),
+      ...(rules.shortForMeanings === true &&
+      gloss !== undefined &&
+      SHORT_FOR_MEANING.test(gloss)
+        ? { gloss }
+        : {}),
     };
   }
   if (gloss === undefined) return { kind: "skip", reason: "no-gloss" };
@@ -405,6 +415,7 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
               sourcePos: raw.pos,
               ...(outcome.pointer ? { pointer: true as const } : {}),
               ...(outcome.marked ? { marked: true as const } : {}),
+              ...(outcome.gloss !== undefined ? { gloss: outcome.gloss } : {}),
             });
           }
         }

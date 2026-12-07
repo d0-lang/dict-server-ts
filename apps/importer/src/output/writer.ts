@@ -1,5 +1,7 @@
 import type { CompoundModifier } from "../transform/compounds.ts";
 import { writeModifiers } from "./passes/modifiers.ts";
+import { writeOldSenses } from "./passes/oldSenses.ts";
+import { keepShortForGlosses } from "./passes/shortFor.ts";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { SupplementEntry } from "../source/jmdict.ts";
@@ -121,9 +123,12 @@ export const makeWriter = (
   const redirects: Array<Redirect> = [];
   /** Compound modifiers, written once every entry is (`writeModifiers`). */
   const modifiers: Array<CompoundModifier> = [];
+  /** Links whose gloss says what the word means (`keepShortForGlosses`). */
+  const meaningLinks: Array<FormOfLink> = [];
 
   const writeLinks = (links: ReadonlyArray<FormOfLink>) => {
     for (const link of links) {
+      if (link.gloss !== undefined) meaningLinks.push(link);
       counts.formOfLinks += insertPending.run(
         link.form,
         link.lemma,
@@ -262,7 +267,12 @@ export const makeWriter = (
     })();
     // Once no form or entry is dropped any more.
     resolveSee(ctx);
+    keepShortForGlosses(store, meaningLinks);
+    // Last, so no pass copies or drops them as the word's own senses.
     writeModifiers(sqlite, modifiers);
+    if (rules.wordCompounds === true) {
+      writeOldSenses(store, later.outOfUseEntries);
+    }
     sqlite.run("DROP TABLE form_of_pending");
     sqlite.run("DROP TABLE form_of_sounds");
     sqlite.run("DROP VIEW lemma_rows");

@@ -310,6 +310,32 @@ describe("segments", () => {
       ]);
     });
 
+    it("shows a part's out-of-use senses, which the word alone doesn't", () => {
+      const db = counted([
+        ["gegen-", "X"],
+        ["Wehr", "NOUN"],
+      ]);
+      db.$client.run(
+        `INSERT INTO old_senses (entry_id, idx, glosses)
+         SELECT id, 0, '["defence"]' FROM entries WHERE lemma = 'Wehr'`,
+      );
+      const part = lookupWord(
+        db,
+        languageOf("de_en"),
+        "Gegenwehr",
+      ).entries.find((entry) => entry.lemma === "Wehr");
+      assert.deepStrictEqual(
+        part?.senses.map((sense) => sense.glosses),
+        [["[Wehr]"], ["defence"]],
+      );
+      assert.deepStrictEqual(
+        lookupWord(db, languageOf("de_en"), "Wehr").entries[0]?.senses.map(
+          (sense) => sense.glosses,
+        ),
+        [["[Wehr]"]],
+      );
+    });
+
     it("offers a modifier's prefix entry, and an infinitive head's verb", () => {
       const db = counted([
         ["Ober", "NOUN"],

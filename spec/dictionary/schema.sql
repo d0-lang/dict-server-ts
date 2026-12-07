@@ -57,3 +57,10 @@ CREATE TABLE modifiers (
   entry_id INTEGER NOT NULL,
   PRIMARY KEY (form, word, entry_id)
 ) WITHOUT ROWID;
+
+CREATE TABLE old_senses (
+  entry_id INTEGER NOT NULL,
+  idx      INTEGER NOT NULL,
+  glosses  TEXT NOT NULL,
+  PRIMARY KEY (entry_id, idx)
+) WITHOUT ROWID;

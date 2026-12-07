@@ -52,6 +52,7 @@ export type LanguageRules = {
    * match unstressed text, since `lookupKey` drops the marks.
    */
   readonly stressedLemmas?: boolean;
+  readonly shortForMeanings?: boolean;
   /** With `headwordInflections`, an adjective's or determiner's headword genders are forms too (`bancaria` of `bancario`). */
   readonly headwordGenders?: boolean;
   /** Forms are also indexed without the stress marks before their last letter (`bisógna` -> `bisogna`). */

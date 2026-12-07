@@ -247,6 +247,24 @@ export const modifiers = sqliteTable(
 );
 
 /**
+ * Senses an entry no longer has as a word of its own (Wiktionary's archaic and
+ * obsolete senses), which compounds still use (`Wehr` "defence" in
+ * `Gegenwehr`). Lookups of the word leave them out; a compound's part shows
+ * them after its other senses. Only for languages that compound words.
+ */
+export const oldSenses = sqliteTable(
+  "old_senses",
+  {
+    entryId: integer("entry_id").notNull(),
+    idx: integer("idx").notNull(),
+    glosses: text("glosses", { mode: "json" })
+      .$type<ReadonlyArray<string>>()
+      .notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.entryId, t.idx] })],
+);
+
+/**
  * The DDL, kept by hand in `spec/dictionary/schema.sql` so that it is data any
  * implementation can read. `schema.test.ts` checks it matches the Drizzle
  * tables above. Read on demand: only the importer creates files.
@@ -269,4 +287,5 @@ export const schema = {
   pronunciations,
   forms,
   modifiers,
+  oldSenses,
 };

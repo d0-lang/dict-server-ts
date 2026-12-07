@@ -13,6 +13,9 @@ skippedPos = ["character", "letter-name"]
 # not tags on German senses.
 historicalStages = []
 standardPronNotes = []
+# "short for Klausurarbeit: a formal written exam": Klausurarbeit has no entry,
+# so Klausur keeps the meaning (3 of 12 such senses in the dump).
+shortForMeanings = true
 # Participles decline like adjectives, but tables list them undeclined:
 # ausgelegt also gives ausgelegte, ausgelegten, ausgelegtem, ausgelegter,
 # ausgelegtes (vorspringend likewise: vorspringende).

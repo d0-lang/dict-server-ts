@@ -381,6 +381,13 @@ export const Import = doc(
       ),
       [],
     ),
+    shortForMeanings: orDefault(
+      doc(
+        Schema.Boolean,
+        'A "short for X: meaning" sense whose X has no entry keeps its meaning (German `Klausur`, "short for Klausurarbeit: a formal written exam"); where X has one, the link reads it. Off where those glosses are mostly obscure senses of common words or not meanings at all (Japanese `西` "short for 西本願寺: a Buddhist temple in Kyoto", Chinese classifier notes).',
+      ),
+      false,
+    ),
     stressedLemmas: orDefault(
       doc(
         Schema.Boolean,

@@ -129,6 +129,13 @@ export type FormOfLink = {
    * resolves when the form reaches no entry in any other way.
    */
   readonly marked?: true;
+  /**
+   * The sense's own meaning, when its gloss gives one after the word it
+   * points at ("short for Klausurarbeit: a formal written exam"): the word
+   * keeps it as a sense if that word has no entry (`import.shortForMeanings`,
+   * `keepShortForGlosses`).
+   */
+  readonly gloss?: string;
 };
 
 export type TransformResult = {

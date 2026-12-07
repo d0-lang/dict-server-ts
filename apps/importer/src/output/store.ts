@@ -14,6 +14,8 @@ export type WriterCounts = {
   formOfLinks: number;
   /** entries kept although all their senses belong to a historical stage */
   historicalEntries: number;
+  shortForSenses: number;
+  oldSenses: number;
   /** entries of out-of-use senses alone, for words nothing else answers */
   outOfUseEntries: number;
   /** derived senses that got the meaning of their base */
@@ -169,6 +171,8 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     pronunciations: 0,
     formOfLinks: 0,
     historicalEntries: 0,
+    shortForSenses: 0,
+    oldSenses: 0,
     outOfUseEntries: 0,
     derivedCopied: 0,
     derivedBare: 0,

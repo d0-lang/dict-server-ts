@@ -84,6 +84,40 @@ export const wordCompound = (
      WHERE m.form = ?1 AND m.word <> ?2
      GROUP BY e.lemma, e.pos ORDER BY n DESC`,
   );
+  // The out-of-use senses of an entry (`old_senses`): only a compound's
+  // parts show them (`Gegen|wehr`, "defence"; `Wehr` alone is a weir).
+  const oldSensesOf = db.$client.query<
+    { glosses: string },
+    [string, string, string, string | null]
+  >(
+    `SELECT o.glosses FROM forms f JOIN entries e ON e.id = f.entry_id
+     JOIN old_senses o ON o.entry_id = e.id
+     WHERE f.form = ?1 AND f.source = ${FormSource.Lemma} AND e.lemma = ?2
+       AND e.pos = ?3 AND coalesce(e.features, '') = coalesce(?4, '')
+     ORDER BY o.entry_id, o.idx`,
+  );
+  const withOldSenses = (entry: LookupEntry): LookupEntry => {
+    const old = oldSensesOf
+      .all(
+        lookupKey(entry.lemma),
+        entry.lemma,
+        entry.pos,
+        entry.features ?? null,
+      )
+      .map((row) => JSON.parse(row.glosses) as ReadonlyArray<string>)
+      .filter(
+        (glosses) =>
+          !entry.senses.some(
+            (sense) => sense.glosses.join() === glosses.join(),
+          ),
+      );
+    return old.length === 0
+      ? entry
+      : {
+          ...entry,
+          senses: [...entry.senses, ...old.map((glosses) => ({ glosses }))],
+        };
+  };
   const nounLemma = memo(
     (form: string) =>
       db.$client
@@ -155,7 +189,10 @@ export const wordCompound = (
      WHERE f.form = ?1 AND f.source = ${FormSource.Lemma} AND e.pos IN (?2, 'PROPN')`,
   );
   const lemmaFrequency = (forms: ReadonlyArray<string>, pos: string) =>
-    Math.max(0, ...forms.map((form) => lemmaFrequencyOf.get(form, pos)!.f ?? 0));
+    Math.max(
+      0,
+      ...forms.map((form) => lemmaFrequencyOf.get(form, pos)!.f ?? 0),
+    );
   /** The nouns `stem` is, less an ending it drops as a modifier (`schul` → `schule`). */
   const droppedNouns = memo((stem: string) =>
     droppedEndings
@@ -320,9 +357,8 @@ export const wordCompound = (
     const family = familyOf.all(form, key);
     if (family.length === 0) return entries;
     const countOf = (entry: LookupEntry) =>
-      family.find(
-        (row) => row.lemma === entry.lemma && row.pos === entry.pos,
-      )?.n ?? 0;
+      family.find((row) => row.lemma === entry.lemma && row.pos === entry.pos)
+        ?.n ?? 0;
     const added = family
       .filter(
         (row) =>
@@ -429,9 +465,10 @@ export const wordCompound = (
   // first (`Elb|tunnel` is `Elbe` before `Elb` "elf", `Koch|wasser`
   // `kochen` before `Koch`).
   const perPart = readings.map((entries, i) =>
-    i === parts.length - 1
+    (i === parts.length - 1
       ? entries
-      : byFamily(parts[i]!.text + (linkerAfter[i] ?? ""), entries),
+      : byFamily(parts[i]!.text + (linkerAfter[i] ?? ""), entries)
+    ).map(withOldSenses),
   );
   return { pieces, perPart };
 };
