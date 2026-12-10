@@ -156,6 +156,20 @@ const LINES = [
       },
     ],
   },
+  // A word spelled alike keeps its entry beside the verb's form.
+  { word: "上げ", pos: "noun", senses: [{ glosses: ["a raise"] }] },
+  // A form of a spelling the notes of a kana page give an entry (取る of とる).
+  { word: "取る", pos: "soft-redirect", redirects: ["とる"] },
+  {
+    word: "取り",
+    pos: "verb",
+    senses: [
+      {
+        glosses: ["stem or continuative form of 取る (toru)"],
+        links: [["取る", "取る#Japanese"]],
+      },
+    ],
+  },
 ].map((line) => JSON.stringify({ lang_code: "ja", ...line }));
 
 /** Trimmed JMdict entries, as `JMdict_e` writes them. */
@@ -493,10 +507,24 @@ describe("Japanese import", () => {
         assert.deepStrictEqual(entriesOf(db, "付けた"), [
           { lemma: "付ける", pos: "VERB", reading: null },
         ]);
-        // 上げる is only a soft redirect to あげる.
-        assert.deepStrictEqual(entriesOf(db, "上げ"), [
-          { lemma: "あげる", pos: "VERB", reading: null },
-        ]);
+        // 上げる is only a soft redirect to あげる; the noun stays.
+        assert.deepStrictEqual(
+          entriesOf(db, "上げ").map((entry) => `${entry.lemma} ${entry.pos}`),
+          ["あげる VERB", "上げ NOUN"],
+        );
+        // The spelling's own entry, without the other spellings' senses.
+        assert.deepStrictEqual(
+          entriesOf(db, "取り").map((entry) => entry.lemma),
+          ["取る"],
+        );
+        const senses = db
+          .query<{ glosses: string }, [string]>(
+            `SELECT s.glosses FROM forms f JOIN senses s ON s.entry_id = f.entry_id
+             WHERE f.form = ?`,
+          )
+          .all("取り")
+          .map((row) => JSON.parse(row.glosses).join(" | "));
+        assert.notInclude(senses, "to photograph");
       }).pipe(Effect.scoped),
   );
 

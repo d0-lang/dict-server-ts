@@ -132,18 +132,27 @@ export const resolveFormOf = ({
  * page sends the reader to `あげる`): its spelling is no lemma when the links
  * resolve, so a form of it (`上げ`, "stem form of 上げる") would reach
  * nothing. Once the redirects are rows (`addRedirects`), a form a pointer
- * gloss names that reached no entry at all takes the entries the target
- * redirects to, of the link's part of speech. Only pointers: a word another
- * link leaves unreached may still get an entry of its own from a supplement
- * (`蟻んこ` from JMdict, not `蟻`). Returns how many rows were added.
+ * gloss names takes the entries of the link's part of speech that the target
+ * redirects to, or the target's own, split from a kana page by its notes
+ * (`取る` of `とる`). Only a form that reaches neither the target nor an
+ * entry of that part of speech, as `resolveFormOf` leaves `prostu` on
+ * `prosty` the adjective, not the noun; its other entries stay (a noun `上げ`
+ * beside the verb's form). Only pointers: a word another link leaves
+ * unreached may still get an entry of its own from a supplement (`蟻んこ`
+ * from JMdict, not `蟻`). Returns how many rows were added.
  */
 export const resolveRedirectedLinks = ({ sqlite }: WriterContext): number =>
   sqlite.run(
     `INSERT OR IGNORE INTO forms (form, entry_id, source)
      SELECT p.form, f.entry_id, ${FormSource.FormOf}
      FROM form_of_pending p
-     JOIN forms f ON f.form = p.lemma AND f.source = ${FormSource.Redirect}
+     JOIN forms f ON f.form = p.lemma
      JOIN entries e ON e.id = f.entry_id AND e.source_pos = p.source_pos
+       AND (f.source = ${FormSource.Redirect} OR e.lemma = p.lemma)
      WHERE p.pointer = 1
-       AND NOT EXISTS (SELECT 1 FROM forms r WHERE r.form = p.form)`,
+       AND NOT EXISTS (
+         SELECT 1 FROM forms r JOIN entries re ON re.id = r.entry_id
+         WHERE r.form = p.form
+           AND (re.source_pos = p.source_pos OR re.lemma = p.lemma)
+       )`,
   ).changes;

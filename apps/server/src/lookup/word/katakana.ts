@@ -1,4 +1,5 @@
 import { hiragana } from "@dict/core/kana";
+import { cleanWord } from "@dict/core/lookupKey";
 import type { LookupResult } from "../common/entries.ts";
 
 /** A word written in katakana alone (`タマ`, `ワクワク`). */
@@ -17,16 +18,18 @@ export const katakanaResult = (
   whole: LookupResult,
   lookup: (spelling: string) => LookupResult,
 ): LookupResult | undefined => {
-  const spelling = hiragana(word);
+  // Composed, so `ハ` + the combining voicing mark is `バ`.
+  const written = cleanWord(word);
+  const spelling = hiragana(written);
   if (
     !enabled ||
     whole.entries.length > 0 ||
-    !KATAKANA.test(word) ||
+    !KATAKANA.test(written) ||
     // One letter is a piece the segmenter cut from a longer word (`ク` of
     // `クク…`), not a word written so.
-    [...word].length < 2 ||
+    [...written].length < 2 ||
     // `ー` alone has no hiragana spelling.
-    spelling === word
+    spelling === written
   ) {
     return undefined;
   }

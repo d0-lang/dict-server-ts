@@ -234,16 +234,13 @@ export const makeWriter = (
     settleDegreeEntries(ctx);
     copySameAsSenses(ctx);
     const unresolved = countUnresolvedLinks(ctx);
-    const added = formOfFallback ? resolveFormOf(ctx) : 0;
+    let added = formOfFallback ? resolveFormOf(ctx) : 0;
     // After the form-of links, which add a table's forms to its base too.
     addDegreeForms(ctx);
     addParticipleForms(ctx);
     takeReflexiveOwnForms(store);
     // After every form spelled so, which decide what has an entry of its own.
-    if (!otherScript) {
-      addRedirects(ctx);
-      if (formOfFallback) resolveRedirectedLinks(ctx);
-    }
+    if (!otherScript) addRedirects(ctx);
     // Once every spelling reaches its word, and before a supplement checks
     // which words have an entry.
     splitSpellingNotes(ctx, {
@@ -251,6 +248,10 @@ export const makeWriter = (
       insertEntry: store.insertEntry,
       insertPron: store.insertPron,
     });
+    // After the split, so a form reaches the spelling's own entry (`取り`
+    // the split `取る`, not `とる` with every spelling's senses); before a
+    // supplement checks which words have an entry.
+    if (!otherScript && formOfFallback) added += resolveRedirectedLinks(ctx);
     if (supplement.length > 0) writeSupplement(store, supplement);
     yieldToOtherEntries(store, rules.analyzed ?? false);
     spelled.markTakenForms();

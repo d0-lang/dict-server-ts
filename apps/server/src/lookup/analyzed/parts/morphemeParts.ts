@@ -200,9 +200,11 @@ export const morphemeParts = (
     );
     // A verb or adjective at the head is no suffix: `付ける` "be accustomed
     // to" (`行きつける`) is not the verb of `つけ|た`, unless the dictionary
-    // has nothing else. A noun may be (the counter `月` がつ of `10|月`).
+    // has nothing else. A noun may be (the counter `月` がつ of `10|月`), and
+    // an ending fused into the head is its own (`-었-` of `그랬`).
     const unsuffixed = fitting.filter(
-      (row) => !SUFFIX_SOURCE_POS.has(row.sourcePos),
+      (row) =>
+        !SUFFIX_SOURCE_POS.has(row.sourcePos) || row.lemma.startsWith("-"),
     );
     const own = asSuffix(
       c,

@@ -14,6 +14,9 @@ describe("katakanaWords", () => {
     assert.deepStrictEqual(lemmas(db, "ja_en", "タマ", "タマを取る", 1), [
       "玉",
     ]);
+    // Written with the combining voicing mark (ハ + ゛ for バ).
+    const baka = dictionary([["馬鹿", "NOUN", ["ばか"], ["fool"]]]);
+    assert.deepStrictEqual(lemmas(baka, "ja_en", "ハ\u3099カ"), ["馬鹿"]);
   });
 
   it("leaves out one letter, a piece of a longer word", () => {

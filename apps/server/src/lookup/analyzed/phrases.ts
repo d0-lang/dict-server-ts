@@ -303,9 +303,19 @@ const phraseAt = (
     // shown without them there.
     // The clicked word's own entries go in its head's part, as a click on
     // the word alone shows them: only the phrase underlines the run
-    // (`気をつけた` for `気を付ける`, not `つけた` for `付ける` as well).
+    // (`気をつけた` for `気を付ける`, not `つけた` for `付ける` as well). Not
+    // where the parts are the word's letters (`dictionaryWords`): `奥` is
+    // no place for `奥林匹克运动会`.
     if (parts.length > 1 && !c.settings.spacedWords) {
       const before = context.slice(start, startOf(found));
+      if (dictionaryWords(c.settings)) {
+        return splitResult(
+          c.db,
+          entries,
+          [...(before === "" ? [] : [{ text: before, ids: [] }]), ...parts],
+          {},
+        );
+      }
       const ownIds = own.filter((id) => !phraseIds.includes(id));
       const head = parts.find((part) => part.main === true) ?? parts[0]!;
       const withOwn = parts.map((part) =>
