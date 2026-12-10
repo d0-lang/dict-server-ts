@@ -17,8 +17,16 @@ export const aroundWord = (c: Click): Answer => {
   const { found } = c;
   const derived = derivedWord(c, found);
   const whole = derived ? [] : wholeIds(c, found, c.text);
-  // Without the word's own entries there is nothing to show it by.
-  if (whole.length === 0 && !derived) return PLAIN;
+  // Without the word's own entries there is nothing to show it by; with
+  // spaces, its endings still say what they add (`허우적거리|며`: `-며`
+  // "while", though the dictionary lacks the verb).
+  if (whole.length === 0 && !derived) {
+    if (!c.settings.spacedWords || found.length === 1) return PLAIN;
+    const parts = morphemeParts(c, found, new Set());
+    return parts.some((part) => part.ids.length > 0)
+      ? splitResult(c.db, [], parts, c.matchOf(startOf(found), endOf(found)))
+      : PLAIN;
+  }
   const match = c.matchOf(startOf(found), endOf(found));
   const wholeEntries = loadEntries(c.db, whole);
   // A word the grammar file lists as a whole (`します`, "polite する"): its

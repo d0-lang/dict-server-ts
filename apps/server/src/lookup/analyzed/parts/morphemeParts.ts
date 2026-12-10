@@ -151,6 +151,11 @@ export const morphemeParts = (
         ? bySpelling
         : morpheme.bases.flatMap((base) => grammarIds(c.db, base, lineFits));
     const isHead = i === head;
+    // One morpheme fused of a stem and its endings (`한`: `하다` + `-ㄴ`).
+    const stemFused =
+      morpheme.pos.includes("+") &&
+      morpheme.bases.length > 1 &&
+      !morpheme.bases[0]!.startsWith("-");
     // A verb or adjective with an ending after it is its stem, no word
     // spelled so: `つけ` of `つけ|た` is not `つけ` "bill".
     const inflecting = [...upos].some((tag) => INFLECTING.has(tag));
@@ -269,8 +274,12 @@ export const morphemeParts = (
             )
           : // An ending after the head by its line; a prefix keeps its
             // entries as a prefix first (`저|출산` is 저 "low", not 저 "I").
+            // A stem fused with its ending keeps its word too (`한` of
+            // `경험|한`: `하다`, then `-ㄴ`).
             head >= 0 && i > head && grammar.length > 0
-            ? grammar
+            ? stemFused
+              ? [...new Set([...ranked.map((row) => row.id), ...grammar])]
+              : grammar
             : ranked.map((row) => row.id),
       isHead,
     );
