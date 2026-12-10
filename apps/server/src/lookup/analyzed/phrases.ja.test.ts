@@ -127,7 +127,7 @@ describe("grammar phrases and endings", () => {
     assert.strictEqual(shown("もの", "ものはある").first, "もの");
   });
 
-  it("shows a phrase's endings, as a word's", () => {
+  it("shows a phrase's endings and the word's own entries, as a word's", () => {
     const { entries, segments } = lookupWord(
       words,
       language,
@@ -141,7 +141,13 @@ describe("grammar phrases and endings", () => {
         (segment) =>
           `${segment.text}: ${(segment.entries ?? []).map((i) => entries[i]!.lemma).join(", ")}`,
       ),
-      ["手を: ", "出さ: ", "ず: ず"],
+      ["手を: ", "出さ: 出す", "ず: ず"],
+    );
+    // Only the phrase underlines the run: the word's own entries are its
+    // part's.
+    assert.deepStrictEqual(
+      entries.filter((entry) => entry.match !== undefined).length,
+      1,
     );
   });
 });

@@ -8,6 +8,7 @@ import {
   LETTERS,
   CONTENT_UPOS,
   FUNCTION_UPOS,
+  INFLECTING,
   fitsParticle,
   posRank,
 } from "./pos.ts";
@@ -150,13 +151,19 @@ export const morphemeParts = (
         ? bySpelling
         : morpheme.bases.flatMap((base) => grammarIds(c.db, base, lineFits));
     const isHead = i === head;
+    // A verb or adjective with an ending after it is its stem, no word
+    // spelled so: `つけ` of `つけ|た` is not `つけ` "bill".
+    const inflecting = [...upos].some((tag) => INFLECTING.has(tag));
+    const stem = inflecting && i < w.length - 1;
     // Not a stem the dictionary spells otherwise (`보` of `보다` is no
     // word: `보` "step").
     const forms =
-      isHead && morpheme.respelled !== true
+      isHead && morpheme.respelled !== true && !stem
         ? [morpheme.surface, ...morpheme.bases]
         : morpheme.bases;
-    const bases = new Set([morpheme.surface, ...morpheme.bases].map(lookupKey));
+    const bases = new Set(
+      [...(stem ? [] : [morpheme.surface]), ...morpheme.bases].map(lookupKey),
+    );
     // Entries of the part's own lemma; else what its base forms find, for a
     // lemma the dictionary writes otherwise (`欲しい` under `ほしい`).
     const ofBases = forms.flatMap((form) =>
@@ -191,7 +198,20 @@ export const morphemeParts = (
     const fitting = found.filter(
       (row) => !content || upos.has(row.pos) || !FUNCTION_UPOS.has(row.pos),
     );
-    const own = asSuffix(c, morpheme, i > head && head >= 0, fitting);
+    // A verb or adjective at the head is no suffix: `付ける` "be accustomed
+    // to" (`行きつける`) is not the verb of `つけ|た`, unless the dictionary
+    // has nothing else. A noun may be (the counter `月` がつ of `10|月`), and
+    // an ending fused into the head is its own (`-었-` of `그랬`).
+    const unsuffixed = fitting.filter(
+      (row) =>
+        !SUFFIX_SOURCE_POS.has(row.sourcePos) || row.lemma.startsWith("-"),
+    );
+    const own = asSuffix(
+      c,
+      morpheme,
+      i > head && head >= 0,
+      isHead && inflecting && unsuffixed.length > 0 ? unsuffixed : fitting,
+    );
     // A prefix is shown by its entries as a prefix first (`御` "used to
     // respectfully refer to…" for `お`), then as another word, and as a
     // syllable or character last.

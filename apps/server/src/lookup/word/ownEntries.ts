@@ -4,6 +4,7 @@ import type { LookupResult } from "../common/entries.ts";
 import { findEntriesWithCompounds } from "./compounds/lookup.ts";
 import { compoundRules } from "./compounds/split.ts";
 import { elidedResult } from "./elision.ts";
+import { katakanaResult } from "./katakana.ts";
 import { negatedResult } from "./negationPrefix.ts";
 
 /** What the sentence says of the word's capitals (`compounds/`), for a language that capitalises nouns. */
@@ -14,7 +15,8 @@ export type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
  * its parts as a compound (`compounds/`), or as the negation and the word it
  * is written onto (`nesanāca`, `negationPrefix.ts`), or as an elided word and
  * the word it is written onto (`l'homme`, `elision.ts`), where the language
- * writes them as one. Both readers start from these.
+ * writes them as one, or by its hiragana spelling (`タマ`, `katakana.ts`).
+ * Both readers start from these.
  */
 export const ownEntries = (
   db: DictionaryDb,
@@ -31,7 +33,11 @@ export const ownEntries = (
   const whole =
     negatedResult(db, language.negationPrefix, word, found, (rest) =>
       ownEntries(db, language, rest, capitals),
-    ) ?? found;
+    ) ??
+    katakanaResult(language.katakanaWords, word, found, (spelling) =>
+      ownEntries(db, language, spelling, capitals),
+    ) ??
+    found;
   if (!language.elision) return whole;
   return (
     elidedResult(db, word, whole, (host) =>
