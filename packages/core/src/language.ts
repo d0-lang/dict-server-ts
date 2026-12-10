@@ -57,6 +57,13 @@ export const Language = doc(
         "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's.",
       ),
     ),
+    katakanaWords: orDefault(
+      doc(
+        Schema.Boolean,
+        "A word of two or more letters written in katakana alone, with no entry of its own, finds the entries of its hiragana spelling (Japanese `タマ`: `たま`'s `玉`, `球`, `魂`): a native word written in katakana for slang or emphasis, which the dictionary lists in kanji and hiragana only.",
+      ),
+      false,
+    ),
     import: orDefault(Import, {}),
     context: orDefault(Context, {}),
     compounds: Schema.optionalKey(Compounds),

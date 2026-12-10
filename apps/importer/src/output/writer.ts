@@ -24,6 +24,7 @@ import {
   countUnresolvedLinks,
   followLinkChains,
   resolveFormOf,
+  resolveRedirectedLinks,
 } from "./passes/links.ts";
 import { replaceNumerals } from "./passes/numerals.ts";
 import {
@@ -239,7 +240,10 @@ export const makeWriter = (
     addParticipleForms(ctx);
     takeReflexiveOwnForms(store);
     // After every form spelled so, which decide what has an entry of its own.
-    if (!otherScript) addRedirects(ctx);
+    if (!otherScript) {
+      addRedirects(ctx);
+      if (formOfFallback) resolveRedirectedLinks(ctx);
+    }
     // Once every spelling reaches its word, and before a supplement checks
     // which words have an entry.
     splitSpellingNotes(ctx, {

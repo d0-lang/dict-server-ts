@@ -126,3 +126,24 @@ export const resolveFormOf = ({
   sqlite.run("DROP TABLE unreached");
   return added;
 };
+
+/**
+ * Links to a word that is only a soft redirect (Japanese `上げる`, whose
+ * page sends the reader to `あげる`): its spelling is no lemma when the links
+ * resolve, so a form of it (`上げ`, "stem form of 上げる") would reach
+ * nothing. Once the redirects are rows (`addRedirects`), a form a pointer
+ * gloss names that reached no entry at all takes the entries the target
+ * redirects to, of the link's part of speech. Only pointers: a word another
+ * link leaves unreached may still get an entry of its own from a supplement
+ * (`蟻んこ` from JMdict, not `蟻`). Returns how many rows were added.
+ */
+export const resolveRedirectedLinks = ({ sqlite }: WriterContext): number =>
+  sqlite.run(
+    `INSERT OR IGNORE INTO forms (form, entry_id, source)
+     SELECT p.form, f.entry_id, ${FormSource.FormOf}
+     FROM form_of_pending p
+     JOIN forms f ON f.form = p.lemma AND f.source = ${FormSource.Redirect}
+     JOIN entries e ON e.id = f.entry_id AND e.source_pos = p.source_pos
+     WHERE p.pointer = 1
+       AND NOT EXISTS (SELECT 1 FROM forms r WHERE r.form = p.form)`,
+  ).changes;

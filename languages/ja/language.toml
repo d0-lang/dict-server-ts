@@ -5,6 +5,10 @@
 code = "ja"
 name = "Japanese"
 target = "en"
+# A native word written in katakana for slang or emphasis (タマ, ウソ) is
+# listed under its kanji and hiragana: with no entry of its own, it is
+# looked up in hiragana.
+katakanaWords = true
 
 [import]
 # Classical Japanese senses (し "adnominal form of Classical き", き "past
@@ -27,6 +31,13 @@ lemmaSuffixes = { "ja-verb-suru" = "する" }
 # whether it takes an object (開く/開ける), and a な-adjective (綺麗, 嫌い
 # end in い but take な). する-verbs need no label: the headword says する.
 featureTags = { godan = ["VerbClass", "Godan"], ichidan = ["VerbClass", "Ichidan"], kuru = ["VerbClass", "Irreg"], transitive = ["Subcat", "Tran"], intransitive = ["Subcat", "Intr"], "-na" = ["AdjClass", "Na"] }
+
+# Pages for conjugated forms say only which form of which verb they are,
+# with no form-of tag ("past tense and perfective aspect of 付ける
+# (tsukeru)", "imperfective and stem (or continuative) forms of 見付ける"):
+# they are forms of that verb, not entries of their own, which showed
+# beside the verb with no meaning (付けた, 点けた for つけた).
+pointerWords = ["past", "tense", "perfective", "aspect", "imperfective", "irrealis", "hypothetical", "imperative", "stem", "(or", "continuative)", "continuative", "conjunctive", "adverbial", "form", "forms", "and", "or"]
 
 # EDRDG's JMdict (CC BY-SA 4.0) fills Wiktionary's gaps: words, compounds and
 # expressions it has no entry for under any spelling (滅法, 耐熱, どう見ても).

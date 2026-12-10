@@ -72,7 +72,9 @@ export const acrossWords = (c: Click): Answer => {
 /**
  * A piece over several words that the dictionary knows as a word, cut by the
  * analyzer only because of what stands around it: the plain lookup answers
- * it.
+ * it. Either way it ends where a word ends, so no word is cut short (not
+ * `何で` "why" in `何|でしょう`, which the segmenter cuts `何で|しょう`; not
+ * `外出` in `外|出たい`).
  *
  * - A piece that starts a word and runs on past it is a phrase the segmenter
  *   knows (`そうですね`), if the dictionary has it as a phrase spelled so. Not
@@ -82,14 +84,14 @@ export const acrossWords = (c: Click): Answer => {
  *   compound after a number or a prefix (`年代` in `2000年|代`, `日本語` in
  *   `非日本|語`), a filler cut into syllables (`ま|あ`). No particle or
  *   auxiliary is in it, which stand next to any word (`とも` is `と|も`,
- *   `すると` is `する|と`). It ends where a word ends, so no ending is cut
- *   off (not `外出` in `外|出たい`), and its entry has the part of speech of
- *   its last morpheme, which makes the compound's (not `となり` "neighbour"
- *   for `と|なり`).
+ *   `すると` is `する|と`). Its entry has the part of speech of its last
+ *   morpheme, which makes the compound's (not `となり` "neighbour" for
+ *   `と|なり`).
  */
 export const knownPiece = (c: Click): Answer => {
   const { word, piece, found, touched } = c;
   if (!c.wider) return undefined;
+  if (endOf(touched.at(-1)!) !== piece.end) return undefined;
   if (
     piece.start === startOf(found) &&
     c
@@ -106,7 +108,6 @@ export const knownPiece = (c: Click): Answer => {
     return tags.length > 0 && !tags.some((tag) => CONTENT.has(tag));
   };
   return inside[0]!.start === piece.start &&
-    endOf(touched.at(-1)!) === piece.end &&
     !inside.some(functionWord) &&
     c
       .rows(word)

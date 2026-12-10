@@ -121,6 +121,41 @@ const LINES = [
     forms: [{ form: "博", tags: ["alternative", "kanji"] }],
     senses: [{ glosses: ["博: a male given name"] }],
   },
+  // Pages for conjugated forms, glossed only as the form of a verb.
+  {
+    word: "付ける",
+    pos: "verb",
+    forms: [{ form: "つける", tags: ["hiragana"] }],
+    senses: [{ glosses: ["to attach"] }],
+  },
+  {
+    word: "付けた",
+    pos: "verb",
+    senses: [
+      {
+        glosses: ["past tense and perfective aspect of 付ける (tsukeru)"],
+        links: [
+          ["past tense", "past tense"],
+          ["付ける", "付ける#Japanese"],
+        ],
+      },
+    ],
+  },
+  // A form of a word whose kanji page only sends the reader to its kana.
+  { word: "あげる", pos: "verb", senses: [{ glosses: ["to raise"] }] },
+  { word: "上げる", pos: "soft-redirect", redirects: ["あげる"] },
+  {
+    word: "上げ",
+    pos: "verb",
+    senses: [
+      {
+        glosses: [
+          "imperfective and stem (or continuative) forms of 上げる (ageru)",
+        ],
+        links: [["上げる", "上げる#Japanese"]],
+      },
+    ],
+  },
 ].map((line) => JSON.stringify({ lang_code: "ja", ...line }));
 
 /** Trimmed JMdict entries, as `JMdict_e` writes them. */
@@ -447,6 +482,21 @@ describe("Japanese import", () => {
         assert.deepStrictEqual(entriesOf(db, "捏造"), [noun, verb]);
         assert.deepStrictEqual(entriesOf(db, "ねつぞう"), [noun, verb]);
         assert.deepStrictEqual(entriesOf(db, "ねつぞうした"), [verb]);
+      }).pipe(Effect.scoped),
+  );
+
+  it.effect(
+    "makes a page that only names a verb's form a form of the verb (付けた, 上げ)",
+    () =>
+      Effect.gen(function* () {
+        const db = yield* imported;
+        assert.deepStrictEqual(entriesOf(db, "付けた"), [
+          { lemma: "付ける", pos: "VERB", reading: null },
+        ]);
+        // 上げる is only a soft redirect to あげる.
+        assert.deepStrictEqual(entriesOf(db, "上げ"), [
+          { lemma: "あげる", pos: "VERB", reading: null },
+        ]);
       }).pipe(Effect.scoped),
   );
 

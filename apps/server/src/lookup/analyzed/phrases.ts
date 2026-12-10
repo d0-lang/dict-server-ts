@@ -6,6 +6,7 @@ import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
 import { splitResult } from "./parts/part.ts";
+import { INFLECTING } from "./parts/pos.ts";
 import { wholeIds } from "./parts/whole.ts";
 import {
   dictionaryWords,
@@ -300,12 +301,38 @@ const phraseAt = (
     // Segments split the match (PROTOCOL.md), which in a language with
     // spaces runs over several words (`알 수 있는`): the construction is
     // shown without them there.
+    // The clicked word's own entries go in its head's part, as a click on
+    // the word alone shows them: only the phrase underlines the run
+    // (`気をつけた` for `気を付ける`, not `つけた` for `付ける` as well).
     if (parts.length > 1 && !c.settings.spacedWords) {
       const before = context.slice(start, startOf(found));
+      const ownIds = own.filter((id) => !phraseIds.includes(id));
+      const head = parts.find((part) => part.main === true) ?? parts[0]!;
+      const withOwn = parts.map((part) =>
+        part === head
+          ? {
+              ...part,
+              ids: [...ownIds, ...part.ids],
+              ...(part.form !== undefined
+                ? {
+                    form: {
+                      ...part.form,
+                      ids: [
+                        ...ownIds.filter((id) =>
+                          INFLECTING.has(c.infoOf(id).pos),
+                        ),
+                        ...part.form.ids,
+                      ],
+                    },
+                  }
+                : {}),
+            }
+          : part,
+      );
       return splitResult(
         c.db,
-        entries,
-        [...(before === "" ? [] : [{ text: before, ids: [] }]), ...parts],
+        entries.slice(0, phraseIds.length),
+        [...(before === "" ? [] : [{ text: before, ids: [] }]), ...withOwn],
         {},
       );
     }

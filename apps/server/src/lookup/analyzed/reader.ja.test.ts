@@ -31,8 +31,9 @@ describe("words found by the analyzer, in a script without spaces", () => {
       assert.strictEqual(entries[0]!.lemma, "食べる");
       assert.deepStrictEqual(entries[0]!.match, ["食べました"]);
     }
+    // The stem shows the verb, not an entry spelled as the stem.
     assert.deepStrictEqual(parts("食", context), [
-      "食べ: 食べ",
+      "食べ: 食べる",
       "まし: ます",
       "た: た",
     ]);
@@ -89,6 +90,67 @@ describe("words found by the analyzer, in a script without spaces", () => {
         (entry) => entry.lemma,
       );
     assert.deepStrictEqual(look("衝撃を受け、驚いた"), ["受ける", "受け"]);
+  });
+
+  it("shows a verb's stem by the verb alone, not words spelled as the stem or its suffix (つけ of つけた)", () => {
+    const db = dictionary([
+      ["付ける", "VERB", ["つけ", "つけた", "つける"], ["to attach"]],
+      ["付ける", "X", ["つける"], ["be accustomed to"], "suffix"],
+      ["つけ", "NOUN", [], ["bill"]],
+      ["電気", "NOUN", [], ["electricity"]],
+      ["を", "PART", [], ["object"], "grammar"],
+      ["た", "AUX", [], ["past"], "grammar"],
+    ]);
+    const { entries, segments } = lookupWord(
+      db,
+      languageOf("ja_en"),
+      "つけ",
+      "電気をつけた",
+      1,
+    );
+    assert.deepStrictEqual(
+      entries.map((entry) => `${entry.lemma} ${entry.senses[0]!.glosses[0]}`),
+      ["付ける to attach", "た past"],
+    );
+    assert.deepStrictEqual(
+      segments?.map((segment) => segment.text),
+      ["つけ", "た"],
+    );
+  });
+
+  it("splits a piece that ends inside a word, though the dictionary has the piece (何で of 何|でしょう)", () => {
+    const db = dictionary([
+      ["何", "PRON", [], ["what"]],
+      ["何で", "ADV", ["なんで"], ["why"]],
+      ["でしょう", "AUX", [], ["probably"], "grammar"],
+    ]);
+    // Intl.Segmenter: 何で|しょう; UniDic: 何|でしょう.
+    const { entries, segments } = lookupWord(
+      db,
+      languageOf("ja_en"),
+      "何で",
+      "何でしょう",
+      1,
+    );
+    assert.deepStrictEqual(
+      entries.map((entry) => entry.lemma),
+      ["何", "でしょう"],
+    );
+    assert.deepStrictEqual(
+      segments?.map((segment) => segment.text),
+      ["何", "でしょう"],
+    );
+    // Where it ends a word, it is the word (何|で "why").
+    assert.deepStrictEqual(
+      lookupWord(
+        db,
+        languageOf("ja_en"),
+        "何で",
+        "何でそんなことを",
+        1,
+      ).entries.map((entry) => entry.lemma),
+      ["何で"],
+    );
   });
 
   it("reads a verb's stem cut short as the verb, not a word spelled alike (あ of あんだ)", () => {
