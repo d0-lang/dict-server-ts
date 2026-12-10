@@ -4,6 +4,7 @@ import { ownEntries } from "../word/ownEntries.ts";
 import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
 import { placeHits } from "./place.ts";
+import { phraseFormResult } from "./phraseForms.ts";
 import { narrowedByPreposition } from "./prepositionCase.ts";
 import { capitalsOf, type Sentence, sentenceOf } from "./sentence.ts";
 
@@ -24,6 +25,15 @@ const OWN_STEPS: ReadonlyArray<
 ];
 
 /**
+ * The word's own entries (`word/`), or for a phrase with none as written, the
+ * phrase with some words as their lemmas (`phraseForms.ts`).
+ */
+const ownOrPhrase = (...args: Parameters<typeof ownEntries>): LookupResult => {
+  const own = ownEntries(...args);
+  return phraseFormResult(args[0], args[2], own) ?? own;
+};
+
+/**
  * The reader of a language written with spaces. In a sentence: the word's
  * own entries (`word/`), as its capitals there say (`sentence.ts`), ordered
  * and narrowed by the words around it (`OWN_STEPS`); then what the sentence
@@ -31,12 +41,12 @@ const OWN_STEPS: ReadonlyArray<
  * hyphen-joined words, separable verbs), placed around them (`place.ts`).
  */
 export const spacedReader: Reader = {
-  alone: ({ db, language, word }) => ownEntries(db, language, word),
+  alone: ({ db, language, word }) => ownOrPhrase(db, language, word),
   inSentence: (query) => {
     const s = sentenceOf(query);
     const own = OWN_STEPS.reduce(
       (result, step) => step(s, result),
-      ownEntries(s.db, s.language, s.word, capitalsOf(s)),
+      ownOrPhrase(s.db, s.language, s.word, capitalsOf(s)),
     );
     return placeHits(s, own, collectHits(s));
   },

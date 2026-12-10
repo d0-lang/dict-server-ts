@@ -34,6 +34,19 @@ export const french = dictionary([
   ["là", "ADV", [], ["there"]],
   ["article", "NOUN", ["articles"], ["article"]],
   ["celui-là", "PRON", [], ["that one"]],
+  // A hyphen-joined word written after an elided word (`l'après-midi`).
+  ["après", "ADP", [], ["after"]],
+  ["midi", "NOUN", [], ["noon"]],
+  ["après-midi", "NOUN", [], ["afternoon"]],
+  // A phrase whose forms list only its first word inflected.
+  ["moyen", "NOUN", ["moyens"], ["means"]],
+  ["transport", "NOUN", ["transports"], ["transport"]],
+  [
+    "moyen de transport",
+    "NOUN",
+    ["moyens de transport"],
+    ["means of transport"],
+  ],
   ["celle-là", "PRON", [], ["that one (feminine)"]],
   ["ceux-là", "PRON", [], ["those ones"]],
   ["avoir", "VERB", ["a", "ai"], ["to have"]],

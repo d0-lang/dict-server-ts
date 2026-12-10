@@ -49,25 +49,43 @@ const hyphenAffixes = (db: DictionaryDb): ReadonlySet<string> => {
   return affixes;
 };
 
+/** The word an elided word is written onto (`après` of `l'après`), if any. */
+const elidedHost = (key: string): string | undefined => {
+  const host = key.slice(key.indexOf("'") + 1);
+  return host !== key && /\p{L}/u.test(host) ? host : undefined;
+};
+
 type Rows = (key: string, wordClass?: CaseClass) => ReadonlyArray<FormRow>;
 
 /**
  * Ways to write the hyphen-joined `parts` as a form: as written first, then
  * with parts replaced by their lemmas, for words that inflect inside but
  * whose inflected forms the dictionary lacks (`одним-единственным` for
- * `один-единственный`, `всех-всех` for `все-все`). The first readings of the
- * first parts are kept when there are more than `MAX_SPELLINGS`.
+ * `один-единственный`, `всех-всех` for `все-все`). With `elision`, the
+ * first part may also drop the elided word written onto it (`après-midi` of
+ * `l'après-midi`). The first readings of the first parts are kept when there
+ * are more than `MAX_SPELLINGS`.
  */
 const spellings = (
   rows: Rows,
   parts: ReadonlyArray<Token>,
+  elision: boolean,
 ): ReadonlyArray<string> => {
-  let out: Array<Array<string>> = [[]];
-  for (const part of parts) {
-    const lemmas = rows(part.key)
+  const withLemmas = (key: string) => [
+    key,
+    ...rows(key)
       .map((row) => lookupKey(row.lemma))
-      .filter((lemma) => !lemma.includes(" "));
-    const readings = [...new Set([part.key, ...lemmas])];
+      .filter((lemma) => !lemma.includes(" ")),
+  ];
+  let out: Array<Array<string>> = [[]];
+  for (const [i, part] of parts.entries()) {
+    const host = i === 0 && elision ? elidedHost(part.key) : undefined;
+    const readings = [
+      ...new Set([
+        ...withLemmas(part.key),
+        ...(host === undefined ? [] : withLemmas(host)),
+      ]),
+    ];
     out = out
       .flatMap((prefix) => readings.map((reading) => [...prefix, reading]))
       .slice(0, MAX_SPELLINGS);
@@ -90,6 +108,7 @@ const spellings = (
 const hyphenWordIds = (
   db: DictionaryDb,
   rows: Rows,
+  elision: boolean,
   tokens: ReadonlyArray<Token>,
   first: number,
   last: number,
@@ -102,7 +121,7 @@ const hyphenWordIds = (
     const to = Math.min(clicked, last - length + 1);
     for (let start = from; start <= to; start++) {
       const parts = tokens.slice(start, start + length);
-      for (const spelling of spellings(rows, parts)) {
+      for (const spelling of spellings(rows, parts, elision)) {
         const found = rows(spelling, parts[0]!.caseClass);
         if (found.length > 0) {
           return at(
@@ -181,7 +200,15 @@ export const hyphenEntryIds = (
     while (tokens[first]!.joinedBefore) first--;
     while (tokens[last + 1]?.joinedBefore === true) last++;
     if (first === last) return [];
-    const here = hyphenWordIds(db, rows, tokens, first, last, clicked);
+    const here = hyphenWordIds(
+      db,
+      rows,
+      language.elision,
+      tokens,
+      first,
+      last,
+      clicked,
+    );
     if (here.length === 0) return [];
     hits.push(...here);
   }

@@ -22,3 +22,20 @@ describe("hyphen affixes", () => {
     );
   });
 });
+
+describe("hyphen-joined words after an elided word", () => {
+  it("read the first part without the elided word", () => {
+    for (const word of ["l'après", "midi"]) {
+      assert.deepStrictEqual(
+        lookupWord(
+          french,
+          languageOf("fr_en"),
+          word,
+          "Il dort l'après-midi.",
+          1,
+        ).entries[0]?.lemma,
+        "après-midi",
+      );
+    }
+  });
+});
