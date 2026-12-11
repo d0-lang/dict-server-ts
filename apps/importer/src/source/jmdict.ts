@@ -50,6 +50,12 @@ export type JmdictEntry = {
   readonly kanji: ReadonlyArray<JmdictKanji>;
   readonly readings: ReadonlyArray<JmdictReading>;
   readonly senses: ReadonlyArray<JmdictSense>;
+  /**
+   * Written in kana as a rule, as the whole entry says (`writtenInKana`),
+   * kept when sense decisions leave some senses out: a word stays what it
+   * is when its one sense without `uk` is dropped.
+   */
+  readonly kana?: boolean;
 };
 
 const unescape = (text: string): string =>
@@ -361,16 +367,23 @@ export const particleStems = (text: string): ReadonlyArray<string> => {
 };
 
 /**
+ * Whether an entry is a kana word, or one written in kana as a rule (`uk` on
+ * every sense: `此れは` is `これは`).
+ */
+export const writtenInKana = (entry: JmdictEntry): boolean =>
+  entry.kana ??
+  (entry.kanji.length === 0 ||
+    entry.senses.every((sense) => sense.misc.includes("uk")));
+
+/**
  * Whether the importer writes a sense of the entry: one in use, with
- * glosses, and for a kana word (or one written in kana as a rule, `uk` on
- * every sense: `此れは` is `これは`) no expression or function word.
+ * glosses, and for a word written in kana (`writtenInKana`) no expression or
+ * function word.
  */
 export const senseShown = (
   entry: JmdictEntry,
 ): ((sense: JmdictSense) => boolean) => {
-  const kanaWord =
-    entry.kanji.length === 0 ||
-    entry.senses.every((sense) => sense.misc.includes("uk"));
+  const kanaWord = writtenInKana(entry);
   return (sense) => {
     if (sense.misc.some((m) => OUT_OF_USE.has(m))) return false;
     if (sense.glosses.length === 0) return false;

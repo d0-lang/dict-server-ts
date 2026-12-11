@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import type { JmdictEntry, JmdictSense } from "./jmdict.ts";
+import { senseShown, type JmdictEntry, type JmdictSense } from "./jmdict.ts";
 import {
   applySenseDecisions,
   entryHash,
@@ -167,6 +167,45 @@ describe("applySenseDecisions", () => {
     const { glosses, tally } = apply("2>1", two, entryHash(two));
     assert.strictEqual(glosses.length, 6);
     assert.strictEqual(tally.missingTarget, 1);
+  });
+
+  it("folds a sense the import leaves out anyway", () => {
+    const old = {
+      ...agaru,
+      senses: agaru.senses.map((s, i) =>
+        i < 2 ? { ...s, misc: ["arch"] } : s,
+      ),
+    };
+    const { glosses, tally } = apply("2>1", old, entryHash(old));
+    assert.strictEqual(glosses.length, 5);
+    assert.strictEqual(tally.missingTarget, 0);
+  });
+
+  it("keeps a word what it is when its one sense not in kana goes", () => {
+    // 乍ら: a noun sense, then particles written in kana. Dropping the noun
+    // leaves only uk senses; they stay a kanji word's, and shown.
+    const nagara: JmdictEntry = {
+      ...agaru,
+      senses: [
+        sense("a noun"),
+        ...[1, 2, 3, 4].map((i) => ({
+          ...sense(`particle ${i}`),
+          pos: ["prt"],
+          misc: ["uk"],
+        })),
+      ],
+    };
+    const file = parseSenseFile(
+      `${nagara.seq}\t乍ら\t${entryHash(nagara)}\t1-\n`,
+    );
+    const result = applySenseDecisions(
+      nagara,
+      file.words.get(nagara.seq),
+      targets,
+      makeSenseTally(file),
+    );
+    assert.strictEqual(result.kana, false);
+    assert.isTrue(result.senses.every(senseShown(result)));
   });
 
   it("makes decisions stale when a sense's tags change, not only its glosses", () => {

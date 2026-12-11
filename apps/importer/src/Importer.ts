@@ -180,7 +180,10 @@ const readJmdict = (
             slots.push(own);
             return;
           }
+          // As the supplement writes them: not a word a stem of which
+          // Wiktionary has (先ずは, with 先ず).
           for (const word of own) {
+            if (word.stems.some(hasForm)) continue;
             for (const spelling of word.spellings) spellings.add(spelling);
           }
           slots.push(decisions.words.has(entry.seq) ? entry : own);

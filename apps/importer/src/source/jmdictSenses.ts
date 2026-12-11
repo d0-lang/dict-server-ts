@@ -2,7 +2,12 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES_DIR } from "@dict/core/language";
-import { senseShown, type JmdictEntry, type JmdictSense } from "./jmdict.ts";
+import {
+  senseShown,
+  writtenInKana,
+  type JmdictEntry,
+  type JmdictSense,
+} from "./jmdict.ts";
 
 /**
  * Which of a JMdict word's senses a reader's popover shows, decided once per
@@ -293,5 +298,10 @@ export const applySenseDecisions = (
   if (front !== undefined) tally.moved++;
   return removed.size === 0 && front === undefined
     ? entry
-    : { ...entry, senses: front === undefined ? kept : [front, ...kept] };
+    : {
+        ...entry,
+        senses: front === undefined ? kept : [front, ...kept],
+        // What the whole entry says: the senses kept stay as shown.
+        kana: writtenInKana(entry),
+      };
 };
