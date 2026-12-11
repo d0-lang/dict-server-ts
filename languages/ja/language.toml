@@ -212,6 +212,16 @@ pos = ["動詞-非自立可能", "形容詞-非自立可能"]
 after = ["助詞-接続助詞"]
 afterSurface = ["て", "で"]
 
+# かける and かかる right after a verb's stem add to that verb (書き|かけ|た
+# "left it half-written", 止まり|かかっ|た "almost stopped"): one word, shown
+# by the grammar file's -かける and -かかる. Alone (声を|かけ|た) they stay
+# verbs of their own. UniDic reads たてる and あがる after a stem as one
+# compound verb (騒ぎ立て); split, they join the same way.
+[[context.analyzer.join]]
+pos = ["動詞"]
+base = ["かける", "掛ける", "かかる", "掛かる", "たてる", "立てる", "あがる", "上がる"]
+after = ["動詞"]
+
 # する and できる after a する-noun: 勉強|し|て, 発表|でき|なかった.
 [[context.analyzer.join]]
 pos = ["動詞"]

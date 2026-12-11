@@ -146,10 +146,19 @@ export const morphemeParts = (
       morpheme.respelled === true
         ? []
         : grammarIds(c.db, lookupKey(morpheme.surface), lineFits);
-    const grammar =
+    const byWord =
       bySpelling.length > 0
         ? bySpelling
         : morpheme.bases.flatMap((base) => grammarIds(c.db, base, lineFits));
+    // A word that adds to the one before it, after the head, by its line
+    // with a hyphen when it has none of its own (`かけ` of `書き|かけ|た`:
+    // `-かける`), which nothing else finds.
+    const grammar =
+      byWord.length > 0 || head < 0 || i <= head
+        ? byWord
+        : morpheme.bases.flatMap((base) =>
+            grammarIds(c.db, `-${lookupKey(base)}`, lineFits),
+          );
     const isHead = i === head;
     // One morpheme fused of a stem and its endings (`한`: `하다` + `-ㄴ`).
     const stemFused =
