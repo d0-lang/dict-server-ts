@@ -26,8 +26,15 @@ import {
   jmdictCreated,
   makeJmdictReader,
   toSupplement,
+  type JmdictEntry,
   type SupplementEntry,
 } from "./source/jmdict.ts";
+import {
+  applySenseDecisions,
+  loadSenseFile,
+  makeSenseTally,
+  type SenseFile,
+} from "./source/jmdictSenses.ts";
 import { parseLine, type WiktextractEntry } from "./source/wiktextract.ts";
 import {
   makeTally,
@@ -97,6 +104,8 @@ export type ImportOptions = {
   readonly frequency?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
+  /** JMdict sense decisions to use instead of `languages/<lang>/senses.tsv` (tests) */
+  readonly senses?: SenseFile;
   /**
    * construction cards' entries to use instead of `languages/<lang>/constructions.toml`
    * (tests); with `grammar` given, there are none unless given here too
@@ -140,12 +149,21 @@ const readEntries = (input: string, langCode: string, tally: Tally) =>
 
 /**
  * Every JMdict entry that has senses in use, as the writer adds them, and
- * the file's date (`created`), kept in the dictionary's `meta`.
+ * the file's date (`created`), kept in the dictionary's `meta`. An entry with
+ * sense decisions (`senses.tsv`) waits for the whole file, whose spellings
+ * are the phrases a decision may name, and has them applied; what became of
+ * them is `senses`.
  */
-const readJmdict = (input: string) =>
+const readJmdict = (
+  input: string,
+  decisions: SenseFile | undefined,
+  grammar: ReadonlyArray<GrammarEntry>,
+) =>
   Effect.gen(function* () {
     const read = makeJmdictReader();
-    const entries: Array<SupplementEntry> = [];
+    // In file order: an entry's own, or the entry when it waits.
+    const slots: Array<ReadonlyArray<SupplementEntry> | JmdictEntry> = [];
+    const spellings = new Set<string>();
     let created: string | undefined;
     yield* openInput(input).pipe(
       Stream.decodeText(),
@@ -155,10 +173,42 @@ const readJmdict = (input: string) =>
           created ??= jmdictCreated(line);
           const entry = read(line);
           if (entry === undefined) return;
-          entries.push(...toSupplement(entry));
+          if (decisions === undefined) {
+            slots.push(toSupplement(entry));
+            return;
+          }
+          for (const k of entry.kanji) spellings.add(k.text);
+          for (const r of entry.readings) spellings.add(r.text);
+          slots.push(
+            decisions.rows.has(entry.seq) ? entry : toSupplement(entry),
+          );
         }),
       ),
     );
+    const tally = makeSenseTally(decisions);
+    const lines = new Set(
+      grammar.flatMap((entry) => [entry.lemma, ...(entry.forms ?? [])]),
+    );
+    const targets = {
+      phrase: (text: string) => spellings.has(text),
+      grammar: (word: string) => lines.has(word),
+    };
+    const seen = new Set<string>();
+    const entries = slots.flatMap((slot) => {
+      if (!("seq" in slot)) return slot;
+      seen.add(slot.seq);
+      return toSupplement(
+        applySenseDecisions(
+          slot,
+          decisions?.rows.get(slot.seq),
+          targets,
+          tally,
+        ),
+      );
+    });
+    for (const [seq, rows] of decisions?.rows ?? []) {
+      if (!seen.has(seq)) tally.gone += rows.size;
+    }
     if (entries.length === 0 || created === undefined) {
       return yield* Effect.fail(
         new ImportError({
@@ -166,7 +216,11 @@ const readJmdict = (input: string) =>
         }),
       );
     }
-    return { entries, created };
+    return {
+      entries,
+      created,
+      senses: decisions === undefined ? undefined : tally,
+    };
   });
 
 /**
@@ -328,7 +382,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
 
   const jmdict =
     options.jmdict !== undefined && (rules.supplements ?? []).includes("jmdict")
-      ? yield* readJmdict(options.jmdict)
+      ? yield* readJmdict(
+          options.jmdict,
+          options.senses ?? loadSenseFile(rules.code),
+          grammar,
+        )
       : undefined;
   const formOf = writer.finish(formOfFallback, jmdict?.entries ?? []);
   const wordCounts =
@@ -401,6 +459,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     unspacedAbbreviations: writer.counts.unspacedAbbreviations,
     redirectForms: writer.counts.redirectForms,
     supplementEntries: writer.counts.supplementEntries,
+    ...(jmdict?.senses === undefined ? {} : { senseDecisions: jmdict.senses }),
     spellingEntries: writer.counts.spellingEntries,
     topParentGlosses: topParentGlosses(tally),
     fileBytes,

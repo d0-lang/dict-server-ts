@@ -15,6 +15,7 @@
     "import": "bun apps/importer/src/cli.ts",
     "filter": "bun apps/importer/src/filterCli.ts",
     "dumps": "bun apps/importer/src/dumpsCli.ts",
+    "senses": "bun apps/importer/src/sensesCli.ts",
     "bench:context": "bun apps/server/eval/context-bench.ts",
     "bench:segments": "bun apps/server/eval/segments-bench.ts",
     "dump:lookups": "bun apps/server/eval/lookup-dump.ts",

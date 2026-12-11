@@ -32,6 +32,12 @@ export type JmdictSense = {
   /** Part-of-speech codes; a sense without any has its previous sense's. */
   readonly pos: ReadonlyArray<string>;
   readonly misc: ReadonlyArray<string>;
+  /** `field` codes: the field a sense is used in (`baseb`, `mahj`). */
+  readonly field: ReadonlyArray<string>;
+  /** `dial` codes: the dialect a sense belongs to (`ksb`). */
+  readonly dial: ReadonlyArray<string>;
+  /** `s_inf`: JMdict's own notes on the sense. */
+  readonly info: ReadonlyArray<string>;
   readonly glosses: ReadonlyArray<string>;
   /** `stagk`: the kanji spellings it is limited to, when only some. */
   readonly stagk: ReadonlyArray<string>;
@@ -81,6 +87,9 @@ export const makeJmdictReader = () => {
     | {
         pos: Array<string>;
         misc: Array<string>;
+        field: Array<string>;
+        dial: Array<string>;
+        info: Array<string>;
         glosses: Array<string>;
         stagk: Array<string>;
         stagr: Array<string>;
@@ -116,7 +125,16 @@ export const makeJmdictReader = () => {
         if (r !== undefined) r.noKanji = true;
         return undefined;
       case "<sense>":
-        s = { pos: [], misc: [], glosses: [], stagk: [], stagr: [] };
+        s = {
+          pos: [],
+          misc: [],
+          field: [],
+          dial: [],
+          info: [],
+          glosses: [],
+          stagk: [],
+          stagr: [],
+        };
         return undefined;
       case "</sense>":
         if (s !== undefined) {
@@ -157,6 +175,15 @@ export const makeJmdictReader = () => {
         break;
       case "misc":
         s?.misc.push(code(body));
+        break;
+      case "field":
+        s?.field.push(code(body));
+        break;
+      case "dial":
+        s?.dial.push(code(body));
+        break;
+      case "s_inf":
+        s?.info.push(text);
         break;
       case "gloss":
         if (text !== "") s?.glosses.push(text);
@@ -243,10 +270,19 @@ const featuresOf = (
 };
 
 /** Senses out of use: the importer keeps none for a language with an analyzer. */
-const OUT_OF_USE = new Set(["arch", "obs"]);
+export const OUT_OF_USE = new Set(["arch", "obs"]);
 
 /** Spellings only for search, or written wrongly: found, never the headword. */
-const ODD_SPELLING = new Set(["sK", "iK", "oK", "rK", "ik", "ok", "sk", "rk"]);
+export const ODD_SPELLING = new Set([
+  "sK",
+  "iK",
+  "oK",
+  "rK",
+  "ik",
+  "ok",
+  "sk",
+  "rk",
+]);
 
 /**
  * Parts of speech a kana word of JMdict's is left out with: particles strung
