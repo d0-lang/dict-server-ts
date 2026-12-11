@@ -43,7 +43,10 @@ export const addPriorityFrequencies = (
  * JMdict writes the word in kana as a rule (`addKanaUsual`: かかる is 掛かる)
  * and counts it (`jmdictPriority.ts`), the kana spelling is the word itself,
  * so lookups rank it with words spelled so (a `Redirect`, not an
- * `Inflection`), and by their counts: 掛かる before 斯かる. A rare word
+ * `Inflection`): 掛かる before 斯かる. It goes before words read alike that
+ * JMdict writes in kanji however common they are (掻く before 書く for かく,
+ * 優しい before 易しい): written in kana, it is more likely the word. Making
+ * that wait for counts lost more than it won. A rare word
  * written in kana (刳る) keeps its place after a common one read alike
  * (来る), and a word's own entries keep their order (the suffix 捲る, then
  * the verb). Returns how many forms moved.

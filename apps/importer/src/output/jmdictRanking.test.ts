@@ -36,6 +36,7 @@ const priorities = new Map<string, Array<Priority>>([
   ["掛かる", [{ readings: ["かかる"], count: 2 }]],
   ["捲る", [{ readings: ["まくる"], count: 2 }]],
   ["刳る", []],
+  ["辞意", [{ readings: ["じい"], count: 2 }]],
 ]);
 
 describe("addPriorityFrequencies", () => {
@@ -71,7 +72,7 @@ describe("rankKanaSpellings", () => {
     const sqlite = file([
       ["掛かる", "VERB", "かかる", FormSource.Inflection],
       ["刳る", "VERB", "くる", FormSource.Inflection],
-      ["辞意", "NOUN", "じい", FormSource.Redirect],
+      ["辞意", "NOUN", "じい", FormSource.Inflection],
     ]);
     const kanaUsual = new Map([
       ["掛かる\tかかる", true],
@@ -81,7 +82,7 @@ describe("rankKanaSpellings", () => {
     assert.strictEqual(rankKanaSpellings(sqlite, kanaUsual, priorities), 1);
     assert.strictEqual(source(sqlite, 1), FormSource.Redirect);
     assert.strictEqual(source(sqlite, 2), FormSource.Inflection);
-    assert.strictEqual(source(sqlite, 3), FormSource.Redirect);
+    assert.strictEqual(source(sqlite, 3), FormSource.Inflection);
   });
 
   it("keeps the order of a word's own entries", () => {

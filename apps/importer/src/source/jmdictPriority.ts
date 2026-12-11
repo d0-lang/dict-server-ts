@@ -40,7 +40,8 @@ export type Priority = {
  * The counts an entry gives its spellings: each kanji spelling with tags,
  * read as each of its readings (`re_restr`) that has tags too, counted as
  * the rarer of the two (海路 is common, read うなじ it is not); and each
- * reading with tags, as the spelling of a kana word.
+ * reading with tags, as the spelling of a kana word, when the entry is one
+ * or is written in kana as a rule.
  */
 export const addPriorities = (
   entry: JmdictEntry,
@@ -67,7 +68,15 @@ export const addPriorities = (
       });
     }
   }
+  // A reading counts as a kana word's spelling only when the entry is one
+  // (no kanji, or a reading without them), or is written in kana as a rule:
+  // 付く's つく says nothing of the noun つく ("rafter").
+  const kana =
+    entry.kanji.length === 0 ||
+    entry.senses.filter((s) => s.misc.includes("uk")).length * 2 >
+      entry.senses.length;
   for (const reading of entry.readings) {
+    if (!kana && !reading.noKanji) continue;
     const count = priorityCount(reading.pri);
     if (count === undefined) continue;
     add(reading.text, { readings: [reading.text], count });

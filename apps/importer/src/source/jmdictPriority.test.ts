@@ -54,7 +54,40 @@ describe("addPriorities", () => {
     );
     assert.strictEqual(countOf(into, "海路", "かいろ"), 2);
     assert.strictEqual(countOf(into, "海路", "うなじ"), undefined);
-    assert.strictEqual(countOf(into, "かいろ", "かいろ"), 2);
+  });
+
+  it("counts a reading as a kana word only when the entry is written in kana", () => {
+    // 付く's つく is no count for the noun つく ("rafter"); 掛かる's かかる is.
+    const into = new Map<string, Array<Priority>>();
+    const verb = (
+      seq: string,
+      text: string,
+      read: string,
+      misc: Array<string>,
+    ) =>
+      addPriorities(
+        {
+          seq,
+          kanji: [kanji(text, ["ichi1"])],
+          readings: [reading(read, ["ichi1"])],
+          senses: [sense(misc)],
+        },
+        into,
+      );
+    verb("1", "付く", "つく", []);
+    verb("2", "掛かる", "かかる", ["uk"]);
+    assert.strictEqual(countOf(into, "つく", "つく"), undefined);
+    assert.strictEqual(countOf(into, "かかる", "かかる"), 2);
+    addPriorities(
+      {
+        seq: "3",
+        kanji: [],
+        readings: [reading("ヒレ", ["gai1"])],
+        senses: [sense()],
+      },
+      into,
+    );
+    assert.strictEqual(countOf(into, "ヒレ", "ヒレ"), 2);
   });
 
   it("counts a spelling as the reading it is read", () => {
