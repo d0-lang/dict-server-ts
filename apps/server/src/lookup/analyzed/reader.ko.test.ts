@@ -1,7 +1,7 @@
 import { assert, beforeAll, describe, it } from "@effect/vitest";
 import { loadAnalyzer } from "./analyzer/analyzer.ts";
 import { lookupWord } from "../lookup.ts";
-import { languageOf } from "../testing/dictionary.ts";
+import { dictionary, languageOf } from "../testing/dictionary.ts";
 import { korean } from "../testing/korean.ts";
 
 const lookup = (word: string, context: string) =>
@@ -112,6 +112,52 @@ describe("Korean words, cut by Kiwi", () => {
     assert.strictEqual(
       first("백일의", "나 백일의 낭군님만 보거든 요즘에."),
       "백",
+    );
+  });
+
+  it("lists an ending fused into the stem after the word, alone and in a sentence", () => {
+    const db = dictionary([
+      ["빠르다", "ADJ", ["빠른"], ["to be fast"]],
+      ["일어나다", "VERB", ["일어날"], ["to happen"]],
+      ["-ㄴ", "X", [], ["describes the noun after it"], "grammar"],
+      ["-ㄹ", "X", [], ["describes it, as to come"], "grammar"],
+    ]);
+    const language = languageOf("ko_en");
+    const lemmas = (word: string, context?: string) =>
+      lookupWord(
+        db,
+        language,
+        word,
+        context,
+        context === undefined ? undefined : 1,
+      ).entries.map((entry) => entry.lemma);
+    // Kiwi: 빠른 is one morpheme, 빠르다 + -ㄴ.
+    assert.deepStrictEqual(lemmas("빠른"), ["빠르다", "-ㄴ"]);
+    assert.deepStrictEqual(lemmas("빠른", "빠른 차를 샀다."), [
+      "빠르다",
+      "-ㄴ",
+    ]);
+    assert.deepStrictEqual(lemmas("일어날", "무슨 일이 일어날 거야."), [
+      "일어나다",
+      "-ㄹ",
+    ]);
+  });
+
+  it("shows a word's endings when the dictionary lacks its stem", () => {
+    const db = dictionary([["-으며", "X", ["-며"], ["while"], "grammar"]]);
+    const { entries, segments } = lookupWord(
+      db,
+      languageOf("ko_en"),
+      "허우적거리며",
+      "물속에서 허우적거리며 소리쳤다.",
+      1,
+    );
+    assert.deepStrictEqual(
+      segments?.map(
+        (segment) =>
+          `${segment.text}: ${(segment.entries ?? []).map((i) => entries[i]!.lemma).join(", ")}`,
+      ),
+      ["허우적거리: ", "며: -으며"],
     );
   });
 });

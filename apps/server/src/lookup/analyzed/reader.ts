@@ -13,6 +13,7 @@ import { acrossWords, knownPiece } from "./acrossWords.ts";
 import { aroundWord } from "./aroundWord.ts";
 import { type Answer, type Click, clickOf, PLAIN } from "./click.ts";
 import { constructionLookup } from "./constructions.ts";
+import { withFusedEndings } from "./fusedEndings.ts";
 import { numberLookup } from "./numbers.ts";
 import { fitsParticle, INFLECTING } from "./parts/pos.ts";
 import { phraseLookup } from "./phrases.ts";
@@ -111,7 +112,12 @@ export const analyzedLookup = (
     if (answer !== undefined) {
       const result =
         answer === PLAIN ? plainLookup(click) : dropLiteralSenses(answer);
-      return result === undefined ? undefined : withFormLabels(click, result);
+      // The plain lookup's own entries, with the endings fused into the
+      // word (`빠른`: `빠르다`, then `-ㄴ`), when it has any.
+      const plain = result ?? ownEntries(db, language, word);
+      const ended = withFusedEndings(click, plain);
+      if (result === undefined && ended === plain) return undefined;
+      return withFormLabels(click, ended);
     }
   }
   return undefined;
@@ -159,7 +165,13 @@ const withFormLabels = (c: Click, result: LookupResult): LookupResult => {
 export const analyzedReader: Reader = {
   alone: ({ db, language, word }) => {
     const plain = ownEntries(db, language, word);
-    if (plain.entries.length > 0) return plain;
+    if (plain.entries.length > 0) {
+      // The endings fused into it (`빠른`: `빠르다`, then `-ㄴ`), which the
+      // analyzer reads in it; only a language with spaces has them.
+      if (language.context.analyzer?.spacedWords !== true) return plain;
+      const click = clickOf(db, word, word, language);
+      return click === undefined ? plain : withFusedEndings(click, plain);
+    }
     return analyzedLookup(db, word, word, language) ?? plain;
   },
   inSentence: ({ db, language, word, context, at }) =>
