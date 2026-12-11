@@ -1,3 +1,4 @@
+import type { SenseTally } from "./source/jmdictSenses.ts";
 import type { TransformResult } from "./transform/types.ts";
 
 export type ImportStats = {
@@ -65,6 +66,8 @@ export type ImportStats = {
   readonly redirectForms: number;
   /** Entries a supplement (JMdict) added for words Wiktionary lacks. */
   readonly supplementEntries: number;
+  /** What became of JMdict's sense decisions (`senses.tsv`), when the language has them. */
+  readonly senseDecisions?: SenseTally;
   /** Entries for a spelling a kana word's sense notes name (採る of とる). */
   readonly spellingEntries: number;
   /** Most repeated parent glosses across words, to spot new templates by eye. */

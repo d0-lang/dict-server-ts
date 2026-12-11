@@ -35,7 +35,7 @@ A reader (`common/reader.ts`) reads a word alone and in its sentence. The two ne
 ## An import (`apps/importer/src/`)
 
 ```
-source/       read the dump (wiktextract.ts), JMdict, word counts
+source/       read the dump (wiktextract.ts), JMdict and its sense decisions (jmdictSenses.ts), word counts
 transform/    one dump line  ->  its entries      (transformEntry, pure)
 output/       entries        ->  the SQLite file  (makeWriter)
 ```

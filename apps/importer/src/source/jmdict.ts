@@ -32,6 +32,12 @@ export type JmdictSense = {
   /** Part-of-speech codes; a sense without any has its previous sense's. */
   readonly pos: ReadonlyArray<string>;
   readonly misc: ReadonlyArray<string>;
+  /** `field` codes: the field a sense is used in (`baseb`, `mahj`). */
+  readonly field: ReadonlyArray<string>;
+  /** `dial` codes: the dialect a sense belongs to (`ksb`). */
+  readonly dial: ReadonlyArray<string>;
+  /** `s_inf`: JMdict's own notes on the sense. */
+  readonly info: ReadonlyArray<string>;
   readonly glosses: ReadonlyArray<string>;
   /** `stagk`: the kanji spellings it is limited to, when only some. */
   readonly stagk: ReadonlyArray<string>;
@@ -44,6 +50,12 @@ export type JmdictEntry = {
   readonly kanji: ReadonlyArray<JmdictKanji>;
   readonly readings: ReadonlyArray<JmdictReading>;
   readonly senses: ReadonlyArray<JmdictSense>;
+  /**
+   * Written in kana as a rule, as the whole entry says (`writtenInKana`),
+   * kept when sense decisions leave some senses out: a word stays what it
+   * is when its one sense without `uk` is dropped.
+   */
+  readonly kana?: boolean;
 };
 
 const unescape = (text: string): string =>
@@ -81,6 +93,9 @@ export const makeJmdictReader = () => {
     | {
         pos: Array<string>;
         misc: Array<string>;
+        field: Array<string>;
+        dial: Array<string>;
+        info: Array<string>;
         glosses: Array<string>;
         stagk: Array<string>;
         stagr: Array<string>;
@@ -116,7 +131,16 @@ export const makeJmdictReader = () => {
         if (r !== undefined) r.noKanji = true;
         return undefined;
       case "<sense>":
-        s = { pos: [], misc: [], glosses: [], stagk: [], stagr: [] };
+        s = {
+          pos: [],
+          misc: [],
+          field: [],
+          dial: [],
+          info: [],
+          glosses: [],
+          stagk: [],
+          stagr: [],
+        };
         return undefined;
       case "</sense>":
         if (s !== undefined) {
@@ -157,6 +181,15 @@ export const makeJmdictReader = () => {
         break;
       case "misc":
         s?.misc.push(code(body));
+        break;
+      case "field":
+        s?.field.push(code(body));
+        break;
+      case "dial":
+        s?.dial.push(code(body));
+        break;
+      case "s_inf":
+        s?.info.push(text);
         break;
       case "gloss":
         if (text !== "") s?.glosses.push(text);
@@ -243,10 +276,19 @@ const featuresOf = (
 };
 
 /** Senses out of use: the importer keeps none for a language with an analyzer. */
-const OUT_OF_USE = new Set(["arch", "obs"]);
+export const OUT_OF_USE = new Set(["arch", "obs"]);
 
 /** Spellings only for search, or written wrongly: found, never the headword. */
-const ODD_SPELLING = new Set(["sK", "iK", "oK", "rK", "ik", "ok", "sk", "rk"]);
+export const ODD_SPELLING = new Set([
+  "sK",
+  "iK",
+  "oK",
+  "rK",
+  "ik",
+  "ok",
+  "sk",
+  "rk",
+]);
 
 /**
  * Parts of speech a kana word of JMdict's is left out with: particles strung
@@ -325,6 +367,36 @@ export const particleStems = (text: string): ReadonlyArray<string> => {
 };
 
 /**
+ * Whether an entry is a kana word, or one written in kana as a rule (`uk` on
+ * every sense: `此れは` is `これは`).
+ */
+export const writtenInKana = (entry: JmdictEntry): boolean =>
+  entry.kana ??
+  (entry.kanji.length === 0 ||
+    entry.senses.every((sense) => sense.misc.includes("uk")));
+
+/**
+ * Whether the importer writes a sense of the entry: one in use, with
+ * glosses, and for a word written in kana (`writtenInKana`) no expression or
+ * function word.
+ */
+export const senseShown = (
+  entry: JmdictEntry,
+): ((sense: JmdictSense) => boolean) => {
+  const kanaWord = writtenInKana(entry);
+  return (sense) => {
+    if (sense.misc.some((m) => OUT_OF_USE.has(m))) return false;
+    if (sense.glosses.length === 0) return false;
+    const sourcePos = sourcePosOf(sense.pos) ?? "unc";
+    // An expression too (`物がある`, `exp` and `v5r`), whatever else it is.
+    return !(
+      kanaWord &&
+      (KANA_FUNCTION.has(sourcePos) || sense.pos.includes("exp"))
+    );
+  };
+};
+
+/**
  * An entry as the importer writes it: headword the first plain kanji
  * spelling (or the first reading, for a kana word), its reading, and its
  * senses grouped by part of speech, out-of-use senses left out. Spellings
@@ -359,26 +431,20 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
         (among.length === 0 || among.includes(r.text)),
     )?.text;
 
-  // Written in kana as a rule (`uk` on every sense): `此れは` is `これは`.
-  const kanaWord =
-    head === undefined ||
-    entry.senses.every((sense) => sense.misc.includes("uk"));
-
-  // The senses in use, each with the spellings it is limited to: kanji ones,
+  // The senses shown, each with the spellings it is limited to: kanji ones,
   // or a kana word's readings (`stagk`, `stagr`); none means every one.
-  const kept = entry.senses.flatMap((sense) => {
-    if (sense.misc.some((m) => OUT_OF_USE.has(m))) return [];
-    if (sense.glosses.length === 0) return [];
-    const sourcePos = sourcePosOf(sense.pos) ?? "unc";
-    // An expression too (`物がある`, `exp` and `v5r`), whatever else it is.
-    if (
-      kanaWord &&
-      (KANA_FUNCTION.has(sourcePos) || sense.pos.includes("exp"))
-    ) {
-      return [];
-    }
-    return [{ sense, sourcePos, gloss: sense.glosses.join("; ") }];
-  });
+  const shown = senseShown(entry);
+  const kept = entry.senses.flatMap((sense) =>
+    shown(sense)
+      ? [
+          {
+            sense,
+            sourcePos: sourcePosOf(sense.pos) ?? "unc",
+            gloss: sense.glosses.join("; "),
+          },
+        ]
+      : [],
+  );
   if (kept.length === 0) return undefined;
 
   // Spellings with the same senses are one entry, its headword the first of
