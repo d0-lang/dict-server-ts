@@ -4,11 +4,9 @@ import {
   type LookupEntry,
   type LookupResult,
 } from "../common/entries.ts";
+import { JOINING_HYPHEN } from "../common/tokenize.ts";
 import { APOSTROPHE } from "../word/elision.ts";
 import type { Sentence } from "./sentence.ts";
-
-const sameEntry = (a: LookupEntry, b: LookupEntry): boolean =>
-  a.lemma === b.lemma && a.pos === b.pos && b.match === undefined;
 
 /**
  * A hyphen-joined word written onto an elided word (`l'après-midi`), found
@@ -29,7 +27,7 @@ export const hyphenWordSplit = (
     whole === undefined ||
     whole === s.word ||
     /\s/u.test(whole) ||
-    !whole.includes("-")
+    ![...whole].some((char) => JOINING_HYPHEN.test(char))
   ) {
     return result;
   }
@@ -44,17 +42,24 @@ export const hyphenWordSplit = (
   ) {
     return result;
   }
-  const clitics = findEntriesByForm(s.db, elided).map(
-    (clitic) =>
-      result.entries.find((entry) => sameEntry(clitic, entry)) ?? clitic,
-  );
-  if (clitics.length === 0) return result;
+  // The elided word's entries as the lookup placed them, each reading once
+  // (`le` the article and `le` the pronoun of `l'`), or as the dictionary
+  // has them when the piece is the host's (`midi`).
+  const found = findEntriesByForm(s.db, elided);
+  if (found.length === 0) return result;
+  const isClitic = (entry: LookupEntry) =>
+    entry.match === undefined &&
+    found.some(
+      (clitic) => clitic.lemma === entry.lemma && clitic.pos === entry.pos,
+    );
+  const placed = result.entries.filter(isClitic);
+  const clitics = placed.length > 0 ? placed : found;
   // An entry spelled with the elided word reads the piece as a word the
   // hyphen-joined one takes apart: `d'après` "according to" of
   // `d'après-guerre`.
   const rest = result.entries.filter(
     (entry) =>
-      !clitics.some((clitic) => sameEntry(clitic, entry)) &&
+      !isClitic(entry) &&
       !(
         entry.match === undefined &&
         lookupKey(entry.lemma).startsWith(lookupKey(elided))
