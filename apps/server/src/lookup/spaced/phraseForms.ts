@@ -38,17 +38,17 @@ export const phraseFormResult = (
     { words: [], changed: 0 },
   ];
   for (const options of readings) {
-    spellings = spellings
-      .flatMap(({ words, changed }) =>
-        options.map((reading, i) => ({
-          words: [...words, reading],
-          changed: changed + (i === 0 ? 0 : 1),
-        })),
-      )
-      .slice(0, MAX_SPELLINGS);
+    spellings = spellings.flatMap(({ words, changed }) =>
+      options.map((reading, i) => ({
+        words: [...words, reading],
+        changed: changed + (i === 0 ? 0 : 1),
+      })),
+    );
   }
+  // Sorted before the cut, so a spelling that changes only the first word
+  // is not dropped for ones that change several.
   spellings.sort((a, b) => a.changed - b.changed);
-  for (const { words: spelled, changed } of spellings) {
+  for (const { words: spelled, changed } of spellings.slice(0, MAX_SPELLINGS)) {
     if (changed === 0) continue;
     const entries = findEntriesByForm(db, spelled.join(" ")).filter((entry) =>
       entry.lemma.includes(" "),
