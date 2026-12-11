@@ -45,7 +45,7 @@ import {
   addUnspacedAbbreviations,
 } from "./passes/spellings.ts";
 import { spelledWordPasses } from "./passes/spelledWords.ts";
-import { writeSupplement } from "./passes/supplement.ts";
+import { snapshotForms, writeSupplement } from "./passes/supplement.ts";
 import { supplementFirst } from "./passes/supplementFirst.ts";
 import { makeEntryStore } from "./store.ts";
 
@@ -255,6 +255,7 @@ export const makeWriter = (
     if (!otherScript && formOfFallback) added += resolveRedirectedLinks(ctx);
     if (supplement.length > 0) {
       if (rules.supplementFirst === true) {
+        snapshotForms(store);
         const first = supplementFirst(store, supplement);
         counts.supplementFirst = first.tally;
         writeSupplement(store, first.rest);

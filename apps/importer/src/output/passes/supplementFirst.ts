@@ -87,15 +87,28 @@ export const supplementFirst = (
      SELECT ?1, idx, kind, value FROM pronunciations WHERE entry_id = ?2`,
   );
 
+  // Wiktionary's entries a supplement item took or added, which no other
+  // may take.
+  const taken = new Map<number, SupplementEntry>();
+
   const setSenses = (id: number, entry: ImportEntry) => {
-    deleteSenses.run(id);
+    store.counts.senses -= deleteSenses.run(id).changes;
     entry.senses.forEach((sense, i) =>
       insertSense.run(id, i, JSON.stringify(sense.glosses)),
     );
+    store.counts.senses += entry.senses.length;
     store.addPages(id, [entry.page]);
   };
-  /** A supplement entry of its own, under `lemma`, with `prons` from an entry of its word. */
-  const insert = (entry: ImportEntry, lemma: string, prons?: number) => {
+  /**
+   * A supplement entry of its own, under `lemma`, for `item`; with the
+   * pronunciations of `prons`, an entry of its word read only as it is.
+   */
+  const insert = (
+    item: SupplementEntry,
+    entry: ImportEntry,
+    lemma: string,
+    prons?: number,
+  ) => {
     const id = store.nextId();
     store.insertEntry.run(
       id,
@@ -110,11 +123,14 @@ export const supplementFirst = (
     entry.senses.forEach((sense, i) =>
       insertSense.run(id, i, JSON.stringify(sense.glosses)),
     );
-    if (prons !== undefined) copyProns.run(id, prons);
-    else {
+    store.counts.senses += entry.senses.length;
+    if (prons !== undefined) {
+      store.counts.pronunciations += copyProns.run(id, prons).changes;
+    } else {
       entry.pronunciations.forEach((p, i) =>
         store.insertPron.run(id, i, p.kind, p.value),
       );
+      store.counts.pronunciations += entry.pronunciations.length;
     }
     store.insertForm.run(lookupKey(lemma), id, FormSource.Lemma);
     for (const form of [lookupKey(entry.lemma), ...entry.forms]) {
@@ -122,6 +138,7 @@ export const supplementFirst = (
     }
     store.counts.entries++;
     tally.added++;
+    taken.set(id, item);
     return id;
   };
 
@@ -157,8 +174,6 @@ export const supplementFirst = (
     return [...rows.values()];
   };
 
-  // Wiktionary's entries a supplement item took, which no other may take.
-  const taken = new Map<number, SupplementEntry>();
   const used = new Set<SupplementEntry>();
   // The most common first, so it takes the word (sort is stable: then in
   // the file's order).
@@ -175,9 +190,13 @@ export const supplementFirst = (
       }
       let tookAny = false;
       for (const entries of byReading.values()) {
+        // Each spelling cluster's rows, and the word: all of them.
+        const rowsOf = new Map<ImportEntry, ReadonlyArray<Row>>();
         const rows = new Map<number, Row>();
         for (const entry of entries) {
-          for (const row of wordOf(item, entry)) rows.set(row.id, row);
+          const own = wordOf(item, entry);
+          rowsOf.set(entry, own);
+          for (const row of own) rows.set(row.id, row);
         }
         const word = [...rows.values()];
         if (word.length === 0) {
@@ -190,18 +209,19 @@ export const supplementFirst = (
             ),
           );
           if (spelled) {
-            for (const entry of entries) insert(entry, entry.lemma);
+            for (const entry of entries) insert(item, entry, entry.lemma);
             tookAny = true;
           }
           continue;
         }
         tookAny = true;
-        // Function words stay Wiktionary's.
-        const free = word.filter(
-          (row) => !taken.has(row.id) && !FUNCTION_POS.has(row.pos),
-        );
-        const head = word[0]!;
         for (const entry of entries) {
+          // Only rows its own spellings reach (a sense of 甲字 alone is
+          // no sense of 乙字); function words stay Wiktionary's.
+          const mine = rowsOf.get(entry)!;
+          const free = mine.filter(
+            (row) => !taken.has(row.id) && !FUNCTION_POS.has(row.pos),
+          );
           if (
             FUNCTION_POS.has(entry.pos) &&
             word.some((row) => row.pos === entry.pos)
@@ -218,9 +238,11 @@ export const supplementFirst = (
             setSenses(own.id, entry);
             taken.set(own.id, item);
             tally.replaced++;
-          } else if (
+            continue;
+          }
+          if (
             item.priority === undefined &&
-            word.some(
+            mine.some(
               (row) =>
                 row.pos === entry.pos &&
                 taken.has(row.id) &&
@@ -229,7 +251,20 @@ export const supplementFirst = (
           ) {
             // A rarer word read so: the common one has the senses.
             continue;
-          } else insert(entry, head.lemma, head.id);
+          }
+          // Under its word's headword, with the pronunciations of an entry
+          // read only as it is (上手 read うわて takes none of じょうず's).
+          const head = mine[0];
+          if (head === undefined) insert(item, entry, entry.lemma);
+          else {
+            const reading = readingOf(entry);
+            const same = mine.find((row) =>
+              (row.readings?.split("\t") ?? [reading]).every(
+                (r) => r === reading,
+              ),
+            );
+            insert(item, entry, head.lemma, same?.id);
+          }
         }
       }
       if (tookAny) used.add(item);

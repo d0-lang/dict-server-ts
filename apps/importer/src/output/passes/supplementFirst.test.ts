@@ -4,6 +4,7 @@ import type { UdPos } from "@dict/core/schema";
 import type { SupplementEntry } from "../../source/jmdict.ts";
 import type { ImportEntry } from "../../transform/types.ts";
 import { makeEntryStore } from "../store.ts";
+import { snapshotForms, writeSupplement } from "./supplement.ts";
 import { supplementFirst } from "./supplementFirst.ts";
 
 /** An entry of `lemma` read `reading`, with one sense per gloss. */
@@ -167,6 +168,88 @@ describe("supplementFirst", () => {
     ]);
     assert.deepStrictEqual(tally, { replaced: 1, added: 0 });
     assert.strictEqual(rest.length, 0);
+  });
+
+  it("counts the senses it replaces and adds", () => {
+    const store = storeOf([
+      entry("東京", "NOUN", "とうきょう", ["Tokyo (wikt)"]),
+    ]);
+    const before = store.counts.senses;
+    supplementFirst(store, [
+      item([
+        entry("東京", "NOUN", "とうきょう", ["Tokyo", "the capital"]),
+        entry("東京", "ADJ", "とうきょう", ["of Tokyo"]),
+      ]),
+    ]);
+    assert.strictEqual(store.counts.senses, before + 2);
+  });
+
+  it("gives a part of speech it adds its own reading, not another of the word's", () => {
+    const store = storeOf([
+      {
+        ...entry("上手", "ADJ", "じょうず", ["skilful (wikt)"]),
+        pronunciations: [
+          { kind: "reading", value: "じょうず" },
+          { kind: "reading", value: "うわて" },
+        ],
+      },
+    ]);
+    supplementFirst(store, [
+      item([entry("上手", "NOUN", "うわて", ["upper part"])]),
+    ]);
+    const readings = store.sqlite
+      .query<{ value: string }, []>(
+        `SELECT p.value FROM pronunciations p JOIN entries e ON e.id = p.entry_id
+         WHERE e.pos = 'NOUN' AND p.kind = 'reading'`,
+      )
+      .all()
+      .map((row) => row.value);
+    assert.deepStrictEqual(readings, ["うわて"]);
+  });
+
+  it("takes for a spelling only the entries that spelling reaches", () => {
+    const store = storeOf([entry("乙字", "NOUN", "こうじ", ["(wikt)"])]);
+    supplementFirst(store, [
+      item([
+        entry("甲字", "NOUN", "こうじ", ["a sense of 甲字 only"]),
+        entry("乙字", "NOUN", "こうじ", ["a shared sense"]),
+      ]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "乙字", pos: "NOUN", glosses: ["a shared sense"] },
+      { lemma: "甲字", pos: "NOUN", glosses: ["a sense of 甲字 only"] },
+    ]);
+  });
+
+  it("lets no rarer entry take a part of speech a common one added", () => {
+    const store = storeOf([entry("東京", "VERB", "とうきょう", ["(wikt)"])]);
+    supplementFirst(store, [
+      item([entry("東京", "NOUN", "とうきょう", ["rare"])]),
+      item([entry("東京", "NOUN", "とうきょう", ["common"])], false, 2),
+    ]);
+    assert.deepStrictEqual(
+      entriesOf(store).map((e) => e.glosses[0]),
+      ["(wikt)", "common"],
+    );
+  });
+
+  it("keeps out of the rest only what Wiktionary's forms keep out", () => {
+    const store = storeOf([entry("甲字", "NOUN", "こうじ", ["(wikt)"])]);
+    const otsu = {
+      ...item([entry("乙字", "NOUN", "おつじ", ["a word of its own"])]),
+      spellings: ["乙字"],
+    };
+    snapshotForms(store);
+    const { rest } = supplementFirst(store, [
+      item([entry("甲字", "ADJ", "こうじ", ["an adjective"], ["乙字"])]),
+      otsu,
+    ]);
+    assert.deepStrictEqual(rest, [otsu]);
+    writeSupplement(store, rest);
+    assert.include(
+      entriesOf(store).map((e) => e.glosses[0]),
+      "a word of its own",
+    );
   });
 
   it("puts a noun's senses on Wiktionary's name", () => {
