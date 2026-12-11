@@ -73,6 +73,17 @@
 てくれる	AUX	someone does it for me or for us, as a favour: he taught me (教えてくれた)
 てもらう	AUX	I get someone to do it for me, as a favour: I had her teach me (教えてもらった)
 てあげる	AUX	I do it for someone, as a favour: I'll teach you (教えてあげる)
+てやる	AUX	I do it for someone, said plainly to an equal or someone below you: I'll teach you (教えてやる) | I'll do it, and they'll see: just watch me (やってやる)
+
+## Verbs joined to a verb's stem
+# 書き|かけ|た: a verb after another verb's stem adds to it, and a reader
+# meets these with any verb. Written with a hyphen, the line is found only
+# so (`join` in language.toml makes them one word); かける alone keeps its
+# own entries. A compound the dictionary has (話し掛ける) shows first.
+-かける/-掛ける	AUX	started but not finished, or just about to: left it half-written (書きかけた), was about to say something (言いかけた) | aims the action at someone: spoke to her (話しかけた)
+-かかる/-掛かる	AUX	on the point of, just starting to: was dying (死にかかる), the train almost stopped (止まりかかった)
+-たてる/-立てる	AUX	does it hard, loudly, or again and again: made a fuss (騒ぎたてる), the papers played it up (書きたてる)
+-あがる/-上がる	AUX	all the way, completely: shook with fear (震えあがる), the bread is done baking (焼きあがる)
 
 ## Endings after a な-adjective
 # X: only adds, so な keeps Wiktionary's particle entries (行くな, "don't").
