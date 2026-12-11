@@ -30,11 +30,13 @@ const entry = (
 const item = (
   entries: ReadonlyArray<ImportEntry>,
   kana = false,
+  priority?: number,
 ): SupplementEntry => ({
   spellings: [],
   stems: [],
   entries,
   kana,
+  ...(priority === undefined ? {} : { priority }),
 });
 
 /** A store with Wiktionary's `entries` written. */
@@ -145,6 +147,26 @@ describe("supplementFirst", () => {
     ]);
     assert.deepStrictEqual(rest, [bear]);
     assert.deepStrictEqual(tally, { replaced: 0, added: 0 });
+  });
+
+  it("gives a word read alike the common entry's senses, whichever comes first", () => {
+    const store = storeOf([
+      entry("ない", "ADJ", "ない", ["nonexistent (wikt)"], ["亡い", "無い"]),
+    ]);
+    const { rest, tally } = supplementFirst(store, [
+      item([entry("ない", "ADJ", "ない", ["emphatic suffix"])], true),
+      // Not written in kana as a rule, but its first sense is, and
+      // Wiktionary has it only there.
+      {
+        ...item([entry("無い", "ADJ", "ない", ["nonexistent"])], false, 2),
+        kanaFirst: true,
+      },
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "ない", pos: "ADJ", glosses: ["nonexistent"] },
+    ]);
+    assert.deepStrictEqual(tally, { replaced: 1, added: 0 });
+    assert.strictEqual(rest.length, 0);
   });
 
   it("puts a noun's senses on Wiktionary's name", () => {

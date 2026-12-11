@@ -451,6 +451,22 @@ const JMDICT = `<!-- JMdict created: 2026-11-30 -->
 <gloss>animal with human characteristics</gloss>
 </sense>
 </entry>
+<entry>
+<ent_seq>1113160</ent_seq>
+<r_ele>
+<reb>ブーム</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<pos>&n-suf;</pos>
+<gloss>boom</gloss>
+<gloss>craze</gloss>
+</sense>
+<sense>
+<pos>&n;</pos>
+<gloss>boom (of a boat)</gloss>
+</sense>
+</entry>
 </JMdict>
 `;
 
@@ -637,6 +653,19 @@ describe("Japanese import", () => {
       assert.deepStrictEqual(entriesOf(db, "鼻"), [
         { lemma: "鼻", pos: "NOUN", reading: "はな" },
       ]);
+      const sensesOf = (lemma: string) =>
+        db
+          .query<{ glosses: string }, [string]>(
+            `SELECT s.glosses FROM senses s JOIN entries e ON e.id = s.entry_id
+             WHERE e.lemma = ? ORDER BY s.idx`,
+          )
+          .all(lemma)
+          .map((row) => JSON.parse(row.glosses)[0]);
+      // `n` with `n-suf` is a noun: a kana word keeps it.
+      assert.deepStrictEqual(sensesOf("ブーム"), [
+        "boom; craze",
+        "boom (of a boat)",
+      ]);
       // `adj-na` with `n` is a な-adjective.
       assert.deepStrictEqual(
         db
@@ -653,14 +682,6 @@ describe("Japanese import", () => {
       ]);
       // A sense limited to one spelling is that spelling's, beside the
       // senses of every spelling.
-      const sensesOf = (lemma: string) =>
-        db
-          .query<{ glosses: string }, [string]>(
-            `SELECT s.glosses FROM senses s JOIN entries e ON e.id = s.entry_id
-             WHERE e.lemma = ? ORDER BY s.idx`,
-          )
-          .all(lemma)
-          .map((row) => JSON.parse(row.glosses)[0]);
       assert.deepStrictEqual(sensesOf("酢烏賊"), ["vinegared squid"]);
       assert.deepStrictEqual(sensesOf("酢イカ"), [
         "vinegared squid",

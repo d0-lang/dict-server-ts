@@ -3,6 +3,7 @@ import { hasKanji, hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { UdPos } from "@dict/core/schema";
 import { toUdPos } from "../transform/pos.ts";
+import { priorityCount } from "./jmdictPriority.ts";
 import type { ImportEntry } from "../transform/types.ts";
 
 /**
@@ -230,15 +231,16 @@ export const jmdictPage = (seq: string): string =>
  * Codes not here (`vs`, which a noun takes, `vt`/`vi`, `adj-no`) give no
  * part of speech of their own. A sense with several takes the first here:
  * `adj-na` and `n` is a な-adjective, as Wiktionary files it (`綺麗`), not a
- * noun with the same senses repeated as an adjective.
+ * noun with the same senses repeated as an adjective, and `n` and `n-suf` a
+ * noun (`ブーム` "boom; craze", also `〜ブーム`), not a suffix.
  */
 const POS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^n-pr$/, "name"],
-  [/^n-pref$/, "prefix"],
-  [/^n-suf$/, "suffix"],
   [/^(v1|v1-s|v5.*|vk|vz|vs-[is]|vs-c|v2.*|v4.*|vn|vr)$/, "verb"],
   [/^adj-(i|ix|na|t|f|ku|shiku|nari)$/, "adj"],
   [/^n(-adv|-t)?$/, "noun"],
+  [/^n-pref$/, "prefix"],
+  [/^n-suf$/, "suffix"],
   [/^adj-pn$/, "adnominal"],
   [/^adv(-to)?$/, "adv"],
   [/^int$/, "intj"],
@@ -350,6 +352,10 @@ export type SupplementEntry = {
   readonly entries: ReadonlyArray<ImportEntry>;
   /** Written in kana as a rule (`writtenInKana`): Wiktionary may have it under its kana. */
   readonly kana?: boolean;
+  /** Its first sense is written in kana as a rule (`無い` "nonexistent"), though maybe not the rest. */
+  readonly kanaFirst?: boolean;
+  /** How common its most common spelling or reading is (`priorityCount`); none for a word no list has. */
+  readonly priority?: number;
 };
 
 const KATAKANA = /[\p{Script=Katakana}ー]/u;
@@ -558,6 +564,10 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
       };
     });
   });
+  const priority = priorityCount([
+    ...entry.kanji.flatMap((k) => k.pri),
+    ...entry.readings.flatMap((r) => r.pri),
+  ]);
   // Spellings only: a reading may start or end like a particle (`かね`, `鐘`).
   const stems = [...new Set(spellings.flatMap(particleStems).map(lookupKey))];
   // A kana spelling is found in either kana (`スイカ` is Wiktionary's
@@ -570,6 +580,8 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
     stems,
     entries,
     kana: writtenInKana(entry),
+    kanaFirst: entry.senses[0]?.misc.includes("uk") ?? false,
+    ...(priority === undefined ? {} : { priority }),
   };
 };
 

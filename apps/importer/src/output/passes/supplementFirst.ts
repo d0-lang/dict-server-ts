@@ -50,6 +50,11 @@ const readingOf = (entry: ImportEntry): string =>
  * spelled like one of Wiktionary's but read otherwise (上手 read うわて) is
  * added too. Returns the supplement's items it took no word of, for
  * `writeSupplement`.
+ *
+ * Where several of the supplement's entries are one Wiktionary word, the
+ * most common (`priority`) takes it, and an entry no list has adds nothing
+ * to a part of speech another took: ない is 無い "nonexistent", not the
+ * suffix of 切ない "emphatic suffix", whichever JMdict lists first.
  */
 export const supplementFirst = (
   store: EntryStore,
@@ -135,9 +140,16 @@ export const supplementFirst = (
     };
     for (const key of spellings) lemmaRows.all(key).forEach(take);
     // A word written in kana as a rule may be Wiktionary's under its kana
-    // (ありがとう, with 有り難う): when that entry has one of its spellings,
-    // not every word read so (なる is 成る's, not 生る's).
-    if (item.kana === true && !spellings.includes(lookupKey(reading))) {
+    // (ありがとう, with 有り難う), and so may one whose first sense is when
+    // Wiktionary has no page of any of its spellings (ない, with 無い): when
+    // that entry has one of its spellings, not every word read so (なる is
+    // 成る's, not 生る's). A kanji word Wiktionary has stays there (間 read
+    // あいだ), and so does one written in kanji (当て is no あて).
+    const kanaPage =
+      item.kana === true ||
+      (item.kanaFirst === true &&
+        spellings.every((key) => lemmaRows.all(key).length === 0));
+    if (kanaPage && !spellings.includes(lookupKey(reading))) {
       for (const row of lemmaRows.all(lookupKey(reading))) {
         if (spellings.some((key) => reaches.get(row.id, key)!.n > 0)) take(row);
       }
@@ -145,11 +157,16 @@ export const supplementFirst = (
     return [...rows.values()];
   };
 
-  // Wiktionary's entries a supplement entry took, which no other may take.
-  const taken = new Set<number>();
-  const rest: Array<SupplementEntry> = [];
+  // Wiktionary's entries a supplement item took, which no other may take.
+  const taken = new Map<number, SupplementEntry>();
+  const used = new Set<SupplementEntry>();
+  // The most common first, so it takes the word (sort is stable: then in
+  // the file's order).
+  const byPriority = [...supplement].sort(
+    (a, b) => (b.priority ?? 0) - (a.priority ?? 0),
+  );
   sqlite.transaction(() => {
-    for (const item of supplement) {
+    for (const item of byPriority) {
       // The item's words: its entries by reading.
       const byReading = new Map<string, Array<ImportEntry>>();
       for (const entry of item.entries) {
@@ -199,13 +216,26 @@ export const supplementFirst = (
               : undefined);
           if (own !== undefined) {
             setSenses(own.id, entry);
-            taken.add(own.id);
+            taken.set(own.id, item);
             tally.replaced++;
+          } else if (
+            item.priority === undefined &&
+            word.some(
+              (row) =>
+                row.pos === entry.pos &&
+                taken.has(row.id) &&
+                taken.get(row.id) !== item,
+            )
+          ) {
+            // A rarer word read so: the common one has the senses.
+            continue;
           } else insert(entry, head.lemma, head.id);
         }
       }
-      if (!tookAny) rest.push(item);
+      if (tookAny) used.add(item);
     }
   })();
+  // In the file's order, as the supplement writes them.
+  const rest = supplement.filter((item) => !used.has(item));
   return { rest, tally };
 };
