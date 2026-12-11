@@ -11,6 +11,9 @@ import {
 const sense = (misc: Array<string> = []): JmdictSense => ({
   pos: ["n"],
   misc,
+  field: [],
+  dial: [],
+  info: [],
   glosses: ["x"],
   stagk: [],
   stagr: [],

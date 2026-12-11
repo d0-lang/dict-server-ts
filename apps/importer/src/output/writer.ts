@@ -290,6 +290,8 @@ export const makeWriter = (
     counts,
     writeBatch,
     finish,
+    /** Whether a `lookupKey` is a form of a written entry, in use. */
+    hasForm: store.hasForm,
     reflexiveVerbs: store.reflexiveVerbs,
   };
 };

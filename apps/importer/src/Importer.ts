@@ -30,6 +30,7 @@ import {
   jmdictCreated,
   makeJmdictReader,
   toSupplement,
+  type JmdictEntry,
   type SupplementEntry,
 } from "./source/jmdict.ts";
 import {
@@ -37,6 +38,12 @@ import {
   addPriorities,
   type Priority,
 } from "./source/jmdictPriority.ts";
+import {
+  applySenseDecisions,
+  loadSenseFile,
+  makeSenseTally,
+  type SenseFile,
+} from "./source/jmdictSenses.ts";
 import { parseLine, type WiktextractEntry } from "./source/wiktextract.ts";
 import {
   makeTally,
@@ -106,6 +113,8 @@ export type ImportOptions = {
   readonly frequency?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
+  /** JMdict sense decisions to use instead of `languages/<lang>/senses.tsv` (tests) */
+  readonly senses?: SenseFile;
   /**
    * construction cards' entries to use instead of `languages/<lang>/constructions.toml`
    * (tests); with `grammar` given, there are none unless given here too
@@ -150,12 +159,23 @@ const readEntries = (input: string, langCode: string, tally: Tally) =>
 /**
  * Every JMdict entry that has senses in use, as the writer adds them, and
  * the file's date (`created`), kept in the dictionary's `meta`, and how
- * common its spellings are (`priorities`).
+ * common its spellings are (`priorities`, `kanaUsual`, from every entry as
+ * JMdict has it). An entry with sense decisions (`senses.tsv`) waits for
+ * the whole file and has them applied; a phrase a decision names must be a
+ * word the dictionary will have (a Wiktionary form, `hasForm`, or a JMdict
+ * entry it adds). What became of them is `senses`.
  */
-const readJmdict = (input: string) =>
+const readJmdict = (
+  input: string,
+  decisions: SenseFile | undefined,
+  grammar: ReadonlyArray<GrammarEntry>,
+  hasForm: (key: string) => boolean,
+) =>
   Effect.gen(function* () {
     const read = makeJmdictReader();
-    const entries: Array<SupplementEntry> = [];
+    // In file order: an entry's own, or the entry when it waits.
+    const slots: Array<ReadonlyArray<SupplementEntry> | JmdictEntry> = [];
+    const spellings = new Set<string>();
     const priorities = new Map<string, Array<Priority>>();
     const kanaUsual = new Map<string, boolean>();
     let created: string | undefined;
@@ -167,12 +187,50 @@ const readJmdict = (input: string) =>
           created ??= jmdictCreated(line);
           const entry = read(line);
           if (entry === undefined) return;
-          entries.push(...toSupplement(entry));
           addPriorities(entry, priorities);
           addKanaUsual(entry, kanaUsual);
+          const own = toSupplement(entry);
+          if (decisions === undefined) {
+            slots.push(own);
+            return;
+          }
+          // As the supplement writes them: not a word a stem of which
+          // Wiktionary has (先ずは, with 先ず).
+          for (const word of own) {
+            if (word.stems.some(hasForm)) continue;
+            for (const spelling of word.spellings) spellings.add(spelling);
+          }
+          slots.push(decisions.words.has(entry.seq) ? entry : own);
         }),
       ),
     );
+    const tally = makeSenseTally(decisions);
+    const lines = new Set(
+      grammar.flatMap((entry) => [entry.lemma, ...(entry.forms ?? [])]),
+    );
+    const targets = {
+      phrase: (text: string) => {
+        const key = lookupKey(text);
+        return spellings.has(key) || hasForm(key);
+      },
+      grammar: (word: string) => lines.has(word),
+    };
+    const seen = new Set<string>();
+    const entries = slots.flatMap((slot) => {
+      if (!("seq" in slot)) return slot;
+      seen.add(slot.seq);
+      return toSupplement(
+        applySenseDecisions(
+          slot,
+          decisions?.words.get(slot.seq),
+          targets,
+          tally,
+        ),
+      );
+    });
+    for (const seq of decisions?.words.keys() ?? []) {
+      if (!seen.has(seq)) tally.gone++;
+    }
     if (entries.length === 0 || created === undefined) {
       return yield* Effect.fail(
         new ImportError({
@@ -180,7 +238,13 @@ const readJmdict = (input: string) =>
         }),
       );
     }
-    return { entries, created, priorities, kanaUsual };
+    return {
+      entries,
+      created,
+      priorities,
+      kanaUsual,
+      senses: decisions === undefined ? undefined : tally,
+    };
   });
 
 /**
@@ -342,7 +406,12 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
 
   const jmdict =
     options.jmdict !== undefined && (rules.supplements ?? []).includes("jmdict")
-      ? yield* readJmdict(options.jmdict)
+      ? yield* readJmdict(
+          options.jmdict,
+          options.senses ?? loadSenseFile(rules.code),
+          grammar,
+          writer.hasForm,
+        )
       : undefined;
   const formOf = writer.finish(formOfFallback, jmdict?.entries ?? []);
   const wordCounts =
@@ -426,6 +495,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     supplementEntries: writer.counts.supplementEntries,
     priorityFrequencies,
     kanaSpellings,
+    ...(jmdict?.senses === undefined ? {} : { senseDecisions: jmdict.senses }),
     spellingEntries: writer.counts.spellingEntries,
     topParentGlosses: topParentGlosses(tally),
     fileBytes,
