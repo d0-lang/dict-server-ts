@@ -84,12 +84,16 @@ const elidedHost = (elision: boolean, key: string): string | undefined => {
   return host !== key && /\p{L}/u.test(host) ? host : undefined;
 };
 
-/** The word at `p` of `phrase` can be the context word `key` (`wordMatches`). */
+/**
+ * The word at `p` of `phrase` can be the context word `key` (`wordMatches`);
+ * without `inflected`, only as written.
+ */
 const keyMatches = (
   m: Matcher,
   phrase: Phrase,
   p: number,
   key: string,
+  inflected = true,
 ): boolean => {
   const word = phrase.tokens[p]!;
   if (key === word) return true;
@@ -103,6 +107,11 @@ const keyMatches = (
   if (word === m.reflexive && m.reflexives?.has(key) === true) {
     return true;
   }
+  if (!inflected) return false;
+  if (phrase.noun) {
+    const info = m.info(key);
+    return info.nounLemmas.has(word) || info.adjectiveLemmas.has(word);
+  }
   if (!phrase.verb || !m.info(key).lemmas.has(word)) return false;
   return m.negated || m.info(word).verbLemma;
 };
@@ -111,8 +120,10 @@ const keyMatches = (
  * The word at `p` of `phrase` can stand for the context word at `at`: as
  * written, as a reflexive, or inflected if it is the verb of a verb phrase
  * (`miało miejsce` for `mieć miejsce`), or any word of a negated one
- * (`не имеет значения`). Other words only match the phrase's own forms, so
- * `niczego` doesn't make the interjection `to nic`. The last word may also be
+ * (`не имеет значения`), or a noun or adjective of a noun's
+ * (`moyens de transports` for `moyen de transport`, though its forms list
+ * only `moyens de transport`; see `nounInflected`). Other words only match the phrase's own forms, so `niczego`
+ * doesn't make the interjection `to nic`. The last word may also be
  * merged with the word after it (`à partir du` for `à partir de`, `parce
  * qu'il` for `parce que`), and the first written onto an elided word before
  * it (`j'en ai marre` for `en avoir marre`, `il m'en veut` for `en vouloir`),
@@ -124,15 +135,43 @@ const wordMatches = (
   phrase: Phrase,
   p: number,
   at: number,
+  inflected = true,
 ): boolean => {
   const token = m.tokens[at];
   if (token === undefined) return false;
-  if (keyMatches(m, phrase, p, token.key)) return true;
+  if (keyMatches(m, phrase, p, token.key, inflected)) return true;
   const host =
     p === 0 && phrase.joined[1] !== true
       ? elidedHost(m.elision, token.key)
       : undefined;
-  return host !== undefined && keyMatches(m, phrase, p, host);
+  return host !== undefined && keyMatches(m, phrase, p, host, inflected);
+};
+
+/**
+ * A noun phrase standing in a form its forms lack has a noun among the words
+ * that do (`transports` of `moyens de transports`): an adjective alone is no
+ * such form (`la maggior` is not `la maggiore` "A major"), and the
+ * `inflected` reading of a noun phrase's word takes only nouns and
+ * adjectives (`C'est vivant` is not `être vivant`).
+ */
+const nounInflected = (
+  m: Matcher,
+  phrase: Phrase,
+  placed: ReadonlyArray<number>,
+): boolean => {
+  const changed = placed.flatMap((at, p) =>
+    wordMatches(m, phrase, p, at, false) ? [] : [p],
+  );
+  return (
+    changed.length === 0 ||
+    changed.some((p) => {
+      const key = m.tokens[placed[p]!]!.key;
+      const host = p === 0 ? elidedHost(m.elision, key) : undefined;
+      return [key, ...(host === undefined ? [] : [host])].some((form) =>
+        m.info(form).nounLemmas.has(phrase.tokens[p]!),
+      );
+    })
+  );
 };
 
 /**
@@ -414,6 +453,7 @@ const placePhrase = (
   const match = placeWords(m, phrase, clicked);
   if (
     match === undefined ||
+    (phrase.noun && !nounInflected(m, phrase, match.placed)) ||
     !reflexivesAgree(m, phrase, match.placed) ||
     climbsToInfinitive(m, phrase, match)
   ) {
@@ -730,18 +770,25 @@ export const phraseEntryIds = (
       }
     }
   }
+  // Two forms of one entry (`paesi in via di sviluppo` and, by its noun's
+  // form, `paese in via di sviluppo`) take one place.
+  const kept: Array<PhraseMatch> = [];
+  const taken = new Set<number>();
+  for (const match of [...matches.values()].sort(rank)) {
+    if (kept.length === MAX_PHRASES) break;
+    if (match.phrase.entryIds.every((id) => taken.has(id))) continue;
+    kept.push(match);
+    for (const id of match.phrase.entryIds) taken.add(id);
+  }
   return uniqueHits(
-    [...matches.values()]
-      .sort(rank)
-      .slice(0, MAX_PHRASES)
-      .flatMap((match) =>
-        match.phrase.entryIds.map((id) => ({
-          id,
-          tokens: match.placed,
-          ...(match.after === true ? { after: true } : {}),
-          ...(match.impersonal === true ? { impersonal: true } : {}),
-        })),
-      ),
+    kept.flatMap((match) =>
+      match.phrase.entryIds.map((id) => ({
+        id,
+        tokens: match.placed,
+        ...(match.after === true ? { after: true } : {}),
+        ...(match.impersonal === true ? { impersonal: true } : {}),
+      })),
+    ),
   );
 };
 

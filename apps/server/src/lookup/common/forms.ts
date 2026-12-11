@@ -20,6 +20,10 @@ const CONTENT_POS: ReadonlySet<UdPos> = new Set([
 export type TokenInfo = {
   /** `lookupKey` of every lemma this form belongs to. */
   readonly lemmas: ReadonlySet<string>;
+  /** Of those, the lemmas of nouns, which the form may be (`transport` of `transports`). */
+  readonly nounLemmas: ReadonlySet<string>;
+  /** Of those, the lemmas of adjectives. */
+  readonly adjectiveLemmas: ReadonlySet<string>;
   /** The form's best reading, ranked as lookups rank, is a content word. */
   readonly content: boolean;
   /** The form is itself the lemma of a verb, so it can be a phrase's verb. */
@@ -153,6 +157,14 @@ const isInfinitive = (rows: ReadonlyArray<FormRow>, key: string): boolean =>
       row.sourcePos !== GRAMMAR_SOURCE_POS,
   );
 
+const lemmasOf = (
+  rows: ReadonlyArray<FormRow>,
+  pos: UdPos,
+): ReadonlySet<string> =>
+  new Set(
+    rows.flatMap((row) => (row.pos === pos ? [lookupKey(row.lemma)] : [])),
+  );
+
 /** `TokenInfo` per word and capitalisation, cached for one lookup. */
 export const tokenInfos = (db: DictionaryDb) => {
   const cache = new Map<string, TokenInfo>();
@@ -166,6 +178,8 @@ export const tokenInfos = (db: DictionaryDb) => {
       const rows = formRows(db, key, wordClass);
       info = {
         lemmas: new Set(rows.map((row) => lookupKey(row.lemma))),
+        nounLemmas: lemmasOf(rows, "NOUN"),
+        adjectiveLemmas: lemmasOf(rows, "ADJ"),
         content: rows[0] !== undefined && CONTENT_POS.has(rows[0].pos),
         verbLemma: rows.some(
           (row) =>

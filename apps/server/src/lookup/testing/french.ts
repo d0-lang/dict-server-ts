@@ -47,6 +47,9 @@ export const french = dictionary([
     ["moyens de transport"],
     ["means of transport"],
   ],
+  // A noun phrase whose words are an article and an adjective's form.
+  ["majeur", "ADJ", ["majeure"], ["major"]],
+  ["la majeur", "NOUN", [], ["A major"]],
   ["celle-là", "PRON", [], ["that one (feminine)"]],
   ["ceux-là", "PRON", [], ["those ones"]],
   ["avoir", "VERB", ["a", "ai"], ["to have"]],
