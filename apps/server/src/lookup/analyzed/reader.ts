@@ -167,7 +167,8 @@ export const analyzedReader: Reader = {
     const plain = ownEntries(db, language, word);
     if (plain.entries.length > 0) {
       // The endings fused into it (`빠른`: `빠르다`, then `-ㄴ`), which the
-      // analyzer reads in it.
+      // analyzer reads in it; only a language with spaces has them.
+      if (language.context.analyzer?.spacedWords !== true) return plain;
       const click = clickOf(db, word, word, language);
       return click === undefined ? plain : withFusedEndings(click, plain);
     }
