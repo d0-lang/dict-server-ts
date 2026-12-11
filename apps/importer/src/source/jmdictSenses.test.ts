@@ -22,8 +22,8 @@ const sense = (...glosses: Array<string>): JmdictSense => ({
 // 上がる, shortened.
 const agaru: JmdictEntry = {
   seq: "1352290",
-  kanji: [{ text: "上がる", info: [] }],
-  readings: [{ text: "あがる", noKanji: false, restr: [], info: [] }],
+  kanji: [{ text: "上がる", info: [], pri: [] }],
+  readings: [{ text: "あがる", noKanji: false, restr: [], info: [], pri: [] }],
   senses: [
     sense("to rise", "to go up"),
     sense("to enter (a school)"),
@@ -158,7 +158,7 @@ describe("applySenseDecisions", () => {
     // Sense 1 holds for 上がる only; sense 2 for 揚がる too.
     const two = {
       ...agaru,
-      kanji: [...agaru.kanji, { text: "揚がる", info: [] }],
+      kanji: [...agaru.kanji, { text: "揚がる", info: [], pri: [] }],
       senses: [
         { ...sense("to rise"), stagk: ["上がる"] },
         ...agaru.senses.slice(1),

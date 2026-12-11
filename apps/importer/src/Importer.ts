@@ -19,6 +19,10 @@ import {
   publish,
 } from "./output/finalize.ts";
 import { addFrequencies } from "./output/frequency.ts";
+import {
+  addPriorityFrequencies,
+  rankKanaSpellings,
+} from "./output/jmdictRanking.ts";
 import { makeWriter } from "./output/writer.ts";
 import { readWordCounts } from "./source/frequencyWords.ts";
 import { isUrl, openInput } from "./source/input.ts";
@@ -29,6 +33,11 @@ import {
   type JmdictEntry,
   type SupplementEntry,
 } from "./source/jmdict.ts";
+import {
+  addKanaUsual,
+  addPriorities,
+  type Priority,
+} from "./source/jmdictPriority.ts";
 import {
   applySenseDecisions,
   loadSenseFile,
@@ -149,11 +158,12 @@ const readEntries = (input: string, langCode: string, tally: Tally) =>
 
 /**
  * Every JMdict entry that has senses in use, as the writer adds them, and
- * the file's date (`created`), kept in the dictionary's `meta`. An entry with
- * sense decisions (`senses.tsv`) waits for the whole file and has them
- * applied; a phrase a decision names must be a word the dictionary will have
- * (a Wiktionary form, `hasForm`, or a JMdict entry it adds). What became of
- * them is `senses`.
+ * the file's date (`created`), kept in the dictionary's `meta`, and how
+ * common its spellings are (`priorities`, `kanaUsual`, from every entry as
+ * JMdict has it). An entry with sense decisions (`senses.tsv`) waits for
+ * the whole file and has them applied; a phrase a decision names must be a
+ * word the dictionary will have (a Wiktionary form, `hasForm`, or a JMdict
+ * entry it adds). What became of them is `senses`.
  */
 const readJmdict = (
   input: string,
@@ -166,6 +176,8 @@ const readJmdict = (
     // In file order: an entry's own, or the entry when it waits.
     const slots: Array<ReadonlyArray<SupplementEntry> | JmdictEntry> = [];
     const spellings = new Set<string>();
+    const priorities = new Map<string, Array<Priority>>();
+    const kanaUsual = new Map<string, boolean>();
     let created: string | undefined;
     yield* openInput(input).pipe(
       Stream.decodeText(),
@@ -175,6 +187,8 @@ const readJmdict = (
           created ??= jmdictCreated(line);
           const entry = read(line);
           if (entry === undefined) return;
+          addPriorities(entry, priorities);
+          addKanaUsual(entry, kanaUsual);
           const own = toSupplement(entry);
           if (decisions === undefined) {
             slots.push(own);
@@ -227,6 +241,8 @@ const readJmdict = (
     return {
       entries,
       created,
+      priorities,
+      kanaUsual,
       senses: decisions === undefined ? undefined : tally,
     };
   });
@@ -406,6 +422,15 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
   if (wordCounts !== undefined) {
     addFrequencies(db.$client, wordCounts.counts, writer.reflexiveVerbs);
   }
+  // Without word counts, JMdict's own say how common a word is.
+  const priorityFrequencies =
+    wordCounts === undefined && jmdict !== undefined
+      ? addPriorityFrequencies(db.$client, jmdict.priorities)
+      : 0;
+  const kanaSpellings =
+    jmdict === undefined
+      ? 0
+      : rankKanaSpellings(db.$client, jmdict.kanaUsual, jmdict.priorities);
   const forms = countForms(db.$client);
   finalizeDatabase(db.$client, {
     schema_version: String(SCHEMA_VERSION),
@@ -468,6 +493,8 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     unspacedAbbreviations: writer.counts.unspacedAbbreviations,
     redirectForms: writer.counts.redirectForms,
     supplementEntries: writer.counts.supplementEntries,
+    priorityFrequencies,
+    kanaSpellings,
     ...(jmdict?.senses === undefined ? {} : { senseDecisions: jmdict.senses }),
     spellingEntries: writer.counts.spellingEntries,
     topParentGlosses: topParentGlosses(tally),

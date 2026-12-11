@@ -17,6 +17,8 @@ export type JmdictKanji = {
   readonly text: string;
   /** `ke_inf` codes: `iK` irregular, `oK` out of date, `rK` rare, `sK` search-only. */
   readonly info: ReadonlyArray<string>;
+  /** `ke_pri`: how common the spelling is (`news1`, `ichi1`, `nf12`). */
+  readonly pri: ReadonlyArray<string>;
 };
 
 export type JmdictReading = {
@@ -26,6 +28,8 @@ export type JmdictReading = {
   /** `re_restr`: the kanji spellings it reads, when only some. */
   readonly restr: ReadonlyArray<string>;
   readonly info: ReadonlyArray<string>;
+  /** `re_pri`: how common the reading is. */
+  readonly pri: ReadonlyArray<string>;
 };
 
 export type JmdictSense = {
@@ -80,13 +84,14 @@ export const makeJmdictReader = () => {
   let kanji: Array<JmdictKanji> = [];
   let readings: Array<JmdictReading> = [];
   let senses: Array<JmdictSense> = [];
-  let k: { text: string; info: Array<string> } | undefined;
+  let k: { text: string; info: Array<string>; pri: Array<string> } | undefined;
   let r:
     | {
         text: string;
         noKanji: boolean;
         restr: Array<string>;
         info: Array<string>;
+        pri: Array<string>;
       }
     | undefined;
   let s:
@@ -114,14 +119,14 @@ export const makeJmdictReader = () => {
         lastPos = [];
         return undefined;
       case "<k_ele>":
-        k = { text: "", info: [] };
+        k = { text: "", info: [], pri: [] };
         return undefined;
       case "</k_ele>":
         if (k !== undefined && k.text !== "") kanji.push(k);
         k = undefined;
         return undefined;
       case "<r_ele>":
-        r = { text: "", noKanji: false, restr: [], info: [] };
+        r = { text: "", noKanji: false, restr: [], info: [], pri: [] };
         return undefined;
       case "</r_ele>":
         if (r !== undefined && r.text !== "") readings.push(r);
@@ -167,6 +172,9 @@ export const makeJmdictReader = () => {
       case "ke_inf":
         k?.info.push(code(body));
         break;
+      case "ke_pri":
+        k?.pri.push(text);
+        break;
       case "reb":
         if (r !== undefined) r.text = text;
         break;
@@ -175,6 +183,9 @@ export const makeJmdictReader = () => {
         break;
       case "re_inf":
         r?.info.push(code(body));
+        break;
+      case "re_pri":
+        r?.pri.push(text);
         break;
       case "pos":
         s?.pos.push(code(body));

@@ -20,8 +20,8 @@ const sense = (
 
 const te: JmdictEntry = {
   seq: "1327190",
-  kanji: [{ text: "手", info: [] }],
-  readings: [{ text: "て", noKanji: false, restr: [], info: [] }],
+  kanji: [{ text: "手", info: [], pri: [] }],
+  readings: [{ text: "て", noKanji: false, restr: [], info: [], pri: [] }],
   senses: [
     sense(["hand", "arm"]),
     sense(["handle"], { misc: ["obs"] }), // out of use: never asked
