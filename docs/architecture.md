@@ -28,6 +28,7 @@ A reader (`common/reader.ts`) reads a word alone and in its sentence. The two ne
 3. `OWN_STEPS`: the words around it reorder them (`neighbours.ts`: `je passe` opens on `passer`) or narrow their case (`prepositionCase.ts`: `у брата`).
 4. `hits.ts`: the features that find entries the sentence adds, in the order they show: construction cards, phrases, abbreviations, hyphen-joined words, separable verbs. An entry an earlier feature found is not found again.
 5. `place.ts`: those go before the own entries (or after them, for an impersonal reflexive), and duplicates go.
+6. `hyphenSplit.ts`: a hyphen-joined word written onto an elided word, found from a piece of it (`midi` of `l'après-midi`), is split as the whole word: `l'` + `après-midi`.
 
 **`analyzed/reader.ts`**: `analyzer/` cuts the sentence into morphemes (`analyzer.ts`: the backend, Lindera, Kiwi or the dictionary's own words, then variants, kana verbs, rereading), `click.ts` finds the word around the clicked piece, and `STEPS` are tried in order until one answers: phrase, construction, known piece, number, single word, across words, piece in a word, the word around. The answer's parts come from `parts/`.
 
