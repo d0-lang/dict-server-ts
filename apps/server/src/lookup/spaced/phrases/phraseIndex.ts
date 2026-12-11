@@ -21,6 +21,8 @@ export type Phrase = {
   readonly verbEntry: boolean;
   /** Every entry is an interjection, which only means that as a clause of its own. */
   readonly interjection: boolean;
+  /** Every entry is a noun, whose words may stand in any of their forms (`moyens de transports`). */
+  readonly noun: boolean;
   /** Its place in the index: each list holds its phrases in this order. */
   readonly order: number;
 };
@@ -83,6 +85,7 @@ export const phraseIndex = (
       verb: boolean;
       verbEntry: boolean;
       interjection: boolean;
+      noun: boolean;
     }
   >();
   for (const row of rows) {
@@ -91,6 +94,7 @@ export const phraseIndex = (
       verb: false,
       verbEntry: false,
       interjection: true,
+      noun: true,
     };
     phrase.ids.push(row.id);
     phrase.verbEntry ||= row.pos === "VERB";
@@ -100,11 +104,12 @@ export const phraseIndex = (
         row.sourcePos === "phrase" &&
         tokenize(row.form, locale).some((token) => verbLemmas.has(token.key)));
     phrase.interjection &&= row.pos === "INTJ";
+    phrase.noun &&= row.pos === "NOUN";
     byForm.set(row.form, phrase);
   }
   const byWord = new Map<string, Array<Phrase>>();
   const phrases: Array<Phrase> = [];
-  for (const [form, { ids, verb, verbEntry, interjection }] of byForm) {
+  for (const [form, { ids, verb, verbEntry, interjection, noun }] of byForm) {
     const tokens = tokenize(form, locale);
     if (tokens.length < 2) continue;
     const phrase: Phrase = {
@@ -115,6 +120,7 @@ export const phraseIndex = (
       verb,
       verbEntry,
       interjection,
+      noun,
       order: phrases.length,
     };
     phrases.push(phrase);

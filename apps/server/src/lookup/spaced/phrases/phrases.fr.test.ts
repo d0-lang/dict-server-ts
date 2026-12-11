@@ -193,3 +193,22 @@ describe("reflexive verbs", () => {
     );
   });
 });
+
+describe("noun phrases", () => {
+  it("match with a word in a form the phrase's forms lack", () => {
+    for (const word of ["moyens", "transports"]) {
+      assert.deepStrictEqual(
+        lemmas(french, "fr_en", word, "Les moyens de transports.")[0],
+        "moyen de transport",
+      );
+    }
+  });
+
+  it("need a noun among the words in another form", () => {
+    // `majeure` is the adjective's form: `la majeure` is no `la majeur`.
+    assert.notInclude(
+      lemmas(french, "fr_en", "majeure", "Il remplit la majeure partie."),
+      "la majeur",
+    );
+  });
+});
