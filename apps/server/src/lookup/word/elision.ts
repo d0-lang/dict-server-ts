@@ -8,7 +8,7 @@ import {
 } from "../common/entries.ts";
 
 /** The apostrophes texts write after an elided word (`l'`, `l’`). */
-const APOSTROPHE = /['‘’ʼ]/u;
+export const APOSTROPHE = /['‘’ʼ]/u;
 
 /** A gloss that only names a contraction's parts: `que + on`, `se + est (… of être)`. */
 const PARTS_GLOSS = /^[\p{L}'’-]+ \+ [\p{L}'’-]+(?: \(.*\))?$/u;

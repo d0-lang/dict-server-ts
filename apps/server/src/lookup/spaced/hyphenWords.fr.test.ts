@@ -39,3 +39,25 @@ describe("hyphen-joined words after an elided word", () => {
     }
   });
 });
+
+describe("a hyphen-joined word written onto an elided word", () => {
+  it("is split as a whole, from either piece", () => {
+    for (const word of ["l'après", "midi"]) {
+      const { entries, segments } = lookupWord(
+        french,
+        languageOf("fr_en"),
+        word,
+        "Il dort l'après-midi.",
+        1,
+      );
+      assert.deepStrictEqual(entries[0]?.match, ["l'après-midi"]);
+      assert.deepStrictEqual(
+        segments?.map(
+          (segment) =>
+            `${segment.text}: ${(segment.entries ?? []).map((i) => entries[i]!.lemma)[0]}`,
+        ),
+        ["l': le", "après-midi: après-midi"],
+      );
+    }
+  });
+});
