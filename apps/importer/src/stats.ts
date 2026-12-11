@@ -66,6 +66,11 @@ export type ImportStats = {
   readonly redirectForms: number;
   /** Entries a supplement (JMdict) added for words Wiktionary lacks. */
   readonly supplementEntries: number;
+  /** With `supplementFirst`: Wiktionary entries given JMdict's senses, and JMdict entries added. */
+  readonly supplementFirst?: {
+    readonly replaced: number;
+    readonly added: number;
+  };
   /** Entries given a frequency from JMdict's priority tags, without word counts. */
   readonly priorityFrequencies: number;
   /** Common kanji words' kana spellings ranked as the word itself (JMdict `uk`). */

@@ -493,6 +493,9 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     unspacedAbbreviations: writer.counts.unspacedAbbreviations,
     redirectForms: writer.counts.redirectForms,
     supplementEntries: writer.counts.supplementEntries,
+    ...(writer.counts.supplementFirst === undefined
+      ? {}
+      : { supplementFirst: writer.counts.supplementFirst }),
     priorityFrequencies,
     kanaSpellings,
     ...(jmdict?.senses === undefined ? {} : { senseDecisions: jmdict.senses }),

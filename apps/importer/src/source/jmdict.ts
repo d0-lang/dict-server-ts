@@ -348,6 +348,8 @@ export type SupplementEntry = {
   readonly stems: ReadonlyArray<string>;
   /** One per part of speech, the headword's other spellings as `forms`. */
   readonly entries: ReadonlyArray<ImportEntry>;
+  /** Written in kana as a rule (`writtenInKana`): Wiktionary may have it under its kana. */
+  readonly kana?: boolean;
 };
 
 const KATAKANA = /[\p{Script=Katakana}ー]/u;
@@ -567,6 +569,7 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
     ],
     stems,
     entries,
+    kana: writtenInKana(entry),
   };
 };
 

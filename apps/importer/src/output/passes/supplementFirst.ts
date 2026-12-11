@@ -1,0 +1,211 @@
+import { hasKanji } from "@dict/core/kana";
+import { caseClass, lookupKey } from "@dict/core/lookupKey";
+import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
+import type { SupplementEntry } from "../../source/jmdict.ts";
+import type { ImportEntry } from "../../transform/types.ts";
+import type { EntryStore } from "../store.ts";
+
+/** What `supplementFirst` did, for the import's summary. */
+export type SupplementFirstTally = {
+  /** Wiktionary entries whose senses the supplement's replaced. */
+  replaced: number;
+  /** Supplement entries added: a part of speech Wiktionary lacks, or a word spelled like one of its words but read otherwise. */
+  added: number;
+};
+
+type Row = {
+  readonly id: number;
+  readonly lemma: string;
+  readonly pos: string;
+  readonly readings: string | null;
+};
+
+/**
+ * Parts of speech left as Wiktionary has them: the supplement leaves a kana
+ * word's particles and auxiliaries out (`convert`), and the grammar file
+ * replaces Wiktionary's function words.
+ */
+const FUNCTION_POS = new Set([
+  "PART",
+  "AUX",
+  "ADP",
+  "CCONJ",
+  "SCONJ",
+  "DET",
+  "PRON",
+]);
+
+const readingOf = (entry: ImportEntry): string =>
+  entry.pronunciations.find((p) => p.kind === "reading")?.value ?? entry.lemma;
+
+/**
+ * The supplement (JMdict) as the main source (`import.supplementFirst`):
+ * for a word both have, by spelling and reading, the supplement's senses
+ * replace Wiktionary's. Wiktionary's entry keeps its headword (ありがとう,
+ * not 有り難う), forms, pronunciations, grammar and page; the supplement's
+ * page is added. A part of speech only the supplement gives the word is a
+ * new entry under that headword; one only Wiktionary gives stays as it is
+ * (names, suffixes, a kana page's verb: dropping them lost more than it
+ * cut), and so do function words, which the grammar file replaces. A word
+ * spelled like one of Wiktionary's but read otherwise (上手 read うわて) is
+ * added too. Returns the supplement's items it took no word of, for
+ * `writeSupplement`.
+ */
+export const supplementFirst = (
+  store: EntryStore,
+  supplement: ReadonlyArray<SupplementEntry>,
+): {
+  readonly rest: ReadonlyArray<SupplementEntry>;
+  readonly tally: SupplementFirstTally;
+} => {
+  const { sqlite } = store;
+  const tally: SupplementFirstTally = { replaced: 0, added: 0 };
+  const lemmaRows = sqlite.query<Row, [string]>(
+    `SELECT e.id, e.lemma, e.pos,
+       (SELECT group_concat(p.value, char(9)) FROM pronunciations p
+        WHERE p.entry_id = e.id AND p.kind = 'reading') AS readings
+     FROM forms f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ? AND f.source = ${FormSource.Lemma}
+       AND e.source_pos <> '${GRAMMAR_SOURCE_POS}'
+       AND e.id NOT IN (SELECT id FROM out_of_use)
+     ORDER BY e.id`,
+  );
+  const deleteSenses = sqlite.prepare("DELETE FROM senses WHERE entry_id = ?");
+  const insertSense = sqlite.prepare(
+    "INSERT INTO senses (entry_id, idx, glosses) VALUES (?, ?, ?)",
+  );
+  const reaches = sqlite.query<{ n: number }, [number, string]>(
+    "SELECT count(*) AS n FROM forms WHERE entry_id = ? AND form = ?",
+  );
+  const copyProns = sqlite.prepare(
+    `INSERT INTO pronunciations (entry_id, idx, kind, value)
+     SELECT ?1, idx, kind, value FROM pronunciations WHERE entry_id = ?2`,
+  );
+
+  const setSenses = (id: number, entry: ImportEntry) => {
+    deleteSenses.run(id);
+    entry.senses.forEach((sense, i) =>
+      insertSense.run(id, i, JSON.stringify(sense.glosses)),
+    );
+    store.addPages(id, [entry.page]);
+  };
+  /** A supplement entry of its own, under `lemma`, with `prons` from an entry of its word. */
+  const insert = (entry: ImportEntry, lemma: string, prons?: number) => {
+    const id = store.nextId();
+    store.insertEntry.run(
+      id,
+      lemma,
+      entry.pos,
+      entry.sourcePos,
+      entry.etymology,
+      caseClass(lemma),
+      entry.features ?? null,
+      JSON.stringify([entry.page]),
+    );
+    entry.senses.forEach((sense, i) =>
+      insertSense.run(id, i, JSON.stringify(sense.glosses)),
+    );
+    if (prons !== undefined) copyProns.run(id, prons);
+    else {
+      entry.pronunciations.forEach((p, i) =>
+        store.insertPron.run(id, i, p.kind, p.value),
+      );
+    }
+    store.insertForm.run(lookupKey(lemma), id, FormSource.Lemma);
+    for (const form of [lookupKey(entry.lemma), ...entry.forms]) {
+      store.insertForm.run(form, id, FormSource.Inflection);
+    }
+    store.counts.entries++;
+    tally.added++;
+    return id;
+  };
+
+  /** Wiktionary entries an entry of the supplement is: spelled and read alike. */
+  const wordOf = (item: SupplementEntry, entry: ImportEntry) => {
+    const reading = readingOf(entry);
+    const spellings = [lookupKey(entry.lemma), ...entry.forms];
+    const rows = new Map<number, Row>();
+    const take = (row: Row) => {
+      const read = row.readings?.split("\t") ?? [];
+      const same =
+        read.length > 0
+          ? read.includes(reading)
+          : lookupKey(row.lemma) === lookupKey(reading);
+      if (same) rows.set(row.id, row);
+    };
+    for (const key of spellings) lemmaRows.all(key).forEach(take);
+    // A word written in kana as a rule may be Wiktionary's under its kana
+    // (ありがとう, with 有り難う): when that entry has one of its spellings,
+    // not every word read so (なる is 成る's, not 生る's).
+    if (item.kana === true && !spellings.includes(lookupKey(reading))) {
+      for (const row of lemmaRows.all(lookupKey(reading))) {
+        if (spellings.some((key) => reaches.get(row.id, key)!.n > 0)) take(row);
+      }
+    }
+    return [...rows.values()];
+  };
+
+  // Wiktionary's entries a supplement entry took, which no other may take.
+  const taken = new Set<number>();
+  const rest: Array<SupplementEntry> = [];
+  sqlite.transaction(() => {
+    for (const item of supplement) {
+      // The item's words: its entries by reading.
+      const byReading = new Map<string, Array<ImportEntry>>();
+      for (const entry of item.entries) {
+        const reading = readingOf(entry);
+        byReading.set(reading, [...(byReading.get(reading) ?? []), entry]);
+      }
+      let tookAny = false;
+      for (const entries of byReading.values()) {
+        const rows = new Map<number, Row>();
+        for (const entry of entries) {
+          for (const row of wordOf(item, entry)) rows.set(row.id, row);
+        }
+        const word = [...rows.values()];
+        if (word.length === 0) {
+          // Spelled in kanji like a Wiktionary word but read otherwise: its
+          // own word (様 read さま "Mr", by 様 read よう "way"). A kana word
+          // Wiktionary spells otherwise stays its (じゃ for じゃあ).
+          const spelled = entries.some((entry) =>
+            [lookupKey(entry.lemma), ...entry.forms].some(
+              (key) => hasKanji(key) && lemmaRows.all(key).length > 0,
+            ),
+          );
+          if (spelled) {
+            for (const entry of entries) insert(entry, entry.lemma);
+            tookAny = true;
+          }
+          continue;
+        }
+        tookAny = true;
+        // Function words stay Wiktionary's.
+        const free = word.filter(
+          (row) => !taken.has(row.id) && !FUNCTION_POS.has(row.pos),
+        );
+        const head = word[0]!;
+        for (const entry of entries) {
+          if (
+            FUNCTION_POS.has(entry.pos) &&
+            word.some((row) => row.pos === entry.pos)
+          ) {
+            continue;
+          }
+          const own =
+            free.find((row) => row.pos === entry.pos && !taken.has(row.id)) ??
+            // The supplement has no names: its noun is Wiktionary's (東京).
+            (entry.pos === "NOUN"
+              ? free.find((row) => row.pos === "PROPN" && !taken.has(row.id))
+              : undefined);
+          if (own !== undefined) {
+            setSenses(own.id, entry);
+            taken.add(own.id);
+            tally.replaced++;
+          } else insert(entry, head.lemma, head.id);
+        }
+      }
+      if (!tookAny) rest.push(item);
+    }
+  })();
+  return { rest, tally };
+};
