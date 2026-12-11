@@ -19,6 +19,10 @@ import {
   publish,
 } from "./output/finalize.ts";
 import { addFrequencies } from "./output/frequency.ts";
+import {
+  addPriorityFrequencies,
+  rankKanaSpellings,
+} from "./output/jmdictRanking.ts";
 import { makeWriter } from "./output/writer.ts";
 import { readWordCounts } from "./source/frequencyWords.ts";
 import { isUrl, openInput } from "./source/input.ts";
@@ -28,6 +32,11 @@ import {
   toSupplement,
   type SupplementEntry,
 } from "./source/jmdict.ts";
+import {
+  addKanaUsual,
+  addPriorities,
+  type Priority,
+} from "./source/jmdictPriority.ts";
 import { parseLine, type WiktextractEntry } from "./source/wiktextract.ts";
 import {
   makeTally,
@@ -140,12 +149,15 @@ const readEntries = (input: string, langCode: string, tally: Tally) =>
 
 /**
  * Every JMdict entry that has senses in use, as the writer adds them, and
- * the file's date (`created`), kept in the dictionary's `meta`.
+ * the file's date (`created`), kept in the dictionary's `meta`, and how
+ * common its spellings are (`priorities`).
  */
 const readJmdict = (input: string) =>
   Effect.gen(function* () {
     const read = makeJmdictReader();
     const entries: Array<SupplementEntry> = [];
+    const priorities = new Map<string, Array<Priority>>();
+    const kanaUsual = new Map<string, boolean>();
     let created: string | undefined;
     yield* openInput(input).pipe(
       Stream.decodeText(),
@@ -156,6 +168,8 @@ const readJmdict = (input: string) =>
           const entry = read(line);
           if (entry === undefined) return;
           entries.push(...toSupplement(entry));
+          addPriorities(entry, priorities);
+          addKanaUsual(entry, kanaUsual);
         }),
       ),
     );
@@ -166,7 +180,7 @@ const readJmdict = (input: string) =>
         }),
       );
     }
-    return { entries, created };
+    return { entries, created, priorities, kanaUsual };
   });
 
 /**
@@ -339,6 +353,15 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
   if (wordCounts !== undefined) {
     addFrequencies(db.$client, wordCounts.counts, writer.reflexiveVerbs);
   }
+  // Without word counts, JMdict's own say how common a word is.
+  const priorityFrequencies =
+    wordCounts === undefined && jmdict !== undefined
+      ? addPriorityFrequencies(db.$client, jmdict.priorities)
+      : 0;
+  const kanaSpellings =
+    jmdict === undefined
+      ? 0
+      : rankKanaSpellings(db.$client, jmdict.kanaUsual, jmdict.priorities);
   const forms = countForms(db.$client);
   finalizeDatabase(db.$client, {
     schema_version: String(SCHEMA_VERSION),
@@ -401,6 +424,8 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     unspacedAbbreviations: writer.counts.unspacedAbbreviations,
     redirectForms: writer.counts.redirectForms,
     supplementEntries: writer.counts.supplementEntries,
+    priorityFrequencies,
+    kanaSpellings,
     spellingEntries: writer.counts.spellingEntries,
     topParentGlosses: topParentGlosses(tally),
     fileBytes,

@@ -65,6 +65,10 @@ export type ImportStats = {
   readonly redirectForms: number;
   /** Entries a supplement (JMdict) added for words Wiktionary lacks. */
   readonly supplementEntries: number;
+  /** Entries given a frequency from JMdict's priority tags, without word counts. */
+  readonly priorityFrequencies: number;
+  /** Common kanji words' kana spellings ranked as the word itself (JMdict `uk`). */
+  readonly kanaSpellings: number;
   /** Entries for a spelling a kana word's sense notes name (採る of とる). */
   readonly spellingEntries: number;
   /** Most repeated parent glosses across words, to spot new templates by eye. */
