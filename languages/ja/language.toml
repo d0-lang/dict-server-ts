@@ -23,6 +23,10 @@ formlessPos = ["suffix"]
 # Classical conjugation tables: a suffix the grammar file lists still indexes
 # none of its Classical forms (ず's table spells な, に, ね, ぬ).
 historicalTables = ["ja-conj-bungo"]
+# JMdict's senses replace Wiktionary's for a word both have (judged better
+# on the corpus and the anime bench: #207); Wiktionary keeps the headword,
+# forms, names and function words.
+supplementFirst = true
 # する-verbs: Wiktionary writes the verb on the noun's page (提供), and a
 # reader learns 提供する.
 lemmaSuffixes = { "ja-verb-suru" = "する" }
