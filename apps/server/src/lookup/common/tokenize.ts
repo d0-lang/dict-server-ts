@@ -25,7 +25,7 @@ export type Token = {
 const CLAUSE_BREAK = /[.!?;:,()[\]{}"„“”«»‹›–—]/u;
 
 /** A hyphen joining two words with no space, which the segmenter splits apart. */
-const JOINING_HYPHEN = /^[-\u2010\u2011]$/u;
+export const JOINING_HYPHEN = /^[-\u2010\u2011]$/u;
 
 /** A period inside an abbreviation (`т.д.`, `z. B.`): with no space, or one. */
 const ABBREVIATION_PERIOD = /^\. ?$/u;

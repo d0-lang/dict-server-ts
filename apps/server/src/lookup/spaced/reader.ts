@@ -4,6 +4,7 @@ import { ownEntries } from "../word/ownEntries.ts";
 import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
 import { placeHits } from "./place.ts";
+import { hyphenWordSplit } from "./hyphenSplit.ts";
 import { phraseFormResult } from "./phraseForms.ts";
 import { narrowedByPreposition } from "./prepositionCase.ts";
 import { capitalsOf, type Sentence, sentenceOf } from "./sentence.ts";
@@ -39,6 +40,8 @@ const ownOrPhrase = (...args: Parameters<typeof ownEntries>): LookupResult => {
  * and narrowed by the words around it (`OWN_STEPS`); then what the sentence
  * adds, found by the features in `hits.ts` (cards, phrases, abbreviations,
  * hyphen-joined words, separable verbs), placed around them (`place.ts`).
+ * A hyphen-joined word written onto an elided word is split as a whole
+ * (`hyphenSplit.ts`).
  */
 export const spacedReader: Reader = {
   alone: ({ db, language, word }) => ownOrPhrase(db, language, word),
@@ -48,6 +51,6 @@ export const spacedReader: Reader = {
       (result, step) => step(s, result),
       ownOrPhrase(s.db, s.language, s.word, capitalsOf(s)),
     );
-    return placeHits(s, own, collectHits(s));
+    return hyphenWordSplit(s, placeHits(s, own, collectHits(s)));
   },
 };
