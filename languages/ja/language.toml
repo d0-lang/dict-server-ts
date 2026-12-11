@@ -87,6 +87,11 @@ prefixes = ["接頭辞"]
 # which Wiktionary may lack: then it is the two verbs it has, 住み|着い
 # (住む, 着く).
 compoundVerbs = ["動詞"]
+# A verb right after the head may make a word the dictionary has that
+# UniDic splits: the head with the verb's base form is looked up first, so
+# 走り|かけ|た is 走り掛ける, and a する-noun with its する is the verb
+# (心配|すん|な is 心配する "to worry", before the noun and adjective 心配).
+stemSuffixes = ["動詞"]
 # Suffixes make a new word (機械|屋 "mechanic", 国際|的 "international"): one
 # without an entry is shown by its parts, not as the word before the suffix.
 suffixes = ["接尾辞"]

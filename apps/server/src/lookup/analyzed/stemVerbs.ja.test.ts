@@ -4,7 +4,8 @@ import { dictionary, languageOf } from "../testing/dictionary.ts";
 
 /**
  * A verb joined to another verb's stem (`書き|かけ|た`) adds to it: shown by
- * its hyphenated grammar line (`-かける`), which a verb alone never shows.
+ * its hyphenated grammar line (`-かける`), which a verb alone never shows,
+ * then by its own entries.
  */
 describe("a verb after a verb's stem", () => {
   const words = dictionary([
@@ -15,8 +16,8 @@ describe("a verb after a verb's stem", () => {
     ["止まる", "VERB", ["止まり"], ["to stop"]],
     ["掛ける", "VERB", ["かける", "かけ"], ["to hang"]],
     ["掛かる", "VERB", ["かかる", "かかっ"], ["to hang"]],
-    ["食べ掛ける", "VERB", ["食べかける"], ["to start eating"]],
-    ["食べる", "VERB", ["食べ"], ["to eat"]],
+    ["走り掛ける", "VERB", ["走りかける"], ["to start running"]],
+    ["走る", "VERB", ["走り"], ["to run"]],
     ["声", "NOUN", [], ["voice"]],
   ]);
   const language = languageOf("ja_en");
@@ -31,12 +32,12 @@ describe("a verb after a verb's stem", () => {
   it("shows its grammar line, after the verb it joins", () => {
     assert.deepStrictEqual(parts("かけ", "手紙を書きかけた。"), [
       "書き: 書く",
-      "かけ: -かける",
+      "かけ: -かける, 掛ける",
       "た: た",
     ]);
     assert.deepStrictEqual(parts("かかっ", "電車が止まりかかった。"), [
       "止まり: 止まる",
-      "かかっ: -かかる",
+      "かかっ: -かかる, 掛かる",
       "た: た",
     ]);
   });
@@ -47,14 +48,15 @@ describe("a verb after a verb's stem", () => {
     assert.isFalse(entries.some((entry) => entry.lemma === "-かける"));
   });
 
-  it("shows a compound the dictionary has first", () => {
+  it("shows a compound the dictionary has first, though UniDic splits it", () => {
+    // UniDic reads 走り|かけ|た; the dictionary has 走り掛ける.
     const { entries } = lookupWord(
       words,
       language,
       "かけ",
-      "ご飯を食べかけた。",
+      "彼は走りかけた。",
       1,
     );
-    assert.strictEqual(entries[0]?.lemma, "食べ掛ける");
+    assert.strictEqual(entries[0]?.lemma, "走り掛ける");
   });
 });

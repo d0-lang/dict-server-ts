@@ -152,13 +152,15 @@ export const morphemeParts = (
         : morpheme.bases.flatMap((base) => grammarIds(c.db, base, lineFits));
     // A word that adds to the one before it, after the head, by its line
     // with a hyphen when it has none of its own (`かけ` of `書き|かけ|た`:
-    // `-かける`), which nothing else finds.
-    const grammar =
+    // `-かける`), which nothing else finds. Its own entries follow: it may
+    // mean just what it says (`泳ぎ|あがっ|た`, "swam up").
+    const joined =
       byWord.length > 0 || head < 0 || i <= head
-        ? byWord
+        ? []
         : morpheme.bases.flatMap((base) =>
             grammarIds(c.db, `-${lookupKey(base)}`, lineFits),
           );
+    const grammar = joined.length > 0 ? joined : byWord;
     const isHead = i === head;
     // One morpheme fused of a stem and its endings (`한`: `하다` + `-ㄴ`).
     const stemFused =
@@ -284,11 +286,13 @@ export const morphemeParts = (
           : // An ending after the head by its line; a prefix keeps its
             // entries as a prefix first (`저|출산` is 저 "low", not 저 "I").
             // A stem fused with its ending keeps its word too (`한` of
-            // `경험|한`: `하다`, then `-ㄴ`).
+            // `경험|한`: `하다`, then `-ㄴ`), and a joined verb its own.
             head >= 0 && i > head && grammar.length > 0
             ? stemFused
               ? [...new Set([...ranked.map((row) => row.id), ...grammar])]
-              : grammar
+              : joined.length > 0
+                ? [...new Set([...grammar, ...ranked.map((row) => row.id)])]
+                : grammar
             : ranked.map((row) => row.id),
       isHead,
     );
