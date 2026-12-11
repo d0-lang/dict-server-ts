@@ -17,26 +17,30 @@ import { DEFAULT_JMDICT } from "./Importer.ts";
 import {
   askWord,
   block,
+  decided,
   MIN_SENSES,
   phraseOf,
   phrasesFor,
   readAnswer,
-  undecided,
+  type Answer,
   type AskItem,
+  type AskWord,
   type Phrase,
 } from "./senses/ask.ts";
 import { openInput } from "./source/input.ts";
 import { makeJmdictReader, type JmdictEntry } from "./source/jmdict.ts";
 import {
+  formatDecision,
   formatSenseFile,
   loadSenseFile,
-  type SenseRow,
+  type WordDecisions,
 } from "./source/jmdictSenses.ts";
 
 /**
  * `bun run senses`: fills `languages/<lang>/senses.tsv` with a model's
  * decisions for the JMdict senses that have none, or whose glosses changed
- * since theirs. Safe to stop: every answer goes to a cache as it comes
+ * since theirs. `--show <word>` prints a word's senses with their decisions
+ * and the model's reasons, for a person checking them. Safe to stop: every answer goes to a cache as it comes
  * (`data/senses/<lang>.answers.jsonl`), a rerun takes up what is left, and
  * the run stops early on a usage limit or on failures in a row rather than
  * spend its retries on them. The file is written even then, with what was
@@ -120,13 +124,13 @@ const readEntries = (input: string) =>
     return entries;
   });
 
-const readCache = (file: string): ReadonlyArray<SenseRow> =>
+const readCache = (file: string): ReadonlyArray<Answer> =>
   existsSync(file)
     ? readFileSync(file, "utf8")
         .split("\n")
         .flatMap((line) => {
           try {
-            return line.trim() === "" ? [] : [JSON.parse(line) as SenseRow];
+            return line.trim() === "" ? [] : [JSON.parse(line) as Answer];
           } catch {
             return []; // a line cut short when a run was stopped
           }
@@ -164,6 +168,12 @@ const command = Command.make(
       Flag.withDescription("say what would be asked, and ask nothing"),
       Flag.withDefault(false),
     ),
+    show: Flag.String("show").pipe(
+      Flag.withDescription(
+        "print a word's senses, decisions and reasons, and ask nothing",
+      ),
+      Flag.optional,
+    ),
   },
   Effect.fn(function* ({
     lang,
@@ -174,6 +184,7 @@ const command = Command.make(
     size,
     words,
     dryRun,
+    show,
   }) {
     const out = join(LANGUAGES_DIR, lang, "senses.tsv");
     const prompt = resolve(LANGUAGES_DIR, lang, "senses.prompt.md");
@@ -184,16 +195,10 @@ const command = Command.make(
     const file = loadSenseFile(lang);
     if ((file?.malformed.length ?? 0) > 0) {
       yield* Console.error(
-        `${out}: lines ${file!.malformed.join(", ")} are no decision; they are dropped when the file is written`,
+        `${out}: lines ${file!.malformed.join(", ")} are no decisions; they are dropped when the file is written`,
       );
     }
-    const rows = new Map<string, Map<number, SenseRow>>();
-    for (const [seq, of] of file?.rows ?? []) rows.set(seq, new Map(of));
-    const put = (row: SenseRow) => {
-      const of = rows.get(row.seq) ?? new Map<number, SenseRow>();
-      of.set(row.sense, row);
-      rows.set(row.seq, of);
-    };
+    const decisions = new Map<string, WordDecisions>(file?.words ?? []);
 
     const entries = yield* readEntries(
       Option.getOrElse(jmdict, () => DEFAULT_JMDICT),
@@ -205,33 +210,72 @@ const command = Command.make(
         : [];
     });
     const bySeq = new Map(asked.map((w) => [w.seq, w]));
-    // Answers of a stopped run whose senses are unchanged.
-    let resumed = 0;
-    for (const row of readCache(cache)) {
-      const sense = bySeq.get(row.seq)?.senses.find((s) => s.n === row.sense);
-      const have = rows.get(row.seq)?.get(row.sense);
-      if (sense?.hash === row.hash && have?.hash !== row.hash) {
-        put(row);
-        resumed++;
+
+    // Answers so far, by word and sense: a stopped run's, then this run's.
+    const cached = readCache(cache);
+    const answers = new Map<string, Map<number, Answer>>();
+    const take = (answer: Answer) => {
+      const of = answers.get(answer.seq) ?? new Map<number, Answer>();
+      of.set(answer.sense, answer);
+      answers.set(answer.seq, of);
+    };
+    /** A word every sense of which is answered becomes its line. */
+    const settle = (word: AskWord): boolean => {
+      const of = answers.get(word.seq);
+      if (of === undefined || word.senses.some((s) => !of.has(s.n))) {
+        return false;
       }
+      decisions.set(word.seq, {
+        seq: word.seq,
+        word: word.word,
+        hash: word.hash,
+        senses: new Map(word.senses.map((s) => [s.n, of.get(s.n)!.decided])),
+      });
+      return true;
+    };
+
+    if (Option.isSome(show)) {
+      const why = new Map(cached.map((a) => [`${a.seq}:${a.sense}`, a]));
+      for (const word of asked.filter((w) => w.word === show.value)) {
+        const own = decisions.get(word.seq);
+        yield* Console.log(
+          `${word.word} (${word.reading}) ${word.seq}: ${own === undefined ? "not decided" : decided(word, own) ? "decided" : "senses changed since decided"}`,
+        );
+        for (const s of word.senses) {
+          const d = own?.senses.get(s.n) ?? { do: "keep" as const };
+          const a = why.get(`${word.seq}:${s.n}`);
+          yield* Console.log(
+            `  ${formatDecision(s.n, d).padEnd(10)} ${s.glosses.slice(0, 3).join("; ")}${a !== undefined && a.hash === word.hash ? `  (${a.unsure ? "unsure: " : ""}${a.why})` : ""}`,
+          );
+        }
+      }
+      return;
     }
-    const staleHand = asked.flatMap((w) =>
-      w.senses.flatMap((s) => {
-        const row = rows.get(w.seq)?.get(s.n);
-        return row?.by === "hand" && row.hash !== s.hash
-          ? [`${w.word} ${s.n}`]
-          : [];
-      }),
-    );
-    const phrases = entries.flatMap((e): Array<Phrase> => {
-      const p = phraseOf(e);
-      return p === undefined ? [] : [p];
+
+    let resumed = 0;
+    for (const answer of cached) {
+      const word = bySeq.get(answer.seq);
+      if (word === undefined || answer.hash !== word.hash) continue;
+      if (decided(word, decisions.get(word.seq))) continue;
+      take(answer);
+      resumed++;
+    }
+    for (const word of asked) {
+      if (!decided(word, decisions.get(word.seq))) settle(word);
+    }
+    const staleHand = asked.flatMap((w) => {
+      const own = decisions.get(w.seq);
+      return own !== undefined &&
+        !decided(w, own) &&
+        [...own.senses.values()].some((d) => d.hand === true)
+        ? [w.word]
+        : [];
     });
     const open = asked.flatMap((word): Array<AskItem> => {
-      const senses = undecided(word, rows.get(word.seq));
-      return senses.length === 0
-        ? []
-        : [{ word, open: senses.map((s) => s.n), phrases: [] }];
+      if (decided(word, decisions.get(word.seq))) return [];
+      const of = answers.get(word.seq);
+      const left = word.senses.filter((s) => of?.has(s.n) !== true);
+      return [{ word, open: left.map((s) => s.n), phrases: [] }];
     });
     const items = open
       .slice(
@@ -240,7 +284,7 @@ const command = Command.make(
       )
       .map((item) => ({
         ...item,
-        phrases: phrasesFor(item.word.word, phrases),
+        phrases: phrasesFor(item.word.word, phrases(entries)),
       }));
     const sensesToAsk = items.reduce((n, i) => n + i.open.length, 0);
     yield* Console.error(
@@ -248,7 +292,7 @@ const command = Command.make(
     );
     if (staleHand.length > 0) {
       yield* Console.error(
-        `hand decisions made on glosses JMdict changed, asked again: ${staleHand.join(", ")}`,
+        `words with hand decisions whose senses JMdict changed, asked again: ${staleHand.join(", ")}`,
       );
     }
 
@@ -257,13 +301,10 @@ const command = Command.make(
       const tmp = `${out}.tmp`;
       writeFileSync(
         tmp,
-        formatSenseFile(
-          [...rows.values()].flatMap((of) => [...of.values()]),
-          [
-            "Which JMdict senses a popover shows: see apps/importer/src/source/jmdictSenses.ts.",
-            "Filled by `bun run senses`; a decision changed by hand gets `hand` in `by`, which a rerun keeps.",
-          ],
-        ),
+        formatSenseFile(decisions.values(), [
+          "Which JMdict senses a popover shows, one line per word: see apps/importer/src/source/jmdictSenses.ts.",
+          "Filled by `bun run senses`; `bun run senses --show <word>` prints a word's senses and decisions.",
+        ]),
       );
       renameSync(tmp, out);
     });
@@ -278,8 +319,9 @@ const command = Command.make(
     let failures = 0;
     let answered = 0;
     const batches: Array<Array<AskItem>> = [];
-    for (let i = 0; i < items.length; i += size)
+    for (let i = 0; i < items.length; i += size) {
       batches.push(items.slice(i, i + size));
+    }
 
     const ask = Effect.fn(function* (batch: Array<AskItem>) {
       let todo = batch;
@@ -297,18 +339,18 @@ const command = Command.make(
           continue;
         }
         failures = 0;
-        const answers = readAnswer(call.text, todo);
-        for (const row of answers) {
-          appendFileSync(cache, `${JSON.stringify(row)}\n`);
-          put(row);
+        const got = readAnswer(call.text, todo);
+        for (const answer of got) {
+          appendFileSync(cache, `${JSON.stringify(answer)}\n`);
+          take(answer);
         }
-        answered += answers.length;
+        answered += got.length;
         todo = todo.flatMap((item) => {
-          const left = item.open.filter(
-            (n) =>
-              !answers.some((r) => r.seq === item.word.seq && r.sense === n),
-          );
-          return left.length === 0 ? [] : [{ ...item, open: left }];
+          if (settle(item.word)) return [];
+          const of = answers.get(item.word.seq);
+          return [
+            { ...item, open: item.open.filter((n) => of?.has(n) !== true) },
+          ];
         });
       }
     });
@@ -316,7 +358,7 @@ const command = Command.make(
     yield* write;
     const left = sensesToAsk - answered;
     yield* Console.error(
-      `answered ${answered} of ${sensesToAsk} senses; wrote ${out}${left > 0 ? `; ${left} left, their senses are kept until a rerun answers them` : ""}`,
+      `answered ${answered} of ${sensesToAsk} senses; wrote ${out}${left > 0 ? `; ${left} left, their words keep every sense until a rerun answers them` : ""}`,
     );
     if (stopped !== undefined) {
       yield* Console.error(
@@ -330,6 +372,14 @@ const command = Command.make(
     "Decide with a model which JMdict senses a popover shows (languages/<lang>/senses.tsv)",
   ),
 );
+
+/** JMdict's expressions and idioms, read once and only when asked for. */
+let phraseList: ReadonlyArray<Phrase> | undefined;
+const phrases = (entries: ReadonlyArray<JmdictEntry>): ReadonlyArray<Phrase> =>
+  (phraseList ??= entries.flatMap((e): Array<Phrase> => {
+    const p = phraseOf(e);
+    return p === undefined ? [] : [p];
+  }));
 
 command.pipe(
   Command.run({ version: "0.1.0" }),

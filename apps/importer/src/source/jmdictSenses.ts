@@ -6,154 +6,159 @@ import type { JmdictEntry, JmdictSense } from "./jmdict.ts";
 
 /**
  * Which of a JMdict word's senses a reader's popover shows, decided once per
- * sense (`bun run senses`) and kept in `languages/<lang>/senses.tsv`. JMdict
+ * word (`bun run senses`) and kept in `languages/<lang>/senses.tsv`. JMdict
  * lists every use of a common word (上がる has 26 senses); most a reader
  * understands from an earlier one, or meets only inside a phrase that has its
  * own entry.
  *
- * One line per sense, tab-separated, `#` starts a comment line:
+ * One line per word: its JMdict number, headword, the hash of its senses
+ * (`entryHash`) when it was decided, and the senses that are not simply kept,
+ * by their number in JMdict's order (out-of-use senses counted):
  *
- *     seq	sense	word	do	target	first	hash	by	unsure	gloss	why
- *     1352290	3	上がる	fold	1		5f0c1e2a	model		to enter (a school)	a grade goes up
+ *     1352290	上がる	5f0c1e2a	3>1 9>1 14=電池が上がる 15^ 25@あがる!
  *
- * `sense` counts from 1 in JMdict's order, out-of-use senses included. `do`:
- * `keep`; `fold` into the earlier sense `target`; `drop`; `phrase`, met
- * mainly inside the phrases `target` (separated by ` · `); `grammar`, shown by
- * the grammar file's line `target`. `first` moves a kept sense to the front.
- * `hash` is the sense's glosses' (`glossHash`) when the decision was made, so
- * a JMdict update that changes a sense voids its decision. `by` is `model` or
- * `hand`; `unsure`, `gloss` and `why` are for people reading the file.
+ * `3>1` folds sense 3 into the earlier sense 1, which a reader understands it
+ * from; `4-` drops sense 4; `14=a,b` leaves it to the phrase entries a and b;
+ * `25@あがる` to the grammar file's line あがる; `15^` shows a kept sense
+ * first; a trailing `!` marks a decision made by hand, which a rerun keeps.
+ * A word with nothing after its hash keeps every sense. `#` starts a comment.
  *
- * Nothing here fails an import: a decision that is stale, malformed, or whose
- * target is missing keeps its sense, and is counted (`SenseTally`).
+ * Nothing here fails an import: a word whose senses changed since it was
+ * decided keeps them all, a decision whose phrase, grammar line or fold
+ * target is missing keeps its sense, a line that is no decision is skipped,
+ * and each is counted (`SenseTally`).
  */
 
-export const DECISIONS = ["keep", "fold", "drop", "phrase", "grammar"] as const;
-export type Decision = (typeof DECISIONS)[number];
+export type SenseDecision =
+  | { readonly do: "keep" }
+  | { readonly do: "drop" }
+  | { readonly do: "fold"; readonly into: number }
+  | { readonly do: "phrase"; readonly phrases: ReadonlyArray<string> }
+  | { readonly do: "grammar"; readonly line: string };
 
-export type SenseRow = {
-  readonly seq: string;
-  readonly sense: number;
-  readonly word: string;
-  readonly do: Decision;
-  /** fold: the sense number; phrase: the phrases; grammar: the line. */
-  readonly target: string;
-  readonly first: boolean;
-  readonly hash: string;
-  readonly by: "model" | "hand";
-  readonly unsure: boolean;
-  readonly gloss: string;
-  readonly why: string;
+export type Decided = SenseDecision & {
+  /** Shown before the other senses (a kept sense). */
+  readonly first?: boolean;
+  /** Made by hand: a rerun keeps it while the word's senses stay the same. */
+  readonly hand?: boolean;
 };
 
-export const HEADER = [
-  "seq",
-  "sense",
-  "word",
-  "do",
-  "target",
-  "first",
-  "hash",
-  "by",
-  "unsure",
-  "gloss",
-  "why",
-] as const;
+export type WordDecisions = {
+  readonly seq: string;
+  /** The headword, for people reading the file. */
+  readonly word: string;
+  /** `entryHash` of the entry when it was decided. */
+  readonly hash: string;
+  /** By sense number; a sense not here is kept. */
+  readonly senses: ReadonlyMap<number, Decided>;
+};
 
-const PHRASES = " · ";
+/** An entry's senses as one short hash: what its decisions were made on. */
+export const entryHash = (entry: JmdictEntry): string =>
+  createHash("sha1")
+    .update(entry.senses.map((s) => s.glosses.join("; ")).join("\n"))
+    .digest("hex")
+    .slice(0, 8);
 
-/** A sense's glosses as one short hash: what its decision was made on. */
-export const glossHash = (glosses: ReadonlyArray<string>): string =>
-  createHash("sha1").update(glosses.join("; ")).digest("hex").slice(0, 8);
+const TOKEN = /^(\d+)(?:(-)|>(\d+)|=(.+?)|@(.+?)|(\^))?(!)?$/u;
 
-export const phrasesOf = (row: SenseRow): ReadonlyArray<string> =>
-  row.target.split(PHRASES).filter((p) => p !== "");
+/** One sense's decision as the file writes it (`3>1`, `14=電池が上がる!`). */
+export const formatDecision = (n: number, d: Decided): string => {
+  const what =
+    d.do === "drop"
+      ? "-"
+      : d.do === "fold"
+        ? `>${d.into}`
+        : d.do === "phrase"
+          ? `=${d.phrases.join(",")}`
+          : d.do === "grammar"
+            ? `@${d.line}`
+            : d.first === true
+              ? "^"
+              : "";
+  return `${n}${what}${d.hand === true ? "!" : ""}`;
+};
 
-export const joinPhrases = (phrases: ReadonlyArray<string>): string =>
-  phrases.join(PHRASES);
+export const parseDecision = (
+  token: string,
+): { readonly n: number; readonly decided: Decided } | undefined => {
+  const m = TOKEN.exec(token);
+  if (m === null) return undefined;
+  const [, n, drop, into, phrases, line, first, hand] = m;
+  const extra = hand === undefined ? {} : { hand: true };
+  const decided: Decided =
+    drop !== undefined
+      ? { do: "drop", ...extra }
+      : into !== undefined
+        ? { do: "fold", into: Number(into), ...extra }
+        : phrases !== undefined
+          ? { do: "phrase", phrases: phrases.split(","), ...extra }
+          : line !== undefined
+            ? { do: "grammar", line, ...extra }
+            : {
+                do: "keep",
+                ...(first === undefined ? {} : { first: true }),
+                ...extra,
+              };
+  return { n: Number(n), decided };
+};
+
+/** Whether a decision is worth a token: a plain model keep is not. */
+const written = (d: Decided) =>
+  d.do !== "keep" || d.first === true || d.hand === true;
 
 export type SenseFile = {
-  /** By JMdict sequence number, then sense number. */
-  readonly rows: ReadonlyMap<string, ReadonlyMap<number, SenseRow>>;
-  /** Line numbers of lines that are no decision. */
+  readonly words: ReadonlyMap<string, WordDecisions>;
+  /** Line numbers of lines that are no word's decisions. */
   readonly malformed: ReadonlyArray<number>;
 };
 
-const clean = (text: string) => text.replace(/[\t\n]/g, " ");
-
 export const parseSenseFile = (text: string): SenseFile => {
-  const rows = new Map<string, Map<number, SenseRow>>();
+  const words = new Map<string, WordDecisions>();
   const malformed: Array<number> = [];
   text.split("\n").forEach((line, i) => {
-    if (line.trim() === "" || line.startsWith("#") || line.startsWith("seq\t"))
-      return;
-    const [
-      seq = "",
-      sense = "",
-      word = "",
-      decision = "",
-      target = "",
-      first = "",
-      hash = "",
-      by = "",
-      unsure = "",
-      gloss = "",
-      why = "",
-    ] = line.split("\t");
-    const n = Number(sense);
-    const valid =
-      /^\d+$/.test(seq) &&
-      Number.isInteger(n) &&
-      n > 0 &&
-      (DECISIONS as ReadonlyArray<string>).includes(decision) &&
-      /^[0-9a-f]{8}$/.test(hash) &&
-      (decision !== "fold" || /^\d+$/.test(target)) &&
-      (!["phrase", "grammar"].includes(decision) || target !== "");
-    if (!valid) {
+    if (line.trim() === "" || line.startsWith("#")) return;
+    const [seq = "", word = "", hash = "", decisions = "", ...rest] =
+      line.split("\t");
+    const tokens = decisions.split(" ").filter((t) => t !== "");
+    const parsed = tokens.map(parseDecision);
+    if (
+      !/^\d+$/.test(seq) ||
+      !/^[0-9a-f]{8}$/.test(hash) ||
+      rest.length > 0 ||
+      parsed.some((p) => p === undefined)
+    ) {
       malformed.push(i + 1);
       return;
     }
-    const of = rows.get(seq) ?? new Map<number, SenseRow>();
-    of.set(n, {
+    words.set(seq, {
       seq,
-      sense: n,
       word,
-      do: decision as Decision,
-      target,
-      first: first === "1",
       hash,
-      by: by === "hand" ? "hand" : "model",
-      unsure: unsure === "1",
-      gloss,
-      why,
+      senses: new Map(parsed.map((p) => [p!.n, p!.decided])),
     });
-    rows.set(seq, of);
   });
-  return { rows, malformed };
+  return { words, malformed };
 };
 
 export const formatSenseFile = (
-  rows: Iterable<SenseRow>,
+  words: Iterable<WordDecisions>,
   comment: ReadonlyArray<string> = [],
 ): string =>
   [
     ...comment.map((line) => `# ${line}`),
-    HEADER.join("\t"),
-    ...[...rows]
-      .sort((a, b) => Number(a.seq) - Number(b.seq) || a.sense - b.sense)
-      .map((r) =>
+    ...[...words]
+      .sort((a, b) => Number(a.seq) - Number(b.seq))
+      .map((w) =>
         [
-          r.seq,
-          r.sense,
-          clean(r.word),
-          r.do,
-          clean(r.target),
-          r.first ? "1" : "",
-          r.hash,
-          r.by,
-          r.unsure ? "1" : "",
-          clean(r.gloss),
-          clean(r.why),
+          w.seq,
+          w.word,
+          w.hash,
+          [...w.senses]
+            .filter(([, d]) => written(d))
+            .sort((a, b) => a[0] - b[0])
+            .map(([n, d]) => formatDecision(n, d))
+            .join(" "),
         ].join("\t"),
       ),
   ].join("\n") + "\n";
@@ -171,26 +176,26 @@ export const loadSenseFile = (
 
 /** What became of the file's decisions in an import. */
 export type SenseTally = {
-  /** Decisions in the file. */
-  rows: number;
+  /** Words in the file. */
+  words: number;
   /** Senses left out (fold, drop, phrase, grammar). */
   removed: number;
-  /** Kept senses moved to the front (`first`). */
+  /** Kept senses moved to the front (`^`). */
   moved: number;
-  /** Decisions made on glosses JMdict has since changed: their senses kept. */
+  /** Words whose senses JMdict changed since they were decided: all kept. */
   stale: number;
   /** Decisions whose phrase, grammar line or fold target is missing: kept. */
   missingTarget: number;
   /** Decisions for a sense number the entry does not have. */
   noSense: number;
-  /** Decisions for an entry JMdict no longer has. */
+  /** Words JMdict no longer has. */
   gone: number;
-  /** Lines that are no decision. */
+  /** Lines that are no word's decisions. */
   malformed: number;
 };
 
 export const makeSenseTally = (file: SenseFile | undefined): SenseTally => ({
-  rows: [...(file?.rows.values() ?? [])].reduce((n, m) => n + m.size, 0),
+  words: file?.words.size ?? 0,
   removed: 0,
   moved: 0,
   stale: 0,
@@ -210,61 +215,52 @@ export type Targets = {
 
 /**
  * The entry with its decisions applied: senses folded, dropped, or met in a
- * phrase or grammar line left out, a `first` sense moved to the front. Every
+ * phrase or grammar line left out, a first sense moved to the front. Every
  * sense whose decision can't be applied is kept.
  */
 export const applySenseDecisions = (
   entry: JmdictEntry,
-  rows: ReadonlyMap<number, SenseRow> | undefined,
+  decisions: WordDecisions | undefined,
   targets: Targets,
   tally: SenseTally,
 ): JmdictEntry => {
-  if (rows === undefined) return entry;
-  for (const n of rows.keys()) {
-    if (n > entry.senses.length) tally.noSense++;
+  if (decisions === undefined) return entry;
+  if (decisions.hash !== entryHash(entry)) {
+    tally.stale++;
+    return entry;
   }
-  // A decision that holds, by sense number; the rest keep their senses.
-  const current = new Map<number, SenseRow>();
-  entry.senses.forEach((sense, i) => {
-    const row = rows.get(i + 1);
-    if (row === undefined) return;
-    if (row.hash !== glossHash(sense.glosses)) {
-      tally.stale++;
-      return;
-    }
-    current.set(i + 1, row);
-  });
+  const count = entry.senses.length;
+  for (const n of decisions.senses.keys()) {
+    if (n > count) tally.noSense++;
+  }
   const removed = new Set<number>();
-  for (const [n, row] of current) {
+  // Folds last, in order: a fold goes into an earlier sense that is shown,
+  // so one into a sense left out keeps its sense.
+  const ordered = [...decisions.senses]
+    .filter(([n]) => n <= count)
+    .sort(
+      (a, b) =>
+        Number(a[1].do === "fold") - Number(b[1].do === "fold") || a[0] - b[0],
+    );
+  for (const [n, d] of ordered) {
     const away =
-      row.do === "drop" ||
-      (row.do === "phrase" && phrasesOf(row).some(targets.phrase)) ||
-      (row.do === "grammar" && targets.grammar(row.target));
+      d.do === "drop" ||
+      (d.do === "phrase" && d.phrases.some(targets.phrase)) ||
+      (d.do === "grammar" && targets.grammar(d.line)) ||
+      (d.do === "fold" && d.into >= 1 && d.into < n && !removed.has(d.into));
     if (away) removed.add(n);
-    else if (row.do === "phrase" || row.do === "grammar") tally.missingTarget++;
-  }
-  // A fold goes into an earlier sense that is shown; folds are settled in
-  // order, so one into a sense folded itself keeps its sense.
-  for (const [n, row] of [...current].sort((a, b) => a[0] - b[0])) {
-    if (row.do !== "fold") continue;
-    const into = Number(row.target);
-    if (
-      into >= 1 &&
-      into < n &&
-      into <= entry.senses.length &&
-      !removed.has(into)
-    ) {
-      removed.add(n);
-    } else {
-      tally.missingTarget++;
-    }
+    else if (d.do !== "keep") tally.missingTarget++;
   }
   tally.removed += removed.size;
   const kept: Array<JmdictSense> = [];
   let front: JmdictSense | undefined;
   entry.senses.forEach((sense, i) => {
     if (removed.has(i + 1)) return;
-    if (front === undefined && current.get(i + 1)?.first === true && i > 0) {
+    if (
+      front === undefined &&
+      i > 0 &&
+      decisions.senses.get(i + 1)?.first === true
+    ) {
       front = sense;
       return;
     }

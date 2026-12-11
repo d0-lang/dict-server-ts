@@ -2,11 +2,10 @@ import { assert, describe, it } from "@effect/vitest";
 import type { JmdictEntry, JmdictSense } from "./jmdict.ts";
 import {
   applySenseDecisions,
+  entryHash,
   formatSenseFile,
-  glossHash,
   makeSenseTally,
   parseSenseFile,
-  type SenseRow,
 } from "./jmdictSenses.ts";
 
 const sense = (...glosses: Array<string>): JmdictSense => ({
@@ -34,38 +33,21 @@ const agaru: JmdictEntry = {
     sense("adds the connotation of an action happening strongly"),
   ],
 };
-
-const row = (
-  n: number,
-  decision: SenseRow["do"],
-  target = "",
-  extra: Partial<SenseRow> = {},
-): SenseRow => ({
-  seq: agaru.seq,
-  sense: n,
-  word: "上がる",
-  do: decision,
-  target,
-  first: false,
-  hash: glossHash(agaru.senses[n - 1]!.glosses),
-  by: "model",
-  unsure: false,
-  gloss: agaru.senses[n - 1]!.glosses.join("; "),
-  why: "",
-  ...extra,
-});
+const HASH = entryHash(agaru);
 
 const targets = {
   phrase: (text: string) => text === "雨が上がる",
   grammar: (word: string) => word === "あがる",
 };
 
-const apply = (rows: ReadonlyArray<SenseRow>, entry = agaru) => {
-  const file = parseSenseFile(formatSenseFile(rows));
+/** The entry's glosses after the decisions on one line of the file. */
+const apply = (decisions: string, entry = agaru, hash = HASH) => {
+  const file = parseSenseFile(`${entry.seq}\t上がる\t${hash}\t${decisions}\n`);
+  assert.deepStrictEqual(file.malformed, []);
   const tally = makeSenseTally(file);
   const result = applySenseDecisions(
     entry,
-    file.rows.get(entry.seq),
+    file.words.get(entry.seq),
     targets,
     tally,
   );
@@ -74,68 +56,77 @@ const apply = (rows: ReadonlyArray<SenseRow>, entry = agaru) => {
 
 describe("parseSenseFile", () => {
   it("reads what formatSenseFile writes", () => {
-    const rows = [
-      row(2, "fold", "1", { unsure: true, why: "a grade goes up" }),
-      row(3, "phrase", "雨が上がる · 雨上がり", { by: "hand" }),
-    ];
-    const file = parseSenseFile(formatSenseFile(rows, ["a comment"]));
+    const text = `# a comment\n1000090\t○\t00b7b811\t\n${agaru.seq}\t上がる\t${HASH}\t2>1 3=雨が上がる,雨上がり 4- 5^ 6@あがる!\n`;
+    const file = parseSenseFile(text);
     assert.deepStrictEqual(file.malformed, []);
-    assert.deepStrictEqual([...file.rows.get(agaru.seq)!.values()], rows);
+    assert.deepStrictEqual(file.words.get(agaru.seq)!.senses.get(3), {
+      do: "phrase",
+      phrases: ["雨が上がる", "雨上がり"],
+    });
+    assert.deepStrictEqual(file.words.get(agaru.seq)!.senses.get(6), {
+      do: "grammar",
+      line: "あがる",
+      hand: true,
+    });
+    assert.strictEqual(
+      formatSenseFile(file.words.values(), ["a comment"]),
+      text,
+    );
   });
 
-  it("counts lines that are no decision, and reads the rest", () => {
-    const good = formatSenseFile([row(4, "drop")]).trimEnd();
+  it("writes a keep only when it says more than keep", () => {
+    assert.strictEqual(
+      formatSenseFile([
+        {
+          seq: "1",
+          word: "x",
+          hash: HASH,
+          senses: new Map([
+            [1, { do: "keep" }],
+            [2, { do: "keep", hand: true }],
+          ]),
+        },
+      ]),
+      `1\tx\t${HASH}\t2!\n`,
+    );
+  });
+
+  it("counts lines that are no decisions, and reads the rest", () => {
     const file = parseSenseFile(
       [
-        good,
-        "1352290\t2\t上がる\tfold\tone\t\tabcdef12\tmodel", // fold without a number
-        "1352290\t3\t上がる\tmerge\t\t\tabcdef12\tmodel", // no such decision
-        "1352290\t5\t上がる\tkeep\t\t\tnohash\tmodel",
-        "1352290\t6\t上がる\tgrammar\t\t\tabcdef12\tmodel", // no line named
+        `${agaru.seq}\t上がる\t${HASH}\t4-`,
+        `2\tx\t${HASH}\t2>one`,
+        `3\tx\tnohash\t`,
+        `4\tx\t${HASH}\t2~`,
+        `5\tx\t${HASH}\t\textra`,
       ].join("\n"),
     );
-    assert.deepStrictEqual(file.malformed, [3, 4, 5, 6]);
-    assert.deepStrictEqual([...file.rows.get(agaru.seq)!.keys()], [4]);
+    assert.deepStrictEqual(file.malformed, [2, 3, 4, 5]);
+    assert.deepStrictEqual([...file.words.keys()], [agaru.seq]);
   });
 });
 
 describe("applySenseDecisions", () => {
   it("leaves out folded, dropped, phrase and grammar senses", () => {
-    const { glosses, tally } = apply([
-      row(1, "keep"),
-      row(2, "fold", "1"),
-      row(3, "phrase", "雨が上がる"),
-      row(4, "drop"),
-      row(5, "keep"),
-      row(6, "grammar", "あがる"),
-    ]);
+    const { glosses, tally } = apply("2>1 3=雨が上がる 4- 6@あがる");
     assert.deepStrictEqual(glosses, ["to rise", "to get nervous"]);
     assert.strictEqual(tally.removed, 4);
   });
 
-  it("keeps a sense whose glosses changed since its decision", () => {
-    const { glosses, tally } = apply([
-      row(4, "drop", "", { hash: glossHash(["to win (at cards)"]) }),
-    ]);
-    assert.include(glosses, "to win (in a card game)");
+  it("keeps every sense of a word whose senses changed since", () => {
+    const { glosses, tally } = apply("4-", agaru, "00000000");
+    assert.strictEqual(glosses.length, 6);
     assert.strictEqual(tally.stale, 1);
   });
 
   it("keeps a sense whose phrase or grammar line the dictionary lacks", () => {
-    const { glosses, tally } = apply([
-      row(3, "phrase", "雨上がり"),
-      row(6, "grammar", "上がる"),
-    ]);
+    const { glosses, tally } = apply("3=雨上がり 6@上がる");
     assert.strictEqual(glosses.length, 6);
     assert.strictEqual(tally.missingTarget, 2);
   });
 
   it("keeps a sense folded into one that is not shown", () => {
-    const { glosses, tally } = apply([
-      row(1, "drop"),
-      row(2, "fold", "1"),
-      row(3, "fold", "3"), // not an earlier sense
-    ]);
+    const { glosses, tally } = apply("1- 2>1 3>3");
     assert.deepStrictEqual(glosses.slice(0, 2), [
       "to enter (a school)",
       "to stop (of rain)",
@@ -144,17 +135,15 @@ describe("applySenseDecisions", () => {
   });
 
   it("moves a sense marked first to the front", () => {
-    const { glosses, tally } = apply([row(5, "keep", "", { first: true })]);
+    const { glosses, tally } = apply("5^");
     assert.strictEqual(glosses[0], "to get nervous");
     assert.strictEqual(glosses.length, 6);
     assert.strictEqual(tally.moved, 1);
   });
 
   it("counts decisions for senses the entry does not have", () => {
-    const { tally } = apply([row(1, "keep"), row(6, "drop")], {
-      ...agaru,
-      senses: agaru.senses.slice(0, 3),
-    });
+    const short = { ...agaru, senses: agaru.senses.slice(0, 3) };
+    const { tally } = apply("6-", short, entryHash(short));
     assert.strictEqual(tally.noSense, 1);
   });
 

@@ -5,9 +5,9 @@ import {
   type JmdictEntry,
 } from "../source/jmdict.ts";
 import {
-  glossHash,
-  joinPhrases,
-  type SenseRow,
+  entryHash,
+  type Decided,
+  type WordDecisions,
 } from "../source/jmdictSenses.ts";
 
 /**
@@ -27,7 +27,6 @@ export type AskSense = {
   readonly field: boolean;
   readonly info: ReadonlyArray<string>;
   readonly glosses: ReadonlyArray<string>;
-  readonly hash: string;
 };
 
 export type AskWord = {
@@ -35,6 +34,8 @@ export type AskWord = {
   /** The headword as the importer picks it (`convert` in `jmdict.ts`). */
   readonly word: string;
   readonly reading: string;
+  /** `entryHash`: what its decisions are made on. */
+  readonly hash: string;
   /** The senses in use that hold for the headword. */
   readonly senses: ReadonlyArray<AskSense>;
 };
@@ -78,19 +79,17 @@ export const askWord = (entry: JmdictEntry): AskWord | undefined => {
         field: sense.field.length > 0,
         info: sense.info,
         glosses: sense.glosses,
-        hash: glossHash(sense.glosses),
       },
     ];
   });
-  return { seq: entry.seq, word, reading, senses };
+  return { seq: entry.seq, word, reading, hash: entryHash(entry), senses };
 };
 
-/** The senses of a word without a decision that still holds. */
-export const undecided = (
+/** Whether a word's decisions were made on its senses as they are. */
+export const decided = (
   word: AskWord,
-  rows: ReadonlyMap<number, SenseRow> | undefined,
-): ReadonlyArray<AskSense> =>
-  word.senses.filter((s) => rows?.get(s.n)?.hash !== s.hash);
+  decisions: WordDecisions | undefined,
+): boolean => decisions?.hash === word.hash;
 
 export type Phrase = {
   readonly spellings: ReadonlyArray<string>;
@@ -195,7 +194,20 @@ export const block = (item: AskItem): string =>
 const SOFT_DROP =
   /rare|dated|literary|histor|archaic|uncommon|old-fashioned|obscure|period/i;
 
-const DO = new Set(["keep", "fold", "drop", "phrase"]);
+/**
+ * One sense's answer, as the run's cache keeps it: the decision, and what a
+ * person checking it wants (`unsure`, `why`), which the file leaves out.
+ */
+export type Answer = {
+  readonly seq: string;
+  readonly sense: number;
+  /** The word's `entryHash` when it was asked. */
+  readonly hash: string;
+  readonly word: string;
+  readonly decided: Decided;
+  readonly unsure: boolean;
+  readonly why: string;
+};
 
 /**
  * The decisions in a model's answer for `items`: one JSON object per line.
@@ -206,8 +218,8 @@ const DO = new Set(["keep", "fold", "drop", "phrase"]);
 export const readAnswer = (
   text: string,
   items: ReadonlyArray<AskItem>,
-): ReadonlyArray<SenseRow> => {
-  const rows = new Map<string, SenseRow>();
+): ReadonlyArray<Answer> => {
+  const answers = new Map<string, Answer>();
   for (const line of text.split("\n")) {
     if (!line.trim().startsWith("{")) continue;
     let d: Record<string, unknown>;
@@ -220,41 +232,49 @@ export const readAnswer = (
     const n = Number(d.sense);
     if (item === undefined || !item.open.includes(n)) continue;
     const sense = item.word.senses.find((s) => s.n === n)!;
-    const decision = String(d.do);
-    if (!DO.has(decision)) continue;
-    let target = "";
-    if (decision === "fold") {
-      const into = Number(d.into);
-      if (!(into < n && item.word.senses.some((s) => s.n === into))) continue;
-      target = String(into);
-    }
-    if (decision === "phrase") {
-      const named = (Array.isArray(d.phrase) ? d.phrase : [d.phrase]).map(
-        String,
-      );
-      if (
-        named.length === 0 ||
-        !named.every((p) => item.phrases.some((q) => q.text === p))
-      )
-        continue;
-      target = joinPhrases(named);
-    }
     const why = typeof d.why === "string" ? d.why : "";
-    const softened =
-      decision === "drop" && (sense.field || SOFT_DROP.test(why));
-    rows.set(`${item.word.seq}:${n}`, {
+    let decision: Decided;
+    switch (d.do) {
+      case "keep":
+        decision =
+          d.first === true ? { do: "keep", first: true } : { do: "keep" };
+        break;
+      case "drop":
+        // A field's sense, or one dropped as rare, stays (`SOFT_DROP`).
+        decision =
+          sense.field || SOFT_DROP.test(why) ? { do: "keep" } : { do: "drop" };
+        break;
+      case "fold": {
+        const into = Number(d.into);
+        if (!(into < n && item.word.senses.some((s) => s.n === into))) continue;
+        decision = { do: "fold", into };
+        break;
+      }
+      case "phrase": {
+        const named = (Array.isArray(d.phrase) ? d.phrase : [d.phrase]).map(
+          String,
+        );
+        if (
+          named.length === 0 ||
+          !named.every((p) => item.phrases.some((q) => q.text === p))
+        )
+          continue;
+        decision = { do: "phrase", phrases: named };
+        break;
+      }
+      default:
+        continue;
+    }
+    const softened = d.do === "drop" && decision.do === "keep";
+    answers.set(`${item.word.seq}:${n}`, {
       seq: item.word.seq,
       sense: n,
+      hash: item.word.hash,
       word: item.word.word,
-      do: softened ? "keep" : (decision as SenseRow["do"]),
-      target,
-      first: d.first === true,
-      hash: sense.hash,
-      by: "model",
+      decided: decision,
       unsure: d.unsure === true,
-      gloss: sense.glosses.slice(0, 3).join("; "),
       why: softened ? `kept, model dropped it: ${why}` : why,
     });
   }
-  return [...rows.values()];
+  return [...answers.values()];
 };

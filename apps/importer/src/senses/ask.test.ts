@@ -1,13 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import type { JmdictEntry, JmdictSense } from "../source/jmdict.ts";
-import { glossHash, type SenseRow } from "../source/jmdictSenses.ts";
-import {
-  askWord,
-  readAnswer,
-  standsIn,
-  undecided,
-  type AskItem,
-} from "./ask.ts";
+import { entryHash } from "../source/jmdictSenses.ts";
+import { askWord, decided, readAnswer, standsIn, type AskItem } from "./ask.ts";
 
 const sense = (
   glosses: Array<string>,
@@ -67,14 +61,14 @@ describe("readAnswer", () => {
       { sense: 6, do: "fold", into: 1, why: "a direction is at hand" },
     );
     assert.deepStrictEqual(
-      rows.map((r) => [r.sense, r.do, r.target]),
+      rows.map((r) => [r.sense, r.decided]),
       [
-        [1, "keep", ""],
-        [3, "phrase", "手を焼く"],
-        [6, "fold", "1"],
+        [1, { do: "keep" }],
+        [3, { do: "phrase", phrases: ["手を焼く"] }],
+        [6, { do: "fold", into: 1 }],
       ],
     );
-    assert.strictEqual(rows[0]!.hash, glossHash(["hand", "arm"]));
+    assert.strictEqual(rows[0]!.hash, entryHash(te));
   });
 
   it("leaves out what breaks a rule, so the sense is asked again", () => {
@@ -95,36 +89,19 @@ describe("readAnswer", () => {
       { sense: 6, do: "drop", why: "only in compounds" },
     );
     assert.deepStrictEqual(
-      rows.map((r) => r.do),
+      rows.map((r) => r.decided.do),
       ["keep", "keep", "drop"],
     );
     assert.match(rows[0]!.why, /^kept, model dropped it/);
   });
 });
 
-describe("undecided", () => {
-  it("is every sense without a decision made on its glosses", () => {
-    const row = (n: number, hash: string): SenseRow => ({
-      seq: te.seq,
-      sense: n,
-      word: "手",
-      do: "keep",
-      target: "",
-      first: false,
-      hash,
-      by: "model",
-      unsure: false,
-      gloss: "",
-      why: "",
-    });
-    const rows = new Map([
-      [1, row(1, glossHash(["hand", "arm"]))],
-      [3, row(3, "00000000")], // glosses changed since
-    ]);
-    assert.deepStrictEqual(
-      undecided(word, rows).map((s) => s.n),
-      [3, 4, 5, 6],
-    );
+describe("decided", () => {
+  it("holds while the word's senses are as they were", () => {
+    const decisions = { seq: te.seq, word: "手", senses: new Map() };
+    assert.isTrue(decided(word, { ...decisions, hash: entryHash(te) }));
+    assert.isFalse(decided(word, { ...decisions, hash: "00000000" }));
+    assert.isFalse(decided(word, undefined));
   });
 });
 

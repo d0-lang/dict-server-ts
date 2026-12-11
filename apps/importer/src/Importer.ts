@@ -180,7 +180,7 @@ const readJmdict = (
           for (const k of entry.kanji) spellings.add(k.text);
           for (const r of entry.readings) spellings.add(r.text);
           slots.push(
-            decisions.rows.has(entry.seq) ? entry : toSupplement(entry),
+            decisions.words.has(entry.seq) ? entry : toSupplement(entry),
           );
         }),
       ),
@@ -200,14 +200,14 @@ const readJmdict = (
       return toSupplement(
         applySenseDecisions(
           slot,
-          decisions?.rows.get(slot.seq),
+          decisions?.words.get(slot.seq),
           targets,
           tally,
         ),
       );
     });
-    for (const [seq, rows] of decisions?.rows ?? []) {
-      if (!seen.has(seq)) tally.gone += rows.size;
+    for (const seq of decisions?.words.keys() ?? []) {
+      if (!seen.has(seq)) tally.gone++;
     }
     if (entries.length === 0 || created === undefined) {
       return yield* Effect.fail(
