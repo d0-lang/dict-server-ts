@@ -134,6 +134,52 @@ describe("applySenseDecisions", () => {
     assert.strictEqual(tally.missingTarget, 2);
   });
 
+  it("keeps a sense when any of its phrases is missing", () => {
+    const { glosses, tally } = apply("3=雨が上がる,雨上がり");
+    assert.strictEqual(glosses.length, 6);
+    assert.strictEqual(tally.missingTarget, 1);
+  });
+
+  it("keeps a sense folded into one the import leaves out", () => {
+    // Sense 1 went out of use: folding 2 into it would lose both.
+    const old = {
+      ...agaru,
+      senses: [
+        { ...sense("to rise"), misc: ["arch"] },
+        ...agaru.senses.slice(1),
+      ],
+    };
+    const { glosses, tally } = apply("2>1", old, entryHash(old));
+    assert.strictEqual(glosses.length, 6);
+    assert.strictEqual(tally.missingTarget, 1);
+  });
+
+  it("keeps a sense folded into one limited to fewer spellings", () => {
+    // Sense 1 holds for 上がる only; sense 2 for 揚がる too.
+    const two = {
+      ...agaru,
+      kanji: [...agaru.kanji, { text: "揚がる", info: [] }],
+      senses: [
+        { ...sense("to rise"), stagk: ["上がる"] },
+        ...agaru.senses.slice(1),
+      ],
+    };
+    const { glosses, tally } = apply("2>1", two, entryHash(two));
+    assert.strictEqual(glosses.length, 6);
+    assert.strictEqual(tally.missingTarget, 1);
+  });
+
+  it("makes decisions stale when a sense's tags change, not only its glosses", () => {
+    const old = {
+      ...agaru,
+      senses: [
+        { ...sense("to rise", "to go up"), misc: ["arch"] },
+        ...agaru.senses.slice(1),
+      ],
+    };
+    assert.notStrictEqual(entryHash(old), HASH);
+  });
+
   it("moves a sense marked first to the front", () => {
     const { glosses, tally } = apply("5^");
     assert.strictEqual(glosses[0], "to get nervous");

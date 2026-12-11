@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES_DIR } from "@dict/core/language";
-import type { JmdictEntry, JmdictSense } from "./jmdict.ts";
+import { senseShown, type JmdictEntry, type JmdictSense } from "./jmdict.ts";
 
 /**
  * Which of a JMdict word's senses a reader's popover shows, decided once per
@@ -53,10 +53,18 @@ export type WordDecisions = {
   readonly senses: ReadonlyMap<number, Decided>;
 };
 
-/** An entry's senses as one short hash: what its decisions were made on. */
+/**
+ * An entry's senses as one short hash: what its decisions were made on, so
+ * a change to any of them (a gloss, a part of speech, an `arch` tag, a
+ * spelling a sense is limited to) makes them stale.
+ */
 export const entryHash = (entry: JmdictEntry): string =>
   createHash("sha1")
-    .update(entry.senses.map((s) => s.glosses.join("; ")).join("\n"))
+    .update(
+      JSON.stringify(
+        entry.senses.map((s) => [s.pos, s.misc, s.stagk, s.stagr, s.glosses]),
+      ),
+    )
     .digest("hex")
     .slice(0, 8);
 
@@ -207,7 +215,7 @@ export const makeSenseTally = (file: SenseFile | undefined): SenseTally => ({
 
 /** What the dictionary has besides JMdict's senses, for a decision's target. */
 export type Targets = {
-  /** A phrase is a JMdict entry's spelling. */
+  /** A phrase is a word the dictionary has (Wiktionary's, or JMdict's it adds). */
   readonly phrase: (text: string) => boolean;
   /** A line of the grammar file, by its word or another spelling. */
   readonly grammar: (word: string) => boolean;
@@ -233,9 +241,19 @@ export const applySenseDecisions = (
   for (const n of decisions.senses.keys()) {
     if (n > count) tally.noSense++;
   }
+  const shown = senseShown(entry);
+  const restricted = (a: ReadonlyArray<string>, b: ReadonlyArray<string>) =>
+    a.length === 0 || (b.length > 0 && b.every((x) => a.includes(x)));
+  /** Whether sense `into` is shown wherever sense `n` is (`stagk`, `stagr`), if anywhere. */
+  const covers = (into: JmdictSense, n: JmdictSense) =>
+    !shown(n) ||
+    (shown(into) &&
+      restricted(into.stagk, n.stagk) &&
+      restricted(into.stagr, n.stagr));
   const removed = new Set<number>();
-  // Folds last, in order: a fold goes into an earlier sense that is shown,
-  // so one into a sense left out keeps its sense.
+  // Folds last, in order: a fold goes into an earlier sense that is shown
+  // wherever the folded one is, so one into a sense left out, or limited to
+  // fewer spellings, keeps its sense.
   const ordered = [...decisions.senses]
     .filter(([n]) => n <= count)
     .sort(
@@ -245,9 +263,15 @@ export const applySenseDecisions = (
   for (const [n, d] of ordered) {
     const away =
       d.do === "drop" ||
-      (d.do === "phrase" && d.phrases.some(targets.phrase)) ||
+      (d.do === "phrase" &&
+        d.phrases.length > 0 &&
+        d.phrases.every(targets.phrase)) ||
       (d.do === "grammar" && targets.grammar(d.line)) ||
-      (d.do === "fold" && d.into >= 1 && d.into < n && !removed.has(d.into));
+      (d.do === "fold" &&
+        d.into >= 1 &&
+        d.into < n &&
+        !removed.has(d.into) &&
+        covers(entry.senses[d.into - 1]!, entry.senses[n - 1]!));
     if (away) removed.add(n);
     else if (d.do !== "keep") tally.missingTarget++;
   }

@@ -361,6 +361,29 @@ export const particleStems = (text: string): ReadonlyArray<string> => {
 };
 
 /**
+ * Whether the importer writes a sense of the entry: one in use, with
+ * glosses, and for a kana word (or one written in kana as a rule, `uk` on
+ * every sense: `此れは` is `これは`) no expression or function word.
+ */
+export const senseShown = (
+  entry: JmdictEntry,
+): ((sense: JmdictSense) => boolean) => {
+  const kanaWord =
+    entry.kanji.length === 0 ||
+    entry.senses.every((sense) => sense.misc.includes("uk"));
+  return (sense) => {
+    if (sense.misc.some((m) => OUT_OF_USE.has(m))) return false;
+    if (sense.glosses.length === 0) return false;
+    const sourcePos = sourcePosOf(sense.pos) ?? "unc";
+    // An expression too (`物がある`, `exp` and `v5r`), whatever else it is.
+    return !(
+      kanaWord &&
+      (KANA_FUNCTION.has(sourcePos) || sense.pos.includes("exp"))
+    );
+  };
+};
+
+/**
  * An entry as the importer writes it: headword the first plain kanji
  * spelling (or the first reading, for a kana word), its reading, and its
  * senses grouped by part of speech, out-of-use senses left out. Spellings
@@ -395,26 +418,20 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
         (among.length === 0 || among.includes(r.text)),
     )?.text;
 
-  // Written in kana as a rule (`uk` on every sense): `此れは` is `これは`.
-  const kanaWord =
-    head === undefined ||
-    entry.senses.every((sense) => sense.misc.includes("uk"));
-
-  // The senses in use, each with the spellings it is limited to: kanji ones,
+  // The senses shown, each with the spellings it is limited to: kanji ones,
   // or a kana word's readings (`stagk`, `stagr`); none means every one.
-  const kept = entry.senses.flatMap((sense) => {
-    if (sense.misc.some((m) => OUT_OF_USE.has(m))) return [];
-    if (sense.glosses.length === 0) return [];
-    const sourcePos = sourcePosOf(sense.pos) ?? "unc";
-    // An expression too (`物がある`, `exp` and `v5r`), whatever else it is.
-    if (
-      kanaWord &&
-      (KANA_FUNCTION.has(sourcePos) || sense.pos.includes("exp"))
-    ) {
-      return [];
-    }
-    return [{ sense, sourcePos, gloss: sense.glosses.join("; ") }];
-  });
+  const shown = senseShown(entry);
+  const kept = entry.senses.flatMap((sense) =>
+    shown(sense)
+      ? [
+          {
+            sense,
+            sourcePos: sourcePosOf(sense.pos) ?? "unc",
+            gloss: sense.glosses.join("; "),
+          },
+        ]
+      : [],
+  );
   if (kept.length === 0) return undefined;
 
   // Spellings with the same senses are one entry, its headword the first of

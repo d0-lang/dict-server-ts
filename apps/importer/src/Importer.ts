@@ -150,14 +150,16 @@ const readEntries = (input: string, langCode: string, tally: Tally) =>
 /**
  * Every JMdict entry that has senses in use, as the writer adds them, and
  * the file's date (`created`), kept in the dictionary's `meta`. An entry with
- * sense decisions (`senses.tsv`) waits for the whole file, whose spellings
- * are the phrases a decision may name, and has them applied; what became of
+ * sense decisions (`senses.tsv`) waits for the whole file and has them
+ * applied; a phrase a decision names must be a word the dictionary will have
+ * (a Wiktionary form, `hasForm`, or a JMdict entry it adds). What became of
  * them is `senses`.
  */
 const readJmdict = (
   input: string,
   decisions: SenseFile | undefined,
   grammar: ReadonlyArray<GrammarEntry>,
+  hasForm: (key: string) => boolean,
 ) =>
   Effect.gen(function* () {
     const read = makeJmdictReader();
@@ -173,15 +175,15 @@ const readJmdict = (
           created ??= jmdictCreated(line);
           const entry = read(line);
           if (entry === undefined) return;
+          const own = toSupplement(entry);
           if (decisions === undefined) {
-            slots.push(toSupplement(entry));
+            slots.push(own);
             return;
           }
-          for (const k of entry.kanji) spellings.add(k.text);
-          for (const r of entry.readings) spellings.add(r.text);
-          slots.push(
-            decisions.words.has(entry.seq) ? entry : toSupplement(entry),
-          );
+          for (const word of own) {
+            for (const spelling of word.spellings) spellings.add(spelling);
+          }
+          slots.push(decisions.words.has(entry.seq) ? entry : own);
         }),
       ),
     );
@@ -190,7 +192,10 @@ const readJmdict = (
       grammar.flatMap((entry) => [entry.lemma, ...(entry.forms ?? [])]),
     );
     const targets = {
-      phrase: (text: string) => spellings.has(text),
+      phrase: (text: string) => {
+        const key = lookupKey(text);
+        return spellings.has(key) || hasForm(key);
+      },
       grammar: (word: string) => lines.has(word),
     };
     const seen = new Set<string>();
@@ -386,6 +391,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
           options.jmdict,
           options.senses ?? loadSenseFile(rules.code),
           grammar,
+          writer.hasForm,
         )
       : undefined;
   const formOf = writer.finish(formOfFallback, jmdict?.entries ?? []);

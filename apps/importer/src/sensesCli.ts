@@ -186,6 +186,11 @@ const command = Command.make(
     dryRun,
     show,
   }) {
+    if (size < 1 || concurrency < 1) {
+      yield* Console.error("--size and --concurrency take a number above 0");
+      process.exitCode = 1;
+      return;
+    }
     const out = join(LANGUAGES_DIR, lang, "senses.tsv");
     const prompt = resolve(LANGUAGES_DIR, lang, "senses.prompt.md");
     if (!existsSync(prompt)) {
@@ -331,15 +336,17 @@ const command = Command.make(
         const call = yield* Effect.promise(() =>
           callModel(input, prompt, model, effort, cwd),
         );
-        if (!call.ok) {
+        const got = call.ok ? readAnswer(call.text, todo) : [];
+        // A reply with no answer we can use is a failed call too.
+        if (got.length === 0) {
+          const error = call.ok ? "no answer in the reply" : call.error;
           failures++;
-          if (call.limit) stopped = `usage limit: ${call.error}`;
+          if (!call.ok && call.limit) stopped = `usage limit: ${error}`;
           else if (failures >= FAILURES_IN_A_ROW)
-            stopped = `${failures} failed calls in a row, the last: ${call.error}`;
+            stopped = `${failures} failed calls in a row, the last: ${error}`;
           continue;
         }
         failures = 0;
-        const got = readAnswer(call.text, todo);
         for (const answer of got) {
           appendFileSync(cache, `${JSON.stringify(answer)}\n`);
           take(answer);
