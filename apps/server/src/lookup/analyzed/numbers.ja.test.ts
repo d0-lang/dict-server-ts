@@ -125,8 +125,6 @@ describe("numbers and their counters", () => {
     assert.deepStrictEqual(shown("つ", "じゃあ3つ目。").entries, [
       "3つ みっつ 3つ",
       "つ",
-      "目 め",
-      "目 め",
     ]);
   });
 
@@ -181,6 +179,23 @@ describe("numbers and their counters", () => {
     assert.strictEqual(
       shown("日", "4月11日に会う。").entries[0],
       "11日 じゅういちにち 11日",
+    );
+  });
+
+  it("takes in the digits a number begins with in the word before", () => {
+    // the analyzer: 約7000|万円, the click in the second word; the segments
+    // spell the match, as the protocol asks, the digits with no entries
+    assert.deepStrictEqual(shown("万", "年俸は約7000万円。"), {
+      entries: ["7000万円 ななせんまんえん 7000万円", "万 まん", "円 えん"],
+      segments: ["7000: ", "万: 万", "円: 円"],
+    });
+  });
+
+  it("reads no number and counter a click runs past", () => {
+    // the browser's piece `冊目`: no match could hold it
+    assert.notInclude(
+      shown("冊目", "5冊目を読む。").entries.join(" "),
+      "ごさつ",
     );
   });
 

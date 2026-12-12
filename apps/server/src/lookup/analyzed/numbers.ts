@@ -224,7 +224,7 @@ export const numberLookup = (c: Click): Answer => {
   }
   const counted = countedEntries(c, pieces, parts, isNumber);
   if (counted !== undefined) {
-    return splitResult(c.db, counted.entries, parts, counted.match);
+    return splitResult(c.db, counted.entries, counted.parts, counted.match);
   }
   // The parts the click covers answer: the one clicked (`冊` of `5冊`), or
   // each of those it covers (`万年` of `8|万|年`, `5冊` without a
@@ -252,8 +252,11 @@ export const numberLookup = (c: Click): Answer => {
  * Entries for a number and the counter right after it that the dictionary
  * has no entry for (`3匹`, `2026年`), one per reading `counterReadings`
  * gives, said most first, each with the counter's meaning and `match` on
- * the two. Undefined when the word has no such pair or the language reads
- * none.
+ * the two, and the parts that spell them, as the protocol asks of
+ * `segments`: the digits the number begins with in the word before have no
+ * entries (`7000` of `約7000|万円`), and a part after the counter is left
+ * out (`目` of `3つ目`). Undefined when the word has no such pair or the
+ * language reads none.
  */
 const countedEntries = (
   c: Click,
@@ -261,7 +264,11 @@ const countedEntries = (
   parts: ReadonlyArray<Part>,
   isNumber: (m: Morpheme) => boolean,
 ):
-  | { entries: ReadonlyArray<LookupEntry>; match: Pick<LookupEntry, "match"> }
+  | {
+      entries: ReadonlyArray<LookupEntry>;
+      parts: ReadonlyArray<Part>;
+      match: Pick<LookupEntry, "match">;
+    }
   | undefined => {
   const { numerals, counterReadings: readings } = c.settings;
   if (numerals === undefined || readings === undefined) return undefined;
@@ -280,11 +287,13 @@ const countedEntries = (
     while (from > 0 && pieces[from - 1]!.every(isNumber)) from--;
     return [{ from, at: i }];
   });
-  // The one the click is in (`日` of `4月1日`; not `目` of `3つ目`).
+  // The one the click is in (`日` of `4月1日`; not `目` of `3つ目`), all of
+  // it: a `match` holds the clicked piece, which may run past the counter
+  // (`歳児` of `2歳児`).
   const pair = pairs.find(
     ({ from, at }) =>
-      startOf(pieces[from]!) < c.piece.end &&
-      endOf(pieces[at]!) > c.piece.start,
+      startOf(pieces[from]!) <= c.piece.start &&
+      endOf(pieces[at]!) >= c.piece.end,
   );
   if (pair === undefined) return undefined;
   const { from, at } = pair;
@@ -339,8 +348,10 @@ const countedEntries = (
     readings,
   );
   if (value === undefined || said.length === 0) return undefined;
-  // The counter's meaning: its entry shown first.
-  const id = parts[at]!.ids[0];
+  // The counter's meaning: its entry shown first, but not a prefix, which
+  // no word after a number is (`センチ` "centimeter", not "centi-").
+  const ids = parts[at]!.ids;
+  const id = ids.find((id) => c.infoOf(id).sourcePos !== "prefix") ?? ids[0];
   const meaning =
     id === undefined
       ? undefined
@@ -358,6 +369,12 @@ const countedEntries = (
         },
       ],
     })),
+    parts: [
+      ...(start < startOf(pieces[from]!)
+        ? [{ text: c.context.slice(start, startOf(pieces[from]!)), ids: [] }]
+        : []),
+      ...parts.slice(from, at + 1),
+    ],
     match: c.matchOf(start, endOf(pieces[at]!)),
   };
 };
