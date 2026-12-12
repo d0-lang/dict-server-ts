@@ -295,10 +295,41 @@ const countedEntries = (
     return undefined;
   }
   const counter = pieces[at]![0]!;
-  const start = startOf(pieces[from]!);
+  // The number may begin in the word before (`約7000|万円`).
+  const letters = new Set([
+    ...numerals.digits,
+    ...numerals.units,
+    ...numerals.myriads,
+  ]);
+  let start = startOf(pieces[from]!);
+  while (
+    start > 0 &&
+    (/[0-9０-９]/u.test(c.context[start - 1]!) ||
+      letters.has(c.context[start - 1]!))
+  ) {
+    start--;
+  }
   // A number after a decimal point is a part of one (`3.5キロ`).
   if (/[.．]/u.test(c.context[start - 1] ?? "")) return undefined;
   const number = c.context.slice(start, startOf(pieces[at]!));
+  // A word the dictionary has (`一歩`, `二度`) answers by its own entries;
+  // written with digits, only one about a number (not `七節` "a stick
+  // insect" for `7節`).
+  const lemma = number + counter.surface;
+  const listed = [
+    ...new Set(
+      [lemma, inNumerals(lemma, numerals)].flatMap((form) =>
+        form === undefined
+          ? []
+          : c
+              .rows(form)
+              .filter((row) => lookupKey(row.lemma) === lookupKey(form))
+              .map((row) => row.id),
+      ),
+    ),
+  ];
+  const digits = /[0-9０-９]/u.test(lemma);
+  if ((digits ? aboutNumber(c, listed) : listed).length > 0) return undefined;
   const value = numberValue(number, numerals);
   const said = counterReadings(
     number,
@@ -314,7 +345,6 @@ const countedEntries = (
     id === undefined
       ? undefined
       : loadEntries(c.db, [id])[0]?.senses[0]?.glosses[0];
-  const lemma = number + counter.surface;
   return {
     entries: said.map((reading) => ({
       lemma,

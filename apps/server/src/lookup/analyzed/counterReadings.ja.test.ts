@@ -24,6 +24,7 @@ describe("readings of a number and its counter", () => {
     assert.strictEqual(numberValue("2万", numerals), 20000);
     assert.strictEqual(numberValue("十", numerals), 10);
     assert.strictEqual(numberValue("何", numerals), undefined);
+    assert.strictEqual(numberValue("100億万", numerals), undefined);
     assert.deepStrictEqual(read("2026", "年", "ネン"), [
       "にせんにじゅうろくねん",
     ]);
@@ -86,11 +87,17 @@ describe("readings of a number and its counter", () => {
       "いちセンチ",
     ]);
     assert.deepStrictEqual(read("3", "キロ", "キロ"), ["さんキロ"]);
-    // before p, the number unchanged first
+    // before k and p, the number unchanged first
+    assert.deepStrictEqual(read("1", "キロ", "キロ"), ["いちキロ", "いっキロ"]);
     assert.deepStrictEqual(read("1", "ページ", "ページ"), [
       "いちページ",
       "いっページ",
     ]);
+    // a counter that starts as a loanword keeps its sound
+    assert.deepStrictEqual(
+      read("200", "キロメートル毎時", "キロメートルマイジ"),
+      ["にひゃくキロメートルマイジ", "にひゃっキロメートルマイジ"],
+    );
     // a symbol is read in katakana, as a loanword
     assert.deepStrictEqual(read("100", "％", "パーセント"), [
       "ひゃくパーセント",
