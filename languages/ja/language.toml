@@ -113,6 +113,32 @@ phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spell
 # (ていけば), どきゃ (ておけば). Its entries are labelled, as the て form's.
 formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
 
+# A number and the counter after it that the dictionary has no word for
+# (3匹, 2026年, 1センチ) are read by rule: the number by its numerals, the
+# counter as UniDic reads it, and where they meet the sounds change (いち and
+# ほん make いっぽん, さん and ひき make さんびき). Where people say two
+# readings, both are shown, the one said most first.
+[context.analyzer.counterReadings]
+# A counter is a suffix or a noun that may count, right after a number (UniDic
+# tags 人 in 3人 a plain suffix).
+tags = ["接尾辞-名詞的", "名詞-普通名詞-助数詞可能"]
+digits = ["ゼロ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"]
+units = ["じゅう", "ひゃく", "せん"]
+myriads = ["まん", "おく", "ちょう"]
+fused = { "三百" = "さんびゃく", "六百" = "ろっぴゃく", "八百" = "はっぴゃく", "三千" = "さんぜん", "八千" = "はっせん" }
+# 1, 6, 8, 10 and 100 shorten to a small っ before a k, s, t or p sound
+# (6 and 100 before k and p only), and h after it becomes p; h after the ん
+# of 3, 1000 and 10,000 becomes b.
+joins = { "いち|k" = ["いっ|k"], "いち|s" = ["いっ|s"], "いち|t" = ["いっ|t"], "いち|p" = ["いっ|p"], "いち|h" = ["いっ|p"], "ろく|k" = ["ろっ|k"], "ろく|p" = ["ろっ|p"], "ろく|h" = ["ろっ|p"], "はち|k" = ["はっ|k", "はち|k"], "はち|s" = ["はっ|s"], "はち|t" = ["はっ|t"], "はち|p" = ["はっ|p"], "はち|h" = ["はっ|p", "はち|h"], "じゅう|k" = ["じゅっ|k", "じっ|k"], "じゅう|s" = ["じゅっ|s", "じっ|s"], "じゅう|t" = ["じゅっ|t", "じっ|t"], "じゅう|p" = ["じゅっ|p", "じっ|p"], "じゅう|h" = ["じゅっ|p", "じっ|p"], "ゃく|k" = ["ゃっ|k"], "ゃく|p" = ["ゃっ|p"], "ゃく|h" = ["ゃっ|p"], "さん|h" = ["さん|b"], "せん|h" = ["せん|b"], "ぜん|h" = ["ぜん|b"], "まん|h" = ["まん|b"] }
+# A loanword counter keeps its own sound, and is read with the number
+# unchanged too: first before p (いちページ, ひゃくパーセント), after the
+# changed reading otherwise (いっセンチ, いちセンチ).
+loanwordsPlainFirst = ["p"]
+# Counters that go their own way after a numeral (三階 さんがい, 三分
+# さんぷん), 4, 7 and 9 read the older way before some (四時 よじ), and
+# つ, which counts with the native numbers (三つ みっつ).
+exceptions = { "三階" = ["さんがい", "さんかい"], "三軒" = ["さんげん"], "三足" = ["さんぞく"], "三分" = ["さんぷん"], "四分" = ["よんぷん"], "三泊" = ["さんぱく"], "四泊" = ["よんはく", "よんぱく"], "三発" = ["さんぱつ"], "四時" = ["よじ"], "七時" = ["しちじ"], "九時" = ["くじ"], "四人" = ["よにん"], "七人" = ["ななにん", "しちにん"], "四日" = ["よっか"], "七日" = ["しちにち", "ななにち"], "九日" = ["くにち", "きゅうにち"], "四月" = ["しがつ"], "七月" = ["しちがつ"], "九月" = ["くがつ"], "四年" = ["よねん"], "七年" = ["ななねん", "しちねん"], "四円" = ["よえん"], "一つ" = ["ひとつ"], "二つ" = ["ふたつ"], "三つ" = ["みっつ"], "四つ" = ["よっつ"], "五つ" = ["いつつ"], "六つ" = ["むっつ"], "七つ" = ["ななつ"], "八つ" = ["やっつ"], "九つ" = ["ここのつ"], "十つ" = ["とお"] }
+
 # A godan verb's て form written in kana, with no object before it to tell
 # UniDic a verb comes, is misread: くんできた as くれる + できる (くん, a
 # sniffing sound), しんでください with 芯, かえってきた as 却って. In about one

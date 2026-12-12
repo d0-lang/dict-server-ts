@@ -104,10 +104,11 @@ describe("numbers and their counters", () => {
 
   it("puts the counter's reading and counter entries first, and no names", () => {
     assert.deepStrictEqual(shown("人", "学生が3人います。"), {
-      entries: ["人 にん", "人 ひと"],
-      segments: undefined,
+      entries: ["3人 さんにん 3人", "人 にん", "人 ひと"],
+      segments: ["3: ", "人: 人, 人"],
     });
     assert.deepStrictEqual(shown("年", "1998年には始まった。").entries, [
+      "1998年 せんきゅうひゃくきゅうじゅうはちねん 1998年",
       "年 ねん",
       "年 とし",
     ]);
@@ -121,7 +122,12 @@ describe("numbers and their counters", () => {
         .senses[0]!.glosses[0],
       "-th",
     );
-    assert.deepStrictEqual(shown("つ", "じゃあ3つ目。").entries, ["つ"]);
+    assert.deepStrictEqual(shown("つ", "じゃあ3つ目。").entries, [
+      "3つ みっつ 3つ",
+      "つ",
+      "目 め",
+      "目 め",
+    ]);
   });
 
   it("finds a unit in Latin letters by its spelling, not as the letter is read", () => {
@@ -133,19 +139,61 @@ describe("numbers and their counters", () => {
   });
 
   it("gives a number one entry, read as the analyzer reads it, or none", () => {
-    assert.deepStrictEqual(shown("5", "本を5冊買った。").entries, ["五 ご"]);
-    assert.deepStrictEqual(shown("1998", "1998年には始まった。").entries, []);
-    // a numeral of a big number stands by itself (`2|万`)
+    assert.deepStrictEqual(shown("5", "本を5冊買った。").entries, [
+      "5冊 ごさつ 5冊",
+      "五 ご",
+      "冊 さつ",
+    ]);
+    assert.deepStrictEqual(shown("1998", "1998年には始まった。").entries, [
+      "1998年 せんきゅうひゃくきゅうじゅうはちねん 1998年",
+      "年 ねん",
+      "年 とし",
+    ]);
+    // a numeral of a big number stands by itself (`2|万`), after the
+    // number and its counter
     assert.deepStrictEqual(shown("万", "2万円のローファー。").entries, [
+      "2万円 にまんえん 2万円",
       "万 まん",
+      "円 えん",
     ]);
   });
 
-  it("underlines nothing when the dictionary has no entry for the whole", () => {
+  it("reads a number and its counter the dictionary has no entry for", () => {
     assert.deepStrictEqual(shown("冊", "本を5冊買った。"), {
-      entries: ["冊 さつ"],
-      segments: undefined,
+      entries: ["5冊 ごさつ 5冊", "冊 さつ", "五 ご"],
+      segments: ["5: 五", "冊: 冊"],
     });
+    // with the counter's meaning
+    assert.deepStrictEqual(
+      lookupWord(numbers, language, "冊", "本を5冊買った。", 1).entries[0]!
+        .senses,
+      [{ glosses: ["5: books"] }],
+    );
+    // both readings people say, the one said most first
+    assert.deepStrictEqual(shown("冊", "本を8冊買った。").entries.slice(0, 1), [
+      "8冊 はっさつ 8冊",
+    ]);
+    assert.deepStrictEqual(shown("分", "8分待った。").entries.slice(0, 2), [
+      "8分 はっぷん 8分",
+      "8分 はちふん 8分",
+    ]);
+    // the pair the click is in
+    assert.strictEqual(
+      shown("日", "4月11日に会う。").entries[0],
+      "11日 じゅういちにち 11日",
+    );
+  });
+
+  it("reads no number after a decimal point", () => {
+    assert.notInclude(shown("冊", "3.5冊ある。").entries.join(" "), "ごさつ");
+  });
+
+  it("reads no number after a word that stands for one", () => {
+    // 何億人 is なんおくにん, not 何 and おくにん
+    assert.notInclude(
+      shown("人", "何億人もいる。").entries.join(" "),
+      "おくにん",
+    );
   });
 
   it("shows a word the analyzer tags as a numeral by its own entries", () => {
@@ -191,7 +239,11 @@ describe("numbers and their counters", () => {
       ["NOUN いちばん", "ADV いちばん"],
     );
     // no entry about a number: the number and its counter
-    assert.deepStrictEqual(shown("節", "第7節を読む。").entries, ["節 せつ"]);
+    assert.deepStrictEqual(shown("節", "第7節を読む。").entries, [
+      "7節 ななせつ 7節",
+      "節 せつ",
+      "七 なな",
+    ]);
     // a month is one
     assert.strictEqual(
       shown("月", "4月に行く。").entries[0],
@@ -201,7 +253,10 @@ describe("numbers and their counters", () => {
 
   it("takes no name for a date, and a name read with its number", () => {
     // 四月一日 the surname is read わたぬき, with no four and no one in it
-    assert.strictEqual(shown("日", "4月1日に会う。").entries[0], "日 にち");
+    assert.strictEqual(
+      shown("日", "4月1日に会う。").entries[0],
+      "1日 いちにち 1日",
+    );
     assert.strictEqual(
       shown("月", "4月1日に会う。").entries[0],
       "四月 しがつ 4月",
@@ -215,7 +270,7 @@ describe("numbers and their counters", () => {
   it("splits a number and its counter without a sentence", () => {
     // the counter first, when the click covers it
     assert.deepStrictEqual(shown("5冊"), {
-      entries: ["冊 さつ", "五 ご"],
+      entries: ["5冊 ごさつ", "冊 さつ", "五 ご"],
       segments: ["5: 五", "冊: 冊"],
     });
     assert.deepStrictEqual(shown("1998年").segments, ["1998: ", "年: 年, 年"]);

@@ -1,6 +1,11 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import type { Morpheme } from "./analyzer/morpheme.ts";
-import { loadEntries } from "../common/entries.ts";
+import {
+  CHARACTER_MEANING,
+  loadEntries,
+  type LookupEntry,
+} from "../common/entries.ts";
+import { counterReadings, numberValue } from "./counterReadings.ts";
 import { numberSense } from "./glossNumbers.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
@@ -57,8 +62,9 @@ export const inNumerals = (
  *
  * The whole has entries when the dictionary lists it (`十月`, `三人`), and
  * those hold the irregular readings (`一匹` いっぴき, `三日` みっか); never
- * by its head alone (`年` for `1998年`). Without them nothing is the whole
- * word, so nothing carries `match`: the clicked piece answers by itself.
+ * by its head alone (`年` for `1998年`). Without them, the number and the
+ * counter right after it are read by rule (`countedEntries`: `3匹`
+ * さんびき, `1998年`), when the language says how.
  *
  * Written with digits, the word is the number and its counter, so of the
  * whole's entries only those of that word are it (`aboutNumber`): `10分` is
@@ -195,12 +201,17 @@ export const numberLookup = (c: Click): Answer => {
         ? c.byReading(
             found.filter((id) => !["PROPN", "SYM"].includes(c.infoOf(id).pos)),
             latin ? [] : [p[0]!.reading],
+            // Counter entries, then suffixes (`目` "-th"), then the word,
+            // and what the character means last (`円` "yen" before
+            // "circular").
             (id) =>
               settings.counters.includes(c.infoOf(id).sourcePos)
                 ? 2
-                : c.infoOf(id).pos === "X"
-                  ? 1
-                  : 0,
+                : CHARACTER_MEANING.has(c.infoOf(id).sourcePos)
+                  ? -1
+                  : c.infoOf(id).pos === "X"
+                    ? 1
+                    : 0,
           )
         : // A word that stands for a number is read as the analyzer reads
           // it (`何` as なん "how many" in `何|億`, not なに "what").
@@ -210,6 +221,10 @@ export const numberLookup = (c: Click): Answer => {
   });
   if (whole.length > 0) {
     return splitResult(c.db, loadEntries(c.db, whole), parts, match);
+  }
+  const counted = countedEntries(c, pieces, parts, isNumber);
+  if (counted !== undefined) {
+    return splitResult(c.db, counted.entries, parts, counted.match);
   }
   // The parts the click covers answer: the one clicked (`冊` of `5冊`), or
   // each of those it covers (`万年` of `8|万|年`, `5冊` without a
@@ -231,6 +246,90 @@ export const numberLookup = (c: Click): Answer => {
   // A click cut across them: all the parts, which spell the whole.
   if (parts.every((part) => part.ids.length === 0)) return PLAIN;
   return splitResult(c.db, [], parts, match);
+};
+
+/**
+ * Entries for a number and the counter right after it that the dictionary
+ * has no entry for (`3匹`, `2026年`), one per reading `counterReadings`
+ * gives, said most first, each with the counter's meaning and `match` on
+ * the two. Undefined when the word has no such pair or the language reads
+ * none.
+ */
+const countedEntries = (
+  c: Click,
+  pieces: ReadonlyArray<Word>,
+  parts: ReadonlyArray<Part>,
+  isNumber: (m: Morpheme) => boolean,
+):
+  | { entries: ReadonlyArray<LookupEntry>; match: Pick<LookupEntry, "match"> }
+  | undefined => {
+  const { numerals, counterReadings: readings } = c.settings;
+  if (numerals === undefined || readings === undefined) return undefined;
+  // Each counter right after a number, with where its number starts.
+  const pairs = pieces.flatMap((p, i) => {
+    if (
+      i === 0 ||
+      p.length !== 1 ||
+      isNumber(p[0]!) ||
+      !hasPos(p[0]!.pos, readings.tags) ||
+      !pieces[i - 1]!.every(isNumber)
+    ) {
+      return [];
+    }
+    let from = i - 1;
+    while (from > 0 && pieces[from - 1]!.every(isNumber)) from--;
+    return [{ from, at: i }];
+  });
+  // The one the click is in (`日` of `4月1日`; not `目` of `3つ目`).
+  const pair = pairs.find(
+    ({ from, at }) =>
+      startOf(pieces[from]!) < c.piece.end &&
+      endOf(pieces[at]!) > c.piece.start,
+  );
+  if (pair === undefined) return undefined;
+  const { from, at } = pair;
+  // A word that stands for a number before it makes another number
+  // (`何|億|人`, なんおくにん).
+  const word = pieces[from - 1]?.at(-1);
+  if (word !== undefined && hasPos(word.pos, c.settings.numbers)) {
+    return undefined;
+  }
+  const counter = pieces[at]![0]!;
+  const start = startOf(pieces[from]!);
+  // A number after a decimal point is a part of one (`3.5キロ`).
+  if (/[.．]/u.test(c.context[start - 1] ?? "")) return undefined;
+  const number = c.context.slice(start, startOf(pieces[at]!));
+  const value = numberValue(number, numerals);
+  const said = counterReadings(
+    number,
+    counter.surface,
+    counter.reading ?? counter.surface,
+    numerals,
+    readings,
+  );
+  if (value === undefined || said.length === 0) return undefined;
+  // The counter's meaning: its entry shown first.
+  const id = parts[at]!.ids[0];
+  const meaning =
+    id === undefined
+      ? undefined
+      : loadEntries(c.db, [id])[0]?.senses[0]?.glosses[0];
+  const lemma = number + counter.surface;
+  return {
+    entries: said.map((reading) => ({
+      lemma,
+      pos: "NUM",
+      pron: { reading },
+      senses: [
+        {
+          glosses: [
+            meaning === undefined ? String(value) : `${value}: ${meaning}`,
+          ],
+        },
+      ],
+    })),
+    match: c.matchOf(start, endOf(pieces[at]!)),
+  };
 };
 
 /**

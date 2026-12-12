@@ -420,7 +420,10 @@ const rankedIds = (
   ).map(({ id, grammar }) => ({ id, grammar }));
 
 /** `entries.source_pos` of entries for what a character means (`LookupEntry.characterMeaning`). */
-const CHARACTER_MEANING: ReadonlySet<string> = new Set(["character", "affix"]);
+export const CHARACTER_MEANING: ReadonlySet<string> = new Set([
+  "character",
+  "affix",
+]);
 
 /** Row shapes of `loadEntries`' queries; the JSON columns still as text. */
 type HeadRow = {

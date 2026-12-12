@@ -1012,6 +1012,81 @@
               "additionalProperties": false,
               "description": "How the language writes a number in characters, to find a number written in digits under its entry (`10` as `十`, `10月` as `十月`)."
             },
+            "counterReadings": {
+              "type": "object",
+              "properties": {
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech of a counter, as in `pos` (`接尾辞-名詞的`: `匹`, `人`; `名詞-普通名詞-助数詞可能`: `年`, `センチ`), right after a number."
+                },
+                "digits": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "How 0 to 9 are read, in order (`ゼロ`, `いち`, …)."
+                },
+                "units": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "How ten, a hundred and a thousand are read (`じゅう`, `ひゃく`, `せん`)."
+                },
+                "myriads": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "How each fourth power of ten from 10,000 on is read (`まん`, `おく`, `ちょう`)."
+                },
+                "fused": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "A digit and the unit after it, written in numerals, that are read otherwise than their readings put together (`三百`: `さんびゃく`)."
+                },
+                "joins": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "How the number's last sound and the counter's first change where they meet. The key is the end of the number's reading and the counter's first kana row, by its consonant (`いち|h`: `一` before `本` ほん); the value is what they become, the reading said most first (`いっ|p`: いっぽん; `じゅっ|k` and `じっ|k`). The first key that matches is used."
+                },
+                "loanwordsPlainFirst": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Kana rows, by their consonant, before which a counter written in katakana is read with the number unchanged first (`p`: `1ページ` いちページ, then いっページ); before others it is read as `joins` says first (`1センチ` いっセンチ, then いちセンチ)."
+                },
+                "exceptions": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "description": "A numeral and a counter, as written, read otherwise than `joins` says, with their readings, the reading said most first (`三階`: `さんがい`, `さんかい`; `四時`: `よじ`). The numeral is the number's last (`23階` ends in `三階`)."
+                }
+              },
+              "required": [
+                "tags",
+                "digits",
+                "units",
+                "myriads"
+              ],
+              "additionalProperties": false,
+              "description": "How to read a number and the counter after it when the dictionary has no entry for the two (`3匹` さんびき, `2026年`): the number by its numerals, then the counter as the analyzer reads it, changed where they meet. Each reading is an entry of the two, with the counter's meaning; a counter written in katakana keeps its own first sound, and is also read with the number unchanged (`1キロ`: いっキロ, いちキロ). Needs `numerals`."
+            },
             "counters": {
               "type": "array",
               "items": {
