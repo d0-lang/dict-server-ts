@@ -1,0 +1,310 @@
+import { assert, describe, it } from "@effect/vitest";
+import { createDictionaryFile } from "@dict/core/DictionaryDb";
+import type { UdPos } from "@dict/core/schema";
+import type { SupplementEntry } from "../../source/jmdict.ts";
+import type { ImportEntry } from "../../transform/types.ts";
+import { makeEntryStore } from "../store.ts";
+import { snapshotForms, writeSupplement } from "./supplement.ts";
+import { supplementFirst } from "./supplementFirst.ts";
+
+/** An entry of `lemma` read `reading`, with one sense per gloss. */
+const entry = (
+  lemma: string,
+  pos: UdPos,
+  reading: string,
+  glosses: ReadonlyArray<string>,
+  forms: ReadonlyArray<string> = [],
+  page = lemma,
+): ImportEntry => ({
+  lemma,
+  page,
+  pos,
+  sourcePos: pos.toLowerCase(),
+  etymology: 0,
+  senses: glosses.map((gloss) => ({ glosses: [gloss], see: [] })),
+  pronunciations: [{ kind: "reading", value: reading }],
+  forms,
+  derived: [],
+  verbalNouns: [],
+});
+
+const item = (
+  entries: ReadonlyArray<ImportEntry>,
+  kana = false,
+  priority?: number,
+): SupplementEntry => ({
+  spellings: [],
+  stems: [],
+  entries,
+  kana,
+  ...(priority === undefined ? {} : { priority }),
+});
+
+/** A store with Wiktionary's `entries` written. */
+const storeOf = (entries: ReadonlyArray<ImportEntry>) => {
+  const store = makeEntryStore(createDictionaryFile(":memory:").$client, false);
+  entries.forEach(store.writeEntry);
+  return store;
+};
+
+type Shown = {
+  readonly lemma: string;
+  readonly pos: string;
+  readonly glosses: ReadonlyArray<string>;
+};
+
+/** Every entry, with its first glosses, by id. */
+const entriesOf = (store: ReturnType<typeof storeOf>): Array<Shown> =>
+  store.sqlite
+    .query<{ id: number; lemma: string; pos: string }, []>(
+      "SELECT id, lemma, pos FROM entries ORDER BY id",
+    )
+    .all()
+    .map(({ id, lemma, pos }) => ({
+      lemma,
+      pos,
+      glosses: store.sqlite
+        .query<{ glosses: string }, [number]>(
+          "SELECT glosses FROM senses WHERE entry_id = ? ORDER BY idx",
+        )
+        .all(id)
+        .map((row) => (JSON.parse(row.glosses) as Array<string>)[0]!),
+    }));
+
+describe("supplementFirst", () => {
+  it("replaces the senses of a word spelled and read alike, keeping Wiktionary's headword", () => {
+    const store = storeOf([
+      entry(
+        "ありがとう",
+        "INTJ",
+        "ありがとう",
+        ["thanks (wikt)"],
+        ["有り難う"],
+      ),
+    ]);
+    const { rest, tally } = supplementFirst(store, [
+      item(
+        [
+          entry(
+            "有り難う",
+            "INTJ",
+            "ありがとう",
+            ["thank you; thanks"],
+            [],
+            "有り難う (JMdict)",
+          ),
+        ],
+        true,
+      ),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "ありがとう", pos: "INTJ", glosses: ["thank you; thanks"] },
+    ]);
+    assert.deepStrictEqual(tally, { replaced: 1, added: 0 });
+    assert.strictEqual(rest.length, 0);
+    const pages = store.sqlite
+      .query<{ pages: string }, []>("SELECT pages FROM entries")
+      .get()!.pages;
+    assert.include(pages, "有り難う (JMdict)");
+  });
+
+  it("leaves a particle as it is and adds a part of speech Wiktionary lacks", () => {
+    const store = storeOf([
+      entry("ね", "PART", "ね", ["sentence-final (wikt)"]),
+    ]);
+    const { tally } = supplementFirst(store, [
+      item([
+        entry("ね", "PART", "ね", ["right?"]),
+        entry("ね", "INTJ", "ね", ["hey; say"]),
+      ]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "ね", pos: "PART", glosses: ["sentence-final (wikt)"] },
+      { lemma: "ね", pos: "INTJ", glosses: ["hey; say"] },
+    ]);
+    assert.deepStrictEqual(tally, { replaced: 0, added: 1 });
+  });
+
+  it("adds a kanji word spelled like Wiktionary's but read otherwise", () => {
+    const store = storeOf([entry("様", "NOUN", "よう", ["way; manner"])]);
+    const { rest } = supplementFirst(store, [
+      item([entry("様", "NOUN", "さま", ["Mr; Mrs; Ms"])]),
+    ]);
+    assert.deepStrictEqual(
+      entriesOf(store).map((e) => e.glosses[0]),
+      ["way; manner", "Mr; Mrs; Ms"],
+    );
+    assert.strictEqual(rest.length, 0);
+  });
+
+  it("takes no kana word that lacks its kanji spelling", () => {
+    const store = storeOf([
+      entry("なる", "VERB", "なる", ["to become"], ["成る"]),
+    ]);
+    const bear = item([entry("生る", "VERB", "なる", ["to bear fruit"])], true);
+    const { rest, tally } = supplementFirst(store, [bear]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "なる", pos: "VERB", glosses: ["to become"] },
+    ]);
+    assert.deepStrictEqual(rest, [bear]);
+    assert.deepStrictEqual(tally, { replaced: 0, added: 0 });
+  });
+
+  it("gives a word read alike the common entry's senses, whichever comes first", () => {
+    const store = storeOf([
+      entry("ない", "ADJ", "ない", ["nonexistent (wikt)"], ["亡い", "無い"]),
+    ]);
+    const { rest, tally } = supplementFirst(store, [
+      item([entry("ない", "ADJ", "ない", ["emphatic suffix"])], true),
+      // Not written in kana as a rule, but its first sense is, and
+      // Wiktionary has it only there.
+      {
+        ...item([entry("無い", "ADJ", "ない", ["nonexistent"])], false, 2),
+        kanaFirst: true,
+      },
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "ない", pos: "ADJ", glosses: ["nonexistent"] },
+    ]);
+    assert.deepStrictEqual(tally, { replaced: 1, added: 0 });
+    assert.strictEqual(rest.length, 0);
+  });
+
+  it("counts the senses it replaces and adds", () => {
+    const store = storeOf([
+      entry("東京", "NOUN", "とうきょう", ["Tokyo (wikt)"]),
+    ]);
+    const before = store.counts.senses;
+    supplementFirst(store, [
+      item([
+        entry("東京", "NOUN", "とうきょう", ["Tokyo", "the capital"]),
+        entry("東京", "ADJ", "とうきょう", ["of Tokyo"]),
+      ]),
+    ]);
+    assert.strictEqual(store.counts.senses, before + 2);
+  });
+
+  it("gives a part of speech it adds its own reading, not another of the word's", () => {
+    const store = storeOf([
+      {
+        ...entry("上手", "ADJ", "じょうず", ["skilful (wikt)"]),
+        pronunciations: [
+          { kind: "reading", value: "じょうず" },
+          { kind: "reading", value: "うわて" },
+        ],
+      },
+    ]);
+    supplementFirst(store, [
+      item([entry("上手", "NOUN", "うわて", ["upper part"])]),
+    ]);
+    const readings = store.sqlite
+      .query<{ value: string }, []>(
+        `SELECT p.value FROM pronunciations p JOIN entries e ON e.id = p.entry_id
+         WHERE e.pos = 'NOUN' AND p.kind = 'reading'`,
+      )
+      .all()
+      .map((row) => row.value);
+    assert.deepStrictEqual(readings, ["うわて"]);
+  });
+
+  it("takes for a spelling only the entries that spelling reaches", () => {
+    const store = storeOf([entry("乙字", "NOUN", "こうじ", ["(wikt)"])]);
+    supplementFirst(store, [
+      item([
+        entry("甲字", "NOUN", "こうじ", ["a sense of 甲字 only"]),
+        entry("乙字", "NOUN", "こうじ", ["a shared sense"]),
+      ]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "乙字", pos: "NOUN", glosses: ["a shared sense"] },
+      { lemma: "甲字", pos: "NOUN", glosses: ["a sense of 甲字 only"] },
+    ]);
+  });
+
+  it("gives a row two spellings reach only the senses both have", () => {
+    const store = storeOf([
+      entry("こうじ", "NOUN", "こうじ", ["(wikt)"], ["甲字", "乙字"]),
+    ]);
+    supplementFirst(store, [
+      item(
+        [
+          entry("甲字", "NOUN", "こうじ", [
+            "a shared sense",
+            "a sense of 甲字 only",
+          ]),
+          entry("乙字", "NOUN", "こうじ", ["a shared sense"]),
+        ],
+        true,
+      ),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "こうじ", pos: "NOUN", glosses: ["a shared sense"] },
+      { lemma: "甲字", pos: "NOUN", glosses: ["a sense of 甲字 only"] },
+    ]);
+    const reach = (form: string) =>
+      store.sqlite
+        .query<{ n: number }, [string]>(
+          "SELECT count(DISTINCT entry_id) AS n FROM forms WHERE form = ?",
+        )
+        .get(form)!.n;
+    assert.strictEqual(reach("乙字"), 1);
+    assert.strictEqual(reach("甲字"), 2);
+  });
+
+  it("adds a pronoun only another of its spellings has", () => {
+    const store = storeOf([entry("乙字", "PRON", "こうじ", ["(wikt)"])]);
+    supplementFirst(store, [
+      item([
+        entry("甲字", "PRON", "こうじ", ["a sense of 甲字 only"]),
+        entry("乙字", "PRON", "こうじ", ["a shared sense"]),
+      ]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "乙字", pos: "PRON", glosses: ["(wikt)"] },
+      { lemma: "甲字", pos: "PRON", glosses: ["a sense of 甲字 only"] },
+    ]);
+  });
+
+  it("lets no rarer entry take a part of speech a common one added", () => {
+    const store = storeOf([entry("東京", "VERB", "とうきょう", ["(wikt)"])]);
+    supplementFirst(store, [
+      item([entry("東京", "NOUN", "とうきょう", ["rare"])]),
+      item([entry("東京", "NOUN", "とうきょう", ["common"])], false, 2),
+    ]);
+    assert.deepStrictEqual(
+      entriesOf(store).map((e) => e.glosses[0]),
+      ["(wikt)", "common"],
+    );
+  });
+
+  it("keeps out of the rest only what Wiktionary's forms keep out", () => {
+    const store = storeOf([entry("甲字", "NOUN", "こうじ", ["(wikt)"])]);
+    const otsu = {
+      ...item([entry("乙字", "NOUN", "おつじ", ["a word of its own"])]),
+      spellings: ["乙字"],
+    };
+    snapshotForms(store);
+    const { rest } = supplementFirst(store, [
+      item([entry("甲字", "ADJ", "こうじ", ["an adjective"], ["乙字"])]),
+      otsu,
+    ]);
+    assert.deepStrictEqual(rest, [otsu]);
+    writeSupplement(store, rest);
+    assert.include(
+      entriesOf(store).map((e) => e.glosses[0]),
+      "a word of its own",
+    );
+  });
+
+  it("puts a noun's senses on Wiktionary's name", () => {
+    const store = storeOf([
+      entry("東京", "PROPN", "とうきょう", ["Tokyo (wikt)"]),
+    ]);
+    supplementFirst(store, [
+      item([entry("東京", "NOUN", "とうきょう", ["Tokyo (capital of Japan)"])]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "東京", pos: "PROPN", glosses: ["Tokyo (capital of Japan)"] },
+    ]);
+  });
+});

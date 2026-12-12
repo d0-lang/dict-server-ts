@@ -105,6 +105,8 @@ export type LanguageRules = {
   readonly verbChainsThroughEntries?: boolean;
   /** Data read besides Wiktionary (`jmdict`, `frequencywords`). */
   readonly supplements?: ReadonlyArray<Supplement>;
+  /** The supplement as the main source: its senses replace Wiktionary's for a word both have (`supplementFirst`). */
+  readonly supplementFirst?: boolean;
   /** wiktextract parts of speech whose lines are not imported (Japanese `syllable`). */
   readonly skippedPos?: ReadonlyArray<string>;
   /** wiktextract parts of speech whose inflection tables are not indexed (Japanese `suffix`), unless the word is in `grammarWords`. */

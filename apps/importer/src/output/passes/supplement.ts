@@ -2,6 +2,26 @@ import type { SupplementEntry } from "../../source/jmdict.ts";
 import type { EntryStore } from "../store.ts";
 
 /**
+ * The forms Wiktionary's entries have, which `writeSupplement` checks a
+ * supplement entry against: taken before `supplementFirst` too, so a form
+ * that pass adds (another spelling of a JMdict word) keeps out no entry it
+ * would not keep out without it. Taken once.
+ */
+export const snapshotForms = (store: EntryStore) => {
+  const { sqlite } = store;
+  const made = sqlite
+    .query<{ n: number }, []>(
+      "SELECT count(*) AS n FROM temp.sqlite_master WHERE name = 'before_supplement'",
+    )
+    .get()!.n;
+  if (made > 0) return;
+  sqlite.run(
+    "CREATE TEMP TABLE before_supplement (form TEXT PRIMARY KEY) WITHOUT ROWID",
+  );
+  sqlite.run("INSERT OR IGNORE INTO before_supplement SELECT form FROM forms");
+};
+
+/**
  * A supplement's entries (`supplements`: JMdict) for words Wiktionary has
  * no form of under any of their spellings, after every Wiktionary form is
  * in (redirects included); not one that is a Wiktionary word and a particle
@@ -14,12 +34,7 @@ export const writeSupplement = (
 ) => {
   const { sqlite, counts, writeEntry } = store;
   sqlite.transaction(() => {
-    sqlite.run(
-      "CREATE TEMP TABLE before_supplement (form TEXT PRIMARY KEY) WITHOUT ROWID",
-    );
-    sqlite.run(
-      "INSERT OR IGNORE INTO before_supplement SELECT form FROM forms",
-    );
+    snapshotForms(store);
     const had = sqlite.query<{ n: number }, [string]>(
       "SELECT count(*) AS n FROM before_supplement WHERE form = ?",
     );

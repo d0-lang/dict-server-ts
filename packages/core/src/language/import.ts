@@ -430,6 +430,13 @@ export const Import = doc(
       ),
       [],
     ),
+    supplementFirst: orDefault(
+      doc(
+        Schema.Boolean,
+        "The supplement (`jmdict`) as the main source: for a word both have, spelled and read alike, its senses replace Wiktionary's, which keeps the word's headword, forms, pronunciations and page; parts of speech only Wiktionary gives the word, and function words, stay Wiktionary's; words Wiktionary lacks or reads otherwise are added. Otherwise the supplement adds only words Wiktionary has no spelling of.",
+      ),
+      false,
+    ),
     skippedPos: orDefault(
       doc(
         strings,

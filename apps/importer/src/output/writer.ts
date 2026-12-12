@@ -45,7 +45,8 @@ import {
   addUnspacedAbbreviations,
 } from "./passes/spellings.ts";
 import { spelledWordPasses } from "./passes/spelledWords.ts";
-import { writeSupplement } from "./passes/supplement.ts";
+import { snapshotForms, writeSupplement } from "./passes/supplement.ts";
+import { supplementFirst } from "./passes/supplementFirst.ts";
 import { makeEntryStore } from "./store.ts";
 
 export type { LanguageFiles } from "./fileEntries.ts";
@@ -252,7 +253,14 @@ export const makeWriter = (
     // the split `取る`, not `とる` with every spelling's senses); before a
     // supplement checks which words have an entry.
     if (!otherScript && formOfFallback) added += resolveRedirectedLinks(ctx);
-    if (supplement.length > 0) writeSupplement(store, supplement);
+    if (supplement.length > 0) {
+      if (rules.supplementFirst === true) {
+        snapshotForms(store);
+        const first = supplementFirst(store, supplement);
+        counts.supplementFirst = first.tally;
+        writeSupplement(store, first.rest);
+      } else writeSupplement(store, supplement);
+    }
     yieldToOtherEntries(store, rules.analyzed ?? false);
     spelled.markTakenForms();
     // Then the steps that need every form in place (and `replaceGrammarWords`
