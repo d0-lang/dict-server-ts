@@ -221,6 +221,50 @@ describe("supplementFirst", () => {
     ]);
   });
 
+  it("gives a row two spellings reach only the senses both have", () => {
+    const store = storeOf([
+      entry("こうじ", "NOUN", "こうじ", ["(wikt)"], ["甲字", "乙字"]),
+    ]);
+    supplementFirst(store, [
+      item(
+        [
+          entry("甲字", "NOUN", "こうじ", [
+            "a shared sense",
+            "a sense of 甲字 only",
+          ]),
+          entry("乙字", "NOUN", "こうじ", ["a shared sense"]),
+        ],
+        true,
+      ),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "こうじ", pos: "NOUN", glosses: ["a shared sense"] },
+      { lemma: "甲字", pos: "NOUN", glosses: ["a sense of 甲字 only"] },
+    ]);
+    const reach = (form: string) =>
+      store.sqlite
+        .query<{ n: number }, [string]>(
+          "SELECT count(DISTINCT entry_id) AS n FROM forms WHERE form = ?",
+        )
+        .get(form)!.n;
+    assert.strictEqual(reach("乙字"), 1);
+    assert.strictEqual(reach("甲字"), 2);
+  });
+
+  it("adds a pronoun only another of its spellings has", () => {
+    const store = storeOf([entry("乙字", "PRON", "こうじ", ["(wikt)"])]);
+    supplementFirst(store, [
+      item([
+        entry("甲字", "PRON", "こうじ", ["a sense of 甲字 only"]),
+        entry("乙字", "PRON", "こうじ", ["a shared sense"]),
+      ]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "乙字", pos: "PRON", glosses: ["(wikt)"] },
+      { lemma: "甲字", pos: "PRON", glosses: ["a sense of 甲字 only"] },
+    ]);
+  });
+
   it("lets no rarer entry take a part of speech a common one added", () => {
     const store = storeOf([entry("東京", "VERB", "とうきょう", ["(wikt)"])]);
     supplementFirst(store, [

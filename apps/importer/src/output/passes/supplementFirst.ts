@@ -35,6 +35,11 @@ const FUNCTION_POS = new Set([
   "PRON",
 ]);
 
+const sameSense = (
+  a: ImportEntry["senses"][number],
+  b: ImportEntry["senses"][number],
+) => JSON.stringify(a.glosses) === JSON.stringify(b.glosses);
+
 const readingOf = (entry: ImportEntry): string =>
   entry.pronunciations.find((p) => p.kind === "reading")?.value ?? entry.lemma;
 
@@ -215,7 +220,10 @@ export const supplementFirst = (
           continue;
         }
         tookAny = true;
+        // Entries another's shared row already placed.
+        const done = new Set<ImportEntry>();
         for (const entry of entries) {
+          if (done.has(entry)) continue;
           // Only rows its own spellings reach (a sense of 甲字 alone is
           // no sense of 乙字); function words stay Wiktionary's.
           const mine = rowsOf.get(entry)!;
@@ -224,7 +232,7 @@ export const supplementFirst = (
           );
           if (
             FUNCTION_POS.has(entry.pos) &&
-            word.some((row) => row.pos === entry.pos)
+            mine.some((row) => row.pos === entry.pos)
           ) {
             continue;
           }
@@ -235,9 +243,34 @@ export const supplementFirst = (
               ? free.find((row) => row.pos === "PROPN" && !taken.has(row.id))
               : undefined);
           if (own !== undefined) {
-            setSenses(own.id, entry);
+            // A row the word's other spellings (clusters) reach too
+            // (あれこれ, with 彼是 and 彼此) takes the senses all of them
+            // have, and each its others as an entry of its own spellings.
+            const sharers = entries.filter(
+              (other) =>
+                other === entry ||
+                (other.lemma !== entry.lemma &&
+                  other.pos === entry.pos &&
+                  rowsOf.get(other)!.some((row) => row.id === own.id)),
+            );
+            const common = entry.senses.filter((sense) =>
+              sharers.every((other) =>
+                other.senses.some((o) => sameSense(o, sense)),
+              ),
+            );
+            if (common.length > 0)
+              setSenses(own.id, { ...entry, senses: common });
             taken.set(own.id, item);
             tally.replaced++;
+            for (const other of sharers) {
+              done.add(other);
+              const extra = other.senses.filter(
+                (sense) => !common.some((c) => sameSense(c, sense)),
+              );
+              if (extra.length > 0) {
+                insert(item, { ...other, senses: extra }, other.lemma);
+              }
+            }
             continue;
           }
           if (
