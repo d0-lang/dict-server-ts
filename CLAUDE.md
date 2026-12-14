@@ -37,7 +37,7 @@ bun run test
 
 ## A new data source
 
-A new source of entries, recordings or links (a supplement, a new site an entry links to) is a legal change too. Besides `SOURCES` in `apps/server/src/lookup/common/sources.ts`, credit it in the README and CONTRIBUTING, in `legal/terms.example.md` (author, licence, how we changed it), and in `legal/privacy.example.md` when a link or recording goes to a new site. The public server's own copies live in the infra repo (`legal/next/`, its README's "Changing a legal text"): changing them pauses every client once, so switch them with the release that ships the source.
+A new source of entries, recordings or links (a supplement, a new site an entry links to), or a source used in a new way (its senses replacing or merged into Wiktionary's, rewritten), is a legal change too. Besides `SOURCES` in `apps/server/src/lookup/common/sources.ts`, credit it in the README and CONTRIBUTING, in `legal/terms.example.md` (author, licence, how we changed it), and in `legal/privacy.example.md` when a link or recording goes to a new site. The public server's own copies live in the infra repo (`legal/next/`, its README's "Changing a legal text"): changing them pauses every client once, so switch them with the release that ships the source.
 
 ## Issues and PRs
 

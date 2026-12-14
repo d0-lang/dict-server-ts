@@ -18,7 +18,7 @@ Server uses the [d0 lookup protocol](https://github.com/d0-lang/protocol), so an
 
 ## Languages
 
-**German · Spanish · French · Italian · Japanese · Korean · Latvian · Polish · Russian · Ukrainian · Chinese**, each explained in English, from the English [Wiktionary](https://en.wiktionary.org/); Japanese words Wiktionary lacks come from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), Korean ones from the National Institute of Korean Language's [Basic Korean Dictionary](https://krdict.korean.go.kr/) (한국어기초사전). Answers come with pronunciation (IPA, and recordings from Wikimedia Commons where there are any) and links to the pages the entries come from.
+**German · Spanish · French · Italian · Japanese · Korean · Latvian · Polish · Russian · Ukrainian · Chinese**, each explained in English, from the English [Wiktionary](https://en.wiktionary.org/); for Japanese, most meanings and the words Wiktionary lacks come from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), and Korean words Wiktionary lacks from the National Institute of Korean Language's [Basic Korean Dictionary](https://krdict.korean.go.kr/) (한국어기초사전). Answers come with pronunciation (IPA, and recordings from Wikimedia Commons where there are any) and links to the pages the entries come from.
 
 ## Run your own
 
