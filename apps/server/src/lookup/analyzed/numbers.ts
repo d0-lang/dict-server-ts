@@ -1,3 +1,4 @@
+import { hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import {
@@ -346,11 +347,16 @@ const countedEntries = (
   );
   const head =
     ending === undefined ? undefined : counter.surface.slice(0, -ending.length);
+  // A sign is spelled as the analyzer reads it: `℃` as 度 (さんじゅうど),
+  // `％` as パーセント, a loanword kept in katakana.
+  const spelling = /\p{L}/u.test(counter.surface)
+    ? counter.surface
+    : (counter.bases.find((base) => /\p{L}/u.test(base)) ?? counter.surface);
   const said =
     head === undefined
       ? counterReadings(
           number,
-          counter.surface,
+          spelling,
           counter.reading ?? counter.surface,
           numerals,
           readings,
@@ -359,21 +365,53 @@ const countedEntries = (
           (r) => r + readings.suffixes[ending!]!,
         );
   if (value === undefined || said.length === 0) return undefined;
-  // The counter's meaning: a counter entry first, and never a prefix, which
-  // no word after a number is (`センチ` "centimeter", not "centi-"); a
-  // counter with an ending the dictionary lacks (`秒間`) means what the
-  // counter before the ending does (`秒` "second").
-  const meaningOf = (ids: ReadonlyArray<number>) => {
-    const id =
-      ids.find((id) => c.settings.counters.includes(c.infoOf(id).sourcePos)) ??
-      ids.find((id) => c.infoOf(id).sourcePos !== "prefix") ??
-      ids[0];
-    return id === undefined
-      ? undefined
-      : loadEntries(c.db, [id])[0]?.senses[0]?.glosses[0];
+  // The counter's meaning, of the entries read as the counter is (`度` ど,
+  // not たび "times"; `回` かい, not まわり): a counter entry's, or else
+  // the first two words' read so (`30度` "counter for occurrences; degree
+  // (angle, temperature, scale, etc.)"), never a prefix's, which no word
+  // after a number is (`センチ` "centimeter", not "centi-"). A counter with
+  // an ending the dictionary lacks (`秒間`) means what the counter before
+  // the ending does (`秒` "second").
+  const meaningOf = (ids: ReadonlyArray<number>, reading?: string) => {
+    const read = ids.filter(
+      (id) => reading !== undefined && c.infoOf(id).readings.includes(reading),
+    );
+    const pool = read.length > 0 ? read : ids;
+    const counters = pool.filter((id) =>
+      c.settings.counters.includes(c.infoOf(id).sourcePos),
+    );
+    const words = pool.filter(
+      (id) =>
+        c.infoOf(id).sourcePos !== "prefix" &&
+        !CHARACTER_MEANING.has(c.infoOf(id).sourcePos),
+    );
+    const chosen =
+      counters.length > 0
+        ? counters.slice(0, 1)
+        : words.length > 0
+          ? words.slice(0, read.length > 0 ? 2 : 1)
+          : pool.slice(0, 1);
+    // A second word's meaning only when it says something the first's
+    // doesn't (`戦` "war; battle", not again "battle, conflict, war").
+    const terms = (gloss: string) =>
+      gloss.split(/[;,]/u).map((t) => t.trim().toLowerCase());
+    const glosses: Array<string> = [];
+    for (const id of chosen) {
+      const gloss = loadEntries(c.db, [id])[0]?.senses[0]?.glosses[0];
+      if (
+        gloss !== undefined &&
+        !glosses.some((g) => terms(g).some((t) => terms(gloss).includes(t)))
+      ) {
+        glosses.push(gloss);
+      }
+    }
+    return glosses.length === 0 ? undefined : glosses.join("; ");
   };
   const meaning =
-    meaningOf(parts[at]!.ids) ??
+    meaningOf(
+      parts[at]!.ids,
+      counter.reading === undefined ? undefined : hiragana(counter.reading),
+    ) ??
     (head === undefined
       ? undefined
       : meaningOf(
@@ -441,8 +479,10 @@ const listedPair = (c: Click, lemma: string): ReadonlyArray<number> => {
  *    number (`7日` なのか "seven days", `8分` はっぷん "eight minutes"),
  *    the one read as the analyzer reads them written in numerals first
  *    (`1日` いちにち, not ついたち), and one the exceptions say first
- *    (`4時` よじ, not しじ "the four seasons"): its first reading only, as
- *    the others are other words (`8分` はちぶ "eight-tenths").
+ *    (`4時` よじ, not しじ "the four seasons"). Its first reading, as the
+ *    others are other words (`8分` はちぶ "eight-tenths"), and with it the
+ *    others the exceptions or the rule say where they say that one too
+ *    (`7時` しちじ, ななじ; `10分` じゅっぷん, じっぷん).
  * 2. As `exceptions` says (`3分` さんぷん, not `三分` さんぶん
  *    "trisection").
  * 3. As another entry of the dictionary's about the number.
@@ -458,6 +498,14 @@ const pairReadings = (
   if (numerals === undefined || readings === undefined) return [];
   const exception = exceptionReadings(number, counter, numerals, readings);
   const lemma = number + counter;
+  const byRule = (): ReadonlyArray<string> => {
+    const read = c
+      .analyze(lemma)
+      .filter((m) => m.start >= number.length)
+      .map((m) => m.reading);
+    if (read.length === 0 || read.some((r) => r === undefined)) return [];
+    return counterReadings(number, counter, read.join(""), numerals, readings);
+  };
   const listed = c.byReading(
     listedPair(c, lemma),
     [c.readingOf(inNumerals(lemma, numerals) ?? lemma)],
@@ -471,15 +519,16 @@ const pairReadings = (
         loadEntries(c.db, [id])[0]?.senses.flatMap((s) => s.glosses) ?? [],
       ) === 2,
   );
-  if (sure !== undefined) return firstReading(sure);
+  if (sure !== undefined) {
+    const first = firstReading(sure);
+    const said = exception ?? byRule();
+    return first.every((r) => said.includes(r)) && said.length > 0
+      ? said
+      : first;
+  }
   if (exception !== undefined) return exception;
   if (listed[0] !== undefined) return firstReading(listed[0]);
-  const read = c
-    .analyze(lemma)
-    .filter((m) => m.start >= number.length)
-    .map((m) => m.reading);
-  if (read.length === 0 || read.some((r) => r === undefined)) return [];
-  return counterReadings(number, counter, read.join(""), numerals, readings);
+  return byRule();
 };
 
 /**

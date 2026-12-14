@@ -37,6 +37,9 @@ describe("grammar phrases and endings", () => {
     ["を", "PART", [], ["object marker"]],
     ["出す", "VERB", ["出さ"], ["to take out"]],
     ["ず", "AUX", [], ["not, without doing it"], "grammar"],
+    ["丸を付ける", "VERB", [], ["to mark with a circle"]],
+    ["○", "NOUN", [], ["circle"]],
+    ["付ける", "VERB", ["つける"], ["to attach"]],
   ]);
   const language = languageOf("ja_en");
   const shown = (word: string, context: string) => {
@@ -47,6 +50,14 @@ describe("grammar phrases and endings", () => {
       segments: segments?.map((segment) => segment.text),
     };
   };
+
+  it("finds a phrase from a symbol, as from any word", () => {
+    // ○ is read as 丸, and a symbol is no punctuation mark
+    assert.strictEqual(
+      shown("○", "○をつけてください。").first,
+      "丸を付ける ○をつけてください",
+    );
+  });
 
   it("finds a construction from a word's start", () => {
     assert.strictEqual(

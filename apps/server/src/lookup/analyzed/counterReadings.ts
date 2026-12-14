@@ -177,8 +177,9 @@ export const counterReadings = (
   const last = said.at(-1)!;
   const exception = readings.exceptions[last.numeral + counter];
   if (exception !== undefined) return exception.map((r) => before + r);
-  // A loanword, or a symbol (`％`), keeps its own sound, and is written in
-  // katakana: as it is, or as the analyzer reads it (`キロメートル毎時`).
+  // A loanword (`パーセント`, spelling `％`), or a sign spelled no other way,
+  // keeps its own sound, and is written in katakana: as it is, or as the
+  // analyzer reads it (`キロメートル毎時`).
   const loanword = KATAKANA.test(counter[0] ?? "") || !/[\p{L}]/u.test(counter);
   const written = KATAKANA.test(counter) ? counter : reading;
   const sound = hiragana(reading);

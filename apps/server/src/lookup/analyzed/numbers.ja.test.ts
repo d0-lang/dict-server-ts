@@ -62,6 +62,24 @@ describe("numbers and their counters", () => {
     ["九日", "NOUN", [], ["nine days"], "noun", undefined, "ここのか"],
     ["三分", "NOUN", [], ["trisection"], "noun", undefined, "さんぶん"],
     ["時間", "NOUN", [], ["hours"], "noun", undefined, "じかん"],
+    ["七時", "NOUN", [], ["seven o'clock"], "noun", undefined, "しちじ"],
+    ["十分", "NOUN", ["10分"], ["ten minutes"], "noun", undefined, "じっぷん"],
+    // 度 counts times read たび, and degrees read ど
+    ["度", "X", [], ["times"], "counter", undefined, "たび"],
+    ["度", "X", [], ["counter for occurrences"], "suffix", undefined, "ど"],
+    [
+      "度",
+      "NOUN",
+      [],
+      ["degree (angle, temperature)"],
+      "noun",
+      undefined,
+      "ど",
+    ],
+    ["回", "X", [], ["a turn around"], "counter", undefined, "まわり"],
+    ["戦", "X", [], ["war; battle"], "suffix", undefined, "せん"],
+    ["戦", "NOUN", [], ["battle, conflict, war"], "noun", undefined, "せん"],
+    ["回", "X", [], ["counter for occurrences"], "counter", undefined, "かい"],
     ["秒", "X", [], ["seconds"], "counter", undefined, "びょう"],
     ["パーセント", "NOUN", ["％", "%"], ["percent"], "noun"],
     ["G", "NOUN", [], ["gravity"], "noun", undefined, "ジー"],
@@ -234,6 +252,17 @@ describe("numbers and their counters", () => {
       shown("分間", "3分間待った。").entries[0],
       "3分間 さんぷんかん 3分間",
     );
+    // every reading people say of the dictionary's word for the count: the
+    // exceptions' (七時 しちじ, ななじ), or the rule's (十分 じっぷん, and
+    // じゅっぷん)
+    assert.deepStrictEqual(shown("時間", "7時間寝た。").entries.slice(0, 2), [
+      "7時間 しちじかん 7時間",
+      "7時間 ななじかん 7時間",
+    ]);
+    assert.deepStrictEqual(
+      shown("分間", "10分間待った。").entries.slice(0, 2),
+      ["10分間 じゅっぷんかん 10分間", "10分間 じっぷんかん 10分間"],
+    );
     // the meaning of the counter before 間, when the dictionary lacks it
     assert.deepStrictEqual(
       lookupWord(numbers, language, "秒間", "3秒間待った。", 1).entries[0]!
@@ -279,6 +308,45 @@ describe("numbers and their counters", () => {
     assert.strictEqual(
       shown("%", "100%だ").entries[0],
       "100% ひゃくパーセント 100%",
+    );
+  });
+
+  it("reads a sign by the word it stands for", () => {
+    // ℃ is 度, no loanword: さんじゅうど, not さんじゅうド
+    assert.strictEqual(
+      shown("℃", "気温は30℃だ。").entries[0],
+      "30℃ さんじゅうど 30℃",
+    );
+  });
+
+  it("means by the entries read as the counter is", () => {
+    // 度 read ど: no counter entry, so the words read so (not たび "times")
+    for (const [word, context] of [
+      ["℃", "気温は30℃だ。"],
+      ["度", "気温は30度だ。"],
+    ] as const) {
+      assert.deepStrictEqual(
+        lookupWord(numbers, language, word, context, 1).entries[0]!.senses,
+        [
+          {
+            glosses: [
+              "30: counter for occurrences; degree (angle, temperature)",
+            ],
+          },
+        ],
+        context,
+      );
+    }
+    // a second word only when it says something more
+    assert.deepStrictEqual(
+      lookupWord(numbers, language, "戦", "第3戦で勝った。", 1).entries[0]!
+        .senses,
+      [{ glosses: ["3: war; battle"] }],
+    );
+    // 回 read かい: its counter entry, not まわり's
+    assert.deepStrictEqual(
+      lookupWord(numbers, language, "回", "13回行った。", 1).entries[0]!.senses,
+      [{ glosses: ["13: counter for occurrences"] }],
     );
   });
 

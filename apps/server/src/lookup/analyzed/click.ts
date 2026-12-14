@@ -129,15 +129,16 @@ export const clickOf = (
   const piece = { start, end: start + word.length };
   // A word in Latin letters alone (`JOC`, `Don`, `kg`) is no word of this
   // language; a unit in them is clicked with its number (`28g`: the
-  // analyzer reads `グラム`). Nor are signs alone (`。`), but one after a
-  // number is (`％` of `5％`, the number's counter).
+  // analyzer reads `グラム`). Nor are punctuation marks alone (`。`), but
+  // one after a number is (`％` of `5％`, the number's counter). A symbol is
+  // read as any word (`○` of `○をつける`, in 丸を付ける).
   if (
     /^[\p{Script=Latin}\p{P}\p{S}]+$/u.test(word) &&
     /\p{Script=Latin}/u.test(word)
   ) {
     return undefined;
   }
-  const sign = /^[\p{P}\p{S}]+$/u.test(word);
+  const sign = /^\p{P}+$/u.test(word);
   const numerals = settings.numerals;
   const numeral = (letter: string) =>
     /[0-9０-９]/u.test(letter) ||
