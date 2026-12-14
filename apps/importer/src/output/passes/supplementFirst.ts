@@ -17,6 +17,7 @@ type Row = {
   readonly id: number;
   readonly lemma: string;
   readonly pos: string;
+  readonly sourcePos: string;
   readonly readings: string | null;
 };
 
@@ -71,7 +72,7 @@ export const supplementFirst = (
   const { sqlite } = store;
   const tally: SupplementFirstTally = { replaced: 0, added: 0 };
   const lemmaRows = sqlite.query<Row, [string]>(
-    `SELECT e.id, e.lemma, e.pos,
+    `SELECT e.id, e.lemma, e.pos, e.source_pos AS sourcePos,
        (SELECT group_concat(p.value, char(9)) FROM pronunciations p
         WHERE p.entry_id = e.id AND p.kind = 'reading') AS readings
      FROM forms f JOIN entries e ON e.id = f.entry_id
@@ -87,14 +88,56 @@ export const supplementFirst = (
   const reaches = sqlite.query<{ n: number }, [number, string]>(
     "SELECT count(*) AS n FROM forms WHERE entry_id = ? AND form = ?",
   );
+  const readingsOf = sqlite.query<{ idx: number; value: string }, [number]>(
+    "SELECT idx, value FROM pronunciations WHERE entry_id = ? AND kind = 'reading' ORDER BY idx",
+  );
+  const setPronIdx = sqlite.prepare(
+    "UPDATE pronunciations SET idx = ? WHERE entry_id = ? AND idx = ?",
+  );
+  const deletePron = sqlite.prepare(
+    "DELETE FROM pronunciations WHERE entry_id = ? AND idx = ?",
+  );
   const copyProns = sqlite.prepare(
     `INSERT INTO pronunciations (entry_id, idx, kind, value)
      SELECT ?1, idx, kind, value FROM pronunciations WHERE entry_id = ?2`,
   );
 
   // Wiktionary's entries a supplement item took or added, which no other
-  // may take.
+  // may take, and the reading of the word that took each.
   const taken = new Map<number, SupplementEntry>();
+  const takenAs = new Map<number, string>();
+
+  /**
+   * Wiktionary's entry `id` read first as the word that took it, and no
+   * longer as `dropped`: a page of two words spelled alike is one entry
+   * read both ways (四時: しじ "the four seasons", よじ "four o'clock"),
+   * and each word is read its own way.
+   */
+  const reorderReadings = (id: number, first: string, dropped?: string) => {
+    const read = readingsOf.all(id);
+    if (!read.some((r) => r.value === first)) return;
+    const kept = read.filter((r) => r.value !== dropped);
+    if (kept.length === 0) return;
+    const ordered = [
+      ...kept.filter((r) => r.value === first),
+      ...kept.filter((r) => r.value !== first),
+    ];
+    if (
+      kept.length === read.length &&
+      ordered.every((r, i) => r.idx === read[i]!.idx)
+    ) {
+      return;
+    }
+    // Out of the way first: (entry_id, idx) is the key.
+    const offset = 1 + Math.max(...read.map((r) => r.idx));
+    for (const r of read) {
+      if (r.value === dropped && kept.length < read.length) {
+        deletePron.run(id, r.idx);
+        store.counts.pronunciations--;
+      } else setPronIdx.run(r.idx + offset, id, r.idx);
+    }
+    ordered.forEach((r, i) => setPronIdx.run(read[i]!.idx, id, r.idx + offset));
+  };
 
   const setSenses = (id: number, entry: ImportEntry) => {
     store.counts.senses -= deleteSenses.run(id).changes;
@@ -144,6 +187,7 @@ export const supplementFirst = (
     store.counts.entries++;
     tally.added++;
     taken.set(id, item);
+    takenAs.set(id, readingOf(entry));
     return id;
   };
 
@@ -236,8 +280,14 @@ export const supplementFirst = (
           ) {
             continue;
           }
+          // The row of the same part of speech, as the sources tag it
+          // (`本` the counter, not `本` the prefix: both `X`).
           const own =
-            free.find((row) => row.pos === entry.pos && !taken.has(row.id)) ??
+            free.find(
+              (row) =>
+                row.pos === entry.pos && row.sourcePos === entry.sourcePos,
+            ) ??
+            free.find((row) => row.pos === entry.pos) ??
             // The supplement has no names: its noun is Wiktionary's (東京).
             (entry.pos === "NOUN"
               ? free.find((row) => row.pos === "PROPN" && !taken.has(row.id))
@@ -261,6 +311,8 @@ export const supplementFirst = (
             if (common.length > 0)
               setSenses(own.id, { ...entry, senses: common });
             taken.set(own.id, item);
+            takenAs.set(own.id, readingOf(entry));
+            reorderReadings(own.id, readingOf(entry));
             tally.replaced++;
             for (const other of sharers) {
               done.add(other);
@@ -273,17 +325,28 @@ export const supplementFirst = (
             }
             continue;
           }
+          // Another word that took a row read so too.
+          const others = mine.filter(
+            (row) =>
+              row.pos === entry.pos &&
+              taken.has(row.id) &&
+              taken.get(row.id) !== item,
+          );
           if (
             item.priority === undefined &&
-            mine.some(
-              (row) =>
-                row.pos === entry.pos &&
-                taken.has(row.id) &&
-                taken.get(row.id) !== item,
-            )
+            others.some((row) => takenAs.get(row.id) === readingOf(entry))
           ) {
             // A rarer word read so: the common one has the senses.
             continue;
+          }
+          // A word read otherwise than the one that took the row is a word
+          // of its own, and the row is no longer read so (四時 read しじ
+          // "the four seasons", by 四時 read よじ "four o'clock").
+          for (const row of others) {
+            const first = takenAs.get(row.id);
+            if (first !== undefined && first !== readingOf(entry)) {
+              reorderReadings(row.id, first, readingOf(entry));
+            }
           }
           // Under its word's headword, with the pronunciations of an entry
           // read only as it is (上手 read うわて takes none of じょうず's).

@@ -307,4 +307,60 @@ describe("supplementFirst", () => {
       { lemma: "東京", pos: "PROPN", glosses: ["Tokyo (capital of Japan)"] },
     ]);
   });
+
+  it("puts each kind of X on Wiktionary's row of that kind", () => {
+    const counter = {
+      ...entry("本", "X", "ほん", ["(wikt counter)"]),
+      sourcePos: "counter",
+    };
+    const prefix = {
+      ...entry("本", "X", "ほん", ["(wikt prefix)"]),
+      sourcePos: "prefix",
+    };
+    const store = storeOf([counter, prefix]);
+    supplementFirst(store, [
+      item([
+        { ...prefix, senses: [{ glosses: ["this; present"], see: [] }] },
+        {
+          ...counter,
+          senses: [{ glosses: ["counter for long objects"], see: [] }],
+        },
+      ]),
+    ]);
+    const bySourcePos = store.sqlite
+      .query<{ source_pos: string; glosses: string }, []>(
+        "SELECT e.source_pos, s.glosses FROM entries e JOIN senses s ON s.entry_id = e.id ORDER BY e.id",
+      )
+      .all()
+      .map((row) => [row.source_pos, JSON.parse(row.glosses)[0]]);
+    assert.deepStrictEqual(bySourcePos, [
+      ["counter", "counter for long objects"],
+      ["prefix", "this; present"],
+    ]);
+  });
+
+  it("reads a page of two words spelled alike each its own way", () => {
+    // Wiktionary's page has 四時 read しじ and 四時 read よじ as one entry
+    const store = storeOf([
+      entry("四時", "NOUN", "しじ", ["the four seasons (wikt)"]),
+      entry("四時", "NOUN", "よじ", ["four o'clock (wikt)"]),
+    ]);
+    supplementFirst(store, [
+      item([entry("四時", "NOUN", "よじ", ["four o'clock"])], false, 1),
+      item([entry("四時", "NOUN", "しじ", ["the four seasons"])]),
+    ]);
+    const read = store.sqlite
+      .query<{ glosses: string; readings: string }, []>(
+        `SELECT (SELECT glosses FROM senses s WHERE s.entry_id = e.id AND s.idx = 0) AS glosses,
+           (SELECT group_concat(value, ',') FROM (SELECT value FROM pronunciations p
+            WHERE p.entry_id = e.id AND p.kind = 'reading' ORDER BY idx)) AS readings
+         FROM entries e ORDER BY e.id`,
+      )
+      .all()
+      .map((row) => [JSON.parse(row.glosses)[0], row.readings]);
+    assert.deepStrictEqual(read, [
+      ["four o'clock", "よじ"],
+      ["the four seasons", "しじ"],
+    ]);
+  });
 });
