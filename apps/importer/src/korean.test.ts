@@ -111,7 +111,7 @@ describe("Korean import with KRDict", () => {
     Effect.gen(function* () {
       const db = yield* imported;
       const idiom = {
-        lemma: "미역국(을) 먹다",
+        lemma: "미역국을 먹다",
         pos: "VERB",
         pages: JSON.stringify([
           "https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=3&nation=eng&nationCode=6",

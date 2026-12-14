@@ -38,55 +38,75 @@ export const withKnownPieces = (
     ) {
       return [m];
     }
-    // The cut covering the most letters with known nouns, then the one with
-    // fewest pieces.
-    const best: Array<{ covered: number; pieces: number; cut: number[] }> = [
-      { covered: 0, pieces: 0, cut: [] },
+    // The cut covering the most letters with known nouns, of those a
+    // compound can be: each piece a noun it has or the letters between two
+    // (`간송`, a name), `compoundPiece` letters or more, the last a noun it
+    // has (its head); then the one with fewest pieces. `왈|자타|령` covers
+    // as much as `왈자|타령`, which is one. A compound that covers less than
+    // another cut is none: `전자공|여체` is not `전자|공여|체`.
+    type Cut = { covered: number; pieces: number; ends: number[] };
+    const better = (a: Cut | undefined, b: Cut) =>
+      a === undefined ||
+      b.covered > a.covered ||
+      (b.covered === a.covered && b.pieces < a.pieces);
+    // By the letters cut so far: the best cut ending in a known noun, and
+    // the best ending in unknown letters (two such pieces are never next to
+    // each other).
+    const byKnown: Array<Cut | undefined> = [
+      { covered: 0, pieces: 0, ends: [] },
     ];
+    const byUnknown: Array<Cut | undefined> = [undefined];
     for (let end = 1; end <= chars.length; end++) {
-      let pick = {
-        covered: best[end - 1]!.covered,
-        pieces: best[end - 1]!.pieces + 1,
-        cut: [...best[end - 1]!.cut, end],
-      };
+      let knownCut: Cut | undefined;
+      let unknownCut: Cut | undefined;
       for (let start = 0; start <= end - min; start++) {
-        if (!known(chars.slice(start, end).join(""))) continue;
-        const before = best[start]!;
-        const covered = before.covered + end - start;
-        if (
-          covered > pick.covered ||
-          (covered === pick.covered && before.pieces + 1 < pick.pieces)
-        ) {
-          pick = {
-            covered,
-            pieces: before.pieces + 1,
-            cut: [...before.cut, end],
+        const before = [byKnown[start], byUnknown[start]];
+        if (known(chars.slice(start, end).join(""))) {
+          for (const cut of before) {
+            if (cut === undefined) continue;
+            const next = {
+              covered: cut.covered + end - start,
+              pieces: cut.pieces + 1,
+              ends: [...cut.ends, end],
+            };
+            if (better(knownCut, next)) knownCut = next;
+          }
+        }
+        const cut = byKnown[start];
+        if (cut !== undefined) {
+          const next = {
+            covered: cut.covered,
+            pieces: cut.pieces + 1,
+            ends: [...cut.ends, end],
           };
+          if (better(unknownCut, next)) unknownCut = next;
         }
       }
-      best.push(pick);
+      byKnown.push(knownCut);
+      byUnknown.push(unknownCut);
     }
-    const { covered, cut } = best[chars.length]!;
-    if (covered === 0) return [m];
-    // Unknown letters next to each other are one piece.
-    const knownPiece = (start: number, end: number) =>
-      end - start >= min && known(chars.slice(start, end).join(""));
-    const ends = cut.filter(
-      (end, k) =>
-        end === chars.length ||
-        knownPiece(cut[k - 1] ?? 0, end) ||
-        knownPiece(end, cut[k + 1]!),
-    );
+    const best = byKnown[chars.length];
+    const most = [0];
+    for (let end = 1; end <= chars.length; end++) {
+      let covered = most[end - 1]!;
+      for (let start = 0; start <= end - min; start++) {
+        if (known(chars.slice(start, end).join(""))) {
+          covered = Math.max(covered, most[start]! + end - start);
+        }
+      }
+      most.push(covered);
+    }
     // A compound ends in its head, a noun the dictionary has; what comes
     // before it may be a name (`간송`), not a letter left over: `김|연수`
     // is a person's name, `사이|클` a loanword.
-    const starts = [0, ...ends.slice(0, -1)];
     if (
-      !knownPiece(starts.at(-1)!, chars.length) ||
-      ends.some((end, k) => end - starts[k]! < min)
+      best === undefined ||
+      best.covered < most[chars.length]! ||
+      best.ends.length < 2
     ) {
       return [m];
     }
+    const { ends } = best;
     return ends.map((end, k): Morpheme => {
       const surface = chars.slice(ends[k - 1] ?? 0, end).join("");
       return {

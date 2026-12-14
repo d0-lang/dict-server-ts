@@ -42,4 +42,13 @@ describe("Korean nouns written together", () => {
       "에서: -에서",
     ]);
   });
+
+  it("cuts such a noun so it ends in a noun the dictionary has", () => {
+    // Kiwi reads 왈자타령 as one name. 왈|자타|령 covers as many letters
+    // with nouns as 왈자|타령, but ends in a letter left over.
+    assert.deepStrictEqual(
+      parts("왈자타령", "다만 <왈자타령>을 <무숙이타령>이라고 하고"),
+      ["왈자: ", "타령: 타령"],
+    );
+  });
 });

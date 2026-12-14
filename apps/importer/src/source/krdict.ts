@@ -217,8 +217,8 @@ const MAX_SPELLINGS = 32;
 const HANGUL_RUN = /[가-힣]+$/;
 
 /**
- * The spellings KRDict's written form stands for: `(을)` may be left out
- * (`미역국(을) 먹다`: `미역국을 먹다`, `미역국 먹다`), `[쥐다]` or `[덜컹/철렁]`
+ * The spellings KRDict's written form stands for, the fullest first: `(을)`
+ * may be left out (`미역국(을) 먹다`: `미역국을 먹다`, `미역국 먹다`), `[쥐다]` or `[덜컹/철렁]`
  * may replace the Hangul just before it (`덜미를 잡다[쥐다]`: `덜미를 잡다`,
  * `덜미를 쥐다`), and so may what follows a bare slash (`거리에/로 나앉다`:
  * `거리에 나앉다`, `거리로 나앉다`). Hanja in parentheses (`삼추(三秋)`) and a
@@ -259,8 +259,8 @@ export const krdictSpellings = (written: string): ReadonlyArray<string> => {
     const inner = text.slice(at + 1, close).split("/");
     const rest = text.slice(close + 1);
     if (mark === "(") {
-      expand(before + rest);
       for (const alt of inner) expand(before + alt + rest);
+      expand(before + rest);
       return;
     }
     const run = HANGUL_RUN.exec(before)?.[0] ?? "";
@@ -440,8 +440,9 @@ export const krdictGloss = (
 
 /**
  * What an entry adds where Wiktionary has none of its spellings: one entry,
- * its headword KRDict's written form (a particle with Wiktionary's hyphen,
- * `-에서`), its other spellings as forms, its senses' English, credited to
+ * its headword the first spelling of KRDict's written form (`미역국을 먹다`
+ * for `미역국(을) 먹다`; a particle with Wiktionary's hyphen, `-에서`), its
+ * other spellings as forms, its senses' English, credited to
  * its page. A grammar expression that starts with a particle (`에 대한`) is
  * also found with a hyphen (`-에 대한`). None for an entry without English or
  * a part of speech the reader leaves out (`sourcePosOf`).
@@ -462,8 +463,9 @@ export const krdictSupplement = (
   if (glosses.length === 0) return undefined;
   const hyphen = (text: string) => (text.startsWith("-") ? text : `-${text}`);
   const particle = entry.unit === "단어" && sourcePos === "particle";
-  const lemma = particle ? hyphen(entry.written) : entry.written;
   const spellings = [entry.written, ...entry.variants].flatMap(krdictSpellings);
+  const written = spellings[0] ?? entry.written;
+  const lemma = particle ? hyphen(written) : written;
   const keys = [
     ...new Set(
       (particle

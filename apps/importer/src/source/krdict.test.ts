@@ -27,8 +27,8 @@ const word = (
 describe("krdictSpellings", () => {
   it("expands what may be left out or replaced", () => {
     assert.deepStrictEqual(krdictSpellings("미역국(을) 먹다"), [
-      "미역국 먹다",
       "미역국을 먹다",
+      "미역국 먹다",
     ]);
     assert.deepStrictEqual(krdictSpellings("덜미를 잡다[쥐다]"), [
       "덜미를 잡다",
