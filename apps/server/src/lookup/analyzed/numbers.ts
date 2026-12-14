@@ -365,7 +365,8 @@ const countedEntries = (
           (r) => r + readings.suffixes[ending!]!,
         );
   if (value === undefined || said.length === 0) return undefined;
-  // The counter's meaning, of the entries read as the counter is (`度` ど,
+  // The counter's meaning: as `meanings` says (`番` "number (in a
+  // series)"), or of the entries read as the counter is (`度` ど,
   // not たび "times"; `回` かい, not まわり): a counter entry's, or else
   // the first two words' read so (`30度` "counter for occurrences; degree
   // (angle, temperature, scale, etc.)"), never a prefix's, which no word
@@ -408,6 +409,7 @@ const countedEntries = (
     return glosses.length === 0 ? undefined : glosses.join("; ");
   };
   const meaning =
+    readings.meanings[head ?? spelling] ??
     meaningOf(
       parts[at]!.ids,
       counter.reading === undefined ? undefined : hiragana(counter.reading),

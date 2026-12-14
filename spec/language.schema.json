@@ -1077,6 +1077,13 @@
                   },
                   "description": "A numeral and a counter, as written, read otherwise than `joins` says, with their readings, the reading said most first (`三階`: `さんがい`, `さんかい`; `四時`: `よじ`). The numeral is the number's last (`23階` ends in `三階`)."
                 },
+                "meanings": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "description": "A counter, as written, with the meaning shown for a number before it, where the dictionary's entries read as the counter is give none that fits (`番`: `number (in a series)`, not the counter entry's \"matches\")."
+                },
                 "suffixes": {
                   "type": "object",
                   "additionalProperties": {

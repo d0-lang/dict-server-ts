@@ -343,6 +343,11 @@ describe("numbers and their counters", () => {
         .senses,
       [{ glosses: ["3: war; battle"] }],
     );
+    // as the language says, over the counter entry (番's is "-th" here)
+    assert.deepStrictEqual(
+      lookupWord(numbers, language, "番", "8番の選手", 1).entries[0]!.senses,
+      [{ glosses: ["8: number (in a series)"] }],
+    );
     // 回 read かい: its counter entry, not まわり's
     assert.deepStrictEqual(
       lookupWord(numbers, language, "回", "13回行った。", 1).entries[0]!.senses,

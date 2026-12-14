@@ -140,6 +140,13 @@ export const Analyzer = doc(
             ),
             {},
           ),
+          meanings: orDefault(
+            doc(
+              Schema.Record(Schema.String, Schema.String),
+              "A counter, as written, with the meaning shown for a number before it, where the dictionary's entries read as the counter is give none that fits (`番`: `number (in a series)`, not the counter entry's \"matches\").",
+            ),
+            {},
+          ),
           suffixes: orDefault(
             doc(
               Schema.Record(Schema.String, Schema.String),
