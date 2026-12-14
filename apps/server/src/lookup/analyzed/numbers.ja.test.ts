@@ -59,6 +59,8 @@ describe("numbers and their counters", () => {
     ["四月", "NOUN", [], ["April"], "noun", undefined, "しがつ"],
     ["日", "X", [], ["day of the month"], "counter", undefined, "にち"],
     ["三日", "NOUN", [], ["three days"], "noun", undefined, "みっか"],
+    ["九日", "NOUN", [], ["nine days"], "noun", undefined, "ここのか"],
+    ["三分", "NOUN", [], ["trisection"], "noun", undefined, "さんぶん"],
     ["時間", "NOUN", [], ["hours"], "noun", undefined, "じかん"],
     ["秒", "X", [], ["seconds"], "counter", undefined, "びょう"],
     ["パーセント", "NOUN", ["％", "%"], ["percent"], "noun"],
@@ -219,6 +221,15 @@ describe("numbers and their counters", () => {
       shown("日間", "11日間いた。").entries[0],
       "11日間 じゅういちにちかん 11日間",
     );
+    // the dictionary's word for the count first, then the exceptions (九日
+    // くにち is for 19日), over a word that is no count (三分 "trisection")
+    assert.deepStrictEqual(shown("日間", "9日間いた。").entries, [
+      "9日間 ここのかかん 9日間",
+    ]);
+    assert.strictEqual(
+      shown("日間", "19日間いた。").entries[0],
+      "19日間 じゅうくにちかん 19日間",
+    );
     assert.strictEqual(
       shown("分間", "3分間待った。").entries[0],
       "3分間 さんぷんかん 3分間",
@@ -262,6 +273,8 @@ describe("numbers and their counters", () => {
       shown("％", "五％増えた。").entries[0]?.split(" ")[1],
       "ごパーセント",
     );
+    // a unit in Latin letters alone is no word (`kg` of `5kg`)
+    assert.deepStrictEqual(shown("kg", "5kgの米").entries, []);
     // as written
     assert.strictEqual(
       shown("%", "100%だ").entries[0],

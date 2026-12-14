@@ -127,10 +127,17 @@ export const clickOf = (
         : onlyCopy(context, word);
   if (word === "" || start < 0) return undefined;
   const piece = { start, end: start + word.length };
-  // A word in Latin letters or signs alone (`JOC`, `Don`, `。`) is no word
-  // of this language. A unit after a number is (`g` of `28g`: the analyzer
-  // reads `グラム`; `％` of `5％`).
-  const foreign = /^[\p{Script=Latin}\p{P}\p{S}]+$/u.test(word);
+  // A word in Latin letters alone (`JOC`, `Don`, `kg`) is no word of this
+  // language; a unit in them is clicked with its number (`28g`: the
+  // analyzer reads `グラム`). Nor are signs alone (`。`), but one after a
+  // number is (`％` of `5％`, the number's counter).
+  if (
+    /^[\p{Script=Latin}\p{P}\p{S}]+$/u.test(word) &&
+    /\p{Script=Latin}/u.test(word)
+  ) {
+    return undefined;
+  }
+  const sign = /^[\p{P}\p{S}]+$/u.test(word);
   const numerals = settings.numerals;
   const numeral = (letter: string) =>
     /[0-9０-９]/u.test(letter) ||
@@ -138,7 +145,7 @@ export const clickOf = (
       (numerals.digits.includes(letter) ||
         numerals.units.includes(letter) ||
         numerals.myriads.includes(letter)));
-  if (foreign && ![...context].some(numeral)) return undefined;
+  if (sign && ![...context].some(numeral)) return undefined;
 
   const words = wordsOf(
     withVerbParts(
@@ -167,7 +174,7 @@ export const clickOf = (
   }
   if (index < 0) return undefined;
   const found = words[index]!;
-  if (foreign && !found.some((m) => hasPos(m.pos, settings.numbers))) {
+  if (sign && !found.some((m) => hasPos(m.pos, settings.numbers))) {
     return undefined;
   }
   const textOf = (w: Word) => context.slice(startOf(w), endOf(w));

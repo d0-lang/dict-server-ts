@@ -435,11 +435,19 @@ const listedPair = (c: Click, lemma: string): ReadonlyArray<number> => {
 };
 
 /**
- * How `number` and `counter` are read: as `exceptions` says (`4時` よじ,
- * `3分` さんぷん, not the dictionary's `三分` さんぶん "a third"), as the
- * dictionary's entry for the two, read as the analyzer reads them written
- * in numerals (`3日` みっか, `1日` いちにち), or else by rule, the counter
- * as the analyzer reads it after the number (`11日`: にち).
+ * How `number` and `counter` are read, each reading once:
+ *
+ * 1. As the dictionary's entry for the two whose sense begins with the
+ *    number (`7日` なのか "seven days", `8分` はっぷん "eight minutes"),
+ *    the one read as the analyzer reads them written in numerals first
+ *    (`1日` いちにち, not ついたち), and one the exceptions say first
+ *    (`4時` よじ, not しじ "the four seasons"): its first reading only, as
+ *    the others are other words (`8分` はちぶ "eight-tenths").
+ * 2. As `exceptions` says (`3分` さんぷん, not `三分` さんぶん
+ *    "trisection").
+ * 3. As another entry of the dictionary's about the number.
+ * 4. By rule, the counter as the analyzer reads it after the number
+ *    (`11日`: にち).
  */
 const pairReadings = (
   c: Click,
@@ -449,12 +457,23 @@ const pairReadings = (
   const { numerals, counterReadings: readings } = c.settings;
   if (numerals === undefined || readings === undefined) return [];
   const exception = exceptionReadings(number, counter, numerals, readings);
-  if (exception !== undefined) return exception;
   const lemma = number + counter;
-  const [best] = c.byReading(listedPair(c, lemma), [
-    c.readingOf(inNumerals(lemma, numerals) ?? lemma),
-  ]);
-  if (best !== undefined) return c.infoOf(best).readings;
+  const listed = c.byReading(
+    listedPair(c, lemma),
+    [c.readingOf(inNumerals(lemma, numerals) ?? lemma)],
+    (id) => (exception?.includes(c.infoOf(id).readings[0] ?? "") ? 0.5 : 0),
+  );
+  const firstReading = (id: number) => c.infoOf(id).readings.slice(0, 1);
+  const sure = listed.find(
+    (id) =>
+      numberSense(
+        c.target,
+        loadEntries(c.db, [id])[0]?.senses.flatMap((s) => s.glosses) ?? [],
+      ) === 2,
+  );
+  if (sure !== undefined) return firstReading(sure);
+  if (exception !== undefined) return exception;
+  if (listed[0] !== undefined) return firstReading(listed[0]);
   const read = c
     .analyze(lemma)
     .filter((m) => m.start >= number.length)

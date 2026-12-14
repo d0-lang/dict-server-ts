@@ -91,14 +91,8 @@ export const supplementFirst = (
   const readingsOf = sqlite.query<{ idx: number; value: string }, [number]>(
     "SELECT idx, value FROM pronunciations WHERE entry_id = ? AND kind = 'reading' ORDER BY idx",
   );
-  const lastPronIdx = sqlite.query<{ idx: number }, [number]>(
-    "SELECT max(idx) AS idx FROM pronunciations WHERE entry_id = ?",
-  );
-  const setPronIdx = sqlite.prepare(
-    "UPDATE pronunciations SET idx = ? WHERE entry_id = ? AND idx = ?",
-  );
-  const deletePron = sqlite.prepare(
-    "DELETE FROM pronunciations WHERE entry_id = ? AND idx = ?",
+  const deleteProns = sqlite.prepare(
+    "DELETE FROM pronunciations WHERE entry_id = ?",
   );
   const copyProns = sqlite.prepare(
     `INSERT INTO pronunciations (entry_id, idx, kind, value)
@@ -114,33 +108,26 @@ export const supplementFirst = (
    * Wiktionary's entry `id` read first as the word that took it, and no
    * longer as `dropped`: a page of two words spelled alike is one entry
    * read both ways (四時: しじ "the four seasons", よじ "four o'clock"),
-   * and each word is read its own way.
+   * and each word is read its own way. Its IPA and audio go: nothing says
+   * which reading each is of (道's `[do̞ː]` is どう's, not みち's), and none
+   * is better than another word's.
    */
   const reorderReadings = (id: number, first: string, dropped?: string) => {
-    const read = readingsOf.all(id);
-    if (!read.some((r) => r.value === first)) return;
-    const kept = read.filter((r) => r.value !== dropped);
-    if (kept.length === 0) return;
+    const read = readingsOf.all(id).map((r) => r.value);
+    if (!read.includes(first)) return;
+    const kept = read.filter((r) => r !== dropped);
     const ordered = [
-      ...kept.filter((r) => r.value === first),
-      ...kept.filter((r) => r.value !== first),
+      ...kept.filter((r) => r === first),
+      ...kept.filter((r) => r !== first),
     ];
-    if (
-      kept.length === read.length &&
-      ordered.every((r, i) => r.idx === read[i]!.idx)
-    ) {
+    if (ordered.every((r, i) => r === read[i]) && kept.length === read.length) {
       return;
     }
-    // Out of the way first, above every pronunciation of the entry (IPA and
-    // audio may come between its readings): (entry_id, idx) is the key.
-    const offset = 1 + lastPronIdx.get(id)!.idx;
-    for (const r of read) {
-      if (r.value === dropped && kept.length < read.length) {
-        deletePron.run(id, r.idx);
-        store.counts.pronunciations--;
-      } else setPronIdx.run(r.idx + offset, id, r.idx);
-    }
-    ordered.forEach((r, i) => setPronIdx.run(read[i]!.idx, id, r.idx + offset));
+    store.counts.pronunciations -= deleteProns.run(id).changes;
+    ordered.forEach((value, i) =>
+      store.insertPron.run(id, i, "reading", value),
+    );
+    store.counts.pronunciations += ordered.length;
   };
 
   const setSenses = (id: number, entry: ImportEntry) => {

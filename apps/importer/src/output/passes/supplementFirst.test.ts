@@ -364,7 +364,7 @@ describe("supplementFirst", () => {
     ]);
   });
 
-  it("moves readings past the entry's other pronunciations", () => {
+  it("keeps no IPA on a row whose readings change", () => {
     // readings at 0 and 2, IPA at 1, 3, 4 and 5
     const store = storeOf([entry("四時", "NOUN", "しじ", ["(wikt)"])]);
     const id = store.sqlite
@@ -388,12 +388,13 @@ describe("supplementFirst", () => {
       item([entry("四時", "NOUN", "よじ", ["four o'clock"])], false, 1),
       item([entry("四時", "NOUN", "しじ", ["the four seasons"])]),
     ]);
-    const readings = store.sqlite
-      .query<{ value: string }, [number]>(
-        "SELECT value FROM pronunciations WHERE entry_id = ? AND kind = 'reading' ORDER BY idx",
+    // the IPA goes too: nothing says which reading it is of
+    const prons = store.sqlite
+      .query<{ kind: string; value: string }, [number]>(
+        "SELECT kind, value FROM pronunciations WHERE entry_id = ? ORDER BY idx",
       )
       .all(id)
-      .map((row) => row.value);
-    assert.deepStrictEqual(readings, ["よじ"]);
+      .map((row) => `${row.kind} ${row.value}`);
+    assert.deepStrictEqual(prons, ["reading よじ"]);
   });
 });
