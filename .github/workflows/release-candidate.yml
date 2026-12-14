@@ -197,6 +197,8 @@ jobs:
                 '"| \($lang) | \($snapshot) | \(.entries) | \(.fileBytes / 1e6 | floor) |"' "$lang.stats.json"
             done
             echo
+            echo "**Licence.** The dictionaries are adapted from the English [Wiktionary](https://en.wiktionary.org/), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the Japanese one also from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) (EDRDG, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), the Korean one also from the [Basic Korean Dictionary](https://krdict.korean.go.kr/) (NIKL, [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/)). Each entry links to the page it comes from. More in the [README](https://github.com/$GITHUB_REPOSITORY#licence)."
+            echo
             echo "Tag the version without \`-rc.N\` on the same commit to promote these files and this image unchanged."
           } > notes.md
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
