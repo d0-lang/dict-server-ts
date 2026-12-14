@@ -110,6 +110,31 @@ const spoken = (
 const KATAKANA = /^[\p{Script=Katakana}ー]+$/u;
 
 /**
+ * The readings `exceptions` gives `number` and `counter` (`4時`: よじ,
+ * `14時`: じゅうよじ), or undefined when it gives none.
+ */
+export const exceptionReadings = (
+  number: string,
+  counter: string,
+  numerals: Numerals,
+  readings: Readings,
+): ReadonlyArray<string> | undefined => {
+  const value = numberValue(number, numerals);
+  if (value === undefined || !Number.isSafeInteger(value) || value === 0) {
+    return undefined;
+  }
+  const said = spoken(value, numerals, readings);
+  const last = said.at(-1)!;
+  const exception = readings.exceptions[last.numeral + counter];
+  if (exception === undefined) return undefined;
+  const before = said
+    .slice(0, -1)
+    .map((s) => s.reading)
+    .join("");
+  return exception.map((r) => before + r);
+};
+
+/**
  * The readings of `number` and the counter after it, said most first:
  * the number by its numerals, then the counter's reading (`reading`, in
  * either kana), changed where they meet (`joins`, or the pair's own

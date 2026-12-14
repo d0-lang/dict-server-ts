@@ -58,6 +58,10 @@ describe("numbers and their counters", () => {
     ["四月一日", "PROPN", [], ["a surname"], "name", undefined, "わたぬき"],
     ["四月", "NOUN", [], ["April"], "noun", undefined, "しがつ"],
     ["日", "X", [], ["day of the month"], "counter", undefined, "にち"],
+    ["三日", "NOUN", [], ["three days"], "noun", undefined, "みっか"],
+    ["時間", "NOUN", [], ["hours"], "noun", undefined, "じかん"],
+    ["秒", "X", [], ["seconds"], "counter", undefined, "びょう"],
+    ["パーセント", "NOUN", ["％", "%"], ["percent"], "noun"],
     ["G", "NOUN", [], ["gravity"], "noun", undefined, "ジー"],
     ["グラム", "NOUN", ["g"], ["gram"], "noun"],
     ["グラム", "X", ["g"], ["gram"], "counter"],
@@ -196,6 +200,67 @@ describe("numbers and their counters", () => {
     assert.notInclude(
       shown("冊目", "5冊目を読む。").entries.join(" "),
       "ごさつ",
+    );
+  });
+
+  it("reads a counter with 間 as the counter before it, then かん", () => {
+    // an exception: 4時 is よじ
+    assert.strictEqual(
+      shown("時間", "4時間かかった。").entries[0],
+      "4時間 よじかん 4時間",
+    );
+    // the dictionary: 三日 is みっか
+    assert.strictEqual(
+      shown("日間", "3日間いた。").entries[0],
+      "3日間 みっかかん 3日間",
+    );
+    // the rule: 日 after 11 is にち
+    assert.strictEqual(
+      shown("日間", "11日間いた。").entries[0],
+      "11日間 じゅういちにちかん 11日間",
+    );
+    assert.strictEqual(
+      shown("分間", "3分間待った。").entries[0],
+      "3分間 さんぷんかん 3分間",
+    );
+    // the meaning of the counter before 間, when the dictionary lacks it
+    assert.deepStrictEqual(
+      lookupWord(numbers, language, "秒間", "3秒間待った。", 1).entries[0]!
+        .senses,
+      [{ glosses: ["3: seconds"] }],
+    );
+  });
+
+  it("reads a number in groups of three digits", () => {
+    // the analyzer reads 1|,|234, and the segmenter sends 冊 alone
+    assert.deepStrictEqual(shown("冊", "本を1,234冊買った。"), {
+      entries: ["1,234冊 せんにひゃくさんじゅうよんさつ 1,234冊", "冊 さつ"],
+      segments: ["1,: ", "234: ", "冊: 冊"],
+    });
+    assert.strictEqual(
+      shown("冊", "本を1，000冊買った。").entries[0],
+      "1，000冊 せんさつ 1，000冊",
+    );
+    // a list is no number
+    assert.strictEqual(shown("冊", "1,2冊ある。").entries[0], "2冊 にさつ 2冊");
+  });
+
+  it("reads a percent sign after a number, in either width", () => {
+    for (const [word, context] of [
+      ["％", "5％増えた。"],
+      ["5", "5％増えた。"],
+      ["%", "5%増えた。"],
+    ] as const) {
+      assert.strictEqual(
+        shown(word, context).entries[0]?.split(" ")[1],
+        "ごパーセント",
+        `${word} in ${context}`,
+      );
+    }
+    // as written
+    assert.strictEqual(
+      shown("%", "100%だ").entries[0],
+      "100% ひゃくパーセント 100%",
     );
   });
 

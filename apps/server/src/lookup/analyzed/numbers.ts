@@ -5,7 +5,11 @@ import {
   loadEntries,
   type LookupEntry,
 } from "../common/entries.ts";
-import { counterReadings, numberValue } from "./counterReadings.ts";
+import {
+  counterReadings,
+  exceptionReadings,
+  numberValue,
+} from "./counterReadings.ts";
 import { numberSense } from "./glossNumbers.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
@@ -304,58 +308,83 @@ const countedEntries = (
     return undefined;
   }
   const counter = pieces[at]![0]!;
-  // The number may begin in the word before (`約7000|万円`).
+  // The number may begin in the word before (`約7000|万円`), and be
+  // written in groups of three digits (`1,234円`, where the analyzer reads
+  // `1`, `,` and `234`).
   const letters = new Set([
     ...numerals.digits,
     ...numerals.units,
     ...numerals.myriads,
   ]);
+  const digit = /[0-9０-９]/u;
+  const grouped = (at: number) =>
+    /[,，]/u.test(c.context[at - 1] ?? "") &&
+    digit.test(c.context[at - 2] ?? "") &&
+    /^[0-9０-９]{3}(?![0-9０-９])/u.test(c.context.slice(at));
   let start = startOf(pieces[from]!);
-  while (
-    start > 0 &&
-    (/[0-9０-９]/u.test(c.context[start - 1]!) ||
-      letters.has(c.context[start - 1]!))
-  ) {
-    start--;
+  while (start > 0) {
+    const before = c.context[start - 1]!;
+    if (digit.test(before) || letters.has(before)) start--;
+    else if (grouped(start)) start--;
+    else break;
   }
   // A number after a decimal point is a part of one (`3.5キロ`).
   if (/[.．]/u.test(c.context[start - 1] ?? "")) return undefined;
-  const number = c.context.slice(start, startOf(pieces[at]!));
+  const written = c.context.slice(start, startOf(pieces[at]!));
+  const number = written.replace(/[,，]/gu, "");
   // A word the dictionary has (`一歩`, `二度`) answers by its own entries;
   // written with digits, only one about a number (not `七節` "a stick
   // insect" for `7節`).
-  const lemma = number + counter.surface;
-  const listed = [
-    ...new Set(
-      [lemma, inNumerals(lemma, numerals)].flatMap((form) =>
-        form === undefined
-          ? []
-          : c
-              .rows(form)
-              .filter((row) => lookupKey(row.lemma) === lookupKey(form))
-              .map((row) => row.id),
-      ),
-    ),
-  ];
-  const digits = /[0-9０-９]/u.test(lemma);
-  if ((digits ? aboutNumber(c, listed) : listed).length > 0) return undefined;
+  if (listedPair(c, number + counter.surface).length > 0) return undefined;
   const value = numberValue(number, numerals);
-  const said = counterReadings(
-    number,
-    counter.surface,
-    counter.reading ?? counter.surface,
-    numerals,
-    readings,
+  // A counter with an ending the analyzer reads with it (`時間`, `日間`):
+  // the number and the counter before the ending are a pair of their own,
+  // read by the dictionary (`3日` みっか) or by rule (`4時` よじ), and the
+  // ending after them.
+  const ending = Object.keys(readings.suffixes).find(
+    (e) => counter.surface.length > e.length && counter.surface.endsWith(e),
   );
+  const head =
+    ending === undefined ? undefined : counter.surface.slice(0, -ending.length);
+  const said =
+    head === undefined
+      ? counterReadings(
+          number,
+          counter.surface,
+          counter.reading ?? counter.surface,
+          numerals,
+          readings,
+        )
+      : pairReadings(c, number, head).map(
+          (r) => r + readings.suffixes[ending!]!,
+        );
   if (value === undefined || said.length === 0) return undefined;
-  // The counter's meaning: its entry shown first, but not a prefix, which
-  // no word after a number is (`センチ` "centimeter", not "centi-").
-  const ids = parts[at]!.ids;
-  const id = ids.find((id) => c.infoOf(id).sourcePos !== "prefix") ?? ids[0];
-  const meaning =
-    id === undefined
+  // The counter's meaning: a counter entry first, and never a prefix, which
+  // no word after a number is (`センチ` "centimeter", not "centi-"); a
+  // counter with an ending the dictionary lacks (`秒間`) means what the
+  // counter before the ending does (`秒` "second").
+  const meaningOf = (ids: ReadonlyArray<number>) => {
+    const id =
+      ids.find((id) => c.settings.counters.includes(c.infoOf(id).sourcePos)) ??
+      ids.find((id) => c.infoOf(id).sourcePos !== "prefix") ??
+      ids[0];
+    return id === undefined
       ? undefined
       : loadEntries(c.db, [id])[0]?.senses[0]?.glosses[0];
+  };
+  const meaning =
+    meaningOf(parts[at]!.ids) ??
+    (head === undefined
+      ? undefined
+      : meaningOf(
+          c.byReading(
+            [...new Set(c.rows(head).map((row) => row.id))],
+            [],
+            (id) => (CHARACTER_MEANING.has(c.infoOf(id).sourcePos) ? -1 : 0),
+          ),
+        ));
+  // As written (`5%`, which the analyzer reads as `5％`).
+  const lemma = c.context.slice(start, endOf(pieces[at]!));
   return {
     entries: said.map((reading) => ({
       lemma,
@@ -377,6 +406,61 @@ const countedEntries = (
     ],
     match: c.matchOf(start, endOf(pieces[at]!)),
   };
+};
+
+/**
+ * The entries the dictionary has for a number and its counter, `lemma`, as
+ * written or with its digits as numerals; written with digits, only those
+ * about a number (not `七節` "a stick insect" for `7節`).
+ */
+const listedPair = (c: Click, lemma: string): ReadonlyArray<number> => {
+  const { numerals } = c.settings;
+  const forms = [
+    lemma,
+    numerals === undefined ? undefined : inNumerals(lemma, numerals),
+  ];
+  const listed = [
+    ...new Set(
+      forms.flatMap((form) =>
+        form === undefined
+          ? []
+          : c
+              .rows(form)
+              .filter((row) => lookupKey(row.lemma) === lookupKey(form))
+              .map((row) => row.id),
+      ),
+    ),
+  ];
+  return /[0-9０-９]/u.test(lemma) ? aboutNumber(c, listed) : listed;
+};
+
+/**
+ * How `number` and `counter` are read: as `exceptions` says (`4時` よじ,
+ * `3分` さんぷん, not the dictionary's `三分` さんぶん "a third"), as the
+ * dictionary's entry for the two, read as the analyzer reads them written
+ * in numerals (`3日` みっか, `1日` いちにち), or else by rule, the counter
+ * as the analyzer reads it after the number (`11日`: にち).
+ */
+const pairReadings = (
+  c: Click,
+  number: string,
+  counter: string,
+): ReadonlyArray<string> => {
+  const { numerals, counterReadings: readings } = c.settings;
+  if (numerals === undefined || readings === undefined) return [];
+  const exception = exceptionReadings(number, counter, numerals, readings);
+  if (exception !== undefined) return exception;
+  const lemma = number + counter;
+  const [best] = c.byReading(listedPair(c, lemma), [
+    c.readingOf(inNumerals(lemma, numerals) ?? lemma),
+  ]);
+  if (best !== undefined) return c.infoOf(best).readings;
+  const read = c
+    .analyze(lemma)
+    .filter((m) => m.start >= number.length)
+    .map((m) => m.reading);
+  if (read.length === 0 || read.some((r) => r === undefined)) return [];
+  return counterReadings(number, counter, read.join(""), numerals, readings);
 };
 
 /**

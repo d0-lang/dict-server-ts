@@ -127,9 +127,11 @@ export const clickOf = (
         : onlyCopy(context, word);
   if (word === "" || start < 0) return undefined;
   const piece = { start, end: start + word.length };
-  // A word in Latin letters alone (`JOC`, `Don`) is no word of this
-  // language. A unit after a number is (`28g`: the analyzer reads `グラム`).
-  if (/^[\p{Script=Latin}\p{P}]+$/u.test(word)) return undefined;
+  // A word in Latin letters or signs alone (`JOC`, `Don`, `。`) is no word
+  // of this language. A unit after a number is (`g` of `28g`: the analyzer
+  // reads `グラム`; `％` of `5％`).
+  const foreign = /^[\p{Script=Latin}\p{P}\p{S}]+$/u.test(word);
+  if (foreign && !/[0-9０-９]/u.test(context)) return undefined;
 
   const words = wordsOf(
     withVerbParts(
@@ -158,6 +160,9 @@ export const clickOf = (
   }
   if (index < 0) return undefined;
   const found = words[index]!;
+  if (foreign && !found.some((m) => hasPos(m.pos, settings.numbers))) {
+    return undefined;
+  }
   const textOf = (w: Word) => context.slice(startOf(w), endOf(w));
   // The piece runs past the word on either side (`たより` for `より`): it
   // touches other words too.

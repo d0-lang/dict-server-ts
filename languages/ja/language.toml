@@ -80,6 +80,8 @@ numerals = { digits = "〇一二三四五六七八九", units = ["十", "百", "
 # Wiktionary's part of speech for the word after a number (人 "counter for
 # number of people"): those entries come first there.
 counters = ["counter"]
+# UniDic reads a percent sign as a counter only in full width (5％, not 5%).
+fullWidth = ["%"]
 # UniDic's parts of speech as UD tags, to tell when a kana word's own entries
 # miss the analyzer's reading (もの the noun, with only particle entries).
 # A noun that may be an adverb (ほとんど, 今日) is both.
@@ -138,6 +140,9 @@ loanwordsPlainFirst = ["k", "p"]
 # さんぷん), 4, 7 and 9 read the older way before some (四時 よじ), and
 # つ, which counts with the native numbers (三つ みっつ).
 exceptions = { "三階" = ["さんがい", "さんかい"], "三軒" = ["さんげん"], "三足" = ["さんぞく"], "三分" = ["さんぷん"], "四分" = ["よんぷん"], "三泊" = ["さんぱく"], "四泊" = ["よんはく", "よんぱく"], "三発" = ["さんぱつ"], "四時" = ["よじ"], "七時" = ["しちじ"], "九時" = ["くじ"], "四人" = ["よにん"], "七人" = ["ななにん", "しちにん"], "四日" = ["よっか"], "七日" = ["しちにち", "ななにち"], "九日" = ["くにち", "きゅうにち"], "四月" = ["しがつ"], "七月" = ["しちがつ"], "九月" = ["くがつ"], "四年" = ["よねん"], "七年" = ["ななねん", "しちねん"], "四円" = ["よえん"], "一つ" = ["ひとつ"], "二つ" = ["ふたつ"], "三つ" = ["みっつ"], "四つ" = ["よっつ"], "五つ" = ["いつつ"], "六つ" = ["むっつ"], "七つ" = ["ななつ"], "八つ" = ["やっつ"], "九つ" = ["ここのつ"], "十つ" = ["とお"] }
+# 時間, 日間 and 年間 are read as the counter before 間 with the number, then
+# かん (4時間 よじかん as 4時 よじ, 3日間 みっかかん as 3日 みっか).
+suffixes = { "間" = "かん" }
 
 # A godan verb's て form written in kana, with no object before it to tell
 # UniDic a verb comes, is misread: くんできた as くれる + できる (くん, a

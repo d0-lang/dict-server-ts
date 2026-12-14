@@ -140,9 +140,23 @@ export const Analyzer = doc(
             ),
             {},
           ),
+          suffixes: orDefault(
+            doc(
+              Schema.Record(Schema.String, Schema.String),
+              "Endings of a counter the analyzer reads as one word with them, with their readings (`間`: `かん`, in `時間`, `日間`): the number and the counter before the ending are read as a pair of their own, by the dictionary or by these rules, and the ending after them (`4時間` よじかん, as `4時` よじ; `3日間` みっかかん).",
+            ),
+            {},
+          ),
         }),
         "How to read a number and the counter after it when the dictionary has no entry for the two (`3匹` さんびき, `2026年`): the number by its numerals, then the counter as the analyzer reads it, changed where they meet. Each reading is an entry of the two, with the counter's meaning; a counter written in katakana keeps its own first sound, and is also read with the number unchanged (`1キロ`: いっキロ, いちキロ). Needs `numerals`.",
       ),
+    ),
+    fullWidth: orDefault(
+      doc(
+        strings,
+        "Characters the analyzer reads only in their full-width form, read as that (`%` as `％`, a counter after a number). Each is one character, as its full-width form is, so a morpheme stays where it is in the text.",
+      ),
+      [],
     ),
     counters: orDefault(
       doc(
