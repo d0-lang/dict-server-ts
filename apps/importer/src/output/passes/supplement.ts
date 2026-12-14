@@ -1,4 +1,4 @@
-import type { SupplementEntry } from "../../source/jmdict.ts";
+import type { SupplementEntry } from "../../source/supplement.ts";
 import type { EntryStore } from "../store.ts";
 
 /**

@@ -34,6 +34,21 @@ const openUrl = (url: string) =>
     ),
   );
 
+/** All bytes of a local file or URL at once (a zip, which is read from its end). */
+export const readInput = (
+  input: string,
+): Effect.Effect<Uint8Array, ImportError> =>
+  Effect.tryPromise({
+    try: async () => {
+      if (!isUrl(input)) return await Bun.file(input).bytes();
+      const response = await fetch(input);
+      if (!response.ok)
+        throw new Error(`GET ${input}: HTTP ${response.status}`);
+      return new Uint8Array(await response.arrayBuffer());
+    },
+    catch: importFailure(`reading ${input}`),
+  });
+
 /** Bytes of a local file or URL, gunzipped when the name ends in `.gz`. */
 export const openInput = (
   input: string,

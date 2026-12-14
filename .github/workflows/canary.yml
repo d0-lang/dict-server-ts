@@ -6,9 +6,9 @@
 # Nothing ships until that PR is merged. A language added after its dump was stored has no
 # file in that snapshot yet; the next run filters the same dump again for just those
 # languages and adds their files to it, so they can be pinned too. A snapshot also stores the
-# supplements languages read besides Wiktionary (EDRDG's JMdict, for Japanese, and
-# FrequencyWords' word counts, for the languages that name them), downloaded when it is
-# stored, or added to a stored snapshot that lacks them.
+# supplements languages read besides Wiktionary (EDRDG's JMdict, for Japanese, NIKL's Basic
+# Korean Dictionary, for Korean, and FrequencyWords' word counts, for the languages that name
+# them), downloaded when it is stored, or added to a stored snapshot that lacks them.
 name: Dump canary
 
 on:
@@ -32,6 +32,8 @@ env:
   DUMP_URL: https://kaikki.org/dictionary/raw-wiktextract-data.jsonl.gz
   DUMP_PAGE: https://kaikki.org/dictionary/rawdata.html
   JMDICT_URL: https://www.edrdg.org/pub/Nihongo/JMdict_e.gz
+  # The Basic Korean Dictionary's download page: its "Json" button names the file to fetch.
+  KRDICT_PAGE: https://krdict.korean.go.kr/download/downloadPopup
   # Pinned to a commit, so a file stored from it is the same in every snapshot.
   FREQUENCY_WORDS_URL: https://raw.githubusercontent.com/hermitdave/FrequencyWords/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018
 
@@ -47,6 +49,7 @@ jobs:
       stored: ${{ steps.dump.outputs.stored }}
       missing: ${{ steps.dump.outputs.missing }}
       jmdict_missing: ${{ steps.dump.outputs.jmdict_missing }}
+      krdict_missing: ${{ steps.dump.outputs.krdict_missing }}
       counts_missing: ${{ steps.dump.outputs.counts_missing }}
       run: ${{ steps.dump.outputs.run }}
       languages: ${{ steps.languages.outputs.languages }}
@@ -82,6 +85,7 @@ jobs:
           stored=false
           missing=$LANGUAGES
           jmdict_missing=true
+          krdict_missing=true
           counts_missing=$COUNTS
           if release=$(gh release view "$snapshot" --repo "$GITHUB_REPOSITORY" --json body,assets 2>/dev/null); then
             if ! printf '%s' "$release" | jq -r .body | grep -qF "$etag"; then
@@ -101,11 +105,14 @@ jobs:
             if jq -e 'index("JMdict_e.gz")' <<< "$listed" > /dev/null && jq -e 'index("JMdict_e.gz")' <<< "$assets" > /dev/null; then
               jmdict_missing=false
             fi
+            if jq -e 'index("krdict.zip")' <<< "$listed" > /dev/null && jq -e 'index("krdict.zip")' <<< "$assets" > /dev/null; then
+              krdict_missing=false
+            fi
             counts_missing=$(jq -nc --argjson want "$COUNTS" --argjson listed "$listed" --argjson assets "$assets" \
               '$want - ($listed - ($listed - $assets))')
           fi
           run=true
-          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$counts_missing" = "[]" ] && [ "$COMPARE" != true ]; then run=false; fi
+          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$krdict_missing" = false ] && [ "$counts_missing" = "[]" ] && [ "$COMPARE" != true ]; then run=false; fi
           {
             echo "snapshot=$snapshot"
             echo "etag=$etag"
@@ -113,17 +120,18 @@ jobs:
             echo "stored=$stored"
             echo "missing=$missing"
             echo "jmdict_missing=$jmdict_missing"
+            echo "krdict_missing=$krdict_missing"
             echo "counts_missing=$counts_missing"
             echo "run=$run"
           } >> "$GITHUB_OUTPUT"
-          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, word counts missing: $counts_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
+          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, KRDict missing: $krdict_missing, word counts missing: $counts_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
 
   # Downloads the dump once, keeps each language's lines and stores them as the snapshot, with
   # the supplements, or adds the languages or the supplements it lacks to a snapshot already
   # stored from the same dump.
   snapshot:
     needs: check
-    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true' || needs.check.outputs.counts_missing != '[]')
+    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true' || needs.check.outputs.krdict_missing == 'true' || needs.check.outputs.counts_missing != '[]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -134,6 +142,7 @@ jobs:
       STORED: ${{ needs.check.outputs.stored }}
       MISSING: ${{ needs.check.outputs.missing }}
       JMDICT_MISSING: ${{ needs.check.outputs.jmdict_missing }}
+      KRDICT_MISSING: ${{ needs.check.outputs.krdict_missing }}
       COUNTS_MISSING: ${{ needs.check.outputs.counts_missing }}
     steps:
       - uses: actions/checkout@v4
@@ -177,6 +186,30 @@ jobs:
             exit 1
           fi
           echo "- JMdict (\`JMdict_e.gz\`): EDRDG's Japanese dictionary, created $created, from $JMDICT_URL, under CC BY-SA 4.0 ([licence](https://www.edrdg.org/edrdg/licence.html))" >> "$RUNNER_TEMP/supplements.md"
+      # As JMdict: without it only Korean fails to import.
+      - name: Download KRDict
+        if: env.KRDICT_MISSING == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/snapshot"
+          file="$RUNNER_TEMP/snapshot/krdict.zip"
+          # The seq of the page's "Json" button: the JSON files of the whole dictionary, zipped.
+          seq=$(curl -sfL --retry 5 --retry-all-errors "$KRDICT_PAGE" | grep -o "batchDownload('[0-9]*')[^<]*<i[^>]*></i> *Json" | grep -o '[0-9][0-9]*' | head -1 || true)
+          url="https://krdict.korean.go.kr/dicBatchDownload?seq=$seq"
+          if [ -z "$seq" ] || ! curl -fL --retry 5 --retry-all-errors -o "$file" "$url"; then
+            rm -f "$file"
+            echo "::error::could not download the Basic Korean Dictionary from $KRDICT_PAGE"
+            exit 1
+          fi
+          # Its files are named <n>_<entries>_<date>.json; a zip without them is no KRDict (the
+          # import checks it too).
+          created=$({ unzip -Z1 "$file" || true; } | grep -m 1 -oE '^[0-9]+_[0-9]+_[0-9]{8}\.json$' | grep -oE '[0-9]{8}' || true)
+          if [ -z "$created" ]; then
+            rm -f "$file"
+            echo "::error::$url has no <n>_<entries>_<date>.json files"
+            exit 1
+          fi
+          echo "- KRDict (\`krdict.zip\`): the National Institute of Korean Language's Basic Korean Dictionary (한국어기초사전), the JSON files of $(date -u -d "$created" +%F), from $url, under CC BY-SA 2.0 KR ([licence](https://creativecommons.org/licenses/by-sa/2.0/kr/), as its [copyright page](https://krdict.korean.go.kr/kor/kboardPolicy/copyRightTermsInfo) states for the text)" >> "$RUNNER_TEMP/supplements.md"
       # As JMdict: without them only the languages that read them fail to import.
       - name: Download word counts
         if: env.COUNTS_MISSING != '[]'
@@ -205,11 +238,14 @@ jobs:
         run: |
           # -n leaves the name and time out, so the same lines give the same bytes.
           if compgen -G '*.jsonl' > /dev/null; then ls *.jsonl | xargs -P 4 -n 1 gzip -n -6; fi
-          if ! compgen -G '*.gz' > /dev/null; then
+          # The files to store: the gzipped languages and supplements, and KRDict's zip.
+          shopt -s nullglob
+          files=(*.gz *.zip)
+          if [ ${#files[@]} -eq 0 ]; then
             echo "::error::nothing to store: no language file, and the supplements failed to download"
             exit 1
           fi
-          sha256sum *.gz > SHA256SUMS
+          sha256sum "${files[@]}" > SHA256SUMS
       - name: Add the missing languages to the stored snapshot
         if: env.STORED == 'true'
         env:
@@ -228,7 +264,8 @@ jobs:
           if [ -f "$RUNNER_TEMP/supplements.md" ]; then
             { echo; cat "$RUNNER_TEMP/supplements.md"; } >> "$RUNNER_TEMP/notes.md"
           fi
-          gh release upload "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP"/snapshot/*.gz
+          shopt -s nullglob
+          gh release upload "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP"/snapshot/*.gz "$RUNNER_TEMP"/snapshot/*.zip
           gh release upload "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/SHA256SUMS"
           gh release edit "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/notes.md"
       - name: Store the snapshot
@@ -236,6 +273,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          shopt -s nullglob
           # kaikki's own words on what the dump is, when its page still says it the same way.
           about=$(curl -sfL --retry 3 "$DUMP_PAGE" | sed 's/<[^>]*>//g' | grep -o 'extracted on [0-9-]* from the enwiktionary dump dated [0-9-]* using wiktextract ([^)]*)' | head -1 || true)
           {
@@ -253,7 +291,7 @@ jobs:
           } > "$RUNNER_TEMP/notes.md"
           gh release create "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Dump snapshot $SNAPSHOT" --notes-file "$RUNNER_TEMP/notes.md" \
-            "$RUNNER_TEMP"/snapshot/*.gz "$RUNNER_TEMP/snapshot/SHA256SUMS"
+            "$RUNNER_TEMP"/snapshot/*.gz "$RUNNER_TEMP"/snapshot/*.zip "$RUNNER_TEMP/snapshot/SHA256SUMS"
 
   # Imports one language from the new snapshot and from its pinned one.
   import:
@@ -280,7 +318,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/new" stats
           # The language's file, and its supplements' (JMdict_e.gz for Japanese,
-          # FrequencyWords-<lang>.txt.gz for word counts).
+          # krdict.zip for Korean, FrequencyWords-<lang>.txt.gz for word counts).
           patterns=(--pattern "$LANG_CODE.jsonl.gz" --pattern SHA256SUMS)
           for file in $(bun run --silent dumps supplements "$LANG_CODE"); do patterns+=(--pattern "$file"); done
           gh release download "$SNAPSHOT" --repo "$GITHUB_REPOSITORY" "${patterns[@]}" --dir "$RUNNER_TEMP/new"
@@ -288,6 +326,7 @@ jobs:
           (cd "$RUNNER_TEMP/new" && sha256sum --check --ignore-missing SHA256SUMS)
           supplements=()
           if [ -f "$RUNNER_TEMP/new/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/new/JMdict_e.gz"); fi
+          if [ -f "$RUNNER_TEMP/new/krdict.zip" ]; then supplements+=(--krdict "$RUNNER_TEMP/new/krdict.zip"); fi
           counts="FrequencyWords-$LANG_CODE.txt.gz"
           if [ -f "$RUNNER_TEMP/new/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/new/$counts"); fi
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/new/$LANG_CODE.jsonl.gz" \
@@ -309,6 +348,8 @@ jobs:
           supplements=()
           if [ -f "$RUNNER_TEMP/old/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/old/JMdict_e.gz")
           elif [ -f "$RUNNER_TEMP/new/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/new/JMdict_e.gz"); fi
+          if [ -f "$RUNNER_TEMP/old/krdict.zip" ]; then supplements+=(--krdict "$RUNNER_TEMP/old/krdict.zip")
+          elif [ -f "$RUNNER_TEMP/new/krdict.zip" ]; then supplements+=(--krdict "$RUNNER_TEMP/new/krdict.zip"); fi
           counts="FrequencyWords-$LANG_CODE.txt.gz"
           if [ -f "$RUNNER_TEMP/old/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/old/$counts")
           elif [ -f "$RUNNER_TEMP/new/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/new/$counts"); fi

@@ -1,7 +1,7 @@
 /**
  * Credit for the material lookups are built from (the protocol's Sources).
  * Metadata lists the sources; a lookup links each entry to its Wiktionary
- * pages (or, for a JMdict entry, its page on edrdg.org, stored whole) and
+ * pages (or, for a JMdict or KRDict entry, its page on that site, stored whole) and
  * each recording to its file page on Wikimedia Commons. A client shows a link
  * only when its origin is that of a source's `url`, so every link built here
  * must stay on those origins.
@@ -39,6 +39,21 @@ export const JMDICT: Source = {
 };
 
 /**
+ * The National Institute of Korean Language's Basic Korean Dictionary
+ * (한국어기초사전): Korean words, idioms and grammar expressions Wiktionary
+ * lacks (`supplements`). Its text is CC BY-SA 2.0 KR, which has no SPDX
+ * identifier: the protocol takes the licence's name. Its entries' pages,
+ * where the client links, have the recordings the dictionary leaves out.
+ */
+export const KRDICT: Source = {
+  name: "Basic Korean Dictionary (NIKL)",
+  url: "https://krdict.korean.go.kr/",
+  license: "CC BY-SA 2.0 KR",
+  license_url: "https://creativecommons.org/licenses/by-sa/2.0/kr/",
+  languages: ["ko_en"],
+};
+
+/**
  * Hermit Dave's FrequencyWords, word counts from the OpenSubtitles 2018
  * subtitles (`supplements`): lookups rank entries by them. The languages are those whose `language.toml` names it.
  */
@@ -59,11 +74,12 @@ export const FREQUENCY_WORDS: Source = {
   ],
 };
 
-/** What the dictionaries are built from (the importer reads the English Wiktionary; Japanese also JMdict; word counts from FrequencyWords). */
+/** What the dictionaries are built from (the importer reads the English Wiktionary; Japanese also JMdict, Korean also KRDict; word counts from FrequencyWords). */
 export const SOURCES: ReadonlyArray<Source> = [
   WIKTIONARY,
   COMMONS,
   JMDICT,
+  KRDICT,
   FREQUENCY_WORDS,
 ];
 
@@ -86,10 +102,13 @@ export const wiktionaryPageUrl = (title: string, section: string): string =>
 
 /**
  * The link to a page an entry is built from: a Wiktionary title, or a page
- * stored as its URL (a JMdict entry's, on edrdg.org).
+ * stored as its URL (a JMdict entry's, on edrdg.org; a KRDict entry's, on
+ * krdict.korean.go.kr).
  */
 export const pageUrl = (page: string, section: string): string =>
-  page.startsWith(JMDICT.url) ? page : wiktionaryPageUrl(page, section);
+  page.startsWith(JMDICT.url) || page.startsWith(KRDICT.url)
+    ? page
+    : wiktionaryPageUrl(page, section);
 
 const COMMONS_UPLOAD = "https://upload.wikimedia.org/wikipedia/commons/";
 

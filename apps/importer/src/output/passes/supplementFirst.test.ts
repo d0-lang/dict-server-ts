@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import type { UdPos } from "@dict/core/schema";
-import type { SupplementEntry } from "../../source/jmdict.ts";
+import type { SupplementEntry } from "../../source/supplement.ts";
 import type { ImportEntry } from "../../transform/types.ts";
 import { makeEntryStore } from "../store.ts";
 import { snapshotForms, writeSupplement } from "./supplement.ts";

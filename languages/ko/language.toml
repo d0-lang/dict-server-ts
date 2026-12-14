@@ -20,6 +20,15 @@ readingTags = ["romanization"]
 # word's meaning instead of the form's name (about 120 senses).
 pointerWords = ["yang-vowel", "post-vowel", "post-vocalic", "post-liquid", "post-ㄹ", "(l)", "and", "or", "liquid", "colloquial", "allomorphic", "allomorph", "form", "topic-marked"]
 
+# The National Institute of Korean Language's Basic Korean Dictionary
+# (한국어기초사전) fills Wiktionary's gaps: of its 56,555 entries, Wiktionary
+# lacks a third of the intermediate words and two thirds of the advanced ones
+# (취합하다, 면밀하다), and almost every idiom (미역국(을) 먹다), proverb and
+# grammar expression (-는 탓, -을 따름이다). Its text is CC BY-SA 2.0 KR: its
+# entries stay entries of their own, credited to their pages, never merged
+# into Wiktionary's.
+supplements = ["krdict"]
+
 [context.analyzer]
 # Korean writes spaces, but between eojeols: a word with its particles and
 # endings (학교에서 = 학교 + 에서, 먹었습니다 = 먹 + 었 + 습니다), which the

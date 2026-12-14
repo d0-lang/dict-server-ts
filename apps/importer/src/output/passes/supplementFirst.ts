@@ -1,7 +1,7 @@
 import { hasKanji } from "@dict/core/kana";
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
-import type { SupplementEntry } from "../../source/jmdict.ts";
+import type { SupplementEntry } from "../../source/supplement.ts";
 import type { ImportEntry } from "../../transform/types.ts";
 import type { EntryStore } from "../store.ts";
 

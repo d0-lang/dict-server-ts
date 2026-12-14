@@ -104,6 +104,13 @@ describe("HTTP API", () => {
         languages: ["ja_en"],
       },
       {
+        name: "Basic Korean Dictionary (NIKL)",
+        url: "https://krdict.korean.go.kr/",
+        license: "CC BY-SA 2.0 KR",
+        license_url: "https://creativecommons.org/licenses/by-sa/2.0/kr/",
+        languages: ["ko_en"],
+      },
+      {
         name: "FrequencyWords (OpenSubtitles 2018)",
         url: "https://github.com/hermitdave/FrequencyWords",
         license: "CC-BY-SA-4.0",

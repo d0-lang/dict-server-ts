@@ -4,7 +4,7 @@ import { writeOldSenses } from "./passes/oldSenses.ts";
 import { keepShortForGlosses } from "./passes/shortFor.ts";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { lookupKey } from "@dict/core/lookupKey";
-import type { SupplementEntry } from "../source/jmdict.ts";
+import type { SupplementEntry } from "../source/supplement.ts";
 import type { LanguageRules } from "../transform/languages.ts";
 import type {
   FormOfLink,
