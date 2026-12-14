@@ -4,6 +4,8 @@
 
 The server puts a hash of each document in its metadata. Any change to the text makes every client pause lookups until its user has seen the notice, so settle the text before you go public.
 
+A release that adds a data source changes these templates too (the credit in the terms, and in the privacy policy any new site an entry links to). Your copies don't change with them: compare after each release, and switch your copies when you run the release that ships the source.
+
 ## Fill in
 
 Replace every `[[...]]`:

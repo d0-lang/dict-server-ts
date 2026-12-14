@@ -74,7 +74,12 @@ export const FREQUENCY_WORDS: Source = {
   ],
 };
 
-/** What the dictionaries are built from (the importer reads the English Wiktionary; Japanese also JMdict, Korean also KRDict; word counts from FrequencyWords). */
+/**
+ * What the dictionaries are built from (the importer reads the English
+ * Wiktionary; Japanese also JMdict, Korean also KRDict; word counts from
+ * FrequencyWords). A source added here also goes in the legal texts:
+ * CLAUDE.md, "A new data source".
+ */
 export const SOURCES: ReadonlyArray<Source> = [
   WIKTIONARY,
   COMMONS,

@@ -35,6 +35,10 @@ Code is split by step and feature, not by language; a language turns features on
 bun run test
 ```
 
+## A new data source
+
+A new source of entries, recordings or links (a supplement, a new site an entry links to) is a legal change too. Besides `SOURCES` in `apps/server/src/lookup/common/sources.ts`, credit it in the README and CONTRIBUTING, in `legal/terms.example.md` (author, licence, how we changed it), and in `legal/privacy.example.md` when a link or recording goes to a new site. The public server's own copies live in the infra repo (`legal/next/`, its README's "Changing a legal text"): changing them pauses every client once, so switch them with the release that ships the source.
+
 ## Issues and PRs
 
 Issues and PRs follow the templates in `.github/` (`ISSUE_TEMPLATE/`, `PULL_REQUEST_TEMPLATE.md`; `PULL_REQUEST_TEMPLATE/language.md` for a language) and stay as short as the template.
