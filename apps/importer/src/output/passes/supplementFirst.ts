@@ -91,6 +91,9 @@ export const supplementFirst = (
   const readingsOf = sqlite.query<{ idx: number; value: string }, [number]>(
     "SELECT idx, value FROM pronunciations WHERE entry_id = ? AND kind = 'reading' ORDER BY idx",
   );
+  const lastPronIdx = sqlite.query<{ idx: number }, [number]>(
+    "SELECT max(idx) AS idx FROM pronunciations WHERE entry_id = ?",
+  );
   const setPronIdx = sqlite.prepare(
     "UPDATE pronunciations SET idx = ? WHERE entry_id = ? AND idx = ?",
   );
@@ -128,8 +131,9 @@ export const supplementFirst = (
     ) {
       return;
     }
-    // Out of the way first: (entry_id, idx) is the key.
-    const offset = 1 + Math.max(...read.map((r) => r.idx));
+    // Out of the way first, above every pronunciation of the entry (IPA and
+    // audio may come between its readings): (entry_id, idx) is the key.
+    const offset = 1 + lastPronIdx.get(id)!.idx;
     for (const r of read) {
       if (r.value === dropped && kept.length < read.length) {
         deletePron.run(id, r.idx);

@@ -257,6 +257,11 @@ describe("numbers and their counters", () => {
         `${word} in ${context}`,
       );
     }
+    // after a number in numerals
+    assert.strictEqual(
+      shown("％", "五％増えた。").entries[0]?.split(" ")[1],
+      "ごパーセント",
+    );
     // as written
     assert.strictEqual(
       shown("%", "100%だ").entries[0],

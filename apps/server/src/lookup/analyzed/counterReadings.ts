@@ -1,5 +1,4 @@
 import { hiragana, inRow, kanaRow } from "@dict/core/kana";
-import { inNumerals } from "./numbers.ts";
 import type { Settings } from "./words.ts";
 
 /**
@@ -13,36 +12,39 @@ type Readings = NonNullable<Settings["counterReadings"]>;
 
 /**
  * The value of a number written in digits or numerals (`1998`, `三百`,
- * `2万`, `二〇二六`), or undefined when it is not one.
+ * `2万`, `10000万`, `二〇二六`), or undefined when it is not one. A run of
+ * digits is one figure, the coefficient of a unit or myriad after it.
  */
 export const numberValue = (
   text: string,
   numerals: Numerals,
 ): number | undefined => {
-  const written = inNumerals(text, numerals) ?? text;
   const digits = [...numerals.digits];
-  const letters = [...written];
-  if (letters.length === 0) return undefined;
+  const pieces = text.match(/[0-9０-９]+|./gu) ?? [];
+  if (pieces.length === 0) return undefined;
   // Written digit by digit (`二〇二六`).
-  if (letters.length > 1 && letters.every((l) => digits.includes(l))) {
-    return Number(letters.map((l) => digits.indexOf(l)).join(""));
+  if (pieces.length > 1 && pieces.every((l) => digits.includes(l))) {
+    return Number(pieces.map((l) => digits.indexOf(l)).join(""));
   }
   let total = 0;
   let group = 0;
   let digit: number | undefined;
   let before = "";
-  for (const letter of letters) {
+  for (const piece of pieces) {
     // Two myriads in a row are no number (`億万`, "zillions").
-    if (
-      numerals.myriads.includes(letter) &&
-      numerals.myriads.includes(before)
-    ) {
+    if (numerals.myriads.includes(piece) && numerals.myriads.includes(before)) {
       return undefined;
     }
-    before = letter;
-    const d = digits.indexOf(letter);
-    const unit = numerals.units.indexOf(letter);
-    const myriad = numerals.myriads.indexOf(letter);
+    before = piece;
+    const d = /^[0-9０-９]+$/u.test(piece)
+      ? Number(
+          [...piece]
+            .map((c) => c.charCodeAt(0) - (c >= "０" ? 0xff10 : 0x30))
+            .join(""),
+        )
+      : digits.indexOf(piece);
+    const unit = numerals.units.indexOf(piece);
+    const myriad = numerals.myriads.indexOf(piece);
     if (d >= 0) {
       if (digit !== undefined) return undefined;
       digit = d;
@@ -50,6 +52,9 @@ export const numberValue = (
       group += (digit ?? 1) * 10 ** (unit + 1);
       digit = undefined;
     } else if (myriad >= 0) {
+      // A myriad alone is one of it (`万年`), but a written zero is none
+      // (`0万`), which no one writes.
+      if (digit === 0 && group === 0) return undefined;
       group += digit ?? 0;
       total += (group === 0 ? 1 : group) * 10 ** (4 * (myriad + 1));
       group = 0;

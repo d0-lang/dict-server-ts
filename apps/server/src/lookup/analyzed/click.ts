@@ -131,7 +131,14 @@ export const clickOf = (
   // of this language. A unit after a number is (`g` of `28g`: the analyzer
   // reads `グラム`; `％` of `5％`).
   const foreign = /^[\p{Script=Latin}\p{P}\p{S}]+$/u.test(word);
-  if (foreign && !/[0-9０-９]/u.test(context)) return undefined;
+  const numerals = settings.numerals;
+  const numeral = (letter: string) =>
+    /[0-9０-９]/u.test(letter) ||
+    (numerals !== undefined &&
+      (numerals.digits.includes(letter) ||
+        numerals.units.includes(letter) ||
+        numerals.myriads.includes(letter)));
+  if (foreign && ![...context].some(numeral)) return undefined;
 
   const words = wordsOf(
     withVerbParts(

@@ -363,4 +363,37 @@ describe("supplementFirst", () => {
       ["the four seasons", "しじ"],
     ]);
   });
+
+  it("moves readings past the entry's other pronunciations", () => {
+    // readings at 0 and 2, IPA at 1, 3, 4 and 5
+    const store = storeOf([entry("四時", "NOUN", "しじ", ["(wikt)"])]);
+    const id = store.sqlite
+      .query<{ id: number }, []>("SELECT id FROM entries")
+      .get()!.id;
+    store.sqlite.run("DELETE FROM pronunciations WHERE entry_id = ?", [id]);
+    for (const [idx, kind, value] of [
+      [0, "reading", "しじ"],
+      [1, "ipa", "[ɕid͡ʑi]"],
+      [2, "reading", "よじ"],
+      [3, "ipa", "[jod͡ʑi]"],
+      [4, "ipa", "[a]"],
+      [5, "ipa", "[b]"],
+    ] as const) {
+      store.sqlite.run(
+        "INSERT INTO pronunciations (entry_id, idx, kind, value) VALUES (?, ?, ?, ?)",
+        [id, idx, kind, value],
+      );
+    }
+    supplementFirst(store, [
+      item([entry("四時", "NOUN", "よじ", ["four o'clock"])], false, 1),
+      item([entry("四時", "NOUN", "しじ", ["the four seasons"])]),
+    ]);
+    const readings = store.sqlite
+      .query<{ value: string }, [number]>(
+        "SELECT value FROM pronunciations WHERE entry_id = ? AND kind = 'reading' ORDER BY idx",
+      )
+      .all(id)
+      .map((row) => row.value);
+    assert.deepStrictEqual(readings, ["よじ"]);
+  });
 });
