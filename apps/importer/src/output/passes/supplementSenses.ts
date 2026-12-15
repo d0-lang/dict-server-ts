@@ -66,7 +66,8 @@ const shared = (a: ReadonlySet<string>, b: ReadonlySet<string>): number =>
  * share the most words with its own; a lone pair left over pairs whatever
  * its glosses (`다음` "next", `다음` "the next, the following"). A homograph
  * or a part of speech Wiktionary lacks (`차` the counter "-th") is an entry
- * of its own under the headword. Particles and endings stay Wiktionary's.
+ * of its own under the headword. Particles and endings (`-면` "if", whose
+ * KRDict homograph is the particle "connecting objects") stay Wiktionary's.
  * Returns the items under no Wiktionary headword, for `writeSupplement`.
  */
 export const supplementSenses = (
@@ -153,7 +154,10 @@ export const supplementSenses = (
       const rows = rowsOf
         .all(lookupKey(lemma))
         .filter((row) => row.pos === pos);
-      if (FUNCTION_POS.has(pos) && rows.length > 0) continue;
+      // Particles and endings (`-면`, written with a hyphen) stay Wiktionary's.
+      if ((FUNCTION_POS.has(pos) || lemma.startsWith("-")) && rows.length > 0) {
+        continue;
+      }
       // Pairs by the words their glosses share, most first.
       const pairs = entries
         .flatMap((entry) => {

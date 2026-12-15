@@ -84,10 +84,12 @@ describe("supplementSenses", () => {
     const store = storeOf([
       entry("다음", "NOUN", ["the next, the following"]),
       entry("-는", "PART", ["topic marker"]),
+      entry("-면", "X", ["if"]),
     ]);
     const { rest } = supplementSenses(store, [
       item(entry("다음", "NOUN", ["next; following"], "kr:1")),
       item(entry("-는", "PART", ["neun"], "kr:2")),
+      item(entry("-면", "X", ["myeon (connecting objects)"], "kr:4")),
       item(entry("취합하다", "VERB", ["gather"], "kr:3")),
     ]);
     assert.deepStrictEqual(
@@ -96,7 +98,7 @@ describe("supplementSenses", () => {
     );
     assert.deepStrictEqual(
       shown(store).map((e) => e.glosses[0]),
-      ["next; following", "topic marker"],
+      ["next; following", "topic marker", "if"],
     );
   });
 });
