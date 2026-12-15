@@ -60,6 +60,8 @@ export type WriterCounts = {
   supplementEntries: number;
   /** With `supplementFirst`: Wiktionary entries given the supplement's senses, and supplement entries added. */
   supplementFirst?: { replaced: number; added: number };
+  /** With `supplementSenses`: Wiktionary entries given the supplement's senses, and supplement entries added under their headwords. */
+  supplementSenses?: { replaced: number; added: number };
   /** Entries for a spelling a kana word's sense notes name (`採る: to take, to adopt` on とる). */
   spellingEntries: number;
 };

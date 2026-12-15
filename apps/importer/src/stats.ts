@@ -71,6 +71,11 @@ export type ImportStats = {
     readonly replaced: number;
     readonly added: number;
   };
+  /** With `supplementSenses`: Wiktionary entries given KRDict's senses, and KRDict entries added under their headwords. */
+  readonly supplementSenses?: {
+    readonly replaced: number;
+    readonly added: number;
+  };
   /** Entries given a frequency from JMdict's priority tags, without word counts. */
   readonly priorityFrequencies: number;
   /** Common kanji words' kana spellings ranked as the word itself (JMdict `uk`). */

@@ -47,6 +47,7 @@ import {
 import { spelledWordPasses } from "./passes/spelledWords.ts";
 import { snapshotForms, writeSupplement } from "./passes/supplement.ts";
 import { supplementFirst } from "./passes/supplementFirst.ts";
+import { supplementSenses } from "./passes/supplementSenses.ts";
 import { makeEntryStore } from "./store.ts";
 
 export type { LanguageFiles } from "./fileEntries.ts";
@@ -259,6 +260,11 @@ export const makeWriter = (
         const first = supplementFirst(store, supplement);
         counts.supplementFirst = first.tally;
         writeSupplement(store, first.rest);
+      } else if (rules.supplementSenses === true) {
+        snapshotForms(store);
+        const senses = supplementSenses(store, supplement);
+        counts.supplementSenses = senses.tally;
+        writeSupplement(store, senses.rest);
       } else writeSupplement(store, supplement);
     }
     yieldToOtherEntries(store, rules.analyzed ?? false);

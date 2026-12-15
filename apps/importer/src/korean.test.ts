@@ -115,16 +115,20 @@ const glossesOf = (db: Database, lemma: string) =>
     .map((row) => JSON.parse(row.glosses)[0] as string);
 
 describe("Korean import with KRDict", () => {
-  it.effect("adds only words Wiktionary has no spelling of", () =>
-    Effect.gen(function* () {
-      const db = yield* imported;
-      assert.deepStrictEqual(glossesOf(db, "먹다"), ["to eat"]);
-      assert.deepStrictEqual(glossesOf(db, "-에서"), ["at, in"]);
-      assert.deepStrictEqual(glossesOf(db, "취합하다"), ["gather; collect"]);
-      assert.deepStrictEqual(glossesOf(db, "-까지"), [
-        "A particle marking an end.",
-      ]);
-    }).pipe(Effect.scoped),
+  it.effect(
+    "gives Wiktionary's words its senses, and adds words Wiktionary lacks",
+    () =>
+      Effect.gen(function* () {
+        const db = yield* imported;
+        // KRDict's senses, word for word, on Wiktionary's 먹다; the particle
+        // stays Wiktionary's.
+        assert.deepStrictEqual(glossesOf(db, "먹다"), ["eat; have"]);
+        assert.deepStrictEqual(glossesOf(db, "-에서"), ["at, in"]);
+        assert.deepStrictEqual(glossesOf(db, "취합하다"), ["gather; collect"]);
+        assert.deepStrictEqual(glossesOf(db, "-까지"), [
+          "A particle marking an end.",
+        ]);
+      }).pipe(Effect.scoped),
   );
 
   it.effect(

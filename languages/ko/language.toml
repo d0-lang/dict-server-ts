@@ -24,10 +24,15 @@ pointerWords = ["yang-vowel", "post-vowel", "post-vocalic", "post-liquid", "post
 # (한국어기초사전) fills Wiktionary's gaps: of its 56,555 entries, Wiktionary
 # lacks a third of the intermediate words and two thirds of the advanced ones
 # (취합하다, 면밀하다), and almost every idiom (미역국(을) 먹다), proverb and
-# grammar expression (-는 탓, -을 따름이다). Its text is CC BY-SA 2.0 KR: its
-# entries stay entries of their own, credited to their pages, never merged
-# into Wiktionary's.
+# grammar expression (-는 탓, -을 따름이다). Its text is CC BY-SA 2.0 KR,
+# credited to its pages.
 supplements = ["krdict"]
+# KRDict's senses on Wiktionary's entries: Wiktionary often lacks the sense
+# a text uses (좀 "very", 그 "um", 못하다 "not as good as", 막 "film"),
+# which KRDict, written for learners, has. KRDict's text stays word for
+# word; the entry keeps Wiktionary's headword, forms and pronunciations,
+# credited to both pages.
+supplementSenses = true
 
 [context.analyzer]
 # Korean writes spaces, but between eojeols: a word with its particles and

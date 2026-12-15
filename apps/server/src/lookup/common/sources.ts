@@ -40,8 +40,9 @@ export const JMDICT: Source = {
 
 /**
  * The National Institute of Korean Language's Basic Korean Dictionary
- * (한국어기초사전): Korean words, idioms and grammar expressions Wiktionary
- * lacks (`supplements`). Its text is CC BY-SA 2.0 KR, which has no SPDX
+ * (한국어기초사전): the senses of Korean words Wiktionary has too
+ * (`supplementSenses`), and words, idioms and grammar expressions it lacks
+ * (`supplements`). Its text is CC BY-SA 2.0 KR, which has no SPDX
  * identifier: the protocol takes the licence's name. Its entries' pages,
  * where the client links, have the recordings the dictionary leaves out.
  */
