@@ -49,6 +49,8 @@ export const numberValue = (
       if (digit !== undefined) return undefined;
       digit = d;
     } else if (unit >= 0) {
+      // A written zero before a unit is no number either (`〇十`).
+      if (digit === 0) return undefined;
       group += (digit ?? 1) * 10 ** (unit + 1);
       digit = undefined;
     } else if (myriad >= 0) {

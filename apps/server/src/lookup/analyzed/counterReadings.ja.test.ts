@@ -32,6 +32,8 @@ describe("readings of a number and its counter", () => {
     // a written zero before a myriad is no number
     assert.strictEqual(numberValue("0万", numerals), undefined);
     assert.strictEqual(numberValue("〇万", numerals), undefined);
+    assert.strictEqual(numberValue("〇十万", numerals), undefined);
+    assert.strictEqual(numberValue("0百", numerals), undefined);
     assert.deepStrictEqual(read("2026", "年", "ネン"), [
       "にせんにじゅうろくねん",
     ]);
