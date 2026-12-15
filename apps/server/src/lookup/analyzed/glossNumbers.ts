@@ -6,14 +6,14 @@
  * "a stick insect").
  */
 
-const ENGLISH_NUMBER = String.raw`(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|first|second|third|(?:four|fif|six|seven|eigh|nin|ten|eleven|twelf|\w+teen|\w+tie|hundred|thousand|million)th|once|twice)`;
+const ENGLISH_NUMBER = String.raw`(?:\d+(?:st|nd|rd|th)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|first|second|third|(?:four|fif|six|seven|eigh|nin|ten|eleven|twelf|\w+teen|\w+tie|hundred|thousand|million)th|once|twice)`;
 /** A month is a number too: `4月` is "April". Capitalised only (`may`, `march`). */
 const ENGLISH_MONTH = String.raw`(?:January|February|March|April|May|June|July|August|September|October|November|December)`;
 
 type Patterns = {
   /** The sense has a number in it. */
   readonly inside: ReadonlyArray<RegExp>;
-  /** The sense begins with one, after an article. */
+  /** A gloss begins with one. */
   readonly first: ReadonlyArray<RegExp>;
 };
 
@@ -23,8 +23,14 @@ const PATTERNS: Readonly<Record<string, Patterns>> = {
       new RegExp(String.raw`\b${ENGLISH_NUMBER}\b`, "iu"),
       new RegExp(String.raw`\b${ENGLISH_MONTH}\b`, "u"),
     ],
+    // After an article or "number" ("number one"). A number joined to
+    // another word describes a thing ("one-eyed", "four-eyed"), unless the
+    // word is a number too ("twenty-one").
     first: [
-      new RegExp(String.raw`^(?:(?:the|a|an)\s+)?${ENGLISH_NUMBER}\b`, "iu"),
+      new RegExp(
+        String.raw`^(?:(?:the|a|an|number)\s+)?${ENGLISH_NUMBER}\b(?!-(?!${ENGLISH_NUMBER}\b))`,
+        "iu",
+      ),
       new RegExp(String.raw`^${ENGLISH_MONTH}\b`, "u"),
     ],
   },
@@ -32,9 +38,9 @@ const PATTERNS: Readonly<Record<string, Patterns>> = {
 
 /**
  * How much the senses, written in `target`, are about a number: 2 when one
- * begins with a number ("ten minutes", "the first day of the month",
- * "April"), 1 when one has a number in it ("a millennium; a thousand years"),
- * 0 when none has. Undefined when the code knows no number words of `target`.
+ * of their glosses begins with a number ("ten minutes", "the first day of
+ * the month", "April", "a millennium; a thousand years"), 1 when one has a number in
+ * it ("(staying) one night", "one-eyed"), 0 when none has. Undefined when the code knows no number words of `target`.
  */
 export const numberSense = (
   target: string,
@@ -42,7 +48,11 @@ export const numberSense = (
 ): 0 | 1 | 2 | undefined => {
   const patterns = PATTERNS[target];
   if (patterns === undefined) return undefined;
+  // Each gloss of a sense by itself ("a millennium; a thousand years").
+  const glosses = senses.flatMap((sense) =>
+    sense.split(";").map((gloss) => gloss.trim()),
+  );
   const some = (tests: ReadonlyArray<RegExp>) =>
-    senses.some((sense) => tests.some((test) => test.test(sense.trim())));
+    glosses.some((gloss) => tests.some((test) => test.test(gloss)));
   return some(patterns.first) ? 2 : some(patterns.inside) ? 1 : 0;
 };

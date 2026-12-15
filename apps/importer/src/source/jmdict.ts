@@ -422,7 +422,23 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
   const plain = entry.kanji.filter(
     (k) => !k.info.some((i) => ODD_SPELLING.has(i)),
   );
-  const head = plain[0]?.text ?? entry.kanji[0]?.text;
+  // A common loanword written in katakana as a rule, whose kanji are all
+  // rare (`トン` "ton", only `屯`, `噸`; `アメリカ`, `亜米利加`): its
+  // katakana is the word, as the analyzer has it, found by its katakana
+  // spellings, and the kanji are its forms. Not a native word, whose kanji
+  // is the analyzer's lemma (`彼処` あそこ), nor a sound word (`ギザギザ`,
+  // Wiktionary's `ぎざぎざ`), nor a rare one, found by its hiragana too
+  // (`マクリ` "red seabroom" is no `まくり` of `捲る`).
+  const katakana = (text: string) => /^[\p{Script=Katakana}ー・]+$/u.test(text);
+  const loanword =
+    plain.length === 0 &&
+    entry.kanji.length > 0 &&
+    writtenInKana(entry) &&
+    katakana(entry.readings[0]?.text ?? "") &&
+    !entry.senses.some((sense) => sense.misc.includes("on-mim")) &&
+    [...entry.kanji, ...entry.readings].some((s) => s.pri.length > 0);
+  const rareKanji = loanword ? entry.kanji.map((k) => k.text) : [];
+  const head = loanword ? undefined : (plain[0]?.text ?? entry.kanji[0]?.text);
   const readings = entry.readings.filter(
     (r) => !r.info.some((i) => ODD_SPELLING.has(i)),
   );
@@ -463,7 +479,12 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
   const spellings = [
     ...new Set([
       lemma,
-      ...(head === undefined ? entry.readings : entry.kanji).map((s) => s.text),
+      ...(head !== undefined
+        ? entry.kanji
+        : loanword
+          ? entry.readings.filter((r) => katakana(r.text))
+          : entry.readings
+      ).map((s) => s.text),
     ]),
   ];
   /** Whether a sense holds for a spelling: by `stagk`, and by `stagr` through the spelling's readings (`re_restr`). */
@@ -557,8 +578,7 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
             : [{ kind: "reading", value: group.reading }],
         forms: [
           ...new Set(
-            cluster
-              .slice(1)
+            [...cluster.slice(1), ...rareKanji]
               .map(lookupKey)
               .filter((form) => form !== lookupKey(own)),
           ),

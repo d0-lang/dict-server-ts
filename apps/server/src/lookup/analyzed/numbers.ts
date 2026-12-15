@@ -164,8 +164,30 @@ export const numberLookup = (c: Click): Answer => {
     ],
     [c.readingOf(spelled.at(-1)!)],
   );
+  // Written with digits, the whole is the number and its counter, and
+  // what follows them is read after the two as they are read
+  // (`pairReadings`): a whole read otherwise is another word (`四つ目` よつめ
+  // "four-eyed", not `4つ目` after `四つ` よっつ; `二つ目` ふたつめ is
+  // `二つ` ふたつ).
+  const counterAt = pieces.findIndex(
+    (p, i) => i > 0 && !p.some(isNumber) && pieces[i - 1]!.some(isNumber),
+  );
+  const pairSaid =
+    counterAt === -1 || counterAt === pieces.length - 1
+      ? []
+      : pairReadings(
+          c,
+          c.context.slice(startOf(w), startOf(pieces[counterAt]!)),
+          c.textOf(pieces[counterAt]!),
+        );
   const whole = /[0-9０-９]/u.test(c.textOf(w))
-    ? aboutNumber(c, listed)
+    ? aboutNumber(c, listed).filter(
+        (id) =>
+          pairSaid.length === 0 ||
+          c
+            .infoOf(id)
+            .readings.some((r) => pairSaid.some((p) => r.startsWith(p))),
+      )
     : listed;
   const shown = new Set(whole);
   const overlaps = (p: Word) =>
@@ -226,7 +248,42 @@ export const numberLookup = (c: Click): Answer => {
     };
   });
   if (whole.length > 0) {
-    return splitResult(c.db, loadEntries(c.db, whole), parts, match);
+    // Written with digits, an entry's senses about the number come first
+    // (`1つ目` "first (in a series)" before `一つ目`'s "one-eyed").
+    const entries = loadEntries(c.db, whole).map((entry) =>
+      whole === listed ? entry : numberSensesFirst(c, entry),
+    );
+    return splitResult(c.db, entries, parts, match);
+  }
+  // The whole another word, a click on the number and its counter shows
+  // the two where the dictionary has them (`つ` of `3つ目`: `三つ` みっつ).
+  if (
+    listed.length > 0 &&
+    counterAt !== -1 &&
+    counterAt < pieces.length - 1 &&
+    piece.end <= endOf(pieces[counterAt]!)
+  ) {
+    const end = endOf(pieces[counterAt]!);
+    const written = c.context.slice(startOf(w), end);
+    // Read as the two are said (`四つ` よっつ "four" before よつ "four
+    // things"), the number first.
+    const pair = c.byReading(
+      listedPair(c, written),
+      pairReadings(
+        c,
+        c.context.slice(startOf(w), startOf(pieces[counterAt]!)),
+        c.textOf(pieces[counterAt]!),
+      ),
+      (id) => (c.infoOf(id).pos === "NUM" ? 1 : 0),
+    );
+    if (pair.length > 0) {
+      return splitResult(
+        c.db,
+        loadEntries(c.db, pair).map((entry) => numberSensesFirst(c, entry)),
+        parts.slice(0, counterAt + 1),
+        c.matchOf(startOf(w), end),
+      );
+    }
   }
   const counted = countedEntries(c, pieces, parts, isNumber);
   if (counted !== undefined) {
@@ -601,17 +658,31 @@ const pairReadings = (
   return byRule();
 };
 
+/** `entry` with the senses that begin with a number first, in their order. */
+const numberSensesFirst = (c: Click, entry: LookupEntry): LookupEntry => {
+  const about = (sense: LookupEntry["senses"][number]) =>
+    numberSense(c.target, sense.glosses) === 2;
+  const senses = [
+    ...entry.senses.filter(about),
+    ...entry.senses.filter((sense) => !about(sense)),
+  ];
+  return senses.every((sense, i) => sense === entry.senses[i])
+    ? entry
+    : { ...entry, senses };
+};
+
 /**
  * Of `ids`, the entries of the word its digits spell, in their order. The
- * entries about a number tell how that word is read: those with a sense
- * that begins with a number (`十分` じっぷん "ten minutes"), or without
- * any, those with a number in a sense (`千年` "a millennium; a thousand
- * years"). They come first, then the other entries read so, which are the
- * same word (`一番` いちばん "first, number one", then "most"). Entries
- * read otherwise are other words spelled alike (`十分` じゅうぶん "enough",
- * `一番` ひとつがい "a pair", `五月` さつき "azalea"), and so is every
- * entry when none is about a number (`七節` "a stick insect"). All of
- * `ids` when the code knows no number words of the senses' language.
+ * entries about a number tell how that word is read: those with a gloss
+ * that begins with a number (`十分` じっぷん "ten minutes", `千年` "a
+ * millennium; a thousand years"), or without any, those with a number in
+ * a gloss (`一泊` "(staying) one night"). They come first, then the other
+ * entries read so, which are the same word (`一番` いちばん "first, number
+ * one", then "most"). Entries read otherwise are other words spelled alike
+ * (`十分` じゅうぶん "enough", `一番` ひとつがい "a pair", `五月` さつき
+ * "azalea"), and so is every entry when none is about a number (`七節` "a
+ * stick insect"). All of `ids` when the code knows no number words of the
+ * senses' language.
  */
 const aboutNumber = (
   c: Click,
