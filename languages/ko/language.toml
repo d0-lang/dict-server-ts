@@ -57,7 +57,9 @@ baseLetters = { "ᆫ" = "ㄴ", "ᆯ" = "ㄹ", "ᆷ" = "ㅁ", "ᆸ" = "ㅂ", "ᆻ
 # An ending after a vowel and after a consonant is one ending (-ㄹ, -을):
 # KRDict lists a construction under both (-ㄴ 것 같다, -은 것 같다), but
 # Wiktionary under -을 alone (-을 것이다), which 될 것이다 (-ㄹ) must find.
-leadSpellings = { "-ㄹ" = ["-을"], "-을" = ["-ㄹ"], "-ㄴ" = ["-은"], "-은" = ["-ㄴ"] }
+# Kiwi reads 나 after a stem as the particle -이나 at times (있나 봐요):
+# as the start of a construction it is the ending -나 (-나 보다).
+leadSpellings = { "-ㄹ" = ["-을"], "-을" = ["-ㄹ"], "-ㄴ" = ["-은"], "-은" = ["-ㄴ"], "-이나" = ["-나"] }
 # Speech writes 것 "thing" as 거 (온 거 같아요), which Kiwi keeps as 거:
 # the dictionaries write their constructions with 것 (-ㄴ 것 같다).
 phraseParticles = [{ pos = ["NNB"], surface = ["거"], spelled = ["것"] }]

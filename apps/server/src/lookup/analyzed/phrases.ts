@@ -149,8 +149,10 @@ const phraseAt = (
   const morphemes = span.flat().filter((m) => m.end > start);
   const grammarOnly = lead !== undefined || start !== startOf(span[0]!);
   // The phrase holds the clicked piece from its start on (not `より…`
-  // for `たより`, which starts in the word before).
-  if (start > piece.start) return undefined;
+  // for `たより`, which starts in the word before). In a language with
+  // spaces the click is a whole word, and a construction may start at its
+  // ending (`-으면 좋겠다` from `왔으면`, `-을 수 있다` from `먹을`).
+  if (start > piece.start && lead === undefined) return undefined;
   const last = span.at(-1)!;
   const head = headOf(last, c.settings);
   // How much longer a form is than the text before what follows the lead:
@@ -295,17 +297,20 @@ const phraseAt = (
     const phraseIds = [...new Set(phrase.map((row) => row.id))];
     // In a language with spaces, the clicked word's own headword too, when
     // it is more than the analyzer's word (`때문에` "because of", `때문` +
-    // `-에`, in `-기 때문에`).
-    const clicked = c.settings.spacedWords
-      ? c
-          .rows(word)
-          .filter(
-            (row) =>
-              row.source === FormSource.Lemma &&
-              lookupKey(row.lemma) === lookupKey(word),
-          )
-          .map((row) => row.id)
-      : [];
+    // `-에`, in `-기 때문에`). Not when the phrase starts at its ending:
+    // it is then a stem and its endings (`하면` of `-면 되다` is no
+    // `하면` "bottom surface").
+    const clicked =
+      c.settings.spacedWords && start <= startOf(found)
+        ? c
+            .rows(word)
+            .filter(
+              (row) =>
+                row.source === FormSource.Lemma &&
+                lookupKey(row.lemma) === lookupKey(word),
+            )
+            .map((row) => row.id)
+        : [];
     const own = [...new Set([...clicked, ...wholeIds(c, found, c.text)])];
     // Each underlines what it covers, when that is more than the clicked
     // word: the phrase (`手に入る` for `入る`), and the word around the
@@ -378,6 +383,31 @@ const phraseAt = (
         [...(before === "" ? [] : [{ text: before, ids: [] }]), ...withOwn],
         {},
       );
+    }
+    // A construction from the clicked word's own ending: then the word's
+    // own entries, its stem's as a click on it alone shows them (all of
+    // `있다`, and an ending fused into it, `-었-` of `했을`), and what
+    // comes between the stem and that ending, which the construction says
+    // nothing of: `-어지다` "become" of `유명해지고` before `-고 싶다`,
+    // `주다` of `해주고` before `-고 있다`.
+    if (lead !== undefined && lead.start > startOf(found)) {
+      const at = found.findIndex(
+        (m) => m.start === lead.start && m.end === lead.end,
+      );
+      const pieces =
+        at < 0
+          ? []
+          : morphemeParts(
+              c,
+              found.slice(0, at),
+              new Set([...phraseIds, ...own]),
+            );
+      const main = pieces.findIndex((part) => part.main === true);
+      const stem =
+        main < 0 ? [] : pieces.slice(main).flatMap((part) => part.ids);
+      return {
+        entries: [...entries, ...loadEntries(c.db, [...new Set(stem)])],
+      };
     }
     // In a language with spaces, the endings of the clicked word after a
     // phrase that ends in its base form, which say what the phrase's form

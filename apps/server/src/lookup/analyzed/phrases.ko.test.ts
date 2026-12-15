@@ -56,6 +56,27 @@ describe("Korean constructions the dictionaries write from an ending", () => {
     assert.include(lemmas, "-으면");
   });
 
+  it("finds one from the clicked word's own ending", () => {
+    // The click is all of 하면; the construction starts at its -면.
+    const lemmas = lookup("하면", "숙제를 하면 돼요.").entries.map(
+      (e) => e.lemma,
+    );
+    assert.strictEqual(lemmas[0], "-면 되다");
+    assert.include(lemmas, "하다");
+    // 하면 is 하 + -면 here, not 하면 "bottom surface".
+    assert.notInclude(lemmas, "하면");
+  });
+
+  it("keeps what comes between the stem and that ending", () => {
+    // 해주고 is 하 + -어 + 주 + -고: 주다 is no part of -고 있다.
+    const lemmas = lookup("해주고", "숙제를 해주고 있어요.").entries.map(
+      (e) => e.lemma,
+    );
+    assert.strictEqual(lemmas[0], "-고 있다");
+    assert.include(lemmas, "하다");
+    assert.include(lemmas, "주다");
+  });
+
   it("starts none where nothing follows the noun", () => {
     assert.notStrictEqual(first("것", "부적절한 것을 버렸다."), "-ㄴ 것 같다");
   });
