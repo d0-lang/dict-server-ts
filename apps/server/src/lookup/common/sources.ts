@@ -111,9 +111,11 @@ export const wiktionaryPageUrl = (title: string, section: string): string =>
  * krdict.korean.go.kr).
  */
 export const pageUrl = (page: string, section: string): string =>
-  page.startsWith(JMDICT.url) || page.startsWith(KRDICT.url)
-    ? page
-    : wiktionaryPageUrl(page, section);
+  supplementPage(page) ? page : wiktionaryPageUrl(page, section);
+
+/** Whether a page an entry is built from is a supplement's (JMdict, KRDict). */
+export const supplementPage = (page: string): boolean =>
+  page.startsWith(JMDICT.url) || page.startsWith(KRDICT.url);
 
 const COMMONS_UPLOAD = "https://upload.wikimedia.org/wikipedia/commons/";
 

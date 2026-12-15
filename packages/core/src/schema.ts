@@ -16,7 +16,7 @@ import {
  * is stored as `PRAGMA user_version`. The constants here are mirrored in
  * `spec/dictionary/format.json` (checked by `format.test.ts`).
  */
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 
 /** Universal Dependencies part-of-speech tags (https://universaldependencies.org/u/pos/). */
 export const UD_POS = [
@@ -124,8 +124,10 @@ export type SenseExample = {
 
 /**
  * Ordered senses; `glosses` is a JSON array of strings (never empty), `see` a
- * JSON array of words with an entry, or null, and `examples` a JSON array of
- * `SenseExample`s, or null.
+ * JSON array of words with an entry, or null, `examples` a JSON array of
+ * `SenseExample`s, or null, and `alsoPos` a JSON array of the source parts of
+ * speech the sense is besides its entry's (JMdict's 番 "number (in a series)",
+ * `n, n-suf`, is a noun's sense and also `suffix`), or null.
  */
 export const senses = sqliteTable(
   "senses",
@@ -139,6 +141,7 @@ export const senses = sqliteTable(
     examples: text("examples", { mode: "json" }).$type<
       ReadonlyArray<SenseExample>
     >(),
+    alsoPos: text("also_pos", { mode: "json" }).$type<ReadonlyArray<string>>(),
   },
   (t) => [primaryKey({ columns: [t.entryId, t.idx] })],
 );

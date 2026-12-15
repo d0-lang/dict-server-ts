@@ -1078,12 +1078,19 @@
                   },
                   "description": "A numeral and a counter, as written, read otherwise than `joins` says, with their readings, the reading said most first (`三階`: `さんがい`, `さんかい`; `四時`: `よじ`). The numeral is the number's last (`23階` ends in `三階`)."
                 },
+                "senses": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech a sense is besides its entry's (the dictionary's `also_pos`) that give a counter's meaning, in order. Of the entries read as the counter is, a supplement's counter entry or a sense tagged the first of these comes first (`回` \"counter for occurrences\"; `局` \"game (of go, shogi, etc.)\", JMdict's `n, n-suf, ctr`, not \"bureau\", `n, n-suf`), then one tagged the next, then a counter entry only Wiktionary has (`番`: JMdict's \"number (in a series)\", `n, n-suf`, not Wiktionary's counter \"matches\"). After a tagged sense, a second tagged one adds its meaning (`度` ど: \"counter for occurrences; degree (angle, temperature, scale, etc.)\")."
+                },
                 "meanings": {
                   "type": "object",
                   "additionalProperties": {
                     "type": "string"
                   },
-                  "description": "A counter, as written, with the meaning shown for a number before it, where the dictionary's entries read as the counter is give none that fits (`番`: `number (in a series)`, not the counter entry's \"matches\")."
+                  "description": "A counter, as written, with the meaning shown for a number before it, where the dictionary's entries read as the counter is give none that fits."
                 },
                 "suffixes": {
                   "type": "object",

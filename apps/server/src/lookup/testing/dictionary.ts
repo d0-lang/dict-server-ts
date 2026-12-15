@@ -27,11 +27,18 @@ export const languageOf = (pair: string): Language => {
   return language;
 };
 
+/**
+ * A sense: its gloss, and with the parts of speech it is besides its
+ * entry's (`senses.also_pos`, JMdict's 番 "number (in a series)": `suffix`).
+ */
+export type Sense =
+  string | { readonly gloss: string; readonly alsoPos: ReadonlyArray<string> };
+
 export type Word = readonly [
   lemma: string,
   pos: UdPos,
   forms?: ReadonlyArray<string>,
-  senses?: ReadonlyArray<string>,
+  senses?: ReadonlyArray<Sense>,
   sourcePos?: string,
   /** The headword's grammar as a UD feature string, such as `Gender=Masc`. */
   features?: string,
@@ -88,10 +95,17 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
           [id, reading],
         );
       }
-      glosses.forEach((gloss, idx) =>
+      glosses.forEach((sense, idx) =>
         db.$client.run(
-          "INSERT INTO senses (entry_id, idx, glosses) VALUES (?, ?, ?)",
-          [id, idx, JSON.stringify([gloss])],
+          "INSERT INTO senses (entry_id, idx, glosses, also_pos) VALUES (?, ?, ?, ?)",
+          typeof sense === "string"
+            ? [id, idx, JSON.stringify([sense]), null]
+            : [
+                id,
+                idx,
+                JSON.stringify([sense.gloss]),
+                JSON.stringify(sense.alsoPos),
+              ],
         ),
       );
       for (const [form, source] of [

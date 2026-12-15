@@ -3,7 +3,7 @@ import { caseClass, lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { SupplementEntry } from "../../source/supplement.ts";
 import type { ImportEntry } from "../../transform/types.ts";
-import type { EntryStore } from "../store.ts";
+import { alsoPosColumn, type EntryStore } from "../store.ts";
 
 /** What `supplementFirst` did, for the import's summary. */
 export type SupplementFirstTally = {
@@ -84,7 +84,7 @@ export const supplementFirst = (
   );
   const deleteSenses = sqlite.prepare("DELETE FROM senses WHERE entry_id = ?");
   const insertSense = sqlite.prepare(
-    "INSERT INTO senses (entry_id, idx, glosses) VALUES (?, ?, ?)",
+    "INSERT INTO senses (entry_id, idx, glosses, also_pos) VALUES (?, ?, ?, ?)",
   );
   const reaches = sqlite.query<{ n: number }, [number, string]>(
     "SELECT count(*) AS n FROM forms WHERE entry_id = ? AND form = ?",
@@ -131,10 +131,28 @@ export const supplementFirst = (
     store.counts.pronunciations += ordered.length;
   };
 
-  const setSenses = (id: number, entry: ImportEntry) => {
+  /**
+   * Row `row` with the senses of `entry`. A row the sources tag otherwise
+   * (度's Wiktionary suffix ど, which takes JMdict's counter "counter for
+   * occurrences", both `X`) keeps its part of speech, and each sense is
+   * the entry's too.
+   */
+  const setSenses = (row: Row, entry: ImportEntry) => {
+    const { id } = row;
     store.counts.senses -= deleteSenses.run(id).changes;
     entry.senses.forEach((sense, i) =>
-      insertSense.run(id, i, JSON.stringify(sense.glosses)),
+      insertSense.run(
+        id,
+        i,
+        JSON.stringify(sense.glosses),
+        alsoPosColumn(
+          row.sourcePos === entry.sourcePos
+            ? sense.alsoPos
+            : [...new Set([entry.sourcePos, ...(sense.alsoPos ?? [])])].filter(
+                (p) => p !== row.sourcePos,
+              ),
+        ),
+      ),
     );
     store.counts.senses += entry.senses.length;
     store.addPages(id, [entry.page]);
@@ -161,7 +179,12 @@ export const supplementFirst = (
       JSON.stringify([entry.page]),
     );
     entry.senses.forEach((sense, i) =>
-      insertSense.run(id, i, JSON.stringify(sense.glosses)),
+      insertSense.run(
+        id,
+        i,
+        JSON.stringify(sense.glosses),
+        alsoPosColumn(sense.alsoPos),
+      ),
     );
     store.counts.senses += entry.senses.length;
     if (prons !== undefined) {
@@ -300,8 +323,7 @@ export const supplementFirst = (
                 other.senses.some((o) => sameSense(o, sense)),
               ),
             );
-            if (common.length > 0)
-              setSenses(own.id, { ...entry, senses: common });
+            if (common.length > 0) setSenses(own, { ...entry, senses: common });
             taken.set(own.id, item);
             takenAs.set(own.id, readingOf(entry));
             reorderReadings(own.id, readingOf(entry));

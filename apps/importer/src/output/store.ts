@@ -4,6 +4,14 @@ import { FormSource } from "@dict/core/schema";
 import type { Degree } from "../transform/rules.ts";
 import type { DerivedSense, ImportEntry } from "../transform/types.ts";
 
+/** `senses.also_pos` of a sense: its other parts of speech, or null for none. */
+export const alsoPosColumn = (
+  alsoPos: ReadonlyArray<string> | undefined,
+): string | null =>
+  alsoPos === undefined || alsoPos.length === 0
+    ? null
+    : JSON.stringify(alsoPos);
+
 export type WriterCounts = {
   entries: number;
   /** wiktextract lines merged into an earlier entry with the same word + etymology + pos */
@@ -129,6 +137,9 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
   };
   const insertSense = sqlite.prepare(
     "INSERT INTO senses (entry_id, idx, glosses, see) VALUES (?, ?, ?, ?)",
+  );
+  const insertSourceSense = sqlite.prepare(
+    "INSERT INTO senses (entry_id, idx, glosses, see, also_pos) VALUES (?, ?, ?, ?, ?)",
   );
   const insertPron = sqlite.prepare(
     "INSERT INTO pronunciations (entry_id, idx, kind, value) VALUES (?, ?, ?, ?)",
@@ -315,14 +326,15 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     for (const form of entry.scriptForms ?? []) {
       insertForm.run(form, state.id, FormSource.Lemma);
     }
-    for (const { glosses, see } of entry.senses) {
+    for (const { glosses, see, alsoPos } of entry.senses) {
       const k = glosses.join("\u0000");
       if (state.glosses.has(k)) continue;
-      insertSense.run(
+      insertSourceSense.run(
         state.id,
         state.glosses.size,
         JSON.stringify(glosses),
         see.length > 0 ? JSON.stringify(see) : null,
+        alsoPosColumn(alsoPos),
       );
       state.glosses.add(k);
       counts.senses++;
