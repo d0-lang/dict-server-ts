@@ -7,9 +7,9 @@ import { hasPos } from "./words.ts";
 /**
  * A noun the dictionary also has as an adjective (`nounUse`: 危険 "danger",
  * "dangerous"), used as a noun: a particle that marks one comes right after
- * it, or する (危険も, 満足した; not 危険な, 異常に). Its noun entries take the places of
- * its adjective entries before them, whichever step answered, so the
- * popover says "danger" before "dangerous".
+ * it, or する (危険も, 満足した; not 危険な, 異常に). Its noun entries take
+ * the places of its adjective entries before them, whichever step answered,
+ * so the popover says "danger" before "dangerous".
  */
 export const withNounUse = (c: Click, result: LookupResult): LookupResult => {
   const rule = c.settings.nounUse;
