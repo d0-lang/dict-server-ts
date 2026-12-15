@@ -95,4 +95,14 @@ export const korean = dictionary([
   ["-이라는", "PART", ["-라는"], ["called"], "grammar"],
   ["-게 하다", "X", [], ["make (someone do)"], "grammar"],
   ["-의", "PART", [], ["of"], "particle"],
+  // constructions from the dictionaries, not the grammar file
+  ["-ㄴ 것 같다", "X", [], ["seem (a guess)"], "phrase"],
+  ["-을 것이다", "X", [], ["will"], "phrase"],
+  ["것", "NOUN", [], ["thing"]],
+  ["거", "NOUN", [], ["thing (casual)"]],
+  ["같다", "ADJ", [], ["to be the same"]],
+  ["되다", "VERB", [], ["to become"]],
+  ["안녕하다", "ADJ", [], ["to be well"]],
+  ["안녕", "NOUN", [], ["peace"]],
+  ["안녕하세요", "X", [], ["hello"], "phrase"],
 ]);

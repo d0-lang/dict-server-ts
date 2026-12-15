@@ -90,11 +90,13 @@ const startsIn = (c: Click, w: Word): ReadonlyArray<number> => {
 };
 
 /**
- * A phrase's start at an ending or particle, written as the grammar file
- * writes it, with its hyphen (`baseSpellings`): what a construction over
- * words a space apart starts with in a language with spaces. `갈` (`가` +
- * `ㄹ`) of `갈 수 있다` starts `-ㄹ 수 있다`; `에` of `급수에 따라`,
- * `-에 따라`. The run underlined starts where that morpheme does.
+ * A phrase's start at an ending or particle, written as the dictionary
+ * writes it, with its hyphen (`baseSpellings`), and in each of its other
+ * spellings (`leadSpellings`): what a construction over words a space apart
+ * starts with in a language with spaces. `갈` (`가` + `ㄹ`) of `갈 수 있다`
+ * starts `-ㄹ 수 있다`, and `될` of `될 것이다` `-을 것이다`; `에` of
+ * `급수에 따라`, `-에 따라`. The run underlined starts where that morpheme
+ * does.
  */
 type Lead = {
   readonly start: number;
@@ -123,7 +125,11 @@ const endingLeads = (c: Click, w: Word): ReadonlyArray<Lead> => {
       !(adverb && i > head) &&
       text !== undefined &&
       text.startsWith("-")
-      ? [{ start: m.start, end: m.end, text }]
+      ? [text, ...(c.settings.leadSpellings[text] ?? [])].map((spelled) => ({
+          start: m.start,
+          end: m.end,
+          text: spelled,
+        }))
       : [];
   });
 };
@@ -147,7 +153,11 @@ const phraseAt = (
   if (start > piece.start) return undefined;
   const last = span.at(-1)!;
   const head = headOf(last, c.settings);
-  const forms: Array<{ form: string; written: string }> = [];
+  // How much longer a form is than the text before what follows the lead:
+  // the lead's spelling (`-ㄹ`) stands for its morpheme as written (`될`).
+  const shift =
+    lead === undefined ? 0 : lead.text.length - (lead.end - lead.start);
+  const forms: Array<{ form: string; written: string; shift: number }> = [];
   // Spelled as written, and with each morpheme spelled its lemma's way
   // (`かもしれない` -> `かも知れない`, `手にいれ` -> `手に入れ`).
   // A morpheme the phrase starts inside is written as it is.
@@ -174,11 +184,11 @@ const phraseAt = (
     const written = context.slice(start, end);
     const upTo = morphemes.indexOf(last[k - 1]!) + 1;
     const led = fromLead(end);
-    if (led !== undefined) forms.push({ form: led, written });
+    if (led !== undefined) forms.push({ form: led, written, shift });
     else {
       forms.push(
-        { form: written, written },
-        { form: respelled(upTo), written },
+        { form: written, written, shift },
+        { form: respelled(upTo), written, shift },
       );
     }
     // Words that don't inflect have no base form to write it with.
@@ -191,11 +201,11 @@ const phraseAt = (
       for (const base of head.bases) {
         const ledBase = fromLead(head.start);
         if (ledBase !== undefined)
-          forms.push({ form: ledBase + base, written });
+          forms.push({ form: ledBase + base, written, shift });
         else {
           forms.push(
-            { form: context.slice(start, head.start) + base, written },
-            { form: respelled(before) + base, written },
+            { form: context.slice(start, head.start) + base, written, shift },
+            { form: respelled(before) + base, written, shift },
           );
         }
       }
@@ -204,9 +214,12 @@ const phraseAt = (
   // A particle the dictionary writes otherwise in its phrases
   // (`phraseParticles`): 手**は**ある is 手**が**ある. Swapped where the
   // form still has it as written.
-  for (const { form, written } of [...forms]) {
+  for (const { form, written, shift } of [...forms]) {
     for (const m of morphemes) {
-      const at = m.start - start;
+      const at =
+        m.start -
+        start +
+        (lead !== undefined && m.start >= lead.end ? shift : 0);
       // Inside the phrase, with more of it after (not `ものは` as `ものを`
       // "although").
       if (
@@ -224,6 +237,7 @@ const phraseAt = (
           forms.push({
             form: form.slice(0, at) + other + form.slice(at + m.surface.length),
             written,
+            shift,
           });
         }
       }
@@ -250,10 +264,14 @@ const phraseAt = (
   // analyzer reads its spelling alone as one word (`がする`, a verb to it).
   const grammar = (row: FormRow) =>
     c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS;
+  // From an ending, also a dictionary's own construction written from one
+  // (`-ㄴ 것 같다`, `-나 보다`): its lemma says it follows any word.
+  const construction = (row: FormRow) =>
+    lead !== undefined && row.lemma.startsWith("-");
   const fits = (row: FormRow) =>
     (c.severalWords(row) || grammar(row)) &&
     !otherName(row) &&
-    (!grammarOnly || grammar(row)) &&
+    (!grammarOnly || grammar(row) || construction(row)) &&
     followsRule(c, row, start);
   for (const { form, written } of forms) {
     const phrase = c.rows(form).filter(fits);

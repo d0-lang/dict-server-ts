@@ -49,6 +49,13 @@ dictionary = "kiwi"
 # Kiwi writes a final consonant ending with the jamo that ends a syllable
 # (가 + ᆯ), Wiktionary with the letter (-ㄹ).
 baseLetters = { "ᆫ" = "ㄴ", "ᆯ" = "ㄹ", "ᆷ" = "ㅁ", "ᆸ" = "ㅂ", "ᆻ" = "ㅆ" }
+# An ending after a vowel and after a consonant is one ending (-ㄹ, -을):
+# KRDict lists a construction under both (-ㄴ 것 같다, -은 것 같다), but
+# Wiktionary under -을 alone (-을 것이다), which 될 것이다 (-ㄹ) must find.
+leadSpellings = { "-ㄹ" = ["-을"], "-을" = ["-ㄹ"], "-ㄴ" = ["-은"], "-은" = ["-ㄴ"] }
+# Speech writes 것 "thing" as 거 (온 거 같아요), which Kiwi keeps as 거:
+# the dictionaries write their constructions with 것 (-ㄴ 것 같다).
+phraseParticles = [{ pos = ["NNB"], surface = ["거"], spelled = ["것"] }]
 # Hangul is written as it sounds: no reading field.
 
 # 하다 and 되다 after a noun make a verb of it: 공부했어요 is 공부하다.

@@ -30,3 +30,35 @@ describe("Korean constructions over words a space apart", () => {
     assert.strictEqual(first("들어", "예를 들어 사과."), "예를 들어");
   });
 });
+
+describe("Korean constructions the dictionaries write from an ending", () => {
+  it("finds one that is no grammar-file line", () => {
+    assert.strictEqual(
+      first("것", "답변이 부적절한 것 같아요."),
+      "-ㄴ 것 같다",
+    );
+  });
+
+  it("finds one written with the ending's other spelling", () => {
+    // 될 is 되 + ㄹ; the dictionary writes -을 것이다 only.
+    assert.strictEqual(first("것이다", "기둥이 될 것이다."), "-을 것이다");
+  });
+
+  it("finds one written with 것 where speech has 거", () => {
+    assert.strictEqual(first("거", "펀딩에서 온 거 같죠?"), "-ㄴ 것 같다");
+  });
+
+  it("starts none where nothing follows the noun", () => {
+    assert.notStrictEqual(first("것", "부적절한 것을 버렸다."), "-ㄴ 것 같다");
+  });
+});
+
+describe("Korean set phrases written as one word", () => {
+  it("shows the phrase first for the word as written", () => {
+    assert.strictEqual(first("안녕하세요", "안녕하세요."), "안녕하세요");
+  });
+
+  it("is not another form of its verb", () => {
+    assert.notStrictEqual(first("안녕하셨어요", "안녕하셨어요?"), "안녕하세요");
+  });
+});
