@@ -60,8 +60,34 @@ export const analyzerFor = (
   const morphemesOf = morphemeReader(settings, db);
   const withVariants = variantReader(settings, morphemesOf);
   const withKanaVerbs = kanaVerbReader(settings, db, morphemesOf, withVariants);
-  const tokenize: Analyzer = (text) =>
-    reread(withKanaVerbs(text, withVariants(text)), settings.reread);
+  // Characters it reads only in full width (`%` as `％`), one for one, so
+  // each morpheme stays where it is in the text, and is spelled as written.
+  const fullWidth = new Set(settings.fullWidth);
+  const widened = (text: string) =>
+    text.replace(/[!-~]/gu, (c) =>
+      fullWidth.has(c) ? String.fromCharCode(c.charCodeAt(0) + 0xfee0) : c,
+    );
+  // A run of digits the analyzer does not know (`3000` of `3000円`, where
+  // it splits `5|0|0|0` of `5000円`) is a number all the same.
+  const number = settings.numbers[0];
+  const unknownDigits = (m: Morpheme) =>
+    number !== undefined && m.pos === "UNK" && /^[0-9０-９]+$/u.test(m.surface)
+      ? { ...m, pos: number }
+      : m;
+  const tokenize: Analyzer = (raw) => {
+    const text = fullWidth.size === 0 ? raw : widened(raw);
+    const morphemes = reread(
+      withKanaVerbs(text, withVariants(text)),
+      settings.reread,
+    ).map(unknownDigits);
+    if (text === raw) return morphemes;
+    return morphemes.map((m) => {
+      const written = raw.slice(m.start, m.end);
+      return written !== m.surface && widened(written) === m.surface
+        ? { ...m, surface: written }
+        : m;
+    });
+  };
   // The same sentence is analyzed again for each word clicked in it (a
   // reader clicks several; a corpus collection sends every word), and one
   // lookup analyzes it, and the lemmas it finds, several times: the most

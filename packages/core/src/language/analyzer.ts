@@ -93,6 +93,78 @@ export const Analyzer = doc(
         "How the language writes a number in characters, to find a number written in digits under its entry (`10` as `十`, `10月` as `十月`).",
       ),
     ),
+    counterReadings: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          tags: doc(
+            strings,
+            "Parts of speech of a counter, as in `pos` (`接尾辞-名詞的`: `匹`, `人`; `名詞-普通名詞-助数詞可能`: `年`, `センチ`), right after a number.",
+          ),
+          digits: doc(
+            strings,
+            "How 0 to 9 are read, in order (`ゼロ`, `いち`, …).",
+          ),
+          units: doc(
+            strings,
+            "How ten, a hundred and a thousand are read (`じゅう`, `ひゃく`, `せん`).",
+          ),
+          myriads: doc(
+            strings,
+            "How each fourth power of ten from 10,000 on is read (`まん`, `おく`, `ちょう`).",
+          ),
+          fused: orDefault(
+            doc(
+              Schema.Record(Schema.String, Schema.String),
+              "A digit and the unit after it, written in numerals, that are read otherwise than their readings put together (`三百`: `さんびゃく`).",
+            ),
+            {},
+          ),
+          joins: orDefault(
+            doc(
+              Schema.Record(Schema.String, strings),
+              "How the number's last sound and the counter's first change where they meet. The key is the end of the number's reading and the counter's first kana row, by its consonant (`いち|h`: `一` before `本` ほん); the value is what they become, the reading said most first (`いっ|p`: いっぽん; `じゅっ|k` and `じっ|k`). The first key that matches is used.",
+            ),
+            {},
+          ),
+          loanwordsPlainFirst: orDefault(
+            doc(
+              strings,
+              "Kana rows, by their consonant, before which a counter written in katakana is read with the number unchanged first (`p`: `1ページ` いちページ, then いっページ); before others it is read as `joins` says first (`1センチ` いっセンチ, then いちセンチ).",
+            ),
+            [],
+          ),
+          exceptions: orDefault(
+            doc(
+              Schema.Record(Schema.String, strings),
+              "A numeral and a counter, as written, read otherwise than `joins` says, with their readings, the reading said most first (`三階`: `さんがい`, `さんかい`; `四時`: `よじ`). The numeral is the number's last (`23階` ends in `三階`).",
+            ),
+            {},
+          ),
+          meanings: orDefault(
+            doc(
+              Schema.Record(Schema.String, Schema.String),
+              "A counter, as written, with the meaning shown for a number before it, where the dictionary's entries read as the counter is give none that fits (`番`: `number (in a series)`, not the counter entry's \"matches\").",
+            ),
+            {},
+          ),
+          suffixes: orDefault(
+            doc(
+              Schema.Record(Schema.String, Schema.String),
+              "Endings of a counter the analyzer reads as one word with them, with their readings (`間`: `かん`, in `時間`, `日間`): the number and the counter before the ending are read as a pair of their own, by the dictionary or by these rules, and the ending after them (`4時間` よじかん, as `4時` よじ; `3日間` みっかかん).",
+            ),
+            {},
+          ),
+        }),
+        "How to read a number and the counter after it when the dictionary has no entry for the two (`3匹` さんびき, `2026年`): the number by its numerals, then the counter as the analyzer reads it, changed where they meet. Each reading is an entry of the two, with the counter's meaning; a counter written in katakana keeps its own first sound, and is also read with the number unchanged (`1キロ`: いっキロ, いちキロ). Needs `numerals`.",
+      ),
+    ),
+    fullWidth: orDefault(
+      doc(
+        strings,
+        "Characters the analyzer reads only in their full-width form, read as that (`%` as `％`, a counter after a number). Each is one character, as its full-width form is, so a morpheme stays where it is in the text.",
+      ),
+      [],
+    ),
     counters: orDefault(
       doc(
         strings,
