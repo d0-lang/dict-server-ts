@@ -31,6 +31,7 @@ CREATE TABLE senses (
   glosses  TEXT NOT NULL,
   see      TEXT,
   examples TEXT,
+  also_pos TEXT,
   PRIMARY KEY (entry_id, idx)
 ) WITHOUT ROWID;
 

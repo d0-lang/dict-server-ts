@@ -217,7 +217,7 @@ const counted = (
         formCount,
       ],
     );
-    db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL, NULL)", [
+    db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL, NULL, NULL)", [
       i + 1,
       JSON.stringify([`${lemma} ${pos}`]),
     ]);

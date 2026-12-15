@@ -413,3 +413,48 @@ describe("supplementFirst", () => {
     assert.deepStrictEqual(prons, ["reading よじ"]);
   });
 });
+
+describe("also_pos", () => {
+  const alsoPosOf = (store: ReturnType<typeof storeOf>) =>
+    store.sqlite
+      .query<{ alsoPos: string | null }, []>(
+        "SELECT also_pos AS alsoPos FROM senses ORDER BY entry_id, idx",
+      )
+      .all()
+      .map((row) => row.alsoPos);
+
+  it("keeps a sense's other parts of speech from any line that gives it", () => {
+    const plain = entry("番", "NOUN", "ばん", ["number (in a series)"]);
+    const tagged: ImportEntry = {
+      ...plain,
+      senses: [
+        { glosses: ["number (in a series)"], see: [], alsoPos: ["suffix"] },
+      ],
+    };
+    for (const lines of [
+      [plain, tagged],
+      [tagged, plain],
+    ]) {
+      assert.deepStrictEqual(alsoPosOf(storeOf(lines)), ['["suffix"]']);
+    }
+  });
+
+  it("gives a row the sources tag otherwise the supplement's part of speech", () => {
+    // Wiktionary's suffix 度 takes JMdict's counter "counter for occurrences"
+    const store = storeOf([
+      { ...entry("度", "X", "ど", ["degrees"]), sourcePos: "suffix" },
+    ]);
+    supplementFirst(store, [
+      item([
+        {
+          ...entry("度", "X", "ど", ["counter for occurrences"]),
+          sourcePos: "counter",
+        },
+      ]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "度", pos: "X", glosses: ["counter for occurrences"] },
+    ]);
+    assert.deepStrictEqual(alsoPosOf(store), ['["counter"]']);
+  });
+});

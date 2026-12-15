@@ -33,10 +33,10 @@ const estimate = (
       "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, NULL, NULL, NULL)",
       [i + 1, lemma, pos, pos.toLowerCase(), caseClass(lemma)],
     );
-    db.$client.run("INSERT INTO senses VALUES (?, 0, '[\"x\"]', ?, NULL)", [
-      i + 1,
-      see === undefined ? null : JSON.stringify([see]),
-    ]);
+    db.$client.run(
+      "INSERT INTO senses VALUES (?, 0, '[\"x\"]', ?, NULL, NULL)",
+      [i + 1, see === undefined ? null : JSON.stringify([see])],
+    );
     forms.forEach((form, j) =>
       db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
         lookupKey(form),

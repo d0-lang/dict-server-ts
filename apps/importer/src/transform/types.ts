@@ -9,6 +9,8 @@ export type ImportSense = {
   readonly glosses: ReadonlyArray<string>;
   /** Words a "synonym of" gloss points at; the writer keeps those with an entry. */
   readonly see: ReadonlyArray<string>;
+  /** Source parts of speech the sense is besides its entry's (`senses.also_pos`). */
+  readonly alsoPos?: ReadonlyArray<string>;
 };
 
 /** A dictionary entry ready to be written. */

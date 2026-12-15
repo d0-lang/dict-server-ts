@@ -6,6 +6,7 @@ import {
   loadEntries,
   type LookupEntry,
 } from "../common/entries.ts";
+import { supplementPage } from "../common/sources.ts";
 import {
   counterReadings,
   exceptionReadings,
@@ -254,6 +255,32 @@ export const numberLookup = (c: Click): Answer => {
 };
 
 /**
+ * An entry's senses, each with the parts of speech it is besides the
+ * entry's, and the pages it is built from.
+ */
+const sensesOf = (c: Click, id: number) => ({
+  senses: c.db.$client
+    .query<{ glosses: string; alsoPos: string | null }, [number]>(
+      "SELECT glosses, also_pos AS alsoPos FROM senses WHERE entry_id = ? ORDER BY idx",
+    )
+    .all(id)
+    .map((row) => ({
+      glosses: JSON.parse(row.glosses) as ReadonlyArray<string>,
+      alsoPos:
+        row.alsoPos === null
+          ? []
+          : (JSON.parse(row.alsoPos) as ReadonlyArray<string>),
+    })),
+  pages: JSON.parse(
+    c.db.$client
+      .query<{ pages: string | null }, [number]>(
+        "SELECT pages FROM entries WHERE id = ?",
+      )
+      .get(id)?.pages ?? "[]",
+  ) as ReadonlyArray<string>,
+});
+
+/**
  * Entries for a number and the counter right after it that the dictionary
  * has no entry for (`3匹`, `2026年`), one per reading `counterReadings`
  * gives, said most first, each with the counter's meaning and `match` on
@@ -365,42 +392,83 @@ const countedEntries = (
           (r) => r + readings.suffixes[ending!]!,
         );
   if (value === undefined || said.length === 0) return undefined;
-  // The counter's meaning: as `meanings` says (`番` "number (in a
-  // series)"), or of the entries read as the counter is (`度` ど,
-  // not たび "times"; `回` かい, not まわり): a counter entry's, or else
-  // the first two words' read so (`30度` "counter for occurrences; degree
-  // (angle, temperature, scale, etc.)"), never a prefix's, which no word
-  // after a number is (`センチ` "centimeter", not "centi-"). A counter with
-  // an ending the dictionary lacks (`秒間`) means what the counter before
-  // the ending does (`秒` "second").
+  // The counter's meaning: as `meanings` says, or of the entries read as
+  // the counter is (`度` ど, not たび "times"; `回` かい, not まわり), a
+  // counter's sense first: a counter entry of a supplement's (`回` "counter
+  // for occurrences"), or a sense tagged `senses` besides its entry's part
+  // of speech, by their order (`局` "game (of go, shogi, etc.)", `n, n-suf,
+  // ctr`, before "bureau", `n, n-suf`), then a counter entry only
+  // Wiktionary has (`番` "number (in a series)", `n, n-suf`, before
+  // Wiktionary's "matches"). Read so, after a tagged sense another
+  // entry's adds its meaning (`30度` "counter for occurrences; degree
+  // (angle, temperature, scale, etc.)"), one per entry: 番's "bout;
+  // match", in the entry of "number (in a series)", is left out. With none, the first two words'
+  // read so, never a prefix's, which no word after a number is (`センチ`
+  // "centimeter", not "centi-"). A counter with an ending the dictionary
+  // lacks (`秒間`) means what the counter before the ending does (`秒`
+  // "second").
+  const last = readings.senses.length;
+  const countingSense = (id: number) => {
+    const { senses, pages } = sensesOf(c, id);
+    if (c.settings.counters.includes(c.infoOf(id).sourcePos)) {
+      const gloss = senses[0]?.glosses[0];
+      return gloss === undefined
+        ? undefined
+        : {
+            gloss,
+            tier: pages.some(supplementPage) ? 0 : last,
+            tagged: false,
+          };
+    }
+    for (const [tier, pos] of readings.senses.entries()) {
+      const gloss = senses.find((sense) => sense.alsoPos.includes(pos))
+        ?.glosses[0];
+      if (gloss !== undefined) return { gloss, tier, tagged: true };
+    }
+    return undefined;
+  };
   const meaningOf = (ids: ReadonlyArray<number>, reading?: string) => {
     const read = ids.filter(
       (id) => reading !== undefined && c.infoOf(id).readings.includes(reading),
     );
     const pool = read.length > 0 ? read : ids;
-    const counters = pool.filter((id) =>
-      c.settings.counters.includes(c.infoOf(id).sourcePos),
-    );
+    const counting = pool
+      .flatMap((id) => {
+        const sense = countingSense(id);
+        return sense === undefined ? [] : [sense];
+      })
+      .sort((x, y) => x.tier - y.tier);
     const words = pool.filter(
       (id) =>
         c.infoOf(id).sourcePos !== "prefix" &&
         !CHARACTER_MEANING.has(c.infoOf(id).sourcePos),
     );
     const chosen =
-      counters.length > 0
-        ? counters.slice(0, 1)
-        : words.length > 0
-          ? words.slice(0, read.length > 0 ? 2 : 1)
-          : pool.slice(0, 1);
-    // A second word's meaning only when it says something the first's
-    // doesn't (`戦` "war; battle", not again "battle, conflict, war").
+      counting.length > 0
+        ? [
+            counting[0]!.gloss,
+            ...(counting[0]!.tagged && read.length > 0
+              ? counting
+                  .slice(1)
+                  .filter((sense) => sense.tier < last)
+                  .slice(0, 1)
+                  .map((sense) => sense.gloss)
+              : []),
+          ]
+        : (words.length > 0
+            ? words.slice(0, read.length > 0 ? 2 : 1)
+            : pool.slice(0, 1)
+          ).flatMap((id) => {
+            const gloss = sensesOf(c, id).senses[0]?.glosses[0];
+            return gloss === undefined ? [] : [gloss];
+          });
+    // A second meaning only when it says something the first's doesn't
+    // (`戦` "war; battle", not again "battle, conflict, war").
     const terms = (gloss: string) =>
       gloss.split(/[;,]/u).map((t) => t.trim().toLowerCase());
     const glosses: Array<string> = [];
-    for (const id of chosen) {
-      const gloss = loadEntries(c.db, [id])[0]?.senses[0]?.glosses[0];
+    for (const gloss of chosen) {
       if (
-        gloss !== undefined &&
         !glosses.some((g) => terms(g).some((t) => terms(gloss).includes(t)))
       ) {
         glosses.push(gloss);

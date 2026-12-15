@@ -4,6 +4,14 @@ import { FormSource } from "@dict/core/schema";
 import type { Degree } from "../transform/rules.ts";
 import type { DerivedSense, ImportEntry } from "../transform/types.ts";
 
+/** `senses.also_pos` of a sense: its other parts of speech, or null for none. */
+export const alsoPosColumn = (
+  alsoPos: ReadonlyArray<string> | undefined,
+): string | null =>
+  alsoPos === undefined || alsoPos.length === 0
+    ? null
+    : JSON.stringify(alsoPos);
+
 export type WriterCounts = {
   entries: number;
   /** wiktextract lines merged into an earlier entry with the same word + etymology + pos */
@@ -58,7 +66,11 @@ export type WriterCounts = {
 
 type EntryState = {
   readonly id: number;
-  readonly glosses: Set<string>;
+  /** Each sense's glosses, with its index and its other parts of speech. */
+  readonly glosses: Map<
+    string,
+    { readonly idx: number; alsoPos: ReadonlyArray<string> }
+  >;
   readonly prons: Set<string>;
   readonly pages: Set<string>;
 };
@@ -129,6 +141,12 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
   };
   const insertSense = sqlite.prepare(
     "INSERT INTO senses (entry_id, idx, glosses, see) VALUES (?, ?, ?, ?)",
+  );
+  const insertSourceSense = sqlite.prepare(
+    "INSERT INTO senses (entry_id, idx, glosses, see, also_pos) VALUES (?, ?, ?, ?, ?)",
+  );
+  const updateAlsoPos = sqlite.prepare(
+    "UPDATE senses SET also_pos = ? WHERE entry_id = ? AND idx = ?",
   );
   const insertPron = sqlite.prepare(
     "INSERT INTO pronunciations (entry_id, idx, kind, value) VALUES (?, ?, ?, ?)",
@@ -283,7 +301,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     if (state === undefined) {
       state = {
         id: ++lastId,
-        glosses: new Set(),
+        glosses: new Map(),
         prons: new Set(),
         pages: new Set([entry.page]),
       };
@@ -315,16 +333,27 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     for (const form of entry.scriptForms ?? []) {
       insertForm.run(form, state.id, FormSource.Lemma);
     }
-    for (const { glosses, see } of entry.senses) {
+    for (const { glosses, see, alsoPos = [] } of entry.senses) {
       const k = glosses.join("\u0000");
-      if (state.glosses.has(k)) continue;
-      insertSense.run(
+      // A sense written already keeps the other parts of speech this line
+      // gives it too, whichever line came first.
+      const written = state.glosses.get(k);
+      if (written !== undefined) {
+        const merged = [...new Set([...written.alsoPos, ...alsoPos])];
+        if (merged.length > written.alsoPos.length) {
+          written.alsoPos = merged;
+          updateAlsoPos.run(alsoPosColumn(merged), state.id, written.idx);
+        }
+        continue;
+      }
+      insertSourceSense.run(
         state.id,
         state.glosses.size,
         JSON.stringify(glosses),
         see.length > 0 ? JSON.stringify(see) : null,
+        alsoPosColumn(alsoPos),
       );
-      state.glosses.add(k);
+      state.glosses.set(k, { idx: state.glosses.size, alsoPos });
       counts.senses++;
     }
     for (const pron of entry.pronunciations) {

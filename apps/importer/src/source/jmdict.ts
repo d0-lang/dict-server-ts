@@ -255,13 +255,22 @@ const POS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^exp$/, "phrase"],
 ];
 
-const sourcePosOf = (codes: ReadonlyArray<string>): string | undefined => {
-  for (const [pattern, name] of POS) {
-    if (codes.some((c) => pattern.test(c))) return name;
-  }
+/**
+ * Every part of speech of a sense's codes, in `POS`'s order: the first is
+ * the entry it is filed in, the rest its `also_pos` (番 "number (in a
+ * series)", `n, n-suf`: a noun's sense, also a suffix's).
+ */
+const sourcePosesOf = (codes: ReadonlyArray<string>): ReadonlyArray<string> => {
+  const names = POS.flatMap(([pattern, name]) =>
+    codes.some((c) => pattern.test(c)) ? [name] : [],
+  );
   // `adj-no` alone (`ちょっと`'s neighbours): a noun that takes の.
-  return codes.includes("adj-no") ? "noun" : undefined;
+  if (names.length === 0) return codes.includes("adj-no") ? ["noun"] : [];
+  return [...new Set(names)];
 };
+
+const sourcePosOf = (codes: ReadonlyArray<string>): string | undefined =>
+  sourcePosesOf(codes)[0];
 
 const featuresOf = (
   sourcePos: string,
@@ -440,6 +449,7 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
           {
             sense,
             sourcePos: sourcePosOf(sense.pos) ?? "unc",
+            alsoPos: sourcePosesOf(sense.pos).slice(1),
             gloss: sense.glosses.join("; "),
           },
         ]
@@ -490,11 +500,13 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
       readonly sourcePos: string;
       readonly codes: Set<string>;
       readonly glosses: Array<string>;
+      /** Each gloss's other parts of speech. */
+      readonly alsoPos: Array<ReadonlyArray<string>>;
     };
     // By reading too: a sense limited to one reading is an entry of it.
     const groups = new Map<string, Group>();
     for (const i of signature.split("|")[0]!.split(",").map(Number)) {
-      const { sense, sourcePos, gloss } = kept[i]!;
+      const { sense, sourcePos, alsoPos, gloss } = kept[i]!;
       const reading =
         head === undefined
           ? undefined
@@ -505,9 +517,16 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
         sourcePos,
         codes: new Set<string>(),
         glosses: [],
+        alsoPos: [],
       };
       for (const c of sense.pos) group.codes.add(c);
-      if (!group.glosses.includes(gloss)) group.glosses.push(gloss);
+      const at = group.glosses.indexOf(gloss);
+      if (at === -1) {
+        group.glosses.push(gloss);
+        group.alsoPos.push(alsoPos);
+      } else {
+        group.alsoPos[at] = [...new Set([...group.alsoPos[at]!, ...alsoPos])];
+      }
       groups.set(key, group);
     }
     // Entries of one headword and part of speech but other readings stay apart.
@@ -525,7 +544,13 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
         pos,
         sourcePos: group.sourcePos,
         etymology: seen.indexOf(group.reading),
-        senses: group.glosses.map((gloss) => ({ glosses: [gloss], see: [] })),
+        senses: group.glosses.map((gloss, i) => ({
+          glosses: [gloss],
+          see: [],
+          ...(group.alsoPos[i]!.length > 0
+            ? { alsoPos: group.alsoPos[i]! }
+            : {}),
+        })),
         pronunciations:
           group.reading === undefined
             ? []

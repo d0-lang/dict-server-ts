@@ -661,11 +661,21 @@ describe("Japanese import", () => {
           )
           .all(lemma)
           .map((row) => JSON.parse(row.glosses)[0]);
-      // `n` with `n-suf` is a noun: a kana word keeps it.
+      // `n` with `n-suf` is a noun: a kana word keeps it, and the sense is
+      // a suffix's besides (`also_pos`).
       assert.deepStrictEqual(sensesOf("ブーム"), [
         "boom; craze",
         "boom (of a boat)",
       ]);
+      assert.deepStrictEqual(
+        db
+          .query<{ alsoPos: string | null }, []>(
+            `SELECT s.also_pos AS alsoPos FROM senses s JOIN entries e ON e.id = s.entry_id
+             WHERE e.lemma = 'ブーム' ORDER BY s.idx`,
+          )
+          .all(),
+        [{ alsoPos: '["suffix"]' }, { alsoPos: null }],
+      );
       // `adj-na` with `n` is a な-adjective.
       assert.deepStrictEqual(
         db

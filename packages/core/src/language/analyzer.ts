@@ -140,10 +140,17 @@ export const Analyzer = doc(
             ),
             {},
           ),
+          senses: orDefault(
+            doc(
+              strings,
+              'Parts of speech a sense is besides its entry\'s (the dictionary\'s `also_pos`) that give a counter\'s meaning, in order. Of the entries read as the counter is, a supplement\'s counter entry or a sense tagged the first of these comes first (`回` "counter for occurrences"; `局` "game (of go, shogi, etc.)", JMdict\'s `n, n-suf, ctr`, not "bureau", `n, n-suf`), then one tagged the next, then a counter entry only Wiktionary has (`番`: JMdict\'s "number (in a series)", `n, n-suf`, not Wiktionary\'s counter "matches"). After a tagged sense, another entry\'s adds its meaning, one per entry (`度` ど: "counter for occurrences; degree (angle, temperature, scale, etc.)"; `番`\'s "bout; match", in the entry of "number (in a series)", is left out).',
+            ),
+            [],
+          ),
           meanings: orDefault(
             doc(
               Schema.Record(Schema.String, Schema.String),
-              "A counter, as written, with the meaning shown for a number before it, where the dictionary's entries read as the counter is give none that fits (`番`: `number (in a series)`, not the counter entry's \"matches\").",
+              "A counter, as written, with the meaning shown for a number before it, where the dictionary's entries read as the counter is give none that fits.",
             ),
             {},
           ),

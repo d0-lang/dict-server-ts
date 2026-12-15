@@ -48,7 +48,72 @@ describe("numbers and their counters", () => {
       "じゅうぶん",
     ],
     ["十分", "NOUN", [], ["ten minutes"], "noun", undefined, "じっぷん"],
-    ["番", "X", [], ["-th"], "counter", undefined, "ばん"],
+    // JMdict files 番 "number (in a series)" (`n, n-suf`) as a noun's;
+    // Wiktionary's counter is "matches"
+    [
+      "番",
+      "NOUN",
+      [],
+      [
+        { gloss: "number (in a series)", alsoPos: ["suffix"] },
+        "(one's) turn",
+        { gloss: "bout; match", alsoPos: ["suffix"] },
+      ],
+      "noun",
+      undefined,
+      "ばん",
+    ],
+    ["番", "X", [], ["matches"], "counter", undefined, "ばん"],
+    // 局 is "bureau" (`n, n-suf`) and "game" (`n, n-suf, ctr`)
+    [
+      "局",
+      "NOUN",
+      [],
+      [
+        { gloss: "bureau; department", alsoPos: ["suffix"] },
+        { gloss: "game (of go, shogi, etc.)", alsoPos: ["suffix", "counter"] },
+      ],
+      "noun",
+      undefined,
+      "きょく",
+    ],
+    // JMdict's own counter, and its noun 階 "storey" (`n, n-suf`)
+    [
+      "階",
+      "X",
+      [],
+      ["counter for storeys and floors of a building"],
+      "counter",
+      undefined,
+      "かい",
+    ],
+    [
+      "階",
+      "NOUN",
+      [],
+      [{ gloss: "storey; story; floor", alsoPos: ["suffix"] }],
+      "noun",
+      undefined,
+      "かい",
+    ],
+    [
+      "号",
+      "NOUN",
+      [],
+      [{ gloss: "number; edition; issue", alsoPos: ["suffix"] }],
+      "noun",
+      undefined,
+      "ごう",
+    ],
+    [
+      "号",
+      "X",
+      [],
+      ["suffix attached to names of ships"],
+      "suffix",
+      undefined,
+      "ごう",
+    ],
     ["一番", "ADV", [], ["most"], "adv", undefined, "いちばん"],
     ["一番", "NOUN", [], ["number one"], "noun", undefined, "いちばん"],
     ["一番", "NOUN", [], ["a pair"], "noun", undefined, "ひとつがい"],
@@ -66,12 +131,21 @@ describe("numbers and their counters", () => {
     ["十分", "NOUN", ["10分"], ["ten minutes"], "noun", undefined, "じっぷん"],
     // 度 counts times read たび, and degrees read ど
     ["度", "X", [], ["times"], "counter", undefined, "たび"],
-    ["度", "X", [], ["counter for occurrences"], "suffix", undefined, "ど"],
+    // JMdict's counter in Wiktionary's suffix row, and its `n, n-suf` noun
+    [
+      "度",
+      "X",
+      [],
+      [{ gloss: "counter for occurrences", alsoPos: ["counter"] }],
+      "suffix",
+      undefined,
+      "ど",
+    ],
     [
       "度",
       "NOUN",
       [],
-      ["degree (angle, temperature)"],
+      [{ gloss: "degree (angle, temperature)", alsoPos: ["suffix"] }],
       "noun",
       undefined,
       "ど",
@@ -97,6 +171,11 @@ describe("numbers and their counters", () => {
       "だいにじせかいたいせん",
     ],
   ]);
+  // 階's counter is JMdict's
+  numbers.$client.run(
+    "UPDATE entries SET pages = ? WHERE lemma = '階' AND source_pos = 'counter'",
+    [JSON.stringify(["https://www.edrdg.org/jmwsgi/entr.py?svc=jmdict&q=1"])],
+  );
   const language = languageOf("ja_en");
   /** Each entry as `lemma reading`, and `match` when it has one. */
   const shown = (word: string, context?: string) => {
@@ -322,7 +401,8 @@ describe("numbers and their counters", () => {
   });
 
   it("means by the entries read as the counter is", () => {
-    // 度 read ど: no counter entry, so the words read so (not たび "times")
+    // 度 read ど: the senses tagged a counter's and a suffix's, not たび
+    // "times"
     for (const [word, context] of [
       ["℃", "気温は30℃だ。"],
       ["度", "気温は30度だ。"],
@@ -345,10 +425,27 @@ describe("numbers and their counters", () => {
         .senses,
       [{ glosses: ["3: war; battle"] }],
     );
-    // as the language says, over the counter entry (番's is "-th" here)
+    // a sense the dictionary tags a counter's or a suffix's besides a
+    // noun's, over another word's counter entry (番's "matches"); one per
+    // entry, so not its "bout; match"
     assert.deepStrictEqual(
       lookupWord(numbers, language, "番", "8番の選手", 1).entries[0]!.senses,
       [{ glosses: ["8: number (in a series)"] }],
+    );
+    assert.deepStrictEqual(
+      lookupWord(numbers, language, "号", "14号に乗った。", 1).entries[0]!
+        .senses,
+      [{ glosses: ["14: number; edition; issue"] }],
+    );
+    // a supplement's counter entry before a sense tagged a suffix's
+    assert.deepStrictEqual(
+      lookupWord(numbers, language, "階", "5階に住む。", 1).entries[0]!.senses,
+      [{ glosses: ["5: counter for storeys and floors of a building"] }],
+    );
+    // of one entry's, a counter's sense before a suffix's
+    assert.deepStrictEqual(
+      lookupWord(numbers, language, "局", "3局打った。", 1).entries[0]!.senses,
+      [{ glosses: ["3: game (of go, shogi, etc.)"] }],
     );
     // 回 read かい: its counter entry, not まわり's
     assert.deepStrictEqual(
