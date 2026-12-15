@@ -86,6 +86,7 @@ export const supplementSenses = (
      FROM forms f JOIN entries e ON e.id = f.entry_id
      WHERE f.form = ? AND f.source = ${FormSource.Lemma}
        AND e.source_pos <> '${GRAMMAR_SOURCE_POS}'
+       AND e.id NOT IN (SELECT id FROM out_of_use)
      ORDER BY e.id`,
   );
   const deleteSenses = sqlite.prepare("DELETE FROM senses WHERE entry_id = ?");
