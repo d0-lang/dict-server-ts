@@ -461,6 +461,15 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
     [...entry.kanji, ...entry.readings].some((s) => s.pri.length > 0);
   const rareKanji = loanword ? entry.kanji.map((k) => k.text) : [];
   const head = loanword ? undefined : (plain[0]?.text ?? entry.kanji[0]?.text);
+  // Its odd kanji, where it has a plain one: a word with none (なるほど:
+  // 成る程, 成程 only for search or rare) has no headword of its own but
+  // them, and is found by them as before.
+  const oddSpellings =
+    head === undefined || plain.length === 0
+      ? []
+      : entry.kanji
+          .filter((k) => !plain.includes(k))
+          .map((k) => lookupKey(k.text));
   const readings = entry.readings.filter(
     (r) => !r.info.some((i) => ODD_SPELLING.has(i)),
   );
@@ -632,6 +641,7 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
     ...(rareKanji.length === 0
       ? {}
       : { rareKanji: [...new Set(rareKanji.map(lookupKey))] }),
+    ...(oddSpellings.length === 0 ? {} : { oddSpellings }),
     ...(priority === undefined ? {} : { priority }),
   };
 };

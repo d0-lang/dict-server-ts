@@ -38,6 +38,13 @@ export type SupplementEntry = {
    * `lookupKey`s: forms of the Wiktionary entry that takes it too.
    */
   readonly rareKanji?: ReadonlyArray<string>;
+  /**
+   * Its kanji spellings only for search or written wrongly (JMdict's `sK`,
+   * `rK`, …: `草` of `壮` そう), as `lookupKey`s: they find the word, but a
+   * Wiktionary headword spelled so is another entry's word when that entry
+   * writes it plainly (`草` くさ, そう "draft"), not this one's.
+   */
+  readonly oddSpellings?: ReadonlyArray<string>;
   /** How common its most common spelling or reading is (`priorityCount`); none for a word no list has. */
   readonly priority?: number;
 };

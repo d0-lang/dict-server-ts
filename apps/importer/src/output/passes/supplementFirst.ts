@@ -259,10 +259,36 @@ export const supplementFirst = (
     return { ...row, pos: entry.pos, sourcePos: entry.sourcePos };
   };
 
+  // The items that write each kanji spelling plainly, not only for search
+  // or wrongly (`oddSpellings`).
+  const plainly = new Map<string, Set<SupplementEntry>>();
+  for (const item of supplement) {
+    for (const entry of item.entries) {
+      for (const key of [lookupKey(entry.lemma), ...entry.forms]) {
+        if (!hasKanji(key) || item.oddSpellings?.includes(key) === true) {
+          continue;
+        }
+        plainly.set(key, (plainly.get(key) ?? new Set()).add(item));
+      }
+    }
+  }
+  /**
+   * Spelling `key` of `item` is another word's headword: only for search or
+   * written wrongly here (草 of 壮 そう), and plainly another entry's (草
+   * くさ). A spelling no other entry writes stays the word's (成程, the only
+   * kanji of なるほど; 蛸焼き of たこ焼き).
+   */
+  const othersHeadword = (item: SupplementEntry, key: string) =>
+    item.oddSpellings?.includes(key) === true &&
+    [...(plainly.get(key) ?? [])].some((other) => other !== item);
+
   /** Wiktionary entries an entry of the supplement is: spelled and read alike. */
   const wordOf = (item: SupplementEntry, entry: ImportEntry) => {
     const reading = readingOf(entry);
     const spellings = [lookupKey(entry.lemma), ...entry.forms];
+    // Its headwords: an odd spelling of another word's finds it (as a form)
+    // but is no Wiktionary word of its own (壮 そう takes no 草 read そう).
+    const headwords = spellings.filter((key) => !othersHeadword(item, key));
     const rows = new Map<number, Row>();
     const take = (row: Row) => {
       const read = row.readings?.split("\t") ?? [];
@@ -272,7 +298,7 @@ export const supplementFirst = (
           : lookupKey(row.lemma) === lookupKey(reading);
       if (same) rows.set(row.id, row);
     };
-    for (const key of spellings) lemmaRows.all(key).forEach(take);
+    for (const key of headwords) lemmaRows.all(key).forEach(take);
     // A word written in kana as a rule may be Wiktionary's under its kana
     // (ありがとう, with 有り難う), and so may one whose first sense is when
     // Wiktionary has no page of any of its spellings (ない, with 無い): when
@@ -282,7 +308,7 @@ export const supplementFirst = (
     const kanaPage =
       item.kana === true ||
       (item.kanaFirst === true &&
-        spellings.every((key) => lemmaRows.all(key).length === 0));
+        headwords.every((key) => lemmaRows.all(key).length === 0));
     if (kanaPage && !spellings.includes(lookupKey(reading))) {
       for (const row of lemmaRows.all(lookupKey(reading))) {
         if (spellings.some((key) => reaches.get(row.id, key)!.n > 0)) take(row);
@@ -318,8 +344,10 @@ export const supplementFirst = (
         const word = [...rows.values()];
         if (word.length === 0) {
           // Spelled in kanji like a Wiktionary word but read otherwise: its
-          // own word (様 read さま "Mr", by 様 read よう "way"). A kana word
-          // Wiktionary spells otherwise stays its (じゃ for じゃあ).
+          // own word (様 read さま "Mr", by 様 read よう "way"), and so is one
+          // with another word's spelling only for search (壮, with 草): any
+          // Wiktionary form would keep it out of `writeSupplement`. A kana
+          // word Wiktionary spells otherwise stays its (じゃ for じゃあ).
           const spelled = entries.some((entry) =>
             [lookupKey(entry.lemma), ...entry.forms].some(
               (key) => hasKanji(key) && lemmaRows.all(key).length > 0,
