@@ -324,6 +324,10 @@ export const supplementFirst = (
               ),
             );
             if (common.length > 0) setSenses(own, { ...entry, senses: common });
+            // A loanword's kanji find Wiktionary's katakana word (以色列).
+            for (const form of item.rareKanji ?? []) {
+              store.insertForm.run(form, own.id, FormSource.Inflection);
+            }
             taken.set(own.id, item);
             takenAs.set(own.id, readingOf(entry));
             reorderReadings(own.id, readingOf(entry));

@@ -14,6 +14,7 @@ describe("numberSense", () => {
     );
     // a number joined to another word describes a thing
     assert.strictEqual(numberSense("en", ["one-eyed"]), 1);
+    assert.strictEqual(numberSense("en", ["twenty-four-hour"]), 1);
     assert.strictEqual(numberSense("en", ["(staying) one night"]), 1);
     assert.strictEqual(numberSense("en", ["a stick insect"]), 0);
     assert.strictEqual(numberSense("xx", ["ten"]), undefined);

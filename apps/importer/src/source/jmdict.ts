@@ -428,14 +428,22 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
   // spellings, and the kanji are its forms. Not a native word, whose kanji
   // is the analyzer's lemma (`彼処` あそこ), nor a sound word (`ギザギザ`,
   // Wiktionary's `ぎざぎざ`), nor a rare one, found by its hiragana too
-  // (`マクリ` "red seabroom" is no `まくり` of `捲る`).
+  // (`マクリ` "red seabroom" is no `まくり` of `捲る`). None limits a sense
+  // or reading to some spellings (`stagk`, `stagr`, `re_restr`): its
+  // spellings are one word.
   const katakana = (text: string) => /^[\p{Script=Katakana}ー・]+$/u.test(text);
   const loanword =
     plain.length === 0 &&
     entry.kanji.length > 0 &&
     writtenInKana(entry) &&
     katakana(entry.readings[0]?.text ?? "") &&
-    !entry.senses.some((sense) => sense.misc.includes("on-mim")) &&
+    !entry.senses.some(
+      (sense) =>
+        sense.misc.includes("on-mim") ||
+        sense.stagk.length > 0 ||
+        sense.stagr.length > 0,
+    ) &&
+    entry.readings.every((r) => r.restr.length === 0) &&
     [...entry.kanji, ...entry.readings].some((s) => s.pri.length > 0);
   const rareKanji = loanword ? entry.kanji.map((k) => k.text) : [];
   const head = loanword ? undefined : (plain[0]?.text ?? entry.kanji[0]?.text);
@@ -607,6 +615,9 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
     entries,
     kana: writtenInKana(entry),
     kanaFirst: entry.senses[0]?.misc.includes("uk") ?? false,
+    ...(rareKanji.length === 0
+      ? {}
+      : { rareKanji: [...new Set(rareKanji.map(lookupKey))] }),
     ...(priority === undefined ? {} : { priority }),
   };
 };

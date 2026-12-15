@@ -24,11 +24,11 @@ const PATTERNS: Readonly<Record<string, Patterns>> = {
       new RegExp(String.raw`\b${ENGLISH_MONTH}\b`, "u"),
     ],
     // After an article or "number" ("number one"). A number joined to
-    // another word describes a thing ("one-eyed", "four-eyed"), unless the
-    // word is a number too ("twenty-one").
+    // another word describes a thing ("one-eyed", "twenty-four-hour"),
+    // unless every word is a number ("twenty-one").
     first: [
       new RegExp(
-        String.raw`^(?:(?:the|a|an|number)\s+)?${ENGLISH_NUMBER}\b(?!-(?!${ENGLISH_NUMBER}\b))`,
+        String.raw`^(?:(?:the|a|an|number)\s+)?${ENGLISH_NUMBER}(?:-${ENGLISH_NUMBER})*\b(?!-)`,
         "iu",
       ),
       new RegExp(String.raw`^${ENGLISH_MONTH}\b`, "u"),
