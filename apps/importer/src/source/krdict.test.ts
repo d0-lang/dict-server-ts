@@ -173,6 +173,47 @@ describe("krdictSupplements", () => {
         pos: "명사",
         senses: [{ en: "chess" }],
       },
+      {
+        id: "18",
+        written: "그러면서",
+        pos: "품사 없음",
+        senses: [
+          {
+            en: "geureomyeonseo",
+            definition:
+              "An abbreviated word for '그리하면서' (a conjugated form of '그리하다' (do so)).",
+          },
+        ],
+      },
+      {
+        id: "19",
+        written: "고졸",
+        pos: "품사 없음",
+        senses: [
+          {
+            en: "gojol",
+            definition: 'An abbreviated word for "high school graduation."',
+          },
+        ],
+      },
+      {
+        id: "20",
+        written: "가정 교사",
+        unit: "구",
+        pos: "품사 없음",
+        senses: [{ en: "tutor" }],
+      },
+      {
+        id: "21",
+        written: "강팀",
+        pos: "명사",
+        senses: [
+          {
+            en: "(no equivalent expression)",
+            definition: "A strong team.",
+          },
+        ],
+      },
     ]),
   ).entries;
   const items = krdictSupplements(entries);
@@ -218,6 +259,38 @@ describe("krdictSupplements", () => {
     assert.strictEqual(
       shown.find((e) => e.lemma === "개")!.sourcePos,
       "counter",
+    );
+  });
+
+  it("files a word without a part of speech as a contraction, or a noun it shortens", () => {
+    const contraction = shown.find((e) => e.lemma === "그러면서")!;
+    assert.strictEqual(contraction.sourcePos, "contraction");
+    assert.deepStrictEqual(contraction.glosses, [
+      "An abbreviated word for '그리하면서' (a conjugated form of '그리하다' (do so)).",
+    ]);
+    const noun = shown.find((e) => e.lemma === "고졸")!;
+    assert.strictEqual(noun.sourcePos, "noun");
+    assert.deepStrictEqual(noun.glosses, [
+      'An abbreviated word for "high school graduation."',
+    ]);
+  });
+
+  it("finds a noun written in two also written as one", () => {
+    const item = items.find((i) => i.entries[0]!.lemma === "가정 교사")!;
+    assert.deepStrictEqual(item.spellings, ["가정 교사", "가정교사"]);
+  });
+
+  it("gives a sense with no English equivalent its definition", () => {
+    assert.deepStrictEqual(shown.find((e) => e.lemma === "강팀")!.glosses, [
+      "A strong team.",
+    ]);
+  });
+
+  it("keeps every entry apart, with its part of speech", () => {
+    assert.isTrue(items.every((i) => i.apart === true));
+    assert.strictEqual(
+      items.find((i) => i.entries[0]!.lemma === "체스")!.pos,
+      "NOUN",
     );
   });
 

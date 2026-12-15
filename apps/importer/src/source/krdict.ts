@@ -30,7 +30,7 @@ export type KrdictEntry = {
   readonly variants: ReadonlyArray<string>;
   /** `단어` (word), `관용구` (idiom), `속담` (proverb), `구` (phrase), `문법‧표현` (grammar expression). */
   readonly unit: string;
-  /** Its part of speech in Korean (`명사`), none for an idiom or proverb. */
+  /** Its part of speech in Korean (`명사`), none for an idiom or proverb; `품사 없음` (none) for a contraction (`그러면서`, `고졸`) or a stem. */
   readonly pos?: string;
   /** A counter (`의존 명사` in `개념 > 세는 말`: 개, 명, 번). */
   readonly counter: boolean;
@@ -56,6 +56,18 @@ const feats = (node: unknown): Readonly<Record<string, string>> => {
 };
 
 const ENGLISH = "영어";
+
+/**
+ * What KRDict writes for a sense with no English word, which its definition
+ * then explains, or (once) for a definition it has none of.
+ */
+const NO_EQUIVALENT = /^\(?no equivalent expression\)?$/i;
+
+/** English text, cleaned (`clean`); none for KRDict's placeholder. */
+const englishText = (text: string | undefined): string | undefined => {
+  const out = clean(text);
+  return out !== undefined && NO_EQUIVALENT.test(out) ? undefined : out;
+};
 
 /** The entries of one of the download's JSON files, and its date (`2026-11-19`). */
 export const readKrdictJson = (
@@ -84,8 +96,8 @@ export const readKrdictJson = (
         const english = list(sense.Equivalent)
           .map(feats)
           .find((equivalent) => equivalent.language === ENGLISH);
-        const en = clean(english?.lemma);
-        const definition = clean(english?.definition);
+        const en = englishText(english?.lemma);
+        const definition = englishText(english?.definition);
         return en === undefined && definition === undefined
           ? []
           : [
@@ -189,7 +201,11 @@ const POS: Readonly<Record<string, string>> = {
  * idiom that ends in a verb as a verb (`마음에 들다`). None for what the
  * reader leaves out: a prefix (`가-`, which Wiktionary writes `가` and a
  * click finds as its own syllable), and the stems KRDict lists apart
- * (`가까우-`, no part of speech, no English).
+ * (`가까우-`, no part of speech, no English). A word KRDict gives no part of
+ * speech (`품사 없음`) is a contraction as Wiktionary files one (`그러면서`
+ * for `그리하면서`, `걔` for `그 아이`), or a noun if it shortens one
+ * (`고졸` "high school graduation", which KRDict quotes in English) or is
+ * written in two (`웨딩 숍`).
  */
 const sourcePosOf = (entry: KrdictEntry): string | undefined => {
   switch (entry.unit) {
@@ -207,6 +223,13 @@ const sourcePosOf = (entry: KrdictEntry): string | undefined => {
   if (entry.counter) return "counter";
   if (entry.pos === "접사") {
     return entry.written.startsWith("-") ? "suffix" : undefined;
+  }
+  if (entry.pos === "품사 없음") {
+    if (entry.written.endsWith("-")) return undefined;
+    const definition = entry.senses[0]?.definition ?? "";
+    return entry.written.includes(" ") || /^\S+ \S+ \S+ for "/.test(definition)
+      ? "noun"
+      : "contraction";
   }
   return entry.pos === undefined ? undefined : POS[entry.pos];
 };
@@ -404,6 +427,9 @@ export const romanizes = (en: string, word: string): boolean => {
 
 const withoutStop = (text: string) => text.replace(/\.$/, "");
 
+/** A definition that only says what a word shortens (`An abbreviated word for "college graduation."`). */
+const SHORTENED = /^(an abbreviated|a shortened|a contraction)\b/i;
+
 /**
  * A sense as the popover shows it. A word's English equivalent (`edge;
  * verge`), with its definition when the equivalent only spells the word
@@ -433,17 +459,22 @@ export const krdictGloss = (
     return definition ?? en;
   }
   if (en === undefined) return definition;
-  return definition !== undefined && romanizes(en, entry.written)
-    ? `${en} (${withoutStop(definition)})`
-    : en;
+  if (definition === undefined || !romanizes(en, entry.written)) return en;
+  // A contraction's romanization says nothing its definition does not
+  // (`An abbreviated word for '그 아이' (that child).`).
+  return sourcePos === "contraction" || SHORTENED.test(definition)
+    ? definition
+    : `${en} (${withoutStop(definition)})`;
 };
 
 /**
  * What an entry adds where Wiktionary has none of its spellings: one entry,
  * its headword the first spelling of KRDict's written form (`미역국을 먹다`
  * for `미역국(을) 먹다`; a particle with Wiktionary's hyphen, `-에서`), its
- * other spellings as forms, its senses' English, credited to
- * its page. A grammar expression that starts with a particle (`에 대한`) is
+ * other spellings as forms (a noun written in two also as one: `가정교사`
+ * for `가정 교사`), its senses' English, credited to its page; apart from
+ * Wiktionary's entries for good (`apart`), and kept out only by a
+ * Wiktionary headword or a form of its own part of speech (`pos`). A grammar expression that starts with a particle (`에 대한`) is
  * also found with a hyphen (`-에 대한`). None for an entry without English or
  * a part of speech the reader leaves out (`sourcePosOf`).
  */
@@ -466,13 +497,19 @@ export const krdictSupplement = (
   const spellings = [entry.written, ...entry.variants].flatMap(krdictSpellings);
   const written = spellings[0] ?? entry.written;
   const lemma = particle ? hyphen(written) : written;
+  // A noun written in two (`가정 교사`) is often written as one, as
+  // Wiktionary writes it (`가정교사`).
+  const closed =
+    sourcePos === "noun"
+      ? spellings.filter((s) => s.includes(" ")).map((s) => s.replace(/ /g, ""))
+      : [];
   const keys = [
     ...new Set(
       (particle
         ? spellings.map(hyphen)
         : entry.unit === "문법‧표현"
           ? [...spellings, ...spellings.map(hyphen)]
-          : spellings
+          : [...spellings, ...closed]
       ).map(lookupKey),
     ),
   ];
@@ -488,7 +525,13 @@ export const krdictSupplement = (
     derived: [],
     verbalNouns: [],
   };
-  return { spellings: keys, stems: [], entries: [own] };
+  return {
+    spellings: keys,
+    stems: [],
+    entries: [own],
+    apart: true,
+    pos: own.pos,
+  };
 };
 
 /**

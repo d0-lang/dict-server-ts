@@ -104,7 +104,7 @@ describe("HTTP API", () => {
         languages: ["ja_en"],
       },
       {
-        name: "Basic Korean Dictionary (NIKL)",
+        name: "Basic Korean Dictionary (한국어기초사전, NIKL)",
         url: "https://krdict.korean.go.kr/",
         license: "CC BY-SA 2.0 KR",
         license_url: "https://creativecommons.org/licenses/by-sa/2.0/kr/",

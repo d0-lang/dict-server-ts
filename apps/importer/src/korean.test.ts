@@ -11,6 +11,13 @@ import { krdictJson, makeZip } from "./source/krdictFixture.ts";
 const LINES = [
   { word: "먹다", pos: "verb", senses: [{ glosses: ["to eat"] }] },
   { word: "-에서", pos: "particle", senses: [{ glosses: ["at, in"] }] },
+  {
+    word: "거리끼다",
+    pos: "verb",
+    senses: [{ glosses: ["to be hindered"] }],
+    forms: [{ form: "거리낌", tags: ["formal", "noun-from-verb"] }],
+  },
+  { word: "가정교사", pos: "noun", senses: [{ glosses: ["tutor (wikt)"] }] },
 ].map((line) => JSON.stringify({ lang_code: "ko", ...line }));
 
 /** KRDict's entries: some Wiktionary has, some it lacks. */
@@ -43,6 +50,19 @@ const KRDICT = krdictJson([
     senses: [
       { en: "eat miyeokguk, seaweed soup", definition: "To fail an exam." },
     ],
+  },
+  {
+    id: "5",
+    written: "거리낌",
+    pos: "명사",
+    senses: [{ en: "hesitation", definition: "A feeling of hesitation." }],
+  },
+  {
+    id: "6",
+    written: "가정 교사",
+    unit: "구",
+    pos: "품사 없음",
+    senses: [{ en: "tutor", definition: "A private teacher." }],
   },
   {
     id: "4",
@@ -105,6 +125,20 @@ describe("Korean import with KRDict", () => {
         "A particle marking an end.",
       ]);
     }).pipe(Effect.scoped),
+  );
+
+  it.effect(
+    "adds a noun that is only another word's form, not a noun Wiktionary writes as one",
+    () =>
+      Effect.gen(function* () {
+        const db = yield* imported;
+        assert.deepStrictEqual(
+          entriesOf(db, "거리낌").map((e) => e.lemma),
+          ["거리끼다", "거리낌"],
+        );
+        assert.deepStrictEqual(glossesOf(db, "거리낌"), ["hesitation"]);
+        assert.deepStrictEqual(glossesOf(db, "가정 교사"), []);
+      }).pipe(Effect.scoped),
   );
 
   it.effect("finds an idiom by each spelling, credited to its page", () =>

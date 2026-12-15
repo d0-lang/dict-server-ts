@@ -296,6 +296,21 @@ describe("supplementFirst", () => {
     );
   });
 
+  it("never takes a word for an item its licence keeps apart (KRDict)", () => {
+    const store = storeOf([entry("먹다", "VERB", "먹다", ["to eat (wikt)"])]);
+    const krdict: SupplementEntry = {
+      ...item([entry("먹다", "VERB", "먹다", ["eat; have"])]),
+      spellings: ["먹다"],
+      apart: true,
+    };
+    const { rest, tally } = supplementFirst(store, [krdict]);
+    assert.deepStrictEqual(rest, [krdict]);
+    assert.deepStrictEqual(tally, { replaced: 0, added: 0 });
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "먹다", pos: "VERB", glosses: ["to eat (wikt)"] },
+    ]);
+  });
+
   it("puts a noun's senses on Wiktionary's name", () => {
     const store = storeOf([
       entry("東京", "PROPN", "とうきょう", ["Tokyo (wikt)"]),
