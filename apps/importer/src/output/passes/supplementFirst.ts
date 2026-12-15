@@ -41,6 +41,21 @@ const sameSense = (
   b: ImportEntry["senses"][number],
 ) => JSON.stringify(a.glosses) === JSON.stringify(b.glosses);
 
+/** Some sense of `entry` is a な-adjective's too (JMdict's `n, adj-na`). */
+const alsoAdjective = (entry: ImportEntry): boolean =>
+  entry.senses.some((sense) => sense.alsoPos?.includes("adj") === true);
+
+/**
+ * `entry` names something: its first gloss starts with a capital, after a
+ * leading "the", a note in brackets or a quote ("Tokyo Bay", "the Big
+ * Dipper", "(United States of) America"), not a common noun ("roadside").
+ */
+export const namesSomething = (entry: ImportEntry): boolean => {
+  const gloss = entry.senses[0]?.glosses[0] ?? "";
+  const bare = gloss.replace(/^(\([^)]*\)\s*|["'“‘]|the\s+)+/i, "").trimStart();
+  return /^\p{Lu}/u.test(bare);
+};
+
 const readingOf = (entry: ImportEntry): string =>
   entry.pronunciations.find((p) => p.kind === "reading")?.value ?? entry.lemma;
 
@@ -303,9 +318,19 @@ export const supplementFirst = (
                 row.pos === entry.pos && row.sourcePos === entry.sourcePos,
             ) ??
             free.find((row) => row.pos === entry.pos) ??
-            // The supplement has no names: its noun is Wiktionary's (東京).
             (entry.pos === "NOUN"
-              ? free.find((row) => row.pos === "PROPN" && !taken.has(row.id))
+              ? // A noun that is also a な-adjective, where Wiktionary has
+                // only the adjective (ナンセンス): the same word.
+                ((alsoAdjective(entry) &&
+                !entries.some((other) => other.pos === "ADJ")
+                  ? free.find((row) => row.pos === "ADJ")
+                  : undefined) ??
+                // The supplement has no names: a noun that names something
+                // is Wiktionary's name (東京 "Tokyo"); a common noun is a
+                // word of its own (道端 "roadside", not the surname).
+                (namesSomething(entry)
+                  ? free.find((row) => row.pos === "PROPN")
+                  : undefined))
               : undefined);
           if (own !== undefined) {
             // A row the word's other spellings (clusters) reach too
