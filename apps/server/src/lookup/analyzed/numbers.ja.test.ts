@@ -54,7 +54,11 @@ describe("numbers and their counters", () => {
       "番",
       "NOUN",
       [],
-      [{ gloss: "number (in a series)", alsoPos: ["suffix"] }, "(one's) turn"],
+      [
+        { gloss: "number (in a series)", alsoPos: ["suffix"] },
+        "(one's) turn",
+        { gloss: "bout; match", alsoPos: ["suffix"] },
+      ],
       "noun",
       undefined,
       "ばん",
@@ -422,7 +426,8 @@ describe("numbers and their counters", () => {
       [{ glosses: ["3: war; battle"] }],
     );
     // a sense the dictionary tags a counter's or a suffix's besides a
-    // noun's, over another word's counter entry (番's "matches")
+    // noun's, over another word's counter entry (番's "matches"); one per
+    // entry, so not its "bout; match"
     assert.deepStrictEqual(
       lookupWord(numbers, language, "番", "8番の選手", 1).entries[0]!.senses,
       [{ glosses: ["8: number (in a series)"] }],

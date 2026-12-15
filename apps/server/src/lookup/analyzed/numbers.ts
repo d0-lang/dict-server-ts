@@ -399,9 +399,10 @@ const countedEntries = (
   // of speech, by their order (`局` "game (of go, shogi, etc.)", `n, n-suf,
   // ctr`, before "bureau", `n, n-suf`), then a counter entry only
   // Wiktionary has (`番` "number (in a series)", `n, n-suf`, before
-  // Wiktionary's "matches"). Read so, a second sense tagged so adds its
-  // meaning after a tagged one (`30度` "counter for occurrences; degree
-  // (angle, temperature, scale, etc.)"). With none, the first two words'
+  // Wiktionary's "matches"). Read so, after a tagged sense another
+  // entry's adds its meaning (`30度` "counter for occurrences; degree
+  // (angle, temperature, scale, etc.)"), one per entry: 番's "bout;
+  // match", in the entry of "number (in a series)", is left out. With none, the first two words'
   // read so, never a prefix's, which no word after a number is (`センチ`
   // "centimeter", not "centi-"). A counter with an ending the dictionary
   // lacks (`秒間`) means what the counter before the ending does (`秒`
