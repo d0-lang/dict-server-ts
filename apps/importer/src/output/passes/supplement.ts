@@ -38,7 +38,8 @@ export const snapshotForms = (store: EntryStore) => {
  * (`ここに`, `何を`). An item with a part of speech (`pos`: KRDict) is kept
  * out only by a headword or a form of that part of speech, not by another
  * word's inflection (`거리낌` the noun, a form of `거리끼다`). Before the
- * grammar file replaces words, which then replaces theirs too.
+ * grammar file replaces words, which then replaces theirs too. A loanword
+ * kept out gives its kanji (`rareKanji`) to the nouns its katakana reaches.
  */
 export const writeSupplement = (
   store: EntryStore,
@@ -54,12 +55,29 @@ export const writeSupplement = (
       `SELECT count(*) AS n FROM before_supplement
        WHERE form = ?1 AND (lemma = 1 OR pos = ?2)`,
     );
+    // Wiktionary's nouns a spelling reaches (its katakana: `とん` is no `トン`).
+    const nounsOf = sqlite.query<{ id: number }, [string]>(
+      `SELECT DISTINCT e.id FROM forms f JOIN entries e ON e.id = f.entry_id
+       WHERE f.form = ? AND e.pos IN ('NOUN', 'PROPN')`,
+    );
     const before = counts.entries;
     for (const item of supplement) {
       const { pos } = item;
       const known = (form: string) =>
         (pos === undefined ? had.get(form) : hadAs.get(form, pos))!.n > 0;
-      if (item.spellings.some(known) || item.stems.some(known)) continue;
+      if (item.spellings.some(known) || item.stems.some(known)) {
+        // A loanword's kanji find Wiktionary's word read otherwise (巴格達,
+        // バグダッド, of Wiktionary's バグダード).
+        const katakana = item.spellings.filter((key) =>
+          /\p{Script=Katakana}/u.test(key),
+        );
+        for (const form of item.rareKanji ?? []) {
+          for (const { id } of katakana.flatMap((key) => nounsOf.all(key))) {
+            store.insertForm.run(form, id, FormSource.Inflection);
+          }
+        }
+        continue;
+      }
       for (const entry of item.entries) writeEntry(entry);
     }
     counts.supplementEntries = counts.entries - before;

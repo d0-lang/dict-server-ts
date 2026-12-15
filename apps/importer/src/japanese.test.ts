@@ -452,6 +452,28 @@ const JMDICT = `<!-- JMdict created: 2026-11-30 -->
 </sense>
 </entry>
 <entry>
+<ent_seq>1457320</ent_seq>
+<k_ele>
+<keb>屯</keb>
+<ke_inf>&ateji;</ke_inf>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<k_ele>
+<keb>噸</keb>
+<ke_inf>&ateji;</ke_inf>
+<ke_inf>&rK;</ke_inf>
+</k_ele>
+<r_ele>
+<reb>トン</reb>
+<re_pri>ichi1</re_pri>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<misc>&uk;</misc>
+<gloss>ton</gloss>
+</sense>
+</entry>
+<entry>
 <ent_seq>1113160</ent_seq>
 <r_ele>
 <reb>ブーム</reb>
@@ -661,6 +683,12 @@ describe("Japanese import", () => {
           )
           .all(lemma)
           .map((row) => JSON.parse(row.glosses)[0]);
+      // A katakana word with only rare kanji is its katakana, the kanji
+      // its forms.
+      assert.deepStrictEqual(entriesOf(db, "トン"), [
+        { lemma: "トン", pos: "NOUN", reading: null },
+      ]);
+      assert.deepStrictEqual(entriesOf(db, "噸"), entriesOf(db, "トン"));
       // `n` with `n-suf` is a noun: a kana word keeps it, and the sense is
       // a suffix's besides (`also_pos`).
       assert.deepStrictEqual(sensesOf("ブーム"), [

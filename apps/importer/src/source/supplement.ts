@@ -33,6 +33,11 @@ export type SupplementEntry = {
   readonly kana?: boolean;
   /** Its first sense is written in kana as a rule (`無い` "nonexistent"), though maybe not the rest. */
   readonly kanaFirst?: boolean;
+  /**
+   * The kanji of a loanword under its katakana (`屯`, `噸` of `トン`), as
+   * `lookupKey`s: forms of the Wiktionary entry that takes it too.
+   */
+  readonly rareKanji?: ReadonlyArray<string>;
   /** How common its most common spelling or reading is (`priorityCount`); none for a word no list has. */
   readonly priority?: number;
 };

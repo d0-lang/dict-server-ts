@@ -36,6 +36,38 @@ describe("numbers and their counters", () => {
     ["つ", "SYM", [], ["a giving hand"], "symbol"],
     ["目", "NOUN", [], ["eye"], "noun", undefined, "め"],
     ["目", "X", [], ["-th"], "suffix", undefined, "め"],
+    // 三つ目 is the three-eyed, read みつめ; 3つ目 is みっつめ "third"
+    [
+      "三つ目",
+      "NOUN",
+      [],
+      ["(having) three eyes; three-eyed being"],
+      "noun",
+      undefined,
+      "みつめ",
+    ],
+    [
+      "二つ目",
+      "NOUN",
+      [],
+      ["second (in a series)"],
+      "noun",
+      undefined,
+      "ふたつめ",
+    ],
+    ["四", "NUM", [], ["four"], "num", undefined, "よん"],
+    ["四つ", "NOUN", [], ["four things"], "noun", undefined, "よつ"],
+    ["四つ", "NUM", [], ["four; 4"], "num", undefined, "よっつ"],
+    ["四つ目", "NOUN", [], ["four-eyed"], "noun", undefined, "よつめ"],
+    [
+      "一つ目",
+      "NOUN",
+      [],
+      ["one-eyed", "first (in a series); initial"],
+      "noun",
+      undefined,
+      "ひとつめ",
+    ],
     ["分", "X", [], ["minutes"], "counter", undefined, "ふん"],
     ["十分", "ADJ", [], ["enough"], "adj", undefined, "じゅうぶん"],
     [
@@ -231,6 +263,40 @@ describe("numbers and their counters", () => {
       "3つ みっつ 3つ",
       "つ",
     ]);
+  });
+
+  it("takes a whole read otherwise than its number and counter for another word", () => {
+    // 三つ目 みつめ is not 三つ みっつ and 目: 3つ目 is the ordinal
+    assert.notInclude(shown("目", "じゃあ3つ目。").entries.join(" "), "みつめ");
+    // a click on the number and its counter shows the two, read as said
+    assert.deepStrictEqual(shown("つ", "で4つ目は何だ？"), {
+      entries: ["四つ よっつ 4つ", "四つ よつ 4つ", "つ", "四 よん"],
+      segments: ["4: 四", "つ: つ"],
+    });
+    assert.notInclude(
+      shown("目", "で4つ目は何だ？").entries.join(" "),
+      "よつめ",
+    );
+    // read so, the whole is the word
+    assert.strictEqual(
+      shown("目", "2つ目の角を曲がる。").entries[0],
+      "二つ目 ふたつめ 2つ目",
+    );
+    // written with digits, its senses about the number come first
+    assert.deepStrictEqual(
+      lookupWord(numbers, language, "目", "1つ目は簡単だ。", 1).entries[0]!
+        .senses,
+      [
+        { glosses: ["first (in a series); initial"] },
+        { glosses: ["one-eyed"] },
+      ],
+    );
+    // written in numerals, it is any of its words, as the dictionary has them
+    assert.strictEqual(
+      lookupWord(numbers, language, "三つ目", "三つ目の怪物", 1).entries[0]!
+        .senses[0]!.glosses[0],
+      "(having) three eyes; three-eyed being",
+    );
   });
 
   it("finds a unit in Latin letters by its spelling, not as the letter is read", () => {

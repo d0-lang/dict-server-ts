@@ -323,6 +323,58 @@ describe("supplementFirst", () => {
     ]);
   });
 
+  it("gives Wiktionary's katakana word a loanword's kanji", () => {
+    const store = storeOf([
+      entry("イスラエル", "PROPN", "イスラエル", ["Israel (wikt)"]),
+    ]);
+    supplementFirst(store, [
+      {
+        ...item(
+          [entry("イスラエル", "NOUN", "イスラエル", ["Israel"], ["以色列"])],
+          true,
+          1,
+        ),
+        rareKanji: ["以色列"],
+      },
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "イスラエル", pos: "PROPN", glosses: ["Israel"] },
+    ]);
+    assert.deepStrictEqual(
+      store.sqlite
+        .query<{ lemma: string }, []>(
+          `SELECT e.lemma FROM forms f JOIN entries e ON e.id = f.entry_id
+           WHERE f.form = '以色列'`,
+        )
+        .all(),
+      [{ lemma: "イスラエル" }],
+    );
+  });
+
+  it("gives a loanword's kanji to Wiktionary's word that keeps it out", () => {
+    const store = storeOf([
+      entry("バグダード", "PROPN", "バグダード", ["Baghdad"], ["バグダッド"]),
+    ]);
+    writeSupplement(store, [
+      {
+        ...item([
+          entry("バグダッド", "NOUN", "バグダッド", ["Baghdad"], ["巴格達"]),
+        ]),
+        spellings: ["バグダッド", "ばぐだっど"],
+        rareKanji: ["巴格達"],
+      },
+    ]);
+    assert.deepStrictEqual(
+      store.sqlite
+        .query<{ lemma: string }, []>(
+          `SELECT e.lemma FROM forms f JOIN entries e ON e.id = f.entry_id
+           WHERE f.form = '巴格達'`,
+        )
+        .all(),
+      [{ lemma: "バグダード" }],
+    );
+  });
+
   it("puts each kind of X on Wiktionary's row of that kind", () => {
     const counter = {
       ...entry("本", "X", "ほん", ["(wikt counter)"]),
