@@ -364,9 +364,16 @@ export const Analyzer = doc(
             ),
           }),
         ),
-        'Particles a phrase takes in the text in place of the one the dictionary writes: a phrase is also looked up with each swapped (`手はある` finds `手がある`, "there is a way").',
+        'Particles, or other short words, a phrase takes in the text in place of the one the dictionary writes: a phrase is also looked up with each swapped (`手はある` finds `手がある`, "there is a way"; Korean `거` for `것`: `온 거 같다` finds `-ㄴ 것 같다`).',
       ),
       [],
+    ),
+    leadSpellings: orDefault(
+      doc(
+        Schema.Record(Schema.String, strings),
+        "An ending that starts a construction over words a space apart (`spacedWords`), as the analyzer writes it, and the other spellings the dictionary may write that construction with: Korean `-ㄹ` after a vowel is `-을` after a consonant, and a dictionary often lists only one of them (`될 것이다` finds `-을 것이다`).",
+      ),
+      {},
     ),
     formLabels: orDefault(
       doc(

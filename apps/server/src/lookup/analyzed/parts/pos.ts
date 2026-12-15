@@ -48,6 +48,13 @@ export const LEXICALIZED = new Set([
 ]);
 
 /**
+ * A set phrase written as one word, a verb's form with its ending
+ * (`안녕하세요` "hello", of `안녕하다` + `-세요`): a word of its own, as a
+ * `LEXICALIZED` one is.
+ */
+export const SET_PHRASE_SOURCE_POS = new Set(["phrase"]);
+
+/**
  * Where an entry of `pos` ranks among a word's entries by the analyzer's
  * reading (`ranksByPos`): by its place among the UD tags the language maps
  * the reading to (a counter's `X` before `NOUN`: `년` "year" before `년`

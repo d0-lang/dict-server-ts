@@ -90,11 +90,13 @@ const startsIn = (c: Click, w: Word): ReadonlyArray<number> => {
 };
 
 /**
- * A phrase's start at an ending or particle, written as the grammar file
- * writes it, with its hyphen (`baseSpellings`): what a construction over
- * words a space apart starts with in a language with spaces. `갈` (`가` +
- * `ㄹ`) of `갈 수 있다` starts `-ㄹ 수 있다`; `에` of `급수에 따라`,
- * `-에 따라`. The run underlined starts where that morpheme does.
+ * A phrase's start at an ending or particle, written as the dictionary
+ * writes it, with its hyphen (`baseSpellings`), and in each of its other
+ * spellings (`leadSpellings`): what a construction over words a space apart
+ * starts with in a language with spaces. `갈` (`가` + `ㄹ`) of `갈 수 있다`
+ * starts `-ㄹ 수 있다`, and `될` of `될 것이다` `-을 것이다`; `에` of
+ * `급수에 따라`, `-에 따라`. The run underlined starts where that morpheme
+ * does.
  */
 type Lead = {
   readonly start: number;
@@ -123,7 +125,11 @@ const endingLeads = (c: Click, w: Word): ReadonlyArray<Lead> => {
       !(adverb && i > head) &&
       text !== undefined &&
       text.startsWith("-")
-      ? [{ start: m.start, end: m.end, text }]
+      ? [text, ...(c.settings.leadSpellings[text] ?? [])].map((spelled) => ({
+          start: m.start,
+          end: m.end,
+          text: spelled,
+        }))
       : [];
   });
 };
@@ -143,11 +149,24 @@ const phraseAt = (
   const morphemes = span.flat().filter((m) => m.end > start);
   const grammarOnly = lead !== undefined || start !== startOf(span[0]!);
   // The phrase holds the clicked piece from its start on (not `より…`
-  // for `たより`, which starts in the word before).
-  if (start > piece.start) return undefined;
+  // for `たより`, which starts in the word before). In a language with
+  // spaces the click is a whole word, and a construction may start at its
+  // ending (`-으면 좋겠다` from `왔으면`, `-을 수 있다` from `먹을`).
+  if (start > piece.start && lead === undefined) return undefined;
   const last = span.at(-1)!;
   const head = headOf(last, c.settings);
-  const forms: Array<{ form: string; written: string }> = [];
+  // How much longer a form is than the text before what follows the lead:
+  // the lead's spelling (`-ㄹ`) stands for its morpheme as written (`될`).
+  const shift =
+    lead === undefined ? 0 : lead.text.length - (lead.end - lead.start);
+  // `base`: the last word in its base form, so its endings are no part of
+  // the phrase (`-어 있다` in `들어 있으면`).
+  const forms: Array<{
+    form: string;
+    written: string;
+    shift: number;
+    base?: boolean;
+  }> = [];
   // Spelled as written, and with each morpheme spelled its lemma's way
   // (`かもしれない` -> `かも知れない`, `手にいれ` -> `手に入れ`).
   // A morpheme the phrase starts inside is written as it is.
@@ -174,11 +193,11 @@ const phraseAt = (
     const written = context.slice(start, end);
     const upTo = morphemes.indexOf(last[k - 1]!) + 1;
     const led = fromLead(end);
-    if (led !== undefined) forms.push({ form: led, written });
+    if (led !== undefined) forms.push({ form: led, written, shift });
     else {
       forms.push(
-        { form: written, written },
-        { form: respelled(upTo), written },
+        { form: written, written, shift },
+        { form: respelled(upTo), written, shift },
       );
     }
     // Words that don't inflect have no base form to write it with.
@@ -191,11 +210,16 @@ const phraseAt = (
       for (const base of head.bases) {
         const ledBase = fromLead(head.start);
         if (ledBase !== undefined)
-          forms.push({ form: ledBase + base, written });
+          forms.push({ form: ledBase + base, written, shift, base: true });
         else {
           forms.push(
-            { form: context.slice(start, head.start) + base, written },
-            { form: respelled(before) + base, written },
+            {
+              form: context.slice(start, head.start) + base,
+              written,
+              shift,
+              base: true,
+            },
+            { form: respelled(before) + base, written, shift, base: true },
           );
         }
       }
@@ -204,9 +228,12 @@ const phraseAt = (
   // A particle the dictionary writes otherwise in its phrases
   // (`phraseParticles`): 手**は**ある is 手**が**ある. Swapped where the
   // form still has it as written.
-  for (const { form, written } of [...forms]) {
+  for (const { form, written, shift, base } of [...forms]) {
     for (const m of morphemes) {
-      const at = m.start - start;
+      const at =
+        m.start -
+        start +
+        (lead !== undefined && m.start >= lead.end ? shift : 0);
       // Inside the phrase, with more of it after (not `ものは` as `ものを`
       // "although").
       if (
@@ -224,6 +251,8 @@ const phraseAt = (
           forms.push({
             form: form.slice(0, at) + other + form.slice(at + m.surface.length),
             written,
+            shift,
+            ...(base === true ? { base } : {}),
           });
         }
       }
@@ -250,12 +279,16 @@ const phraseAt = (
   // analyzer reads its spelling alone as one word (`がする`, a verb to it).
   const grammar = (row: FormRow) =>
     c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS;
+  // From an ending, also a dictionary's own construction written from one
+  // (`-ㄴ 것 같다`, `-나 보다`): its lemma says it follows any word.
+  const construction = (row: FormRow) =>
+    lead !== undefined && row.lemma.startsWith("-");
   const fits = (row: FormRow) =>
     (c.severalWords(row) || grammar(row)) &&
     !otherName(row) &&
-    (!grammarOnly || grammar(row)) &&
+    (!grammarOnly || grammar(row) || construction(row)) &&
     followsRule(c, row, start);
-  for (const { form, written } of forms) {
+  for (const { form, written, base } of forms) {
     const phrase = c.rows(form).filter(fits);
     if (phrase.length === 0) continue;
     // The phrase is just the clicked piece (`日本語`, `日本|語` to the
@@ -264,17 +297,20 @@ const phraseAt = (
     const phraseIds = [...new Set(phrase.map((row) => row.id))];
     // In a language with spaces, the clicked word's own headword too, when
     // it is more than the analyzer's word (`때문에` "because of", `때문` +
-    // `-에`, in `-기 때문에`).
-    const clicked = c.settings.spacedWords
-      ? c
-          .rows(word)
-          .filter(
-            (row) =>
-              row.source === FormSource.Lemma &&
-              lookupKey(row.lemma) === lookupKey(word),
-          )
-          .map((row) => row.id)
-      : [];
+    // `-에`, in `-기 때문에`). Not when the phrase starts at its ending:
+    // it is then a stem and its endings (`하면` of `-면 되다` is no
+    // `하면` "bottom surface").
+    const clicked =
+      c.settings.spacedWords && start <= startOf(found)
+        ? c
+            .rows(word)
+            .filter(
+              (row) =>
+                row.source === FormSource.Lemma &&
+                lookupKey(row.lemma) === lookupKey(word),
+            )
+            .map((row) => row.id)
+        : [];
     const own = [...new Set([...clicked, ...wholeIds(c, found, c.text)])];
     // Each underlines what it covers, when that is more than the clicked
     // word: the phrase (`手に入る` for `入る`), and the word around the
@@ -347,6 +383,43 @@ const phraseAt = (
         [...(before === "" ? [] : [{ text: before, ids: [] }]), ...withOwn],
         {},
       );
+    }
+    // A construction from the clicked word's own ending: then the word's
+    // own entries, its stem's as a click on it alone shows them (all of
+    // `있다`, and an ending fused into it, `-었-` of `했을`), and what
+    // comes between the stem and that ending, which the construction says
+    // nothing of: `-어지다` "become" of `유명해지고` before `-고 싶다`,
+    // `주다` of `해주고` before `-고 있다`.
+    if (lead !== undefined && lead.start > startOf(found)) {
+      const at = found.findIndex(
+        (m) => m.start === lead.start && m.end === lead.end,
+      );
+      const pieces =
+        at < 0
+          ? []
+          : morphemeParts(
+              c,
+              found.slice(0, at),
+              new Set([...phraseIds, ...own]),
+            );
+      const main = pieces.findIndex((part) => part.main === true);
+      const stem =
+        main < 0 ? [] : pieces.slice(main).flatMap((part) => part.ids);
+      return {
+        entries: [...entries, ...loadEntries(c.db, [...new Set(stem)])],
+      };
+    }
+    // In a language with spaces, the endings of the clicked word after a
+    // phrase that ends in its base form, which say what the phrase's form
+    // does: `-으면` "if" of `들어 있으면` after `-어 있다`.
+    if (base === true && endOf(found) === endOf(last)) {
+      const pieces = morphemeParts(c, found, new Set([...phraseIds, ...own]));
+      const main = pieces.findIndex((part) => part.main === true);
+      const endings =
+        main < 0 ? [] : pieces.slice(main + 1).flatMap((part) => part.ids);
+      return {
+        entries: [...entries, ...loadEntries(c.db, [...new Set(endings)])],
+      };
     }
     return { entries };
   }

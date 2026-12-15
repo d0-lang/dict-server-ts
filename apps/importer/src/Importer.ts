@@ -531,6 +531,9 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     ...(writer.counts.supplementFirst === undefined
       ? {}
       : { supplementFirst: writer.counts.supplementFirst }),
+    ...(writer.counts.supplementSenses === undefined
+      ? {}
+      : { supplementSenses: writer.counts.supplementSenses }),
     priorityFrequencies,
     kanaSpellings,
     ...(jmdict?.senses === undefined ? {} : { senseDecisions: jmdict.senses }),

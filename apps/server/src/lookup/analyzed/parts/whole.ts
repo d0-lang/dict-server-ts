@@ -10,8 +10,16 @@ import {
   startOf,
   type Word,
 } from "../words.ts";
-import { LEXICALIZED, posRank, INFLECTING } from "./pos.ts";
+import {
+  LEXICALIZED,
+  posRank,
+  INFLECTING,
+  SET_PHRASE_SOURCE_POS,
+} from "./pos.ts";
 import { formEndingOf } from "./formEndings.ts";
+
+const setPhrase = (c: Click, row: FormRow): boolean =>
+  row.pos === "X" && SET_PHRASE_SOURCE_POS.has(c.infoOf(row.id).sourcePos);
 
 /** The word's own entries: its form as written, else its head's base forms (`勉強` for `勉強しています`). */
 export const wholeIds = (
@@ -102,7 +110,8 @@ export const wholeIds = (
       ((c.settings.spacedWords && verbal) || formWord) &&
       form === written &&
       row.source === FormSource.Lemma &&
-      LEXICALIZED.has(row.pos) &&
+      (LEXICALIZED.has(row.pos) ||
+        (c.settings.spacedWords && setPhrase(c, row))) &&
       lookupKey(row.lemma) === lookupKey(written);
     // In a language with spaces, rows of the word as written that fit
     // neither the analyzer's reading of it nor the word itself are another

@@ -24,10 +24,15 @@ pointerWords = ["yang-vowel", "post-vowel", "post-vocalic", "post-liquid", "post
 # (한국어기초사전) fills Wiktionary's gaps: of its 56,555 entries, Wiktionary
 # lacks a third of the intermediate words and two thirds of the advanced ones
 # (취합하다, 면밀하다), and almost every idiom (미역국(을) 먹다), proverb and
-# grammar expression (-는 탓, -을 따름이다). Its text is CC BY-SA 2.0 KR: its
-# entries stay entries of their own, credited to their pages, never merged
-# into Wiktionary's.
+# grammar expression (-는 탓, -을 따름이다). Its text is CC BY-SA 2.0 KR,
+# credited to its pages.
 supplements = ["krdict"]
+# KRDict's senses on Wiktionary's entries: Wiktionary often lacks the sense
+# a text uses (좀 "very", 그 "um", 못하다 "not as good as", 막 "film"),
+# which KRDict, written for learners, has. KRDict's text stays word for
+# word; the entry keeps Wiktionary's headword, forms and pronunciations,
+# credited to both pages.
+supplementSenses = true
 
 [context.analyzer]
 # Korean writes spaces, but between eojeols: a word with its particles and
@@ -49,6 +54,15 @@ dictionary = "kiwi"
 # Kiwi writes a final consonant ending with the jamo that ends a syllable
 # (가 + ᆯ), Wiktionary with the letter (-ㄹ).
 baseLetters = { "ᆫ" = "ㄴ", "ᆯ" = "ㄹ", "ᆷ" = "ㅁ", "ᆸ" = "ㅂ", "ᆻ" = "ㅆ" }
+# An ending after a vowel and after a consonant is one ending (-ㄹ, -을):
+# KRDict lists a construction under both (-ㄴ 것 같다, -은 것 같다), but
+# Wiktionary under -을 alone (-을 것이다), which 될 것이다 (-ㄹ) must find.
+# Kiwi reads 나 after a stem as the particle -이나 at times (있나 봐요):
+# as the start of a construction it is the ending -나 (-나 보다).
+leadSpellings = { "-ㄹ" = ["-을"], "-을" = ["-ㄹ"], "-ㄴ" = ["-은"], "-은" = ["-ㄴ"], "-이나" = ["-나"] }
+# Speech writes 것 "thing" as 거 (온 거 같아요), which Kiwi keeps as 거:
+# the dictionaries write their constructions with 것 (-ㄴ 것 같다).
+phraseParticles = [{ pos = ["NNB"], surface = ["거"], spelled = ["것"] }]
 # Hangul is written as it sounds: no reading field.
 
 # 하다 and 되다 after a noun make a verb of it: 공부했어요 is 공부하다.
