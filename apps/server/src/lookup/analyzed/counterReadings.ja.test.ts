@@ -34,6 +34,10 @@ describe("readings of a number and its counter", () => {
     assert.strictEqual(numberValue("〇万", numerals), undefined);
     assert.strictEqual(numberValue("〇十万", numerals), undefined);
     assert.strictEqual(numberValue("0百", numerals), undefined);
+    assert.strictEqual(numberValue("二〇〇〇万", numerals), 20000000);
+    assert.strictEqual(numberValue("一億二〇〇〇万", numerals), 120000000);
+    assert.strictEqual(numberValue("二三十", numerals), undefined);
+    assert.strictEqual(numberValue("千二三", numerals), undefined);
     assert.deepStrictEqual(read("2026", "年", "ネン"), [
       "にせんにじゅうろくねん",
     ]);

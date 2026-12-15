@@ -81,6 +81,8 @@ describe("numbers and their counters", () => {
     ["戦", "NOUN", [], ["battle, conflict, war"], "noun", undefined, "せん"],
     ["回", "X", [], ["counter for occurrences"], "counter", undefined, "かい"],
     ["秒", "X", [], ["seconds"], "counter", undefined, "びょう"],
+    ["ヶ月", "X", ["カ月"], ["months"], "counter", undefined, "かげつ"],
+    ["カ国", "X", ["ヶ国"], ["countries"], "counter", undefined, "かこく"],
     ["パーセント", "NOUN", ["％", "%"], ["percent"], "noun"],
     ["G", "NOUN", [], ["gravity"], "noun", undefined, "ジー"],
     ["グラム", "NOUN", ["g"], ["gram"], "noun"],
@@ -445,6 +447,39 @@ describe("numbers and their counters", () => {
       segments: ["5: 五", "冊: 冊"],
     });
     assert.deepStrictEqual(shown("1998年").segments, ["1998: ", "年: 年, 年"]);
+  });
+
+  it("reads a counter written with a small ヶ or カ in its own sound", () => {
+    assert.deepStrictEqual(shown("月", "18ヶ月かかった。").entries, [
+      "18ヶ月 じゅうはっかげつ 18ヶ月",
+      "18ヶ月 じゅうはちかげつ 18ヶ月",
+      "ヶ月 かげつ",
+    ]);
+    assert.deepStrictEqual(shown("国", "10カ国を回った。").entries, [
+      "10カ国 じゅっかこく 10カ国",
+      "10カ国 じっかこく 10カ国",
+      "カ国 かこく",
+      "十 じゅう",
+    ]);
+  });
+
+  it("reads digits the analyzer does not know as a number", () => {
+    // the analyzer: 3000 as one unknown morpheme, but 5|0|0|0
+    assert.deepStrictEqual(shown("円", "3000円です。").entries, [
+      "3000円 さんぜんえん 3000円",
+      "円 えん",
+    ]);
+    assert.deepStrictEqual(shown("円", "10000円です。").entries, [
+      "10000円 いちまんえん 10000円",
+      "円 えん",
+    ]);
+  });
+
+  it("reads numerals written digit by digit before a myriad", () => {
+    assert.deepStrictEqual(shown("円", "二〇〇〇万円です。").entries, [
+      "二〇〇〇万円 にせんまんえん 二〇〇〇万円",
+      "円 えん",
+    ]);
   });
 
   it("writes digits as numerals", () => {

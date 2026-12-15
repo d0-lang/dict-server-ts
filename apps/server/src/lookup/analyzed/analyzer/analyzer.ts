@@ -67,12 +67,19 @@ export const analyzerFor = (
     text.replace(/[!-~]/gu, (c) =>
       fullWidth.has(c) ? String.fromCharCode(c.charCodeAt(0) + 0xfee0) : c,
     );
+  // A run of digits the analyzer does not know (`3000` of `3000円`, where
+  // it splits `5|0|0|0` of `5000円`) is a number all the same.
+  const number = settings.numbers[0];
+  const unknownDigits = (m: Morpheme) =>
+    number !== undefined && m.pos === "UNK" && /^[0-9０-９]+$/u.test(m.surface)
+      ? { ...m, pos: number }
+      : m;
   const tokenize: Analyzer = (raw) => {
     const text = fullWidth.size === 0 ? raw : widened(raw);
     const morphemes = reread(
       withKanaVerbs(text, withVariants(text)),
       settings.reread,
-    );
+    ).map(unknownDigits);
     if (text === raw) return morphemes;
     return morphemes.map((m) => {
       const written = raw.slice(m.start, m.end);

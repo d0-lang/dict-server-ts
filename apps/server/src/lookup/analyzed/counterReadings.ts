@@ -30,11 +30,13 @@ export const numberValue = (
   let group = 0;
   let digit: number | undefined;
   let before = "";
+  let byDigit = false;
   for (const piece of pieces) {
     // Two myriads in a row are no number (`億万`, "zillions").
     if (numerals.myriads.includes(piece) && numerals.myriads.includes(before)) {
       return undefined;
     }
+    const previous = before;
     before = piece;
     const d = /^[0-9０-９]+$/u.test(piece)
       ? Number(
@@ -46,11 +48,25 @@ export const numberValue = (
     const unit = numerals.units.indexOf(piece);
     const myriad = numerals.myriads.indexOf(piece);
     if (d >= 0) {
-      if (digit !== undefined) return undefined;
-      digit = d;
+      // Numerals digit by digit before a myriad (`二〇〇〇万`), as digits
+      // are (`2000万`).
+      if (digit !== undefined) {
+        if (
+          group !== 0 ||
+          !digits.includes(piece) ||
+          !digits.includes(previous)
+        ) {
+          return undefined;
+        }
+        digit = digit * 10 + d;
+        byDigit = true;
+      } else {
+        digit = d;
+      }
     } else if (unit >= 0) {
-      // A written zero before a unit is no number either (`〇十`).
-      if (digit === 0) return undefined;
+      // A written zero before a unit is no number either (`〇十`), nor
+      // digits written one by one (`二三十`).
+      if (digit === 0 || byDigit) return undefined;
       group += (digit ?? 1) * 10 ** (unit + 1);
       digit = undefined;
     } else if (myriad >= 0) {
@@ -61,6 +77,7 @@ export const numberValue = (
       total += (group === 0 ? 1 : group) * 10 ** (4 * (myriad + 1));
       group = 0;
       digit = undefined;
+      byDigit = false;
     } else {
       return undefined;
     }
@@ -182,7 +199,12 @@ export const counterReadings = (
   // A loanword (`パーセント`, spelling `％`), or a sign spelled no other way,
   // keeps its own sound, and is written in katakana: as it is, or as the
   // analyzer reads it (`キロメートル毎時`).
-  const loanword = KATAKANA.test(counter[0] ?? "") || !/[\p{L}]/u.test(counter);
+  // A small ヶ or カ before a kanji is no loanword but the counter's ka
+  // (`ヶ月` かげつ, `カ国` かこく).
+  const loanword =
+    (KATAKANA.test(counter[0] ?? "") &&
+      !/^[ヵヶカケ]\p{Script=Han}/u.test(counter)) ||
+    !/[\p{L}]/u.test(counter);
   const written = KATAKANA.test(counter) ? counter : reading;
   const sound = hiragana(reading);
   const row = kanaRow(sound[0] ?? "");
