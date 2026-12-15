@@ -4,6 +4,7 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
+import { followsRule } from "./grammarAfter.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
 import { splitResult } from "./parts/part.ts";
 import { INFLECTING } from "./parts/pos.ts";
@@ -252,7 +253,8 @@ const phraseAt = (
   const fits = (row: FormRow) =>
     (c.severalWords(row) || grammar(row)) &&
     !otherName(row) &&
-    (!grammarOnly || grammar(row));
+    (!grammarOnly || grammar(row)) &&
+    followsRule(c, row, start);
   for (const { form, written } of forms) {
     const phrase = c.rows(form).filter(fits);
     if (phrase.length === 0) continue;

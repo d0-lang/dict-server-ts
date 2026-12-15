@@ -108,6 +108,10 @@ suffixes = ["接尾辞"]
 # 確かに "certainly", 静かに "quietly", labelled like the て form, with に's
 # own line (grammar.tsv), not だ's, which a reader would take for "is".
 formEndings = [{ pos = ["助詞-接続助詞"], surface = ["て", "で"], label = "て form" }, { pos = ["助動詞"], surface = ["に"], label = "adverb" }]
+# うちに "while" follows what tells which time: a verb, an adjective, an
+# ending or の (若いうちに, 知らないうちに, 今日のうちに). At the start of a
+# clause or after another particle, うち is "home" (うちに帰る).
+grammarAfter = [{ lines = ["うちに"], pos = ["動詞", "形容詞", "助動詞"] }, { lines = ["うちに"], pos = ["助詞-格助詞"], surface = ["の"] }]
 # A noun the dictionary also has as a な-adjective (危険 "danger",
 # "dangerous") is a noun before a particle that marks one (危険も, 安全を)
 # or before する (満足した "satisfied"): its noun entries come first there.

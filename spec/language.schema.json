@@ -1456,6 +1456,41 @@
               },
               "description": "Forms the analyzer reads inside one morpheme, which no ending of their own shows: the morpheme's entries that inflect get `label` (`行きゃ`, `飲んできゃ`: `行く`, `ていく` [ば form], for `行けば`, `飲んでいけば`)."
             },
+            "grammarAfter": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Grammar-file phrases, as written in the file (`うちに`)."
+                  },
+                  "pos": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Parts of speech of the morpheme right before, as in `join`."
+                  },
+                  "surface": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Only these spellings of it (`の`)."
+                  }
+                },
+                "required": [
+                  "lines",
+                  "pos"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Grammar-file phrases found over several words only right after one of these: `うちに` \"while\" after a verb, an adjective, an ending or `の` (`若いうちに`, `今日のうちに`), not `うち` \"home\" and `に` at the start of a clause (`うちに帰る`). A phrase in several rules is found after any of them."
+            },
             "nounUse": {
               "type": "object",
               "properties": {

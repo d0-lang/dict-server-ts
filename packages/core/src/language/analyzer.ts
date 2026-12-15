@@ -390,6 +390,27 @@ export const Analyzer = doc(
       ),
       [],
     ),
+    grammarAfter: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            lines: doc(
+              strings,
+              "Grammar-file phrases, as written in the file (`うちに`).",
+            ),
+            pos: doc(
+              strings,
+              "Parts of speech of the morpheme right before, as in `join`.",
+            ),
+            surface: Schema.optionalKey(
+              doc(strings, "Only these spellings of it (`の`)."),
+            ),
+          }),
+        ),
+        'Grammar-file phrases found over several words only right after one of these: `うちに` "while" after a verb, an adjective, an ending or `の` (`若いうちに`, `今日のうちに`), not `うち` "home" and `に` at the start of a clause (`うちに帰る`). A phrase in several rules is found after any of them.',
+      ),
+      [],
+    ),
     nounUse: Schema.optionalKey(
       doc(
         Schema.Struct({

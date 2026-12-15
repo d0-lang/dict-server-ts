@@ -3,6 +3,7 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import { loadEntries } from "../common/entries.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
+import { followsRule } from "./grammarAfter.ts";
 import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
 import { INFLECTING } from "./parts/pos.ts";
@@ -96,7 +97,12 @@ export const knownPiece = (c: Click): Answer => {
     piece.start === startOf(found) &&
     c
       .rows(word)
-      .some((row) => row.source !== FormSource.Redirect && c.severalWords(row))
+      .some(
+        (row) =>
+          row.source !== FormSource.Redirect &&
+          c.severalWords(row) &&
+          followsRule(c, row, piece.start),
+      )
   ) {
     return PLAIN;
   }
@@ -163,6 +169,7 @@ const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
         .filter(
           (row) =>
             !NAMING.has(row.pos) &&
+            followsRule(c, row, piece.start) &&
             ((row.source === FormSource.Lemma && c.ownLemma(row, key)) ||
               row.source === FormSource.FormOf ||
               (row.source === FormSource.Inflection &&
@@ -194,7 +201,12 @@ const grammarAfter = (c: Click, w: Word): ReadonlyArray<number> => {
     ];
     for (const form of forms) {
       for (const row of c.rows(form)) {
-        if (c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS) ids.push(row.id);
+        if (
+          c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS &&
+          followsRule(c, row, startOf(w))
+        ) {
+          ids.push(row.id);
+        }
       }
     }
     written += c.textOf(next);
