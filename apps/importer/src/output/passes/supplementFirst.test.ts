@@ -464,6 +464,50 @@ describe("supplementFirst", () => {
       .map((row) => `${row.kind} ${row.value}`);
     assert.deepStrictEqual(prons, ["reading よじ"]);
   });
+  it("takes no row of another word through a spelling only for search", () => {
+    const store = storeOf([
+      entry("草", "NOUN", "くさ", ["grass (wikt)"]),
+      { ...entry("草", "NOUN", "そう", ["draft (wikt)"]), etymology: 1 },
+    ]);
+    const { rest } = supplementFirst(store, [
+      item([entry("草", "NOUN", "くさ", ["grass; weed"])], false, 2),
+      {
+        ...item([entry("壮", "NOUN", "そう", ["vibrancy"], ["草"])]),
+        oddSpellings: ["草"],
+      },
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "草", pos: "NOUN", glosses: ["grass; weed"] },
+      { lemma: "草", pos: "NOUN", glosses: ["draft (wikt)"] },
+      { lemma: "壮", pos: "NOUN", glosses: ["vibrancy"] },
+    ]);
+    assert.strictEqual(rest.length, 0);
+    // 草 still finds 壮.
+    const found = store.sqlite
+      .query<{ lemma: string }, []>(
+        "SELECT e.lemma FROM forms f JOIN entries e ON e.id = f.entry_id WHERE f.form = '草' ORDER BY e.id",
+      )
+      .all()
+      .map((row) => row.lemma);
+    assert.deepStrictEqual(found, ["草", "草", "壮"]);
+  });
+
+  it("takes Wiktionary's row through a spelling only for search no other entry writes", () => {
+    const store = storeOf([
+      entry("蛸焼き", "NOUN", "たこやき", ["takoyaki (wikt)"]),
+    ]);
+    supplementFirst(store, [
+      {
+        ...item([
+          entry("たこ焼き", "NOUN", "たこやき", ["takoyaki"], ["蛸焼き"]),
+        ]),
+        oddSpellings: ["蛸焼き"],
+      },
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "蛸焼き", pos: "NOUN", glosses: ["takoyaki"] },
+    ]);
+  });
 });
 
 describe("also_pos", () => {
