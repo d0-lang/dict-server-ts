@@ -68,6 +68,9 @@ const shared = (a: ReadonlySet<string>, b: ReadonlySet<string>): number =>
  * or a part of speech Wiktionary lacks (`차` the counter "-th") is an entry
  * of its own under the headword. Particles and endings (`-면` "if", whose
  * KRDict homograph is the particle "connecting objects") stay Wiktionary's.
+ * Nor does an entry out of use take the supplement's senses, since it is
+ * dropped later: the word is then an entry of its own too, written here, as
+ * `writeSupplement` keeps out every word Wiktionary has a headword of.
  * Returns the items under no Wiktionary headword, for `writeSupplement`.
  */
 export const supplementSenses = (
@@ -88,6 +91,11 @@ export const supplementSenses = (
        AND e.source_pos <> '${GRAMMAR_SOURCE_POS}'
        AND e.id NOT IN (SELECT id FROM out_of_use)
      ORDER BY e.id`,
+  );
+  const hasHeadword = sqlite.query<{ n: number }, [string]>(
+    `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ? AND f.source = ${FormSource.Lemma}
+       AND e.source_pos <> '${GRAMMAR_SOURCE_POS}'`,
   );
   const deleteSenses = sqlite.prepare("DELETE FROM senses WHERE entry_id = ?");
   const insertSense = sqlite.prepare(
@@ -141,7 +149,7 @@ export const supplementSenses = (
     const key = `${lookupKey(entry.lemma)}\u0000${entry.pos}`;
     const group = groups.get(key);
     if (group === undefined) {
-      if (rowsOf.all(lookupKey(entry.lemma)).length === 0) {
+      if (hasHeadword.get(lookupKey(entry.lemma))!.n === 0) {
         rest.push(item);
         continue;
       }

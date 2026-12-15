@@ -102,8 +102,9 @@ describe("supplementSenses", () => {
     );
   });
 
-  it("leaves an entry out of use alone, and the word for its own entry", () => {
-    // The old entry is dropped later: KRDict's senses on it would go too.
+  it("leaves an entry out of use alone, and writes the word as its own", () => {
+    // The old entry is dropped later, KRDict's senses with it; nor may the
+    // word go to writeSupplement, which keeps out a headword Wiktionary has.
     const store = storeOf([entry("갓", "NOUN", ["(obsolete) a sense"])]);
     store.sqlite.run("INSERT INTO out_of_use VALUES (?, 0)", [
       shown(store).length,
@@ -111,14 +112,11 @@ describe("supplementSenses", () => {
     const { rest, tally } = supplementSenses(store, [
       item(entry("갓", "NOUN", ["gat (traditional hat)"], "kr:5")),
     ]);
-    assert.deepStrictEqual(tally, { replaced: 0, added: 0 });
-    assert.deepStrictEqual(
-      rest.map((r) => r.entries[0]!.page),
-      ["kr:5"],
-    );
+    assert.deepStrictEqual(tally, { replaced: 0, added: 1 });
+    assert.deepStrictEqual(rest, []);
     assert.deepStrictEqual(
       shown(store).map((e) => e.glosses[0]),
-      ["(obsolete) a sense"],
+      ["(obsolete) a sense", "gat (traditional hat)"],
     );
   });
 });
