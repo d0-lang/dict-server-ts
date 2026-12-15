@@ -221,6 +221,44 @@ export const supplementFirst = (
     return id;
   };
 
+  const copyEntry = sqlite.prepare(
+    `INSERT INTO entries (id, lemma, pos, source_pos, etymology, case_class, features, pages)
+     SELECT ?1, lemma, pos, source_pos, etymology, case_class, features, pages
+     FROM entries WHERE id = ?2`,
+  );
+  const copySenses = sqlite.prepare(
+    `INSERT INTO senses (entry_id, idx, glosses, see, examples, also_pos)
+     SELECT ?1, idx, glosses, see, examples, also_pos FROM senses WHERE entry_id = ?2`,
+  );
+  const copyForms = sqlite.prepare(
+    `INSERT INTO forms (form, entry_id, source, grammar)
+     SELECT form, ?1, source, grammar FROM forms WHERE entry_id = ?2`,
+  );
+  const setPos = sqlite.prepare(
+    "UPDATE entries SET pos = ?, source_pos = ?, features = ? WHERE id = ?",
+  );
+
+  /**
+   * Wiktionary's name `row` read as `entry`, a common noun (道端
+   * "roadside", the surname): the noun takes the row, where the word ranks
+   * among those spelled so, and the name moves to a copy after them.
+   */
+  const moveName = (
+    row: Row,
+    entry: ImportEntry,
+    item: SupplementEntry,
+  ): Row => {
+    const id = store.nextId();
+    copyEntry.run(id, row.id);
+    store.counts.senses += copySenses.run(id, row.id).changes;
+    store.counts.pronunciations += copyProns.run(id, row.id).changes;
+    copyForms.run(id, row.id);
+    store.counts.entries++;
+    taken.set(id, item);
+    setPos.run(entry.pos, entry.sourcePos, entry.features ?? null, row.id);
+    return { ...row, pos: entry.pos, sourcePos: entry.sourcePos };
+  };
+
   /** Wiktionary entries an entry of the supplement is: spelled and read alike. */
   const wordOf = (item: SupplementEntry, entry: ImportEntry) => {
     const reading = readingOf(entry);
@@ -312,7 +350,7 @@ export const supplementFirst = (
           }
           // The row of the same part of speech, as the sources tag it
           // (`本` the counter, not `本` the prefix: both `X`).
-          const own =
+          const found =
             free.find(
               (row) =>
                 row.pos === entry.pos && row.sourcePos === entry.sourcePos,
@@ -325,14 +363,15 @@ export const supplementFirst = (
                 !entries.some((other) => other.pos === "ADJ")
                   ? free.find((row) => row.pos === "ADJ")
                   : undefined) ??
-                // The supplement has no names: a noun that names something
-                // is Wiktionary's name (東京 "Tokyo"); a common noun is a
-                // word of its own (道端 "roadside", not the surname).
-                (namesSomething(entry)
-                  ? free.find((row) => row.pos === "PROPN")
-                  : undefined))
+                // The supplement has no names: its noun is Wiktionary's
+                // name (東京 "Tokyo"), or takes its place (道端 "roadside").
+                free.find((row) => row.pos === "PROPN"))
               : undefined);
-          if (own !== undefined) {
+          if (found !== undefined) {
+            const own =
+              found.pos === "PROPN" && !namesSomething(entry)
+                ? moveName(found, entry, item)
+                : found;
             // A row the word's other spellings (clusters) reach too
             // (あれこれ, with 彼是 and 彼此) takes the senses all of them
             // have, and each its others as an entry of its own spellings.

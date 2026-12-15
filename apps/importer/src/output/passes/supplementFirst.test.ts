@@ -510,15 +510,37 @@ describe("also_pos", () => {
     assert.deepStrictEqual(alsoPosOf(store), ['["counter"]']);
   });
 
-  it("puts a common noun beside Wiktionary's name, not on it", () => {
-    const store = storeOf([entry("道端", "PROPN", "みちばた", ["a surname"])]);
+  it("puts a common noun in Wiktionary's name's place, the name after it", () => {
+    const store = storeOf([
+      entry("道端", "PROPN", "みちばた", ["a surname"], ["みちばた"]),
+    ]);
     supplementFirst(store, [
       item([entry("道端", "NOUN", "みちばた", ["roadside; wayside"])]),
     ]);
     assert.deepStrictEqual(entriesOf(store), [
-      { lemma: "道端", pos: "PROPN", glosses: ["a surname"] },
       { lemma: "道端", pos: "NOUN", glosses: ["roadside; wayside"] },
+      { lemma: "道端", pos: "PROPN", glosses: ["a surname"] },
     ]);
+    // The name keeps its spellings and reading.
+    const rows = (sql: string) =>
+      store.sqlite
+        .query<{ id: number; value: string }, []>(sql)
+        .all()
+        .map((row) => `${row.id} ${row.value}`);
+    const [noun, name] = store.sqlite
+      .query<{ id: number }, []>("SELECT id FROM entries ORDER BY id")
+      .all()
+      .map((row) => row.id);
+    assert.includeMembers(
+      rows("SELECT entry_id AS id, form AS value FROM forms"),
+      [`${noun} みちばた`, `${name} みちばた`, `${name} 道端`],
+    );
+    assert.includeMembers(
+      rows(
+        "SELECT entry_id AS id, value FROM pronunciations WHERE kind = 'reading'",
+      ),
+      [`${noun} みちばた`, `${name} みちばた`],
+    );
   });
 
   it("tells a noun that names something by its first gloss", () => {
