@@ -226,20 +226,23 @@ export const jmdictCreated = (line: string): string | undefined =>
 export const jmdictPage = (seq: string): string =>
   `https://www.edrdg.org/jmwsgi/entr.py?svc=jmdict&q=${seq}`;
 
+/** JMdict's codes of a noun. */
+const NOUN_CODE = /^n(-adv|-t)?$/;
+
 /**
  * JMdict part-of-speech codes as wiktextract names them, so the importer's
  * and the server's rules for those apply (`counter`, `suffix`, `phrase`).
  * Codes not here (`vs`, which a noun takes, `vt`/`vi`, `adj-no`) give no
  * part of speech of their own. A sense with several takes the first here:
- * `adj-na` and `n` is a な-adjective, as Wiktionary files it (`綺麗`), not a
- * noun with the same senses repeated as an adjective, and `n` and `n-suf` a
- * noun (`ブーム` "boom; craze", also `〜ブーム`), not a suffix.
+ * `n` and `n-suf` is a noun (`ブーム` "boom; craze", also `〜ブーム`), not a
+ * suffix. A noun and a な-adjective go by JMdict's own order instead
+ * (`sourcePosesOf`).
  */
 const POS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^n-pr$/, "name"],
   [/^(v1|v1-s|v5.*|vk|vz|vs-[is]|vs-c|v2.*|v4.*|vn|vr)$/, "verb"],
   [/^adj-(i|ix|na|t|f|ku|shiku|nari)$/, "adj"],
-  [/^n(-adv|-t)?$/, "noun"],
+  [NOUN_CODE, "noun"],
   [/^n-pref$/, "prefix"],
   [/^n-suf$/, "suffix"],
   [/^adj-pn$/, "adnominal"],
@@ -259,6 +262,10 @@ const POS: ReadonlyArray<readonly [RegExp, string]> = [
  * Every part of speech of a sense's codes, in `POS`'s order: the first is
  * the entry it is filed in, the rest its `also_pos` (番 "number (in a
  * series)", `n, n-suf`: a noun's sense, also a suffix's).
+ *
+ * A sense tagged both a noun and a な-adjective is the one JMdict lists
+ * first, which its gloss follows: `adj-na, n` is a な-adjective (綺麗
+ * "pretty"), `n, adj-na` a noun (安全 "safety"), each also the other.
  */
 const sourcePosesOf = (codes: ReadonlyArray<string>): ReadonlyArray<string> => {
   const names = POS.flatMap(([pattern, name]) =>
@@ -266,6 +273,13 @@ const sourcePosesOf = (codes: ReadonlyArray<string>): ReadonlyArray<string> => {
   );
   // `adj-no` alone (`ちょっと`'s neighbours): a noun that takes の.
   if (names.length === 0) return codes.includes("adj-no") ? ["noun"] : [];
+  const noun = codes.findIndex((c) => NOUN_CODE.test(c));
+  const na = codes.indexOf("adj-na");
+  if (noun !== -1 && na !== -1 && noun < na) {
+    const adj = names.indexOf("adj");
+    names.splice(names.indexOf("noun"), 1);
+    names.splice(adj, 0, "noun");
+  }
   return [...new Set(names)];
 };
 

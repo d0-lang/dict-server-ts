@@ -5,7 +5,7 @@ import type { SupplementEntry } from "../../source/supplement.ts";
 import type { ImportEntry } from "../../transform/types.ts";
 import { makeEntryStore } from "../store.ts";
 import { snapshotForms, writeSupplement } from "./supplement.ts";
-import { supplementFirst } from "./supplementFirst.ts";
+import { namesSomething, supplementFirst } from "./supplementFirst.ts";
 
 /** An entry of `lemma` read `reading`, with one sense per gloss. */
 const entry = (
@@ -508,5 +508,136 @@ describe("also_pos", () => {
       { lemma: "度", pos: "X", glosses: ["counter for occurrences"] },
     ]);
     assert.deepStrictEqual(alsoPosOf(store), ['["counter"]']);
+  });
+
+  it("puts a common noun in Wiktionary's name's place, the name after it", () => {
+    const store = storeOf([
+      entry("道端", "PROPN", "みちばた", ["a surname"], ["みちばた"]),
+    ]);
+    supplementFirst(store, [
+      item([entry("道端", "NOUN", "みちばた", ["roadside; wayside"])]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "道端", pos: "NOUN", glosses: ["roadside; wayside"] },
+      { lemma: "道端", pos: "PROPN", glosses: ["a surname"] },
+    ]);
+    // The name keeps its spellings and reading.
+    const rows = (sql: string) =>
+      store.sqlite
+        .query<{ id: number; value: string }, []>(sql)
+        .all()
+        .map((row) => `${row.id} ${row.value}`);
+    const [noun, name] = store.sqlite
+      .query<{ id: number }, []>("SELECT id FROM entries ORDER BY id")
+      .all()
+      .map((row) => row.id);
+    assert.includeMembers(
+      rows("SELECT entry_id AS id, form AS value FROM forms"),
+      [`${noun} みちばた`, `${name} みちばた`, `${name} 道端`],
+    );
+    assert.includeMembers(
+      rows(
+        "SELECT entry_id AS id, value FROM pronunciations WHERE kind = 'reading'",
+      ),
+      [`${noun} みちばた`, `${name} みちばた`],
+    );
+  });
+
+  it("keeps a name no sense of the spellings reaching it shares", () => {
+    const store = storeOf([
+      entry("こうじ", "PROPN", "こうじ", ["a surname"], ["甲字", "乙字"]),
+    ]);
+    supplementFirst(store, [
+      item(
+        [
+          entry("甲字", "NOUN", "こうじ", ["a sense of 甲字 only"]),
+          entry("乙字", "NOUN", "こうじ", ["a sense of 乙字 only"]),
+        ],
+        true,
+      ),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "こうじ", pos: "PROPN", glosses: ["a surname"] },
+      { lemma: "甲字", pos: "NOUN", glosses: ["a sense of 甲字 only"] },
+      { lemma: "乙字", pos: "NOUN", glosses: ["a sense of 乙字 only"] },
+    ]);
+  });
+
+  it("tells a noun that names something by its first gloss", () => {
+    const noun = (gloss: string) => entry("x", "NOUN", "x", [gloss]);
+    for (const gloss of [
+      "Tokyo Bay",
+      "the Big Dipper",
+      "(United States of) America",
+      '"Kimigayo"',
+    ]) {
+      assert.isTrue(namesSomething(noun(gloss)), gloss);
+    }
+    for (const gloss of ["roadside", "(one's) whereabouts", "the moat"]) {
+      assert.isFalse(namesSomething(noun(gloss)), gloss);
+    }
+  });
+
+  const alsoAdj = (e: ImportEntry): ImportEntry => ({
+    ...e,
+    senses: e.senses.map((sense) => ({ ...sense, alsoPos: ["adj"] })),
+  });
+
+  it("puts a noun that is also a na-adjective on Wiktionary's noun, leaving its adjective", () => {
+    const store = storeOf([
+      entry("自由", "NOUN", "じゆう", ["freedom (wikt)"]),
+      entry("自由", "ADJ", "じゆう", ["free"]),
+    ]);
+    supplementFirst(store, [
+      item([alsoAdj(entry("自由", "NOUN", "じゆう", ["freedom; liberty"]))]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "自由", pos: "NOUN", glosses: ["freedom; liberty"] },
+      { lemma: "自由", pos: "ADJ", glosses: ["free"] },
+    ]);
+  });
+
+  it("puts a noun that is also a na-adjective on Wiktionary's adjective when it has no noun", () => {
+    const store = storeOf([
+      {
+        ...entry("ナンセンス", "ADJ", "ナンセンス", ["nonsensical"]),
+        sourcePos: "adj",
+      },
+    ]);
+    supplementFirst(store, [
+      item([
+        {
+          ...alsoAdj(entry("ナンセンス", "NOUN", "ナンセンス", ["nonsense"])),
+          sourcePos: "noun",
+        },
+      ]),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "ナンセンス", pos: "ADJ", glosses: ["nonsense"] },
+    ]);
+    assert.deepStrictEqual(alsoPosOf(store), ['["noun"]']);
+  });
+
+  it("lets only an adjective reaching Wiktionary's adjective keep it from a noun", () => {
+    const run = (adjective: string) => {
+      const store = storeOf([entry("甲字", "ADJ", "こうじ", ["(wikt)"])]);
+      supplementFirst(store, [
+        item([
+          alsoAdj(entry("甲字", "NOUN", "こうじ", ["a noun's sense"])),
+          entry(adjective, "ADJ", "こうじ", ["an adjective's sense"]),
+        ]),
+      ]);
+      return entriesOf(store);
+    };
+    // 乙字's adjective is another spelling's: the noun takes the row.
+    assert.deepStrictEqual(run("乙字"), [
+      { lemma: "甲字", pos: "ADJ", glosses: ["a noun's sense"] },
+      { lemma: "乙字", pos: "ADJ", glosses: ["an adjective's sense"] },
+    ]);
+    // 甲字's own adjective keeps it.
+    assert.deepStrictEqual(run("甲字"), [
+      { lemma: "甲字", pos: "ADJ", glosses: ["an adjective's sense"] },
+      { lemma: "甲字", pos: "NOUN", glosses: ["a noun's sense"] },
+    ]);
   });
 });

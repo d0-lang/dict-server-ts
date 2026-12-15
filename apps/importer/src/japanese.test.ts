@@ -300,6 +300,21 @@ const JMDICT = `<!-- JMdict created: 2026-11-30 -->
 </sense>
 </entry>
 <entry>
+<ent_seq>1715390</ent_seq>
+<k_ele>
+<keb>安全</keb>
+</k_ele>
+<r_ele>
+<reb>あんぜん</reb>
+</r_ele>
+<sense>
+<pos>&n;</pos>
+<pos>&adj-na;</pos>
+<gloss>safety</gloss>
+<gloss>security</gloss>
+</sense>
+</entry>
+<entry>
 <ent_seq>10</ent_seq>
 <k_ele>
 <keb>上手</keb>
@@ -712,6 +727,17 @@ describe("Japanese import", () => {
           )
           .all(),
         [{ pos: "ADJ", features: "AdjClass=Na" }],
+      );
+      // `n` before `adj-na` is a noun, also a な-adjective.
+      assert.deepStrictEqual(
+        db
+          .query<{ pos: string; features: string | null; alsoPos: string }, []>(
+            `SELECT e.pos, e.features, s.also_pos AS alsoPos
+             FROM entries e JOIN senses s ON s.entry_id = e.id
+             WHERE e.lemma = '安全'`,
+          )
+          .all(),
+        [{ pos: "NOUN", features: null, alsoPos: '["adj"]' }],
       );
       // A sense limited to one reading is an entry of that reading.
       assert.deepStrictEqual(entriesOf(db, "上手"), [
