@@ -1456,6 +1456,58 @@
               },
               "description": "Forms the analyzer reads inside one morpheme, which no ending of their own shows: the morpheme's entries that inflect get `label` (`行きゃ`, `飲んできゃ`: `行く`, `ていく` [ば form], for `行けば`, `飲んでいけば`)."
             },
+            "nounUse": {
+              "type": "object",
+              "properties": {
+                "pos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech of a noun, as in `join` (`名詞`)."
+                },
+                "before": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pos": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Its parts of speech, as in `join`."
+                      },
+                      "surface": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Only these spellings of it (`が`, `を`)."
+                      },
+                      "base": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Only these base forms of it (`する`)."
+                      }
+                    },
+                    "required": [
+                      "pos"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "What makes the noun before it a noun: a particle that marks one (`が`, `を`, `は`, `も`) or `する`, which makes it a verb's noun (`満足した`), not one that may make an adverb (`に`) or a modifier (`の`)."
+                }
+              },
+              "required": [
+                "pos",
+                "before"
+              ],
+              "additionalProperties": false,
+              "description": "A noun the dictionary also has as an adjective (`危険` \"danger\", \"dangerous\"): before one of `before`, its noun entries come before its adjective entries (`危険も` \"danger\"); elsewhere they keep their order (`危険な`, `異常に高い`)."
+            },
             "prefixes": {
               "type": "array",
               "items": {
