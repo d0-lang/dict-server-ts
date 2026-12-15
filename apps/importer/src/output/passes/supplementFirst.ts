@@ -358,20 +358,24 @@ export const supplementFirst = (
             free.find((row) => row.pos === entry.pos) ??
             (entry.pos === "NOUN"
               ? // A noun that is also a な-adjective, where Wiktionary has
-                // only the adjective (ナンセンス): the same word.
-                ((alsoAdjective(entry) &&
-                !entries.some((other) => other.pos === "ADJ")
-                  ? free.find((row) => row.pos === "ADJ")
+                // only the adjective (ナンセンス): the same word, unless an
+                // adjective of the item reaches that row too.
+                ((alsoAdjective(entry)
+                  ? free.find(
+                      (row) =>
+                        row.pos === "ADJ" &&
+                        !entries.some(
+                          (other) =>
+                            other.pos === "ADJ" &&
+                            rowsOf.get(other)!.some((r) => r.id === row.id),
+                        ),
+                    )
                   : undefined) ??
                 // The supplement has no names: its noun is Wiktionary's
                 // name (東京 "Tokyo"), or takes its place (道端 "roadside").
                 free.find((row) => row.pos === "PROPN"))
               : undefined);
           if (found !== undefined) {
-            const own =
-              found.pos === "PROPN" && !namesSomething(entry)
-                ? moveName(found, entry, item)
-                : found;
             // A row the word's other spellings (clusters) reach too
             // (あれこれ, with 彼是 and 彼此) takes the senses all of them
             // have, and each its others as an entry of its own spellings.
@@ -380,13 +384,20 @@ export const supplementFirst = (
                 other === entry ||
                 (other.lemma !== entry.lemma &&
                   other.pos === entry.pos &&
-                  rowsOf.get(other)!.some((row) => row.id === own.id)),
+                  rowsOf.get(other)!.some((row) => row.id === found.id)),
             );
             const common = entry.senses.filter((sense) =>
               sharers.every((other) =>
                 other.senses.some((o) => sameSense(o, sense)),
               ),
             );
+            // A name with no sense the spellings share stays a name.
+            const own =
+              found.pos === "PROPN" &&
+              !namesSomething(entry) &&
+              common.length > 0
+                ? moveName(found, entry, item)
+                : found;
             if (common.length > 0) setSenses(own, { ...entry, senses: common });
             // A loanword's kanji find Wiktionary's katakana word (以色列).
             for (const form of item.rareKanji ?? []) {

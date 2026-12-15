@@ -543,6 +543,26 @@ describe("also_pos", () => {
     );
   });
 
+  it("keeps a name no sense of the spellings reaching it shares", () => {
+    const store = storeOf([
+      entry("こうじ", "PROPN", "こうじ", ["a surname"], ["甲字", "乙字"]),
+    ]);
+    supplementFirst(store, [
+      item(
+        [
+          entry("甲字", "NOUN", "こうじ", ["a sense of 甲字 only"]),
+          entry("乙字", "NOUN", "こうじ", ["a sense of 乙字 only"]),
+        ],
+        true,
+      ),
+    ]);
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "こうじ", pos: "PROPN", glosses: ["a surname"] },
+      { lemma: "甲字", pos: "NOUN", glosses: ["a sense of 甲字 only"] },
+      { lemma: "乙字", pos: "NOUN", glosses: ["a sense of 乙字 only"] },
+    ]);
+  });
+
   it("tells a noun that names something by its first gloss", () => {
     const noun = (gloss: string) => entry("x", "NOUN", "x", [gloss]);
     for (const gloss of [
@@ -596,5 +616,28 @@ describe("also_pos", () => {
       { lemma: "ナンセンス", pos: "ADJ", glosses: ["nonsense"] },
     ]);
     assert.deepStrictEqual(alsoPosOf(store), ['["noun"]']);
+  });
+
+  it("lets only an adjective reaching Wiktionary's adjective keep it from a noun", () => {
+    const run = (adjective: string) => {
+      const store = storeOf([entry("甲字", "ADJ", "こうじ", ["(wikt)"])]);
+      supplementFirst(store, [
+        item([
+          alsoAdj(entry("甲字", "NOUN", "こうじ", ["a noun's sense"])),
+          entry(adjective, "ADJ", "こうじ", ["an adjective's sense"]),
+        ]),
+      ]);
+      return entriesOf(store);
+    };
+    // 乙字's adjective is another spelling's: the noun takes the row.
+    assert.deepStrictEqual(run("乙字"), [
+      { lemma: "甲字", pos: "ADJ", glosses: ["a noun's sense"] },
+      { lemma: "乙字", pos: "ADJ", glosses: ["an adjective's sense"] },
+    ]);
+    // 甲字's own adjective keeps it.
+    assert.deepStrictEqual(run("甲字"), [
+      { lemma: "甲字", pos: "ADJ", glosses: ["an adjective's sense"] },
+      { lemma: "甲字", pos: "NOUN", glosses: ["a noun's sense"] },
+    ]);
   });
 });
