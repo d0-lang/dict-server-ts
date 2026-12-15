@@ -61,7 +61,8 @@ Under the EU General Data Protection Regulation, our grounds are:
 - **Hosting:** the server runs at [[HOSTING PROVIDER, COUNTRY]], which processes the data on our behalf. [[TRANSFERS: "The data does not leave the European Economic Area." or the country it goes to and the safeguard used]]
 - **Authorities:** we give out data only when the law requires it. We do not keep lookups, so we have none to give; our logs are all we hold.
 - **Wikimedia:** pronunciation recordings are files on Wikimedia Commons, and the source links in an entry point to Wiktionary or Wikimedia Commons. When you play a recording or open such a link, your client fetches it from Wikimedia directly, not through us. The [Wikimedia privacy policy](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) applies there.
-- **EDRDG:** the source link of a Japanese entry taken from JMdict points to its page on edrdg.org, the site of the Electronic Dictionary Research and Development Group. When you open it, your browser fetches it from edrdg.org directly, not through us, and that site's own terms apply.
+- **EDRDG:** the source link of a Japanese entry built from JMdict points to its page on edrdg.org, the site of the Electronic Dictionary Research and Development Group. When you open it, your browser fetches it from edrdg.org directly, not through us, and that site's own terms apply.
+- **NIKL:** the source link of a Korean entry taken from the Basic Korean Dictionary points to its page on krdict.korean.go.kr, the site of the National Institute of Korean Language. When you open it, your browser fetches it from krdict.korean.go.kr directly, not through us, and that site's own terms apply.
 
 We share data with nobody else.
 

@@ -49,6 +49,9 @@ export const korean = dictionary([
   ["발색", "NOUN", [], ["color development"]],
   ["단", "NOUN", [], ["group"]],
   ["미술관", "NOUN", [], ["art museum"]],
+  // 왈자타령 holds 자타 as well as 타령.
+  ["타령", "NOUN", [], ["taryong"]],
+  ["자타", "NOUN", [], ["oneself and others"]],
   ["백", "NUM", [], ["hundred"]],
   ["처음", "NOUN", [], ["the first time"]],
   ["수도", "NOUN", [], ["capital"]],

@@ -5,6 +5,7 @@ import { reportImportError } from "./errors.ts";
 import { languagePair } from "./transform/languages.ts";
 import {
   DEFAULT_JMDICT,
+  DEFAULT_KRDICT,
   RAW_DUMP_URL,
   defaultWordCounts,
   importWiktextract,
@@ -54,6 +55,12 @@ const command = Command.make(
       ),
       Flag.optional,
     ),
+    krdict: Flag.String("krdict").pipe(
+      Flag.withDescription(
+        "KRDict's JSON download (a zip) for a language whose supplements name krdict (default data/raw/krdict.zip)",
+      ),
+      Flag.optional,
+    ),
     frequency: Flag.String("frequency").pipe(
       Flag.withDescription(
         "word counts (FrequencyWords <lang>_full.txt, plain or .gz) for a language whose supplements name frequencywords (default data/raw/FrequencyWords-<lang>.txt.gz)",
@@ -73,6 +80,7 @@ const command = Command.make(
     noFormOfFallback,
     dump,
     jmdict,
+    krdict,
     frequency,
     limit,
   }) {
@@ -91,6 +99,9 @@ const command = Command.make(
       dump: Option.getOrUndefined(dump),
       jmdict: (rules.supplements ?? []).includes("jmdict")
         ? Option.getOrElse(jmdict, () => DEFAULT_JMDICT)
+        : undefined,
+      krdict: (rules.supplements ?? []).includes("krdict")
+        ? Option.getOrElse(krdict, () => DEFAULT_KRDICT)
         : undefined,
       frequency: (rules.supplements ?? []).includes("frequencywords")
         ? Option.getOrElse(frequency, () => defaultWordCounts(lang))

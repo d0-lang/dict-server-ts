@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import type { UdPos } from "@dict/core/schema";
-import type { SupplementEntry } from "../../source/jmdict.ts";
+import type { SupplementEntry } from "../../source/supplement.ts";
 import type { ImportEntry } from "../../transform/types.ts";
 import { makeEntryStore } from "../store.ts";
 import { snapshotForms, writeSupplement } from "./supplement.ts";
@@ -294,6 +294,21 @@ describe("supplementFirst", () => {
       entriesOf(store).map((e) => e.glosses[0]),
       "a word of its own",
     );
+  });
+
+  it("never takes a word for an item its licence keeps apart (KRDict)", () => {
+    const store = storeOf([entry("먹다", "VERB", "먹다", ["to eat (wikt)"])]);
+    const krdict: SupplementEntry = {
+      ...item([entry("먹다", "VERB", "먹다", ["eat; have"])]),
+      spellings: ["먹다"],
+      apart: true,
+    };
+    const { rest, tally } = supplementFirst(store, [krdict]);
+    assert.deepStrictEqual(rest, [krdict]);
+    assert.deepStrictEqual(tally, { replaced: 0, added: 0 });
+    assert.deepStrictEqual(entriesOf(store), [
+      { lemma: "먹다", pos: "VERB", glosses: ["to eat (wikt)"] },
+    ]);
   });
 
   it("puts a noun's senses on Wiktionary's name", () => {

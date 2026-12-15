@@ -7,6 +7,7 @@ import {
 import {
   FREQUENCY_WORDS,
   JMDICT,
+  KRDICT,
   commonsFilePage,
   pageUrl,
   wiktionaryPageUrl,
@@ -21,6 +22,7 @@ describe("supplement sources", () => {
 
   it("credit every language whose record names them", () => {
     assert.deepStrictEqual([...(JMDICT.languages ?? [])], pairs("jmdict"));
+    assert.deepStrictEqual([...(KRDICT.languages ?? [])], pairs("krdict"));
     assert.deepStrictEqual(
       [...(FREQUENCY_WORDS.languages ?? [])],
       pairs("frequencywords"),
@@ -94,12 +96,15 @@ describe("wiktionaryPageUrl", () => {
 });
 
 describe("pageUrl", () => {
-  it("links a Wiktionary title to its section, and keeps a JMdict page", () => {
+  it("links a Wiktionary title to its section, and keeps a JMdict or KRDict page", () => {
     assert.strictEqual(
       pageUrl("滅多", "Japanese"),
       "https://en.wiktionary.org/wiki/%E6%BB%85%E5%A4%9A#Japanese",
     );
     const jmdict = "https://www.edrdg.org/jmwsgi/entr.py?svc=jmdict&q=1533020";
     assert.strictEqual(pageUrl(jmdict, "Japanese"), jmdict);
+    const krdict =
+      "https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=58272&nation=eng&nationCode=6";
+    assert.strictEqual(pageUrl(krdict, "Korean"), krdict);
   });
 });

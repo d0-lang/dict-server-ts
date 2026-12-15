@@ -1,7 +1,7 @@
 import { hasKanji } from "@dict/core/kana";
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
-import type { SupplementEntry } from "../../source/jmdict.ts";
+import type { SupplementEntry } from "../../source/supplement.ts";
 import type { ImportEntry } from "../../transform/types.ts";
 import type { EntryStore } from "../store.ts";
 
@@ -55,7 +55,8 @@ const readingOf = (entry: ImportEntry): string =>
  * cut), and so do function words, which the grammar file replaces. A word
  * spelled like one of Wiktionary's but read otherwise (上手 read うわて) is
  * added too. Returns the supplement's items it took no word of, for
- * `writeSupplement`.
+ * `writeSupplement`. An item whose licence keeps it apart (`apart`:
+ * KRDict) is never taken here, whatever the language sets.
  *
  * Where several of the supplement's entries are one Wiktionary word, the
  * most common (`priority`) takes it, and an entry no list has adds nothing
@@ -217,9 +218,9 @@ export const supplementFirst = (
   const used = new Set<SupplementEntry>();
   // The most common first, so it takes the word (sort is stable: then in
   // the file's order).
-  const byPriority = [...supplement].sort(
-    (a, b) => (b.priority ?? 0) - (a.priority ?? 0),
-  );
+  const byPriority = supplement
+    .filter((item) => item.apart !== true)
+    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
   sqlite.transaction(() => {
     for (const item of byPriority) {
       // The item's words: its entries by reading.

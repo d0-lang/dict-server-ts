@@ -25,14 +25,15 @@ import {
 } from "./output/jmdictRanking.ts";
 import { makeWriter } from "./output/writer.ts";
 import { readWordCounts } from "./source/frequencyWords.ts";
-import { isUrl, openInput } from "./source/input.ts";
+import { isUrl, openInput, readInput } from "./source/input.ts";
 import {
   jmdictCreated,
   makeJmdictReader,
   toSupplement,
   type JmdictEntry,
-  type SupplementEntry,
 } from "./source/jmdict.ts";
+import { krdictSupplements, readKrdictZip } from "./source/krdict.ts";
+import type { SupplementEntry } from "./source/supplement.ts";
 import {
   addKanaUsual,
   addPriorities,
@@ -73,6 +74,9 @@ const DEFAULT_BATCH_SIZE = 1000;
 /** Where the CLI reads JMdict (`supplements`) unless told otherwise. */
 export const DEFAULT_JMDICT = `data/raw/${supplementFile("jmdict", "ja")}`;
 
+/** Where the CLI reads KRDict (`supplements`) unless told otherwise. */
+export const DEFAULT_KRDICT = `data/raw/${supplementFile("krdict", "ko")}`;
+
 /** Where the CLI reads a language's word counts (`supplements`) unless told otherwise. */
 export const defaultWordCounts = (lang: string) =>
   `data/raw/${supplementFile("frequencywords", lang)}`;
@@ -109,6 +113,8 @@ export type ImportOptions = {
   readonly dump?: string;
   /** JMdict (`JMdict_e`, plain or .gz), for a language whose `supplements` name it; without it, none is added */
   readonly jmdict?: string;
+  /** KRDict's JSON download (a zip), for a language whose `supplements` name it; without it, none is added */
+  readonly krdict?: string;
   /** Word counts (FrequencyWords `<code>_full.txt`, plain or .gz), for a language whose `supplements` name them; without them, entries get no frequency */
   readonly frequency?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
@@ -155,6 +161,27 @@ const readEntries = (input: string, langCode: string, tally: Tally) =>
         : Result.succeed<WiktextractEntry>(parsed);
     }),
   );
+
+/**
+ * What KRDict's download (`supplements`) adds, as the writer adds it, and
+ * the date of its files (`created`), kept in the dictionary's `meta`.
+ */
+const readKrdict = (input: string) =>
+  Effect.gen(function* () {
+    const zip = yield* readInput(input);
+    const read = yield* Effect.try({
+      try: () => readKrdictZip(zip),
+      catch: importFailure(`reading ${input}`),
+    });
+    if (read.entries.length === 0 || read.created === undefined) {
+      return yield* Effect.fail(
+        new ImportError({
+          message: `${input} is no KRDict download (no entry, or no creation date)`,
+        }),
+      );
+    }
+    return { entries: krdictSupplements(read.entries), created: read.created };
+  });
 
 /**
  * Every JMdict entry that has senses in use, as the writer adds them, and
@@ -413,7 +440,14 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
           writer.hasForm,
         )
       : undefined;
-  const formOf = writer.finish(formOfFallback, jmdict?.entries ?? []);
+  const krdict =
+    options.krdict !== undefined && (rules.supplements ?? []).includes("krdict")
+      ? yield* readKrdict(options.krdict)
+      : undefined;
+  const formOf = writer.finish(formOfFallback, [
+    ...(jmdict?.entries ?? []),
+    ...(krdict?.entries ?? []),
+  ]);
   const wordCounts =
     options.frequency !== undefined &&
     (rules.supplements ?? []).includes("frequencywords")
@@ -439,6 +473,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     source: isUrl(options.input) ? options.input : "local wiktextract file",
     ...(options.dump !== undefined ? { dump: options.dump } : {}),
     ...(jmdict !== undefined ? { jmdict: jmdict.created } : {}),
+    ...(krdict !== undefined ? { krdict: krdict.created } : {}),
     ...(wordCounts !== undefined
       ? { word_counts: String(wordCounts.tokens) }
       : {}),

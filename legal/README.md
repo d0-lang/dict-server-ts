@@ -4,6 +4,8 @@
 
 The server puts a hash of each document in its metadata. Any change to the text makes every client pause lookups until its user has seen the notice, so settle the text before you go public.
 
+A release that adds a data source changes these templates too (the credit in the terms, and in the privacy policy any new site an entry links to). Your copies don't change with them: compare after each release, and switch your copies when you run the release that ships the source.
+
 ## Fill in
 
 Replace every `[[...]]`:
@@ -29,7 +31,7 @@ The privacy policy makes promises that only your setup can keep.
 - **CDN.** A CDN that ends TLS sees every word and sentence, may log them, and may set cookies. If you use one, name it under "Hosting" and check that "no cookies" is still true.
 - **Audio from your own host.** The texts assume recordings come from Wikimedia Commons. If you serve audio yourself, playing a recording is a request to your server. Replace the Wikimedia paragraph in both texts, say what that request tells you, and credit the recordings.
 - **Page addresses.** The policy says you do not record the page a user is reading, even if a client sends it. A browser can send it in the `Referer` header, so keep that header out of your logs.
-- **Other data sources.** "The dictionary data" in the terms names Wiktionary, JMdict and Wikimedia Commons. Change it to match the `sources` your server lists.
+- **Other data sources.** "The dictionary data" in the terms names Wiktionary, JMdict, the Basic Korean Dictionary and Wikimedia Commons. Change it to match the `sources` your server lists.
 
 ## What these texts are not
 

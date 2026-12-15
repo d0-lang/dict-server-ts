@@ -84,7 +84,11 @@ const rawOf = (lang: string) => join(values.raw, `${lang}.jsonl`);
 /** The importer's flags for the files a language's supplements read, from the same folder as its extract. */
 const supplementArgs = (lang: string): ReadonlyArray<string> =>
   (readLanguage(lang).import.supplements ?? []).flatMap((name) => [
-    name === "jmdict" ? "--jmdict" : "--frequency",
+    name === "jmdict"
+      ? "--jmdict"
+      : name === "krdict"
+        ? "--krdict"
+        : "--frequency",
     join(values.raw, supplementFile(name, lang)),
   ]);
 const run = values.run;
