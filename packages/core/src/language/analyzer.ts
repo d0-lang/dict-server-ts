@@ -390,6 +390,31 @@ export const Analyzer = doc(
       ),
       [],
     ),
+    nounUse: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pos: doc(
+            strings,
+            "Parts of speech of a noun, as in `join` (`名詞`).",
+          ),
+          before: doc(
+            Schema.Array(
+              Schema.Struct({
+                pos: doc(strings, "Its parts of speech, as in `join`."),
+                surface: Schema.optionalKey(
+                  doc(strings, "Only these spellings of it (`が`, `を`)."),
+                ),
+                base: Schema.optionalKey(
+                  doc(strings, "Only these base forms of it (`する`)."),
+                ),
+              }),
+            ),
+            "What makes the noun before it a noun: a particle that marks one (`が`, `を`, `は`, `も`) or `する`, which makes it a verb's noun (`満足した`), not one that may make an adverb (`に`) or a modifier (`の`).",
+          ),
+        }),
+        'A noun the dictionary also has as an adjective (`危険` "danger", "dangerous"): before one of `before`, its noun entries come before its adjective entries (`危険も` "danger"); elsewhere they keep their order (`危険な`, `異常に高い`).',
+      ),
+    ),
     prefixes: orDefault(
       doc(
         strings,

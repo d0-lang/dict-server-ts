@@ -108,6 +108,12 @@ suffixes = ["接尾辞"]
 # 確かに "certainly", 静かに "quietly", labelled like the て form, with に's
 # own line (grammar.tsv), not だ's, which a reader would take for "is".
 formEndings = [{ pos = ["助詞-接続助詞"], surface = ["て", "で"], label = "て form" }, { pos = ["助動詞"], surface = ["に"], label = "adverb" }]
+# A noun the dictionary also has as a な-adjective (危険 "danger",
+# "dangerous") is a noun before a particle that marks one (危険も, 安全を)
+# or before する (満足した "satisfied"): its noun entries come first there.
+# Not before に, と or で, which may make an adverb of it or be だ (異常に
+# 高い, 一般に, 邪魔で), nor の (別の場所 "a different place").
+nounUse = { pos = ["名詞"], before = [{ pos = ["助詞-格助詞"], surface = ["が", "を", "から", "へ", "より"] }, { pos = ["助詞-係助詞"], surface = ["は", "も"] }, { pos = ["動詞"], base = ["する"] }] }
 # は and も take the place of が and を in a phrase the dictionary writes with
 # them: 手はある is 手がある "there is a way", 気もする is 気がする.
 phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spelled = ["が", "を"] }]

@@ -15,6 +15,7 @@ import { type Answer, type Click, clickOf, PLAIN } from "./click.ts";
 import { constructionLookup } from "./constructions.ts";
 import { withFusedEndings } from "./fusedEndings.ts";
 import { numberLookup } from "./numbers.ts";
+import { withNounUse } from "./nounUse.ts";
 import { fitsParticle, INFLECTING } from "./parts/pos.ts";
 import { phraseLookup } from "./phrases.ts";
 import { pieceInWord } from "./pieceInWord.ts";
@@ -115,7 +116,7 @@ export const analyzedLookup = (
       // The plain lookup's own entries, with the endings fused into the
       // word (`빠른`: `빠르다`, then `-ㄴ`), when it has any.
       const plain = result ?? ownEntries(db, language, word);
-      const ended = withFusedEndings(click, plain);
+      const ended = withNounUse(click, withFusedEndings(click, plain));
       if (result === undefined && ended === plain) return undefined;
       return withFormLabels(click, ended);
     }
