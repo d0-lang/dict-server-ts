@@ -157,7 +157,14 @@ const phraseAt = (
   // the lead's spelling (`-ㄹ`) stands for its morpheme as written (`될`).
   const shift =
     lead === undefined ? 0 : lead.text.length - (lead.end - lead.start);
-  const forms: Array<{ form: string; written: string; shift: number }> = [];
+  // `base`: the last word in its base form, so its endings are no part of
+  // the phrase (`-어 있다` in `들어 있으면`).
+  const forms: Array<{
+    form: string;
+    written: string;
+    shift: number;
+    base?: boolean;
+  }> = [];
   // Spelled as written, and with each morpheme spelled its lemma's way
   // (`かもしれない` -> `かも知れない`, `手にいれ` -> `手に入れ`).
   // A morpheme the phrase starts inside is written as it is.
@@ -201,11 +208,16 @@ const phraseAt = (
       for (const base of head.bases) {
         const ledBase = fromLead(head.start);
         if (ledBase !== undefined)
-          forms.push({ form: ledBase + base, written, shift });
+          forms.push({ form: ledBase + base, written, shift, base: true });
         else {
           forms.push(
-            { form: context.slice(start, head.start) + base, written, shift },
-            { form: respelled(before) + base, written, shift },
+            {
+              form: context.slice(start, head.start) + base,
+              written,
+              shift,
+              base: true,
+            },
+            { form: respelled(before) + base, written, shift, base: true },
           );
         }
       }
@@ -214,7 +226,7 @@ const phraseAt = (
   // A particle the dictionary writes otherwise in its phrases
   // (`phraseParticles`): 手**は**ある is 手**が**ある. Swapped where the
   // form still has it as written.
-  for (const { form, written, shift } of [...forms]) {
+  for (const { form, written, shift, base } of [...forms]) {
     for (const m of morphemes) {
       const at =
         m.start -
@@ -238,6 +250,7 @@ const phraseAt = (
             form: form.slice(0, at) + other + form.slice(at + m.surface.length),
             written,
             shift,
+            ...(base === true ? { base } : {}),
           });
         }
       }
@@ -273,7 +286,7 @@ const phraseAt = (
     !otherName(row) &&
     (!grammarOnly || grammar(row) || construction(row)) &&
     followsRule(c, row, start);
-  for (const { form, written } of forms) {
+  for (const { form, written, base } of forms) {
     const phrase = c.rows(form).filter(fits);
     if (phrase.length === 0) continue;
     // The phrase is just the clicked piece (`日本語`, `日本|語` to the
@@ -365,6 +378,18 @@ const phraseAt = (
         [...(before === "" ? [] : [{ text: before, ids: [] }]), ...withOwn],
         {},
       );
+    }
+    // In a language with spaces, the endings of the clicked word after a
+    // phrase that ends in its base form, which say what the phrase's form
+    // does: `-으면` "if" of `들어 있으면` after `-어 있다`.
+    if (base === true && endOf(found) === endOf(last)) {
+      const pieces = morphemeParts(c, found, new Set([...phraseIds, ...own]));
+      const main = pieces.findIndex((part) => part.main === true);
+      const endings =
+        main < 0 ? [] : pieces.slice(main + 1).flatMap((part) => part.ids);
+      return {
+        entries: [...entries, ...loadEntries(c.db, [...new Set(endings)])],
+      };
     }
     return { entries };
   }

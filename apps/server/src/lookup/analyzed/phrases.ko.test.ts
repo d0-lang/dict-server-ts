@@ -48,6 +48,14 @@ describe("Korean constructions the dictionaries write from an ending", () => {
     assert.strictEqual(first("거", "펀딩에서 온 거 같죠?"), "-ㄴ 것 같다");
   });
 
+  it("keeps the clicked word's endings after one in its base form", () => {
+    const lemmas = lookup("있으면", "가방에 들어 있으면 좋다.").entries.map(
+      (e) => e.lemma,
+    );
+    assert.strictEqual(lemmas[0], "-어 있다");
+    assert.include(lemmas, "-으면");
+  });
+
   it("starts none where nothing follows the noun", () => {
     assert.notStrictEqual(first("것", "부적절한 것을 버렸다."), "-ㄴ 것 같다");
   });

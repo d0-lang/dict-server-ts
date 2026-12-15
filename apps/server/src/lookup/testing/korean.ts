@@ -105,4 +105,7 @@ export const korean = dictionary([
   ["안녕하다", "ADJ", [], ["to be well"]],
   ["안녕", "NOUN", [], ["peace"]],
   ["안녕하세요", "X", [], ["hello"], "phrase"],
+  ["-어 있다", "X", [], ["be (a state that lasts)"], "phrase"],
+  ["-으면", "X", [], ["if"], "suffix"],
+  ["가방", "NOUN", [], ["bag"]],
 ]);
