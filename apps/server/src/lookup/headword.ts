@@ -99,6 +99,21 @@ const seeHeadwords = (
 const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
 
 /**
+ * The first recording of `audio`, in each format it was sent in (items with
+ * the same `source` are one recording): the one the client plays, and so
+ * the only one whose file page it credits. `Hund` has three on Wiktionary.
+ */
+const firstRecording = (audio: ReadonlyArray<Audio>): Array<Audio> => {
+  const first = audio[0];
+  if (first === undefined) return [];
+  return audio.filter((item) =>
+    first.source === undefined
+      ? item.url === first.url
+      : item.source === first.source,
+  );
+};
+
+/**
  * Labels per grammar, per language. A dictionary has few distinct grammars
  * (`labels.ts` reads them all for get-labels), so this stays small.
  */
@@ -291,7 +306,7 @@ export const presentResult = (
     ]);
     const pron = {
       ...(entry.ipa.length > 0 ? { ipa: entry.ipa } : {}),
-      ...(entry.audio.length > 0 ? { audio: entry.audio } : {}),
+      ...(entry.audio.length > 0 ? { audio: firstRecording(entry.audio) } : {}),
       ...(entry.reading !== undefined ? { reading: entry.reading } : {}),
     };
     return {

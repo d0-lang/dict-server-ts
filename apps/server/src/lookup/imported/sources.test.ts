@@ -49,6 +49,25 @@ describe("importWiktextract", () => {
                     mp3_url:
                       "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2b/Pl-kot.ogg/Pl-kot.ogg.mp3",
                   },
+                  {
+                    ogg_url:
+                      "https://upload.wikimedia.org/wikipedia/commons/7/7a/Pl-kot2.ogg",
+                  },
+                ],
+              }),
+              // A recording whose `.ogg` is a Special:FilePath link.
+              line("dom", "noun", [{ glosses: ["house"] }], {
+                sounds: [
+                  {
+                    ogg_url:
+                      "https://commons.wikimedia.org/wiki/Special:FilePath/pl-dom.ogg",
+                    mp3_url:
+                      "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Pl-dom.ogg/Pl-dom.ogg.mp3",
+                  },
+                  {
+                    ogg_url:
+                      "https://upload.wikimedia.org/wikipedia/commons/c/cd/Pl-dom2.ogg",
+                  },
                 ],
               }),
               // Two etymologies, one headword: one entry, one page.
@@ -74,7 +93,8 @@ describe("importWiktextract", () => {
           lookupWord(db, languageOf("pl_en"), word).entries;
 
         assert.deepStrictEqual(lookup("kot")[0]!.sources, [page("kot")]);
-        // Two formats of one recording share their file page.
+        // Two formats of one recording share their file page; only the
+        // first recording is sent, the one the client plays and credits.
         assert.deepStrictEqual(lookup("kot")[0]!.pron?.audio, [
           {
             url: "https://upload.wikimedia.org/wikipedia/commons/2/2b/Pl-kot.ogg",
@@ -85,6 +105,14 @@ describe("importWiktextract", () => {
             source: "https://commons.wikimedia.org/wiki/File:Pl-kot.ogg",
           },
         ]);
+        // Both formats of the first, though one names its file another way.
+        assert.deepStrictEqual(
+          lookup("dom")[0]!.pron?.audio?.map((a) => a.source),
+          [
+            "https://commons.wikimedia.org/wiki/File:Pl-dom.ogg",
+            "https://commons.wikimedia.org/wiki/File:Pl-dom.ogg",
+          ],
+        );
         // The meaning was copied from `kot`, through `kotek`: both pages it was read from.
         const koteczek = lookup("koteczek")[0]!;
         assert.deepStrictEqual(

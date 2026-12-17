@@ -56,8 +56,19 @@ describe("commonsFilePage", () => {
     );
   });
 
+  it("reads a Special:FilePath link, with the name's first letter capital", () => {
+    assert.strictEqual(
+      commonsFilePage(
+        "https://commons.wikimedia.org/wiki/Special:FilePath/zh-zìjǐ.ogg",
+      ),
+      "https://commons.wikimedia.org/wiki/File:Zh-zìjǐ.ogg",
+    );
+  });
+
   it("gives nothing for a URL it can't read", () => {
     for (const url of [
+      "https://commons.wikimedia.org/wiki/Special:FilePath/",
+      "https://commons.wikimedia.org/wiki/Special:FilePath/a/b.ogg",
       "https://example.org/wikipedia/commons/0/03/De-Mutter.ogg",
       "https://upload.wikimedia.org/wikipedia/en/0/03/De-Mutter.ogg",
       "https://upload.wikimedia.org/wikipedia/commons/0/13/De-Mutter.ogg",

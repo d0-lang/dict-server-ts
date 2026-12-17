@@ -119,15 +119,25 @@ export const supplementPage = (page: string): boolean =>
   page.startsWith(JMDICT.url) || page.startsWith(KRDICT.url);
 
 const COMMONS_UPLOAD = "https://upload.wikimedia.org/wikipedia/commons/";
+const COMMONS_FILE_PATH = `${COMMONS.url}wiki/Special:FilePath/`;
 
 /**
  * The Commons file page of a file URL, read from the URL alone: the file name
  * is the path segment after the two hash directories, also in a `transcoded/`
  * URL (`…/commons/transcoded/7/7c/De-Ilsfeld.ogg/De-Ilsfeld.ogg.mp3` ->
- * `…/wiki/File:De-Ilsfeld.ogg`). Undefined for any other URL. The name stays
- * percent-encoded as the upload URL has it.
+ * `…/wiki/File:De-Ilsfeld.ogg`), and of a `Special:FilePath` link, which
+ * the grammar files write, with the capital Commons gives a name's first
+ * letter (`…/Special:FilePath/zh-zìjǐ.ogg` -> `…/wiki/File:Zh-zìjǐ.ogg`, the
+ * file its transcoded `.mp3` names too). Undefined for any other URL. The
+ * name stays percent-encoded as the URL has it.
  */
 export const commonsFilePage = (url: string): string | undefined => {
+  if (url.startsWith(COMMONS_FILE_PATH)) {
+    const file = url.slice(COMMONS_FILE_PATH.length).replaceAll(" ", "_");
+    return file === "" || file.includes("/")
+      ? undefined
+      : `${COMMONS.url}wiki/File:${file[0]!.toUpperCase()}${file.slice(1)}`;
+  }
   if (!url.startsWith(COMMONS_UPLOAD)) return undefined;
   const parts = url.slice(COMMONS_UPLOAD.length).split("/");
   const transcoded = parts[0] === "transcoded";
