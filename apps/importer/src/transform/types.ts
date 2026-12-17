@@ -119,6 +119,12 @@ export type FormOfLink = {
   readonly form: string;
   /** `lookupKey` of the lemma it points at. */
   readonly lemma: string;
+  /**
+   * The lemma as the sense writes it, when it names one (`a` of "contraction
+   * of a + il"): of the entries `lemma` reaches, a link the part of speech
+   * doesn't settle takes those spelled so (`resolveFormOf`).
+   */
+  readonly written?: string;
   readonly sourcePos: string;
   /**
    * From a gloss like "old dative of prosty" rather than a `form-of` tag. Weaker

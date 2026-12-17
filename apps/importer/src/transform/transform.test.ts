@@ -354,7 +354,7 @@ describe("transformEntry", () => {
     );
     assert.strictEqual(result.entry, undefined);
     assert.deepStrictEqual(result.formOf, [
-      { form: "domu", lemma: "dom", sourcePos: "noun" },
+      { form: "domu", lemma: "dom", written: "dom", sourcePos: "noun" },
     ]);
   });
 
@@ -529,8 +529,8 @@ describe("transformEntry", () => {
     );
     assert.strictEqual(result.entry, undefined);
     assert.deepStrictEqual(result.formOf, [
-      { form: "taniego", lemma: "tani", sourcePos: "adj" },
-      { form: "taniemu", lemma: "tani", sourcePos: "adj" },
+      { form: "taniego", lemma: "tani", written: "tani", sourcePos: "adj" },
+      { form: "taniemu", lemma: "tani", written: "tani", sourcePos: "adj" },
     ]);
   });
 

@@ -85,6 +85,7 @@ export const makeWriter = (
   sqlite.run(`CREATE TEMP TABLE form_of_pending (
     form       TEXT NOT NULL,
     lemma      TEXT NOT NULL,
+    written    TEXT,
     source_pos TEXT NOT NULL,
     pointer    INTEGER NOT NULL,
     marked     INTEGER NOT NULL,
@@ -107,11 +108,21 @@ export const makeWriter = (
 
   // Two links between the same words: the less weak one wins whole, as in
   // `dedupeLinks`, so a marked link and a pointer link don't merge into a
-  // plain one. (A chain instead takes the weaker value of each flag.)
+  // plain one. (A chain instead takes the weaker value of each flag.) Two as
+  // strong that spell the lemma differently (`ihrer` -> `sie`, `Ihrer` ->
+  // `Sie`) keep no spelling, so the link reaches every entry of the lemma.
   const insertPending = sqlite.prepare(
-    `INSERT INTO form_of_pending (form, lemma, source_pos, pointer, marked) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT DO UPDATE SET pointer = excluded.pointer, marked = excluded.marked
-     WHERE excluded.pointer + excluded.marked < pointer + marked`,
+    `INSERT INTO form_of_pending (form, lemma, written, source_pos, pointer, marked) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT DO UPDATE SET
+       pointer = CASE WHEN excluded.pointer + excluded.marked < pointer + marked
+         THEN excluded.pointer ELSE pointer END,
+       marked = CASE WHEN excluded.pointer + excluded.marked < pointer + marked
+         THEN excluded.marked ELSE marked END,
+       written = CASE WHEN excluded.pointer + excluded.marked < pointer + marked
+         THEN excluded.written END
+     WHERE excluded.pointer + excluded.marked < pointer + marked
+       OR (excluded.pointer + excluded.marked = pointer + marked
+         AND written IS NOT NULL AND written IS NOT excluded.written)`,
   );
 
   writeFileEntries(store, files, otherScript);
@@ -136,6 +147,7 @@ export const makeWriter = (
       counts.formOfLinks += insertPending.run(
         link.form,
         link.lemma,
+        link.written ?? null,
         link.sourcePos,
         link.pointer ? 1 : 0,
         link.marked ? 1 : 0,
