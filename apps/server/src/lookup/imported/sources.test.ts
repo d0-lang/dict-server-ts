@@ -49,6 +49,10 @@ describe("importWiktextract", () => {
                     mp3_url:
                       "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/2b/Pl-kot.ogg/Pl-kot.ogg.mp3",
                   },
+                  {
+                    ogg_url:
+                      "https://upload.wikimedia.org/wikipedia/commons/7/7a/Pl-kot2.ogg",
+                  },
                 ],
               }),
               // Two etymologies, one headword: one entry, one page.
@@ -74,7 +78,8 @@ describe("importWiktextract", () => {
           lookupWord(db, languageOf("pl_en"), word).entries;
 
         assert.deepStrictEqual(lookup("kot")[0]!.sources, [page("kot")]);
-        // Two formats of one recording share their file page.
+        // Two formats of one recording share their file page; only the
+        // first recording is sent, the one the client plays and credits.
         assert.deepStrictEqual(lookup("kot")[0]!.pron?.audio, [
           {
             url: "https://upload.wikimedia.org/wikipedia/commons/2/2b/Pl-kot.ogg",
