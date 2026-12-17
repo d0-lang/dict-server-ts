@@ -166,6 +166,23 @@ export const withConstructions = (
   return db;
 };
 
+/**
+ * `db` with archaic words' forms that words in use share (`archaic_forms`),
+ * as the importer writes them: the form, then the archaic entry's lemma.
+ */
+export const withArchaicForms = (
+  db: DictionaryDb,
+  forms: ReadonlyArray<readonly [form: string, lemma: string]>,
+): DictionaryDb => {
+  for (const [form, lemma] of forms) {
+    db.$client.run(
+      "INSERT INTO archaic_forms (form, entry_id) SELECT ?, id FROM entries WHERE lemma = ?",
+      [lookupKey(form), lemma],
+    );
+  }
+  return db;
+};
+
 export const lemmas = (
   db: DictionaryDb,
   pair: string,

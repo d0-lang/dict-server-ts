@@ -2,6 +2,7 @@ import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { CaseClass } from "@dict/core/schema";
 import {
+  archaicEntries,
   findEntriesByForm,
   type LookupEntry,
   type LookupResult,
@@ -45,7 +46,9 @@ export const surfaceSlices = (
  * the content-word entries of its parts in reading order: `Gemüsefonds` gives
  * `Gemüse` then `Fond`, with a segment per part (and per linking element).
  * The parts take the word's capitalisation, so a noun compound ranks the noun
- * readings of its parts first.
+ * readings of its parts first. Archaic words the form is also a form of
+ * (`archaicEntries`) come after its entries in use, and stand alone only when
+ * it doesn't split.
  */
 export const findEntriesWithCompounds = (
   db: DictionaryDb,
@@ -57,8 +60,22 @@ export const findEntriesWithCompounds = (
     readonly nominalized?: boolean;
   } = {},
 ): LookupResult => {
-  const direct = findEntriesByForm(db, word, { ...capitals, archaic: true });
-  if (direct.length > 0 || rules === undefined) return { entries: direct };
+  const direct = findEntriesByForm(db, word, capitals);
+  const archaic = archaicEntries(db, word);
+  if (direct.length > 0 || rules === undefined) {
+    return { entries: [...direct, ...archaic] };
+  }
+  // A word whose entries are all archaic still splits: the parts are in use.
+  const split = splitEntries(db, word, rules);
+  return split.entries.length > 0 ? split : { entries: archaic };
+};
+
+/** A word with no entry in use: a name's genitive, or its compound parts. */
+const splitEntries = (
+  db: DictionaryDb,
+  word: string,
+  rules: CompoundRules,
+): LookupResult => {
   // Tables don't list a name's genitive (`Dortmunds`), which would split
   // into nonsense (`Dort` + `Mund`).
   const capital = caseClass(cleanWord(word)) !== CaseClass.Lower;

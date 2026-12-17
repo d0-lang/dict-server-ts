@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openDictionary } from "@dict/core/DictionaryDb";
-import { findEntriesByForm } from "../common/entries.ts";
+import { archaicEntries, findEntriesByForm } from "../common/entries.ts";
 import { importWiktextract } from "@dict/importer/Importer";
 
 const tempDir = Effect.acquireRelease(
@@ -223,10 +223,9 @@ describe("importWiktextract", () => {
       yield* importWiktextract({ lang: "pl", input, out, grammar: [] });
       const db = yield* openDictionary(out);
       const senses = (word: string) =>
-        findEntriesByForm(db, word, { archaic: true }).map((e) => [
-          e.lemma,
-          ...e.senses.map((s) => s.glosses[0]),
-        ]);
+        [...findEntriesByForm(db, word), ...archaicEntries(db, word)].map(
+          (e) => [e.lemma, ...e.senses.map((s) => s.glosses[0])],
+        );
 
       assert.deepStrictEqual(senses("na"), [["na", "on"]]);
       // a form only the out-of-use entry has
@@ -244,7 +243,8 @@ describe("importWiktextract", () => {
         ["tuszyć", "to hope"],
       ]);
       assert.deepStrictEqual(senses("tuszysz"), [["tuszyć", "to hope"]]);
-      // only the clicked word itself asks for them, not a compound's part
+      // only the clicked word itself asks for them (`archaicEntries`), not a
+      // compound's part
       assert.deepStrictEqual(
         findEntriesByForm(db, "tuszę").map((e) => e.lemma),
         ["tusza"],

@@ -26,6 +26,12 @@ export const italian = dictionary([
   ["all'", "X", [], ["to the"], "contraction"],
   ["aiuto", "NOUN", [], ["help"]],
   ["pioggia", "NOUN", [], ["rain"]],
+  // A verb phrase ending in `a`, whose verb may stand apart.
+  ["stare", "VERB", ["sta", "stava"], ["to stay"]],
+  ["stare a", "VERB", [], ["to keep doing"]],
+  ["succedere", "VERB", ["succedendo"], ["to happen"]],
+  ["economia", "NOUN", [], ["economy"]],
+  ["guardare", "VERB", [], ["to watch"]],
   // A reflexive verb's page (`alzarsi`), whose table writes the pronoun.
   ["alzare", "VERB", ["alzo", "alza"], ["to lift"]],
   [

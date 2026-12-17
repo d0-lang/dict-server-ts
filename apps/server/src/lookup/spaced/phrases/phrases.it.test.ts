@@ -15,6 +15,22 @@ describe("Italian phrases ending in a contracted word", () => {
     );
   });
 
+  it("don't match a contraction away from the verb by the word after it", () => {
+    // `economia` is no word of `stare a`, whose `a` `all'` stands for.
+    const context = "Cosa sta succedendo all'economia italiana?";
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "all'economia", context, 20),
+      ["economia", "all'"],
+    );
+    assert.deepStrictEqual(lemmas(italian, "it_en", "sta", context, 5), [
+      "stare",
+    ]);
+    assert.deepStrictEqual(
+      lemmas(italian, "it_en", "a", "Sta a guardare.", 4),
+      ["stare a", "a"],
+    );
+  });
+
   it("don't match a word that is no contraction of the last word", () => {
     assert.deepStrictEqual(
       lemmas(italian, "it_en", "causa", "Siamo rimasti a causa la pioggia."),
