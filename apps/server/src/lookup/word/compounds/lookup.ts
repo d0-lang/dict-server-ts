@@ -57,7 +57,7 @@ export const findEntriesWithCompounds = (
     readonly nominalized?: boolean;
   } = {},
 ): LookupResult => {
-  const direct = findEntriesByForm(db, word, capitals);
+  const direct = findEntriesByForm(db, word, { ...capitals, archaic: true });
   if (direct.length > 0 || rules === undefined) return { entries: direct };
   // Tables don't list a name's genitive (`Dortmunds`), which would split
   // into nonsense (`Dort` + `Mund`).

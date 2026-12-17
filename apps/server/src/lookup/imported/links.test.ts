@@ -223,7 +223,7 @@ describe("importWiktextract", () => {
       yield* importWiktextract({ lang: "pl", input, out, grammar: [] });
       const db = yield* openDictionary(out);
       const senses = (word: string) =>
-        findEntriesByForm(db, word).map((e) => [
+        findEntriesByForm(db, word, { archaic: true }).map((e) => [
           e.lemma,
           ...e.senses.map((s) => s.glosses[0]),
         ]);
@@ -244,6 +244,11 @@ describe("importWiktextract", () => {
         ["tuszyć", "to hope"],
       ]);
       assert.deepStrictEqual(senses("tuszysz"), [["tuszyć", "to hope"]]);
+      // only the clicked word itself asks for them, not a compound's part
+      assert.deepStrictEqual(
+        findEntriesByForm(db, "tuszę").map((e) => e.lemma),
+        ["tusza"],
+      );
       const rows = (sql: string) => db.$client.query(sql).all();
       assert.deepStrictEqual(
         rows("SELECT features FROM entries WHERE lemma = 'tuszyć'"),

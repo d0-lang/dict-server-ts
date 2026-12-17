@@ -616,11 +616,18 @@ export const findEntriesByForm = (
     capitalInside = false,
     capitalNext = false,
     nominalized = false,
+    archaic = false,
   }: {
     readonly abbreviations?: boolean;
     readonly capitalInside?: boolean;
     readonly capitalNext?: boolean;
     readonly nominalized?: boolean;
+    /**
+     * With the archaic words the form is also a form of (`archaic_forms`),
+     * last: only for the clicked word itself, never a part of a compound or
+     * of a phrase, which the sentence features read.
+     */
+    readonly archaic?: boolean;
   } = {},
 ): ReadonlyArray<LookupEntry> => {
   const rows = rankedIds(
@@ -650,7 +657,7 @@ export const findEntriesByForm = (
   // living synonym of one stays.
   return [
     ...dropRedundantSynonyms(load(rows)),
-    ...load(archaicRows(db, lookupKey(word))),
+    ...(archaic ? load(archaicRows(db, lookupKey(word))) : []),
   ];
 };
 

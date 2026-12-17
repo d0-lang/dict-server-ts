@@ -30,13 +30,14 @@ const MAX_BETWEEN = 2;
 const DIGITS = /^\p{Nd}+$/u;
 
 /**
- * A number in digits that puts the noun after it in the genitive where the
- * preposition asks for the accusative (`na 5 ludzi`, `за 2 недели`): any
- * but one ending in 1 (not 11), which agrees (`na 21 dzień`), and a year,
+ * A number in digits that can decide the case of the noun after it, where
+ * the preposition takes the accusative, each language by its own rules:
+ * Russian `за 2 недели` (gen sg), Polish `na 5 ludzi` (gen pl), `na 2 osoby`
+ * (acc pl). Not `1`, which agrees in all of them (`w 1 domu`), nor a year,
  * an ordinal, which agrees too (`w 1581 roku`, `на 2017 рік`).
  */
-const governsGenitive = (digits: string): boolean =>
-  digits.length !== 4 && !(/1$/u.test(digits) && !/11$/u.test(digits));
+const decidesCase = (digits: string): boolean =>
+  digits.length !== 4 && digits !== "1";
 
 /**
  * Where a preposition (`isPreposition`) stands before word `at`: right
@@ -109,16 +110,18 @@ export const narrowedByPreposition = (
   );
   if (at === undefined) return result;
   const taken = new Set(takes(db, numbers, tokens, at));
-  const { accusative, genitive } = language.formGrammar.cases;
+  // After such a number, the noun may be in any case the number puts it in.
+  const { nominative, genitive, accusative } = language.formGrammar.cases;
   if (
     accusative !== undefined &&
-    genitive !== undefined &&
     taken.has(accusative) &&
     tokens
       .slice(at + 1, clicked[0])
-      .some((token) => DIGITS.test(token.key) && governsGenitive(token.key))
+      .some((token) => DIGITS.test(token.key) && decidesCase(token.key))
   ) {
-    taken.add(genitive);
+    for (const added of [nominative, genitive]) {
+      if (added !== undefined) taken.add(added);
+    }
   }
   const narrow = (grammar: string): string => {
     const readings = parseReadings(grammar, numbers);
