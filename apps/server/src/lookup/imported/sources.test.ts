@@ -55,6 +55,21 @@ describe("importWiktextract", () => {
                   },
                 ],
               }),
+              // A recording whose `.ogg` is a Special:FilePath link.
+              line("dom", "noun", [{ glosses: ["house"] }], {
+                sounds: [
+                  {
+                    ogg_url:
+                      "https://commons.wikimedia.org/wiki/Special:FilePath/pl-dom.ogg",
+                    mp3_url:
+                      "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/ab/Pl-dom.ogg/Pl-dom.ogg.mp3",
+                  },
+                  {
+                    ogg_url:
+                      "https://upload.wikimedia.org/wikipedia/commons/c/cd/Pl-dom2.ogg",
+                  },
+                ],
+              }),
               // Two etymologies, one headword: one entry, one page.
               line("pies", "noun", [{ glosses: ["dog"] }], {
                 etymology_number: 1,
@@ -90,6 +105,14 @@ describe("importWiktextract", () => {
             source: "https://commons.wikimedia.org/wiki/File:Pl-kot.ogg",
           },
         ]);
+        // Both formats of the first, though one names its file another way.
+        assert.deepStrictEqual(
+          lookup("dom")[0]!.pron?.audio?.map((a) => a.source),
+          [
+            "https://commons.wikimedia.org/wiki/File:Pl-dom.ogg",
+            "https://commons.wikimedia.org/wiki/File:Pl-dom.ogg",
+          ],
+        );
         // The meaning was copied from `kot`, through `kotek`: both pages it was read from.
         const koteczek = lookup("koteczek")[0]!;
         assert.deepStrictEqual(
