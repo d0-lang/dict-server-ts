@@ -246,9 +246,13 @@ const splitConjunction = (
 /**
  * The context word is a content word, or an elided word written onto one
  * (`l'encontre` in `va ainsi à l'encontre de`, `l'air` in `a toujours l'air`).
+ * Not when only its elided word stands for the phrase's `word`, as a
+ * contraction: in `sta succedendo all'economia`, `all'` is the `a` of
+ * `stare a`, and `economia` no word of it.
  */
-const isContent = (m: Matcher, token: Token): boolean => {
+const isContent = (m: Matcher, token: Token, word: string): boolean => {
   if (m.info(token.key, token.caseClass).content) return true;
+  if (token.key !== word && m.contracted(token.key) === word) return false;
   const host = elidedHost(m.elision, token.key);
   return host !== undefined && m.info(host).content;
 };
@@ -571,7 +575,9 @@ const placeWords = (
       // reflexive pronoun (`sich` of `sich freuen`: `freue mich`).
       const onlyReflexive = rest.every((p) => isReflexiveSlot(m, phrase, p));
       if (
-        !at.some((i) => isContent(m, m.tokens[i]!)) &&
+        !at.some((i, k) =>
+          isContent(m, m.tokens[i]!, phrase.tokens[rest[k]!]!),
+        ) &&
         !at.every((i) => m.reflexiveParticles.has(m.tokens[i]!.key)) &&
         !onlyReflexive
       ) {

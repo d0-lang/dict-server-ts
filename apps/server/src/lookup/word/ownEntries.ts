@@ -1,6 +1,6 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
-import type { LookupResult } from "../common/entries.ts";
+import { isArchaic, type LookupResult } from "../common/entries.ts";
 import { findEntriesWithCompounds } from "./compounds/lookup.ts";
 import { compoundRules } from "./compounds/split.ts";
 import { elidedResult } from "./elision.ts";
@@ -30,18 +30,61 @@ export const ownEntries = (
     compoundRules(language),
     capitals,
   );
+  const negated = negatedResult(
+    db,
+    language.negationPrefix,
+    word,
+    found,
+    (rest) => ownEntries(db, language, rest, capitals),
+  );
   const whole =
-    negatedResult(db, language.negationPrefix, word, found, (rest) =>
-      ownEntries(db, language, rest, capitals),
-    ) ??
+    (negated !== undefined ? archaicLast(negated) : undefined) ??
     katakanaResult(language.katakanaWords, word, found, (spelling) =>
       ownEntries(db, language, spelling, capitals),
     ) ??
     found;
   if (!language.elision) return whole;
-  return (
-    elidedResult(db, word, whole, (host) =>
-      ownEntries(db, language, host, capitals),
-    ) ?? whole
+  const elided = elidedResult(db, word, whole, (host) =>
+    ownEntries(db, language, host, capitals),
   );
+  return elided === undefined ? whole : archaicLast(elided);
+};
+
+/**
+ * A split word's result with its archaic entries after all the others, each
+ * still in its segment: `d'enfoirés` gives `enfoiré`, then `d'`, then
+ * archaic `enfoirer`, which the host's own lookup put last of its entries,
+ * so before the `d'`. Only where a word in use shares the segment: archaic
+ * `ensuivre` alone keeps `S'ensuivent`'s host the main segment.
+ */
+const archaicLast = (result: LookupResult): LookupResult => {
+  const { entries, segments } = result;
+  if (segments === undefined) return result;
+  const moves = new Set(
+    segments.flatMap((segment) => {
+      const own = segment.entries ?? [];
+      return own.some((i) => !isArchaic(entries[i]!))
+        ? own.filter((i) => isArchaic(entries[i]!))
+        : [];
+    }),
+  );
+  if (moves.size === 0) return result;
+  const order = [
+    ...entries.keys().filter((i) => !moves.has(i)),
+    ...entries.keys().filter((i) => moves.has(i)),
+  ];
+  const moved = new Map(order.map((i, k) => [i, k]));
+  return {
+    entries: order.map((i) => entries[i]!),
+    segments: segments.map((segment) =>
+      segment.entries === undefined
+        ? segment
+        : {
+            ...segment,
+            entries: segment.entries
+              .map((i) => moved.get(i)!)
+              .sort((a, b) => a - b),
+          },
+    ),
+  };
 };

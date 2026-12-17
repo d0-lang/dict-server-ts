@@ -600,6 +600,20 @@ export const loadEntries = (
   });
 };
 
+/** Entries by id, each with what the form is in its grammar (`formGrammar`). */
+const loadWithGrammar = (
+  db: DictionaryDb,
+  rows: ReadonlyArray<{ readonly id: number; readonly grammar: string | null }>,
+): ReadonlyArray<LookupEntry> =>
+  loadEntries(
+    db,
+    rows.map((row) => row.id),
+  ).map((entry, i) => {
+    const grammar = rows[i]!.grammar;
+    if (grammar === null) return entry;
+    return sameEntry(entry, { ...entry, formGrammar: grammar });
+  });
+
 /**
  * All entries a surface word resolves to (deinflection included), ranked by
  * `rankedIds`. `abbreviations: false` leaves out `bzw` -> `bzw.` rows, for
@@ -607,6 +621,7 @@ export const loadEntries = (
  * inside a sentence, not at its start; `capitalNext`: and the next word is
  * capitalised too; `nominalized`: and the word before is a nominalizer.
  * Each entry carries what the form is in its grammar (`formGrammar`).
+ * Archaic words the form is also a form of are `archaicEntries`.
  */
 export const findEntriesByForm = (
   db: DictionaryDb,
@@ -616,50 +631,39 @@ export const findEntriesByForm = (
     capitalInside = false,
     capitalNext = false,
     nominalized = false,
-    archaic = false,
   }: {
     readonly abbreviations?: boolean;
     readonly capitalInside?: boolean;
     readonly capitalNext?: boolean;
     readonly nominalized?: boolean;
-    /**
-     * With the archaic words the form is also a form of (`archaic_forms`),
-     * last: only for the clicked word itself, never a part of a compound or
-     * of a phrase, which the sentence features read.
-     */
-    readonly archaic?: boolean;
   } = {},
-): ReadonlyArray<LookupEntry> => {
-  const rows = rankedIds(
-    db,
-    lookupKey(word),
-    caseClass(cleanWord(word)),
-    abbreviations,
-    capitalInside,
-    capitalNext,
-    nominalized,
-  );
-  const load = (
-    rows: ReadonlyArray<{
-      readonly id: number;
-      readonly grammar: string | null;
-    }>,
-  ) =>
-    loadEntries(
+): ReadonlyArray<LookupEntry> =>
+  dropRedundantSynonyms(
+    loadWithGrammar(
       db,
-      rows.map((row) => row.id),
-    ).map((entry, i) => {
-      const grammar = rows[i]!.grammar;
-      if (grammar === null) return entry;
-      return sameEntry(entry, { ...entry, formGrammar: grammar });
-    });
-  // Archaic words after the others, which they don't make redundant: a
-  // living synonym of one stays.
-  return [
-    ...dropRedundantSynonyms(load(rows)),
-    ...(archaic ? load(archaicRows(db, lookupKey(word))) : []),
-  ];
-};
+      rankedIds(
+        db,
+        lookupKey(word),
+        caseClass(cleanWord(word)),
+        abbreviations,
+        capitalInside,
+        capitalNext,
+        nominalized,
+      ),
+    ),
+  );
+
+/**
+ * The archaic words `word` is also a form of (`archaic_forms`), which go
+ * after the words in use (`findEntriesByForm`) and don't make a living
+ * synonym of theirs redundant. Only for the clicked word itself, never a
+ * part of a compound or of a phrase, which the sentence features read.
+ */
+export const archaicEntries = (
+  db: DictionaryDb,
+  word: string,
+): ReadonlyArray<LookupEntry> =>
+  loadWithGrammar(db, archaicRows(db, lookupKey(word)));
 
 /** How the word as sent splits into parts; see `segments` in the protocol. */
 export type Segment = {

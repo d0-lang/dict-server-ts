@@ -1,6 +1,11 @@
 import { assert, describe, it } from "@effect/vitest";
 import { lookupWord } from "../lookup.ts";
-import { languageOf, lemmas } from "../testing/dictionary.ts";
+import {
+  dictionary,
+  languageOf,
+  lemmas,
+  withArchaicForms,
+} from "../testing/dictionary.ts";
 import { french } from "../testing/french.ts";
 
 describe("elision", () => {
@@ -22,6 +27,35 @@ describe("elision", () => {
     assert.deepStrictEqual(lemmas(french, "fr_en", "L'Europe"), [
       "Europe",
       "le",
+    ]);
+  });
+
+  it("puts the host's archaic words after the elided word", () => {
+    const db = withArchaicForms(
+      dictionary([
+        ["de", "ADP", ["d'"], ["of"]],
+        ["enfoiré", "NOUN", ["enfoirés"], ["jerk"]],
+        ["enfoirer", "VERB", [], ["to dung"], "", "Style=Arch"],
+      ]),
+      [["enfoirés", "enfoirer"]],
+    );
+    const result = lookupWord(db, languageOf("fr_en"), "d'enfoirés");
+    assert.deepStrictEqual(
+      result.entries.map((entry) => entry.lemma),
+      ["enfoiré", "de", "enfoirer"],
+    );
+    assert.deepStrictEqual(result.segments, [
+      { text: "d'", entries: [1] },
+      { text: "enfoirés", entries: [0, 2] },
+    ]);
+    // A host with only archaic words stays first.
+    const alone = dictionary([
+      ["se", "PRON", ["s'"], ["oneself"]],
+      ["ensuivre", "VERB", ["ensuivent"], ["to follow"], "", "Style=Arch"],
+    ]);
+    assert.deepStrictEqual(lemmas(alone, "fr_en", "s'ensuivent"), [
+      "ensuivre",
+      "se",
     ]);
   });
 

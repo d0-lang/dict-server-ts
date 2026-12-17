@@ -2,6 +2,7 @@ import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { CaseClass } from "@dict/core/schema";
 import {
+  archaicEntries,
   findEntriesByForm,
   type LookupEntry,
   type LookupResult,
@@ -45,7 +46,9 @@ export const surfaceSlices = (
  * the content-word entries of its parts in reading order: `Gemüsefonds` gives
  * `Gemüse` then `Fond`, with a segment per part (and per linking element).
  * The parts take the word's capitalisation, so a noun compound ranks the noun
- * readings of its parts first.
+ * readings of its parts first. Archaic words the form is also a form of
+ * (`archaicEntries`) come after its entries in use, and stand alone only when
+ * it doesn't split.
  */
 export const findEntriesWithCompounds = (
   db: DictionaryDb,
@@ -57,8 +60,27 @@ export const findEntriesWithCompounds = (
     readonly nominalized?: boolean;
   } = {},
 ): LookupResult => {
-  const direct = findEntriesByForm(db, word, { ...capitals, archaic: true });
-  if (direct.length > 0 || rules === undefined) return { entries: direct };
+  const direct = findEntriesByForm(db, word, capitals);
+  const archaic = archaicEntries(db, word);
+  if (direct.length > 0 || rules === undefined) {
+    return { entries: [...direct, ...archaic] };
+  }
+  // A word whose entries are all archaic still splits, when each of its
+  // parts is a word in use.
+  const split = splitEntries(db, word, rules, archaic.length > 0);
+  return split.entries.length > 0 ? split : { entries: archaic };
+};
+
+/**
+ * A word with no entry in use: a name's genitive, or its compound parts;
+ * with `everyPart`, only a split whose parts all have entries.
+ */
+const splitEntries = (
+  db: DictionaryDb,
+  word: string,
+  rules: CompoundRules,
+  everyPart: boolean,
+): LookupResult => {
   // Tables don't list a name's genitive (`Dortmunds`), which would split
   // into nonsense (`Dort` + `Mund`).
   const capital = caseClass(cleanWord(word)) !== CaseClass.Lower;
@@ -69,8 +91,17 @@ export const findEntriesWithCompounds = (
     }).filter((entry) => entry.pos === "PROPN");
     if (names.length > 0) return { entries: names };
   }
-  return compoundEntries(db, word, rules);
+  const split = compoundSplit(db, word, rules);
+  return split === undefined ||
+    (everyPart && split.perPart.some((entries) => entries.length === 0))
+    ? { entries: [] }
+    : compoundResult(word, split.pieces, split.perPart);
 };
+
+const compoundSplit = (db: DictionaryDb, word: string, rules: CompoundRules) =>
+  rules.stemEndings === undefined
+    ? wordCompound(db, word, rules)
+    : stemCompound(db, word, rules);
 
 /**
  * The parts of `word` as a compound, with their entries and segments, whether
@@ -83,10 +114,7 @@ export const compoundEntries = (
   word: string,
   rules: CompoundRules,
 ): LookupResult => {
-  const split =
-    rules.stemEndings === undefined
-      ? wordCompound(db, word, rules)
-      : stemCompound(db, word, rules);
+  const split = compoundSplit(db, word, rules);
   return split === undefined
     ? { entries: [] }
     : compoundResult(word, split.pieces, split.perPart);
