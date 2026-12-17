@@ -29,6 +29,10 @@ export const FEATURES = {
   Participle: ["PresAct", "PresPass", "PastAct", "PastPass", "Semi", "Conv"],
   // Not UD's: a noun made from a verb for who does it (Latvian `-tājs`).
   Derivation: ["Agent"],
+  // UD's `Style=Arch`: a word whose every sense Wiktionary labels archaic
+  // (Polish `tuszyć` "to hope"). Lookups show it after the living words
+  // that share its form (`tuszę`, also `tusza`).
+  Style: ["Arch"],
 } as const;
 
 export type FeatureName = keyof typeof FEATURES;
@@ -61,6 +65,7 @@ export const FEATURE_LABELS: Readonly<Record<string, string>> = {
   Semi: "semi ptcp",
   Conv: "conv",
   Agent: "agent",
+  Arch: "archaic",
 };
 
 /**

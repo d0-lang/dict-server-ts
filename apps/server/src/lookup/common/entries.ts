@@ -392,9 +392,24 @@ const byWordFrequency = (
 };
 
 /**
+ * The archaic words a form is also a form of (`archaic_forms`), which go
+ * after every word in use: `tuszę` gives `tusza` "carcass", then `tuszyć`
+ * "to hope".
+ */
+const archaicRows = (
+  db: DictionaryDb,
+  key: string,
+): ReadonlyArray<{ readonly id: number; readonly grammar: string | null }> =>
+  db.$client
+    .query<{ id: number; grammar: string | null }, [string]>(
+      "SELECT entry_id AS id, grammar FROM archaic_forms WHERE form = ? ORDER BY entry_id",
+    )
+    .all(key);
+
+/**
  * Entry ids for a normalized form, with what the form is in each one's
  * grammar, best first: `rankedRows`, then, with
- * word counts, by how common the words are.
+ * word counts, by how common the words are; archaic words last.
  */
 const rankedIds = (
   db: DictionaryDb,
@@ -417,7 +432,9 @@ const rankedIds = (
       capitalNext,
       nominalized,
     ),
-  ).map(({ id, grammar }) => ({ id, grammar }));
+  )
+    .map(({ id, grammar }) => ({ id, grammar }))
+    .concat(archaicRows(db, key));
 
 /** `entries.source_pos` of entries for what a character means (`LookupEntry.characterMeaning`). */
 export const CHARACTER_MEANING: ReadonlySet<string> = new Set([

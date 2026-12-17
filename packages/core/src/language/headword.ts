@@ -8,7 +8,7 @@ export const Headword = doc(
         Schema.Array(FeatureName),
         "Grammar features shown as labels next to the headword (`f`, `anim`, `pf`), in this order. Features an article already shows are left out.",
       ),
-      ["Gender", "Animacy", "Aspect", "Number"],
+      ["Gender", "Animacy", "Aspect", "Number", "Style"],
     ),
     labelSpellings: orDefault(
       doc(

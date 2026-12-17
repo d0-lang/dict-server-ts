@@ -542,5 +542,5 @@ endings = ["es", "ei", "i", "ē", "ēm", "ēs"]
 # Spelled words say what they are, before the gender: `vn`, the participle's
 # ending, `deb`, `-tājs`, `dim`. Participles go by their ending, which is how
 # a learner meets them (`-ot`, not "converb"); labels.toml says what each does.
-labels = ["VerbForm", "Participle", "Mood", "Derivation", "Degree", "Gender", "Number"]
+labels = ["VerbForm", "Participle", "Mood", "Derivation", "Degree", "Gender", "Number", "Style"]
 labelSpellings = { PresAct = "-ošs", PresPass = "-ams", PastAct = "-is", PastPass = "-ts", Semi = "-dams", Conv = "-ot", Agent = "-tājs" }

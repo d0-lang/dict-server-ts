@@ -85,6 +85,10 @@ name = "diminutive"
 [deb]
 name = "debitive"
 
+[archaic]
+name = "archaic"
+text = "Wiktionary marks every sense of this word archaic: you meet it in older or literary texts. A word in use today with the same form comes first."
+
 # The parts of a form's case label (`dat sg`, `dat`), which `explainFormLabel`
 # names from these: "dative singular".
 

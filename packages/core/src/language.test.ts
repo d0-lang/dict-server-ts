@@ -79,7 +79,7 @@ describe("language records", () => {
     assert.isUndefined(language.compounds);
     assert.strictEqual(language.elision, false);
     assert.deepStrictEqual(language.headword, {
-      labels: ["Gender", "Animacy", "Aspect", "Number"],
+      labels: ["Gender", "Animacy", "Aspect", "Number", "Style"],
       labelSpellings: {},
       otherSpellings: false,
     });

@@ -18,7 +18,8 @@
       "Semi",
       "Conv"
     ],
-    "Derivation": ["Agent"]
+    "Derivation": ["Agent"],
+    "Style": ["Arch"]
   },
   "pos": ["NOUN", "VERB"],
   "tags": {
@@ -58,6 +59,7 @@
     "PastPass": "past pass ptcp",
     "Semi": "semi ptcp",
     "Conv": "conv",
-    "Agent": "agent"
+    "Agent": "agent",
+    "Arch": "archaic"
   }
 }

@@ -655,7 +655,8 @@
                   "Degree",
                   "Mood",
                   "Participle",
-                  "Derivation"
+                  "Derivation",
+                  "Style"
                 ]
               },
               {
@@ -1720,7 +1721,8 @@
               "Degree",
               "Mood",
               "Participle",
-              "Derivation"
+              "Derivation",
+              "Style"
             ]
           },
           "description": "Grammar features shown as labels next to the headword (`f`, `anim`, `pf`), in this order. Features an article already shows are left out."

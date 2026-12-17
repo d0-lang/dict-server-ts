@@ -29,6 +29,7 @@ import {
 import { replaceNumerals } from "./passes/numerals.ts";
 import {
   restoreHistoricalEntries,
+  keepReachedArchaicForms,
   takeSharedSpellings,
   writeOutOfUseEntries,
   yieldToOtherEntries,
@@ -281,8 +282,9 @@ export const makeWriter = (
       addAbbreviations(ctx);
       store.writeFormGrammar();
       addLetterVariants(ctx);
-      takeSharedSpellings(store);
+      takeSharedSpellings(store, rules.analyzed ?? false);
       dropUnreachedEntries(ctx);
+      keepReachedArchaicForms(store);
     })();
     // Once no form or entry is dropped any more.
     resolveSee(ctx);
