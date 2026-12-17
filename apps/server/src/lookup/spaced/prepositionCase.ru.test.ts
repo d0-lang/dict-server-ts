@@ -65,11 +65,10 @@ describe("case labels", () => {
       ["m", "anim", "gen sg"],
     );
     // Where the preposition takes the accusative, a number decides the case
-    // (`в 2 дома` is gen sg): the nominative and genitive stay too.
+    // (`в 2 дома` is gen sg): the genitive stays too.
     assert.deepStrictEqual(labels("дом", "дома", "Он вошёл в 2 дома."), [
       "m",
       "inan",
-      "nom pl",
       "gen sg",
       "acc pl",
     ]);

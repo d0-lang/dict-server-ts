@@ -110,18 +110,18 @@ export const narrowedByPreposition = (
   );
   if (at === undefined) return result;
   const taken = new Set(takes(db, numbers, tokens, at));
-  // After such a number, the noun may be in any case the number puts it in.
-  const { nominative, genitive, accusative } = language.formGrammar.cases;
+  // After such a number, the noun may be in the genitive too: the accusative
+  // and the genitive cover what each language puts it in.
+  const { genitive, accusative } = language.formGrammar.cases;
   if (
     accusative !== undefined &&
+    genitive !== undefined &&
     taken.has(accusative) &&
     tokens
       .slice(at + 1, clicked[0])
       .some((token) => DIGITS.test(token.key) && decidesCase(token.key))
   ) {
-    for (const added of [nominative, genitive]) {
-      if (added !== undefined) taken.add(added);
-    }
+    taken.add(genitive);
   }
   const narrow = (grammar: string): string => {
     const readings = parseReadings(grammar, numbers);
