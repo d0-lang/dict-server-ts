@@ -588,6 +588,15 @@ describe("importWiktextract", () => {
                 contraction("contraction of da + la", "da"),
               ]),
               line("DA", "noun", [{ glosses: ["an initialism"] }]),
+              // Two pages of one word that spell the lemma differently: both.
+              line("nel", "contraction", [
+                contraction("contraction of in + il", "in"),
+              ]),
+              line("Nel", "contraction", [
+                contraction("contraction of In + il", "In"),
+              ]),
+              line("in", "prep", [{ glosses: ["in"] }]),
+              line("In", "noun", [{ glosses: ["indium"] }]),
             ].join("\n"),
           ),
         );
@@ -597,6 +606,7 @@ describe("importWiktextract", () => {
 
         assert.deepStrictEqual(lemmas(db, "al"), ["a/ADP", "il/DET"]);
         assert.deepStrictEqual(lemmas(db, "dalla"), ["DA/NOUN"]);
+        assert.deepStrictEqual(lemmas(db, "nel"), ["in/ADP", "In/NOUN"]);
       }).pipe(Effect.scoped),
   );
 

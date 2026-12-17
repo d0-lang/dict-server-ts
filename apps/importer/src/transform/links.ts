@@ -4,7 +4,10 @@ import type { FormOfLink } from "./types.ts";
 const weakness = (link: FormOfLink): number =>
   (link.pointer ? 1 : 0) + (link.marked ? 1 : 0);
 
-/** One link per form and lemma; the strongest link to the same word wins. */
+/**
+ * One link per form and lemma; the strongest link to the same word wins. Two
+ * as strong that spell the lemma differently keep no spelling (`written`).
+ */
 export const dedupeLinks = (links: ReadonlyArray<FormOfLink>) => {
   if (links.length < 2) return links;
   const byKey = new Map<string, FormOfLink>();
@@ -18,11 +21,16 @@ export const dedupeLinks = (links: ReadonlyArray<FormOfLink>) => {
     // The kept link takes the other's meaning (`short for X: …`) if it has none.
     const [kept, other] =
       weakness(link) < weakness(seen) ? [link, seen] : [seen, link];
-    byKey.set(
-      k,
+    const { written, ...rest } =
       kept.gloss === undefined && other.gloss !== undefined
         ? { ...kept, gloss: other.gloss }
-        : kept,
+        : kept;
+    byKey.set(
+      k,
+      written === undefined ||
+        (weakness(link) === weakness(seen) && other.written !== written)
+        ? rest
+        : { ...rest, written },
     );
   }
   return [...byKey.values()];
