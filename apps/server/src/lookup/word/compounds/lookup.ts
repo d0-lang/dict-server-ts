@@ -65,16 +65,21 @@ export const findEntriesWithCompounds = (
   if (direct.length > 0 || rules === undefined) {
     return { entries: [...direct, ...archaic] };
   }
-  // A word whose entries are all archaic still splits: the parts are in use.
-  const split = splitEntries(db, word, rules);
+  // A word whose entries are all archaic still splits, when each of its
+  // parts is a word in use.
+  const split = splitEntries(db, word, rules, archaic.length > 0);
   return split.entries.length > 0 ? split : { entries: archaic };
 };
 
-/** A word with no entry in use: a name's genitive, or its compound parts. */
+/**
+ * A word with no entry in use: a name's genitive, or its compound parts;
+ * with `everyPart`, only a split whose parts all have entries.
+ */
 const splitEntries = (
   db: DictionaryDb,
   word: string,
   rules: CompoundRules,
+  everyPart: boolean,
 ): LookupResult => {
   // Tables don't list a name's genitive (`Dortmunds`), which would split
   // into nonsense (`Dort` + `Mund`).
@@ -86,8 +91,17 @@ const splitEntries = (
     }).filter((entry) => entry.pos === "PROPN");
     if (names.length > 0) return { entries: names };
   }
-  return compoundEntries(db, word, rules);
+  const split = compoundSplit(db, word, rules);
+  return split === undefined ||
+    (everyPart && split.perPart.some((entries) => entries.length === 0))
+    ? { entries: [] }
+    : compoundResult(word, split.pieces, split.perPart);
 };
+
+const compoundSplit = (db: DictionaryDb, word: string, rules: CompoundRules) =>
+  rules.stemEndings === undefined
+    ? wordCompound(db, word, rules)
+    : stemCompound(db, word, rules);
 
 /**
  * The parts of `word` as a compound, with their entries and segments, whether
@@ -100,10 +114,7 @@ export const compoundEntries = (
   word: string,
   rules: CompoundRules,
 ): LookupResult => {
-  const split =
-    rules.stemEndings === undefined
-      ? wordCompound(db, word, rules)
-      : stemCompound(db, word, rules);
+  const split = compoundSplit(db, word, rules);
   return split === undefined
     ? { entries: [] }
     : compoundResult(word, split.pieces, split.perPart);

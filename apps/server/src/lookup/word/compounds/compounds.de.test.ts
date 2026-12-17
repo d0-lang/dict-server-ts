@@ -53,6 +53,18 @@ describe("segments", () => {
     );
     // One that doesn't split keeps them.
     assert.deepStrictEqual(lemmas(db, "de_en", "Altworte"), ["Altwort"]);
+    // So does one with a part that is no word in use: `abc` is a
+    // preposition, and the lowercase word no acronym `ABC`.
+    const partless = withArchaicForms(
+      dictionary([
+        ["abc", "ADP"],
+        ["ABC", "NOUN"],
+        ["Baum", "NOUN"],
+        ["Altwort", "NOUN", [], ["(old)"], "", "Style=Arch"],
+      ]),
+      [["abcbaum", "Altwort"]],
+    );
+    assert.deepStrictEqual(lemmas(partless, "de_en", "abcbaum"), ["Altwort"]);
   });
 
   it("reads a modifier as a noun with a linker before a verb", () => {
