@@ -284,7 +284,7 @@ export const makeWriter = (
       addLetterVariants(ctx);
       takeSharedSpellings(store, rules.analyzed ?? false);
       dropUnreachedEntries(ctx);
-      keepReachedArchaicForms(store);
+      keepReachedArchaicForms(store, ctx.optionalLetters);
     })();
     // Once no form or entry is dropped any more.
     resolveSee(ctx);

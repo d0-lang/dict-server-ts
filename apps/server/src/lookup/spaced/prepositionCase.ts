@@ -30,6 +30,15 @@ const MAX_BETWEEN = 2;
 const DIGITS = /^\p{Nd}+$/u;
 
 /**
+ * A number in digits that puts the noun after it in the genitive where the
+ * preposition asks for the accusative (`na 5 ludzi`, `за 2 недели`): any
+ * but one ending in 1 (not 11), which agrees (`na 21 dzień`), and a year,
+ * an ordinal, which agrees too (`w 1581 roku`, `на 2017 рік`).
+ */
+const governsGenitive = (digits: string): boolean =>
+  digits.length !== 4 && !(/1$/u.test(digits) && !/11$/u.test(digits));
+
+/**
  * Where a preposition (`isPreposition`) stands before word `at`: right
  * before it, or with `past`, before at most `MAX_BETWEEN` words that can be
  * adjectives, determiners or numbers (`у моего брата`, `у его брата`: `его`
@@ -99,7 +108,18 @@ export const narrowedByPreposition = (
     true,
   );
   if (at === undefined) return result;
-  const taken = takes(db, numbers, tokens, at);
+  const taken = new Set(takes(db, numbers, tokens, at));
+  const { accusative, genitive } = language.formGrammar.cases;
+  if (
+    accusative !== undefined &&
+    genitive !== undefined &&
+    taken.has(accusative) &&
+    tokens
+      .slice(at + 1, clicked[0])
+      .some((token) => DIGITS.test(token.key) && governsGenitive(token.key))
+  ) {
+    taken.add(genitive);
+  }
   const narrow = (grammar: string): string => {
     const readings = parseReadings(grammar, numbers);
     const kept = readings.filter(

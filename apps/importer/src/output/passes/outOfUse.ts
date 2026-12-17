@@ -26,9 +26,19 @@ export const restoreHistoricalEntries = (
   })();
 };
 
-/** An archaic entry's grammar, with `Style=Arch` (`tuszyć` "to hope"). */
-const archaic = (entry: ImportEntry): ImportEntry =>
-  entry.archaicOnly === true
+/** The lines of one entry: what `writeEntry` merges, before `Style=Arch`. */
+const lineKey = (entry: ImportEntry) =>
+  `${entry.lemma}\u0000${entry.sourcePos}\u0000${entry.etymology}\u0000${entry.features ?? ""}`;
+
+/**
+ * An archaic entry's grammar, with `Style=Arch` (`tuszyć` "to hope"), unless
+ * an obsolete line of the same entry (`obsolete`) makes it an obsolete one.
+ */
+const archaic = (
+  entry: ImportEntry,
+  obsolete: ReadonlySet<string>,
+): ImportEntry =>
+  entry.archaicOnly === true && !obsolete.has(lineKey(entry))
     ? {
         ...entry,
         features: formatFeatures({
@@ -59,6 +69,11 @@ export const writeOutOfUseEntries = (store: EntryStore, later: Later) => {
         ...spelledWords.filter((entry) => entry.formsOnly !== true),
       ].map((entry) => lookupKey(entry.lemma)),
     );
+    const obsolete = new Set(
+      outOfUseEntries
+        .filter((entry) => entry.archaicOnly !== true)
+        .map(lineKey),
+    );
     // Sorted before any is written, so lines of one old word stay together.
     for (const entry of outOfUseEntries) {
       const verb = entry.reflexiveOf;
@@ -72,7 +87,7 @@ export const writeOutOfUseEntries = (store: EntryStore, later: Later) => {
         !spelled.has(lookupKey(entry.lemma)) &&
         !(entry.archaicOnly === true && entry.lemma.includes(" "))
       ) {
-        written.push(archaic(entry));
+        written.push(archaic(entry, obsolete));
       }
     }
     const last = lastId();
@@ -180,12 +195,26 @@ export const takeSharedSpellings = (store: EntryStore, analyzed: boolean) => {
  * the forms these reach anyway, nor a word in use spelled so: `luego` is not
  * also archaic `logar`, `Wetter` not `wett`, and a grammar-file word not
  * Russian's archaic `оне́` "they", which Wiktionary's shared pronoun table
- * gives `я` and `меня`.
+ * gives `я` and `меня`. Each form is also found with its optional letters
+ * written plainly, as `addLetterVariants` does for `forms` (`пёк`, `пек`).
  */
-export const keepReachedArchaicForms = (store: EntryStore) =>
-  store.sqlite.run(
+export const keepReachedArchaicForms = (
+  store: EntryStore,
+  optionalLetters: ReadonlyArray<readonly [string, string]>,
+) => {
+  const { sqlite } = store;
+  for (const [letter, plain] of optionalLetters) {
+    sqlite.run(
+      `INSERT OR IGNORE INTO archaic_forms (form, entry_id, grammar)
+       SELECT replace(form, ?1, ?2), entry_id, grammar FROM archaic_forms
+       WHERE instr(form, ?1) > 0`,
+      [letter, plain],
+    );
+  }
+  sqlite.run(
     `DELETE FROM archaic_forms
      WHERE entry_id NOT IN (SELECT id FROM entries)
        OR (form, entry_id) IN (SELECT form, entry_id FROM forms)
        OR form IN (SELECT form FROM forms WHERE source = ${FormSource.Lemma})`,
   );
+};

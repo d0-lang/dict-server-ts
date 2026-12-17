@@ -64,6 +64,14 @@ describe("case labels", () => {
       labels("брат", "брата", "У его брата есть машина."),
       ["m", "anim", "gen sg"],
     );
+    // A number from 2 up puts the noun in the genitive where the preposition
+    // asks for the accusative.
+    assert.deepStrictEqual(labels("дом", "дома", "Он вошёл в 2 дома."), [
+      "m",
+      "inan",
+      "gen sg",
+      "acc pl",
+    ]);
     // A preposition that takes none of the form's cases leaves them all.
     assert.deepStrictEqual(labels("дом", "дома", "Иду к дома."), [
       "m",

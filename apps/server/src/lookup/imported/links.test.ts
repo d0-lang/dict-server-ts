@@ -213,6 +213,9 @@ describe("importWiktextract", () => {
               [sense("to hope", "archaic")],
               ["tuszę", "tuszysz"],
             ),
+            // an archaic line and an obsolete one of a word are one obsolete entry
+            line("wżdy", "adv", [sense("yet", "archaic")]),
+            line("wżdy", "adv", [sense("always", "obsolete")]),
           ].join("\n"),
         ),
       );
@@ -253,6 +256,11 @@ describe("importWiktextract", () => {
         ),
         [{ form: "tuszysz" }, { form: "tuszyć" }],
       );
+      assert.deepStrictEqual(
+        rows("SELECT features FROM entries WHERE lemma = 'wżdy'"),
+        [{ features: null }],
+      );
+      assert.deepStrictEqual(senses("wżdy"), [["wżdy", "yet", "always"]]);
       // an obsolete word still gives way (`sędziego` above), and the old
       // `dwa` "a pair" stays out of `archaic_forms`
       assert.deepStrictEqual(
