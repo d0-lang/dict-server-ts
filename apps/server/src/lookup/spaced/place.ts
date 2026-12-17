@@ -1,5 +1,6 @@
 import {
   dropLiteralPointers,
+  isArchaic,
   loadEntries,
   type LookupEntry,
   type LookupResult,
@@ -111,21 +112,31 @@ export const placeHits = (
       : { ...own, entries: own.entries.map(label) };
   }
 
+  // The own entries not shown first, in their order; an archaic word's after
+  // the hits shown last too, after every word in use.
   const shown = new Set(first.map(entryId));
+  const kept = own.entries.flatMap((entry, i) =>
+    shown.has(entryId(entry)) ? [] : [{ entry, i }],
+  );
+  const living = kept.filter(({ entry }) => !isArchaic(entry));
+  const archaic = kept.filter(({ entry }) => isArchaic(entry));
   const moved = new Map<number, number>();
-  const rest = own.entries
-    .filter((entry, i) => {
-      if (shown.has(entryId(entry))) return false;
-      moved.set(i, first.length + moved.size);
-      return true;
-    })
-    .map((entry) => {
-      const match = afterMatch.get(entryId(entry));
-      const matched = match === undefined ? entry : { ...entry, match };
-      return label === undefined ? matched : label(matched);
-    });
+  living.forEach(({ i }, k) => moved.set(i, first.length + k));
+  archaic.forEach(({ i }, k) =>
+    moved.set(i, first.length + living.length + last.length + k),
+  );
+  const finish = (entry: LookupEntry): LookupEntry => {
+    const match = afterMatch.get(entryId(entry));
+    const matched = match === undefined ? entry : { ...entry, match };
+    return label === undefined ? matched : label(matched);
+  };
   return {
-    entries: [...first, ...rest, ...last],
+    entries: [
+      ...first,
+      ...living.map(({ entry }) => finish(entry)),
+      ...last,
+      ...archaic.map(({ entry }) => finish(entry)),
+    ],
     ...(own.segments !== undefined
       ? { segments: reindexed(own.segments, moved) }
       : {}),

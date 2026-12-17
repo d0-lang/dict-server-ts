@@ -391,6 +391,44 @@ const byWordFrequency = (
   return out;
 };
 
+/** The forms of each open file's `archaic_forms`, read once: a few hundred. */
+const archaicFormSets = new WeakMap<DictionaryDb, ReadonlySet<string>>();
+
+const archaicFormsOf = (db: DictionaryDb): ReadonlySet<string> => {
+  let forms = archaicFormSets.get(db);
+  if (forms === undefined) {
+    forms = new Set(
+      db.$client
+        .query<{ form: string }, []>("SELECT DISTINCT form FROM archaic_forms")
+        .all()
+        .map((row) => row.form),
+    );
+    archaicFormSets.set(db, forms);
+  }
+  return forms;
+};
+
+/**
+ * The archaic words a form is also a form of (`archaic_forms`), which go
+ * after every word in use: `tuszę` gives `tusza` "carcass", then `tuszyć`
+ * "to hope".
+ */
+const archaicRows = (
+  db: DictionaryDb,
+  key: string,
+): ReadonlyArray<{ readonly id: number; readonly grammar: string | null }> =>
+  archaicFormsOf(db).has(key)
+    ? db.$client
+        .query<{ id: number; grammar: string | null }, [string]>(
+          "SELECT entry_id AS id, grammar FROM archaic_forms WHERE form = ? ORDER BY entry_id",
+        )
+        .all(key)
+    : [];
+
+/** An archaic word's entry (`Style=Arch`), which lookups show last. */
+export const isArchaic = (entry: LookupEntry): boolean =>
+  entry.features?.split("|").includes("Style=Arch") === true;
+
 /**
  * Entry ids for a normalized form, with what the form is in each one's
  * grammar, best first: `rankedRows`, then, with
@@ -578,11 +616,18 @@ export const findEntriesByForm = (
     capitalInside = false,
     capitalNext = false,
     nominalized = false,
+    archaic = false,
   }: {
     readonly abbreviations?: boolean;
     readonly capitalInside?: boolean;
     readonly capitalNext?: boolean;
     readonly nominalized?: boolean;
+    /**
+     * With the archaic words the form is also a form of (`archaic_forms`),
+     * last: only for the clicked word itself, never a part of a compound or
+     * of a phrase, which the sentence features read.
+     */
+    readonly archaic?: boolean;
   } = {},
 ): ReadonlyArray<LookupEntry> => {
   const rows = rankedIds(
@@ -594,7 +639,12 @@ export const findEntriesByForm = (
     capitalNext,
     nominalized,
   );
-  return dropRedundantSynonyms(
+  const load = (
+    rows: ReadonlyArray<{
+      readonly id: number;
+      readonly grammar: string | null;
+    }>,
+  ) =>
     loadEntries(
       db,
       rows.map((row) => row.id),
@@ -602,8 +652,13 @@ export const findEntriesByForm = (
       const grammar = rows[i]!.grammar;
       if (grammar === null) return entry;
       return sameEntry(entry, { ...entry, formGrammar: grammar });
-    }),
-  );
+    });
+  // Archaic words after the others, which they don't make redundant: a
+  // living synonym of one stays.
+  return [
+    ...dropRedundantSynonyms(load(rows)),
+    ...(archaic ? load(archaicRows(db, lookupKey(word))) : []),
+  ];
 };
 
 /** How the word as sent splits into parts; see `segments` in the protocol. */

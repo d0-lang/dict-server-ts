@@ -179,9 +179,13 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     const update = sqlite.prepare(
       "UPDATE forms SET grammar = ?3 WHERE form = ?1 AND entry_id = ?2",
     );
+    const updateArchaic = sqlite.prepare(
+      "UPDATE archaic_forms SET grammar = ?3 WHERE form = ?1 AND entry_id = ?2",
+    );
     for (const [id, byForm] of formGrammar) {
       for (const [form, readings] of byForm) {
         update.run(form, id, readings.join(", "));
+        updateArchaic.run(form, id, readings.join(", "));
       }
     }
   };

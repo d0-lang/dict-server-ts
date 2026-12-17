@@ -16,7 +16,7 @@ import {
  * is stored as `PRAGMA user_version`. The constants here are mirrored in
  * `spec/dictionary/format.json` (checked by `format.test.ts`).
  */
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 /** Universal Dependencies part-of-speech tags (https://universaldependencies.org/u/pos/). */
 export const UD_POS = [
@@ -230,6 +230,23 @@ export const forms = sqliteTable(
 );
 
 /**
+ * Forms an archaic entry (`Style=Arch`) shares with a word in use, which
+ * only a lookup of the form reads, after the words in use: `tuszę` is
+ * `tusza` "carcass", then `tuszyć` "to hope". Phrases, separable verbs and
+ * the other sentence features never see them. Only for spaced languages.
+ */
+export const archaicForms = sqliteTable(
+  "archaic_forms",
+  {
+    form: text("form").notNull(),
+    entryId: integer("entry_id").notNull(),
+    /** As `forms.grammar`. */
+    grammar: text("grammar"),
+  },
+  (t) => [primaryKey({ columns: [t.form, t.entryId] })],
+);
+
+/**
  * How the dictionary's compounds read a modifier, from their etymologies
  * (`Rechtsform` is `Recht` + `-s-` + `Form`, so `rechts` reads `Recht`): one
  * row per compound and reading. A compound splitter orders a modifier's
@@ -289,6 +306,7 @@ export const schema = {
   senses,
   pronunciations,
   forms,
+  archaicForms,
   modifiers,
   oldSenses,
 };

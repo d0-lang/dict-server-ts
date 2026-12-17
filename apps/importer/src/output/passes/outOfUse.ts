@@ -1,3 +1,4 @@
+import { formatFeatures, parseFeatures } from "@dict/core/features";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import type { ImportEntry } from "../../transform/types.ts";
@@ -25,12 +26,35 @@ export const restoreHistoricalEntries = (
   })();
 };
 
+/** The lines of one entry: what `writeEntry` merges, before `Style=Arch`. */
+const lineKey = (entry: ImportEntry) =>
+  `${entry.lemma}\u0000${entry.sourcePos}\u0000${entry.etymology}\u0000${entry.features ?? ""}`;
+
+/**
+ * An archaic entry's grammar, with `Style=Arch` (`tuszyć` "to hope"), unless
+ * an obsolete line of the same entry (`obsolete`) makes it an obsolete one.
+ */
+const archaic = (
+  entry: ImportEntry,
+  obsolete: ReadonlySet<string>,
+): ImportEntry =>
+  entry.archaicOnly === true && !obsolete.has(lineKey(entry))
+    ? {
+        ...entry,
+        features: formatFeatures({
+          ...parseFeatures(entry.features),
+          Style: ["Arch"],
+        }),
+      }
+    : entry;
+
 /**
  * Write the out-of-use entries that are no part of another entry, whose
  * living senses replace their old ones. Not a reflexive whose bare verb has
  * an entry, nor an archaic phrase or reflexive, which sentences would newly
  * match, nor a word the importer spells itself. A line not written still gives its word's entry its table: one
- * word's lines may hold its forms on the old one (`administrować`).
+ * word's lines may hold its forms on the old one (`administrować`). An
+ * archaic entry is labelled so (`Style=Arch`).
  */
 export const writeOutOfUseEntries = (store: EntryStore, later: Later) => {
   const { sqlite, hasEntry, writeEntry, idOf, lastId, counts } = store;
@@ -45,6 +69,11 @@ export const writeOutOfUseEntries = (store: EntryStore, later: Later) => {
         ...spelledWords.filter((entry) => entry.formsOnly !== true),
       ].map((entry) => lookupKey(entry.lemma)),
     );
+    const obsolete = new Set(
+      outOfUseEntries
+        .filter((entry) => entry.archaicOnly !== true)
+        .map(lineKey),
+    );
     // Sorted before any is written, so lines of one old word stay together.
     for (const entry of outOfUseEntries) {
       const verb = entry.reflexiveOf;
@@ -58,7 +87,7 @@ export const writeOutOfUseEntries = (store: EntryStore, later: Later) => {
         !spelled.has(lookupKey(entry.lemma)) &&
         !(entry.archaicOnly === true && entry.lemma.includes(" "))
       ) {
-        written.push(entry);
+        written.push(archaic(entry, obsolete));
       }
     }
     const last = lastId();
@@ -80,7 +109,10 @@ export const writeOutOfUseEntries = (store: EntryStore, later: Later) => {
 /**
  * Once every form is in: out-of-use entries keep only those nothing else
  * has. Polish `na` shows only the preposition, not the obsolete
- * interjection, and `zwei` not the obsolete `zween`.
+ * interjection, and `zwei` not the obsolete `zween`. In a spaced language an
+ * archaic entry's go to `archaic_forms`, which only a lookup of the form
+ * reads, after the living words (`tuszę` is `tusza`, then archaic `tuszyć`
+ * "to hope"); an obsolete one's don't.
  *
  * An obsolete entry of a spaced language that keeps a form of its own marks
  * the shared ones `Spelled`, so phrase matching reads them as before
@@ -101,6 +133,10 @@ export const yieldToOtherEntries = (store: EntryStore, analyzed: boolean) => {
       )`);
     sqlite.run("CREATE INDEX temp.shared_rows ON shared (entry_id, form)");
     if (!analyzed) {
+      sqlite.run(
+        `INSERT OR IGNORE INTO archaic_forms (form, entry_id)
+         SELECT form, entry_id FROM shared WHERE archaic = 1`,
+      );
       sqlite.run(
         `UPDATE forms SET source = ${FormSource.Spelled}
          WHERE (form, entry_id) IN (
@@ -126,18 +162,59 @@ export const yieldToOtherEntries = (store: EntryStore, analyzed: boolean) => {
 /**
  * Out-of-use entries give up again what the spellings added last (`ёлка` ->
  * `елка`, an abbreviation without its period) made another entry's, or
- * their own of another's.
+ * their own of another's: an archaic one's to `archaic_forms`, as
+ * `yieldToOtherEntries` says.
  */
-export const takeSharedSpellings = (store: EntryStore) =>
-  store.sqlite.run(
-    `DELETE FROM forms WHERE (form, entry_id) IN (
-         SELECT own.form, own.entry_id
-         FROM out_of_use CROSS JOIN forms own ON own.entry_id = out_of_use.id
-         WHERE own.source <> ${FormSource.Spelled}
-           AND EXISTS (
-             SELECT 1 FROM forms other
-             WHERE other.form = own.form
-               AND other.entry_id NOT IN (SELECT id FROM out_of_use)
-           )
-       )`,
+export const takeSharedSpellings = (store: EntryStore, analyzed: boolean) => {
+  const { sqlite } = store;
+  sqlite.run(`CREATE TEMP TABLE taken AS
+    SELECT own.form AS form, own.entry_id AS entry_id, own.grammar AS grammar,
+      out_of_use.archaic AS archaic
+    FROM out_of_use CROSS JOIN forms own ON own.entry_id = out_of_use.id
+    WHERE own.source <> ${FormSource.Spelled}
+      AND EXISTS (
+        SELECT 1 FROM forms other
+        WHERE other.form = own.form
+          AND other.entry_id NOT IN (SELECT id FROM out_of_use)
+      )`);
+  if (!analyzed) {
+    sqlite.run(
+      `INSERT OR IGNORE INTO archaic_forms (form, entry_id, grammar)
+       SELECT form, entry_id, grammar FROM taken WHERE archaic = 1`,
+    );
+  }
+  sqlite.run(
+    "DELETE FROM forms WHERE (form, entry_id) IN (SELECT form, entry_id FROM taken)",
   );
+  sqlite.run("DROP TABLE taken");
+};
+
+/**
+ * Last: `archaic_forms` keeps the rows of archaic entries that are still in
+ * the file, reached by a form of their own (`tuszyć` by `tuszyć`), and not
+ * the forms these reach anyway, nor a word in use spelled so: `luego` is not
+ * also archaic `logar`, `Wetter` not `wett`, and a grammar-file word not
+ * Russian's archaic `оне́` "they", which Wiktionary's shared pronoun table
+ * gives `я` and `меня`. Each form is also found with its optional letters
+ * written plainly, as `addLetterVariants` does for `forms` (`пёк`, `пек`).
+ */
+export const keepReachedArchaicForms = (
+  store: EntryStore,
+  optionalLetters: ReadonlyArray<readonly [string, string]>,
+) => {
+  const { sqlite } = store;
+  for (const [letter, plain] of optionalLetters) {
+    sqlite.run(
+      `INSERT OR IGNORE INTO archaic_forms (form, entry_id, grammar)
+       SELECT replace(form, ?1, ?2), entry_id, grammar FROM archaic_forms
+       WHERE instr(form, ?1) > 0`,
+      [letter, plain],
+    );
+  }
+  sqlite.run(
+    `DELETE FROM archaic_forms
+     WHERE entry_id NOT IN (SELECT id FROM entries)
+       OR (form, entry_id) IN (SELECT form, entry_id FROM forms)
+       OR form IN (SELECT form FROM forms WHERE source = ${FormSource.Lemma})`,
+  );
+};

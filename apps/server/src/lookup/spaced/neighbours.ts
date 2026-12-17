@@ -2,7 +2,11 @@ import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass } from "@dict/core/schema";
-import type { LookupEntry, LookupResult } from "../common/entries.ts";
+import {
+  isArchaic,
+  type LookupEntry,
+  type LookupResult,
+} from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
 import type { Token } from "../common/tokenize.ts";
 
@@ -252,6 +256,11 @@ export const orderByNeighbours = (
               : 0;
     order = [...all].sort((a, b) => rank(own[a]!) - rank(own[b]!) || a - b);
   }
+  // An archaic word stays after the words in use, whatever the hint.
+  order = [
+    ...order.filter((k) => !isArchaic(own[k]!)),
+    ...order.filter((k) => isArchaic(own[k]!)),
+  ];
   if (order.every((k, n) => k === n)) return result;
   return {
     ...result,

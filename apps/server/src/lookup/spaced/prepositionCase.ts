@@ -14,8 +14,8 @@ import type { Token } from "../common/tokenize.ts";
  * The case a preposition before the clicked word puts it in (`у брата`:
  * `бра́та` is genitive or accusative, `у` takes the genitive, so the label
  * says `gen sg`). The preposition's line in the grammar file says what it
- * takes (`у`: `+gen`). Adjectives, determiners and numbers may stand between
- * (`у моего брата`); a form none of whose readings the preposition takes
+ * takes (`у`: `+gen`). Adjectives, determiners and numbers, in words or
+ * digits, may stand between (`у моего брата`, `w 1581 roku`); a form none of whose readings the preposition takes
  * keeps them all (`по колено`), and so does a word with no preposition before
  * it, whose case the sentence alone can't tell.
  */
@@ -26,11 +26,24 @@ const BETWEEN: ReadonlySet<UdPos> = new Set(["ADJ", "DET", "NUM"]);
 /** Most of them. */
 const MAX_BETWEEN = 2;
 
+/** A number in digits, which no dictionary has (`1581`). */
+const DIGITS = /^\p{Nd}+$/u;
+
+/**
+ * A number in digits that can decide the case of the noun after it, where
+ * the preposition takes the accusative, each language by its own rules:
+ * Russian `за 2 недели` (gen sg), Polish `na 5 ludzi` (gen pl), `na 2 osoby`
+ * (acc pl). Not `1`, which agrees in all of them (`w 1 domu`), nor a year,
+ * an ordinal, which agrees too (`w 1581 roku`, `на 2017 рік`).
+ */
+const decidesCase = (digits: string): boolean =>
+  digits.length !== 4 && digits !== "1";
+
 /**
  * Where a preposition (`isPreposition`) stands before word `at`: right
  * before it, or with `past`, before at most `MAX_BETWEEN` words that can be
  * adjectives, determiners or numbers (`у моего брата`, `у его брата`: `его`
- * is a pronoun first); undefined when none does. A word that is a noun first
+ * is a pronoun first; `в 1990 году`); undefined when none does. A word that is a noun first
  * isn't one of them, though it can be an adjective too.
  */
 export const prepositionBefore = (
@@ -43,6 +56,7 @@ export const prepositionBefore = (
   for (let i = at - 1; i >= Math.max(0, at - 1 - MAX_BETWEEN); i--) {
     if (tokens[i + 1]!.breakBefore) return undefined;
     if (isPreposition(i)) return i;
+    if (past && DIGITS.test(tokens[i]!.key)) continue;
     const rows = formRows(db, tokens[i]!.key);
     if (
       !past ||
@@ -95,7 +109,20 @@ export const narrowedByPreposition = (
     true,
   );
   if (at === undefined) return result;
-  const taken = takes(db, numbers, tokens, at);
+  const taken = new Set(takes(db, numbers, tokens, at));
+  // After such a number, the noun may be in the genitive too: the accusative
+  // and the genitive cover what each language puts it in.
+  const { genitive, accusative } = language.formGrammar.cases;
+  if (
+    accusative !== undefined &&
+    genitive !== undefined &&
+    taken.has(accusative) &&
+    tokens
+      .slice(at + 1, clicked[0])
+      .some((token) => DIGITS.test(token.key) && decidesCase(token.key))
+  ) {
+    taken.add(genitive);
+  }
   const narrow = (grammar: string): string => {
     const readings = parseReadings(grammar, numbers);
     const kept = readings.filter(

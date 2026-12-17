@@ -205,6 +205,17 @@ describe("importWiktextract", () => {
             // an archaic phrase isn't brought back, an obsolete one stays
             line("na dwa", "adv", [sense("in two", "archaic")]),
             line("na ów", "adv", [sense("on that", "obsolete")]),
+            // an archaic word shows after the living one it shares a form with
+            line("tusza", "noun", [sense("carcass")], ["tuszę"]),
+            line(
+              "tuszyć",
+              "verb",
+              [sense("to hope", "archaic")],
+              ["tuszę", "tuszysz"],
+            ),
+            // an archaic line and an obsolete one of a word are one obsolete entry
+            line("wżdy", "adv", [sense("yet", "archaic")]),
+            line("wżdy", "adv", [sense("always", "obsolete")]),
           ].join("\n"),
         ),
       );
@@ -212,7 +223,7 @@ describe("importWiktextract", () => {
       yield* importWiktextract({ lang: "pl", input, out, grammar: [] });
       const db = yield* openDictionary(out);
       const senses = (word: string) =>
-        findEntriesByForm(db, word).map((e) => [
+        findEntriesByForm(db, word, { archaic: true }).map((e) => [
           e.lemma,
           ...e.senses.map((s) => s.glosses[0]),
         ]);
@@ -228,6 +239,39 @@ describe("importWiktextract", () => {
       assert.deepStrictEqual(senses("ow"), [["ów", "that"]]);
       assert.deepStrictEqual(senses("na dwa"), []);
       assert.deepStrictEqual(senses("na ów"), [["na ów", "on that"]]);
+      assert.deepStrictEqual(senses("tuszę"), [
+        ["tusza", "carcass"],
+        ["tuszyć", "to hope"],
+      ]);
+      assert.deepStrictEqual(senses("tuszysz"), [["tuszyć", "to hope"]]);
+      // only the clicked word itself asks for them, not a compound's part
+      assert.deepStrictEqual(
+        findEntriesByForm(db, "tuszę").map((e) => e.lemma),
+        ["tusza"],
+      );
+      const rows = (sql: string) => db.$client.query(sql).all();
+      assert.deepStrictEqual(
+        rows("SELECT features FROM entries WHERE lemma = 'tuszyć'"),
+        [{ features: "Style=Arch" }],
+      );
+      // kept apart from `forms`, which sentences are matched on
+      assert.deepStrictEqual(
+        rows(
+          "SELECT f.form FROM forms f JOIN entries e ON e.id = f.entry_id WHERE e.lemma = 'tuszyć'",
+        ),
+        [{ form: "tuszysz" }, { form: "tuszyć" }],
+      );
+      assert.deepStrictEqual(
+        rows("SELECT features FROM entries WHERE lemma = 'wżdy'"),
+        [{ features: null }],
+      );
+      assert.deepStrictEqual(senses("wżdy"), [["wżdy", "yet", "always"]]);
+      // an obsolete word still gives way (`sędziego` above), and the old
+      // `dwa` "a pair" stays out of `archaic_forms`
+      assert.deepStrictEqual(
+        rows("SELECT form FROM archaic_forms ORDER BY form"),
+        [{ form: "tuszę" }],
+      );
     }).pipe(Effect.scoped),
   );
 

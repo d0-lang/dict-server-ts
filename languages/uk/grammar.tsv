@@ -97,13 +97,21 @@
 що	PRON	which, that, who: the book that lies there (книга, що лежить) | what: what is it? (що це?) | що за: what kind of	nom, acc
 чого́	PRON	what: what do you want? (чого ти хочеш?) | which: after which (після чого) | why, in speech: why are you crying? (чого ти плачеш?)	gen
 чим	PRON	what, with what: what are you writing with? (чим ти пишеш?) | чим ..., тим ...: the more ..., the more ...	ins
-яки́й	PRON	which, what, what kind of: what is he like? (який він?) | which, who, that: joins a description to a noun
-яка́	PRON	which, what kind of: which book? (яка книга?) | who, that: the woman who (жінка, яка)
-яке́	PRON	which, what kind of | that
-які́	PRON	which, what kind of | who, that: the people who (люди, які)
-яко́го	PRON	which, what kind of, whom: how old? (якого віку?)
-яко́ї	PRON	which, what kind of, whom
-яки́х	PRON	which, what kind of, whom
+# Every form of який has its line: Wiktionary's own entry is a bare "what,
+# which", and яку, якому are also forms of як "yak".
+яки́й	PRON	which, what, what kind of: what is he like? (який він?) | which, who, that: joins a description to a noun	nom, acc
+яка́	PRON	which, what kind of: which book? (яка книга?) | who, that: the woman who (жінка, яка)	nom
+яке́	PRON	which, what kind of | that	nom, acc
+які́	PRON	which, what kind of | who, that: the people who (люди, які)	nom, acc
+яко́го	PRON	which, what kind of, whom: how old? (якого віку?)	gen, acc
+яко́ї	PRON	which, what kind of, whom	gen
+яки́х	PRON	which, what kind of, whom	gen, acc, loc
+яко́му	PRON	which: in which city? (в якому місті?) | to whom, which: the friend I wrote to (друг, якому я писав)	dat, loc
+які́й	PRON	which: in which country? (в якій країні?) | to whom, which: the woman I helped (жінка, якій я допоміг)	dat, loc
+яку́	PRON	which, what kind of: which song? (яку пісню?) | which, whom, that: the song I heard (пісня, яку я чув)	acc
+яки́м	PRON	which, what: in what way? (яким чином?) | whom, which: the man I spoke with (чоловік, з яким я говорив)	dat, ins
+яко́ю	PRON	which, what: in which language? (якою мовою?) | whom, which: the woman I spoke with (жінка, з якою я говорив)	ins
+яки́ми	PRON	which, what | whom, which: the friends I came with (друзі, з якими я прийшов)	ins
 
 ## Quantifiers and indefinites
 все	DET	all, the whole: all my life (все життя)

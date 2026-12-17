@@ -43,6 +43,12 @@ describe("case labels", () => {
       "f",
       "gen sg",
     ]);
+    // A number in digits may stand between, as a number word may.
+    assert.deepStrictEqual(labels("dom", "domu", "Jestem w 1 domu."), [
+      "m",
+      "inan",
+      "loc sg",
+    ]);
     // With no preposition before, the sentence alone can't tell.
     assert.deepStrictEqual(labels("kobieta", "kobiety", "Kobiety idą."), [
       "f",

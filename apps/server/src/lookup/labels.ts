@@ -101,7 +101,8 @@ const formLabelsOf = (
   return new Set(
     db.$client
       .query<{ grammar: string }, []>(
-        "SELECT DISTINCT grammar FROM forms WHERE grammar IS NOT NULL",
+        `SELECT grammar FROM forms WHERE grammar IS NOT NULL
+         UNION SELECT grammar FROM archaic_forms WHERE grammar IS NOT NULL`,
       )
       .all()
       .flatMap(({ grammar }) =>

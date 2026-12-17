@@ -32,4 +32,5 @@ export const FeatureName = Schema.Literals([
   "Mood",
   "Participle",
   "Derivation",
+  "Style",
 ]);
