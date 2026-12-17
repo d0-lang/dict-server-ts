@@ -45,8 +45,8 @@ export const followLinkChains = ({
     : `NOT EXISTS (${entryOf("")})`;
   for (let step = 1; step < MAX_CHAIN_STEPS; step++) {
     const added = sqlite.run(
-      `INSERT OR IGNORE INTO form_of_pending (form, lemma, source_pos, pointer, marked)
-       SELECT p.form, q.lemma, p.source_pos, max(p.pointer, q.pointer), max(p.marked, q.marked)
+      `INSERT OR IGNORE INTO form_of_pending (form, lemma, written, source_pos, pointer, marked)
+       SELECT p.form, q.lemma, q.written, p.source_pos, max(p.pointer, q.pointer), max(p.marked, q.marked)
        FROM form_of_pending p
        JOIN form_of_pending q ON q.form = p.lemma
        WHERE q.lemma <> p.form AND ${goesOn}`,
@@ -71,7 +71,10 @@ export const countUnresolvedLinks = ({ sqlite }: WriterContext): number =>
 /**
  * Turn staged links into `forms` rows; returns how many were added. A link
  * resolves to the entries whose lemma matches and whose source pos is the
- * link's pos; if the lemma has no entry with that pos, to all its entries.
+ * link's pos; if the lemma has no entry with that pos, to all its entries
+ * spelled as the link writes it, or to all of them when none is: Italian
+ * `al`, "contraction of a + il", reaches the preposition `a`, not also the
+ * noun `A` "abbreviation of alfiere".
  * Rows already present (the usual case: the form is in the lemma's table)
  * are ignored by the primary key, so `changes` is exactly the number of rows
  * the fallback added. Pointer links only take the same pos, and skip a form
@@ -99,11 +102,16 @@ export const resolveFormOf = ({
        JOIN entries e ON e.id = f.entry_id
        WHERE ${where} AND ((p.pointer = 0 AND (
            e.source_pos = p.source_pos
-           OR NOT EXISTS (
+           OR (NOT EXISTS (
              SELECT 1 FROM lemma_rows f2 JOIN entries e2 ON e2.id = f2.entry_id
              WHERE f2.form = p.lemma
                AND e2.source_pos = p.source_pos
-           )
+           ) AND (
+             p.written IS NULL OR e.lemma = p.written OR NOT EXISTS (
+               SELECT 1 FROM lemma_rows f3 JOIN entries e3 ON e3.id = f3.entry_id
+               WHERE f3.form = p.lemma AND e3.lemma = p.written
+             )
+           ))
          ))
          OR (p.pointer = 1 AND e.source_pos = p.source_pos AND NOT EXISTS (
            SELECT 1 FROM forms reached

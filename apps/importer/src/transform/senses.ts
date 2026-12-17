@@ -184,7 +184,11 @@ type SenseOutcome =
   | { readonly kind: "skip"; readonly reason: SkippedSenseReason }
   | {
       readonly kind: "link";
-      readonly targets: ReadonlyArray<string>;
+      /** Each lemma's `lookupKey`, and how the sense writes it. */
+      readonly targets: ReadonlyArray<{
+        readonly key: string;
+        readonly written: string;
+      }>;
       readonly pointer?: true;
       readonly marked?: true;
       /** See `FormOfLink.gloss`. */
@@ -261,7 +265,10 @@ const classifySense = (
     }
     return {
       kind: "link",
-      targets: links.map((l) => lookupKey(l.word)),
+      targets: links.map((l) => ({
+        key: lookupKey(l.word),
+        written: l.word.normalize("NFC").trim(),
+      })),
       ...(isMarked(tags) ? { marked: true as const } : {}),
       ...(rules.shortForMeanings === true &&
       gloss !== undefined &&
@@ -276,7 +283,13 @@ const classifySense = (
   }
   const target = pointerTarget(rules, sense);
   if (target !== undefined) {
-    return { kind: "link", targets: [lookupKey(target)], pointer: true };
+    return {
+      kind: "link",
+      targets: [
+        { key: lookupKey(target), written: target.normalize("NFC").trim() },
+      ],
+      pointer: true,
+    };
   }
   return { kind: "gloss", gloss };
 };
@@ -407,11 +420,12 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
         break;
       }
       case "link":
-        for (const target of outcome.targets) {
+        for (const { key: target, written } of outcome.targets) {
           if (target !== "" && target !== lemmaKey) {
             formOf.push({
               form: lemmaKey,
               lemma: target,
+              written,
               sourcePos: raw.pos,
               ...(outcome.pointer ? { pointer: true as const } : {}),
               ...(outcome.marked ? { marked: true as const } : {}),

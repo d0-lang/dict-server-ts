@@ -85,6 +85,7 @@ export const makeWriter = (
   sqlite.run(`CREATE TEMP TABLE form_of_pending (
     form       TEXT NOT NULL,
     lemma      TEXT NOT NULL,
+    written    TEXT,
     source_pos TEXT NOT NULL,
     pointer    INTEGER NOT NULL,
     marked     INTEGER NOT NULL,
@@ -109,8 +110,9 @@ export const makeWriter = (
   // `dedupeLinks`, so a marked link and a pointer link don't merge into a
   // plain one. (A chain instead takes the weaker value of each flag.)
   const insertPending = sqlite.prepare(
-    `INSERT INTO form_of_pending (form, lemma, source_pos, pointer, marked) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT DO UPDATE SET pointer = excluded.pointer, marked = excluded.marked
+    `INSERT INTO form_of_pending (form, lemma, written, source_pos, pointer, marked) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT DO UPDATE SET pointer = excluded.pointer, marked = excluded.marked,
+       written = excluded.written
      WHERE excluded.pointer + excluded.marked < pointer + marked`,
   );
 
@@ -136,6 +138,7 @@ export const makeWriter = (
       counts.formOfLinks += insertPending.run(
         link.form,
         link.lemma,
+        link.written ?? null,
         link.sourcePos,
         link.pointer ? 1 : 0,
         link.marked ? 1 : 0,

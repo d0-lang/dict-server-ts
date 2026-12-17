@@ -554,6 +554,52 @@ describe("importWiktextract", () => {
     }).pipe(Effect.scoped),
   );
 
+  it.effect(
+    "resolves a link the pos doesn't settle to the lemma as written",
+    () =>
+      Effect.gen(function* () {
+        const dir = yield* tempDir;
+        const input = join(dir, "it.jsonl");
+        const line = (
+          word: string,
+          pos: string,
+          senses: ReadonlyArray<object>,
+        ) => JSON.stringify({ word, pos, lang_code: "it", senses });
+        const contraction = (
+          gloss: string,
+          ...targets: ReadonlyArray<string>
+        ) => ({
+          glosses: [gloss],
+          tags: ["abbreviation", "alt-of", "contraction"],
+          alt_of: targets.map((word) => ({ word })),
+        });
+        yield* Effect.promise(() =>
+          writeFile(
+            input,
+            [
+              line("al", "contraction", [
+                contraction("contraction of a + il", "a", "il"),
+              ]),
+              line("a", "prep", [{ glosses: ["to"] }]),
+              line("A", "noun", [{ glosses: ["abbreviation of alfiere"] }]),
+              line("il", "article", [{ glosses: ["the"] }]),
+              // With no entry spelled so, every entry of the lemma.
+              line("dalla", "contraction", [
+                contraction("contraction of da + la", "da"),
+              ]),
+              line("DA", "noun", [{ glosses: ["an initialism"] }]),
+            ].join("\n"),
+          ),
+        );
+        const out = join(dir, "it_en.sqlite");
+        yield* importWiktextract({ lang: "it", input, out, grammar: [] });
+        const db = yield* openDictionary(out);
+
+        assert.deepStrictEqual(lemmas(db, "al"), ["a/ADP", "il/DET"]);
+        assert.deepStrictEqual(lemmas(db, "dalla"), ["DA/NOUN"]);
+      }).pipe(Effect.scoped),
+  );
+
   it.effect("follows a verb's chain through a word with no verb entry", () =>
     Effect.gen(function* () {
       const dir = yield* tempDir;
