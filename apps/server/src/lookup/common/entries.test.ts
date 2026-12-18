@@ -270,6 +270,39 @@ describe("findEntriesByForm with word counts", () => {
     );
   });
 
+  it("ranks a word up past another when both counts are guesses", () => {
+    // Neither has a form of its own (`armi` is both plurals), so both counts
+    // are guesses from the headword: `arma` is far more common.
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "arme",
+            "NOUN",
+            103,
+            null,
+            [
+              ["arme", Lemma],
+              ["armi", Inflection],
+            ],
+          ],
+          [
+            "arma",
+            "NOUN",
+            50595,
+            null,
+            [
+              ["arma", Lemma],
+              ["armi", Inflection],
+            ],
+          ],
+        ],
+        "armi",
+      ),
+      ["arma NOUN", "arme NOUN"],
+    );
+  });
+
   it("puts a reflexive split from a verb's page after the tier's words", () => {
     // `creerse` has all of `creer`'s forms, so they would be forms of one
     // another and keep the tier's order; `cree` is also `crear`'s, which

@@ -461,17 +461,31 @@ const MARKED_TAGS: ReadonlySet<string> = new Set([
 export const isMarked = (tags: ReadonlyArray<string> = []): boolean =>
   tags.some((t) => MARKED_TAGS.has(t));
 
+/** Labels that make a headword-line form one no longer in use. */
+const OUT_OF_USE_FORM_TAGS: ReadonlySet<string> = new Set([
+  "obsolete",
+  "archaic",
+]);
+
+/** A form of the word itself (a plural, not a feminine) out of use. */
+const isOutOfUseInflection = (tags: ReadonlyArray<string>): boolean =>
+  tags.some((t) => OUT_OF_USE_FORM_TAGS.has(t)) &&
+  isHeadwordInflection(tags, false);
+
 /**
  * A headword-line spelling variant with a usage label, or any with
- * `markedAlternatives`: a marked link, not a form.
+ * `markedAlternatives`, or a form out of use (`arme`, the archaic plural of
+ * `arma`, which is also `arme` "blazon"): a marked link, not a form, so it
+ * reaches the word only when nothing else is spelled so.
  */
 export const isMarkedAlternative = (
   form: WiktextractForm,
   language?: LanguageRules,
 ): boolean =>
   form.source === undefined &&
-  (form.tags?.includes("alternative") ?? false) &&
-  (language?.markedAlternatives === true || isMarked(form.tags));
+  (((form.tags?.includes("alternative") ?? false) &&
+    (language?.markedAlternatives === true || isMarked(form.tags))) ||
+    isOutOfUseInflection(form.tags ?? []));
 
 /**
  * A headword-line form naming the word in the other script (`otherScriptTags`:

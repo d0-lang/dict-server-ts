@@ -129,6 +129,7 @@ const dropRedundantSynonyms = (
 type RankedRow = {
   readonly id: number;
   readonly lemma: string;
+  readonly pos: string;
   readonly frequency: number | null;
   readonly formCount: number | null;
   readonly caseClass: CaseClass;
@@ -200,7 +201,7 @@ const rankedRows = (
 ): ReadonlyArray<RankedRow> =>
   db.$client
     .query<RankedRow, [string, number, number, number, number, number]>(
-      `SELECT id, lemma, frequency, formCount, caseClass, grammar,
+      `SELECT id, lemma, pos, frequency, formCount, caseClass, grammar,
          CASE WHEN pos = 'VERB' AND json_array_length(pages) = 1
            AND pages ->> 0 <> lemma THEN pages ->> 0 END AS splitFrom,
          caseRank || ',' || t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 AS tier
@@ -343,8 +344,10 @@ const byWordFrequency = (
     }
     const lists = [...words.values()];
     // A word's weighed count; a guess from its headword (no form count) is
-    // no reason to rank it up, but, at most the whole headword's, can be
-    // passed.
+    // no reason to rank it up past a word with a count of its own, but, at
+    // most the whole headword's, can be passed. Between two guesses the
+    // guesses decide: `armi` is `arma` "weapon" before `arme` "blazon",
+    // though neither has a form to itself.
     const weight = (list: ReadonlyArray<RankedRow>, guess: boolean) =>
       Math.max(
         0,
@@ -356,7 +359,11 @@ const byWordFrequency = (
       );
     // Only a word after the first with a count of its own can move up
     // (none without word counts), so the others need no `related` queries.
-    const canMove = lists.slice(1).some((list) => weight(list, false) > 0);
+    const counted = (list: ReadonlyArray<RankedRow>) =>
+      list.some((row) => row.formCount !== null);
+    const canMove = lists
+      .slice(1)
+      .some((list) => weight(list, !counted(lists[0]!)) > 0);
     const anyRelated =
       canMove &&
       lists.some((list, i) =>
@@ -376,7 +383,7 @@ const byWordFrequency = (
         for (let i = 1; i < lists.length; i++) {
           if (
             lists[i]![0]!.caseClass === lists[next]![0]!.caseClass &&
-            weight(lists[i]!, false) >=
+            weight(lists[i]!, !counted(lists[next]!)) >=
               Math.max(1, CLEARLY_MORE_COMMON * weight(lists[next]!, true))
           ) {
             next = i;
