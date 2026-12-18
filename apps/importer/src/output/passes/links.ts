@@ -74,7 +74,11 @@ export const countUnresolvedLinks = ({ sqlite }: WriterContext): number =>
  * link's pos; if the lemma has no entry with that pos, to all its entries
  * spelled as the link writes it, or to all of them when none is: Italian
  * `al`, "contraction of a + il", reaches the preposition `a`, not also the
- * noun `A` "abbreviation of alfiere".
+ * noun `A` "abbreviation of alfiere". An entry of the link's pos that is out
+ * of use still counts, unless the form reaches no word in use otherwise:
+ * `merita` "feminine of merito", the adjective, is `meritare`'s and not
+ * also the noun `merito`'s, but `dwiema` "instrumental of dwa", the obsolete
+ * noun, is the numeral `dwa`.
  * Rows already present (the usual case: the form is in the lemma's table)
  * are ignored by the primary key, so `changes` is exactly the number of rows
  * the fallback added. Pointer links only take the same pos, and skip a form
@@ -93,7 +97,9 @@ export const resolveFormOf = ({
       if (!hasEntry(form)) insertForm.run(form, entryId, FormSource.FormOf);
     }
   })();
-  const resolveLinks = (where: string) =>
+  // `lemma_rows` leaves out an out-of-use entry another is spelled like;
+  // every lemma row counts it.
+  const resolveLinks = (where: string, posRows = "lemma_rows f2") =>
     sqlite.run(
       `INSERT OR IGNORE INTO forms (form, entry_id, source)
        SELECT p.form, f.entry_id, ${FormSource.FormOf}
@@ -103,7 +109,7 @@ export const resolveFormOf = ({
        WHERE ${where} AND ((p.pointer = 0 AND (
            e.source_pos = p.source_pos
            OR (NOT EXISTS (
-             SELECT 1 FROM lemma_rows f2 JOIN entries e2 ON e2.id = f2.entry_id
+             SELECT 1 FROM ${posRows} JOIN entries e2 ON e2.id = f2.entry_id
              WHERE f2.form = p.lemma
                AND e2.source_pos = p.source_pos
            ) AND (
@@ -119,7 +125,20 @@ export const resolveFormOf = ({
            WHERE reached.form = p.form AND target.form = p.lemma
          )))`,
     ).changes;
-  let added = resolveLinks("p.marked = 0");
+  const allLemmaRows = `(SELECT form, entry_id FROM forms WHERE source = ${FormSource.Lemma}) f2`;
+  let added = resolveLinks("p.marked = 0", allLemmaRows);
+  // A link whose part of speech has only an out-of-use entry goes to
+  // another only for a form that reaches no word in use.
+  sqlite.run(`CREATE TEMP TABLE unreached AS
+    SELECT DISTINCT form FROM form_of_pending p
+    WHERE p.marked = 0 AND NOT EXISTS (
+      SELECT 1 FROM forms f
+      WHERE f.form = p.form AND f.entry_id NOT IN (SELECT id FROM out_of_use)
+    )`);
+  added += resolveLinks(
+    "p.marked = 0 AND p.form IN (SELECT form FROM unreached)",
+  );
+  sqlite.run("DROP TABLE unreached");
   // Decided before any marked row is added, so a word with two marked
   // spellings gets both targets.
   sqlite.run(`CREATE TEMP TABLE unreached AS

@@ -461,17 +461,47 @@ const MARKED_TAGS: ReadonlySet<string> = new Set([
 export const isMarked = (tags: ReadonlyArray<string> = []): boolean =>
   tags.some((t) => MARKED_TAGS.has(t));
 
+/** Labels that make a headword-line form one no longer in use. */
+const OUT_OF_USE_FORM_TAGS: ReadonlySet<string> = new Set([
+  "obsolete",
+  "archaic",
+]);
+
+/**
+ * A form of the word itself out of use: a noun's plural, not its feminine;
+ * an adjective's feminine too where headwords give genders. Not a form
+ * `keepForm` would drop anyway (a historical stage, another variety, a tag
+ * the language doesn't trust).
+ */
+export const isOutOfUseInflection = (
+  language: LanguageRules,
+  tags: ReadonlyArray<string>,
+  pos: string,
+): boolean =>
+  tags.some((t) => OUT_OF_USE_FORM_TAGS.has(t)) &&
+  isHeadwordInflection(
+    tags,
+    language.headwordGenders === true && AGREEING_POS.has(pos),
+  ) &&
+  !isHistorical(language, tags) &&
+  !isOtherVariety(language, tags) &&
+  !tags.some((t) => language.untrustedFormTags?.includes(t));
+
 /**
  * A headword-line spelling variant with a usage label, or any with
- * `markedAlternatives`: a marked link, not a form.
+ * `markedAlternatives`, or a form out of use (`arme`, the archaic plural of
+ * `arma`, which is also `arme` "blazon"): a marked link, not a form, so it
+ * reaches the word only when nothing else is spelled so.
  */
 export const isMarkedAlternative = (
   form: WiktextractForm,
-  language?: LanguageRules,
+  language: LanguageRules,
+  pos: string,
 ): boolean =>
   form.source === undefined &&
-  (form.tags?.includes("alternative") ?? false) &&
-  (language?.markedAlternatives === true || isMarked(form.tags));
+  (((form.tags?.includes("alternative") ?? false) &&
+    (language.markedAlternatives === true || isMarked(form.tags))) ||
+    isOutOfUseInflection(language, form.tags ?? [], pos));
 
 /**
  * A headword-line form naming the word in the other script (`otherScriptTags`:
@@ -556,7 +586,7 @@ export const keepForm = (
     return false;
   }
   if (form.source === undefined) {
-    if (isMarkedAlternative(form, language)) return false;
+    if (isMarkedAlternative(form, language, pos)) return false;
     const agrees = language.headwordGenders === true && AGREEING_POS.has(pos);
     if (noTable && isHeadwordInflection(tags, agrees)) return true;
     return (

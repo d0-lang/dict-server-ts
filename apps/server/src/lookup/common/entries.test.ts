@@ -270,6 +270,72 @@ describe("findEntriesByForm with word counts", () => {
     );
   });
 
+  it("ranks a word up past another when both counts are guesses", () => {
+    // Neither has a form of its own (`armi` is both plurals), so both counts
+    // are guesses from the headword: `arma` is far more common.
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "arme",
+            "NOUN",
+            103,
+            null,
+            [
+              ["arme", Lemma],
+              ["armi", Inflection],
+            ],
+          ],
+          [
+            "arma",
+            "NOUN",
+            50595,
+            null,
+            [
+              ["arma", Lemma],
+              ["armi", Inflection],
+            ],
+          ],
+        ],
+        "armi",
+      ),
+      ["arma NOUN", "arme NOUN"],
+    );
+  });
+
+  it("lets a guess pass only guesses", () => {
+    // `bar` has a count of its own; `alfa` and `beta` only guesses.
+    const counts: Record<string, readonly [number, number | null]> = {
+      alfa: [100, null],
+      bar: [1, 2],
+      beta: [1000, null],
+    };
+    const words = (order: ReadonlyArray<string>) =>
+      order.map((lemma) => {
+        const [frequency, formCount] = counts[lemma]!;
+        return [
+          lemma,
+          "NOUN",
+          frequency,
+          formCount,
+          [
+            [lemma, Lemma],
+            ["x", Inflection],
+          ],
+        ] as const;
+      });
+    assert.deepStrictEqual(counted(words(["bar", "alfa", "beta"]), "x"), [
+      "bar NOUN",
+      "beta NOUN",
+      "alfa NOUN",
+    ]);
+    assert.deepStrictEqual(counted(words(["alfa", "bar", "beta"]), "x"), [
+      "alfa NOUN",
+      "bar NOUN",
+      "beta NOUN",
+    ]);
+  });
+
   it("puts a reflexive split from a verb's page after the tier's words", () => {
     // `creerse` has all of `creer`'s forms, so they would be forms of one
     // another and keep the tier's order; `cree` is also `crear`'s, which
@@ -303,8 +369,8 @@ describe("findEntriesByForm with word counts", () => {
       "crear VERB",
       "creerse VERB",
     ]);
-    // Built from a page of its own, it is a word of its own: the tier keeps
-    // its order.
+    // Built from a page of its own, it is a word of its own, which goes
+    // past no word it shares forms with; `creer` still goes past `crear`.
     assert.deepStrictEqual(
       counted(
         words.map(([lemma, pos, frequency, formCount, forms]) => [
@@ -316,7 +382,7 @@ describe("findEntriesByForm with word counts", () => {
         ]),
         "cree",
       ),
-      ["crear VERB", "creer VERB", "creerse VERB"],
+      ["creer VERB", "crear VERB", "creerse VERB"],
     );
   });
 

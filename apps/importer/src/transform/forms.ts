@@ -21,7 +21,11 @@ import {
   tableReadings,
   taggedReadings,
 } from "./formGrammar.ts";
-import { isMarkedAlternative, isOtherScriptForm } from "./rules.ts";
+import {
+  isMarkedAlternative,
+  isOtherScriptForm,
+  isOutOfUseInflection,
+} from "./rules.ts";
 import type { FormOfLink, Line } from "./types.ts";
 
 /** A line's forms from its table and headword line, and the grammar its entry has. */
@@ -262,7 +266,7 @@ export const readForms = (
   // only if it turns out to be no word of its own.
   const alternatives: Array<FormOfLink> = [];
   for (const form of raw.forms ?? []) {
-    if (!isMarkedAlternative(form, rules)) continue;
+    if (!isMarkedAlternative(form, rules, raw.pos)) continue;
     const key = lookupKey(form.form);
     if (key !== "" && key !== lemmaKey && !/\s/.test(key)) {
       alternatives.push({
@@ -270,6 +274,9 @@ export const readForms = (
         lemma: lemmaKey,
         sourcePos: raw.pos,
         marked: true,
+        ...(isOutOfUseInflection(rules, form.tags ?? [], raw.pos)
+          ? { outOfUse: true as const }
+          : {}),
       });
     }
   }
