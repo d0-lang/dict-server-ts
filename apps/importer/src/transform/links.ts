@@ -25,12 +25,15 @@ export const dedupeLinks = (links: ReadonlyArray<FormOfLink>) => {
       kept.gloss === undefined && other.gloss !== undefined
         ? { ...kept, gloss: other.gloss }
         : kept;
+    // A lemma's own label (`outOfUse`) holds whichever link is kept.
+    const merged =
+      other.outOfUse === true ? { ...rest, outOfUse: true as const } : rest;
     byKey.set(
       k,
       written === undefined ||
         (weakness(link) === weakness(seen) && other.written !== written)
-        ? rest
-        : { ...rest, written },
+        ? merged
+        : { ...merged, written },
     );
   }
   return [...byKey.values()];

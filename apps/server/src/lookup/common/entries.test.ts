@@ -303,6 +303,39 @@ describe("findEntriesByForm with word counts", () => {
     );
   });
 
+  it("lets a guess pass only guesses", () => {
+    // `bar` has a count of its own; `alfa` and `beta` only guesses.
+    const counts: Record<string, readonly [number, number | null]> = {
+      alfa: [100, null],
+      bar: [1, 2],
+      beta: [1000, null],
+    };
+    const words = (order: ReadonlyArray<string>) =>
+      order.map((lemma) => {
+        const [frequency, formCount] = counts[lemma]!;
+        return [
+          lemma,
+          "NOUN",
+          frequency,
+          formCount,
+          [
+            [lemma, Lemma],
+            ["x", Inflection],
+          ],
+        ] as const;
+      });
+    assert.deepStrictEqual(counted(words(["bar", "alfa", "beta"]), "x"), [
+      "bar NOUN",
+      "beta NOUN",
+      "alfa NOUN",
+    ]);
+    assert.deepStrictEqual(counted(words(["alfa", "bar", "beta"]), "x"), [
+      "alfa NOUN",
+      "bar NOUN",
+      "beta NOUN",
+    ]);
+  });
+
   it("puts a reflexive split from a verb's page after the tier's words", () => {
     // `creerse` has all of `creer`'s forms, so they would be forms of one
     // another and keep the tier's order; `cree` is also `crear`'s, which

@@ -266,7 +266,7 @@ export const readForms = (
   // only if it turns out to be no word of its own.
   const alternatives: Array<FormOfLink> = [];
   for (const form of raw.forms ?? []) {
-    if (!isMarkedAlternative(form, rules)) continue;
+    if (!isMarkedAlternative(form, rules, raw.pos)) continue;
     const key = lookupKey(form.form);
     if (key !== "" && key !== lemmaKey && !/\s/.test(key)) {
       alternatives.push({
@@ -274,7 +274,7 @@ export const readForms = (
         lemma: lemmaKey,
         sourcePos: raw.pos,
         marked: true,
-        ...(isOutOfUseInflection(form.tags ?? [])
+        ...(isOutOfUseInflection(rules, form.tags ?? [], raw.pos)
           ? { outOfUse: true as const }
           : {}),
       });

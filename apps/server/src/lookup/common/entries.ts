@@ -359,13 +359,11 @@ const byWordFrequency = (
             : row.frequency / Math.sqrt(row.formCount ?? 1),
         ),
       );
-    // Only a word after the first with a count of its own can move up
-    // (none without word counts), so the others need no `related` queries.
+    // Only a word after the first with a count, its own or a guess, can
+    // move up (none without word counts); else no `related` queries.
     const counted = (list: ReadonlyArray<RankedRow>) =>
       list.some((row) => row.formCount !== null);
-    const canMove = lists
-      .slice(1)
-      .some((list) => weight(list, !counted(lists[0]!)) > 0);
+    const canMove = lists.slice(1).some((list) => weight(list, true) > 0);
     if (!canMove) {
       out.push(...tierRows);
     } else {
@@ -384,20 +382,26 @@ const byWordFrequency = (
         return answer;
       };
       // Next, the import order's next word, unless another of its case is
-      // clearly more common and no form of a word it would pass.
+      // clearly more common and no form of a word it would pass. A guess
+      // counts only to pass guesses: a word with a count of its own stays
+      // ahead of every word that has none.
       const left = lists.map((_, i) => i);
       while (left.length > 0) {
         let next = 0;
         for (let i = 1; i < left.length; i++) {
           const word = left[i]!;
+          const passed = left.slice(0, i);
           if (
             lists[word]![0]!.caseClass === lists[left[next]!]![0]!.caseClass &&
-            weight(lists[word]!, !counted(lists[left[next]!]!)) >=
+            weight(
+              lists[word]!,
+              !passed.some((before) => counted(lists[before]!)),
+            ) >=
               Math.max(
                 1,
                 CLEARLY_MORE_COMMON * weight(lists[left[next]!]!, true),
               ) &&
-            !left.slice(0, i).some((before) => linked(word, before))
+            !passed.some((before) => linked(word, before))
           ) {
             next = i;
           }

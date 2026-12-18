@@ -467,10 +467,25 @@ const OUT_OF_USE_FORM_TAGS: ReadonlySet<string> = new Set([
   "archaic",
 ]);
 
-/** A form of the word itself (a plural, not a feminine) out of use. */
-export const isOutOfUseInflection = (tags: ReadonlyArray<string>): boolean =>
+/**
+ * A form of the word itself out of use: a noun's plural, not its feminine;
+ * an adjective's feminine too where headwords give genders. Not a form
+ * `keepForm` would drop anyway (a historical stage, another variety, a tag
+ * the language doesn't trust).
+ */
+export const isOutOfUseInflection = (
+  language: LanguageRules,
+  tags: ReadonlyArray<string>,
+  pos: string,
+): boolean =>
   tags.some((t) => OUT_OF_USE_FORM_TAGS.has(t)) &&
-  isHeadwordInflection(tags, false);
+  isHeadwordInflection(
+    tags,
+    language.headwordGenders === true && AGREEING_POS.has(pos),
+  ) &&
+  !isHistorical(language, tags) &&
+  !isOtherVariety(language, tags) &&
+  !tags.some((t) => language.untrustedFormTags?.includes(t));
 
 /**
  * A headword-line spelling variant with a usage label, or any with
@@ -480,12 +495,13 @@ export const isOutOfUseInflection = (tags: ReadonlyArray<string>): boolean =>
  */
 export const isMarkedAlternative = (
   form: WiktextractForm,
-  language?: LanguageRules,
+  language: LanguageRules,
+  pos: string,
 ): boolean =>
   form.source === undefined &&
   (((form.tags?.includes("alternative") ?? false) &&
-    (language?.markedAlternatives === true || isMarked(form.tags))) ||
-    isOutOfUseInflection(form.tags ?? []));
+    (language.markedAlternatives === true || isMarked(form.tags))) ||
+    isOutOfUseInflection(language, form.tags ?? [], pos));
 
 /**
  * A headword-line form naming the word in the other script (`otherScriptTags`:
@@ -570,7 +586,7 @@ export const keepForm = (
     return false;
   }
   if (form.source === undefined) {
-    if (isMarkedAlternative(form, language)) return false;
+    if (isMarkedAlternative(form, language, pos)) return false;
     const agrees = language.headwordGenders === true && AGREEING_POS.has(pos);
     if (noTable && isHeadwordInflection(tags, agrees)) return true;
     return (
