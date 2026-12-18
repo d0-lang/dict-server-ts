@@ -21,7 +21,11 @@ import {
   tableReadings,
   taggedReadings,
 } from "./formGrammar.ts";
-import { isMarkedAlternative, isOtherScriptForm } from "./rules.ts";
+import {
+  isMarkedAlternative,
+  isOtherScriptForm,
+  isOutOfUseInflection,
+} from "./rules.ts";
 import type { FormOfLink, Line } from "./types.ts";
 
 /** A line's forms from its table and headword line, and the grammar its entry has. */
@@ -270,6 +274,9 @@ export const readForms = (
         lemma: lemmaKey,
         sourcePos: raw.pos,
         marked: true,
+        ...(isOutOfUseInflection(form.tags ?? [])
+          ? { outOfUse: true as const }
+          : {}),
       });
     }
   }

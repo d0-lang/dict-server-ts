@@ -336,8 +336,8 @@ describe("findEntriesByForm with word counts", () => {
       "crear VERB",
       "creerse VERB",
     ]);
-    // Built from a page of its own, it is a word of its own: the tier keeps
-    // its order.
+    // Built from a page of its own, it is a word of its own, which goes
+    // past no word it shares forms with; `creer` still goes past `crear`.
     assert.deepStrictEqual(
       counted(
         words.map(([lemma, pos, frequency, formCount, forms]) => [
@@ -349,7 +349,7 @@ describe("findEntriesByForm with word counts", () => {
         ]),
         "cree",
       ),
-      ["crear VERB", "creer VERB", "creerse VERB"],
+      ["creer VERB", "crear VERB", "creerse VERB"],
     );
   });
 

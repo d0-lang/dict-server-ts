@@ -468,7 +468,7 @@ const OUT_OF_USE_FORM_TAGS: ReadonlySet<string> = new Set([
 ]);
 
 /** A form of the word itself (a plural, not a feminine) out of use. */
-const isOutOfUseInflection = (tags: ReadonlyArray<string>): boolean =>
+export const isOutOfUseInflection = (tags: ReadonlyArray<string>): boolean =>
   tags.some((t) => OUT_OF_USE_FORM_TAGS.has(t)) &&
   isHeadwordInflection(tags, false);
 

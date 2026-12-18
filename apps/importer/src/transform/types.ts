@@ -138,6 +138,12 @@ export type FormOfLink = {
    */
   readonly marked?: true;
   /**
+   * A form the lemma's own headword line labels out of use (`arme`, the
+   * archaic plural of `arma`): marked, and it stays so though another page
+   * links the two plainly (`armi` lists `arme` as its other spelling).
+   */
+  readonly outOfUse?: true;
+  /**
    * The sense's own meaning, when its gloss gives one after the word it
    * points at ("short for Klausurarbeit: a formal written exam"): the word
    * keeps it as a sense if that word has no entry (`import.shortForMeanings`,

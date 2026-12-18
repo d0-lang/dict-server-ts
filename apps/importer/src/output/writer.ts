@@ -140,10 +140,13 @@ export const makeWriter = (
   const modifiers: Array<CompoundModifier> = [];
   /** Links whose gloss says what the word means (`keepShortForGlosses`). */
   const meaningLinks: Array<FormOfLink> = [];
+  /** Links a lemma's own line marks, marked again once all are in. */
+  const outOfUseLinks: Array<FormOfLink> = [];
 
   const writeLinks = (links: ReadonlyArray<FormOfLink>) => {
     for (const link of links) {
       if (link.gloss !== undefined) meaningLinks.push(link);
+      if (link.outOfUse === true) outOfUseLinks.push(link);
       counts.formOfLinks += insertPending.run(
         link.form,
         link.lemma,
@@ -241,6 +244,16 @@ export const makeWriter = (
     spelled.writeSuffixReflexives();
     spelled.writeDerivedWords();
     spelled.addSharedForms();
+    // A plain link loses to the lemma's own label: `arme` is `arma`'s only
+    // where no other word is spelled so.
+    const markOwn = sqlite.prepare(
+      "UPDATE form_of_pending SET marked = 1 WHERE form = ? AND lemma = ? AND source_pos = ?",
+    );
+    sqlite.transaction(() => {
+      for (const link of outOfUseLinks) {
+        markOwn.run(link.form, link.lemma, link.sourcePos);
+      }
+    })();
     // The word in the other script is a lemma before any link resolves, so a
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);

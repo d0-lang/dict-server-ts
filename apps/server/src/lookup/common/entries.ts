@@ -307,8 +307,10 @@ const CLEARLY_MORE_COMMON = 5;
  * form belongs to goes before the ones the import put first when it is
  * `CLEARLY_MORE_COMMON` and capitalised alike (the counts are
  * lowercased), so `лет` gives `год` "year" before `лето` "summer", and
- * `подам` `подать` "to give" before `под` "hearth". A tier with words that
- * are forms of one another (`related`) keeps its order. A word's own entries
+ * `подам` `подать` "to give" before `под` "hearth". A word goes past no
+ * word it is a form of, or that is a form of it (`related`): `armi` is
+ * `arma` "weapon" before `arme` "blazon", though `arma` is also a form of
+ * `armare`, which stays after it. A word's own entries
  * keep theirs (Wiktionary's, by etymology and part of speech): the counts
  * are of spellings, which they share.
  */
@@ -364,32 +366,43 @@ const byWordFrequency = (
     const canMove = lists
       .slice(1)
       .some((list) => weight(list, !counted(lists[0]!)) > 0);
-    const anyRelated =
-      canMove &&
-      lists.some((list, i) =>
-        lists
-          .slice(i + 1)
-          .some((other) =>
-            list.some((a) => other.some((b) => related(db, key, a, b))),
-          ),
-      );
-    if (!canMove || anyRelated) {
+    if (!canMove) {
       out.push(...tierRows);
     } else {
+      // Whether two words are forms of one another, by their place in
+      // `lists`: asked only of a word that would move, and once.
+      const known = new Map<number, boolean>();
+      const linked = (i: number, j: number) => {
+        const pair = Math.min(i, j) * lists.length + Math.max(i, j);
+        let answer = known.get(pair);
+        if (answer === undefined) {
+          answer = lists[i]!.some((a) =>
+            lists[j]!.some((b) => related(db, key, a, b)),
+          );
+          known.set(pair, answer);
+        }
+        return answer;
+      };
       // Next, the import order's next word, unless another of its case is
-      // clearly more common.
-      while (lists.length > 0) {
+      // clearly more common and no form of a word it would pass.
+      const left = lists.map((_, i) => i);
+      while (left.length > 0) {
         let next = 0;
-        for (let i = 1; i < lists.length; i++) {
+        for (let i = 1; i < left.length; i++) {
+          const word = left[i]!;
           if (
-            lists[i]![0]!.caseClass === lists[next]![0]!.caseClass &&
-            weight(lists[i]!, !counted(lists[next]!)) >=
-              Math.max(1, CLEARLY_MORE_COMMON * weight(lists[next]!, true))
+            lists[word]![0]!.caseClass === lists[left[next]!]![0]!.caseClass &&
+            weight(lists[word]!, !counted(lists[left[next]!]!)) >=
+              Math.max(
+                1,
+                CLEARLY_MORE_COMMON * weight(lists[left[next]!]!, true),
+              ) &&
+            !left.slice(0, i).some((before) => linked(word, before))
           ) {
             next = i;
           }
         }
-        out.push(...lists.splice(next, 1)[0]!);
+        out.push(...lists[left.splice(next, 1)[0]!]!);
       }
     }
     out.push(...splitRows);
