@@ -213,6 +213,51 @@ describe("HTTP API", () => {
     }
   });
 
+  const NEW_SOURCE = "https://dict.example.org";
+
+  it("GET /v1/get-meta answers a signed move when NEW_SOURCE is set", async () => {
+    const moved = makeWebHandler(dictHandlersMemory({ newSource: NEW_SOURCE }));
+    try {
+      const response = await moved.handler(
+        new Request("http://localhost/v1/get-meta", {
+          headers: { "X-Nonce": "move-nonce" },
+        }),
+      );
+      const body = await response.text();
+      assert.strictEqual(response.status, 200);
+      assert.deepStrictEqual(JSON.parse(body), {
+        nonce: "move-nonce",
+        new_source: NEW_SOURCE,
+      });
+      // get-key keeps answering: clients bind through the old address.
+      const keyResponse = await moved.handler(
+        new Request("http://localhost/v1/get-key"),
+      );
+      const { key } = (await keyResponse.json()) as { key: string };
+      assert.isTrue(
+        await verifyEd25519(
+          key,
+          new TextEncoder().encode(body),
+          response.headers.get("x-signature")!,
+        ),
+      );
+    } finally {
+      await moved.dispose();
+    }
+  });
+
+  it("refuses a NEW_SOURCE that isn't an absolute URL", async () => {
+    const moved = makeWebHandler(
+      dictHandlersMemory({ newSource: "dict.example.org" }),
+    );
+    try {
+      const response = await getMeta(moved.handler).catch(() => undefined);
+      assert.notStrictEqual(response?.status, 200);
+    } finally {
+      await moved.dispose();
+    }
+  });
+
   const lookupRaw = (body: string) =>
     handler(
       new Request("http://localhost/v1/lookup", {

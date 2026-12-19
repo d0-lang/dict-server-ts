@@ -29,6 +29,7 @@ layer(HandlersLayer)("DictApi", (it) => {
       });
       const body = "body" in meta ? meta.body : meta;
       assert.strictEqual(body.nonce, "startup-1");
+      if ("new_source" in body) return assert.fail("answered a move");
       assert.strictEqual(body.name, "dict poc");
       assert.deepStrictEqual(body.languages, ["de_en"]);
     }),

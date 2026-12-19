@@ -12,6 +12,7 @@ import {
   LookupError,
   LookupResponse,
   Meta,
+  Moved,
   PublicKey,
 } from "../domain/schemas.ts";
 
@@ -31,7 +32,7 @@ export class DictApi extends HttpApiGroup.make("dict")
         // The protocol names no limit; a UUID is 36 characters.
         "x-nonce": Schema.String.check(Schema.isMaxLength(128)),
       },
-      success: HttpApiSchema.WithHeaders(Meta, {
+      success: HttpApiSchema.WithHeaders(Schema.Union([Meta, Moved]), {
         "x-signature": Schema.String,
       }),
       error: HttpApiError.BadRequest,

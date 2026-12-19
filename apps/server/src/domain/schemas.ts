@@ -37,6 +37,12 @@ export class Meta extends Schema.Class<Meta>("server/domain/Meta")({
   legal: Schema.optionalKey(Legal),
 }) {}
 
+/** `/v1/get-meta` while the server has moved (the protocol, Domain move). */
+export class Moved extends Schema.Class<Moved>("server/domain/Moved")({
+  nonce: Schema.String,
+  new_source: Schema.String,
+}) {}
+
 export const LookupEntry = Schema.Struct({
   lemma: Schema.String,
   pos: Schema.String,

@@ -8,11 +8,13 @@ import {
   LookupError,
   LookupResponse,
   Meta,
+  Moved,
   PublicKey,
 } from "../domain/schemas.ts";
 import { Identity } from "../identity/Identity.ts";
 import { SOURCES } from "../lookup/common/sources.ts";
 import { legalSection } from "../legal.ts";
+import { newSource } from "../newSource.ts";
 import { reportUrl } from "../report.ts";
 import { signedMetaResponse } from "./signMeta.ts";
 
@@ -35,26 +37,36 @@ export const DictHandlersNoDeps = HttpApiBuilder.group(
     const report_url = yield* reportUrl(config.reportUrl, config.release).pipe(
       Effect.orDie,
     );
+    // And a move to an address that isn't an absolute URL.
+    const new_source = yield* newSource(config.newSource).pipe(Effect.orDie);
 
     return handlers.handleAll({
       getKey: () =>
         Effect.succeed(new PublicKey({ key: identity.publicKeyBase64 })),
       getMeta: ({ headers }) =>
-        signedMetaResponse(
-          identity.sign,
-          new Meta({
-            name: config.name,
-            nonce: headers["x-nonce"],
-            languages: [...config.languages],
-            verification_urls: [...config.verificationUrls],
-            sources: SOURCES.map((source) => ({ ...source })),
-            features: [
-              ...(config.context ? ["context", "context-match"] : []),
-              "labels",
-            ],
-            ...(report_url !== undefined ? { report_url } : {}),
-            ...(legal !== undefined ? { legal } : {}),
-          }),
+        (new_source !== undefined
+          ? signedMetaResponse(
+              identity.sign,
+              Moved,
+              new Moved({ nonce: headers["x-nonce"], new_source }),
+            )
+          : signedMetaResponse(
+              identity.sign,
+              Meta,
+              new Meta({
+                name: config.name,
+                nonce: headers["x-nonce"],
+                languages: [...config.languages],
+                verification_urls: [...config.verificationUrls],
+                sources: SOURCES.map((source) => ({ ...source })),
+                features: [
+                  ...(config.context ? ["context", "context-match"] : []),
+                  "labels",
+                ],
+                ...(report_url !== undefined ? { report_url } : {}),
+                ...(legal !== undefined ? { legal } : {}),
+              }),
+            )
         ).pipe(Effect.orDie),
       getLabels: ({ query }) => {
         const pairs = [

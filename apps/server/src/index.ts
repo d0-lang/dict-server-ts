@@ -3,6 +3,7 @@ import { Effect, References, Result } from "effect";
 import { DATA_DIR, loadConfig } from "./config.ts";
 import { makeWebHandler } from "./http/app.ts";
 import { legalSection } from "./legal.ts";
+import { newSource } from "./newSource.ts";
 import { reportUrl } from "./report.ts";
 
 const config = loadConfig();
@@ -50,6 +51,18 @@ const report = await Effect.runPromise(
 if (Result.isFailure(report)) {
   console.error(report.failure.message);
   process.exit(1);
+}
+
+// And a move to an address that isn't an absolute URL.
+const moved = await Effect.runPromise(
+  newSource(config.newSource).pipe(Effect.result),
+);
+if (Result.isFailure(moved)) {
+  console.error(moved.failure.message);
+  process.exit(1);
+}
+if (moved.success !== undefined) {
+  console.log(`NEW_SOURCE is set: clients will move to ${moved.success}`);
 }
 
 console.log(`serving ${languages.join(", ")}`);
