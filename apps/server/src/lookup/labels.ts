@@ -115,7 +115,9 @@ const formLabelsOf = (
     .all()
     .map(({ grammar }) => parseReadings(grammar, numbers));
   // What prepositions take, and with the genitive too where they take the
-  // accusative (after a number, `на 5 людей`).
+  // accusative (after a number, `на 5 людей`). Per row: `takes` in
+  // `prepositionCase.ts` joins every row of the word, which is the same while
+  // no preposition has two rows that take cases (none in ru, uk, pl).
   const { genitive, accusative } = settings.cases;
   const taken = [
     ...new Map(

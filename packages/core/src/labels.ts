@@ -114,7 +114,8 @@ export const explainLabel = (
  * The explanation of a form's case label (`readingLabels`): `gen sg` is
  * "genitive singular", from the names of `form:gen` and `form:sg`, with the
  * case's text; merged cases are named together, without a text
- * (`gen/dat sg`: "genitive or dative singular"); a label with no case (`past
+ * (`gen/dat sg`: "genitive or dative singular"), or, past 60 characters,
+ * counted, with their names as the text; a label with no case (`past
  * participle`, `indeclinable`) is `form:` and the label. Undefined when a
  * part has no name.
  */
@@ -136,8 +137,16 @@ export const explainFormLabel = (
       ? caseNames[0]!
       : `${caseNames.slice(0, -1).join(", ")} or ${caseNames.at(-1)}`;
   const full = numberName === "" ? caseName : `${caseName} ${numberName}`;
-  // The protocol's limit; past it, the label as it is (`gen sg`).
-  const name = full.length <= 60 ? full : label;
-  const text = cases.length === 1 ? labels[`form:${kase}`]?.text : undefined;
-  return text === undefined ? { name } : { name, text };
+  if (full.length <= 60) {
+    const text = cases.length === 1 ? labels[`form:${kase}`]?.text : undefined;
+    return text === undefined ? { name: full } : { name: full, text };
+  }
+  // Past the protocol's limit, many cases are counted and named in the text
+  // (`muzeum`: "same form in 6 cases, singular"); one is the label as it is.
+  if (cases.length === 1) return { name: label };
+  const count = `same form in ${cases.length} cases`;
+  return {
+    name: numberName === "" ? count : `${count}, ${numberName}`,
+    text: `${full[0]!.toUpperCase()}${full.slice(1)}.`,
+  };
 };

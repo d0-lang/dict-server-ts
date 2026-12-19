@@ -117,7 +117,12 @@ export const readingLabels = (
     )
     .filter(
       (a, i, all) =>
-        all.findIndex((b) => b.kase === a.kase && b.number === a.number) === i,
+        all.findIndex((b) => b.kase === a.kase && b.number === a.number) ===
+          i &&
+        // A case without a number says no more than the same case with one
+        // (`ins sg, dat pl, ins` on `горьким`).
+        (a.number !== undefined ||
+          !all.some((b) => b.kase === a.kase && b.number !== undefined)),
     )
     .sort((a, b) => caseOrder.indexOf(a.kase) - caseOrder.indexOf(b.kase));
   const label = (cases: ReadonlyArray<string>, number: string | undefined) =>

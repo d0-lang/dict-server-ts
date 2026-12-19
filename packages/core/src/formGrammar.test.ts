@@ -45,6 +45,8 @@ describe("form grammar", () => {
       "nom/acc pl",
     ]);
     assert.deepStrictEqual(labels("я:gen, я:dat, я:acc"), ["gen/dat/acc"]);
+    // A case without a number, beside the same case with one, adds nothing.
+    assert.deepStrictEqual(labels("ins sg, dat pl, ins"), ["dat pl", "ins sg"]);
     // The same six cases in every number: one label.
     const everyCase = CASES.slice(0, 6).flatMap((kase) => [
       `${kase} sg`,
