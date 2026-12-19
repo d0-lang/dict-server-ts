@@ -16,6 +16,46 @@ negationPrefix = "ne"
 # `ripot`; 67 forms), which Latvian text writes o.
 optionalLetters = [["ō", "o"]]
 
+# Participles decline like adjectives, in 23 forms each (`runāts`, `runātā`,
+# `runātajiem`), and every verb has four of them, so only the dictionary
+# form is stored (`derivedWords` below): a word with no entry that ends in a
+# participle's declined ending finds the participle (`runātajā` is `runāts`,
+# `palikušo` is `palicis`), never another word with that lemma.
+[[declinedEndings]]
+features = { Participle = "PresAct" }
+lemma = "ošs"
+endings = ["oša", "ošam", "ošu", "ošā", "oši", "ošiem", "ošus", "ošos", "ošas", "ošai", "ošām", "ošās", "ošais", "ošajam", "ošo", "ošajā", "ošie", "ošajiem", "ošajos", "ošajai", "ošajām", "ošajās"]
+
+[[declinedEndings]]
+features = { Participle = "PresPass" }
+lemma = "ams"
+endings = ["ama", "amam", "amu", "amā", "ami", "amiem", "amus", "amos", "amas", "amai", "amām", "amās", "amais", "amajam", "amo", "amajā", "amie", "amajiem", "amajos", "amajai", "amajām", "amajās"]
+
+[[declinedEndings]]
+features = { Participle = "PresPass" }
+lemma = "āms"
+endings = ["āma", "āmam", "āmu", "āmā", "āmi", "āmiem", "āmus", "āmos", "āmas", "āmai", "āmām", "āmās", "āmais", "āmajam", "āmo", "āmajā", "āmie", "āmajiem", "āmajos", "āmajai", "āmajām", "āmajās"]
+
+[[declinedEndings]]
+features = { Participle = "PastPass" }
+lemma = "ts"
+endings = ["ta", "tam", "tu", "tā", "ti", "tiem", "tus", "tos", "tas", "tai", "tām", "tās", "tais", "tajam", "to", "tajā", "tie", "tajiem", "tajos", "tajai", "tajām", "tajās"]
+
+# The past active declines on the past's stem, where k and g stay
+# (`palicis`, `palikusi`, `palikušo`; `sniedzis`, `sniegušais`).
+[[declinedEndings]]
+features = { Participle = "PastAct" }
+lemma = "is"
+lemmaShifts = [["k", "c"], ["g", "dz"]]
+endings = ["uša", "ušam", "ušu", "ušā", "uši", "ušiem", "ušus", "ušos", "usi", "ušas", "ušai", "ušām", "ušās", "ušais", "usī", "ušajam", "ušo", "ušajā", "ušie", "ušajiem", "ušajos", "ušajai", "ušajām", "ušajās"]
+
+# -dams declines for gender and number (`runādama`, `runādami`), and rarely
+# in the dative (`runādamam`).
+[[declinedEndings]]
+features = { Participle = "Semi" }
+lemma = "dams"
+endings = ["dama", "dami", "damas", "damam", "damai", "damiem", "damām"]
+
 [import]
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
@@ -24,7 +64,7 @@ skippedPos = ["character", "letter-name"]
 historicalStages = []
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first.
-supplements = ["frequencywords"]
+supplements = ["frequencywords", "tezaurs"]
 # A reflexive verb is the verb with a suffix (`sākt` "to begin", `sākties`
 # "to begin" of something that begins by itself), and Wiktionary has an entry
 # for 111 of them against 3,249 verbs with a table, so `sākās`,
@@ -108,15 +148,17 @@ gloss = "verbal noun of"
 
 # Participles, from the verb's table row, which is the dictionary form; they
 # decline like adjectives (definite forms in -ais, -ā too), and tables list
-# one form. Each kind has its own label, its ending (`labelSpellings`), which
-# labels.toml explains: "participle" alone doesn't tell a learner what it does.
+# one form. Their declined forms are found by `declinedEndings` (top of the
+# file), not stored. Each kind has its own label, its ending
+# (`labelSpellings`), which labels.toml explains: "participle" alone doesn't
+# tell a learner what it does.
 # Present active, -ošs (`runājošs` "speaking, who speaks").
 [[import.derivedWords]]
 kind = "present active participle"
 of = "VERB"
 row = ["participle"]
 ending = "ošs"
-endings = ["ošs", "oša", "ošam", "ošu", "ošā", "oši", "ošiem", "ošus", "ošos", "ošas", "ošai", "ošām", "ošās", "ošais", "ošajam", "ošo", "ošajā", "ošie", "ošajiem", "ošajos", "ošajai", "ošajām", "ošajās"]
+endings = []
 pos = "ADJ"
 features = { Participle = "PresAct" }
 gloss = "-ošs form of"
@@ -129,7 +171,7 @@ of = "VERB"
 ending = "t"
 stemRow = { tags = ["present"], ending = "u" }
 lemma = "ošs"
-endings = ["ošs", "oša", "ošam", "ošu", "ošā", "oši", "ošiem", "ošus", "ošos", "ošas", "ošai", "ošām", "ošās", "ošais", "ošajam", "ošo", "ošajā", "ošie", "ošajiem", "ošajos", "ošajai", "ošajām", "ošajās"]
+endings = []
 pos = "ADJ"
 features = { Participle = "PresAct" }
 gloss = "-ošs form of"
@@ -143,7 +185,7 @@ row = ["participle"]
 ending = "ams"
 # not the -dams row, which tables list first (`runādams`, `runājams`)
 unlessEnding = ["dams"]
-endings = ["ams", "ama", "amam", "amu", "amā", "ami", "amiem", "amus", "amos", "amas", "amai", "amām", "amās", "amais", "amajam", "amo", "amajā", "amie", "amajiem", "amajos", "amajai", "amajām", "amajās"]
+endings = []
 pos = "ADJ"
 features = { Participle = "PresPass" }
 gloss = "-ams form of"
@@ -153,30 +195,35 @@ kind = "present passive participle"
 of = "VERB"
 row = ["participle"]
 ending = "āms"
-endings = ["āms", "āma", "āmam", "āmu", "āmā", "āmi", "āmiem", "āmus", "āmos", "āmas", "āmai", "āmām", "āmās", "āmais", "āmajam", "āmo", "āmajā", "āmie", "āmajiem", "āmajos", "āmajai", "āmajām", "āmajās"]
+endings = []
 pos = "ADJ"
 features = { Participle = "PresPass" }
 gloss = "-ams form of"
 
-# Past passive, -ts (`runāts` "spoken"; `saistīts`, `saistīta`).
+# Past passive, -ts (`runāts` "spoken"; `saistīts`, `saistīta`). The cases
+# spelled like the conditional (`izveidotu` "would create", and "created" in
+# the accusative) and the reflexive's (`žāvētos`) are stored, so the
+# participle shows beside those.
 [[import.derivedWords]]
 kind = "past passive participle"
 of = "VERB"
 row = ["participle", "passive", "past"]
 ending = "ts"
-endings = ["ts", "ta", "tam", "tu", "tā", "ti", "tiem", "tus", "tos", "tas", "tai", "tām", "tās", "tais", "tajam", "to", "tajā", "tie", "tajiem", "tajos", "tajai", "tajām", "tajās"]
+endings = ["tu", "tos"]
 pos = "ADJ"
 features = { Participle = "PastPass" }
 gloss = "-ts form of"
 
 # Without a table: the infinitive with -s (`palikt` -> `palikts`), without
-# -tu, which is the conditional first (`paliktu` "would stay").
+# -tu, which is the conditional first (`paliktu` "would stay"), and stays
+# the verb's.
 [[import.derivedWords]]
 kind = "past passive participle"
 of = "VERB"
 ending = "t"
 lemma = "ts"
-endings = ["ts", "ta", "tam", "tā", "ti", "tiem", "tus", "tos", "tas", "tai", "tām", "tās", "tais", "tajam", "to", "tajā", "tie", "tajiem", "tajos", "tajai", "tajām", "tajās"]
+endings = ["tos"]
+keepDeclined = ["tu"]
 pos = "ADJ"
 features = { Participle = "PastPass" }
 gloss = "-ts form of"
@@ -189,7 +236,7 @@ of = "VERB"
 row = ["active", "participle", "past"]
 ending = "is"
 stemRow = { tags = ["first-person", "indicative", "past", "singular"], ending = "u" }
-endings = ["uša", "ušam", "ušu", "ušā", "uši", "ušiem", "ušus", "ušos", "usi", "ušas", "ušai", "ušām", "ušās", "ušais", "ušajam", "ušo", "ušajā", "ušie", "ušajiem", "ušajos", "ušajai", "ušajām", "ušajās"]
+endings = []
 pos = "ADJ"
 features = { Participle = "PastAct" }
 gloss = "-is form of"
@@ -203,7 +250,7 @@ ending = "t"
 stemRow = { tags = ["past"], ending = "u" }
 lemma = "is"
 lemmaShifts = [["k", "c"], ["g", "dz"]]
-endings = ["uša", "ušam", "ušu", "ušā", "uši", "ušiem", "ušus", "ušos", "usi", "ušas", "ušai", "ušām", "ušās", "ušais", "ušajam", "ušo", "ušajā", "ušie", "ušajiem", "ušajos", "ušajai", "ušajām", "ušajās"]
+endings = []
 pos = "ADJ"
 features = { Participle = "PastAct" }
 gloss = "-is form of"
@@ -215,7 +262,7 @@ kind = "dams participle"
 of = "VERB"
 row = ["participle"]
 ending = "dams"
-endings = ["dams", "dama", "dami", "damas"]
+endings = []
 pos = "VERB"
 features = { Participle = "Semi" }
 gloss = "-dams form of"
@@ -229,7 +276,7 @@ ending = "t"
 # infinitive doesn't tell, and pages without a table don't say
 unlessEnding = ["st"]
 lemma = "dams"
-endings = ["dams", "dama", "dami", "damas"]
+endings = []
 pos = "VERB"
 features = { Participle = "Semi" }
 gloss = "-dams form of"

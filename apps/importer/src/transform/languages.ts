@@ -69,6 +69,8 @@ export type LanguageRules = {
   };
   /** Words spelled from another by a rule (`runāšana` from `runāt`): see `derivedWords`. */
   readonly derivedWords?: ReadonlyArray<DerivedWordRule>;
+  /** Words whose declined forms lookups find from the dictionary form (`runātajā` -> `runāts`): see `Language`'s `declinedEndings`. */
+  readonly declinedEndings?: Language["declinedEndings"];
   /** Forms of a word without a table, spelled from its lemma (`arhitektūras`): see `declinedForms`. */
   readonly declensions?: ReadonlyArray<{
     readonly pos: string;
@@ -164,6 +166,7 @@ export type DerivedWordRule = {
   readonly lemma?: string;
   readonly lemmaShifts: ReadonlyArray<readonly [string, string]>;
   readonly endings: ReadonlyArray<string>;
+  readonly keepDeclined: ReadonlyArray<string>;
   readonly pos: string;
   readonly features: Readonly<Record<string, string>>;
   readonly gloss: string;
@@ -181,6 +184,7 @@ export const importRules = (language: Language): LanguageRules => ({
   target: language.target,
   ...language.import,
   optionalLetters: language.optionalLetters,
+  declinedEndings: language.declinedEndings,
   articles: language.headword.articles,
   reflexiveParticles: language.context.reflexiveParticles,
   analyzed: language.context.analyzer !== undefined,

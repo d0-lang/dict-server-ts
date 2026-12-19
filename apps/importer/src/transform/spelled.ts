@@ -62,6 +62,7 @@ const spelledEntry = (
       pos: rule.of,
       ...(own !== undefined ? { features: own } : {}),
       plain: plainForms(line.raw.forms ?? []),
+      ...(word.declined.length > 0 ? { declined: word.declined } : {}),
     },
     ...(rule.showsBase ? { formsOnly: true as const } : {}),
     ...(own !== undefined ? { features: own } : {}),

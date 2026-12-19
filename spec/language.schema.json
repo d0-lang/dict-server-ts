@@ -41,6 +41,56 @@
       "type": "string",
       "description": "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's."
     },
+    "declinedEndings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The features an entry must have to be found so (`{ Participle = \"PastPass\" }`), as in `packages/core/src/features.ts`."
+          },
+          "lemma": {
+            "type": "string",
+            "description": "The ending of such an entry's lemma, which takes the place of the word's (`ts`: `runātajā` is `runāts`)."
+          },
+          "lemmaShifts": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "description": "[end, replacement] pairs: a stem ending in `end` is also tried with `replacement` before `lemma`, the first that fits (Latvian `palikušo` is `palicis`, k turning c before -is)."
+          },
+          "endings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The endings of the word's declined forms, which the dictionary doesn't store (`ta`, `tajā`, `tie`)."
+          }
+        },
+        "required": [
+          "features",
+          "lemma",
+          "endings"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Words that decline like adjectives, whose dictionary form alone is stored (Latvian participles: 23 forms each, for every verb). A word without an entry of its own that ends in one of a rule's `endings` finds the entries spelled with the rule's `lemma` in their place that have its `features`: `runātajā` is the participle `runāts`, `palikušo` is `palicis`. A word that has an entry of its own keeps it (`sēta` the fence is not `sēts`)."
+    },
     "katakanaWords": {
       "type": "boolean",
       "description": "A word of two or more letters written in katakana alone, with no entry of its own, finds the entries of its hiragana spelling (Japanese `タマ`: `たま`'s `玉`, `球`, `魂`): a native word written in katakana for slang or emphasis, which the dictionary lists in kanji and hiragana only."
@@ -425,6 +475,13 @@
                 },
                 "description": "The new word's forms: the stem with each of these."
               },
+              "keepDeclined": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Endings of the new word's `declinedEndings` whose forms stay the base's, where they are the base's own form first: Latvian `tu`, as `paliktu` \"would stay\" is the conditional of `palikt` before it is a case of `palikts`."
+              },
               "pos": {
                 "type": "string",
                 "description": "The new word's part of speech, as a UD tag."
@@ -626,10 +683,11 @@
             "enum": [
               "jmdict",
               "krdict",
-              "frequencywords"
+              "frequencywords",
+              "tezaurs"
             ]
           },
-          "description": "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `krdict` is the National Institute of Korean Language's Basic Korean Dictionary (한국어기초사전, CC BY-SA 2.0 KR; its recordings and pictures, under terms of their own, are left out), for Korean: words, idioms, proverbs and grammar expressions Wiktionary lacks (`취합하다`, `미역국(을) 먹다`, `-는 탓`), each added only where no Wiktionary entry has any of its spellings as a headword or a form of its part of speech, credited to its own page, and never merged into a Wiktionary entry (its licence differs, so `supplementFirst` leaves it alone) unless `supplementSenses` gives its senses to Wiktionary's entries; the import reads the site's JSON download from `--krdict` (`data/raw/krdict.zip` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words."
+          "description": "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `krdict` is the National Institute of Korean Language's Basic Korean Dictionary (한국어기초사전, CC BY-SA 2.0 KR; its recordings and pictures, under terms of their own, are left out), for Korean: words, idioms, proverbs and grammar expressions Wiktionary lacks (`취합하다`, `미역국(을) 먹다`, `-는 탓`), each added only where no Wiktionary entry has any of its spellings as a headword or a form of its part of speech, credited to its own page, and never merged into a Wiktionary entry (its licence differs, so `supplementFirst` leaves it alone) unless `supplementSenses` gives its senses to Wiktionary's entries; the import reads the site's JSON download from `--krdict` (`data/raw/krdict.zip` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). `tezaurs` is the word forms appendix of Tēzaurs.lv (the University of Latvia's Dictionary and Thesaurus of Latvian, CC BY-SA 4.0), for Latvian: a Wiktionary line without a table gets the forms of the word Tēzaurs has under its lemma and part of speech, as its table, except negated forms, comparatives and the declined forms of participles; the import reads the zip from `--tezaurs` (`data/raw/tezaurs_wordforms_tei.xml.zip` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words."
         },
         "supplementFirst": {
           "type": "boolean",

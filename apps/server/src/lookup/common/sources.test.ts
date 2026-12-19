@@ -8,6 +8,7 @@ import {
   FREQUENCY_WORDS,
   JMDICT,
   KRDICT,
+  TEZAURS,
   commonsFilePage,
   pageUrl,
   wiktionaryPageUrl,
@@ -23,6 +24,7 @@ describe("supplement sources", () => {
   it("credit every language whose record names them", () => {
     assert.deepStrictEqual([...(JMDICT.languages ?? [])], pairs("jmdict"));
     assert.deepStrictEqual([...(KRDICT.languages ?? [])], pairs("krdict"));
+    assert.deepStrictEqual([...(TEZAURS.languages ?? [])], pairs("tezaurs"));
     assert.deepStrictEqual(
       [...(FREQUENCY_WORDS.languages ?? [])],
       pairs("frequencywords"),

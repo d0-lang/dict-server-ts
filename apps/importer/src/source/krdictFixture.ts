@@ -86,9 +86,17 @@ export const krdictJson = (entries: ReadonlyArray<FixtureEntry>) => ({
 const u16 = (n: number) => [n & 0xff, (n >>> 8) & 0xff];
 const u32 = (n: number) => [...u16(n & 0xffff), ...u16(n >>> 16)];
 
-/** A zip of the files, deflated, as `zipFiles` reads it. */
+/**
+ * A zip of the files, deflated, as `zipFiles` reads it. With `zip64`, the
+ * directory gives each file's sizes in a zip64 extra field, as for a file
+ * of 4 GiB or more (Tēzaurs' word forms). `comment` ends the archive.
+ */
 export const makeZip = (
   files: ReadonlyArray<{ readonly name: string; readonly text: string }>,
+  {
+    zip64 = false,
+    comment = new Uint8Array(),
+  }: { readonly zip64?: boolean; readonly comment?: Uint8Array } = {},
 ): Uint8Array => {
   const local: Array<number> = [];
   const directory: Array<number> = [];
@@ -98,28 +106,40 @@ export const makeZip = (
     const data = [...deflateRawSync(raw)];
     const crc = Bun.hash.crc32(raw);
     const offset = local.length;
+    const u64 = (n: number) => [...u32(n), ...u32(0)];
+    const extra = zip64
+      ? [...u16(1), ...u16(16), ...u64(raw.length), ...u64(data.length)]
+      : [];
     const common = [
-      ...u16(20), // version needed
+      ...u16(zip64 ? 45 : 20), // version needed
       ...u16(0x0800), // UTF-8 names
       ...u16(8), // deflated
       ...u32(0), // time and date
       ...u32(crc),
-      ...u32(data.length),
-      ...u32(raw.length),
+      ...u32(zip64 ? 0xffffffff : data.length),
+      ...u32(zip64 ? 0xffffffff : raw.length),
       ...u16(name.length),
-      ...u16(0), // extra
     ];
-    local.push(...u32(0x04034b50), ...common, ...name, ...data);
+    local.push(
+      ...u32(0x04034b50),
+      ...common,
+      ...u16(extra.length),
+      ...name,
+      ...extra,
+      ...data,
+    );
     directory.push(
       ...u32(0x02014b50),
-      ...u16(20), // made by
+      ...u16(zip64 ? 45 : 20), // made by
       ...common,
+      ...u16(extra.length),
       ...u16(0), // comment
       ...u16(0), // disk
       ...u16(0), // internal attributes
       ...u32(0), // external attributes
       ...u32(offset),
       ...name,
+      ...extra,
     );
   }
   const end = [
@@ -130,7 +150,7 @@ export const makeZip = (
     ...u16(files.length),
     ...u32(directory.length),
     ...u32(local.length),
-    ...u16(0),
+    ...u16(comment.length),
   ];
-  return new Uint8Array([...local, ...directory, ...end]);
+  return new Uint8Array([...local, ...directory, ...end, ...comment]);
 };

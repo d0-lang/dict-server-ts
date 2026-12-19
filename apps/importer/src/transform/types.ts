@@ -60,6 +60,8 @@ export type ImportEntry = {
     readonly features?: string;
     /** The base's forms it keeps showing (`plainForms`). */
     readonly plain: ReadonlyArray<string>;
+    /** Its declined forms that lookups find from its lemma, which the base gives up (`SpelledWord.declined`). */
+    readonly declined?: ReadonlyArray<string>;
   };
   /** Found by `forms` only, not by its lemma (`derivedWords.showsBase`: `palikt` with `deb`, by `jāpaliek`). */
   readonly formsOnly?: true;

@@ -58,6 +58,12 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
               spelledFrom: {
                 ...from,
                 plain: [...from.plain, ...entry.spelledFrom!.plain],
+                declined: [
+                  ...new Set([
+                    ...(from.declined ?? []),
+                    ...(entry.spelledFrom!.declined ?? []),
+                  ]),
+                ],
               },
             }),
       });
@@ -190,7 +196,10 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       for (const form of forms) {
         insertForm.run(form, own.id, FormSource.Inflection);
       }
-      for (const form of [key, ...forms]) {
+      const declined = (from.declined ?? []).filter(
+        (form) => !hasFormBesides(form, [...bases, own.id]),
+      );
+      for (const form of [key, ...forms, ...declined]) {
         taken.push({ form, ids: bases, plain: from.plain });
       }
     }
@@ -200,7 +209,9 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
    * Words spelled from another (`derivedWords`: `runāšana` "verbal noun of
    * runāt"), after the reflexives, which may be their bases (`sākšanās` of
    * `sākties`). Each is written with the forms no word but its base has, and
-   * takes them from the base, whose entry would otherwise show beside it.
+   * takes them from the base, whose entry would otherwise show beside it, as
+   * it takes its declined forms (`declinedEndings`), which it isn't written
+   * with.
    */
   const writeDerivedWords = sqlite.transaction(() => {
     for (const [key, entry] of mergedByKey(spelledWords, (e) =>
@@ -215,7 +226,13 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       const forms = entry.forms.filter((form) => !hasFormBesides(form, bases));
       if (entry.formsOnly === true && forms.length === 0) continue;
       writeEntry({ ...entry, forms });
-      for (const form of [key, ...forms]) {
+      // Its declined forms are found from its lemma (`declinedEndings`),
+      // once the base gives up those it has, where no other word has them:
+      // a word found as it is is never looked up by its ending.
+      const declined = (from.declined ?? []).filter(
+        (form) => !hasFormBesides(form, bases),
+      );
+      for (const form of [key, ...forms, ...declined]) {
         taken.push({ form, ids: bases, plain: from.plain });
       }
       counts.derivedWords++;

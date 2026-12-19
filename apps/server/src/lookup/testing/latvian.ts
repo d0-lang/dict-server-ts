@@ -26,6 +26,43 @@ export const latvian = dictionary([
     "adj",
     "Participle=PastAct",
   ],
+  // Participles, stored in their dictionary form only (`declinedEndings`).
+  [
+    "runāts",
+    "ADJ",
+    [],
+    ["past passive participle (done) of runāt: to speak"],
+    "adj",
+    "Participle=PastPass",
+  ],
+  [
+    "paredzams",
+    "ADJ",
+    [],
+    ["present passive participle of paredzēt: to foresee"],
+    "adj",
+    "Participle=PresPass",
+  ],
+  // A participle whose declined form is a noun's form too, and a noun spelled
+  // like a participle's lemma.
+  [
+    "sēts",
+    "ADJ",
+    [],
+    ["past passive participle (done) of sēt: to sow"],
+    "adj",
+    "Participle=PastPass",
+  ],
+  [
+    "likdams",
+    "VERB",
+    [],
+    ["-dams form of likt: to put"],
+    "verb",
+    "Participle=Semi",
+  ],
+  ["sēta", "NOUN", ["sētā"], ["fence"], "noun", "Gender=Fem"],
+  ["kasts", "NOUN", [], ["[a noun]"], "noun", "Gender=Masc"],
   [
     "runāšana",
     "NOUN",

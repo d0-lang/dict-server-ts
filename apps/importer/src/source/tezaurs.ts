@@ -1,0 +1,391 @@
+import type { UdPos } from "@dict/core/schema";
+import { toUdPos } from "../transform/pos.ts";
+import type { WiktextractEntry, WiktextractForm } from "./wiktextract.ts";
+import { zipTextStream } from "./zip.ts";
+
+/**
+ * Tēzaurs.lv (https://tezaurs.lv), the Dictionary and Thesaurus of Latvian
+ * by the AI Lab of the University of Latvia's IMCS, CC BY-SA 4.0: its word
+ * forms appendix (`tezaurs_<edition>_wordforms_tei.xml`, zipped), which lists
+ * every inflected form of a word with its grammar. A Latvian Wiktionary line
+ * without a table gets the forms of the word Tēzaurs has under its lemma and
+ * part of speech (`withTezaursForms`), as table rows with wiktextract's
+ * tags, so the import reads them as it reads a table.
+ *
+ * The forms kept are those a table gives: not negated ones (a reader shows
+ * `nezinu` as `ne` and `zinu`, `negationPrefix`), only the dictionary form of
+ * each participle (`declinedEndings` finds the rest: participles are four
+ * fifths of the file), and no comparative or superlative (`derivedWords`
+ * spells those). The file is TEI with one element per line, which this reads
+ * line by line, without an XML parser.
+ */
+
+/** A word of Tēzaurs: its lemma, part of speech, gender, and forms as table rows. */
+export type TezaursWord = {
+  readonly lemma: string;
+  readonly pos: UdPos;
+  readonly gender?: "masculine" | "feminine";
+  readonly forms: ReadonlyArray<WiktextractForm>;
+};
+
+/** The words by lemma, and the edition they come from (`Summer 2026`). */
+export type Tezaurs = {
+  readonly edition: string;
+  readonly words: ReadonlyMap<string, ReadonlyArray<TezaursWord>>;
+};
+
+/** What a table row's `source` is for a form from Tēzaurs. */
+export const TEZAURS_SOURCE = "tezaurs";
+
+const POS: Readonly<Record<string, UdPos>> = {
+  Lietvārds: "NOUN",
+  "Darbības vārds": "VERB",
+  "Īpašības vārds": "ADJ",
+  "Apstākļa vārds": "ADV",
+  "Skaitļa vārds": "NUM",
+  Vietniekvārds: "PRON",
+  Prievārds: "ADP",
+  Saiklis: "CCONJ",
+  Partikula: "PART",
+  "Izsauksmes vārds": "INTJ",
+};
+
+const GENDER: Readonly<Record<string, "masculine" | "feminine">> = {
+  Vīriešu: "masculine",
+  Sieviešu: "feminine",
+};
+
+/** Each grammar value's wiktextract tags, by attribute. `Nepiemīt` ("doesn't apply") has none. */
+const TAGS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  Izteiksme: {
+    Nenoteiksme: "infinitive",
+    Īstenības: "indicative",
+    Pavēles: "imperative",
+    // wiktextract tags Latvian's conditional present (`runātu`)
+    Vēlējuma: "conditional present",
+    Vajadzības: "debitive indicative",
+    "Vajadzības, atstāstījuma paveids": "debitive renarrative",
+    Atstāstījuma: "renarrative",
+    Divdabis: "participle",
+  },
+  Laiks: { Tagadne: "present", Pagātne: "past", Nākotne: "future" },
+  Persona: { "1": "first-person", "2": "second-person", "3": "third-person" },
+  Skaitlis: { Vienskaitlis: "singular", Daudzskaitlis: "plural" },
+  Locījums: {
+    Nominatīvs: "nominative",
+    Ģenitīvs: "genitive",
+    Datīvs: "dative",
+    Akuzatīvs: "accusative",
+    Instrumentālis: "instrumental",
+    Lokatīvs: "locative",
+    Vokatīvs: "vocative",
+  },
+  Dzimte: GENDER,
+  Noteiktība: { Noteiktā: "definite", Nenoteiktā: "indefinite" },
+};
+
+/** A participle's kind, by voice and tense, as the table row a Wiktionary table gives. */
+const PARTICIPLE: Readonly<Record<string, string>> = {
+  "Darāmā Tagadne": "participle active present",
+  "Ciešamā Tagadne": "participle passive present",
+  "Darāmā Pagātne": "participle active past",
+  "Ciešamā Pagātne": "participle passive past",
+  // -dams, whose table row is a bare `participle`
+  "Nepiemīt Nepiemīt": "participle",
+};
+
+type Grams = Readonly<Record<string, string>>;
+
+/** The dictionary form of a participle: nominative masculine singular, indefinite (`runāts`, `runādams`). */
+const isParticipleLemma = (grams: Grams) =>
+  grams.Locījums === "Nominatīvs" &&
+  grams.Dzimte === "Vīriešu" &&
+  grams.Skaitlis === "Vienskaitlis" &&
+  grams.Noteiktība !== "Noteiktā" &&
+  (grams.Pakāpe ?? "Pamata") !== "Pārākā" &&
+  (grams.Pakāpe ?? "Pamata") !== "Vispārākā";
+
+/** A form's wiktextract tags, as a table row's; undefined for a form left out. */
+export const formTags = (grams: Grams): ReadonlyArray<string> | undefined => {
+  if (grams.Noliegums === "Jā") return undefined;
+  if (grams.Pakāpe === "Pārākā" || grams.Pakāpe === "Vispārākā") {
+    return undefined;
+  }
+  if (grams.Izteiksme === "Divdabis") {
+    const kind = PARTICIPLE[`${grams.Kārta} ${grams.Laiks}`];
+    return kind !== undefined && isParticipleLemma(grams)
+      ? kind.split(" ")
+      : undefined;
+  }
+  return Object.entries(grams).flatMap(([name, value]) =>
+    (TAGS[name]?.[value] ?? "").split(" ").filter((tag) => tag !== ""),
+  );
+};
+
+const ORTH = /<orth>([^<]*)<\/orth>/;
+const LEMMA = /<orth type="lemma">([^<]*)<\/orth>/;
+const GRAM = /<gram type="([^"]*)">([^<]*)<\/gram>/;
+const EDITION = /<title>([^<]*)<\/title>/;
+
+/**
+ * The text of an element, unescaped, in a string of its own: a regex match
+ * is a slice of the line, which is a slice of the file's chunk, and a kept
+ * slice keeps the whole chunk.
+ */
+const textOf = (text: string): string =>
+  [
+    ...text
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&quot;", '"')
+      .replaceAll("&apos;", "'")
+      .replaceAll("&amp;", "&"),
+  ].join("");
+
+/**
+ * A reader of the word forms file, fed one line at a time: `line` reads a
+ * line, `result` gives the words read.
+ */
+export const tezaursReader = () => {
+  const words = new Map<string, Array<TezaursWord>>();
+  // Each tag set once, shared by the rows that have it.
+  const tagSets = new Map<string, ReadonlyArray<string>>();
+  let edition = "";
+  let inEdition = false;
+  let lemma: string | undefined;
+  let word: Record<string, string> = {};
+  let rows: Array<WiktextractForm> = [];
+  // The form being read: an inflected form, or another kind (`derivative`:
+  // `runājoši`, an adverb of `runājošs`), which is skipped.
+  let form:
+    { orth?: string; grams: Record<string, string>; skip: boolean } | undefined;
+  // Whether the entry's own grammar is read: what comes before its forms.
+  let inForms = false;
+
+  const finishEntry = () => {
+    const pos = POS[word.Vārdšķira ?? ""];
+    if (lemma === undefined || pos === undefined || rows.length === 0) return;
+    const gender = GENDER[word.Dzimte ?? ""];
+    const entry: TezaursWord = {
+      lemma,
+      pos:
+        pos === "NOUN" && word.Lietvārda_tips === "Īpašvārds" ? "PROPN" : pos,
+      ...(gender === undefined ? {} : { gender }),
+      forms: rows,
+    };
+    const list = words.get(lemma);
+    if (list === undefined) words.set(lemma, [entry]);
+    else list.push(entry);
+  };
+
+  const finishForm = () => {
+    if (form === undefined || form.skip || form.orth === undefined) return;
+    const tags = formTags(form.grams);
+    if (tags === undefined) return;
+    const key = tags.join(" ");
+    let shared = tagSets.get(key);
+    if (shared === undefined) {
+      shared = tags;
+      tagSets.set(key, shared);
+    }
+    if (!rows.some((row) => row.form === form!.orth && row.tags === shared)) {
+      rows.push({ form: form.orth, tags: shared, source: TEZAURS_SOURCE });
+    }
+  };
+
+  const line = (text: string) => {
+    if (text.includes("<entry ")) {
+      lemma = undefined;
+      word = {};
+      rows = [];
+      form = undefined;
+      inForms = false;
+      return;
+    }
+    if (form !== undefined) {
+      if (form.skip) {
+        if (text.includes("</form>")) form = undefined;
+        return;
+      }
+      const gram = GRAM.exec(text);
+      if (gram !== null) {
+        form.grams[gram[1]!] = gram[2]!;
+        return;
+      }
+      const orth = ORTH.exec(text);
+      if (orth !== null) {
+        form.orth = textOf(orth[1]!);
+        return;
+      }
+      if (text.includes("</form>")) {
+        finishForm();
+        form = undefined;
+      }
+      return;
+    }
+    if (text.includes("<form type=")) {
+      form = { grams: {}, skip: !text.includes('type="inflection"') };
+      inForms = true;
+      return;
+    }
+    if (text.includes("</entry>")) {
+      finishEntry();
+      return;
+    }
+    if (lemma === undefined) {
+      const found = LEMMA.exec(text);
+      if (found !== null) {
+        lemma = textOf(found[1]!);
+        return;
+      }
+    }
+    if (!inForms) {
+      const gram = GRAM.exec(text);
+      if (gram !== null) {
+        word[gram[1]!] ??= textOf(gram[2]!);
+        return;
+      }
+    }
+    if (edition === "") {
+      if (text.includes("<edition>")) inEdition = true;
+      else if (inEdition) {
+        const title = EDITION.exec(text);
+        if (title !== null) edition = textOf(title[1]!);
+      }
+    }
+  };
+
+  const result = (): Tezaurs => ({ edition, words });
+  return { line, result };
+};
+
+/** Every word of the word forms file in the zip at `path` (`tezaurs_<edition>_wordforms_tei.xml.zip`). */
+export const readTezaurs = async (path: string): Promise<Tezaurs> => {
+  const reader = tezaursReader();
+  const stream = await zipTextStream(path, "_wordforms_tei.xml");
+  let rest = "";
+  for await (const chunk of stream) {
+    const text = rest + chunk;
+    let at = 0;
+    for (;;) {
+      const end = text.indexOf("\n", at);
+      if (end < 0) break;
+      reader.line(text.slice(at, end));
+      at = end + 1;
+    }
+    rest = text.slice(at);
+  }
+  if (rest !== "") reader.line(rest);
+  return reader.result();
+};
+
+/** The tags of a Wiktionary line's own gender, where every sense has it or its headword says. */
+const lineGender = (raw: WiktextractEntry): string | undefined => {
+  const senses = raw.senses ?? [];
+  for (const gender of ["masculine", "feminine"]) {
+    if (
+      (raw.tags ?? []).includes(gender) ||
+      (senses.length > 0 &&
+        senses.every((sense) => (sense.tags ?? []).includes(gender)))
+    ) {
+      return gender;
+    }
+  }
+  return undefined;
+};
+
+/** Every form of Tēzaurs' words other than names, in lower case, once per edition read. */
+const commonForms = new WeakMap<Tezaurs, ReadonlySet<string>>();
+const commonFormsOf = (tezaurs: Tezaurs): ReadonlySet<string> => {
+  const known = commonForms.get(tezaurs);
+  if (known !== undefined) return known;
+  const forms = new Set<string>();
+  for (const words of tezaurs.words.values()) {
+    for (const word of words) {
+      if (word.pos === "PROPN") continue;
+      for (const row of word.forms) forms.add(row.form.toLowerCase());
+    }
+  }
+  commonForms.set(tezaurs, forms);
+  return forms;
+};
+
+/**
+ * A gloss that names a form of another word, which Wiktionary didn't tag as
+ * one: "of that; genitive singular masculine of tas", "accusative/vocative
+ * singular of alva".
+ */
+const FORM_GLOSS =
+  /\b(?:nominative|genitive|dative|accusative|instrumental|locative|vocative|singular|plural|masculine|feminine|definite)\b[^;:]* of \S+$/;
+
+/**
+ * The line with Tēzaurs' forms as its table, when it has none of its own
+ * (a Latvian verb page without a conjugation, a diminutive's page), is no
+ * form of another word, is no word the grammar file lists (`grammar`, its
+ * lines' words and other spellings: `frakcija` NOUN, whose line has its
+ * forms), and
+ * Tēzaurs has the word with its part of speech (and gender, where both say):
+ * every such word's forms, once each, a name's in the singular only and
+ * none a common word has too.
+ */
+export const withTezaursForms = (
+  tezaurs: Tezaurs,
+  raw: WiktextractEntry,
+  grammar: ReadonlySet<string> = new Set(),
+): WiktextractEntry => {
+  const hasTable = (raw.forms ?? []).some(
+    (form) =>
+      form.source !== undefined &&
+      !(form.tags ?? []).includes("table-tags") &&
+      !(form.tags ?? []).includes("inflection-template"),
+  );
+  // A form's line (`cerot` "present conjunctive of cerēt"; "hoping;
+  // adverbial participle of cerēt") is no word of its own, though Tēzaurs may
+  // have a word spelled so (the rare verb `cerot`; `tā`, the feminine of
+  // `tas`, for the line "of that; genitive singular masculine of tas").
+  const senses = raw.senses ?? [];
+  const isForm =
+    senses.some(
+      (sense) =>
+        sense.form_of !== undefined ||
+        sense.alt_of !== undefined ||
+        (sense.tags ?? []).some(
+          (tag) =>
+            tag === "form-of" || tag === "alt-of" || tag === "participle",
+        ),
+    ) ||
+    (senses.length > 0 &&
+      senses.every((sense) =>
+        (sense.glosses ?? []).some((gloss) => FORM_GLOSS.test(gloss)),
+      ));
+  if (hasTable || isForm || grammar.has(raw.word)) return raw;
+  const pos = toUdPos(raw.pos);
+  const gender = lineGender(raw);
+  const words = (tezaurs.words.get(raw.word) ?? []).filter(
+    (word) =>
+      word.pos === pos &&
+      (gender === undefined ||
+        word.gender === undefined ||
+        word.gender === gender),
+  );
+  if (words.length === 0) return raw;
+  const seen = new Set<string>();
+  const rows = words
+    .flatMap((word) => word.forms)
+    // A name's plural is rare, and a name's form spelled like a common
+    // word's is that word in a sentence (`Maijā`, `maijā` "in May"; `Jutās`,
+    // `jutās` "felt", which a word spelled from another then doesn't get).
+    .filter(
+      (row) =>
+        pos !== "PROPN" ||
+        (!(row.tags ?? []).includes("plural") &&
+          !commonFormsOf(tezaurs).has(row.form.toLowerCase())),
+    )
+    .filter((row) => {
+      const key = `${row.form}\t${(row.tags ?? []).join(" ")}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  return { ...raw, forms: [...(raw.forms ?? []), ...rows] };
+};
