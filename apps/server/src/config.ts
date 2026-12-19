@@ -51,6 +51,12 @@ export type AppConfigValues = {
    * added to `report_url` as `version`. Unset outside a release image.
    */
   readonly release: string | undefined;
+  /**
+   * The address the server has moved to (the protocol, Domain move). Set,
+   * `/v1/get-meta` answers `{ nonce, new_source }` in place of metadata and
+   * clients move there with the same key; the other routes keep answering.
+   */
+  readonly newSource: string | undefined;
   readonly identityFile: string;
   /**
    * Write a line for every request (time, method, path, status). Off, only a
@@ -123,6 +129,7 @@ export const loadConfig = (): AppConfigValues => ({
   tosChange: env("TOS_CHANGE"),
   reportUrl: env("REPORT_URL"),
   release: env("DICT_RELEASE"),
+  newSource: env("NEW_SOURCE"),
   identityFile: envString("IDENTITY_FILE", "data/identity.json"),
   logRequests: envBool("LOG_REQUESTS", true),
 });

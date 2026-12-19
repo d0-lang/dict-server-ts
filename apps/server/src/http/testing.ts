@@ -11,7 +11,7 @@ import { LegalPages } from "./legalPages.ts";
 /**
  * In-memory handlers for tests: `de_en` on the German test dictionary
  * (`lookup/testing/german.ts`) through the real lookup, the legal section on,
- * no report link, and `config` over the rest.
+ * no report link or move, and `config` over the rest.
  */
 export const dictHandlersMemory = (config: Partial<AppConfigValues> = {}) =>
   DictHandlersNoDeps.pipe(
@@ -25,6 +25,7 @@ export const dictHandlersMemory = (config: Partial<AppConfigValues> = {}) =>
           includeLegal: true,
           reportUrl: undefined,
           release: undefined,
+          newSource: undefined,
           ...config,
         }),
       ),
