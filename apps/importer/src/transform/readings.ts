@@ -145,15 +145,17 @@ const firstIpa = (
   if (first === undefined || alsoReplacing.length === 0) {
     return first === undefined ? [] : [first];
   }
-  const bare = first.replace(STRESS, "");
-  const spelled = alsoReplacing.reduce(
-    (ipa, [from, to]) => ipa.replaceAll(from, to),
-    bare,
-  );
+  const spell = (ipa: string) =>
+    alsoReplacing.reduce((text, [from, to]) => text.replaceAll(from, to), ipa);
+  // Stressed where the first is, when listed (`/saˈɡɾeb/`, not `/ˈsaɡɾeb/`),
+  // else wherever the stress falls (`/piˈsina/` for `/pisˈθina/`).
+  const same = spell(first);
+  const bare = spell(first.replace(STRESS, ""));
   const other =
-    spelled === bare
+    same === first
       ? undefined
-      : pool.find((ipa) => ipa.replace(STRESS, "") === spelled);
+      : (pool.find((ipa) => ipa === same) ??
+        pool.find((ipa) => ipa.replace(STRESS, "") === bare));
   return other === undefined ? [first] : [first, other];
 };
 

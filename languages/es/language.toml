@@ -61,7 +61,7 @@ compound = { tags = ["participle", "past", "masculine", "singular"], before = [
 ] }
 
 # Pronunciations come as regional variants with nothing naming the region,
-# each written phonemically and phonetically: llave has eight, the most 30.
+# each written phonemically and phonetically: llave has eight, the most 40 (YouTube).
 # The first is Spain's; θ words also keep Latin America's s, which most
 # speakers use: ciudad /θjuˈdad/ /sjuˈdad/, piscina /pisˈθina/ /piˈsina/.
 [import.firstIpa]

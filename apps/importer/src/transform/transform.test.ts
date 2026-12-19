@@ -724,6 +724,11 @@ describe("transformEntry", () => {
       pron(["/etˈθeteɾa/", "[et̪ˈθe.t̪e.ɾa]", "/etˈseteɾa/"]),
       ["/etˈθeteɾa/", "/etˈseteɾa/"],
     );
+    // Of two, the one stressed where the first is.
+    assert.deepStrictEqual(pron(["/θaˈɡɾeb/", "/ˈsaɡɾeb/", "/saˈɡɾeb/"]), [
+      "/θaˈɡɾeb/",
+      "/saˈɡɾeb/",
+    ]);
     // Only an s version the entry lists: none is made up.
     assert.deepStrictEqual(pron(["/θeta/", "[ˈθe.t̪a]"]), ["/θeta/"]);
     assert.deepStrictEqual(pron(["[ˈθe.t̪a]"]), ["[ˈθe.t̪a]"]);
