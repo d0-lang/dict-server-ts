@@ -96,14 +96,26 @@ const centralDirectory = async (
 ): Promise<{ readonly at: number; readonly count: number }> => {
   const tailStart = Math.max(0, size - 22 - 0xffff - 20);
   const tail = await readRange(path, tailStart, size - tailStart);
-  // The end record whose comment runs to the end of the file: the signature
-  // may be in a comment too.
+  // The end record whose comment runs to the end of the file, and whose
+  // directory ends where it starts (or at the zip64 records before it): the
+  // signature may be in a comment too, even one ending in a whole record.
+  const fits = (at: number) => {
+    if (at + 22 + tail.getUint16(at + 20, true) !== tail.byteLength) {
+      return false;
+    }
+    const offset = tail.getUint32(at + 16, true);
+    if (offset === MAX32) return true;
+    const directoryEnd = offset + tail.getUint32(at + 12, true);
+    return (
+      directoryEnd === tailStart + at ||
+      (at >= 20 &&
+        tail.getUint32(at - 20, true) === ZIP64_END_LOCATOR &&
+        directoryEnd <= tailStart + at - 20)
+    );
+  };
   let end = -1;
   for (let at = tail.byteLength - 22; at >= 0; at--) {
-    if (
-      tail.getUint32(at, true) === END_OF_DIRECTORY &&
-      at + 22 + tail.getUint16(at + 20, true) === tail.byteLength
-    ) {
+    if (tail.getUint32(at, true) === END_OF_DIRECTORY && fits(at)) {
       end = at;
       break;
     }

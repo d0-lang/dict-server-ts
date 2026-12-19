@@ -216,11 +216,17 @@ describe("Tēzaurs", () => {
 
   it("reads the file from its zip, zip64 too", async () => {
     const dir = await mkdtemp(join(tmpdir(), "dict-tezaurs-"));
-    // A comment that holds an end record of an empty archive.
-    const comment = new Uint8Array(30);
-    new DataView(comment.buffer).setUint32(4, 0x06054b50, true);
+    // Comments that hold an end record of an empty archive, within them and
+    // at their end.
+    const comments = [4, 8].map((at) => {
+      const comment = new Uint8Array(30);
+      new DataView(comment.buffer).setUint32(at, 0x06054b50, true);
+      return comment;
+    });
     try {
-      for (const zip64 of [false, true]) {
+      for (const [zip64, comment] of [false, true].flatMap((zip64) =>
+        comments.map((comment) => [zip64, comment] as const),
+      )) {
         const path = join(dir, `forms-${zip64}.zip`);
         await writeFile(
           path,
