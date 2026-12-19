@@ -45,6 +45,7 @@ import {
   makeSenseTally,
   type SenseFile,
 } from "./source/jmdictSenses.ts";
+import { readTezaurs, withTezaursForms } from "./source/tezaurs.ts";
 import { parseLine, type WiktextractEntry } from "./source/wiktextract.ts";
 import {
   makeTally,
@@ -76,6 +77,9 @@ export const DEFAULT_JMDICT = `data/raw/${supplementFile("jmdict", "ja")}`;
 
 /** Where the CLI reads KRDict (`supplements`) unless told otherwise. */
 export const DEFAULT_KRDICT = `data/raw/${supplementFile("krdict", "ko")}`;
+
+/** Where the CLI reads Tēzaurs' word forms (`supplements`) unless told otherwise. */
+export const DEFAULT_TEZAURS = `data/raw/${supplementFile("tezaurs", "lv")}`;
 
 /** Where the CLI reads a language's word counts (`supplements`) unless told otherwise. */
 export const defaultWordCounts = (lang: string) =>
@@ -117,6 +121,8 @@ export type ImportOptions = {
   readonly krdict?: string;
   /** Word counts (FrequencyWords `<code>_full.txt`, plain or .gz), for a language whose `supplements` name them; without them, entries get no frequency */
   readonly frequency?: string;
+  /** Tēzaurs' word forms (`tezaurs_<edition>_wordforms_tei.xml.zip`), for a language whose `supplements` name it; without them, a line without a table gets none */
+  readonly tezaurs?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
   /** JMdict sense decisions to use instead of `languages/<lang>/senses.tsv` (tests) */
@@ -181,6 +187,26 @@ const readKrdict = (input: string) =>
       );
     }
     return { entries: krdictSupplements(read.entries), created: read.created };
+  });
+
+/**
+ * Tēzaurs' word forms (`supplements`), with the edition they come from,
+ * kept in the dictionary's `meta`.
+ */
+const readTezaursFile = (input: string) =>
+  Effect.gen(function* () {
+    const tezaurs = yield* Effect.tryPromise({
+      try: () => readTezaurs(input),
+      catch: importFailure(`reading ${input}`),
+    });
+    if (tezaurs.words.size === 0 || tezaurs.edition === "") {
+      return yield* Effect.fail(
+        new ImportError({
+          message: `${input} is no Tēzaurs word forms file (no word, or no edition)`,
+        }),
+      );
+    }
+    return tezaurs;
   });
 
 /**
@@ -362,8 +388,16 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     ...rules,
     grammarWords: new Set(grammar.map((entry) => lookupKey(entry.lemma))),
   };
+  const grammarSpellings = new Set(
+    grammar.flatMap((entry) => [entry.lemma, ...(entry.forms ?? [])]),
+  );
   const writer = makeWriter(db, rules, { grammar, numerals, constructions });
   const tally = makeTally();
+  const tezaurs =
+    options.tezaurs !== undefined &&
+    (rules.supplements ?? []).includes("tezaurs")
+      ? yield* readTezaursFile(options.tezaurs)
+      : undefined;
 
   const logProgress = () =>
     console.error(
@@ -387,7 +421,9 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
       const etymology = String(raw.etymology_number ?? "");
       const result = transformEntry(
         withGrammar,
-        raw,
+        tezaurs === undefined
+          ? raw
+          : withTezaursForms(tezaurs, raw, grammarSpellings),
         pageSounds,
         pageReadings.get(etymology),
       );
@@ -474,6 +510,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     ...(options.dump !== undefined ? { dump: options.dump } : {}),
     ...(jmdict !== undefined ? { jmdict: jmdict.created } : {}),
     ...(krdict !== undefined ? { krdict: krdict.created } : {}),
+    ...(tezaurs !== undefined ? { tezaurs: tezaurs.edition } : {}),
     ...(wordCounts !== undefined
       ? { word_counts: String(wordCounts.tokens) }
       : {}),

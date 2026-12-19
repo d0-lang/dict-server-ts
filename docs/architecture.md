@@ -13,7 +13,7 @@ apps/server         /v1/lookup        ->  entries, from that file
 ```
 lookup.ts       a headword with its article?  ->  reader.alone / reader.inSentence  ->  headwords (headword.ts)
 reader.ts       which reader a language takes: analyzed/ if language.toml names an analyzer, else spaced/
-word/           a word's own entries, no sentence: forms, compounds, elision, a negation prefix (both readers start here)
+word/           a word's own entries, no sentence: forms, compounds, declined endings, elision, a negation prefix (both readers start here)
 spaced/         the reader of languages written with spaces
 analyzed/       the reader of scripts without spaces (ja, ko, zh)
 common/         what both use: loading entries, forms, tokenizing, the Reader type

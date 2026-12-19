@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { Compounds } from "./language/compounds.ts";
 import { Context } from "./language/context.ts";
-import { doc, LetterPair, orDefault } from "./language/fields.ts";
+import { doc, LetterPair, orDefault, strings } from "./language/fields.ts";
 import { FormGrammar } from "./language/formGrammar.ts";
 import { Headword } from "./language/headword.ts";
 import { Import } from "./language/import.ts";
@@ -56,6 +56,35 @@ export const Language = doc(
         Schema.String,
         "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's.",
       ),
+    ),
+    declinedEndings: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            features: doc(
+              Schema.Record(Schema.String, Schema.String),
+              'The features an entry must have to be found so (`{ Participle = "PastPass" }`), as in `packages/core/src/features.ts`.',
+            ),
+            lemma: doc(
+              Schema.String,
+              "The ending of such an entry's lemma, which takes the place of the word's (`ts`: `runātajā` is `runāts`).",
+            ),
+            lemmaShifts: orDefault(
+              doc(
+                Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
+                "[end, replacement] pairs: a stem ending in `end` is also tried with `replacement` before `lemma`, the first that fits (Latvian `palikušo` is `palicis`, k turning c before -is).",
+              ),
+              [],
+            ),
+            endings: doc(
+              strings,
+              "The endings of the word's declined forms, which the dictionary doesn't store (`ta`, `tajā`, `tie`).",
+            ),
+          }),
+        ),
+        "Words that decline like adjectives, whose dictionary form alone is stored (Latvian participles: 23 forms each, for every verb). A word without an entry of its own that ends in one of a rule's `endings` finds the entries spelled with the rule's `lemma` in their place that have its `features`: `runātajā` is the participle `runāts`, `palikušo` is `palicis`. A word that has an entry of its own keeps it (`sēta` the fence is not `sēts`).",
+      ),
+      [],
     ),
     katakanaWords: orDefault(
       doc(

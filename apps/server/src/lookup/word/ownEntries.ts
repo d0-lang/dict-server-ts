@@ -3,6 +3,7 @@ import type { Language } from "@dict/core/language";
 import { isArchaic, type LookupResult } from "../common/entries.ts";
 import { findEntriesWithCompounds } from "./compounds/lookup.ts";
 import { compoundRules } from "./compounds/split.ts";
+import { declinedResult } from "./declinedEndings.ts";
 import { elidedResult } from "./elision.ts";
 import { katakanaResult } from "./katakana.ts";
 import { negatedResult } from "./negationPrefix.ts";
@@ -12,10 +13,12 @@ export type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
 
 /**
  * The word's own entries, with no sentence around it: by its forms, or by
- * its parts as a compound (`compounds/`), or as the negation and the word it
- * is written onto (`nesanāca`, `negationPrefix.ts`), or as an elided word and
- * the word it is written onto (`l'homme`, `elision.ts`), where the language
- * writes them as one, or by its hiragana spelling (`タマ`, `katakana.ts`).
+ * its parts as a compound (`compounds/`), or as a declined form of a word
+ * stored in its dictionary form only (`runātajā`, `declinedEndings.ts`), or
+ * as the negation and the word it is written onto (`nesanāca`,
+ * `negationPrefix.ts`), or as an elided word and the word it is written onto
+ * (`l'homme`, `elision.ts`), where the language writes them as one, or by
+ * its hiragana spelling (`タマ`, `katakana.ts`).
  * Both readers start from these.
  */
 export const ownEntries = (
@@ -24,12 +27,13 @@ export const ownEntries = (
   word: string,
   capitals?: Capitals,
 ): LookupResult => {
-  const found = findEntriesWithCompounds(
+  const own = findEntriesWithCompounds(
     db,
     word,
     compoundRules(language),
     capitals,
   );
+  const found = declinedResult(db, language.declinedEndings, word, own) ?? own;
   const negated = negatedResult(
     db,
     language.negationPrefix,

@@ -6,6 +6,7 @@ import { languagePair } from "./transform/languages.ts";
 import {
   DEFAULT_JMDICT,
   DEFAULT_KRDICT,
+  DEFAULT_TEZAURS,
   RAW_DUMP_URL,
   defaultWordCounts,
   importWiktextract,
@@ -67,6 +68,12 @@ const command = Command.make(
       ),
       Flag.optional,
     ),
+    tezaurs: Flag.String("tezaurs").pipe(
+      Flag.withDescription(
+        "Tēzaurs' word forms (tezaurs_<edition>_wordforms_tei.xml.zip) for a language whose supplements name tezaurs (default data/raw/tezaurs_wordforms_tei.xml.zip)",
+      ),
+      Flag.optional,
+    ),
     limit: Flag.Int("limit").pipe(
       Flag.withDescription("stop after this many lines of the language"),
       Flag.optional,
@@ -82,6 +89,7 @@ const command = Command.make(
     jmdict,
     krdict,
     frequency,
+    tezaurs,
     limit,
   }) {
     const rules = yield* languageRules(lang);
@@ -105,6 +113,9 @@ const command = Command.make(
         : undefined,
       frequency: (rules.supplements ?? []).includes("frequencywords")
         ? Option.getOrElse(frequency, () => defaultWordCounts(lang))
+        : undefined,
+      tezaurs: (rules.supplements ?? []).includes("tezaurs")
+        ? Option.getOrElse(tezaurs, () => DEFAULT_TEZAURS)
         : undefined,
       limit: Option.getOrUndefined(limit),
       progressEvery: 20_000,

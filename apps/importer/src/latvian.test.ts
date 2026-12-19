@@ -176,6 +176,18 @@ const LINES = [
     ],
     senses: [{ glosses: ["to remain"] }],
   },
+  // A dump page for a participle's declined form links it to the verb.
+  {
+    word: "palikušais",
+    pos: "verb",
+    senses: [
+      {
+        glosses: ["definite past active participle of palikt"],
+        tags: ["form-of"],
+        form_of: [{ word: "palikt" }],
+      },
+    ],
+  },
   {
     word: "ēst",
     pos: "verb",
@@ -371,21 +383,24 @@ describe("Latvian import", () => {
       Effect.gen(function* () {
         const db = yield* imported;
         // past active: k turns c in the lemma only
-        for (const form of ["palicis", "palikuša", "palikušas", "palikusi"]) {
-          assert.deepStrictEqual(entriesOf(db, form), ["palicis ADJ"], form);
-        }
+        assert.deepStrictEqual(entriesOf(db, "palicis"), ["palicis ADJ"]);
         assert.deepStrictEqual(glossesOf(db, "palicis"), [
           "-is form of palikt: to remain",
         ]);
         assert.strictEqual(featuresOf(db, "palicis"), "Participle=PastAct");
         assert.deepStrictEqual(seeOf(db, "palicis"), ["palikt"]);
-        assert.deepStrictEqual(entriesOf(db, "paliekoša"), ["paliekošs ADJ"]);
-        assert.deepStrictEqual(entriesOf(db, "paliktā"), ["palikts ADJ"]);
-        assert.deepStrictEqual(entriesOf(db, "palikdama"), ["palikdams VERB"]);
+        assert.deepStrictEqual(entriesOf(db, "paliekošs"), ["paliekošs ADJ"]);
+        assert.deepStrictEqual(entriesOf(db, "palikts"), ["palikts ADJ"]);
+        assert.deepStrictEqual(entriesOf(db, "palikdams"), ["palikdams VERB"]);
         assert.deepStrictEqual(entriesOf(db, "paliekot"), ["paliekot VERB"]);
-        assert.deepStrictEqual(entriesOf(db, "ēdusi"), ["ēdis ADJ"]);
+        assert.deepStrictEqual(entriesOf(db, "ēdis"), ["ēdis ADJ"]);
+        // their declined forms aren't stored: lookups find them from the
+        // lemma (`declinedEndings`)
+        for (const form of ["palikuša", "palikusi", "paliekoša", "paliktā"]) {
+          assert.deepStrictEqual(entriesOf(db, form), [], form);
+        }
         // a table's row wins: no `esmošs`
-        assert.deepStrictEqual(entriesOf(db, "esošā"), ["esošs ADJ"]);
+        assert.deepStrictEqual(entriesOf(db, "esošs"), ["esošs ADJ"]);
         assert.deepStrictEqual(entriesOf(db, "esmošs"), []);
       }).pipe(Effect.scoped),
   );
@@ -447,19 +462,24 @@ describe("Latvian import", () => {
       }).pipe(Effect.scoped),
   );
 
-  it.effect(
-    "keeps the other senses of a dump participle, and gives it its forms",
-    () =>
-      Effect.gen(function* () {
-        const db = yield* imported;
-        assert.deepStrictEqual(glossesOf(db, "palikdams"), [
-          "-dams form of palikt: to remain",
-          "left over",
-        ]);
-        for (const form of ["palikdama", "palikdami", "palikdamas"]) {
-          assert.deepStrictEqual(entriesOf(db, form), ["palikdams VERB"], form);
-        }
-      }).pipe(Effect.scoped),
+  it.effect("keeps the other senses of a dump participle", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      assert.deepStrictEqual(glossesOf(db, "palikdams"), [
+        "-dams form of palikt: to remain",
+        "left over",
+      ]);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("takes a participle's declined form from the verb, unstored", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      // the dump links `palikušais` to `palikt`; lookups skip that row, and
+      // find `palicis` by its ending
+      assert.deepStrictEqual(entriesOf(db, "palikušais"), []);
+      assert.strictEqual(spelledRows(db, "palikušais"), 1);
+    }).pipe(Effect.scoped),
   );
 
   it.effect(

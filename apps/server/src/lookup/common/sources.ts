@@ -76,9 +76,22 @@ export const FREQUENCY_WORDS: Source = {
 };
 
 /**
+ * Tēzaurs.lv, the Dictionary and Thesaurus of Latvian by the AI Lab of the
+ * University of Latvia's IMCS (`supplements`): the forms of Latvian words
+ * whose Wiktionary page has no table. Entries link to Wiktionary, not to it.
+ */
+export const TEZAURS: Source = {
+  name: "Tēzaurs.lv (AI Lab, IMCS, University of Latvia)",
+  url: "https://tezaurs.lv/",
+  license: "CC-BY-SA-4.0",
+  license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+  languages: ["lv_en"],
+};
+
+/**
  * What the dictionaries are built from (the importer reads the English
- * Wiktionary; Japanese also JMdict, Korean also KRDict; word counts from
- * FrequencyWords). A source added here also goes in the legal texts:
+ * Wiktionary; Japanese also JMdict, Korean also KRDict, Latvian also
+ * Tēzaurs' forms; word counts from FrequencyWords). A source added here also goes in the legal texts:
  * CLAUDE.md, "A new data source".
  */
 export const SOURCES: ReadonlyArray<Source> = [
@@ -86,6 +99,7 @@ export const SOURCES: ReadonlyArray<Source> = [
   COMMONS,
   JMDICT,
   KRDICT,
+  TEZAURS,
   FREQUENCY_WORDS,
 ];
 

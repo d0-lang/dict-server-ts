@@ -8,6 +8,31 @@ export type SpelledWord = {
   readonly rule: DerivedWordRule;
   readonly lemma: string;
   readonly forms: ReadonlyArray<string>;
+  /**
+   * Its declined forms that lookups find from its lemma (`declinedEndings`):
+   * not its forms, but the base gives them up where it has them (a dump
+   * page for `dzimušais` links it to `dzimt`).
+   */
+  readonly declined: ReadonlyArray<string>;
+};
+
+/**
+ * The `declinedEndings` rule for words a rule spells: of the same features,
+ * for a lemma with the same ending.
+ */
+const declinedRule = (
+  rules: LanguageRules,
+  rule: DerivedWordRule,
+  lemmaEnding: string,
+) => {
+  const features = Object.entries(rule.features);
+  return (rules.declinedEndings ?? []).find(
+    (declined) =>
+      declined.lemma === lemmaEnding &&
+      features.length > 0 &&
+      features.length === Object.keys(declined.features).length &&
+      features.every(([name, value]) => declined.features[name] === value),
+  );
 };
 
 /** The base a rule reads: its lemma, part of speech (UD), features and table rows. */
@@ -53,6 +78,7 @@ const shifted = (
 
 /** The word `rule` spells from `base`, or undefined when the rule doesn't fit it. */
 const spell = (
+  rules: LanguageRules,
   rule: DerivedWordRule,
   base: DerivationBase,
 ): SpelledWord | undefined => {
@@ -91,14 +117,26 @@ const spell = (
       : rule.prefix + shifted(stem, rule.lemmaShifts) + rule.lemma;
   if (lemma === undefined || lemma === base.lemma) return undefined;
   const key = lookupKey(lemma);
+  const forms = [
+    ...new Set(
+      rule.endings.map((ending) => lookupKey(rule.prefix + stem + ending)),
+    ),
+  ].filter((form) => form !== key);
+  const declined = declinedRule(rules, rule, rule.lemma ?? rule.ending);
   return {
     rule,
     lemma,
-    forms: [
-      ...new Set(
-        rule.endings.map((ending) => lookupKey(rule.prefix + stem + ending)),
-      ),
-    ].filter((form) => form !== key),
+    forms,
+    declined:
+      declined === undefined
+        ? []
+        : [
+            ...new Set(
+              declined.endings.map((ending) =>
+                lookupKey(rule.prefix + stem + ending),
+              ),
+            ),
+          ].filter((form) => form !== key && !forms.includes(form)),
   };
 };
 
@@ -114,7 +152,7 @@ export const derivedWords = (
   const words: Array<SpelledWord> = [];
   for (const rule of rules.derivedWords ?? []) {
     if (done.has(rule.kind)) continue;
-    const word = spell(rule, base);
+    const word = spell(rules, rule, base);
     if (word === undefined) continue;
     done.add(rule.kind);
     words.push(word);

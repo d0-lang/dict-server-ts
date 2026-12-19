@@ -38,7 +38,7 @@ const supplements = Command.make(
   }),
 ).pipe(
   Command.withDescription(
-    "Print the snapshot files a language's supplements need besides its own (JMdict_e.gz, krdict.zip, FrequencyWords-<lang>.txt.gz), one per line",
+    "Print the snapshot files a language's supplements need besides its own (JMdict_e.gz, krdict.zip, tezaurs_wordforms_tei.xml.zip, FrequencyWords-<lang>.txt.gz), one per line",
   ),
 );
 

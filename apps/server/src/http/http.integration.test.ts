@@ -111,6 +111,13 @@ describe("HTTP API", () => {
         languages: ["ko_en"],
       },
       {
+        name: "Tēzaurs.lv (AI Lab, IMCS, University of Latvia)",
+        url: "https://tezaurs.lv/",
+        license: "CC-BY-SA-4.0",
+        license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+        languages: ["lv_en"],
+      },
+      {
         name: "FrequencyWords (OpenSubtitles 2018)",
         url: "https://github.com/hermitdave/FrequencyWords",
         license: "CC-BY-SA-4.0",
