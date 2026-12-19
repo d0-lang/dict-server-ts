@@ -127,6 +127,10 @@ name = "plural"
 
 # Labels with no case on a form (`formGrammar.tagged`), named as they are.
 
+# A form that is the same in every case and number (`readingLabels`).
+["form:indeclinable"]
+name = "same form in every case and number"
+
 ["form:plural"]
 name = "plural"
 

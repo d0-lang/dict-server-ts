@@ -76,9 +76,8 @@ describe("case labels", () => {
     assert.deepStrictEqual(labels("дом", "дома", "Иду к дома."), [
       "m",
       "inan",
-      "nom pl",
       "gen sg",
-      "acc pl",
+      "nom/acc pl",
     ]);
   });
 });

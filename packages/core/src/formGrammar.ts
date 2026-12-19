@@ -77,34 +77,91 @@ export const formatReadings = (readings: ReadonlyArray<Reading>): string =>
   [...new Set(readings.map(formatReading))].join(", ");
 
 /**
- * The labels a form's readings show next to its headword, one per reading
- * with a case, in `caseOrder`: `nom pl`, `gen sg`, `acc pl` for `го́да`, `dat`
- * and `prep` for `мне`; then the labels with no case, in the order given
- * (`plural`). What a preposition takes (`+gen`) is no label: its senses show
- * it.
+ * The readings in a case of `taken`, the cases the preposition before the
+ * form takes (`у брата`: `gen sg`, not `acc sg`); `readings` itself when
+ * none is (`по колено`).
+ */
+export const narrowReadings = (
+  readings: ReadonlyArray<Reading>,
+  taken: ReadonlySet<string>,
+): ReadonlyArray<Reading> => {
+  const kept = readings.filter(
+    (r) => r.case !== undefined && taken.has(r.case),
+  );
+  return kept.length > 0 ? kept : readings;
+};
+
+/** From this many case labels, a form's are merged by number (`readingLabels`). */
+const MERGE_FROM = 3;
+
+/** A form that is this many cases or more in every number is indeclinable. */
+const INDECLINABLE_FROM = 6;
+
+/**
+ * The labels a form's readings show next to its headword, in `caseOrder`:
+ * one per reading with a case (`gen sg`, `acc pl` for `го́да`, `dat` and
+ * `prep` for `мне`), or, from three, one per number, its cases joined by `/`
+ * (`gen/dat/loc sg`, `nom/acc pl` for `історії`), in `numberOrder`; a form
+ * that is the same six or more cases in every number is `indeclinable`
+ * (`какао`). Then the labels with no case, in the order given (`plural`).
+ * What a preposition takes (`+gen`) is no label: its senses show it.
  */
 export const readingLabels = (
   readings: ReadonlyArray<Reading>,
   caseOrder: ReadonlyArray<string>,
+  numberOrder: ReadonlyArray<string> = [],
 ): ReadonlyArray<string> => {
-  const labels = readings.flatMap((r) =>
-    r.case === undefined
-      ? []
-      : [
-          {
-            kase: r.case,
-            label: [r.case, ...(r.number === undefined ? [] : [r.number])].join(
-              " ",
-            ),
-          },
-        ],
-  );
+  const cased = readings
+    .flatMap((r) =>
+      r.case === undefined ? [] : [{ kase: r.case, number: r.number }],
+    )
+    .filter(
+      (a, i, all) =>
+        all.findIndex((b) => b.kase === a.kase && b.number === a.number) ===
+          i &&
+        // A case without a number says no more than the same case with one
+        // (`ins sg, dat pl, ins` on `горьким`).
+        (a.number !== undefined ||
+          !all.some((b) => b.kase === a.kase && b.number !== undefined)),
+    )
+    .sort((a, b) => caseOrder.indexOf(a.kase) - caseOrder.indexOf(b.kase));
+  const label = (cases: ReadonlyArray<string>, number: string | undefined) =>
+    [cases.join("/"), ...(number === undefined ? [] : [number])].join(" ");
   return [
     ...new Set([
-      ...labels
-        .sort((a, b) => caseOrder.indexOf(a.kase) - caseOrder.indexOf(b.kase))
-        .map(({ label }) => label),
+      ...(cased.length < MERGE_FROM
+        ? cased.map(({ kase, number }) => label([kase], number))
+        : mergedLabels(cased, numberOrder, label)),
       ...readings.flatMap((r) => (r.label === undefined ? [] : [r.label])),
     ]),
   ];
 };
+
+/** `cased`, already in case order, as one label per number. */
+const mergedLabels = (
+  cased: ReadonlyArray<{ readonly kase: string; readonly number?: string }>,
+  numberOrder: ReadonlyArray<string>,
+  label: (cases: ReadonlyArray<string>, number: string | undefined) => string,
+): ReadonlyArray<string> => {
+  const numbers = [...new Set(cased.map((c) => c.number))].sort(
+    (a, b) =>
+      (a === undefined ? Infinity : numberOrder.indexOf(a)) -
+      (b === undefined ? Infinity : numberOrder.indexOf(b)),
+  );
+  const casesOf = (number: string | undefined) =>
+    cased.filter((c) => c.number === number).map((c) => c.kase);
+  const first = casesOf(numbers[0]).join("/");
+  if (
+    numberOrder.length > 1 &&
+    numberOrder.every((number) => numbers.includes(number)) &&
+    numbers.length === numberOrder.length &&
+    casesOf(numbers[0]).length >= INDECLINABLE_FROM &&
+    numbers.every((number) => casesOf(number).join("/") === first)
+  ) {
+    return [INDECLINABLE];
+  }
+  return numbers.map((number) => label(casesOf(number), number));
+};
+
+/** The label of a form that is every case in every number (`какао`). */
+export const INDECLINABLE = "indeclinable";
