@@ -127,6 +127,25 @@ const soundReading = (
   return all.length === 1 ? all[0] : undefined;
 };
 
+/**
+ * The first phonemic pronunciation (`/…/`), or the first when none is, then
+ * the listed one spelled from it by `alsoReplacing` (`import.firstIpa`).
+ */
+const firstIpa = (
+  listed: ReadonlyArray<string>,
+  alsoReplacing: ReadonlyArray<readonly [string, string]>,
+): ReadonlyArray<string> => {
+  const phonemic = listed.filter((ipa) => ipa.startsWith("/"));
+  const pool = phonemic.length > 0 ? phonemic : listed;
+  const first = pool[0];
+  if (first === undefined) return [];
+  const other = alsoReplacing.reduce(
+    (ipa, [from, to]) => ipa.replaceAll(from, to),
+    first,
+  );
+  return other !== first && pool.includes(other) ? [first, other] : [first];
+};
+
 export const pickPronunciations = (
   rules: LanguageRules,
   sounds: ReadonlyArray<WiktextractSound>,
@@ -142,9 +161,13 @@ export const pickPronunciations = (
       : s.tags === undefined || s.tags.every((t) => t === "standard"));
   const withIpa = usable.filter((s) => s.ipa !== undefined && s.ipa !== "");
   const standardIpa = withIpa.filter(isStandard);
-  const ipa = (standardIpa.length > 0 ? standardIpa : withIpa).map(
+  const listed = (standardIpa.length > 0 ? standardIpa : withIpa).map(
     (s) => s.ipa!,
   );
+  const ipa =
+    rules.firstIpa !== undefined
+      ? firstIpa(listed, rules.firstIpa.alsoReplacing)
+      : listed;
   const audio = usable.flatMap((s) =>
     [s.ogg_url, s.mp3_url].filter(
       (u): u is string => u !== undefined && u.startsWith("https://"),
