@@ -1,5 +1,10 @@
 import { assert, describe, it } from "@effect/vitest";
-import { formatReadings, parseReadings, readingLabels } from "./formGrammar.ts";
+import {
+  formatReadings,
+  narrowReadings,
+  parseReadings,
+  readingLabels,
+} from "./formGrammar.ts";
 
 const NUMBERS = new Set(["sg", "pl"]);
 const CASES = ["nom", "gen", "dat", "acc", "ins", "prep", "loc"];
@@ -27,12 +32,29 @@ describe("form grammar", () => {
 
   it("labels each reading, in the language's order of cases", () => {
     const labels = (text: string) =>
-      readingLabels(parseReadings(text, NUMBERS), CASES);
+      readingLabels(parseReadings(text, NUMBERS), CASES, [...NUMBERS]);
     assert.deepStrictEqual(labels("acc sg, gen sg"), ["gen sg", "acc sg"]);
+    assert.deepStrictEqual(labels("gen sg, acc pl"), ["gen sg", "acc pl"]);
+    // From three, one per number, singular first.
     assert.deepStrictEqual(labels("gen sg, nom pl, acc pl"), [
-      "nom pl",
       "gen sg",
-      "acc pl",
+      "nom/acc pl",
+    ]);
+    assert.deepStrictEqual(labels("nom pl, gen sg, dat sg, acc pl, loc sg"), [
+      "gen/dat/loc sg",
+      "nom/acc pl",
+    ]);
+    assert.deepStrictEqual(labels("я:gen, я:dat, я:acc"), ["gen/dat/acc"]);
+    // The same six cases in every number: one label.
+    const everyCase = CASES.slice(0, 6).flatMap((kase) => [
+      `${kase} sg`,
+      `${kase} pl`,
+    ]);
+    assert.deepStrictEqual(labels(everyCase.join(", ")), ["indeclinable"]);
+    // Not when a number lacks one.
+    assert.deepStrictEqual(labels(everyCase.slice(0, -1).join(", ")), [
+      "nom/gen/dat/acc/ins/prep sg",
+      "nom/gen/dat/acc/ins pl",
     ]);
     assert.deepStrictEqual(labels("я:dat, я:prep"), ["dat", "prep"]);
     // What a preposition takes is in its senses, not a label.
@@ -40,5 +62,15 @@ describe("form grammar", () => {
     // A label with no case comes after the case labels, as given.
     assert.deepStrictEqual(labels("=plural"), ["plural"]);
     assert.deepStrictEqual(labels("=past, dat"), ["dat", "past"]);
+  });
+
+  it("narrows readings to the cases a preposition takes", () => {
+    const readings = parseReadings("gen sg, acc sg, nom pl", NUMBERS);
+    assert.deepStrictEqual(
+      formatReadings(narrowReadings(readings, new Set(["gen"]))),
+      "gen sg",
+    );
+    // None taken: all of them.
+    assert.strictEqual(narrowReadings(readings, new Set(["dat"])), readings);
   });
 });

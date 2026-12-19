@@ -113,8 +113,10 @@ export const explainLabel = (
 /**
  * The explanation of a form's case label (`readingLabels`): `gen sg` is
  * "genitive singular", from the names of `form:gen` and `form:sg`, with the
- * case's text; a label with no case (`past participle`) is `form:` and the
- * label. Undefined when a part has no name.
+ * case's text; merged cases are named together, without a text
+ * (`gen/dat sg`: "genitive or dative singular"); a label with no case (`past
+ * participle`, `indeclinable`) is `form:` and the label. Undefined when a
+ * part has no name.
  */
 export const explainFormLabel = (
   labels: Labels,
@@ -124,12 +126,18 @@ export const explainFormLabel = (
   const whole = labels[`form:${label}`];
   if (whole !== undefined) return whole;
   const [kase = "", number] = label.split(" ");
-  const caseName = labels[`form:${kase}`]?.name;
+  const cases = kase.split("/");
+  const caseNames = cases.map((part) => labels[`form:${part}`]?.name);
   const numberName = number === undefined ? "" : labels[`form:${number}`]?.name;
-  if (caseName === undefined || numberName === undefined) return undefined;
+  if (caseNames.some((name) => name === undefined) || numberName === undefined)
+    return undefined;
+  const caseName =
+    caseNames.length === 1
+      ? caseNames[0]!
+      : `${caseNames.slice(0, -1).join(", ")} or ${caseNames.at(-1)}`;
   const full = numberName === "" ? caseName : `${caseName} ${numberName}`;
   // The protocol's limit; past it, the label as it is (`gen sg`).
   const name = full.length <= 60 ? full : label;
-  const text = labels[`form:${kase}`]?.text;
+  const text = cases.length === 1 ? labels[`form:${kase}`]?.text : undefined;
   return text === undefined ? { name } : { name, text };
 };

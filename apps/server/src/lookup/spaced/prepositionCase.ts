@@ -1,8 +1,8 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import {
   formatReadings,
+  narrowReadings,
   parseReadings,
-  type Reading,
 } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
 import type { UdPos } from "@dict/core/schema";
@@ -125,10 +125,8 @@ export const narrowedByPreposition = (
   }
   const narrow = (grammar: string): string => {
     const readings = parseReadings(grammar, numbers);
-    const kept = readings.filter(
-      (r: Reading) => r.case !== undefined && taken.has(r.case),
-    );
-    return kept.length > 0 ? formatReadings(kept) : grammar;
+    const kept = narrowReadings(readings, taken);
+    return kept === readings ? grammar : formatReadings(kept);
   };
   return {
     ...result,

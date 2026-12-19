@@ -10,20 +10,14 @@ const labels = (lemma: string, word: string, context?: string) =>
   )?.labels;
 
 describe("case labels", () => {
-  it("shows what the form is, one label per reading, after the headword's grammar", () => {
+  it("shows what the form is, one label per reading (from three, per number), after the headword's grammar", () => {
     assert.deepStrictEqual(labels("kobieta", "kobiety"), [
       "f",
-      "nom pl",
       "gen sg",
-      "acc pl",
+      "nom/acc pl",
     ]);
     assert.deepStrictEqual(labels("kobieta", "kobieto"), ["f", "voc sg"]);
-    assert.deepStrictEqual(labels("mnie", "mnie"), [
-      "gen",
-      "dat",
-      "acc",
-      "loc",
-    ]);
+    assert.deepStrictEqual(labels("mnie", "mnie"), ["gen/dat/acc/loc"]);
     // What a preposition takes is in its senses.
     assert.deepStrictEqual(labels("w", "w"), undefined);
   });
@@ -52,9 +46,8 @@ describe("case labels", () => {
     // With no preposition before, the sentence alone can't tell.
     assert.deepStrictEqual(labels("kobieta", "kobiety", "Kobiety idą."), [
       "f",
-      "nom pl",
       "gen sg",
-      "acc pl",
+      "nom/acc pl",
     ]);
   });
 });

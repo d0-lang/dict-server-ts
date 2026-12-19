@@ -3,7 +3,12 @@ import {
   CONSTRUCTION_SOURCE_POS,
 } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import { parseReadings, readingLabels } from "@dict/core/formGrammar";
+import {
+  narrowReadings,
+  parseReadings,
+  readingLabels,
+  type Reading,
+} from "@dict/core/formGrammar";
 import {
   explainFormLabel,
   explainLabel,
@@ -89,7 +94,11 @@ export const pairLabels = (
   );
 };
 
-/** The case labels the file's forms can show (`gen sg`, `dat`). */
+/**
+ * The case labels the file's forms can show (`gen sg`, `dat`, `gen/dat/loc
+ * sg`): each row's, each of its readings' alone, and its readings narrowed
+ * to what each preposition takes (`narrowedByPreposition`).
+ */
 const formLabelsOf = (
   db: DictionaryDb,
   language: Language,
@@ -98,15 +107,44 @@ const formLabelsOf = (
   if (settings === undefined) return new Set();
   const numbers = new Set(Object.values(settings.numbers));
   const order = Object.values(settings.cases);
+  const grammars = db.$client
+    .query<{ grammar: string }, []>(
+      `SELECT grammar FROM forms WHERE grammar IS NOT NULL
+       UNION SELECT grammar FROM archaic_forms WHERE grammar IS NOT NULL`,
+    )
+    .all()
+    .map(({ grammar }) => parseReadings(grammar, numbers));
+  // What prepositions take, and with the genitive too where they take the
+  // accusative (after a number, `на 5 людей`).
+  const { genitive, accusative } = settings.cases;
+  const taken = [
+    ...new Map(
+      grammars.flatMap((readings) => {
+        const set = [
+          ...new Set(
+            readings.flatMap((r) => (r.takes === undefined ? [] : [r.takes])),
+          ),
+        ];
+        if (set.length === 0) return [];
+        const sets = [set];
+        if (
+          genitive !== undefined &&
+          accusative !== undefined &&
+          set.includes(accusative)
+        ) {
+          sets.push([...new Set([...set, genitive])]);
+        }
+        return sets.map((s) => [s.sort().join(" "), new Set(s)] as const);
+      }),
+    ).values(),
+  ];
+  const labelsOf = (readings: ReadonlyArray<Reading>) =>
+    readingLabels(readings, order, [...numbers]);
   return new Set(
-    db.$client
-      .query<{ grammar: string }, []>(
-        `SELECT grammar FROM forms WHERE grammar IS NOT NULL
-         UNION SELECT grammar FROM archaic_forms WHERE grammar IS NOT NULL`,
-      )
-      .all()
-      .flatMap(({ grammar }) =>
-        readingLabels(parseReadings(grammar, numbers), order),
-      ),
+    grammars.flatMap((readings) => [
+      ...labelsOf(readings),
+      ...readings.flatMap((r) => labelsOf([r])),
+      ...taken.flatMap((set) => labelsOf(narrowReadings(readings, set))),
+    ]),
   );
 };

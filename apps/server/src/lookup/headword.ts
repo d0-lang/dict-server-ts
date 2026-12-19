@@ -139,6 +139,7 @@ export const formLabels = (
     labels = readingLabels(
       parseReadings(grammar, new Set(Object.values(settings.numbers))),
       Object.values(settings.cases),
+      Object.values(settings.numbers),
     );
     known.set(grammar, labels);
   }
