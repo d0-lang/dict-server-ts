@@ -14,6 +14,7 @@ const ru = importRules(readLanguage("ru"));
 const uk = importRules(readLanguage("uk"));
 const ko = importRules(readLanguage("ko"));
 const lv = importRules(readLanguage("lv"));
+const es = importRules(readLanguage("es"));
 
 const entry = (patch: Partial<WiktextractEntry>): WiktextractEntry => ({
   word: "lapis",
@@ -676,6 +677,61 @@ describe("transformEntry", () => {
     assert.deepStrictEqual(result.entry?.pronunciations, [
       { kind: "ipa", value: "/a/" },
     ]);
+  });
+
+  it("keeps Spanish's first phonemic IPA, and its s for θ", () => {
+    const pron = (ipa: ReadonlyArray<string>) =>
+      transformEntry(
+        es,
+        entry({
+          lang_code: "es",
+          senses: [{ glosses: ["x"] }],
+          sounds: [
+            ...ipa.map((value) => ({ ipa: value })),
+            { ipa: "/θiwˈdad/", note: "for Catalan speakers" },
+          ],
+        }),
+      ).entry?.pronunciations?.map((p) => p.value);
+    assert.deepStrictEqual(
+      pron([
+        "/ˈʝabe/",
+        "[ˈɟ͡ʝa.β̞e]",
+        "/ˈʝabe/",
+        "/ˈʎabe/",
+        "[ˈʎa.β̞e]",
+        "/ˈʃabe/",
+      ]),
+      ["/ˈʝabe/"],
+    );
+    assert.deepStrictEqual(
+      pron(["/θjuˈdad/", "[θjuˈð̞að̞]", "/sjuˈdad/", "[sjuˈð̞að̞]"]),
+      ["/θjuˈdad/", "/sjuˈdad/"],
+    );
+    assert.deepStrictEqual(
+      pron(["/bisθeˈɾal/", "[bis.θeˈɾal]", "/biseˈɾal/", "[bi.seˈɾal]"]),
+      ["/bisθeˈɾal/", "/biseˈɾal/"],
+    );
+    assert.deepStrictEqual(
+      pron(["/pisˈθina/", "[pisˈθi.na]", "/piˈsina/", "[piˈsi.na]"]),
+      ["/pisˈθina/", "/piˈsina/"],
+    );
+    assert.deepStrictEqual(
+      pron(["/ketˈθal/", "[ket̪ˈθal]", "/keˈtsal/", "[keˈt̪sal]"]),
+      ["/ketˈθal/", "/keˈtsal/"],
+    );
+    // The stress mark on either side of the change.
+    assert.deepStrictEqual(
+      pron(["/etˈθeteɾa/", "[et̪ˈθe.t̪e.ɾa]", "/etˈseteɾa/"]),
+      ["/etˈθeteɾa/", "/etˈseteɾa/"],
+    );
+    // Of two, the one stressed where the first is.
+    assert.deepStrictEqual(pron(["/θaˈɡɾeb/", "/ˈsaɡɾeb/", "/saˈɡɾeb/"]), [
+      "/θaˈɡɾeb/",
+      "/saˈɡɾeb/",
+    ]);
+    // Only an s version the entry lists: none is made up.
+    assert.deepStrictEqual(pron(["/θeta/", "[ˈθe.t̪a]"]), ["/θeta/"]);
+    assert.deepStrictEqual(pron(["[ˈθe.t̪a]"]), ["[ˈθe.t̪a]"]);
   });
 
   it("accepts string etymology numbers", () => {

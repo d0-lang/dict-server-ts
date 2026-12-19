@@ -12,8 +12,8 @@ skippedPos = ["character", "letter-name"]
 # Old Spanish is a separate language in the dump (osp), not tags on Spanish
 # senses.
 historicalStages = []
-# Only 1% of entries have a pronunciation at all, and their notes are regional
-# (Spain, Andalusia, Latin America): nothing to keep as the standard.
+# The few notes on pronunciations are regional (Spain, Andalusia, Latin
+# America, Catalan speakers): nothing to keep as the standard.
 standardPronNotes = []
 # 604 table rows are tagged `error-unrecognized-form`, and they are wrong: the
 # combined forms of one-syllable verbs (`vete` and `vele` under `ver`, `date`
@@ -59,6 +59,13 @@ compound = { tags = ["participle", "past", "masculine", "singular"], before = [
   "me he", "te has", "se ha", "nos hemos", "os habéis", "se han",
   "me había", "te habías", "se había", "nos habíamos", "os habíais", "se habían",
 ] }
+
+# Pronunciations come as regional variants with nothing naming the region,
+# each written phonemically and phonetically: llave has eight, the most 40 (YouTube).
+# The first is Spain's; θ words also keep Latin America's s, which most
+# speakers use: ciudad /θjuˈdad/ /sjuˈdad/, piscina /pisˈθina/ /piˈsina/.
+[import.firstIpa]
+alsoReplacing = [["sθ", "s"], ["θ", "s"]]
 
 [context]
 # After these verbs a pronoun may be the infinitive's (te puedes encontrar,

@@ -65,6 +65,30 @@
           },
           "description": "`note` values on `sounds` that still mean the standard pronunciation; other notes are regional variants, kept only when nothing else exists."
         },
+        "firstIpa": {
+          "type": "object",
+          "properties": {
+            "alsoReplacing": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "maxItems": 2,
+                "minItems": 2
+              },
+              "description": "Pairs of [from, to], applied in order to the first pronunciation: the listed one they spell, stress marks aside, is kept too. Spanish `[[\"sθ\", \"s\"], [\"θ\", \"s\"]]` keeps Latin America's `/sjuˈdad/` beside Spain's `/θjuˈdad/`, and `/piˈsina/` beside `/pisˈθina/`."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Keep only the first phonemic (`/…/`) pronunciation of an entry, where Wiktionary lists regional variants after it with nothing naming the region, each also written phonetically (Spanish `llave`: eight, `/ˈʝabe/ [ˈɟ͡ʝa.β̞e] /ˈʎabe/ …`). An entry with no phonemic one keeps its first."
+        },
         "untrustedFormTags": {
           "type": "array",
           "items": {

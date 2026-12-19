@@ -22,6 +22,20 @@ export const Import = doc(
       ),
       [],
     ),
+    firstIpa: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          alsoReplacing: orDefault(
+            doc(
+              Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
+              'Pairs of [from, to], applied in order to the first pronunciation: the listed one they spell, stress marks aside, is kept too. Spanish `[["sθ", "s"], ["θ", "s"]]` keeps Latin America\'s `/sjuˈdad/` beside Spain\'s `/θjuˈdad/`, and `/piˈsina/` beside `/pisˈθina/`.',
+            ),
+            [],
+          ),
+        }),
+        "Keep only the first phonemic (`/…/`) pronunciation of an entry, where Wiktionary lists regional variants after it with nothing naming the region, each also written phonetically (Spanish `llave`: eight, `/ˈʝabe/ [ˈɟ͡ʝa.β̞e] /ˈʎabe/ …`). An entry with no phonemic one keeps its first.",
+      ),
+    ),
     untrustedFormTags: orDefault(
       doc(
         strings,

@@ -127,6 +127,38 @@ const soundReading = (
   return all.length === 1 ? all[0] : undefined;
 };
 
+/** Stress marks, which may move with a sound (`/pisˈθina/`, `/piˈsina/`). */
+const STRESS = /[ˈˌ]/gu;
+
+/**
+ * The first phonemic pronunciation (`/…/`), or the first when none is, then
+ * the listed one `alsoReplacing` spells from it, stress marks aside
+ * (`import.firstIpa`).
+ */
+const firstIpa = (
+  listed: ReadonlyArray<string>,
+  alsoReplacing: ReadonlyArray<readonly [string, string]>,
+): ReadonlyArray<string> => {
+  const phonemic = listed.filter((ipa) => ipa.startsWith("/"));
+  const pool = phonemic.length > 0 ? phonemic : listed;
+  const first = pool[0];
+  if (first === undefined || alsoReplacing.length === 0) {
+    return first === undefined ? [] : [first];
+  }
+  const spell = (ipa: string) =>
+    alsoReplacing.reduce((text, [from, to]) => text.replaceAll(from, to), ipa);
+  // Stressed where the first is, when listed (`/saˈɡɾeb/`, not `/ˈsaɡɾeb/`),
+  // else wherever the stress falls (`/piˈsina/` for `/pisˈθina/`).
+  const same = spell(first);
+  const bare = spell(first.replace(STRESS, ""));
+  const other =
+    same === first
+      ? undefined
+      : (pool.find((ipa) => ipa === same) ??
+        pool.find((ipa) => ipa.replace(STRESS, "") === bare));
+  return other === undefined ? [first] : [first, other];
+};
+
 export const pickPronunciations = (
   rules: LanguageRules,
   sounds: ReadonlyArray<WiktextractSound>,
@@ -142,9 +174,13 @@ export const pickPronunciations = (
       : s.tags === undefined || s.tags.every((t) => t === "standard"));
   const withIpa = usable.filter((s) => s.ipa !== undefined && s.ipa !== "");
   const standardIpa = withIpa.filter(isStandard);
-  const ipa = (standardIpa.length > 0 ? standardIpa : withIpa).map(
+  const listed = (standardIpa.length > 0 ? standardIpa : withIpa).map(
     (s) => s.ipa!,
   );
+  const ipa =
+    rules.firstIpa !== undefined
+      ? firstIpa(listed, rules.firstIpa.alsoReplacing)
+      : listed;
   const audio = usable.flatMap((s) =>
     [s.ogg_url, s.mp3_url].filter(
       (u): u is string => u !== undefined && u.startsWith("https://"),
