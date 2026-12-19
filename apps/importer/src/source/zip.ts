@@ -96,9 +96,14 @@ const centralDirectory = async (
 ): Promise<{ readonly at: number; readonly count: number }> => {
   const tailStart = Math.max(0, size - 22 - 0xffff - 20);
   const tail = await readRange(path, tailStart, size - tailStart);
+  // The end record whose comment runs to the end of the file: the signature
+  // may be in a comment too.
   let end = -1;
   for (let at = tail.byteLength - 22; at >= 0; at--) {
-    if (tail.getUint32(at, true) === END_OF_DIRECTORY) {
+    if (
+      tail.getUint32(at, true) === END_OF_DIRECTORY &&
+      at + 22 + tail.getUint16(at + 20, true) === tail.byteLength
+    ) {
       end = at;
       break;
     }

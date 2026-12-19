@@ -188,6 +188,38 @@ const LINES = [
       },
     ],
   },
+  // A verb without a table: its conditional's page links it, though `-tu`
+  // is a case of the participle `palikts` too.
+  {
+    word: "paliktu",
+    pos: "verb",
+    senses: [
+      {
+        glosses: ["conditional of palikt"],
+        tags: ["form-of"],
+        form_of: [{ word: "palikt" }],
+      },
+    ],
+  },
+  // A declined form of `palikts` another word has (made up): found as that
+  // word, so never by its ending, and the verb's link stays.
+  {
+    word: "paliktis",
+    pos: "noun",
+    forms: [row("palikti", "nominative", "plural")],
+    senses: [masculine("[a made-up noun]")],
+  },
+  {
+    word: "palikti",
+    pos: "verb",
+    senses: [
+      {
+        glosses: ["plural of past passive participle of palikt"],
+        tags: ["form-of"],
+        form_of: [{ word: "palikt" }],
+      },
+    ],
+  },
   {
     word: "ēst",
     pos: "verb",
@@ -479,6 +511,19 @@ describe("Latvian import", () => {
       // find `palicis` by its ending
       assert.deepStrictEqual(entriesOf(db, "palikušais"), []);
       assert.strictEqual(spelledRows(db, "palikušais"), 1);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("leaves a verb the declined forms that are its own first", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      // `paliktu` "would stay", though also a case of `palikts`
+      assert.deepStrictEqual(entriesOf(db, "paliktu"), ["palikt VERB"]);
+      // another word has `palikti`: the ending rule never runs for it
+      assert.deepStrictEqual(entriesOf(db, "palikti"), [
+        "palikt VERB",
+        "paliktis NOUN",
+      ]);
     }).pipe(Effect.scoped),
   );
 

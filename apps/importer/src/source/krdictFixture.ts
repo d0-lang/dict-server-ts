@@ -89,11 +89,14 @@ const u32 = (n: number) => [...u16(n & 0xffff), ...u16(n >>> 16)];
 /**
  * A zip of the files, deflated, as `zipFiles` reads it. With `zip64`, the
  * directory gives each file's sizes in a zip64 extra field, as for a file
- * of 4 GiB or more (Tēzaurs' word forms).
+ * of 4 GiB or more (Tēzaurs' word forms). `comment` ends the archive.
  */
 export const makeZip = (
   files: ReadonlyArray<{ readonly name: string; readonly text: string }>,
-  { zip64 = false }: { readonly zip64?: boolean } = {},
+  {
+    zip64 = false,
+    comment = new Uint8Array(),
+  }: { readonly zip64?: boolean; readonly comment?: Uint8Array } = {},
 ): Uint8Array => {
   const local: Array<number> = [];
   const directory: Array<number> = [];
@@ -147,7 +150,7 @@ export const makeZip = (
     ...u16(files.length),
     ...u32(directory.length),
     ...u32(local.length),
-    ...u16(0),
+    ...u16(comment.length),
   ];
-  return new Uint8Array([...local, ...directory, ...end]);
+  return new Uint8Array([...local, ...directory, ...end, ...comment]);
 };

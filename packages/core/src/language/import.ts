@@ -252,6 +252,13 @@ export const Import = doc(
               strings,
               "The new word's forms: the stem with each of these.",
             ),
+            keepDeclined: orDefault(
+              doc(
+                strings,
+                "Endings of the new word's `declinedEndings` whose forms stay the base's, where they are the base's own form first: Latvian `tu`, as `paliktu` \"would stay\" is the conditional of `palikt` before it is a case of `palikts`.",
+              ),
+              [],
+            ),
             pos: doc(
               Schema.String,
               "The new word's part of speech, as a UD tag.",

@@ -216,6 +216,9 @@ describe("Tēzaurs", () => {
 
   it("reads the file from its zip, zip64 too", async () => {
     const dir = await mkdtemp(join(tmpdir(), "dict-tezaurs-"));
+    // A comment that holds an end record of an empty archive.
+    const comment = new Uint8Array(30);
+    new DataView(comment.buffer).setUint32(4, 0x06054b50, true);
     try {
       for (const zip64 of [false, true]) {
         const path = join(dir, `forms-${zip64}.zip`);
@@ -226,7 +229,7 @@ describe("Tēzaurs", () => {
               { name: "readme.txt", text: "not this one" },
               { name: "tezaurs_2026_3_wordforms_tei.xml", text: FILE },
             ],
-            { zip64 },
+            { zip64, comment },
           ),
         );
         const tezaurs = await readTezaurs(path);

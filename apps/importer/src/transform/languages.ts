@@ -166,6 +166,7 @@ export type DerivedWordRule = {
   readonly lemma?: string;
   readonly lemmaShifts: ReadonlyArray<readonly [string, string]>;
   readonly endings: ReadonlyArray<string>;
+  readonly keepDeclined: ReadonlyArray<string>;
   readonly pos: string;
   readonly features: Readonly<Record<string, string>>;
   readonly gloss: string;

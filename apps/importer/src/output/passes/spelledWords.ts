@@ -196,7 +196,10 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       for (const form of forms) {
         insertForm.run(form, own.id, FormSource.Inflection);
       }
-      for (const form of [key, ...forms, ...(from.declined ?? [])]) {
+      const declined = (from.declined ?? []).filter(
+        (form) => !hasFormBesides(form, [...bases, own.id]),
+      );
+      for (const form of [key, ...forms, ...declined]) {
         taken.push({ form, ids: bases, plain: from.plain });
       }
     }
@@ -224,8 +227,12 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       if (entry.formsOnly === true && forms.length === 0) continue;
       writeEntry({ ...entry, forms });
       // Its declined forms are found from its lemma (`declinedEndings`),
-      // once the base gives up those it has.
-      for (const form of [key, ...forms, ...(from.declined ?? [])]) {
+      // once the base gives up those it has, where no other word has them:
+      // a word found as it is is never looked up by its ending.
+      const declined = (from.declined ?? []).filter(
+        (form) => !hasFormBesides(form, bases),
+      );
+      for (const form of [key, ...forms, ...declined]) {
         taken.push({ form, ids: bases, plain: from.plain });
       }
       counts.derivedWords++;

@@ -215,13 +215,15 @@ features = { Participle = "PastPass" }
 gloss = "-ts form of"
 
 # Without a table: the infinitive with -s (`palikt` -> `palikts`), without
-# -tu, which is the conditional first (`paliktu` "would stay").
+# -tu, which is the conditional first (`paliktu` "would stay"), and stays
+# the verb's.
 [[import.derivedWords]]
 kind = "past passive participle"
 of = "VERB"
 ending = "t"
 lemma = "ts"
 endings = ["tos"]
+keepDeclined = ["tu"]
 pos = "ADJ"
 features = { Participle = "PastPass" }
 gloss = "-ts form of"

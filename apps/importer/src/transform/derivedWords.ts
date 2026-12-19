@@ -132,9 +132,9 @@ const spell = (
         ? []
         : [
             ...new Set(
-              declined.endings.map((ending) =>
-                lookupKey(rule.prefix + stem + ending),
-              ),
+              declined.endings
+                .filter((ending) => !rule.keepDeclined.includes(ending))
+                .map((ending) => lookupKey(rule.prefix + stem + ending)),
             ),
           ].filter((form) => form !== key && !forms.includes(form)),
   };

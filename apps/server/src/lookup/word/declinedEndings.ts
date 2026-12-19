@@ -2,6 +2,7 @@ import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import {
+  entryIdOf,
   findEntriesByForm,
   type LookupEntry,
   type LookupResult,
@@ -12,17 +13,23 @@ type Rule = Language["declinedEndings"][number];
 /** Fewest letters the stem may have: shorter ones match by chance. */
 const MIN_STEM = 2;
 
-/** The lemmas a stem may have under `rule`: as it is, then shifted (`palik` -> `palicis`). */
+/**
+ * The lemmas a stem may have under `rule`: as it is, then shifted (`palik` ->
+ * `palicis`), in capitals after a stem in capitals (`PALIK` -> `PALICIS`).
+ */
 const lemmasOf = (stem: string, rule: Rule): ReadonlyArray<string> => {
-  const shift = rule.lemmaShifts.find(([end]) => stem.endsWith(end));
+  const caps = stem !== stem.toLowerCase() && stem === stem.toUpperCase();
+  const spell = (letters: string) => (caps ? letters.toUpperCase() : letters);
+  const lower = stem.toLowerCase();
+  const shift = rule.lemmaShifts.find(([end]) => lower.endsWith(end));
   const shifted =
     shift === undefined
       ? undefined
-      : stem.slice(0, stem.length - shift[0].length) + shift[1];
+      : stem.slice(0, stem.length - shift[0].length) + spell(shift[1]);
   return [
     ...new Set([
-      stem + rule.lemma,
-      ...(shifted === undefined ? [] : [shifted + rule.lemma]),
+      stem + spell(rule.lemma),
+      ...(shifted === undefined ? [] : [shifted + spell(rule.lemma)]),
     ]),
   ];
 };
@@ -55,7 +62,7 @@ export const declinedResult = (
   // Each lemma looked up once, though two rules may spell it (`likdama`:
   // `likd` + `ams`, `lik` + `dams`).
   const entriesOf = new Map<string, ReadonlyArray<LookupEntry>>();
-  const found = new Map<string, LookupEntry>();
+  const found = new Map<number | string, LookupEntry>();
   for (const rule of rules) {
     const wanted = Object.entries(rule.features).map(
       ([name, value]) => `${name}=${value}`,
@@ -71,7 +78,10 @@ export const declinedResult = (
           entriesOf.set(lemma, entries);
         }
         for (const entry of entries) {
-          const id = `${entry.lemma}\t${entry.pos}\t${entry.features ?? ""}`;
+          // Two etymologies of a lemma are two entries.
+          const id =
+            entryIdOf(entry) ??
+            `${entry.lemma}\t${entry.pos}\t${entry.features ?? ""}`;
           if (hasFeatures(entry, wanted) && !found.has(id)) {
             found.set(id, entry);
           }

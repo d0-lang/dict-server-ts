@@ -16,6 +16,7 @@ describe("declined endings", () => {
   it("tries the stem with k turning c before -is", () => {
     assert.deepStrictEqual(lemmas(latvian, "lv_en", "palikušo"), ["palicis"]);
     assert.deepStrictEqual(lemmas(latvian, "lv_en", "palikusī"), ["palicis"]);
+    assert.deepStrictEqual(lemmas(latvian, "lv_en", "PALIKUŠO"), ["palicis"]);
   });
 
   it("tries each rule's lemma, though another rule spells it too", () => {
