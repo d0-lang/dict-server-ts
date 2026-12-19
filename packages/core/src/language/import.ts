@@ -28,7 +28,7 @@ export const Import = doc(
           alsoReplacing: orDefault(
             doc(
               Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
-              'Pairs of [from, to], applied in order to the first pronunciation: the one they spell is kept too, when the entry lists it. Spanish `[["sθ", "s"], ["θ", "s"]]` keeps Latin America\'s `/sjuˈdad/` beside Spain\'s `/θjuˈdad/`, and `/biseˈɾal/` beside `/bisθeˈɾal/`.',
+              'Pairs of [from, to], applied in order to the first pronunciation: the listed one they spell, stress marks aside, is kept too. Spanish `[["sθ", "s"], ["θ", "s"]]` keeps Latin America\'s `/sjuˈdad/` beside Spain\'s `/θjuˈdad/`, and `/piˈsina/` beside `/pisˈθina/`.',
             ),
             [],
           ),

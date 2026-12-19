@@ -65,7 +65,7 @@ compound = { tags = ["participle", "past", "masculine", "singular"], before = [
 # The first is Spain's; θ words also keep Latin America's s, which most
 # speakers use: ciudad /θjuˈdad/ /sjuˈdad/, piscina /pisˈθina/ /piˈsina/.
 [import.firstIpa]
-alsoReplacing = [["sˈθ", "ˈs"], ["sˌθ", "ˌs"], ["sθ", "s"], ["θ", "s"]]
+alsoReplacing = [["sθ", "s"], ["θ", "s"]]
 
 [context]
 # After these verbs a pronoun may be the infinitive's (te puedes encontrar,

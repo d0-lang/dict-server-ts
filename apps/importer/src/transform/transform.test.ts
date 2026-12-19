@@ -715,6 +715,15 @@ describe("transformEntry", () => {
       pron(["/pisˈθina/", "[pisˈθi.na]", "/piˈsina/", "[piˈsi.na]"]),
       ["/pisˈθina/", "/piˈsina/"],
     );
+    assert.deepStrictEqual(
+      pron(["/ketˈθal/", "[ket̪ˈθal]", "/keˈtsal/", "[keˈt̪sal]"]),
+      ["/ketˈθal/", "/keˈtsal/"],
+    );
+    // The stress mark on either side of the change.
+    assert.deepStrictEqual(
+      pron(["/etˈθeteɾa/", "[et̪ˈθe.t̪e.ɾa]", "/etˈseteɾa/"]),
+      ["/etˈθeteɾa/", "/etˈseteɾa/"],
+    );
     // Only an s version the entry lists: none is made up.
     assert.deepStrictEqual(pron(["/θeta/", "[ˈθe.t̪a]"]), ["/θeta/"]);
     assert.deepStrictEqual(pron(["[ˈθe.t̪a]"]), ["[ˈθe.t̪a]"]);

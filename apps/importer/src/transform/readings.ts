@@ -127,9 +127,13 @@ const soundReading = (
   return all.length === 1 ? all[0] : undefined;
 };
 
+/** Stress marks, which may move with a sound (`/pisˈθina/`, `/piˈsina/`). */
+const STRESS = /[ˈˌ]/gu;
+
 /**
  * The first phonemic pronunciation (`/…/`), or the first when none is, then
- * the listed one spelled from it by `alsoReplacing` (`import.firstIpa`).
+ * the listed one `alsoReplacing` spells from it, stress marks aside
+ * (`import.firstIpa`).
  */
 const firstIpa = (
   listed: ReadonlyArray<string>,
@@ -138,12 +142,19 @@ const firstIpa = (
   const phonemic = listed.filter((ipa) => ipa.startsWith("/"));
   const pool = phonemic.length > 0 ? phonemic : listed;
   const first = pool[0];
-  if (first === undefined) return [];
-  const other = alsoReplacing.reduce(
+  if (first === undefined || alsoReplacing.length === 0) {
+    return first === undefined ? [] : [first];
+  }
+  const bare = first.replace(STRESS, "");
+  const spelled = alsoReplacing.reduce(
     (ipa, [from, to]) => ipa.replaceAll(from, to),
-    first,
+    bare,
   );
-  return other !== first && pool.includes(other) ? [first, other] : [first];
+  const other =
+    spelled === bare
+      ? undefined
+      : pool.find((ipa) => ipa.replace(STRESS, "") === spelled);
+  return other === undefined ? [first] : [first, other];
 };
 
 export const pickPronunciations = (
