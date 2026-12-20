@@ -47,6 +47,7 @@ import {
 } from "./source/jmdictSenses.ts";
 import {
   readTezaurs,
+  withTezaursClass,
   withTezaursForms,
   withVariantForms,
 } from "./source/tezaurs.ts";
@@ -448,12 +449,15 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
         withGrammar,
         tezaurs === undefined
           ? raw
-          : rules.source === "tezaurs"
-            ? withVariantForms(
-                tezaurs,
-                withTezaursForms(tezaurs, raw, grammarSpellings),
-              )
-            : withTezaursForms(tezaurs, raw, grammarSpellings),
+          : withTezaursClass(
+              tezaurs,
+              rules.source === "tezaurs"
+                ? withVariantForms(
+                    tezaurs,
+                    withTezaursForms(tezaurs, raw, grammarSpellings),
+                  )
+                : withTezaursForms(tezaurs, raw, grammarSpellings),
+            ),
         pageSounds,
         pageReadings.get(etymology),
       );

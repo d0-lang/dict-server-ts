@@ -65,6 +65,36 @@ historicalStages = []
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first.
 supplements = ["frequencywords", "tezaurs"]
+# How a noun declines and a verb conjugates: Wiktionary tags most nouns'
+# declension (`declension-2`), Tēzaurs every word's class (`classTags` in
+# `source/tezaurs.ts`). `[[headword.implied]]` says which show.
+[import.featureTags]
+"declension-1" = ["NounClass", "Decl1"]
+"declension-2" = ["NounClass", "Decl2"]
+"declension-3" = ["NounClass", "Decl3"]
+"declension-4" = ["NounClass", "Decl4"]
+"declension-5" = ["NounClass", "Decl5"]
+"declension-6" = ["NounClass", "Decl6"]
+"genitive-only" = ["NounClass", "GenOnly"]
+"reflexive-declension" = ["NounClass", "ReflDecl"]
+"indeclinable-noun" = ["NounClass", "Indecl"]
+"conjugation-1" = ["VerbClass", "Conj1"]
+"conjugation-2" = ["VerbClass", "Conj2"]
+"conjugation-3" = ["VerbClass", "Conj3"]
+"irregular-conjugation" = ["VerbClass", "Irreg"]
+
+# A 1st-conjugation verb's present and past stems can't be told from its
+# infinitive (`likt`, `lieku`, `liku`; `celt`, `ceļu`, `cēlu`), nor an
+# irregular one's (`iet`, `eju`, `gāju`): the headword shows the first
+# person of each, as Latvian dictionaries print them, so a reader can say
+# the verb too. 2nd and 3rd conjugation verbs follow their class's endings.
+[[import.principalParts]]
+pos = "VERB"
+features = { VerbClass = ["Conj1", "Irreg"] }
+rows = [
+  ["first-person", "indicative", "present", "singular"],
+  ["first-person", "indicative", "past", "singular"],
+]
 # A reflexive verb is the verb with a suffix (`sākt` "to begin", `sākties`
 # "to begin" of something that begins by itself), and Wiktionary has an entry
 # for 111 of them against 3,249 verbs with a table, so `sākās`,
@@ -132,7 +162,7 @@ shifts = [["s", ""], ["z", ""]]
 lemma = "šanās"
 endings = ["šanās", "šanos"]
 pos = "NOUN"
-features = { VerbForm = "Vnoun", Gender = "Fem" }
+features = { VerbForm = "Vnoun", Gender = "Fem", NounClass = "ReflDecl" }
 gloss = "verbal noun of"
 
 [[import.derivedWords]]
@@ -143,7 +173,7 @@ shifts = [["s", ""], ["z", ""]]
 lemma = "šana"
 endings = ["šana", "šanas", "šanai", "šanu", "šanā", "šanām"]
 pos = "NOUN"
-features = { VerbForm = "Vnoun", Gender = "Fem" }
+features = { VerbForm = "Vnoun", Gender = "Fem", NounClass = "Decl4" }
 gloss = "verbal noun of"
 
 # Participles, from the verb's table row, which is the dictionary form; they
@@ -351,7 +381,7 @@ ending = "āties"
 lemma = "ātājs"
 endings = ["ātājs", "ātāja", "ātājam", "ātāju", "ātājā", "ātāji", "ātājiem", "ātājus", "ātājos", "ātājas", "ātājai", "ātājām", "ātājās"]
 pos = "NOUN"
-features = { Derivation = "Agent" }
+features = { Derivation = "Agent", NounClass = "Decl1" }
 meanings = "link"
 gloss = "one who does it, from"
 
@@ -362,7 +392,7 @@ ending = "āt"
 lemma = "ātājs"
 endings = ["ātājs", "ātāja", "ātājam", "ātāju", "ātājā", "ātāji", "ātājiem", "ātājus", "ātājos", "ātājas", "ātājai", "ātājām", "ātājās"]
 pos = "NOUN"
-features = { Derivation = "Agent" }
+features = { Derivation = "Agent", NounClass = "Decl1" }
 meanings = "link"
 gloss = "one who does it, from"
 
@@ -373,7 +403,7 @@ ending = "ēties"
 lemma = "ētājs"
 endings = ["ētājs", "ētāja", "ētājam", "ētāju", "ētājā", "ētāji", "ētājiem", "ētājus", "ētājos", "ētājas", "ētājai", "ētājām", "ētājās"]
 pos = "NOUN"
-features = { Derivation = "Agent" }
+features = { Derivation = "Agent", NounClass = "Decl1" }
 meanings = "link"
 gloss = "one who does it, from"
 
@@ -384,7 +414,7 @@ ending = "ēt"
 lemma = "ētājs"
 endings = ["ētājs", "ētāja", "ētājam", "ētāju", "ētājā", "ētāji", "ētājiem", "ētājus", "ētājos", "ētājas", "ētājai", "ētājām", "ētājās"]
 pos = "NOUN"
-features = { Derivation = "Agent" }
+features = { Derivation = "Agent", NounClass = "Decl1" }
 meanings = "link"
 gloss = "one who does it, from"
 
@@ -395,7 +425,7 @@ ending = "īties"
 lemma = "ītājs"
 endings = ["ītājs", "ītāja", "ītājam", "ītāju", "ītājā", "ītāji", "ītājiem", "ītājus", "ītājos", "ītājas", "ītājai", "ītājām", "ītājās"]
 pos = "NOUN"
-features = { Derivation = "Agent" }
+features = { Derivation = "Agent", NounClass = "Decl1" }
 meanings = "link"
 gloss = "one who does it, from"
 
@@ -406,7 +436,7 @@ ending = "īt"
 lemma = "ītājs"
 endings = ["ītājs", "ītāja", "ītājam", "ītāju", "ītājā", "ītāji", "ītājiem", "ītājus", "ītājos", "ītājas", "ītājai", "ītājām", "ītājās"]
 pos = "NOUN"
-features = { Derivation = "Agent" }
+features = { Derivation = "Agent", NounClass = "Decl1" }
 meanings = "link"
 gloss = "one who does it, from"
 
@@ -417,7 +447,7 @@ ending = "oties"
 lemma = "otājs"
 endings = ["otājs", "otāja", "otājam", "otāju", "otājā", "otāji", "otājiem", "otājus", "otājos", "otājas", "otājai", "otājām", "otājās"]
 pos = "NOUN"
-features = { Derivation = "Agent" }
+features = { Derivation = "Agent", NounClass = "Decl1" }
 meanings = "link"
 gloss = "one who does it, from"
 
@@ -428,7 +458,7 @@ ending = "ot"
 lemma = "otājs"
 endings = ["otājs", "otāja", "otājam", "otāju", "otājā", "otāji", "otājiem", "otājus", "otājos", "otājas", "otājai", "otājām", "otājās"]
 pos = "NOUN"
-features = { Derivation = "Agent" }
+features = { Derivation = "Agent", NounClass = "Decl1" }
 meanings = "link"
 gloss = "one who does it, from"
 
@@ -445,7 +475,7 @@ shifts = [["k", "c"], ["g", "dz"]]
 lemma = "iņa"
 endings = ["iņa", "iņas", "iņai", "iņu", "iņā", "iņām", "iņās"]
 pos = "NOUN"
-features = { Degree = "Dim", Gender = "Fem" }
+features = { Degree = "Dim", Gender = "Fem", NounClass = "Decl4" }
 gloss = "diminutive of"
 
 [[import.derivedWords]]
@@ -456,7 +486,7 @@ ending = "e"
 lemma = "īte"
 endings = ["īte", "ītes", "ītei", "īti", "ītē", "īšu", "ītēm", "ītēs"]
 pos = "NOUN"
-features = { Degree = "Dim", Gender = "Fem" }
+features = { Degree = "Dim", Gender = "Fem", NounClass = "Decl5" }
 gloss = "diminutive of"
 
 [[import.derivedWords]]
@@ -467,7 +497,7 @@ ending = "is"
 lemma = "ītis"
 endings = ["ītis", "īša", "ītim", "īti", "ītī", "īši", "īšiem", "īšus", "īšos", "īšu"]
 pos = "NOUN"
-features = { Degree = "Dim", Gender = "Masc" }
+features = { Degree = "Dim", Gender = "Masc", NounClass = "Decl2" }
 gloss = "diminutive of"
 
 [[import.derivedWords]]
@@ -479,7 +509,7 @@ shifts = [["k", "c"], ["g", "dz"]]
 lemma = "iņš"
 endings = ["iņš", "iņa", "iņam", "iņu", "iņā", "iņi", "iņiem", "iņus", "iņos"]
 pos = "NOUN"
-features = { Degree = "Dim", Gender = "Masc" }
+features = { Degree = "Dim", Gender = "Masc", NounClass = "Decl1" }
 gloss = "diminutive of"
 
 [[import.derivedWords]]
@@ -491,7 +521,7 @@ shifts = [["k", "c"], ["g", "dz"]]
 lemma = "iņš"
 endings = ["iņš", "iņa", "iņam", "iņu", "iņā", "iņi", "iņiem", "iņus", "iņos"]
 pos = "NOUN"
-features = { Degree = "Dim", Gender = "Masc" }
+features = { Degree = "Dim", Gender = "Masc", NounClass = "Decl1" }
 gloss = "diminutive of"
 
 # Adjectives too (`mazs` -> `maziņš`, `maziņa`).
@@ -608,8 +638,34 @@ phrasePlaceholders = ["kāds", "kāda", "kādam", "kādu", "kādā", "kādi", "k
 # Spelled words say what they are, before the gender: `vn`, the participle's
 # ending, `deb`, `-tājs`, `dim`. Participles go by their ending, which is how
 # a learner meets them (`-ot`, not "converb"); labels.toml says what each does.
-labels = ["VerbForm", "Participle", "Mood", "Derivation", "Degree", "Gender", "Number", "Style"]
+# The declension or conjugation comes first, where it shows (`implied`).
+labels = ["NounClass", "VerbClass", "VerbForm", "Participle", "Mood", "Derivation", "Degree", "Gender", "Number", "Style"]
 labelSpellings = { PresAct = "-ošs", PresPass = "-ams", PastAct = "-is", PastPass = "-ts", Semi = "-dams", Conv = "-ot", Agent = "-tājs" }
+
+# A label shows only what the word doesn't already tell. A noun's ending
+# tells its declension and so its gender (`galds` 1st, masculine; `māja`
+# 4th, feminine), except: the 6th declension, whose -s looks like the 1st's
+# (`sirds`, `acs`, `durvis`); 2nd-declension nouns in -s (`akmens`, `ūdens`,
+# `suns`), not -is; a gender against the declension (`puika`, `bende`,
+# `ļaudis` masculine); and nouns that don't decline as nouns do
+# (`sešstāvu`, `tikšanās`, `kanu`), which show their class. A verb in -ot
+# is always 2nd conjugation; one in -ēt, -āt or -īt may be 2nd or 3rd, which
+# shows; 1st-conjugation and irregular verbs show their present and past
+# instead (`import.principalParts`).
+implied = [
+  { features = { NounClass = "Decl1" }, hides = ["Decl1", "Masc"] },
+  { features = { NounClass = "Decl2" }, hides = ["Masc"] },
+  { features = { NounClass = "Decl2" }, endings = ["is"], hides = ["Decl2"] },
+  { features = { NounClass = "Decl3" }, hides = ["Decl3", "Masc"] },
+  { features = { NounClass = "Decl4" }, hides = ["Decl4", "Fem"] },
+  { features = { NounClass = "Decl5" }, hides = ["Decl5", "Fem"] },
+  { features = { NounClass = "Decl6" }, hides = ["Fem"] },
+  { features = { NounClass = "GenOnly" }, hides = ["Masc", "Fem"] },
+  { features = { NounClass = "ReflDecl" }, hides = ["Masc", "Fem"] },
+  { features = { VerbClass = "Conj1" }, hides = ["Conj1"] },
+  { features = { VerbClass = "Irreg" }, hides = ["Irreg"] },
+  { features = { VerbClass = "Conj2" }, endings = ["ot", "oties"], hides = ["Conj2"] },
+]
 
 # lv_lv: a Latvian–Latvian dictionary for advanced learners, from Tēzaurs.lv
 # (its definitions and shown examples), with the forms and rules above. The
@@ -629,6 +685,20 @@ definitions = true
 [pairs.lv.labelSpellings]
 Masc = "v."
 Fem = "s."
+Ptan = "dsk."
+Decl1 = "1. dekl."
+Decl2 = "2. dekl."
+Decl3 = "3. dekl."
+Decl4 = "4. dekl."
+Decl5 = "5. dekl."
+Decl6 = "6. dekl."
+GenOnly = "ģen."
+ReflDecl = "atgr."
+Indecl = "nelok."
+Conj1 = "1. konj."
+Conj2 = "2. konj."
+Conj3 = "3. konj."
+Irreg = "nekārtns"
 Vnoun = "-šana"
 Dim = "dem."
 Nec = "jā-"

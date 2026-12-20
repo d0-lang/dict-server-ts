@@ -523,6 +523,45 @@
           },
           "description": "Words spelled from another word by a regular rule, which Wiktionary has few pages for: Latvian verbal nouns (`runāšana` from `runāt`), participles from a verb's table (`runājošs`, `runājis`), diminutives (`zupiņa` from `zupa`). Each gets an entry of its own, with its features as labels and the base's meanings (`meanings`), where the dump has none, found by the forms no other entry has; the base gives those forms up, so it doesn't show twice. Where the dump has the word and its glosses name the base (`domādams` \"participle of domāt\"), that entry gets the features. A rule fits a word of part of speech `of` (and `gender`) whose `row` or lemma ends in `ending`."
         },
+        "principalParts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pos": {
+                "type": "string",
+                "description": "The word's part of speech, as a UD tag."
+              },
+              "features": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": "Features the word has, one of the values listed for each (`{ VerbClass = [\"Conj1\", \"Irreg\"] }`)."
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": "The forms, in order, each as the tags of its table row: the first form whose tags include all of them."
+              }
+            },
+            "required": [
+              "pos",
+              "features",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (lieku, liku)`, `iet (eju, gāju)`), from its table (`entries.principal_parts`). A word gets them only when it has every row."
+        },
         "declensions": {
           "type": "array",
           "items": {
@@ -730,6 +769,7 @@
                   "Animacy",
                   "Aspect",
                   "Number",
+                  "NounClass",
                   "VerbClass",
                   "Subcat",
                   "AdjClass",
@@ -1803,6 +1843,7 @@
               "Animacy",
               "Aspect",
               "Number",
+              "NounClass",
               "VerbClass",
               "Subcat",
               "AdjClass",
@@ -1822,6 +1863,41 @@
             "type": "string"
           },
           "description": "How this language writes a feature value's label, where the shared one (`packages/core/src/features.ts`) doesn't suit its learners: Latvian names participles by their ending (`{ PresAct = \"-ošs\", Conv = \"-ot\" }`). `labels.toml` explains them under these spellings."
+        },
+        "implied": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "features": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Feature values the entry has, every one (`{ NounClass = \"Decl1\" }`)."
+              },
+              "endings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Lemma endings, one of which the lemma must have (`is`); none: any lemma."
+              },
+              "hides": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The feature values that then show no label (`[\"Decl1\", \"Masc\"]`)."
+              }
+            },
+            "required": [
+              "features",
+              "hides"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Labels a word already tells, which don't show: an entry with every value of `features`, whose lemma ends in one of `endings`, shows none of the values in `hides`. Latvian shows a declension only where the lemma doesn't tell it, and a gender only where the declension doesn't (`galds` none, `sirds` `6th decl`, `puika` `m`): `{ features = { NounClass = \"Decl4\" }, hides = [\"Decl4\", \"Fem\"] }`."
         },
         "otherSpellings": {
           "type": "boolean",

@@ -16,7 +16,7 @@ import {
  * is stored as `PRAGMA user_version`. The constants here are mirrored in
  * `spec/dictionary/format.json` (checked by `format.test.ts`).
  */
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
 
 /** Universal Dependencies part-of-speech tags (https://universaldependencies.org/u/pos/). */
 export const UD_POS = [
@@ -114,6 +114,14 @@ export const entries = sqliteTable("entries", {
    * to the counts), so lookups never rank it up.
    */
   formCount: integer("form_count"),
+  /**
+   * JSON array of the forms a learner learns with the lemma, which the
+   * headword shows after it (`likt (lieku, liku)`: a Latvian 1st-conjugation
+   * verb's present and past, `import.principalParts`), or null.
+   */
+  principalParts: text("principal_parts", { mode: "json" }).$type<
+    ReadonlyArray<string>
+  >(),
 });
 
 /** A sentence that shows a sense in use, and its translation. */

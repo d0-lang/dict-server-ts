@@ -396,7 +396,7 @@ describe("Latvian import", () => {
       ]);
       assert.strictEqual(
         featuresOf(db, "palikšana"),
-        "Gender=Fem|VerbForm=Vnoun",
+        "Gender=Fem|NounClass=Decl4|VerbForm=Vnoun",
       );
       // the stem's s goes into the š; a reflexive takes -šanās
       assert.deepStrictEqual(entriesOf(db, "ēšanu"), ["ēšana NOUN"]);
@@ -445,7 +445,10 @@ describe("Latvian import", () => {
       assert.deepStrictEqual(glossesOf(db, "zupiņa"), [
         "diminutive of zupa: soup",
       ]);
-      assert.strictEqual(featuresOf(db, "zupiņa"), "Degree=Dim|Gender=Fem");
+      assert.strictEqual(
+        featuresOf(db, "zupiņa"),
+        "Degree=Dim|Gender=Fem|NounClass=Decl4",
+      );
       assert.deepStrictEqual(entriesOf(db, "rociņa"), ["rociņa NOUN"]);
       assert.deepStrictEqual(entriesOf(db, "galdiņā"), ["galdiņš NOUN"]);
       // -is takes -ītis, not the -s rule's -iņš

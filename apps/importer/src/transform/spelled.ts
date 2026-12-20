@@ -10,6 +10,7 @@ import {
 import type { MakeEntry } from "./entry.ts";
 import type { LanguageRules } from "./languages.ts";
 import { suffixReflexive } from "./reflexive.ts";
+import { principalPartsOf } from "./forms.ts";
 import type { ImportEntry, Line } from "./types.ts";
 
 /**
@@ -28,6 +29,8 @@ const spelledEntry = (
     features: _features,
     scriptForms: _scriptForms,
     bareLemma: _bareLemma,
+    // the base's: a participle or the debitive has none of its own
+    principalParts: _principalParts,
     ...entry
   } = makeEntry(
     // The base is a link unless the entry shows the base itself.
@@ -75,6 +78,12 @@ const spelledEntry = (
  * words `derivedWords` spells from the line's word and from that reflexive
  * (`runāšana`, "verbal noun of runāt").
  */
+/** An entry without the base's `principalParts`, which a word spelled from it hasn't. */
+const withoutPrincipalParts = ({
+  principalParts: _principalParts,
+  ...entry
+}: ImportEntry): ImportEntry => entry;
+
 export const spelledWords = (
   rules: LanguageRules,
   line: Line,
@@ -109,15 +118,25 @@ export const spelledWords = (
           ] as const,
         ]),
   ];
+  const reflexiveParts =
+    reflexive === undefined
+      ? undefined
+      : principalPartsOf(rules, "VERB", features, reflexive.rows);
   return {
     suffixReflexive:
       reflexive === undefined
         ? undefined
         : {
-            ...makeEntry(
-              [{ glosses: [ofVerb], see: [shownLemma] }],
-              [{ gloss: ofVerb, bases: [lemmaKey] }],
+            ...withoutPrincipalParts(
+              makeEntry(
+                [{ glosses: [ofVerb], see: [shownLemma] }],
+                [{ gloss: ofVerb, bases: [lemmaKey] }],
+              ),
             ),
+            // its own, spelled as its forms are (`sākos` of `sāku`)
+            ...(reflexiveParts === undefined
+              ? {}
+              : { principalParts: reflexiveParts }),
             lemma: reflexive.lemma,
             forms: reflexive.forms,
             sharedForms: reflexive.shared,

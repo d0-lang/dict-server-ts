@@ -22,7 +22,8 @@ CREATE TABLE entries (
   features   TEXT,
   pages      TEXT,
   frequency  INTEGER,
-  form_count INTEGER
+  form_count INTEGER,
+  principal_parts TEXT
 );
 
 CREATE TABLE senses (

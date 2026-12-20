@@ -93,6 +93,8 @@ export type LanguageRules = {
     readonly ending: string;
     readonly endings: ReadonlyArray<string>;
   }>;
+  /** Forms learned with the lemma, by the word's grammar (`likt (lieku, liku)`): see `principalPartsOf`. */
+  readonly principalParts?: Language["import"]["principalParts"];
   /** Form-gloss openings that keep an entry of their own (`passive`, `active participle`): see `isOwnEntryGloss`. */
   readonly ownEntryForms?: ReadonlyArray<string>;
   /** Words that may make up a gloss opening that only names another word's form (`Yang-vowel form of -어서`): see `languagePointerTarget`. */

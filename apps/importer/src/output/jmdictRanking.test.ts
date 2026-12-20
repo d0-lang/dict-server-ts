@@ -11,7 +11,7 @@ const file = (words: ReadonlyArray<Word>) => {
   const db = createDictionaryFile(":memory:");
   words.forEach(([lemma, pos, reading, source], i) => {
     db.$client.run(
-      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, 0, NULL, NULL, NULL, NULL)",
+      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, 0, NULL, NULL, NULL, NULL, NULL)",
       [i + 1, lemma, pos, pos.toLowerCase()],
     );
     db.$client.run("INSERT INTO pronunciations VALUES (?, 0, 'reading', ?)", [

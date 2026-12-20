@@ -46,6 +46,8 @@ export type Word = readonly [
   reading?: string,
   /** What the lemma and forms are in the grammar (`forms.grammar`), by form. */
   grammar?: Readonly<Record<string, string>>,
+  /** The forms learned with the lemma (`entries.principal_parts`): `lieku`, `liku`. */
+  principalParts?: ReadonlyArray<string>,
 ];
 
 /** A dictionary; each sense is one gloss, by default the lemma in brackets. */
@@ -81,13 +83,22 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
         features,
         reading,
         grammar = {},
+        principalParts,
       ],
       i,
     ) => {
       const id = i + 1;
       db.$client.run(
-        "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, NULL)",
-        [id, lemma, pos, sourcePos, caseClass(lemma), features ?? null],
+        "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, NULL, ?)",
+        [
+          id,
+          lemma,
+          pos,
+          sourcePos,
+          caseClass(lemma),
+          features ?? null,
+          principalParts === undefined ? null : JSON.stringify(principalParts),
+        ],
       );
       if (reading !== undefined) {
         db.$client.run(
@@ -144,7 +155,7 @@ export const withConstructions = (
   for (const entry of constructionEntries(file, slotForm)) {
     id++;
     db.$client.run(
-      "INSERT INTO entries VALUES (?, ?, 'X', ?, 0, ?, NULL, NULL, NULL, NULL)",
+      "INSERT INTO entries VALUES (?, ?, 'X', ?, 0, ?, NULL, NULL, NULL, NULL, NULL)",
       [id, entry.lemma, CONSTRUCTION_SOURCE_POS, caseClass(entry.lemma)],
     );
     entry.senses.forEach((sense, idx) =>

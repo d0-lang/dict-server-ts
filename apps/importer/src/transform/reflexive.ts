@@ -348,6 +348,8 @@ export const suffixReflexive = (
       readonly forms: ReadonlyArray<string>;
       /** Those of `forms` the reflexive gets even when another entry has them. */
       readonly shared: ReadonlyArray<string>;
+      /** Its forms as table rows, with the verb's rows' tags (`sākos` first person present). */
+      readonly rows: ReadonlyArray<WiktextractForm>;
     }
   | undefined => {
   const spec = rules.reflexiveSuffix;
@@ -358,6 +360,7 @@ export const suffixReflexive = (
     lemma.slice(0, lemma.length - spec.infinitive.ending.length) +
     spec.infinitive.reflexive;
   const shared: Array<string> = [];
+  const rows: Array<WiktextractForm> = [];
   const spelled = forms.flatMap((form) => {
     if (
       form.source === undefined ||
@@ -371,9 +374,10 @@ export const suffixReflexive = (
       (r) => r.tags.every((t) => tags.includes(t)) && word.endsWith(r.ending),
     );
     if (rule === undefined) return [];
-    const reflexive = lookupKey(
-      word.slice(0, word.length - rule.ending.length) + rule.reflexive,
-    );
+    const written =
+      word.slice(0, word.length - rule.ending.length) + rule.reflexive;
+    rows.push({ form: written, tags });
+    const reflexive = lookupKey(written);
     if (rule.keepsShared === true) shared.push(reflexive);
     return [reflexive];
   });
@@ -382,6 +386,7 @@ export const suffixReflexive = (
     lemma: reflexiveLemma,
     forms: [...new Set(spelled)].filter((form) => form !== key),
     shared: [...new Set(shared)].filter((form) => form !== key),
+    rows,
   };
 };
 

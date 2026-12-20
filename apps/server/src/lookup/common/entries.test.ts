@@ -34,7 +34,7 @@ const ranked = (
   const db = createDictionaryFile(":memory:");
   rows.forEach(([lemma, pos, sourcePos, form, source, gloss, features], i) => {
     db.$client.run(
-      "INSERT OR IGNORE INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, NULL)",
+      "INSERT OR IGNORE INTO entries VALUES (?, ?, ?, ?, 0, ?, ?, NULL, NULL, NULL, NULL)",
       [i + 1, lemma, pos, sourcePos, caseClass(lemma), features ?? null],
     );
     db.$client.run(
@@ -205,7 +205,7 @@ const counted = (
   const db = createDictionaryFile(":memory:");
   entries.forEach(([lemma, pos, frequency, formCount, forms, page], i) => {
     db.$client.run(
-      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, ?, ?, ?)",
+      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, ?, ?, ?, NULL)",
       [
         i + 1,
         lemma,

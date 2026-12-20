@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { WriterContext } from "./context.ts";
-import { replaceGrammarWords } from "./grammar.ts";
+import { copyGrammarPrincipalParts, replaceGrammarWords } from "./grammar.ts";
 
 /**
  * A file with `entries` ([id, lemma, pos, sourcePos]), `forms` ([form, id,
@@ -22,7 +22,7 @@ const file = (
   }
   for (const [id, lemma, pos, sourcePos] of entries) {
     db.$client.run(
-      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, 0, NULL, NULL, NULL, NULL)",
+      "INSERT INTO entries VALUES (?, ?, ?, ?, 0, 0, NULL, NULL, NULL, NULL, NULL)",
       [id, lemma, pos, sourcePos],
     );
   }
@@ -181,5 +181,44 @@ describe("replaceGrammarWords", () => {
     );
     run(sqlite, [["ё", "е"]]);
     assert.deepStrictEqual(reached(sqlite, "все"), ["все PRON", "всё PRON"]);
+  });
+});
+
+describe("copyGrammarPrincipalParts", () => {
+  it("gives a grammar line its word's principal parts, where the word has one set", () => {
+    const sqlite = file(
+      [
+        [1, "piekrist", "VERB", GRAMMAR_SOURCE_POS],
+        [2, "piekrist", "VERB", "verb"],
+        [3, "tikt", "VERB", GRAMMAR_SOURCE_POS],
+        [4, "tikt", "VERB", "verb"],
+        [5, "tikt", "VERB", "verb"],
+      ],
+      [
+        ["piekrist", 1, FormSource.Lemma],
+        ["piekrist", 2, FormSource.Lemma],
+        ["tikt", 3, FormSource.Lemma],
+        ["tikt", 4, FormSource.Lemma],
+        ["tikt", 5, FormSource.Lemma],
+      ],
+    );
+    const parts = (id: number, value: ReadonlyArray<string>) =>
+      sqlite.run("UPDATE entries SET principal_parts = ? WHERE id = ?", [
+        JSON.stringify(value),
+        id,
+      ]);
+    parts(2, ["piekrītu", "piekritu"]);
+    parts(4, ["tieku", "tiku"]);
+    parts(5, ["tīku", "tiku"]);
+    copyGrammarPrincipalParts({ sqlite } as unknown as WriterContext);
+    const of = (id: number) =>
+      sqlite
+        .query<{ parts: string | null }, [number]>(
+          "SELECT principal_parts AS parts FROM entries WHERE id = ?",
+        )
+        .get(id)?.parts;
+    assert.strictEqual(of(1), JSON.stringify(["piekrītu", "piekritu"]));
+    // two words, two sets: the line is neither's
+    assert.strictEqual(of(3), null);
   });
 });

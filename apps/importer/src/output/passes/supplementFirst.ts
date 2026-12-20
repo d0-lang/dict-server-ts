@@ -222,8 +222,8 @@ export const supplementFirst = (
   };
 
   const copyEntry = sqlite.prepare(
-    `INSERT INTO entries (id, lemma, pos, source_pos, etymology, case_class, features, pages)
-     SELECT ?1, lemma, pos, source_pos, etymology, case_class, features, pages
+    `INSERT INTO entries (id, lemma, pos, source_pos, etymology, case_class, features, pages, principal_parts)
+     SELECT ?1, lemma, pos, source_pos, etymology, case_class, features, pages, principal_parts
      FROM entries WHERE id = ?2`,
   );
   const copySenses = sqlite.prepare(

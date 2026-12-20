@@ -130,7 +130,7 @@ const FILE = `<?xml version="1.0" encoding="UTF-8"?>
   <text>
     <body>
 ${[
-  entry("runāt__1", "runāt", VERB, [
+  entry("runāt__1", "runāt", { ...VERB, Konjugācija: "2" }, [
     {
       def: "Paust ar valodas skaniskajiem līdzekļiem",
       examples: ["Bērns sāk <anchor/>runāt.", "Viņš <anchor/>runā ( skaļi )."],
@@ -152,7 +152,7 @@ ${[
       senses: [{ def: "Vecās nozīmes paveids" }],
     },
   ]),
-  entry("māja__1", "māja", NOUN_F, [
+  entry("māja__1", "māja", { ...NOUN_F, Deklinācija: "4" }, [
     { def: "Ēka, celtne" },
     { def: "Dzīvesvieta" },
   ]),
@@ -239,6 +239,12 @@ describe("Tēzaurs' dictionary", () => {
       line("runāt").page_url,
       "https://tezaurs.lv/run%C4%81t:1",
     );
+  });
+
+  it("tags a word's gender and class", () => {
+    assert.deepStrictEqual(line("māja").tags, ["feminine", "declension-4"]);
+    assert.deepStrictEqual(line("runāt").tags, ["conjugation-2"]);
+    assert.deepStrictEqual(line("dzejnieks").tags, ["masculine"]);
   });
 
   it("keeps words with a part of speech, terms and regional words, not names, hidden entries or affixes", () => {

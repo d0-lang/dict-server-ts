@@ -22,11 +22,13 @@ import { zipTextStream } from "./zip.ts";
  * line by line, without an XML parser.
  */
 
-/** A word of Tēzaurs: its lemma, part of speech, gender, and forms as table rows. */
+/** A word of Tēzaurs: its lemma, part of speech, gender, class, and forms as table rows. */
 export type TezaursWord = {
   readonly lemma: string;
   readonly pos: UdPos;
   readonly gender?: "masculine" | "feminine";
+  /** How it declines or conjugates, as line tags (`classTags`). */
+  readonly tags?: ReadonlyArray<string>;
   readonly forms: ReadonlyArray<WiktextractForm>;
   /** The forms of `forms` that are negated (`nav` of `būt`), where any is. */
   readonly negated?: ReadonlyArray<string>;
@@ -99,6 +101,46 @@ const PARTICIPLE: Readonly<Record<string, string>> = {
 };
 
 type Grams = Readonly<Record<string, string>>;
+
+/**
+ * How a word declines or conjugates, from its grammar, as line tags: a
+ * noun's declension and a verb's conjugation as wiktextract tags Wiktionary's
+ * (`declension-6`, `conjugation-1`), Tēzaurs' other classes in tags of our
+ * own (`genitive-only`: `sešstāvu`; `reflexive-declension`: `tikšanās`;
+ * `indeclinable-noun`: `kanu`; `irregular-conjugation`: `iet`), and a noun
+ * whose lemma is plural (`durvis`) `plural-only`. The language's
+ * `featureTags` read them.
+ */
+export const classTags = (grams: Grams): ReadonlyArray<string> => {
+  const tags: Array<string> = [];
+  if (grams.Vārdšķira === "Lietvārds") {
+    const declension = grams.Deklinācija ?? "";
+    if (/^[1-6]$/.test(declension)) tags.push(`declension-${declension}`);
+    else if (declension === "Ģenitīvenis") tags.push("genitive-only");
+    else if (declension === "Atgriezenisks") {
+      tags.push("reflexive-declension");
+    } else if (declension === "Nepiemīt") tags.push("indeclinable-noun");
+    if (grams.Leksēmas_pamatformas_īpatnības === "Daudzskaitlis") {
+      tags.push("plural-only");
+    }
+  } else if (grams.Vārdšķira === "Darbības vārds") {
+    const conjugation = grams.Konjugācija ?? "";
+    if (/^[1-3]$/.test(conjugation)) tags.push(`conjugation-${conjugation}`);
+    else if (conjugation === "Nekārtns") tags.push("irregular-conjugation");
+  }
+  return tags;
+};
+
+/** Each class's tags once, shared by the words that have them. */
+const classTagSets = new Map<string, ReadonlyArray<string>>();
+const sharedClassTags = (grams: Grams): ReadonlyArray<string> => {
+  const tags = classTags(grams);
+  const key = tags.join(" ");
+  const shared = classTagSets.get(key);
+  if (shared !== undefined) return shared;
+  classTagSets.set(key, tags);
+  return tags;
+};
 
 /** The dictionary form of a participle: nominative masculine singular, indefinite (`runāts`, `runādams`). */
 const isParticipleLemma = (grams: Grams) =>
@@ -177,11 +219,13 @@ export const tezaursReader = () => {
     const pos = POS[word.Vārdšķira ?? ""];
     if (lemma === undefined || pos === undefined || rows.length === 0) return;
     const gender = GENDER[word.Dzimte ?? ""];
+    const tags = sharedClassTags(word);
     const entry: TezaursWord = {
       lemma,
       pos:
         pos === "NOUN" && word.Lietvārda_tips === "Īpašvārds" ? "PROPN" : pos,
       ...(gender === undefined ? {} : { gender }),
+      ...(tags.length === 0 ? {} : { tags }),
       forms: rows,
       ...(kept.length === 0 ? {} : { negated: kept.map((row) => row.form) }),
     };
@@ -405,6 +449,96 @@ const FORM_GLOSS =
   /\b(?:nominative|genitive|dative|accusative|instrumental|locative|vocative|singular|plural|masculine|feminine|definite)\b[^;:]* of \S+$/;
 
 /**
+ * Whether the line is a form's (`cerot` "present conjunctive of cerēt";
+ * "hoping; adverbial participle of cerēt"), no word of its own, though
+ * Tēzaurs may have a word spelled so (the rare verb `cerot`; `tā`, the
+ * feminine of `tas`, for the line "of that; genitive singular masculine of
+ * tas").
+ */
+const isFormLine = (raw: WiktextractEntry): boolean => {
+  const senses = raw.senses ?? [];
+  return (
+    senses.some(
+      (sense) =>
+        sense.form_of !== undefined ||
+        sense.alt_of !== undefined ||
+        (sense.tags ?? []).some(
+          (tag) =>
+            tag === "form-of" || tag === "alt-of" || tag === "participle",
+        ),
+    ) ||
+    (senses.length > 0 &&
+      senses.every((sense) =>
+        (sense.glosses ?? []).some((gloss) => FORM_GLOSS.test(gloss)),
+      ))
+  );
+};
+
+/** Tēzaurs' words the line is: its lemma, part of speech, and gender where both say. */
+const tezaursWordsOf = (
+  tezaurs: Tezaurs,
+  raw: WiktextractEntry,
+): ReadonlyArray<TezaursWord> => {
+  const pos = toUdPos(raw.pos);
+  const gender = lineGender(raw);
+  return (tezaurs.words.get(raw.word) ?? []).filter(
+    (word) =>
+      word.pos === pos &&
+      (gender === undefined ||
+        word.gender === undefined ||
+        word.gender === gender),
+  );
+};
+
+/** A tag that says how a word declines or conjugates (`classTags`, Wiktionary's `declension-2`). */
+const isClassTag = (tag: string): boolean =>
+  tag.startsWith("declension-") ||
+  tag.startsWith("conjugation-") ||
+  tag === "genitive-only" ||
+  tag === "reflexive-declension" ||
+  tag === "indeclinable-noun" ||
+  tag === "irregular-conjugation";
+
+/**
+ * The line with the class Tēzaurs gives its word (`classTags`: `durvis`
+ * `declension-6`, `plural-only`), where the line says none (Wiktionary tags
+ * the declension on most noun pages, the conjugation on few verb pages), a
+ * sense of it isn't a form's, and Tēzaurs' words for it agree. A plural
+ * lemma (`plural-only`) is no class: a line gets it beside its own
+ * declension too (`durvis`, `declension-6` on Wiktionary).
+ */
+export const withTezaursClass = (
+  tezaurs: Tezaurs,
+  raw: WiktextractEntry,
+): WiktextractEntry => {
+  const own = [
+    ...(raw.tags ?? []),
+    ...(raw.senses ?? []).flatMap((sense) => sense.tags ?? []),
+  ];
+  // A line of a word that is also a form (`zināt`, "you know" of `zīt`)
+  // is the word's still.
+  const senses = raw.senses ?? [];
+  if (senses.every((sense) => isFormLine({ ...raw, senses: [sense] }))) {
+    return raw;
+  }
+  const classes = new Set(
+    tezaursWordsOf(tezaurs, raw).map((word) => (word.tags ?? []).join(" ")),
+  );
+  const [only] = classes;
+  if (classes.size !== 1 || only === undefined || only === "") return raw;
+  const added = only
+    .split(" ")
+    .filter((tag) =>
+      tag === "plural-only"
+        ? !own.includes(tag)
+        : !own.some(isClassTag),
+    );
+  return added.length === 0
+    ? raw
+    : { ...raw, tags: [...(raw.tags ?? []), ...added] };
+};
+
+/**
  * The line with Tēzaurs' forms as its table, when it has none of its own
  * (a Latvian verb page without a conjugation, a diminutive's page), or with
  * the forms its table leaves out (`missingRows`, a word of Tēzaurs' alone
@@ -428,35 +562,9 @@ export const withTezaursForms = (
       !(form.tags ?? []).includes("inflection-template"),
   );
   const hasTable = table.length > 0;
-  // A form's line (`cerot` "present conjunctive of cerēt"; "hoping;
-  // adverbial participle of cerēt") is no word of its own, though Tēzaurs may
-  // have a word spelled so (the rare verb `cerot`; `tā`, the feminine of
-  // `tas`, for the line "of that; genitive singular masculine of tas").
-  const senses = raw.senses ?? [];
-  const isForm =
-    senses.some(
-      (sense) =>
-        sense.form_of !== undefined ||
-        sense.alt_of !== undefined ||
-        (sense.tags ?? []).some(
-          (tag) =>
-            tag === "form-of" || tag === "alt-of" || tag === "participle",
-        ),
-    ) ||
-    (senses.length > 0 &&
-      senses.every((sense) =>
-        (sense.glosses ?? []).some((gloss) => FORM_GLOSS.test(gloss)),
-      ));
-  if (isForm || grammar.has(raw.word)) return raw;
+  if (isFormLine(raw) || grammar.has(raw.word)) return raw;
   const pos = toUdPos(raw.pos);
-  const gender = lineGender(raw);
-  const words = (tezaurs.words.get(raw.word) ?? []).filter(
-    (word) =>
-      word.pos === pos &&
-      (gender === undefined ||
-        word.gender === undefined ||
-        word.gender === gender),
-  );
+  const words = tezaursWordsOf(tezaurs, raw);
   if (hasTable) {
     const [word, ...others] = words;
     if (word === undefined || others.length > 0) return raw;

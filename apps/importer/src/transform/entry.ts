@@ -1,6 +1,6 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import type { LineForms } from "./forms.ts";
-import { degreeOnlyForms } from "./forms.ts";
+import { degreeOnlyForms, principalPartsOf } from "./forms.ts";
 import type { LanguageRules } from "./languages.ts";
 import {
   isLetterName,
@@ -38,6 +38,12 @@ export const entryMaker =
     const { raw, lemma, lemmaKey, added, shownLemma } = line;
     const { verbForms, pronounForms, pageForms, noElision } = pronoun;
     const { participles, formReadings, tagged, features, scriptForms } = read;
+    const principalParts = principalPartsOf(
+      rules,
+      line.pos,
+      features,
+      raw.forms ?? [],
+    );
     return {
       lemma:
         particle === undefined
@@ -77,6 +83,10 @@ export const entryMaker =
           ? { formReadings: tagged }
           : {}),
       ...(features !== undefined ? { features } : {}),
+      // The bare verb's, not its reflexive's.
+      ...(particle === undefined && principalParts !== undefined
+        ? { principalParts }
+        : {}),
       ...(particle !== undefined ? { reflexiveOf: shownLemma } : {}),
       ...(added !== "" ? { bareLemma: lemma } : {}),
       ...(scriptForms.length > 0 ? { scriptForms } : {}),

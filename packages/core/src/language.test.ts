@@ -43,6 +43,7 @@ describe("language records", () => {
       historicalStages: [],
       standardPronNotes: [],
       derivedWords: [],
+      principalParts: [],
       declensions: [],
       untrustedFormTags: [],
       ownEntryForms: [],
@@ -98,6 +99,7 @@ describe("language records", () => {
     assert.deepStrictEqual(language.headword, {
       labels: ["Gender", "Animacy", "Aspect", "Number", "Style"],
       labelSpellings: {},
+      implied: [],
       otherSpellings: false,
     });
   });

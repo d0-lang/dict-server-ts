@@ -24,6 +24,7 @@ export const FeatureName = Schema.Literals([
   "Animacy",
   "Aspect",
   "Number",
+  "NounClass",
   "VerbClass",
   "Subcat",
   "AdjClass",

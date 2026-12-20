@@ -1,5 +1,5 @@
 import { Schema } from "effect";
-import { doc, orDefault, FeatureName } from "./fields.ts";
+import { doc, orDefault, FeatureName, strings } from "./fields.ts";
 
 export const Headword = doc(
   Schema.Struct({
@@ -16,6 +16,31 @@ export const Headword = doc(
         'How this language writes a feature value\'s label, where the shared one (`packages/core/src/features.ts`) doesn\'t suit its learners: Latvian names participles by their ending (`{ PresAct = "-ošs", Conv = "-ot" }`). `labels.toml` explains them under these spellings.',
       ),
       {},
+    ),
+    implied: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            features: doc(
+              Schema.Record(Schema.String, Schema.String),
+              'Feature values the entry has, every one (`{ NounClass = "Decl1" }`).',
+            ),
+            endings: orDefault(
+              doc(
+                strings,
+                "Lemma endings, one of which the lemma must have (`is`); none: any lemma.",
+              ),
+              [],
+            ),
+            hides: doc(
+              strings,
+              'The feature values that then show no label (`["Decl1", "Masc"]`).',
+            ),
+          }),
+        ),
+        'Labels a word already tells, which don\'t show: an entry with every value of `features`, whose lemma ends in one of `endings`, shows none of the values in `hides`. Latvian shows a declension only where the lemma doesn\'t tell it, and a gender only where the declension doesn\'t (`galds` none, `sirds` `6th decl`, `puika` `m`): `{ features = { NounClass = "Decl4" }, hides = ["Decl4", "Fem"] }`.',
+      ),
+      [],
     ),
     otherSpellings: orDefault(
       doc(

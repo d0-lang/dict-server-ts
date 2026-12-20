@@ -4,6 +4,7 @@ import type {
   WiktextractForm,
   WiktextractSense,
 } from "./wiktextract.ts";
+import { classTags } from "./tezaurs.ts";
 import { zipTextStream } from "./zip.ts";
 
 /**
@@ -516,13 +517,17 @@ export const tezaursLines = (
       }
     }
     const gender = GENDER[grams.Dzimte ?? ""];
+    const tags = [
+      ...(gender === undefined ? [] : [gender]),
+      ...(phrase ? [] : classTags(grams)),
+    ];
     return [
       {
         word,
         pos,
         lang_code: "lv",
         etymology_number: Number(entry.n) || 1,
-        ...(gender === undefined ? {} : { tags: [gender] }),
+        ...(tags.length === 0 ? {} : { tags }),
         senses,
         ...(forms.length > 0 ? { forms } : {}),
         page_url: tezaursPageUrl(entry.id),

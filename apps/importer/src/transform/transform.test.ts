@@ -1426,6 +1426,53 @@ describe("transformEntry", () => {
   });
 });
 
+describe("principal parts", () => {
+  const verb = (forms: WiktextractEntry["forms"]) =>
+    transformEntry(
+      lv,
+      entry({
+        word: "likt",
+        pos: "verb",
+        lang_code: "lv",
+        senses: [{ glosses: ["to put"], tags: ["conjugation-1"] }],
+        forms,
+      }),
+    );
+  const row = (form: string, tense: string) => ({
+    form,
+    tags: ["first-person", "indicative", tense, "singular"],
+    source: "conjugation",
+  });
+
+  it("gives a 1st-conjugation verb its present and past, not the words spelled from it", () => {
+    const result = verb([
+      { form: "lieku", tags: ["present"] },
+      row("lieku", "present"),
+      row("liku", "past"),
+    ]);
+    assert.deepStrictEqual(result.entry?.principalParts, ["lieku", "liku"]);
+    assert.isNotEmpty(result.derivedWords ?? []);
+    for (const derived of result.derivedWords ?? []) {
+      assert.isUndefined(derived.principalParts);
+    }
+    // the reflexive spelled from it has its own (`likties`)
+    assert.strictEqual(result.suffixReflexive?.lemma, "likties");
+    assert.deepStrictEqual(result.suffixReflexive?.principalParts, [
+      "liekos",
+      "likos",
+    ]);
+  });
+
+  it("gives none where a row has no word", () => {
+    assert.isUndefined(
+      verb([row("-", "present"), row("-", "past")]).entry?.principalParts,
+    );
+    assert.isUndefined(
+      verb([row("svēru", "present"), row("u", "past")]).entry?.principalParts,
+    );
+  });
+});
+
 describe("rubyReading", () => {
   it("rebuilds the kana reading from the canonical form's ruby", () => {
     const ruby = (form: string, pairs: Array<[string, string]>) => ({

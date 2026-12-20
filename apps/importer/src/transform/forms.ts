@@ -207,6 +207,47 @@ const lineFeatures = (
   );
 };
 
+const WORD = /^\p{L}{2,}$/u;
+
+/**
+ * The forms learned with the lemma (`import.principalParts`): for a word
+ * whose part of speech and grammar fit a rule, the first form of each of its
+ * rows (`lieku`, `liku` of `likt`, a 1st-conjugation verb). A form is a
+ * word of two letters or more: tables write `-` for a person a verb doesn't
+ * have (`snigt` "to snow"), and some an ending alone. Undefined when no rule
+ * fits, or a row has no form.
+ */
+export const principalPartsOf = (
+  rules: LanguageRules,
+  pos: UdPos,
+  features: string | undefined,
+  forms: ReadonlyArray<WiktextractForm>,
+): ReadonlyArray<string> | undefined => {
+  const grammar = parseFeatures(features);
+  const rule = (rules.principalParts ?? []).find(
+    (rule) =>
+      rule.pos === pos &&
+      Object.entries(rule.features).every(([name, values]) =>
+        values.some(
+          (value) =>
+            grammar[name as keyof typeof grammar]?.includes(value) === true,
+        ),
+      ),
+  );
+  if (rule === undefined) return undefined;
+  const parts = rule.rows.map(
+    (row) =>
+      forms.find(
+        (form) =>
+          WORD.test(form.form) &&
+          row.every((tag) => form.tags?.includes(tag)),
+      )?.form,
+  );
+  return parts.every((part) => part !== undefined)
+    ? (parts as ReadonlyArray<string>)
+    : undefined;
+};
+
 /** What `readForms` finds in a line's forms. */
 export type LineForms = {
   /** The table rows read, those that spell the word when something is added to it. */

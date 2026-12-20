@@ -37,6 +37,42 @@ text = "The verb has one form for both aspects: the context shows whether the ac
 name = "plural only"
 text = "The noun has no singular. It takes plural verbs and adjectives even when it means one thing."
 
+["1st decl"]
+name = "1st declension"
+
+["2nd decl"]
+name = "2nd declension"
+
+["3rd decl"]
+name = "3rd declension"
+
+["4th decl"]
+name = "4th declension"
+
+["5th decl"]
+name = "5th declension"
+
+["6th decl"]
+name = "6th declension"
+
+["gen only"]
+name = "used only in the genitive"
+
+["refl noun"]
+name = "reflexive noun"
+
+[indecl]
+name = "indeclinable"
+
+["1st conj"]
+name = "1st conjugation"
+
+["2nd conj"]
+name = "2nd conjugation"
+
+["3rd conj"]
+name = "3rd conjugation"
+
 [godan]
 name = "godan verb"
 

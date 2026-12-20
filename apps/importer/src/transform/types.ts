@@ -50,6 +50,8 @@ export type ImportEntry = {
   readonly degreeForms?: ReadonlyArray<DegreeForm>;
   /** The headword's grammar as a UD feature string (`Gender=Masc`), for nouns and verbs. */
   readonly features?: string;
+  /** The forms learned with the lemma (`import.principalParts`): `lieku`, `liku` of `likt`. */
+  readonly principalParts?: ReadonlyArray<string>;
   /**
    * For a word `derivedWords` spelled (`izmantojot`), its base as shown
    * (`izmantot`), its part of speech, and the features the rule gives: the

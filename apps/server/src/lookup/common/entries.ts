@@ -22,6 +22,11 @@ export type LookupEntry = {
   readonly pos: UdPos;
   readonly features?: string;
   /**
+   * Until `presentResult`: the forms learned with the lemma
+   * (`entries.principal_parts`), which the headword shows after it.
+   */
+  readonly principalParts?: ReadonlyArray<string>;
+  /**
    * Until `presentResult`: set on an entry for what a character means, as a
    * character or in compounds (wiktextract's `character` and `affix`: `的`
    * "target; bright" in `目的`). It merges only with such entries, never
@@ -493,6 +498,7 @@ type HeadRow = {
   readonly lemma: string;
   readonly pos: UdPos;
   readonly features: string | null;
+  readonly principalParts: string | null;
   readonly pages: string | null;
   readonly sourcePos: string;
 };
@@ -552,7 +558,8 @@ export const loadEntries = (
   const list = JSON.stringify(ids);
   const heads = db.$client
     .query<HeadRow, [string]>(
-      `SELECT id, lemma, pos, features, pages, source_pos AS sourcePos FROM entries
+      `SELECT id, lemma, pos, features, principal_parts AS principalParts, pages,
+         source_pos AS sourcePos FROM entries
        WHERE id IN (SELECT value FROM json_each(?1))`,
     )
     .all(list);
@@ -600,6 +607,13 @@ export const loadEntries = (
       lemma: head.lemma,
       pos: head.pos,
       ...(head.features !== null ? { features: head.features } : {}),
+      ...(head.principalParts !== null
+        ? {
+            principalParts: JSON.parse(
+              head.principalParts,
+            ) as ReadonlyArray<string>,
+          }
+        : {}),
       ...(CHARACTER_MEANING.has(head.sourcePos)
         ? { characterMeaning: true as const }
         : {}),

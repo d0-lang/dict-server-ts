@@ -9,9 +9,11 @@ import { importWiktextract } from "../Importer.ts";
 import { makeZip } from "./krdictFixture.ts";
 import {
   formTags,
+  classTags,
   readTezaurs,
   type Tezaurs,
   tezaursReader,
+  withTezaursClass,
   withTezaursForms,
 } from "./tezaurs.ts";
 import type { WiktextractEntry } from "./wiktextract.ts";
@@ -77,7 +79,7 @@ const FILE = `<?xml version="1.0" encoding="UTF-8"?>
   </fileDesc>
  </teiHeader>
  <standOff>
-${entry("runāt", VERB, [
+${entry("runāt", { ...VERB, Konjugācija: "2" }, [
   form("runāt", {
     Izteiksme: "Nenoteiksme",
     Persona: "Nepiemīt",
@@ -123,10 +125,17 @@ ${entry("runāt", VERB, [
     "derivative",
   ),
 ])}
-${entry("būt", VERB, [
+${entry("būt", { ...VERB, Konjugācija: "Nekārtns" }, [
   form("esmu", {
     Izteiksme: "Īstenības",
     Laiks: "Tagadne",
+    Persona: "1",
+    Skaitlis: "Vienskaitlis",
+    Noliegums: "Nē",
+  }),
+  form("biju", {
+    Izteiksme: "Īstenības",
+    Laiks: "Pagātne",
     Persona: "1",
     Skaitlis: "Vienskaitlis",
     Noliegums: "Nē",
@@ -154,7 +163,7 @@ ${entry("būt", VERB, [
 ${entry("nekas", { Vārdšķira: "Vietniekvārds", Noliegums: "Nē" }, [
   form("neko", { Locījums: "Akuzatīvs", Noliegums: "Jā" }),
 ])}
-${entry("galds", { Vārdšķira: "Lietvārds", Dzimte: "Vīriešu" }, [
+${entry("galds", { Vārdšķira: "Lietvārds", Dzimte: "Vīriešu", Deklinācija: "1" }, [
   form("galds", {
     Locījums: "Nominatīvs",
     Skaitlis: "Vienskaitlis",
@@ -220,6 +229,7 @@ describe("Tēzaurs", () => {
   it("keeps a negated form only when it is not ne and another form", () => {
     assert.deepStrictEqual(rows(read(), "būt"), [
       "esmu indicative present first-person singular",
+      "biju indicative past first-person singular",
       "bij indicative past third-person",
       "nav indicative present third-person",
     ]);
@@ -412,6 +422,95 @@ describe("Tēzaurs' forms on Wiktionary lines", () => {
   });
 });
 
+describe("Tēzaurs' classes", () => {
+  it("tags a noun's declension and a verb's conjugation, and Tēzaurs' other classes", () => {
+    const noun = { Vārdšķira: "Lietvārds" };
+    assert.deepStrictEqual(
+      classTags({
+        ...noun,
+        Deklinācija: "6",
+        Leksēmas_pamatformas_īpatnības: "Daudzskaitlis",
+      }),
+      ["declension-6", "plural-only"],
+    );
+    assert.deepStrictEqual(classTags({ ...noun, Deklinācija: "Ģenitīvenis" }), [
+      "genitive-only",
+    ]);
+    assert.deepStrictEqual(
+      classTags({ ...noun, Deklinācija: "Atgriezenisks" }),
+      ["reflexive-declension"],
+    );
+    assert.deepStrictEqual(classTags({ ...noun, Deklinācija: "Nepiemīt" }), [
+      "indeclinable-noun",
+    ]);
+    assert.deepStrictEqual(classTags({ ...VERB, Konjugācija: "3" }), [
+      "conjugation-3",
+    ]);
+    assert.deepStrictEqual(classTags({ ...VERB, Konjugācija: "Nekārtns" }), [
+      "irregular-conjugation",
+    ]);
+    // an adjective's declension isn't a class
+    assert.deepStrictEqual(
+      classTags({ Vārdšķira: "Īpašības vārds", Deklinācija: "Nepiemīt" }),
+      [],
+    );
+  });
+
+  it("gives a Wiktionary line its word's class, where the line says none", () => {
+    const tags = (raw: WiktextractEntry) => withTezaursClass(read(), raw).tags;
+    assert.deepStrictEqual(tags(line("galds", "noun")), ["declension-1"]);
+    assert.deepStrictEqual(tags(line("būt", "verb")), [
+      "irregular-conjugation",
+    ]);
+    // Wiktionary's own declension stays
+    const tagged = line("galds", "noun", {
+      senses: [{ glosses: ["table"], tags: ["declension-1"] }],
+    });
+    assert.strictEqual(withTezaursClass(read(), tagged), tagged);
+    // and a plural lemma is added to it
+    const plural: Tezaurs = {
+      edition: "",
+      words: new Map([
+        [
+          "durvis",
+          [
+            {
+              lemma: "durvis",
+              pos: "NOUN",
+              tags: ["declension-6", "plural-only"],
+              forms: [],
+            },
+          ],
+        ],
+      ]),
+    };
+    assert.deepStrictEqual(
+      withTezaursClass(
+        plural,
+        line("durvis", "noun", {
+          senses: [{ glosses: ["door"], tags: ["declension-5"] }],
+        }),
+      ).tags,
+      ["plural-only"],
+    );
+    // and so does a form's line
+    const formLine = line("galds", "noun", {
+      senses: [{ glosses: ["genitive singular of galdiņš"], tags: ["form-of"] }],
+    });
+    assert.strictEqual(withTezaursClass(read(), formLine), formLine);
+    // not a word's line with a form's sense too (`zināt`, also "you know")
+    const both = line("galds", "noun", {
+      senses: [
+        { glosses: ["genitive singular of galdiņš"], tags: ["form-of"] },
+        { glosses: ["table"] },
+      ],
+    });
+    assert.deepStrictEqual(withTezaursClass(read(), both).tags, [
+      "declension-1",
+    ]);
+  });
+});
+
 describe("an import with Tēzaurs", () => {
   it.effect("finds a verb by Tēzaurs' forms, and spells its participles", () =>
     Effect.acquireRelease(
@@ -427,11 +526,17 @@ describe("an import with Tēzaurs", () => {
             Promise.all([
               writeFile(
                 input,
-                JSON.stringify(
+                [
                   line("runāt", "verb", {
                     senses: [{ glosses: ["to speak"] }],
                   }),
-                ) + "\n",
+                  line("būt", "verb", { senses: [{ glosses: ["to be"] }] }),
+                  line("galds", "noun", {
+                    senses: [{ glosses: ["table"] }],
+                  }),
+                ]
+                  .map((raw) => JSON.stringify(raw) + "\n")
+                  .join(""),
               ),
               writeFile(
                 tezaurs,
@@ -462,6 +567,28 @@ describe("an import with Tēzaurs", () => {
           assert.deepStrictEqual(entries("runādams"), ["runādams VERB"]);
           // a negated form is the negation and the word, at lookup
           assert.deepStrictEqual(entries("nerunāju"), []);
+          // each word's class, and an irregular verb's present and past
+          const head = (lemma: string) =>
+            db
+              .query<
+                { features: string | null; parts: string | null },
+                [string]
+              >(
+                "SELECT features, principal_parts AS parts FROM entries WHERE lemma = ?",
+              )
+              .get(lemma);
+          assert.deepStrictEqual(head("runāt"), {
+            features: "VerbClass=Conj2",
+            parts: null,
+          });
+          assert.deepStrictEqual(head("būt"), {
+            features: "VerbClass=Irreg",
+            parts: JSON.stringify(["esmu", "biju"]),
+          });
+          assert.deepStrictEqual(head("galds"), {
+            features: "NounClass=Decl1",
+            parts: null,
+          });
           assert.strictEqual(
             db
               .query<{ value: string }, []>(

@@ -127,6 +127,10 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
   const insertEntry = sqlite.prepare(
     "INSERT INTO entries (id, lemma, pos, source_pos, etymology, case_class, features, pages) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
   );
+  // The first line of an entry that has them gives its principal parts.
+  const setPrincipalParts = sqlite.prepare(
+    "UPDATE entries SET principal_parts = ? WHERE id = ? AND principal_parts IS NULL",
+  );
   const selectPages = sqlite.query<{ pages: string | null }, [number]>(
     "SELECT pages FROM entries WHERE id = ?",
   );
@@ -335,6 +339,9 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
         state.pages.add(entry.page);
         addPages(state.id, [entry.page]);
       }
+    }
+    if (entry.principalParts !== undefined) {
+      setPrincipalParts.run(JSON.stringify(entry.principalParts), state.id);
     }
     for (const form of entry.scriptForms ?? []) {
       insertForm.run(form, state.id, FormSource.Lemma);
