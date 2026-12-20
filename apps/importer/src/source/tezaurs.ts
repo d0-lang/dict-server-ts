@@ -529,9 +529,7 @@ export const withTezaursClass = (
   const added = only
     .split(" ")
     .filter((tag) =>
-      tag === "plural-only"
-        ? !own.includes(tag)
-        : !own.some(isClassTag),
+      tag === "plural-only" ? !own.includes(tag) : !own.some(isClassTag),
     );
   return added.length === 0
     ? raw

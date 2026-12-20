@@ -101,16 +101,18 @@ describe("Latvian declensions and conjugations", () => {
         ["lieku", "liku"],
       ],
     ]);
-    pointing.$client.run(
-      "UPDATE senses SET see = ? WHERE entry_id = 1",
-      [JSON.stringify(["likt"])],
-    );
-    const lv = languageOf("lv_en");
-    assert.deepStrictEqual(lookupWord(pointing, lv, "iesēt").entries[0]?.senses, [
-      { glosses: ["[sow in]"], see: ["likt (lieku, liku)"] },
+    pointing.$client.run("UPDATE senses SET see = ? WHERE entry_id = 1", [
+      JSON.stringify(["likt"]),
     ]);
+    const lv = languageOf("lv_en");
     assert.deepStrictEqual(
-      lookupWord(pointing, lv, "likt (lieku, liku)").entries.map((e) => e.lemma),
+      lookupWord(pointing, lv, "iesēt").entries[0]?.senses,
+      [{ glosses: ["[sow in]"], see: ["likt (lieku, liku)"] }],
+    );
+    assert.deepStrictEqual(
+      lookupWord(pointing, lv, "likt (lieku, liku)").entries.map(
+        (e) => e.lemma,
+      ),
       ["likt (lieku, liku)"],
     );
   });

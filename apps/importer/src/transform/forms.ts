@@ -239,8 +239,7 @@ export const principalPartsOf = (
     (row) =>
       forms.find(
         (form) =>
-          WORD.test(form.form) &&
-          row.every((tag) => form.tags?.includes(tag)),
+          WORD.test(form.form) && row.every((tag) => form.tags?.includes(tag)),
       )?.form,
   );
   return parts.every((part) => part !== undefined)

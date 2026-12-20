@@ -163,23 +163,27 @@ ${entry("būt", { ...VERB, Konjugācija: "Nekārtns" }, [
 ${entry("nekas", { Vārdšķira: "Vietniekvārds", Noliegums: "Nē" }, [
   form("neko", { Locījums: "Akuzatīvs", Noliegums: "Jā" }),
 ])}
-${entry("galds", { Vārdšķira: "Lietvārds", Dzimte: "Vīriešu", Deklinācija: "1" }, [
-  form("galds", {
-    Locījums: "Nominatīvs",
-    Skaitlis: "Vienskaitlis",
-    Dzimte: "Vīriešu",
-  }),
-  form("galda", {
-    Locījums: "Ģenitīvs",
-    Skaitlis: "Vienskaitlis",
-    Dzimte: "Vīriešu",
-  }),
-  form("galdi", {
-    Locījums: "Nominatīvs",
-    Skaitlis: "Daudzskaitlis",
-    Dzimte: "Vīriešu",
-  }),
-])}
+${entry(
+  "galds",
+  { Vārdšķira: "Lietvārds", Dzimte: "Vīriešu", Deklinācija: "1" },
+  [
+    form("galds", {
+      Locījums: "Nominatīvs",
+      Skaitlis: "Vienskaitlis",
+      Dzimte: "Vīriešu",
+    }),
+    form("galda", {
+      Locījums: "Ģenitīvs",
+      Skaitlis: "Vienskaitlis",
+      Dzimte: "Vīriešu",
+    }),
+    form("galdi", {
+      Locījums: "Nominatīvs",
+      Skaitlis: "Daudzskaitlis",
+      Dzimte: "Vīriešu",
+    }),
+  ],
+)}
 ${entry(
   "Juta",
   { Vārdšķira: "Lietvārds", Lietvārda_tips: "Īpašvārds", Dzimte: "Sieviešu" },
@@ -495,7 +499,9 @@ describe("Tēzaurs' classes", () => {
     );
     // and so does a form's line
     const formLine = line("galds", "noun", {
-      senses: [{ glosses: ["genitive singular of galdiņš"], tags: ["form-of"] }],
+      senses: [
+        { glosses: ["genitive singular of galdiņš"], tags: ["form-of"] },
+      ],
     });
     assert.strictEqual(withTezaursClass(read(), formLine), formLine);
     // not a word's line with a form's sense too (`zināt`, also "you know")
