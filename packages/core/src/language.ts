@@ -217,11 +217,12 @@ export const readPairLanguage = (
   pair: string,
   dir = LANGUAGES_DIR,
 ): Language => {
-  const [code = pair, target = "en"] = pair.split("_");
+  const [code = pair, asked] = pair.split("_");
   if (!existsSync(languageFile(code, dir))) {
-    return decodeLanguage({ code, name: code, target });
+    return decodeLanguage({ code, name: code, target: asked ?? "en" });
   }
   const language = readLanguage(code, dir);
+  const target = asked ?? language.target;
   if (target === language.target) return language;
   const settings = language.pairs[target];
   if (settings === undefined) {

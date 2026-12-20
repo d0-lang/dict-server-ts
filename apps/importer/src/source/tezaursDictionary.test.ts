@@ -146,7 +146,11 @@ ${[
       ],
     },
     { def: "koķetēt", grams: { Stils: "Sarunvaloda" } },
-    { def: "Vecā nozīme", grams: { Lietojums: "Novecojis" } },
+    {
+      def: "Vecā nozīme",
+      grams: { Lietojums: "Novecojis" },
+      senses: [{ def: "Vecās nozīmes paveids" }],
+    },
   ]),
   entry("māja__1", "māja", NOUN_F, [
     { def: "Ēka, celtne" },
@@ -255,9 +259,15 @@ describe("Tēzaurs' dictionary", () => {
         ],
         ["(sarunvaloda) koķetēt"],
         ["(novecojis) Vecā nozīme"],
+        ["(novecojis) Vecā nozīme", "Vecās nozīmes paveids"],
       ],
     );
     assert.deepStrictEqual(line("runāt").senses![4]!.tags, ["obsolete"]);
+    // an old level says so in `raw_glosses`, so it can't stand in for its child
+    assert.deepStrictEqual(line("runāt").senses![5]!.raw_glosses, [
+      "(obsolete) (novecojis) Vecā nozīme",
+      "(obsolete) Vecās nozīmes paveids",
+    ]);
     assert.deepStrictEqual(line("asteja").senses![0]!.glosses, [
       '(mitoloģija) Ezoterismā - "trešā atturēšanās"',
     ]);
@@ -443,6 +453,13 @@ describe("lv_lv", () => {
               { text: "Viņš runā (skaļi)." },
               { text: "Radio runā." },
             ]);
+            // an old sense's subsense brings back no old parent
+            assert.notInclude(
+              senses("runāt")
+                .map((row) => row.glosses)
+                .join("\n"),
+              "Vecā nozīme",
+            );
             assert.match(
               JSON.parse(senses("runāts")[0]!.glosses)[0],
               /^divdabis \(-ts\) → runāt: /,

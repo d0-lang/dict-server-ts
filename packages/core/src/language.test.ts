@@ -140,6 +140,22 @@ describe("language records", () => {
     assert.strictEqual(readPairLanguage("xx_de").target, "de");
   });
 
+  it("reads a bare code as the record's own pair, whatever its target", () => {
+    const dir = mkdtempSync(join(tmpdir(), "dict-pairs-"));
+    try {
+      mkdirSync(join(dir, "xx"));
+      writeFileSync(
+        languageFile("xx", dir),
+        'code = "xx"\nname = "Xx"\ntarget = "de"\n',
+      );
+      assert.strictEqual(readPairLanguage("xx", dir).target, "de");
+      assert.strictEqual(readPairLanguage("xx_de", dir).target, "de");
+      assert.throws(() => readPairLanguage("xx_en", dir), /no pair xx_en/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("rejects a pair the record doesn't list, and one without the importer's glosses in its language", () => {
     assert.throws(() => readPairLanguage("lv_de"), /no pair lv_de/);
     const dir = mkdtempSync(join(tmpdir(), "dict-pairs-"));

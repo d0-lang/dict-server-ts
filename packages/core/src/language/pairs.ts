@@ -42,6 +42,13 @@ export const Pair = doc(
       ),
       false,
     ),
+    relativeWords: orDefault(
+      doc(
+        Schema.Array(Schema.String),
+        'Words that start a relative clause in the target language (`kas`, `kurš`). A short meaning that one of them follows is no meaning by itself: a derived word\'s base meaning ("tāds, kas ir skaists") leaves it out ("tāds").',
+      ),
+      [],
+    ),
     glosses: orDefault(
       doc(
         Schema.Record(Schema.String, Schema.String),

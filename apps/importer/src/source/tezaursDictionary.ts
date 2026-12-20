@@ -392,6 +392,7 @@ export const phraseSpellings = (phrase: string): ReadonlyArray<string> => {
  */
 export const tezaursLines = (
   entries: ReadonlyArray<TeiEntry>,
+  relative: ReadonlySet<string> = new Set(),
 ): ReadonlyArray<WiktextractEntry> => {
   // The top senses' definitions of each word, for pointing definitions.
   const meanings = new Map<string, ReadonlyArray<string>>();
@@ -409,7 +410,9 @@ export const tezaursLines = (
     const opening = OPENINGS[found[1]!] ?? found[1]!;
     const base = meanings.get(found[2]!);
     const shown = `${opening} → ${found[2]!}`;
-    return base === undefined ? shown : `${shown}: ${briefMeanings(base)}`;
+    return base === undefined
+      ? shown
+      : `${shown}: ${briefMeanings(base, relative)}`;
   };
 
   return entries.flatMap((entry): ReadonlyArray<WiktextractEntry> => {
@@ -433,9 +436,12 @@ export const tezaursLines = (
     const senses: Array<WiktextractSense> = [];
     // A subsense leaves out the labels its parent shows; the entry's show on
     // each top sense.
+    // `raw` is the path as `raw_glosses`: an out-of-use level labelled so,
+    // which keeps it from standing in for a skipped child (`livingParents`).
     const walk = (
       sense: TeiSense,
       path: ReadonlyArray<string>,
+      raw: ReadonlyArray<string>,
       shown: ReadonlySet<string>,
       obsolete: boolean,
     ) => {
@@ -454,6 +460,10 @@ export const tezaursLines = (
             ? def
             : `(${labels.join(", ")}) ${def}`;
       const next = gloss === undefined ? path : [...path, gloss];
+      const nextRaw =
+        gloss === undefined
+          ? raw
+          : [...raw, old ? `(obsolete) ${gloss}` : gloss];
       const examples = sense.examples
         .filter((text) => text !== "" && text.length <= MAX_EXAMPLE_LENGTH)
         .slice(0, MAX_EXAMPLES)
@@ -461,15 +471,18 @@ export const tezaursLines = (
       if (gloss !== undefined) {
         senses.push({
           glosses: next,
+          raw_glosses: nextRaw,
           ...(old ? { tags: ["obsolete"] } : {}),
           ...(examples.length > 0 ? { examples } : {}),
         });
       }
       const inherited = new Set([...shown, ...own]);
-      for (const child of sense.senses) walk(child, next, inherited, old);
+      for (const child of sense.senses) {
+        walk(child, next, nextRaw, inherited, old);
+      }
     };
     for (const sense of entry.senses) {
-      walk(sense, [], new Set(), entryObsolete);
+      walk(sense, [], [], new Set(), entryObsolete);
     }
     if (senses.length === 0) return [];
 
@@ -519,6 +532,7 @@ export const tezaursLines = (
 /** The dictionary file in the zip at `path` (`tezaurs_<edition>_tei.xml.zip`): its edition and lines. */
 export const readTezaursDictionary = async (
   path: string,
+  relative: ReadonlySet<string> = new Set(),
 ): Promise<{
   readonly edition: string;
   readonly lines: ReadonlyArray<WiktextractEntry>;
@@ -539,5 +553,5 @@ export const readTezaursDictionary = async (
   }
   if (rest !== "") reader.line(rest);
   const { edition, entries } = reader.result();
-  return { edition, lines: tezaursLines(entries) };
+  return { edition, lines: tezaursLines(entries, relative) };
 };

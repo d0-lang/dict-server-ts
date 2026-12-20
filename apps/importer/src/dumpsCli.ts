@@ -47,11 +47,20 @@ const supplements = Command.make(
   ),
 );
 
-/** The language's pairs besides its record's own (`pairs`), with the snapshot file each is imported from. */
+/**
+ * The language's pairs besides its record's own (`pairs`), with the snapshot
+ * file each is imported from. A pair from a source with no such file (a
+ * second Wiktionary pair) fails, rather than a release leaving it out.
+ */
 const otherPairs = (lang: string) =>
-  Object.entries(readLanguage(lang).pairs).flatMap(([target, pair]) => {
+  Object.entries(readLanguage(lang).pairs).map(([target, pair]) => {
     const file = pairSourceFile(pair.source);
-    return file === undefined ? [] : [{ target, file }];
+    if (file === undefined) {
+      throw new Error(
+        `${lang}_${target}: a pair from ${pair.source} has no snapshot file, so a release can't import it`,
+      );
+    }
+    return { target, file };
   });
 
 const pairs = Command.make(

@@ -601,6 +601,9 @@ labelSpellings = { PresAct = "-ošs", PresPass = "-ams", PastAct = "-is", PastPa
 source = "tezaurs"
 grammarFiles = false
 examples = true
+# A definition's "tāds, kas ir skaists" is no "tāds": the words a relative
+# clause starts with, every case of `kas` and `kurš`, and the conjunctions.
+relativeWords = ["kas", "ko", "kam", "kā", "kurš", "kura", "kuru", "kuri", "kuras", "kuram", "kurai", "kuriem", "kurām", "kurā", "kurās", "kuros", "kur", "kad", "ka", "lai"]
 
 [pairs.lv.glosses]
 "verbal noun of" = "darbība, process →"

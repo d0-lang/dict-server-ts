@@ -20,12 +20,13 @@ const QUALIFIER =
   /^(?:especially|specifically|particularly|usually|typically|often|sometimes|generally|chiefly|mostly|also|or|and|but|which|who|whose|where|including|such as|by extension|hence|thus|in particular|etc|e\.g\.|i\.e\.)(?![\p{L}-])/iu;
 
 /**
- * A comma part that is a relative clause of the part before it, in Latvian
- * (`tāds, kas ir skaists`, `būt tādam, kam ir zināšanas`): the part before
- * is no meaning by itself. English parts never start with these words.
+ * Whether a comma part is a relative clause of the part before it: it starts
+ * with one of the pair's `relativeWords` (`tāds, kas ir skaists`, `būt tādam,
+ * kam ir zināšanas`), so the part before is no meaning by itself.
  */
-const RELATIVE =
-  /^(?:kas|ko|kam|kā|kurš|kura|kuru|kuri|kuras|kuram|kurai|kuriem|kurām|kurā|kurās|kuros|kur|kad|ka|lai)(?![\p{L}-])/iu;
+const isRelative = (text: string, relative: ReadonlySet<string>): boolean =>
+  relative.size > 0 &&
+  relative.has(/^[\p{L}-]+/u.exec(text)?.[0].toLowerCase() ?? "");
 
 /** `text` without its brackets, nested ones too. */
 const withoutBrackets = (text: string): string => {
@@ -47,11 +48,14 @@ const COMMA = String.raw`,(?!\d{3})`;
  * description aren't meanings ("a town in Ascoli Piceno, Marche" is no
  * "Marche").
  */
-const shortParts = (segment: string): ReadonlyArray<string> => {
+const shortParts = (
+  segment: string,
+  relative: ReadonlySet<string>,
+): ReadonlyArray<string> => {
   const parts: Array<string> = [];
   for (const part of segment.split(new RegExp(COMMA))) {
     const text = part.trim().replace(/\.$/, "");
-    if (RELATIVE.test(text)) {
+    if (isRelative(text, relative)) {
       parts.pop();
       break;
     }
@@ -84,12 +88,18 @@ const firstGloss = (text: string): string => {
  * (`to use, to utilise, to employ`; `castle; lock`). The base's first gloss is
  * its usual meaning, so it stays when nothing in it is short (`to give a cold
  * to somebody; to overchill`), a long one up to its first comma (`a title or
- * form of address for a woman; madam`).
+ * form of address for a woman; madam`). `relative` is the pair's
+ * `relativeWords`.
  */
-export const briefMeanings = (meanings: ReadonlyArray<string>): string => {
+export const briefMeanings = (
+  meanings: ReadonlyArray<string>,
+  relative: ReadonlySet<string> = new Set(),
+): string => {
   const groups = meanings.flatMap((meaning, i) => {
     const text = withoutBrackets(meaning);
-    const short = text.split(";").map(shortParts);
+    const short = text
+      .split(";")
+      .map((segment) => shortParts(segment, relative));
     return i === 0 && short.every((parts) => parts.length === 0)
       ? [[firstGloss(text || meaning)]]
       : short;
@@ -239,6 +249,7 @@ export const copyDerivedMeanings = ({
   addPages,
   derivedByEntry,
   naming,
+  relativeWords,
 }: WriterContext) => {
   const entriesOf = sqlite.query<{ id: number; source_pos: string }, [string]>(
     `SELECT e.id, e.source_pos FROM lemma_rows f JOIN entries e ON e.id = f.entry_id
@@ -377,7 +388,7 @@ export const copyDerivedMeanings = ({
           glosses: [
             AGENT_NOUN.test(opening)
               ? opening
-              : `${opening}: ${briefMeanings(meanings)}`,
+              : `${opening}: ${briefMeanings(meanings, relativeWords)}`,
           ],
           // Not the row's own: subsense synonyms the brief text leaves out.
           see: see.length > 0 ? JSON.stringify(see) : null,

@@ -15,20 +15,31 @@ describe("briefMeanings", () => {
     expect(briefMeanings(["castle; lock"])).toBe("castle; lock");
   });
 
-  it("takes no part that a Latvian relative clause follows", () => {
+  it("takes no part that a relative clause of the pair's words follows", () => {
+    const relative = new Set(["kas", "kam"]);
     expect(
-      briefMeanings([
-        "tāds, kas ir estētiski pievilcīgs",
-        "Estētikas kategorija, kas raksturo harmonisku veselumu",
-      ]),
+      briefMeanings(
+        [
+          "tāds, kas ir estētiski pievilcīgs",
+          "Estētikas kategorija, kas raksturo harmonisku veselumu",
+        ],
+        relative,
+      ),
     ).toBe("tāds, kas ir estētiski pievilcīgs");
     expect(
-      briefMeanings([
-        "Paust ar valodas līdzekļiem",
-        "Deklamēt",
-        "būt tādam, kas ir apguvis runu",
-      ]),
+      briefMeanings(
+        [
+          "Paust ar valodas līdzekļiem",
+          "Deklamēt",
+          "būt tādam, kas ir apguvis runu",
+        ],
+        relative,
+      ),
     ).toBe("Paust ar valodas līdzekļiem; Deklamēt");
+    // without them, every short part counts
+    expect(briefMeanings(["capture", "fight, ko threat, strike"])).toBe(
+      "capture; fight, ko threat",
+    );
   });
 
   it("leaves brackets out, nested ones too", () => {
