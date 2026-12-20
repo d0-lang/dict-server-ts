@@ -28,6 +28,8 @@ export type TezaursWord = {
   readonly pos: UdPos;
   readonly gender?: "masculine" | "feminine";
   readonly forms: ReadonlyArray<WiktextractForm>;
+  /** The forms of `forms` that are negated (`nav` of `būt`), where any is. */
+  readonly negated?: ReadonlyArray<string>;
 };
 
 /** The words by lemma, and the edition they come from (`Summer 2026`). */
@@ -168,11 +170,10 @@ export const tezaursReader = () => {
 
   const finishEntry = () => {
     const plain = new Set(rows.map((row) => row.form));
-    for (const row of negated) {
-      if (!(row.form.startsWith("ne") && plain.has(row.form.slice(2)))) {
-        addRow(rows, row.form, row.tags!);
-      }
-    }
+    const kept = negated.filter(
+      (row) => !(row.form.startsWith("ne") && plain.has(row.form.slice(2))),
+    );
+    for (const row of kept) addRow(rows, row.form, row.tags!);
     const pos = POS[word.Vārdšķira ?? ""];
     if (lemma === undefined || pos === undefined || rows.length === 0) return;
     const gender = GENDER[word.Dzimte ?? ""];
@@ -182,6 +183,7 @@ export const tezaursReader = () => {
         pos === "NOUN" && word.Lietvārda_tips === "Īpašvārds" ? "PROPN" : pos,
       ...(gender === undefined ? {} : { gender }),
       forms: rows,
+      ...(kept.length === 0 ? {} : { negated: kept.map((row) => row.form) }),
     };
     const list = words.get(lemma);
     if (list === undefined) words.set(lemma, [entry]);
@@ -333,6 +335,68 @@ const commonFormsOf = (tezaurs: Tezaurs): ReadonlySet<string> => {
 };
 
 /**
+ * How many of Tēzaurs' words other than names have each form or lemma, in
+ * lower case, once per edition read: two homonyms (`tikt` "get" and "like")
+ * count as two.
+ */
+const formOwners = new WeakMap<Tezaurs, ReadonlyMap<string, number>>();
+const formOwnersOf = (tezaurs: Tezaurs): ReadonlyMap<string, number> => {
+  const known = formOwners.get(tezaurs);
+  if (known !== undefined) return known;
+  const owners = new Map<string, number>();
+  for (const words of tezaurs.words.values()) {
+    for (const word of words) {
+      if (word.pos === "PROPN") continue;
+      const own = new Set([
+        word.lemma.toLowerCase(),
+        ...word.forms.map((row) => row.form.toLowerCase()),
+      ]);
+      for (const form of own) owners.set(form, (owners.get(form) ?? 0) + 1);
+    }
+  }
+  formOwners.set(tezaurs, owners);
+  return owners;
+};
+
+/**
+ * The rows of Tēzaurs' `word` none of the line's `forms` has, which are
+ * another spelling of a form it has: tagged as one of its rows, or less (`bij`
+ * "was", third person, beside the `table`'s `bija`, third person singular;
+ * `esu` beside `esmu`). Not a negated form (`nav`, a word of its own), a
+ * vocative (`man` of `mans` is "to me"), nor a form another word has.
+ */
+const missingRows = (
+  tezaurs: Tezaurs,
+  forms: ReadonlyArray<WiktextractForm>,
+  table: ReadonlyArray<WiktextractForm>,
+  word: TezaursWord,
+): ReadonlyArray<WiktextractForm> => {
+  const owners = formOwnersOf(tezaurs);
+  const have = new Set(forms.map((form) => form.form.toLowerCase()));
+  const tagSets = table.map((form) => new Set(form.tags ?? []));
+  const negated = new Set(word.negated ?? []);
+  const added = new Set<string>();
+  return word.forms.filter((row) => {
+    const key = row.form.toLowerCase();
+    const tags = row.tags ?? [];
+    if (
+      have.has(key) ||
+      added.has(key) ||
+      key === word.lemma.toLowerCase() ||
+      negated.has(row.form) ||
+      tags.length === 0 ||
+      tags.includes("vocative") ||
+      (owners.get(key) ?? 0) > 1 ||
+      !tagSets.some((set) => tags.every((tag) => set.has(tag)))
+    ) {
+      return false;
+    }
+    added.add(key);
+    return true;
+  });
+};
+
+/**
  * A gloss that names a form of another word, which Wiktionary didn't tag as
  * one: "of that; genitive singular masculine of tas", "accusative/vocative
  * singular of alva".
@@ -342,7 +406,9 @@ const FORM_GLOSS =
 
 /**
  * The line with Tēzaurs' forms as its table, when it has none of its own
- * (a Latvian verb page without a conjugation, a diminutive's page), is no
+ * (a Latvian verb page without a conjugation, a diminutive's page), or with
+ * the forms its table leaves out (`missingRows`, a word of Tēzaurs' alone
+ * with its part of speech), when it is no
  * form of another word, is no word the grammar file lists (`grammar`, its
  * lines' words and other spellings: `frakcija` NOUN, whose line has its
  * forms), and
@@ -355,12 +421,13 @@ export const withTezaursForms = (
   raw: WiktextractEntry,
   grammar: ReadonlySet<string> = new Set(),
 ): WiktextractEntry => {
-  const hasTable = (raw.forms ?? []).some(
+  const table = (raw.forms ?? []).filter(
     (form) =>
       form.source !== undefined &&
       !(form.tags ?? []).includes("table-tags") &&
       !(form.tags ?? []).includes("inflection-template"),
   );
+  const hasTable = table.length > 0;
   // A form's line (`cerot` "present conjunctive of cerēt"; "hoping;
   // adverbial participle of cerēt") is no word of its own, though Tēzaurs may
   // have a word spelled so (the rare verb `cerot`; `tā`, the feminine of
@@ -380,7 +447,7 @@ export const withTezaursForms = (
       senses.every((sense) =>
         (sense.glosses ?? []).some((gloss) => FORM_GLOSS.test(gloss)),
       ));
-  if (hasTable || isForm || grammar.has(raw.word)) return raw;
+  if (isForm || grammar.has(raw.word)) return raw;
   const pos = toUdPos(raw.pos);
   const gender = lineGender(raw);
   const words = (tezaurs.words.get(raw.word) ?? []).filter(
@@ -390,6 +457,14 @@ export const withTezaursForms = (
         word.gender === undefined ||
         word.gender === gender),
   );
+  if (hasTable) {
+    const [word, ...others] = words;
+    if (word === undefined || others.length > 0) return raw;
+    const rows = missingRows(tezaurs, raw.forms ?? [], table, word);
+    return rows.length === 0
+      ? raw
+      : { ...raw, forms: [...(raw.forms ?? []), ...rows] };
+  }
   if (words.length === 0) return raw;
   const seen = new Set<string>();
   const rows = words

@@ -144,6 +144,12 @@ ${entry("būt", VERB, [
     Persona: "3",
     Noliegums: "Jā",
   }),
+  form("bij", {
+    Izteiksme: "Īstenības",
+    Laiks: "Pagātne",
+    Persona: "3",
+    Noliegums: "Nē",
+  }),
 ])}
 ${entry("nekas", { Vārdšķira: "Vietniekvārds", Noliegums: "Nē" }, [
   form("neko", { Locījums: "Akuzatīvs", Noliegums: "Jā" }),
@@ -214,6 +220,7 @@ describe("Tēzaurs", () => {
   it("keeps a negated form only when it is not ne and another form", () => {
     assert.deepStrictEqual(rows(read(), "būt"), [
       "esmu indicative present first-person singular",
+      "bij indicative past third-person",
       "nav indicative present third-person",
     ]);
     assert.deepStrictEqual(rows(read(), "nekas"), ["neko accusative"]);
@@ -313,13 +320,33 @@ describe("Tēzaurs' forms on Wiktionary lines", () => {
     ]);
   });
 
-  it("leaves a line with a table as it is", () => {
+  it("leaves a line with a table as it is but for other spellings of its forms", () => {
     const raw = line("galds", "noun", {
       forms: [
         { form: "galdi", tags: ["nominative", "plural"], source: "declension" },
       ],
     });
     assert.strictEqual(withTezaursForms(read(), raw), raw);
+    // `bij` is tagged as `bija`, with less; `nav` is negated
+    const verb = line("būt", "verb", {
+      forms: [
+        {
+          form: "bija",
+          tags: ["indicative", "past", "singular", "third-person"],
+          source: "conjugation",
+        },
+        {
+          form: "ir",
+          tags: ["indicative", "present", "third-person"],
+          source: "conjugation",
+        },
+      ],
+    });
+    assert.deepStrictEqual(forms(withTezaursForms(read(), verb)), [
+      "bija",
+      "ir",
+      "bij",
+    ]);
   });
 
   it("gives none to a form's line, or another part of speech or gender", () => {

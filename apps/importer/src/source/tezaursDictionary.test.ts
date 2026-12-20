@@ -162,6 +162,8 @@ ${[
   entry("dzejnieks__1", "dzejnieks", NOUN_M, [{ def: "Dzejas autors" }], {
     forms: [["derivative", "dzejniece"]],
   }),
+  // a definition that is another form of a word ("Dzejnieces", a plural)
+  entry("poētes__1", "poētes", NOUN_F, [{ def: "Dzejnieces" }]),
   entry("pareizs__1", "pareizs", { Vārdšķira: "Īpašības vārds" }, [
     { def: "tāds, kurā nav kļūdu" },
   ]),
@@ -182,6 +184,9 @@ ${[
     },
   ),
   entry("ābēle__1", "ābēle", { Lietojums: "Apvidvārds" }, [{ def: "Ābele" }]),
+  entry("Dēla__1", "Dēla", { Lietojums: "Vēsturisks" }, [
+    { def: "sena pilsēta" },
+  ]),
   entry("asteja__1", "asteja", { Joma: "Mitoloģija" }, [
     { def: 'Ezoterismā - "trešā atturēšanās"' },
   ]),
@@ -236,7 +241,7 @@ describe("Tēzaurs' dictionary", () => {
     );
   });
 
-  it("keeps words with a part of speech and terms, not dialect words, names, hidden entries or affixes", () => {
+  it("keeps words with a part of speech, terms and regional words, not names, hidden entries or affixes", () => {
     assert.deepStrictEqual(
       lines().map((l) => [l.word, l.pos]),
       [
@@ -244,39 +249,33 @@ describe("Tēzaurs' dictionary", () => {
         ["māja", "noun"],
         ["mājiņa", "noun"],
         ["dzejnieks", "noun"],
+        ["poētes", "noun"],
         ["pareizs", "adj"],
         ["pareizi", "adv"],
         ["tas", "pron"],
+        ["ābēle", "unknown"],
         ["asteja", "unknown"],
         ["aiziet kāda pēdās", "phrase"],
       ],
     );
   });
 
-  it("writes subsenses under their parent, with their labels, and no empty one", () => {
+  it("writes each subsense as a sense of its own, with its parents' labels, and no empty one", () => {
     assert.deepStrictEqual(
       line("runāt").senses!.map((s) => s.glosses),
       [
         ["Paust ar valodas skaniskajiem līdzekļiem"],
-        [
-          "Paust ar valodas skaniskajiem līdzekļiem",
-          "(pārnestā nozīmē) Reproducēt pārraidīto runu (par radiouztvērēju)",
-        ],
-        [
-          "Paust ar valodas skaniskajiem līdzekļiem",
-          "(reti) būt tādam, kas ir apguvis runu",
-        ],
+        ["(pārnestā nozīmē) Reproducēt pārraidīto runu (par radiouztvērēju)"],
+        ["(reti) būt tādam, kas ir apguvis runu"],
         ["(sarunvaloda) koķetēt"],
         ["(novecojis) Vecā nozīme"],
-        ["(novecojis) Vecā nozīme", "Vecās nozīmes paveids"],
+        ["(novecojis) Vecās nozīmes paveids"],
       ],
     );
     assert.deepStrictEqual(line("runāt").senses![4]!.tags, ["obsolete"]);
-    // an old level says so in `raw_glosses`, so it can't stand in for its child
-    assert.deepStrictEqual(line("runāt").senses![5]!.raw_glosses, [
-      "(obsolete) (novecojis) Vecā nozīme",
-      "(obsolete) Vecās nozīmes paveids",
-    ]);
+    assert.deepStrictEqual(line("ābēle").senses![0]!.tags, ["obsolete"]);
+    // a subsense of an old sense is old too
+    assert.deepStrictEqual(line("runāt").senses![5]!.tags, ["obsolete"]);
     assert.deepStrictEqual(line("asteja").senses![0]!.glosses, [
       '(mitoloģija) Ezoterismā - "trešā atturēšanās"',
     ]);
@@ -299,6 +298,7 @@ describe("Tēzaurs' dictionary", () => {
     assert.deepStrictEqual(line("mājiņa").senses![0]!.glosses, [
       "pamazinājums → māja: Ēka, celtne; Dzīvesvieta",
     ]);
+    assert.deepStrictEqual(line("mājiņa").senses![0]!.see, ["māja"]);
   });
 
   it("writes out a definition that is only the word it comes from", () => {
@@ -306,6 +306,11 @@ describe("Tēzaurs' dictionary", () => {
       line("pareizi").senses!.map((s) => s.glosses),
       // a synonym of another stem stays as it is
       [["Pareizs: tāds, kurā nav kļūdu"], ["Deklamēt"]],
+    );
+    // a one-word definition links to its word
+    assert.deepStrictEqual(
+      line("pareizi").senses!.map((s) => s.see),
+      [["pareizs"], ["deklamēt"]],
     );
   });
 
@@ -457,6 +462,14 @@ describe("lv_lv", () => {
                  WHERE e.lemma = ? ORDER BY e.id, s.idx`,
                 )
                 .all(lemma);
+            const see = (lemma: string) =>
+              db
+                .query<{ see: string | null }, [string]>(
+                  `SELECT s.see FROM senses s JOIN entries e ON e.id = s.entry_id
+                 WHERE e.lemma = ? ORDER BY e.id, s.idx`,
+                )
+                .all(lemma)
+                .map((row) => (row.see === null ? null : JSON.parse(row.see)));
             const meta = (key: string) =>
               db
                 .query<{ value: string }, [string]>(
@@ -465,11 +478,22 @@ describe("lv_lv", () => {
                 .get(key)?.value;
             assert.deepStrictEqual(lemmas("runāju"), ["runāt"]);
             assert.deepStrictEqual(lemmas("dzejnieces"), ["dzejnieks"]);
+            // a regional word without a part of speech, declined as a noun
+            assert.deepStrictEqual(lemmas("ābēles"), ["ābēle"]);
             assert.deepStrictEqual(JSON.parse(senses("runāt")[0]!.examples!), [
               { text: "Bērns sāk runāt." },
               { text: "Viņš runā (skaļi)." },
-              { text: "Radio runā." },
             ]);
+            // the subsense keeps its own examples
+            assert.deepStrictEqual(JSON.parse(senses("runāt")[1]!.examples!), [
+              { text: "Radio runā." },
+              { text: "Otrs." },
+              { text: "Trešais." },
+            ]);
+            // a link goes to an entry, a form to its one lemma
+            assert.deepStrictEqual(see("mājiņa"), [["māja"]]);
+            assert.deepStrictEqual(see("pareizi"), [["pareizs"], null]);
+            assert.deepStrictEqual(see("poētes"), [["dzejnieks"]]);
             // an old sense's subsense brings back no old parent
             assert.notInclude(
               senses("runāt")

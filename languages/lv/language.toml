@@ -585,6 +585,18 @@ pos = "NOUN"
 ending = "e"
 endings = ["es", "ei", "i", "ē", "ēm", "ēs"]
 
+# Tēzaurs' words without a part of speech (`lv_lv`: terms, regional and old
+# words such as `sērmukšķe`) are nearly all nouns; in -a and -e, declined so.
+[[import.declensions]]
+pos = "X"
+ending = "a"
+endings = ["as", "ai", "u", "ā", "ām", "ās"]
+
+[[import.declensions]]
+pos = "X"
+ending = "e"
+endings = ["es", "ei", "i", "ē", "ēm", "ēs"]
+
 [context]
 # Tēzaurs writes a multi-word entry with a form of `kāds` "someone" for any
 # word in its place (`iet kāda pēdās`, "to follow someone's lead"): it stands

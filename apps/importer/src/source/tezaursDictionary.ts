@@ -14,13 +14,13 @@ import { zipTextStream } from "./zip.ts";
  * before them (`(sarunvaloda) koķetēt`). The word forms come from the forms
  * file, as for Wiktionary's lines (`withTezaursForms`).
  *
- * Kept: entries with a part of speech (the dictionary's core, with forms),
- * and, without one, terms and words in use (`asteja`, `feilors`), not names,
- * dialect or old words. Multi-word entries are phrases (`iet kāda pēdās`).
- * Left out: entries the site hides, affixes, and hidden examples (corpus
- * quotes the site doesn't show). A definition that only points at another
- * word (`dem. → māja`) gets that word's short meaning
- * (`pamazinājums → māja: ēka, …`).
+ * Kept: every entry but names (`isKept`), entries the site hides, affixes, and hidden
+ * examples (corpus quotes the site doesn't show). Those without a part of
+ * speech are terms (`asteja`) and regional and old words (`sērmukšķe`), which
+ * a reader meets in books; the old and regional ones answer only where no
+ * other word does (`OBSOLETE`). Multi-word entries are phrases (`iet kāda
+ * pēdās`). A definition that only points at another word (`dem. → māja`)
+ * gets that word's short meaning (`pamazinājums → māja: ēka, …`).
  *
  * The file is TEI with one element per line (a quote may run over a few),
  * which this reads line by line, without an XML parser.
@@ -54,16 +54,6 @@ const GENDER: Readonly<Record<string, string>> = {
   Vīriešu: "masculine",
   Sieviešu: "feminine",
 };
-
-/** Usage that keeps an entry without a part of speech out: dialect and old words. */
-const OUT_OF_USE = new Set([
-  "Apvidvārds",
-  "Dialektisms",
-  "Novecojis",
-  "Neaktuāls",
-  "Sens, reti lietots vārds",
-  "Vēsturisks",
-]);
 
 /**
  * Usage whose senses are old or dialect: kept only for a word with no other
@@ -338,14 +328,22 @@ const gramLabels = (grams: Grams): ReadonlyArray<string> =>
     grams.Joma?.toLowerCase(),
   ].filter((label) => label !== undefined);
 
-/** Whether the entry goes in the dictionary: see the file's comment. */
-const isKept = (entry: TeiEntry, grams: Grams): boolean => {
+/** Usage of old, regional and historical words (`OBSOLETE` and `Vēsturisks`). */
+const PAST_OR_REGIONAL = new Set([...OBSOLETE, "Vēsturisks"]);
+
+/**
+ * Whether the entry goes in the dictionary: see the file's comment. Without
+ * a part of speech, a capitalized old, regional or historical word is a name
+ * the dictionary doesn't tag so (`Dēla`, an ancient town, which would answer
+ * `dēla` of `dēls`).
+ */
+const isKept = (entry: TeiEntry, grams: Grams, lemma: string): boolean => {
   if (entry.hidden) return false;
   if (entry.type === "affix") return false;
   if (grams.Vārdšķira !== undefined) return true;
   return (
     grams.Lietvārda_tips !== "Īpašvārds" &&
-    !OUT_OF_USE.has(grams.Lietojums ?? "")
+    !(PAST_OR_REGIONAL.has(grams.Lietojums ?? "") && /^\p{Lu}/u.test(lemma))
   );
 };
 
@@ -410,18 +408,30 @@ export const tezaursLines = (
     const stem = word.slice(0, Math.max(3, word.length - 2));
     return base !== word && base.startsWith(stem);
   };
-  const pointed = (def: string, word: string): string => {
+  // `see`: the word the definition sends the reader to, linked where it has
+  // an entry (`resolveSee`): a pointer's word, or a definition that is one
+  // word ("Uzacis").
+  const pointed = (
+    def: string,
+    word: string,
+  ): { readonly text: string; readonly see: ReadonlyArray<string> } => {
     const named = def.toLowerCase();
-    const own = /^\p{L}+$/u.test(def) ? meanings.get(named) : undefined;
+    const single = /^\p{L}+$/u.test(def) && named !== word.toLowerCase();
+    const see = single ? [named] : [];
+    const own = single ? meanings.get(named) : undefined;
     if (own !== undefined && sameStem(word.toLowerCase(), named)) {
-      return `${def}: ${leadingDefinitions(own)}`;
+      return { text: `${def}: ${leadingDefinitions(own)}`, see };
     }
     const found = POINTER.exec(def);
-    if (found === null) return def;
+    if (found === null) return { text: def, see };
     const opening = OPENINGS[found[1]!] ?? found[1]!;
     const base = meanings.get(found[2]!);
     const shown = `${opening} → ${found[2]!}`;
-    return base === undefined ? shown : `${shown}: ${leadingDefinitions(base)}`;
+    return {
+      text:
+        base === undefined ? shown : `${shown}: ${leadingDefinitions(base)}`,
+      see: [found[2]!],
+    };
   };
 
   return entries.flatMap((entry): ReadonlyArray<WiktextractEntry> => {
@@ -429,7 +439,7 @@ export const tezaursLines = (
     const lemma = lemmaForm?.orth;
     if (lemma === undefined) return [];
     const grams = { ...entry.grams, ...lemmaForm!.grams };
-    if (!isKept(entry, grams)) return [];
+    if (!isKept(entry, grams, lemma)) return [];
     const phrase = entry.type === "mwe";
     const spellings = phrase ? phraseSpellings(lemma) : [lemma];
     const word = spellings[0];
@@ -443,55 +453,38 @@ export const tezaursLines = (
     const entryObsolete = OBSOLETE.has(grams.Lietojums ?? "");
 
     const senses: Array<WiktextractSense> = [];
-    // A subsense leaves out the labels its parent shows; the entry's show on
-    // each top sense.
-    // `raw` is the path as `raw_glosses`: an out-of-use level labelled so,
-    // which keeps it from standing in for a skipped child (`livingParents`).
+    // Every Tēzaurs sense, a subsense too (1.1), stands as a sense of its own
+    // with its own examples: a parent and its subsenses merged into one read
+    // as one long run of definitions. A subsense shows its parents' labels,
+    // and is out of use when they are; the entry's labels show on each sense.
     const walk = (
       sense: TeiSense,
-      path: ReadonlyArray<string>,
-      raw: ReadonlyArray<string>,
-      shown: ReadonlySet<string>,
+      inherited: ReadonlyArray<string>,
       obsolete: boolean,
     ) => {
-      const own = [
-        ...(path.length === 0 ? entryLabels : []),
-        ...gramLabels(sense.grams),
-        ...sense.labels,
+      const labels = [
+        ...new Set([...inherited, ...gramLabels(sense.grams), ...sense.labels]),
       ];
-      const labels = own.filter((label) => !shown.has(label));
       const old = obsolete || OBSOLETE.has(sense.grams.Lietojums ?? "");
-      const def = pointed(tidyDef(sense.def), word);
-      const gloss =
-        def === ""
-          ? undefined
-          : labels.length === 0
-            ? def
-            : `(${labels.join(", ")}) ${def}`;
-      const next = gloss === undefined ? path : [...path, gloss];
-      const nextRaw =
-        gloss === undefined
-          ? raw
-          : [...raw, old ? `(obsolete) ${gloss}` : gloss];
+      const { text: def, see } = pointed(tidyDef(sense.def), word);
       const examples = sense.examples
         .filter((text) => text !== "" && text.length <= MAX_EXAMPLE_LENGTH)
         .slice(0, MAX_EXAMPLES)
         .map((text) => ({ text }));
-      if (gloss !== undefined) {
+      if (def !== "") {
         senses.push({
-          glosses: next,
-          raw_glosses: nextRaw,
+          glosses: [
+            labels.length === 0 ? def : `(${labels.join(", ")}) ${def}`,
+          ],
           ...(old ? { tags: ["obsolete"] } : {}),
+          ...(see.length > 0 ? { see } : {}),
           ...(examples.length > 0 ? { examples } : {}),
         });
       }
-      const inherited = new Set([...shown, ...own]);
-      for (const child of sense.senses) {
-        walk(child, next, nextRaw, inherited, old);
-      }
+      for (const child of sense.senses) walk(child, labels, old);
     };
     for (const sense of entry.senses) {
-      walk(sense, [], [], new Set(), entryObsolete);
+      walk(sense, entryLabels, entryObsolete);
     }
     if (senses.length === 0) return [];
 

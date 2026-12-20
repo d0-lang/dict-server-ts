@@ -492,9 +492,10 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
           !senses.groups.has(path[0] ?? "");
         (later ? laterSenses : own.senses).add(
           path,
-          seeTargets(rules, outcome.gloss, sense.links ?? []).filter(
-            (word) => lookupKey(word) !== lemmaKey,
-          ),
+          [
+            ...seeTargets(rules, outcome.gloss, sense.links ?? []),
+            ...(sense.see ?? []),
+          ].filter((word) => lookupKey(word) !== lemmaKey),
           senseExamples(rules, sense),
         );
         break;
