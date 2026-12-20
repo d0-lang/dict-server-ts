@@ -585,6 +585,13 @@ pos = "NOUN"
 ending = "e"
 endings = ["es", "ei", "i", "ē", "ēm", "ēs"]
 
+[context]
+# Tēzaurs writes a multi-word entry with a form of `kāds` "someone" for any
+# word in its place (`iet kāda pēdās`, "to follow someone's lead"): it stands
+# for the word there (`gāja tēva pēdās`), and at either end may be left out,
+# its word going elsewhere (`pakratīja tēvam roku` of `pakratīt roku kādam`).
+phrasePlaceholders = ["kāds", "kāda", "kādam", "kādu", "kādā", "kādi", "kādas", "kādiem", "kādām", "kādos", "kādās"]
+
 [headword]
 # Spelled words say what they are, before the gender: `vn`, the participle's
 # ending, `deb`, `-tājs`, `dim`. Participles go by their ending, which is how
@@ -601,9 +608,18 @@ labelSpellings = { PresAct = "-ošs", PresPass = "-ams", PastAct = "-is", PastPa
 source = "tezaurs"
 grammarFiles = false
 examples = true
-# A definition's "tāds, kas ir skaists" is no "tāds": the words a relative
-# clause starts with, every case of `kas` and `kurš`, and the conjunctions.
-relativeWords = ["kas", "ko", "kam", "kā", "kurš", "kura", "kuru", "kuri", "kuras", "kuram", "kurai", "kuriem", "kurām", "kurā", "kurās", "kuros", "kur", "kad", "ka", "lai"]
+# Tēzaurs' definitions are sentences ("tāds, kas …"): a derived word quotes
+# its base's first ones whole, not short parts of them.
+definitions = true
+
+# Labels as Latvian dictionaries abbreviate them (`galds` v., `mājiņa` dem.),
+# and the verbal noun and the debitive by their form, as the participles are.
+[pairs.lv.labelSpellings]
+Masc = "v."
+Fem = "s."
+Vnoun = "-šana"
+Dim = "dem."
+Nec = "jā-"
 
 [pairs.lv.glosses]
 "verbal noun of" = "darbība, process →"

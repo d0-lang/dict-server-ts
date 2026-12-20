@@ -26,8 +26,8 @@ export type LanguageRules = {
   readonly grammarFiles: boolean;
   /** Senses keep their examples (`Pair.examples`). */
   readonly examples: boolean;
-  /** Words that start a relative clause in the glosses (`Pair.relativeWords`). */
-  readonly relativeWords: ReadonlySet<string>;
+  /** The glosses are definitions (`Pair.definitions`). */
+  readonly definitions: boolean;
   /** The gloss of a reflexive spelled with `reflexiveSuffix`, in the target language ("reflexive of"). */
   readonly reflexiveGloss: string;
   /**
@@ -203,7 +203,7 @@ export const importRules = (language: Language): LanguageRules => {
     source: pair.source,
     grammarFiles: pair.grammarFiles,
     examples: pair.examples,
-    relativeWords: new Set(pair.relativeWords),
+    definitions: pair.definitions,
     reflexiveGloss: gloss("reflexive of"),
     ...language.import,
     derivedWords: language.import.derivedWords.map((rule) => ({

@@ -19,15 +19,6 @@ const LONG_GLOSS_WORDS = 12;
 const QUALIFIER =
   /^(?:especially|specifically|particularly|usually|typically|often|sometimes|generally|chiefly|mostly|also|or|and|but|which|who|whose|where|including|such as|by extension|hence|thus|in particular|etc|e\.g\.|i\.e\.)(?![\p{L}-])/iu;
 
-/**
- * Whether a comma part is a relative clause of the part before it: it starts
- * with one of the pair's `relativeWords` (`tāds, kas ir skaists`, `būt tādam,
- * kam ir zināšanas`), so the part before is no meaning by itself.
- */
-const isRelative = (text: string, relative: ReadonlySet<string>): boolean =>
-  relative.size > 0 &&
-  relative.has(/^[\p{L}-]+/u.exec(text)?.[0].toLowerCase() ?? "");
-
 /** `text` without its brackets, nested ones too. */
 const withoutBrackets = (text: string): string => {
   const next = text.replace(/\([^()]*\)|\[[^[\]]*\]/g, " ");
@@ -48,17 +39,10 @@ const COMMA = String.raw`,(?!\d{3})`;
  * description aren't meanings ("a town in Ascoli Piceno, Marche" is no
  * "Marche").
  */
-const shortParts = (
-  segment: string,
-  relative: ReadonlySet<string>,
-): ReadonlyArray<string> => {
+const shortParts = (segment: string): ReadonlyArray<string> => {
   const parts: Array<string> = [];
   for (const part of segment.split(new RegExp(COMMA))) {
     const text = part.trim().replace(/\.$/, "");
-    if (isRelative(text, relative)) {
-      parts.pop();
-      break;
-    }
     if (
       text === "" ||
       text.split(" ").length > BRIEF_WORDS ||
@@ -88,18 +72,12 @@ const firstGloss = (text: string): string => {
  * (`to use, to utilise, to employ`; `castle; lock`). The base's first gloss is
  * its usual meaning, so it stays when nothing in it is short (`to give a cold
  * to somebody; to overchill`), a long one up to its first comma (`a title or
- * form of address for a woman; madam`). `relative` is the pair's
- * `relativeWords`.
+ * form of address for a woman; madam`).
  */
-export const briefMeanings = (
-  meanings: ReadonlyArray<string>,
-  relative: ReadonlySet<string> = new Set(),
-): string => {
+export const briefMeanings = (meanings: ReadonlyArray<string>): string => {
   const groups = meanings.flatMap((meaning, i) => {
     const text = withoutBrackets(meaning);
-    const short = text
-      .split(";")
-      .map((segment) => shortParts(segment, relative));
+    const short = text.split(";").map(shortParts);
     return i === 0 && short.every((parts) => parts.length === 0)
       ? [[firstGloss(text || meaning)]]
       : short;
@@ -190,6 +168,39 @@ type Link = { readonly lemma: string; readonly headword: string };
  * the whole sense when none do, so a base the opening doesn't name isn't
  * linked.
  */
+/** The longest a second definition may make `leadingDefinitions`' text. */
+const MAX_DEFINITIONS_LENGTH = 160;
+
+/**
+ * What a derived sense says its base means where the glosses are
+ * definitions (`Pair.definitions`): sentences (`tāds, kas pārvietojoties spēj
+ * veikt lielu attālumu`) that short parts would cut to nothing. The base's
+ * first definition whole, without its labels, and the second where both fit
+ * in `MAX_DEFINITIONS_LENGTH`.
+ */
+export const leadingDefinitions = (
+  definitions: ReadonlyArray<string>,
+): string => {
+  const texts = [
+    ...new Set(
+      definitions
+        .map((text) =>
+          text
+            .replace(/^\([^()]*\)\s*/, "")
+            .trim()
+            .replace(/[.;:]$/, ""),
+        )
+        .filter((text) => text !== ""),
+    ),
+  ];
+  const [first, second] = texts;
+  if (first === undefined) return "";
+  return second !== undefined &&
+    first.length + second.length + 2 <= MAX_DEFINITIONS_LENGTH
+    ? `${first}; ${second}`
+    : first;
+};
+
 export const nameBase = (
   opening: string,
   { lemma, headword }: Link,
@@ -249,7 +260,7 @@ export const copyDerivedMeanings = ({
   addPages,
   derivedByEntry,
   naming,
-  relativeWords,
+  definitions,
 }: WriterContext) => {
   const entriesOf = sqlite.query<{ id: number; source_pos: string }, [string]>(
     `SELECT e.id, e.source_pos FROM lemma_rows f JOIN entries e ON e.id = f.entry_id
@@ -326,9 +337,9 @@ export const copyDerivedMeanings = ({
       const meanings = group.flatMap((entry) => {
         const own = sensesOf(entry.id).flatMap(({ glosses }) => {
           if (derivedByEntry.get(entry.id)?.has(glosses[0]!)) return [];
-          const meaning = glosses
-            .filter((gloss) => !isPointerGloss(gloss))
-            .join("; ");
+          const kept = glosses.filter((gloss) => !isPointerGloss(gloss));
+          // A definition is a sentence: the group's first is its meaning.
+          const meaning = definitions ? (kept[0] ?? "") : kept.join("; ");
           return meaning === "" ? [] : [meaning];
         });
         if (own.length > 0) from.push(entry.id);
@@ -388,7 +399,7 @@ export const copyDerivedMeanings = ({
           glosses: [
             AGENT_NOUN.test(opening)
               ? opening
-              : `${opening}: ${briefMeanings(meanings, relativeWords)}`,
+              : `${opening}: ${definitions ? leadingDefinitions(meanings) : briefMeanings(meanings)}`,
           ],
           // Not the row's own: subsense synonyms the brief text leaves out.
           see: see.length > 0 ? JSON.stringify(see) : null,

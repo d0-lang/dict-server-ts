@@ -1,5 +1,29 @@
 import { describe, expect, it } from "@effect/vitest";
-import { briefMeanings, nameBase, pickLink } from "./derived.ts";
+import {
+  briefMeanings,
+  leadingDefinitions,
+  nameBase,
+  pickLink,
+} from "./derived.ts";
+
+describe("leadingDefinitions", () => {
+  it("quotes the first definition whole, and the second where both fit", () => {
+    expect(
+      leadingDefinitions([
+        "tāds, kas pārvietojoties spēj veikt lielu attālumu samērā īsā laika sprīdī",
+        "tāds, kas darbojas bez traucējumiem, bez kavēšanās (par ierīcēm)",
+      ]),
+    ).toBe(
+      "tāds, kas pārvietojoties spēj veikt lielu attālumu samērā īsā laika sprīdī; tāds, kas darbojas bez traucējumiem, bez kavēšanās (par ierīcēm)",
+    );
+    expect(
+      leadingDefinitions([
+        "(pareti) mazliet uztūkt, rodoties zemādas sastrutojumam.",
+        "Celtne dzīvošanai, kurā ir vairāki stāvi, dzīvokļi, telpas, kāpnes un pagrabs un kas paredzēta ilgstošai uzturēšanās vietai cilvēkiem",
+      ]),
+    ).toBe("mazliet uztūkt, rodoties zemādas sastrutojumam");
+  });
+});
 
 describe("briefMeanings", () => {
   it("takes up to three short meanings", () => {
@@ -13,33 +37,6 @@ describe("briefMeanings", () => {
       "coarse; large; major",
     );
     expect(briefMeanings(["castle; lock"])).toBe("castle; lock");
-  });
-
-  it("takes no part that a relative clause of the pair's words follows", () => {
-    const relative = new Set(["kas", "kam"]);
-    expect(
-      briefMeanings(
-        [
-          "tāds, kas ir estētiski pievilcīgs",
-          "Estētikas kategorija, kas raksturo harmonisku veselumu",
-        ],
-        relative,
-      ),
-    ).toBe("tāds, kas ir estētiski pievilcīgs");
-    expect(
-      briefMeanings(
-        [
-          "Paust ar valodas līdzekļiem",
-          "Deklamēt",
-          "būt tādam, kas ir apguvis runu",
-        ],
-        relative,
-      ),
-    ).toBe("Paust ar valodas līdzekļiem; Deklamēt");
-    // without them, every short part counts
-    expect(briefMeanings(["capture", "fight, ko threat, strike"])).toBe(
-      "capture; fight, ko threat",
-    );
   });
 
   it("leaves brackets out, nested ones too", () => {

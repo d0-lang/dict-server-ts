@@ -42,12 +42,19 @@ export const Pair = doc(
       ),
       false,
     ),
-    relativeWords: orDefault(
+    definitions: orDefault(
       doc(
-        Schema.Array(Schema.String),
-        'Words that start a relative clause in the target language (`kas`, `kurš`). A short meaning that one of them follows is no meaning by itself: a derived word\'s base meaning ("tāds, kas ir skaists") leaves it out ("tāds").',
+        Schema.Boolean,
+        'The glosses are definitions, sentences in the target language ("tāds, kas pārvietojas ātri"), not lists of short meanings. A derived word quotes its base\'s first definitions whole, where short parts would leave nothing ("tāds").',
       ),
-      [],
+      false,
+    ),
+    labelSpellings: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'How the pair writes a feature value\'s label, over `headword.labelSpellings`: in the target language, as its own dictionaries abbreviate it (`lv_lv`: `{ Masc = "v.", Dim = "dem." }`). Its `labels.<target>.toml` explains them under these spellings.',
+      ),
+      {},
     ),
     glosses: orDefault(
       doc(

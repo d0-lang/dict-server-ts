@@ -240,7 +240,17 @@ export const readPairLanguage = (
       message: `pairs.${target}.glosses has no text for ${missing.map((gloss) => `"${gloss}"`).join(", ")}`,
     });
   }
-  return { ...language, target };
+  return {
+    ...language,
+    target,
+    headword: {
+      ...language.headword,
+      labelSpellings: {
+        ...language.headword.labelSpellings,
+        ...settings.labelSpellings,
+      },
+    },
+  };
 };
 
 /** `readPairLanguage` as an Effect. */

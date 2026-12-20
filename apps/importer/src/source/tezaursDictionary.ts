@@ -1,4 +1,4 @@
-import { briefMeanings } from "../output/passes/derived.ts";
+import { leadingDefinitions } from "../output/passes/derived.ts";
 import type {
   WiktextractEntry,
   WiktextractForm,
@@ -392,7 +392,6 @@ export const phraseSpellings = (phrase: string): ReadonlyArray<string> => {
  */
 export const tezaursLines = (
   entries: ReadonlyArray<TeiEntry>,
-  relative: ReadonlySet<string> = new Set(),
 ): ReadonlyArray<WiktextractEntry> => {
   // The top senses' definitions of each word, for pointing definitions.
   const meanings = new Map<string, ReadonlyArray<string>>();
@@ -404,15 +403,25 @@ export const tezaursLines = (
       .filter((def) => def !== "" && !POINTER.test(def));
     if (defs.length > 0) meanings.set(lemma, defs);
   }
-  const pointed = (def: string): string => {
+  // A definition that is only the word it comes from (`pareizi`: "Pareizs",
+  // `atlētiski`: "Atlētisks"): the same stem, less an ending of at most two
+  // letters. It gets that word's definition too.
+  const sameStem = (word: string, base: string): boolean => {
+    const stem = word.slice(0, Math.max(3, word.length - 2));
+    return base !== word && base.startsWith(stem);
+  };
+  const pointed = (def: string, word: string): string => {
+    const named = def.toLowerCase();
+    const own = /^\p{L}+$/u.test(def) ? meanings.get(named) : undefined;
+    if (own !== undefined && sameStem(word.toLowerCase(), named)) {
+      return `${def}: ${leadingDefinitions(own)}`;
+    }
     const found = POINTER.exec(def);
     if (found === null) return def;
     const opening = OPENINGS[found[1]!] ?? found[1]!;
     const base = meanings.get(found[2]!);
     const shown = `${opening} → ${found[2]!}`;
-    return base === undefined
-      ? shown
-      : `${shown}: ${briefMeanings(base, relative)}`;
+    return base === undefined ? shown : `${shown}: ${leadingDefinitions(base)}`;
   };
 
   return entries.flatMap((entry): ReadonlyArray<WiktextractEntry> => {
@@ -452,7 +461,7 @@ export const tezaursLines = (
       ];
       const labels = own.filter((label) => !shown.has(label));
       const old = obsolete || OBSOLETE.has(sense.grams.Lietojums ?? "");
-      const def = pointed(tidyDef(sense.def));
+      const def = pointed(tidyDef(sense.def), word);
       const gloss =
         def === ""
           ? undefined
@@ -532,7 +541,6 @@ export const tezaursLines = (
 /** The dictionary file in the zip at `path` (`tezaurs_<edition>_tei.xml.zip`): its edition and lines. */
 export const readTezaursDictionary = async (
   path: string,
-  relative: ReadonlySet<string> = new Set(),
 ): Promise<{
   readonly edition: string;
   readonly lines: ReadonlyArray<WiktextractEntry>;
@@ -553,5 +561,5 @@ export const readTezaursDictionary = async (
   }
   if (rest !== "") reader.line(rest);
   const { edition, entries } = reader.result();
-  return { edition, lines: tezaursLines(entries, relative) };
+  return { edition, lines: tezaursLines(entries) };
 };

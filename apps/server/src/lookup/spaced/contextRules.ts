@@ -42,6 +42,8 @@ export type ContextRules = {
   /** Nouns are capitalised (`context.capitalNouns`): a capitalised word inside a clause is no verb. */
   readonly capitalNouns: boolean;
   readonly maxGap: number;
+  /** Words a phrase writes for any word in their place (`context.phrasePlaceholders`). */
+  readonly placeholders: ReadonlySet<string>;
   readonly negation: string | undefined;
   readonly bracket: boolean;
   readonly hyphenWords: boolean;
@@ -138,6 +140,7 @@ export const contextRules = (language: Language): ContextRules => {
           },
     capitalNouns: context.capitalNouns,
     maxGap: context.maxGap,
+    placeholders: new Set(context.phrasePlaceholders.map(lookupKey)),
     negation: context.negation,
     bracket: context.verbBracket,
     hyphenWords: context.hyphenWords,

@@ -902,6 +902,13 @@
           "maximum": 9007199254740991,
           "description": "Words allowed between a verb and the rest of its phrase."
         },
+        "phrasePlaceholders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Words a multi-word entry writes for any word in their place (`kāda` in `iet kāda pēdās`). One stands for any word of the sentence there (`iet tēva pēdās`), though not the clicked word, and one at either end may be left out (`asinis sakāpj galvā kādam`: `man asinis sakāpj galvā`)."
+        },
         "separableVerbs": {
           "type": "boolean",
           "description": "Separable verbs: the finite verb with its particle at the end of the clause (`fand ... statt` -> `stattfinden`)."
@@ -1947,12 +1954,16 @@
             "type": "boolean",
             "description": "Senses keep the source's examples, at most three each, without their citation."
           },
-          "relativeWords": {
-            "type": "array",
-            "items": {
+          "definitions": {
+            "type": "boolean",
+            "description": "The glosses are definitions, sentences in the target language (\"tāds, kas pārvietojas ātri\"), not lists of short meanings. A derived word quotes its base's first definitions whole, where short parts would leave nothing (\"tāds\")."
+          },
+          "labelSpellings": {
+            "type": "object",
+            "additionalProperties": {
               "type": "string"
             },
-            "description": "Words that start a relative clause in the target language (`kas`, `kurš`). A short meaning that one of them follows is no meaning by itself: a derived word's base meaning (\"tāds, kas ir skaists\") leaves it out (\"tāds\")."
+            "description": "How the pair writes a feature value's label, over `headword.labelSpellings`: in the target language, as its own dictionaries abbreviate it (`lv_lv`: `{ Masc = \"v.\", Dim = \"dem.\" }`). Its `labels.<target>.toml` explains them under these spellings."
           },
           "glosses": {
             "type": "object",

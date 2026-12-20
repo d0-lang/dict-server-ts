@@ -162,6 +162,13 @@ ${[
   entry("dzejnieks__1", "dzejnieks", NOUN_M, [{ def: "Dzejas autors" }], {
     forms: [["derivative", "dzejniece"]],
   }),
+  entry("pareizs__1", "pareizs", { Vārdšķira: "Īpašības vārds" }, [
+    { def: "tāds, kurā nav kļūdu" },
+  ]),
+  entry("pareizi__1", "pareizi", { Vārdšķira: "Apstākļa vārds" }, [
+    { def: "Pareizs" },
+    { def: "Deklamēt" },
+  ]),
   entry(
     "tas__1",
     "tas",
@@ -237,6 +244,8 @@ describe("Tēzaurs' dictionary", () => {
         ["māja", "noun"],
         ["mājiņa", "noun"],
         ["dzejnieks", "noun"],
+        ["pareizs", "adj"],
+        ["pareizi", "adv"],
         ["tas", "pron"],
         ["asteja", "unknown"],
         ["aiziet kāda pēdās", "phrase"],
@@ -290,6 +299,14 @@ describe("Tēzaurs' dictionary", () => {
     assert.deepStrictEqual(line("mājiņa").senses![0]!.glosses, [
       "pamazinājums → māja: Ēka, celtne; Dzīvesvieta",
     ]);
+  });
+
+  it("writes out a definition that is only the word it comes from", () => {
+    assert.deepStrictEqual(
+      line("pareizi").senses!.map((s) => s.glosses),
+      // a synonym of another stem stays as it is
+      [["Pareizs: tāds, kurā nav kļūdu"], ["Deklamēt"]],
+    );
   });
 
   it("gives other spellings and derived words as alternative forms", () => {

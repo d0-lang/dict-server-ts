@@ -132,19 +132,30 @@ describe("label explanations", () => {
 
   it("read a pair's own file in its target, which explains what the record's own does", () => {
     const own = readLabels(readLanguage("lv"));
-    const latvian = readLabels(readPairLanguage("lv_lv"));
-    assert.strictEqual(latvian.m?.name, "vīriešu dzimte");
+    const pair = readPairLanguage("lv_lv");
+    const latvian = readLabels(pair);
+    assert.strictEqual(latvian["v."]?.name, "vīriešu dzimte");
     assert.strictEqual(
       latvian["-ošs"]?.name,
       "darāmās kārtas tagadnes divdabis",
     );
-    assert.match(latvian.deb?.text ?? "", /^Vajadzības izteiksme/);
+    assert.match(latvian["jā-"]?.text ?? "", /^Vajadzības izteiksme/);
+    // Each label lv_en explains, as lv_lv spells it, has a Latvian text.
+    const { labelSpellings } = pair.headword;
+    const valueOf = new Map(
+      Object.entries({
+        ...FEATURE_LABELS,
+        ...readLanguage("lv").headword.labelSpellings,
+      }).map(([value, label]) => [label, value]),
+    );
     const file = Bun.TOML.parse(
       readFileSync(languageLabelsFile("lv"), "utf8"),
     ) as Record<string, unknown>;
     for (const label of Object.keys(file)) {
       assert.isDefined(own[label], label);
-      assert.isDefined(latvian[label]?.text, label);
+      const value = valueOf.get(label);
+      const spelled = (value && labelSpellings[value]) ?? label;
+      assert.isDefined(latvian[spelled]?.text, `${label} (${spelled})`);
     }
   });
 

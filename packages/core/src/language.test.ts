@@ -78,6 +78,7 @@ describe("language records", () => {
       imperativeReflexives: [],
       preverbalNegation: [],
       maxGap: 1,
+      phrasePlaceholders: [],
       separableVerbs: false,
       infinitiveMarkers: [],
       clauseConjunctions: [],
@@ -133,10 +134,14 @@ describe("language records", () => {
     assert.strictEqual(lvLv.target, "lv");
     assert.strictEqual(pairSettings(lvLv).source, "tezaurs");
     assert.strictEqual(pairSettings(lvLv).grammarFiles, false);
+    // the pair's label spellings over the record's
+    assert.strictEqual(lvLv.headword.labelSpellings.Masc, "v.");
+    assert.strictEqual(lvLv.headword.labelSpellings.PresAct, "-ošs");
     const lvEn = readPairLanguage("lv_en");
     assert.strictEqual(lvEn.target, "en");
     assert.strictEqual(pairSettings(lvEn).source, "wiktionary");
     assert.strictEqual(pairSettings(lvEn).grammarFiles, true);
+    assert.isUndefined(lvEn.headword.labelSpellings.Masc);
     assert.strictEqual(readPairLanguage("xx_de").target, "de");
   });
 

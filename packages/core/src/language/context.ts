@@ -127,6 +127,13 @@ export const Context = doc(
       ),
       1,
     ),
+    phrasePlaceholders: orDefault(
+      doc(
+        Schema.Array(Schema.String),
+        "Words a multi-word entry writes for any word in their place (`kāda` in `iet kāda pēdās`). One stands for any word of the sentence there (`iet tēva pēdās`), though not the clicked word, and one at either end may be left out (`asinis sakāpj galvā kādam`: `man asinis sakāpj galvā`).",
+      ),
+      [],
+    ),
     separableVerbs: orDefault(
       doc(
         Schema.Boolean,

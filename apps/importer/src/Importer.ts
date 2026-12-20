@@ -480,7 +480,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
   const dictionary =
     rules.source === "tezaurs"
       ? yield* Effect.tryPromise({
-          try: () => readTezaursDictionary(options.input, rules.relativeWords),
+          try: () => readTezaursDictionary(options.input),
           catch: importFailure(`reading ${options.input}`),
         })
       : undefined;

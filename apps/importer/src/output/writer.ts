@@ -220,7 +220,7 @@ export const makeWriter = (
     verbChainsThroughEntries: rules.verbChainsThroughEntries ?? false,
     otherScript,
     naming: rules,
-    relativeWords: rules.relativeWords,
+    definitions: rules.definitions,
     derivedByEntry: store.derivedByEntry,
     degreeFormsByEntry: store.degreeFormsByEntry,
   };
