@@ -79,7 +79,8 @@ const entry = (
   }: {
     readonly type?: string;
     readonly hidden?: boolean;
-    readonly forms?: ReadonlyArray<readonly [string, string]>;
+    // a form's kind, spelling, and whether it is marked rare
+    readonly forms?: ReadonlyArray<readonly [string, string, "rare"?]>;
   } = {},
 ) => `      <entry xml:id="tezaurs_2026_3__${id}" sortKey="${lemma}" n="${id.split("__").at(-1)}" type="${type}"${hidden ? ' rend="hidden"' : ""}>
         <form xml:id="tezaurs_2026_3__${id}__lexeme_1" type="lemma">
@@ -91,8 +92,17 @@ ${forms
     ([
       kind,
       orth,
+      rare,
     ]) => `        <form xml:id="tezaurs_2026_3__${id}__lexeme_2" type="${kind}">
-          <orth type="lemma">${orth}</orth>
+          <orth type="lemma">${orth}</orth>${
+            rare === undefined
+              ? ""
+              : `
+          <gramGrp>
+            <gramGrp type="Vispārīgais_lietojuma_biežums" subtype="Reti">
+            </gramGrp>
+          </gramGrp>`
+          }
         </form>`,
   )
   .join("\n")}
@@ -148,6 +158,18 @@ ${[
   entry("dzejnieks__1", "dzejnieks", NOUN_M, [{ def: "Dzejas autors" }], {
     forms: [["derivative", "dzejniece"]],
   }),
+  entry(
+    "tas__1",
+    "tas",
+    { Vārdšķira: "Vietniekvārds", Dzimte: "Vīriešu" },
+    [{ def: "Norāda uz minēto" }],
+    {
+      forms: [
+        ["simple", "tā"],
+        ["simple", "tais", "rare"],
+      ],
+    },
+  ),
   entry("ābēle__1", "ābēle", { Lietojums: "Apvidvārds" }, [{ def: "Ābele" }]),
   entry("asteja__1", "asteja", { Joma: "Mitoloģija" }, [
     { def: 'Ezoterismā - "trešā atturēšanās"' },
@@ -211,6 +233,7 @@ describe("Tēzaurs' dictionary", () => {
         ["māja", "noun"],
         ["mājiņa", "noun"],
         ["dzejnieks", "noun"],
+        ["tas", "pron"],
         ["asteja", "unknown"],
         ["aiziet kāda pēdās", "phrase"],
       ],
@@ -267,6 +290,16 @@ describe("Tēzaurs' dictionary", () => {
       { form: "dzejniece", tags: ["alternative"] },
     ]);
     assert.deepStrictEqual(line("dzejnieks").tags, ["masculine"]);
+    // other lexemes of the entry: the feminine of a pronoun, a rare spelling
+    assert.deepStrictEqual(line("tas").forms, [
+      { form: "tā", tags: ["alternative"] },
+      { form: "tais", tags: ["alternative"] },
+    ]);
+    // a rare spelling doesn't make the word rare
+    assert.deepStrictEqual(
+      line("tas").senses?.map((sense) => sense.glosses),
+      [["Norāda uz minēto"]],
+    );
   });
 
   it("spells a phrase with and without its optional parts, notes left out", () => {
@@ -282,6 +315,7 @@ describe("Tēzaurs' dictionary", () => {
       "ak tu piķis!",
       "tu piķis!",
     ]);
+    assert.deepStrictEqual(phraseSpellings("(tas) nekas"), ["tas nekas"]);
     assert.deepStrictEqual(line("aiziet kāda pēdās").forms, [
       { form: "iet kāda pēdās", tags: ["alternative"] },
     ]);

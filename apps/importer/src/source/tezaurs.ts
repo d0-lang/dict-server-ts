@@ -12,8 +12,10 @@ import { zipTextStream } from "./zip.ts";
  * part of speech (`withTezaursForms`), as table rows with wiktextract's
  * tags, so the import reads them as it reads a table.
  *
- * The forms kept are those a table gives: not negated ones (a reader shows
- * `nezinu` as `ne` and `zinu`, `negationPrefix`), only the dictionary form of
+ * The forms kept are those a table gives: no negated form that is `ne` and
+ * another form of the word (a reader shows `nezinu` as `ne` and `zinu`,
+ * `negationPrefix`), though `nav` of `būt` and `neko` of `nekas` are kept;
+ * only the dictionary form of
  * each participle (`declinedEndings` finds the rest: participles are four
  * fifths of the file), and no comparative or superlative (`derivedWords`
  * spells those). The file is TEI with one element per line, which this reads
@@ -155,6 +157,8 @@ export const tezaursReader = () => {
   let lemma: string | undefined;
   let word: Record<string, string> = {};
   let rows: Array<WiktextractForm> = [];
+  // Negated forms, kept at the entry's end unless `ne` and one of its rows.
+  let negated: Array<WiktextractForm> = [];
   // The form being read: an inflected form, or another kind (`derivative`:
   // `runājoši`, an adverb of `runājošs`), which is skipped.
   let form:
@@ -163,6 +167,12 @@ export const tezaursReader = () => {
   let inForms = false;
 
   const finishEntry = () => {
+    const plain = new Set(rows.map((row) => row.form));
+    for (const row of negated) {
+      if (!(row.form.startsWith("ne") && plain.has(row.form.slice(2)))) {
+        addRow(rows, row.form, row.tags!);
+      }
+    }
     const pos = POS[word.Vārdšķira ?? ""];
     if (lemma === undefined || pos === undefined || rows.length === 0) return;
     const gender = GENDER[word.Dzimte ?? ""];
@@ -178,19 +188,30 @@ export const tezaursReader = () => {
     else list.push(entry);
   };
 
-  const finishForm = () => {
-    if (form === undefined || form.skip || form.orth === undefined) return;
-    const tags = formTags(form.grams);
-    if (tags === undefined) return;
+  const addRow = (
+    list: Array<WiktextractForm>,
+    orth: string,
+    tags: ReadonlyArray<string>,
+  ) => {
     const key = tags.join(" ");
     let shared = tagSets.get(key);
     if (shared === undefined) {
       shared = tags;
       tagSets.set(key, shared);
     }
-    if (!rows.some((row) => row.form === form!.orth && row.tags === shared)) {
-      rows.push({ form: form.orth, tags: shared, source: TEZAURS_SOURCE });
+    if (!list.some((row) => row.form === orth && row.tags === shared)) {
+      list.push({ form: orth, tags: shared, source: TEZAURS_SOURCE });
     }
+  };
+
+  const finishForm = () => {
+    if (form === undefined || form.skip || form.orth === undefined) return;
+    const isNegated = form.grams.Noliegums === "Jā";
+    const tags = formTags(
+      isNegated ? { ...form.grams, Noliegums: "Nē" } : form.grams,
+    );
+    if (tags === undefined) return;
+    addRow(isNegated ? negated : rows, form.orth, tags);
   };
 
   const line = (text: string) => {
@@ -198,6 +219,7 @@ export const tezaursReader = () => {
       lemma = undefined;
       word = {};
       rows = [];
+      negated = [];
       form = undefined;
       inForms = false;
       return;

@@ -256,9 +256,13 @@ export const tezaursDictionaryReader = () => {
         ...(type === undefined ? {} : { type }),
         ...(subtype === undefined ? {} : { subtype }),
       });
-      // How common (`reti` "rarely"), wherever it is said: the sense's,
-      // else the entry's.
-      if (type === "Vispārīgais_lietojuma_biežums" && subtype !== undefined) {
+      // How common (`reti` "rarely"): the sense's, else the entry's; not
+      // another lexeme's (`viņais`, a rare spelling of `viņš`).
+      if (
+        type === "Vispārīgais_lietojuma_biežums" &&
+        subtype !== undefined &&
+        (form === undefined || form.type === "lemma")
+      ) {
         const labels = (senses.at(-1) ?? entry).labels;
         const label = subtype.toLowerCase();
         if (!labels.includes(label)) labels.push(label);
@@ -355,7 +359,9 @@ const POINTER = /^([^→]{1,60}?)\s*→\s*([^\s,;()]+)$/;
 /**
  * The phrase's spellings: each optional part (`(aiz)iet`, `(ak) tu piķis!`)
  * there and left out, a note in brackets (`(retāk stiklu)`) left out. The
- * spelling with every part comes first.
+ * spelling with every part comes first. A phrase of several words isn't
+ * spelled as one word (`(tas) nekas` isn't `nekas`), which would give it
+ * that word's forms.
  */
 export const phraseSpellings = (phrase: string): ReadonlyArray<string> => {
   const noted = phrase.replace(/\s*\([^()]*\s[^()]*\)/g, "");
@@ -369,13 +375,14 @@ export const phraseSpellings = (phrase: string): ReadonlyArray<string> => {
         : spellings.flatMap((s) => [s + optional, s]);
     if (spellings.length > 8) spellings = spellings.slice(0, 8);
   }
-  return [
+  const all = [
     ...new Set(
       spellings
         .map((s) => s.replace(/\s+/g, " ").trim())
         .filter((s) => s !== "" && !/[()]/.test(s)),
     ),
   ];
+  return all[0]?.includes(" ") ? all.filter((s) => s.includes(" ")) : all;
 };
 
 /**
@@ -477,6 +484,8 @@ export const tezaursLines = (
       if (form.orth === undefined || form === lemmaForm) continue;
       switch (form.type) {
         case "variant":
+        // Another lexeme of the entry (`tā`, the feminine of `tas`; a verb's parallel spelling).
+        case "simple":
         case "derivative":
         case "variantDerivative":
         case "headword":

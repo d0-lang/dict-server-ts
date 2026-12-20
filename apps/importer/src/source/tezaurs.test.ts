@@ -123,6 +123,31 @@ ${entry("runāt", VERB, [
     "derivative",
   ),
 ])}
+${entry("būt", VERB, [
+  form("esmu", {
+    Izteiksme: "Īstenības",
+    Laiks: "Tagadne",
+    Persona: "1",
+    Skaitlis: "Vienskaitlis",
+    Noliegums: "Nē",
+  }),
+  form("neesmu", {
+    Izteiksme: "Īstenības",
+    Laiks: "Tagadne",
+    Persona: "1",
+    Skaitlis: "Vienskaitlis",
+    Noliegums: "Jā",
+  }),
+  form("nav", {
+    Izteiksme: "Īstenības",
+    Laiks: "Tagadne",
+    Persona: "3",
+    Noliegums: "Jā",
+  }),
+])}
+${entry("nekas", { Vārdšķira: "Vietniekvārds", Noliegums: "Nē" }, [
+  form("neko", { Locījums: "Akuzatīvs", Noliegums: "Jā" }),
+])}
 ${entry("galds", { Vārdšķira: "Lietvārds", Dzimte: "Vīriešu" }, [
   form("galds", {
     Locījums: "Nominatīvs",
@@ -178,10 +203,20 @@ describe("Tēzaurs", () => {
       [
         // a derivative's gender is not the verb's
         { lemma: "runāt", pos: "VERB", gender: undefined },
+        { lemma: "būt", pos: "VERB", gender: undefined },
+        { lemma: "nekas", pos: "PRON", gender: undefined },
         { lemma: "galds", pos: "NOUN", gender: "masculine" },
         { lemma: "Juta", pos: "PROPN", gender: "feminine" },
       ],
     );
+  });
+
+  it("keeps a negated form only when it is not ne and another form", () => {
+    assert.deepStrictEqual(rows(read(), "būt"), [
+      "esmu indicative present first-person singular",
+      "nav indicative present third-person",
+    ]);
+    assert.deepStrictEqual(rows(read(), "nekas"), ["neko accusative"]);
   });
 
   it("keeps a table's forms, not negated ones, declined participles or comparatives", () => {
