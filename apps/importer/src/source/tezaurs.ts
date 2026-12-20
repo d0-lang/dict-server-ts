@@ -389,3 +389,41 @@ export const withTezaursForms = (
     });
   return { ...raw, forms: [...(raw.forms ?? []), ...rows] };
 };
+
+/**
+ * The line with the forms of its other spellings and derived words
+ * (`alternative` headword rows: `dzejniece` of `dzejnieks`, `noziedzīgi` of
+ * `noziedzīgs`) as table rows too, which Tēzaurs' dictionary lists in its
+ * entry (`tezaursDictionary.ts`), so `dzejnieces` finds `dzejnieks`. Names'
+ * forms only for a name.
+ */
+export const withVariantForms = (
+  tezaurs: Tezaurs,
+  raw: WiktextractEntry,
+): WiktextractEntry => {
+  const variants = (raw.forms ?? []).filter(
+    (form) =>
+      form.source === undefined && (form.tags ?? []).includes("alternative"),
+  );
+  if (variants.length === 0) return raw;
+  const name = toUdPos(raw.pos) === "PROPN";
+  const seen = new Set(
+    (raw.forms ?? []).map(
+      (row) => `${row.form}\t${(row.tags ?? []).join(" ")}`,
+    ),
+  );
+  const rows = variants.flatMap((variant) =>
+    (tezaurs.words.get(variant.form) ?? [])
+      .filter((word) => (word.pos === "PROPN") === name)
+      .flatMap((word) => word.forms)
+      .filter((row) => {
+        const key = `${row.form}\t${(row.tags ?? []).join(" ")}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }),
+  );
+  return rows.length === 0
+    ? raw
+    : { ...raw, forms: [...(raw.forms ?? []), ...rows] };
+};

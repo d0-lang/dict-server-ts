@@ -45,7 +45,12 @@ import {
   makeSenseTally,
   type SenseFile,
 } from "./source/jmdictSenses.ts";
-import { readTezaurs, withTezaursForms } from "./source/tezaurs.ts";
+import {
+  readTezaurs,
+  withTezaursForms,
+  withVariantForms,
+} from "./source/tezaurs.ts";
+import { readTezaursDictionary } from "./source/tezaursDictionary.ts";
 import { parseLine, type WiktextractEntry } from "./source/wiktextract.ts";
 import {
   makeTally,
@@ -54,7 +59,11 @@ import {
   type ImportStats,
   type Tally,
 } from "./stats.ts";
-import { languageCodes, loadLanguage } from "@dict/core/language";
+import {
+  languageCodes,
+  pairLanguage,
+  pairSourceFile,
+} from "@dict/core/language";
 import {
   importRules,
   languagePair,
@@ -81,6 +90,9 @@ export const DEFAULT_KRDICT = `data/raw/${supplementFile("krdict", "ko")}`;
 /** Where the CLI reads Tēzaurs' word forms (`supplements`) unless told otherwise. */
 export const DEFAULT_TEZAURS = `data/raw/${supplementFile("tezaurs", "lv")}`;
 
+/** Where the CLI reads Tēzaurs' dictionary, for a pair whose `source` is `tezaurs`, unless told otherwise. */
+export const DEFAULT_TEZAURS_DICTIONARY = `data/raw/${pairSourceFile("tezaurs")}`;
+
 /** Where the CLI reads a language's word counts (`supplements`) unless told otherwise. */
 export const defaultWordCounts = (lang: string) =>
   `data/raw/${supplementFile("frequencywords", lang)}`;
@@ -99,7 +111,13 @@ const resultReading = (result: TransformResult): string | undefined =>
 export type ImportOptions = {
   /** wiktextract `lang_code`; needs `languages/<lang>/language.toml` */
   readonly lang: string;
-  /** local path or http(s) URL; `.gz` is decompressed while streaming */
+  /** the pair's target language, if not the record's own (`lv` for `lv_lv`, one of its `pairs`) */
+  readonly target?: string;
+  /**
+   * local path or http(s) URL; `.gz` is decompressed while streaming. For a
+   * pair whose `source` is `tezaurs`, Tēzaurs' dictionary
+   * (`tezaurs_<edition>_tei.xml.zip`), local.
+   */
   readonly input: string;
   /** output file; built as `<out>.tmp` and renamed on success */
   readonly out: string;
@@ -134,13 +152,17 @@ export type ImportOptions = {
   readonly constructions?: ReadonlyArray<ConstructionEntry>;
 };
 
-/** The import rules of `lang`, from `languages/<lang>/language.toml`. */
+/**
+ * The import rules of `lang`, from `languages/<lang>/language.toml`, for the
+ * pair with `target` (the record's own when left out).
+ */
 export const languageRules = (
   lang: string,
+  target?: string,
 ): Effect.Effect<LanguageRules, ImportError> => {
   const known = languageCodes();
   return known.includes(lang)
-    ? loadLanguage(lang).pipe(
+    ? pairLanguage(target === undefined ? lang : `${lang}_${target}`).pipe(
         Effect.map(importRules),
         Effect.mapError(
           (e) => new ImportError({ message: `${e.file}: ${e.message}` }),
@@ -335,7 +357,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
 ) {
   const started = performance.now();
   const elapsedSeconds = () => (performance.now() - started) / 1000;
-  const rules = yield* languageRules(options.lang);
+  const rules = yield* languageRules(options.lang, options.target);
   const tmp = `${options.out}.tmp`;
   const progressEvery = options.progressEvery ?? 0;
   const formOfFallback = options.formOfFallback ?? true;
@@ -348,21 +370,24 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     }),
     (db) => Effect.sync(() => db.$client.close(false)),
   );
+  // A pair in another language than the record's target has none of its
+  // files, which are written in that target (`grammarFiles`).
   const grammar = yield* Effect.try({
     try: () =>
       checkReadings(
-        options.grammar ?? loadGrammar(rules.code),
+        options.grammar ?? (rules.grammarFiles ? loadGrammar(rules.code) : []),
         rules.formGrammar,
       ),
     catch: importFailure("cannot read the grammar file"),
   });
   const numerals = yield* Effect.try({
-    try: () => loadNumerals(rules.code),
+    try: () => (rules.grammarFiles ? loadNumerals(rules.code) : []),
     catch: importFailure("cannot read the numerals file"),
   });
   const constructions = yield* Effect.try({
     try: () => {
       if (options.constructions !== undefined) return options.constructions;
+      if (!rules.grammarFiles) return [];
       // The cards' pronouns are the grammar file's: grammar lines given
       // instead of the file (tests) come without them.
       if (options.grammar !== undefined) return [];
@@ -423,7 +448,12 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
         withGrammar,
         tezaurs === undefined
           ? raw
-          : withTezaursForms(tezaurs, raw, grammarSpellings),
+          : rules.source === "tezaurs"
+            ? withVariantForms(
+                tezaurs,
+                withTezaursForms(tezaurs, raw, grammarSpellings),
+              )
+            : withTezaursForms(tezaurs, raw, grammarSpellings),
         pageSounds,
         pageReadings.get(etymology),
       );
@@ -447,7 +477,23 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     }
   };
 
-  const entries = readEntries(options.input, rules.code, tally);
+  const dictionary =
+    rules.source === "tezaurs"
+      ? yield* Effect.tryPromise({
+          try: () => readTezaursDictionary(options.input),
+          catch: importFailure(`reading ${options.input}`),
+        })
+      : undefined;
+  const entries =
+    dictionary === undefined
+      ? readEntries(options.input, rules.code, tally)
+      : Stream.fromIterable(dictionary.lines).pipe(
+          Stream.tap(() =>
+            Effect.sync(() => {
+              tally.linesScanned++;
+            }),
+          ),
+        );
   yield* (
     options.limit === undefined
       ? entries
@@ -506,7 +552,12 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     schema_version: String(SCHEMA_VERSION),
     pair: languagePair(rules),
     lang_code: rules.code,
-    source: isUrl(options.input) ? options.input : "local wiktextract file",
+    source:
+      dictionary !== undefined
+        ? `Tēzaurs.lv ${dictionary.edition}`
+        : isUrl(options.input)
+          ? options.input
+          : "local wiktextract file",
     ...(options.dump !== undefined ? { dump: options.dump } : {}),
     ...(jmdict !== undefined ? { jmdict: jmdict.created } : {}),
     ...(krdict !== undefined ? { krdict: krdict.created } : {}),

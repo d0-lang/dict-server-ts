@@ -43,7 +43,7 @@ export const entryMaker =
         particle === undefined
           ? shownLemma
           : reflexiveLemma(rules, particle, shownLemma, noElision),
-      page: lemma,
+      page: raw.page_url ?? lemma,
       pos: line.pos,
       sourcePos: isLetterName(lemma, entrySenses) ? LETTER_NAME_POS : raw.pos,
       etymology: toEtymology(raw.etymology_number),

@@ -591,3 +591,28 @@ endings = ["es", "ei", "i", "ē", "ēm", "ēs"]
 # a learner meets them (`-ot`, not "converb"); labels.toml says what each does.
 labels = ["VerbForm", "Participle", "Mood", "Derivation", "Degree", "Gender", "Number", "Style"]
 labelSpellings = { PresAct = "-ošs", PresPass = "-ams", PastAct = "-is", PastPass = "-ts", Semi = "-dams", Conv = "-ot", Agent = "-tājs" }
+
+# lv_lv: a Latvian–Latvian dictionary for advanced learners, from Tēzaurs.lv
+# (its definitions and shown examples), with the forms and rules above. The
+# grammar file is English, so it has none. The glosses the importer writes
+# follow Tēzaurs' own pointing definitions (`dem. → māja`), and get the base's
+# short meaning after a colon, as Tēzaurs' do.
+[pairs.lv]
+source = "tezaurs"
+grammarFiles = false
+examples = true
+
+[pairs.lv.glosses]
+"verbal noun of" = "darbība, process →"
+"-ošs form of" = "divdabis (-ošs) →"
+"-ams form of" = "divdabis (-ams) →"
+"-ts form of" = "divdabis (-ts) →"
+"-is form of" = "divdabis (-is) →"
+"-dams form of" = "divdabis (-dams) →"
+"-ot form of" = "divdabis (-ot) →"
+"debitive of" = "vajadzības izteiksme →"
+"one who does it, from" = "darītājs →"
+"diminutive of" = "pamazinājums →"
+"comparative of" = "pārākā pakāpe →"
+"superlative of" = "vispārākā pakāpe →"
+"reflexive of" = "atgriezeniskā forma →"

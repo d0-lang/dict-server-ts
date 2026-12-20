@@ -1,5 +1,21 @@
 import { assert, describe, it } from "@effect/vitest";
-import { decodeLanguage, languageCodes, readLanguage } from "./language.ts";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  decodeLanguage,
+  languageCodes,
+  languageFile,
+  pairSettings,
+  readLanguage,
+  readPairLanguage,
+} from "./language.ts";
 
 describe("language records", () => {
   it("reads every language.toml", () => {
@@ -110,5 +126,35 @@ describe("language records", () => {
       () => readLanguage("xx"),
       /known: de, es, fr, it, ja, ko, lv, pl, ru/,
     );
+  });
+
+  it("reads a pair in another target with its settings, and the record's own with the defaults", () => {
+    const lvLv = readPairLanguage("lv_lv");
+    assert.strictEqual(lvLv.target, "lv");
+    assert.strictEqual(pairSettings(lvLv).source, "tezaurs");
+    assert.strictEqual(pairSettings(lvLv).grammarFiles, false);
+    const lvEn = readPairLanguage("lv_en");
+    assert.strictEqual(lvEn.target, "en");
+    assert.strictEqual(pairSettings(lvEn).source, "wiktionary");
+    assert.strictEqual(pairSettings(lvEn).grammarFiles, true);
+    assert.strictEqual(readPairLanguage("xx_de").target, "de");
+  });
+
+  it("rejects a pair the record doesn't list, and one without the importer's glosses in its language", () => {
+    assert.throws(() => readPairLanguage("lv_de"), /no pair lv_de/);
+    const dir = mkdtempSync(join(tmpdir(), "dict-pairs-"));
+    try {
+      mkdirSync(join(dir, "lv"));
+      const record = readFileSync(languageFile("lv"), "utf8");
+      const at = record.indexOf("[pairs.lv.glosses]");
+      assert.isAbove(at, 0);
+      writeFileSync(languageFile("lv", dir), record.slice(0, at));
+      assert.throws(
+        () => readPairLanguage("lv_lv", dir),
+        /pairs\.lv\.glosses has no text for "verbal noun of"/,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

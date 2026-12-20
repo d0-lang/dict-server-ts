@@ -7,6 +7,7 @@ import {
   DEFAULT_JMDICT,
   DEFAULT_KRDICT,
   DEFAULT_TEZAURS,
+  DEFAULT_TEZAURS_DICTIONARY,
   RAW_DUMP_URL,
   defaultWordCounts,
   importWiktextract,
@@ -20,17 +21,23 @@ const command = Command.make(
       Flag.withDescription("wiktextract lang_code to import"),
       Flag.withDefault("pl"),
     ),
+    target: Flag.String("target").pipe(
+      Flag.withDescription(
+        "the pair's target language, one of the language's pairs (lv for lv_lv); default its record's target",
+      ),
+      Flag.optional,
+    ),
     input: Flag.String("input").pipe(
       Flag.withAlias("i"),
       Flag.withDescription(
-        "wiktextract JSONL: local path or URL, plain or .gz; the raw all-language dump or a file already filtered to one language",
+        `wiktextract JSONL: local path or URL, plain or .gz; the raw all-language dump or a file already filtered to one language (default ${RAW_DUMP_URL}). For a pair whose source is tezaurs, its dictionary zip (default ${DEFAULT_TEZAURS_DICTIONARY})`,
       ),
-      Flag.withDefault(RAW_DUMP_URL),
+      Flag.optional,
     ),
     out: Flag.String("out").pipe(
       Flag.withAlias("o"),
       Flag.withDescription(
-        "output SQLite file (default data/<lang>_en.sqlite)",
+        "output SQLite file (default data/<lang>_<target>.sqlite)",
       ),
       Flag.optional,
     ),
@@ -81,6 +88,7 @@ const command = Command.make(
   },
   Effect.fn(function* ({
     lang,
+    target,
     input,
     out,
     force,
@@ -92,15 +100,21 @@ const command = Command.make(
     tezaurs,
     limit,
   }) {
-    const rules = yield* languageRules(lang);
+    const rules = yield* languageRules(lang, Option.getOrUndefined(target));
     const outPath = Option.getOrElse(
       out,
       () => `data/${languagePair(rules)}.sqlite`,
     );
-    yield* Console.error(`importing ${lang} from ${input} into ${outPath}`);
+    const inputPath = Option.getOrElse(input, () =>
+      rules.source === "tezaurs" ? DEFAULT_TEZAURS_DICTIONARY : RAW_DUMP_URL,
+    );
+    yield* Console.error(
+      `importing ${languagePair(rules)} from ${inputPath} into ${outPath}`,
+    );
     const stats = yield* importWiktextract({
       lang,
-      input,
+      target: Option.getOrUndefined(target),
+      input: inputPath,
       out: outPath,
       force,
       formOfFallback: !noFormOfFallback,
@@ -124,7 +138,7 @@ const command = Command.make(
   }),
 ).pipe(
   Command.withDescription(
-    "Build data/<lang>_en.sqlite from a wiktextract (kaikki.org) JSONL dump",
+    "Build data/<lang>_<target>.sqlite from a wiktextract (kaikki.org) JSONL dump, or Tēzaurs' dictionary for a pair whose source is tezaurs",
   ),
 );
 

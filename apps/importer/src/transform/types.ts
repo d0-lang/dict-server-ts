@@ -1,5 +1,5 @@
 import type { FormReading } from "./formGrammar.ts";
-import type { PronKind, UdPos } from "@dict/core/schema";
+import type { PronKind, SenseExample, UdPos } from "@dict/core/schema";
 import type { Degree, SkippedSenseReason } from "./rules.ts";
 import type { WiktextractEntry } from "../source/wiktextract.ts";
 import type { CompoundModifier } from "./compounds.ts";
@@ -7,6 +7,8 @@ import type { CompoundModifier } from "./compounds.ts";
 /** One sense of an entry: a parent gloss first, then what was nested under it. */
 export type ImportSense = {
   readonly glosses: ReadonlyArray<string>;
+  /** Sentences that show it in use, at most three (`Pair.examples`). */
+  readonly examples?: ReadonlyArray<SenseExample>;
   /** Words a "synonym of" gloss points at; the writer keeps those with an entry. */
   readonly see: ReadonlyArray<string>;
   /** Source parts of speech the sense is besides its entry's (`senses.also_pos`). */

@@ -19,6 +19,14 @@ const LONG_GLOSS_WORDS = 12;
 const QUALIFIER =
   /^(?:especially|specifically|particularly|usually|typically|often|sometimes|generally|chiefly|mostly|also|or|and|but|which|who|whose|where|including|such as|by extension|hence|thus|in particular|etc|e\.g\.|i\.e\.)(?![\p{L}-])/iu;
 
+/**
+ * A comma part that is a relative clause of the part before it, in Latvian
+ * (`tāds, kas ir skaists`, `būt tādam, kam ir zināšanas`): the part before
+ * is no meaning by itself. English parts never start with these words.
+ */
+const RELATIVE =
+  /^(?:kas|ko|kam|kā|kurš|kura|kuru|kuri|kuras|kuram|kurai|kuriem|kurām|kurā|kurās|kuros|kur|kad|ka|lai)(?![\p{L}-])/iu;
+
 /** `text` without its brackets, nested ones too. */
 const withoutBrackets = (text: string): string => {
   const next = text.replace(/\([^()]*\)|\[[^[\]]*\]/g, " ");
@@ -43,6 +51,10 @@ const shortParts = (segment: string): ReadonlyArray<string> => {
   const parts: Array<string> = [];
   for (const part of segment.split(new RegExp(COMMA))) {
     const text = part.trim().replace(/\.$/, "");
+    if (RELATIVE.test(text)) {
+      parts.pop();
+      break;
+    }
     if (
       text === "" ||
       text.split(" ").length > BRIEF_WORDS ||

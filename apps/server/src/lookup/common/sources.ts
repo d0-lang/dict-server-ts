@@ -1,7 +1,7 @@
 /**
  * Credit for the material lookups are built from (the protocol's Sources).
  * Metadata lists the sources; a lookup links each entry to its Wiktionary
- * pages (or, for a JMdict or KRDict entry, its page on that site, stored whole) and
+ * pages (or, for a JMdict, KRDict or Tēzaurs entry, its page on that site, stored whole) and
  * each recording to its file page on Wikimedia Commons. A client shows a link
  * only when its origin is that of a source's `url`, so every link built here
  * must stay on those origins.
@@ -69,6 +69,7 @@ export const FREQUENCY_WORDS: Source = {
     "fr_en",
     "it_en",
     "lv_en",
+    "lv_lv",
     "pl_en",
     "ru_en",
     "uk_en",
@@ -77,21 +78,23 @@ export const FREQUENCY_WORDS: Source = {
 
 /**
  * Tēzaurs.lv, the Dictionary and Thesaurus of Latvian by the AI Lab of the
- * University of Latvia's IMCS (`supplements`): the forms of Latvian words
- * whose Wiktionary page has no table. Entries link to Wiktionary, not to it.
+ * University of Latvia's IMCS: in `lv_en`, the forms of Latvian words whose
+ * Wiktionary page has no table (`supplements`), whose entries link to
+ * Wiktionary; in `lv_lv`, every entry (`pairs.lv.source`): its definitions,
+ * shown examples and forms, each entry linking to its page on tezaurs.lv.
  */
 export const TEZAURS: Source = {
   name: "Tēzaurs.lv (AI Lab, IMCS, University of Latvia)",
   url: "https://tezaurs.lv/",
   license: "CC-BY-SA-4.0",
   license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
-  languages: ["lv_en"],
+  languages: ["lv_en", "lv_lv"],
 };
 
 /**
  * What the dictionaries are built from (the importer reads the English
  * Wiktionary; Japanese also JMdict, Korean also KRDict, Latvian also
- * Tēzaurs' forms; word counts from FrequencyWords). A source added here also goes in the legal texts:
+ * Tēzaurs' forms, and `lv_lv` Tēzaurs alone; word counts from FrequencyWords). A source added here also goes in the legal texts:
  * CLAUDE.md, "A new data source".
  */
 export const SOURCES: ReadonlyArray<Source> = [
@@ -123,14 +126,16 @@ export const wiktionaryPageUrl = (title: string, section: string): string =>
 /**
  * The link to a page an entry is built from: a Wiktionary title, or a page
  * stored as its URL (a JMdict entry's, on edrdg.org; a KRDict entry's, on
- * krdict.korean.go.kr).
+ * krdict.korean.go.kr; a Tēzaurs entry's, on tezaurs.lv).
  */
 export const pageUrl = (page: string, section: string): string =>
   supplementPage(page) ? page : wiktionaryPageUrl(page, section);
 
-/** Whether a page an entry is built from is a supplement's (JMdict, KRDict). */
+/** Whether a page an entry is built from is another dictionary's than Wiktionary (JMdict, KRDict, Tēzaurs). */
 export const supplementPage = (page: string): boolean =>
-  page.startsWith(JMDICT.url) || page.startsWith(KRDICT.url);
+  page.startsWith(JMDICT.url) ||
+  page.startsWith(KRDICT.url) ||
+  page.startsWith(TEZAURS.url);
 
 const COMMONS_UPLOAD = "https://upload.wikimedia.org/wikipedia/commons/";
 const COMMONS_FILE_PATH = `${COMMONS.url}wiki/Special:FilePath/`;

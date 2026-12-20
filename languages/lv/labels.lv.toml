@@ -1,0 +1,47 @@
+# What Latvian's labels mean, in Latvian, for `lv_lv` (`/v1/get-labels`); the
+# English texts for `lv_en` are in `labels.toml`. Names come from
+# `languages/labels.lv.toml` unless given here. `text` at most 1000
+# characters, plain text.
+
+[m]
+text = "Vīriešu dzimtes lietvārdam ir vīriešu dzimtes īpašības vārdi un divdabji: liels galds, viņš ir bijis. Parasti beidzas ar -s, -š, -is vai -us; daži ar -a vai -e (puika, bende)."
+
+[f]
+text = "Sieviešu dzimtes lietvārdam ir sieviešu dzimtes īpašības vārdi un divdabji: liela māja, viņa ir bijusi. Parasti beidzas ar -a vai -e; daži ar -s (sirds, pils)."
+
+[vn]
+text = "Lietvārds, kas nosauc darbību: runāt → runāšana, ierasties → ierašanās. -šana locās kā sieviešu dzimtes lietvārds ar -a (runāšanas, runāšanu, runāšanā); -šanās, no darbības vārda ar -ties, ir tikai dažas formas (-šanās, -šanos). Tas, uz ko darbība vērsta, ir ģenitīvā: grāmatas lasīšana."
+
+["-ošs"]
+name = "darāmās kārtas tagadnes divdabis"
+text = "Kas dara vai notiek tagad: runājošs cilvēks, augoša ekonomika. Locās kā īpašības vārds (runājošā, runājošie)."
+
+["-ams"]
+name = "ciešamās kārtas tagadnes divdabis"
+text = "Ko dara, ko var vai vajag darīt: lasāma grāmata, ēdamas sēnes. Dažiem darbības vārdiem -āms (darāms). Locās kā īpašības vārds."
+
+["-ts"]
+name = "ciešamās kārtas pagātnes divdabis"
+text = "Kas izdarīts: uzrakstīta vēstule. Ar tikt tas veido ciešamo kārtu (tika uzcelts), ar būt – pabeigtu stāvokli (ir izdarīts). Locās kā īpašības vārds."
+
+["-is"]
+name = "darāmās kārtas pagātnes divdabis"
+text = "Kas ir izdarījis: atbraukušais viesis. Ar būt tas veido saliktos laikus: esmu bijis, ir noticis. Sieviešu dzimtē -usi, daudzskaitlī -uši, -ušas."
+
+["-dams"]
+name = "daļēji lokāmais divdabis"
+text = "Darbība, ko teikuma priekšmets dara reizē ar citu: viņš gāja dziedādams. Saskaņojas ar teikuma priekšmetu: -dama sievietei, daudzskaitlī -dami, -damas."
+
+["-ot"]
+name = "nelokāmais divdabis"
+text = "Darbība, kas notiek reizē ar citu, vai tas, ar ko ko panāk: ejot mājās, izmantojot blenderi. Arī tas, ko kāds esot darījis (atstāstījuma izteiksme): viņš esot slims."
+
+["-tājs"]
+name = "darītāja vārds"
+text = "Kas to dara: uzvarēt → uzvarētājs, skatīties → skatītājs. Sievietei -tāja (skatītāja)."
+
+[dim]
+text = "Pamazināmais vārds: kaut kas mazs, vai teikts ar mīlestību. zupa → zupiņa, upe → upīte, brālis → brālītis, galds → galdiņš. Bieži sarunvalodā un runājot ar bērniem, kur tas mēdz nozīmēt to pašu, ko pamatvārds, tikai sirsnīgāk. Izskaņas -iņš, -iņa, -ītis, -īte."
+
+[deb]
+text = "Vajadzības izteiksme: jā + darbības vārda tagadnes 3. persona nozīmē, ka kas jādara, un tā nemainās. Tas, kam jādara, ir datīvā, un laiku rāda būt forma: man ir jāstrādā, man bija jāstrādā, man būs jāstrādā, man nav jāstrādā. Sarunvalodā ir bieži izlaiž (man jāstrādā). Tas, kas jādara, ir nominatīvā: man ir jāraksta vēstule."

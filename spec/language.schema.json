@@ -13,7 +13,7 @@
     },
     "target": {
       "type": "string",
-      "description": "Target (gloss) language; always `en` for the English Wiktionary dump."
+      "description": "Target (gloss) language of the record's own pair; always `en` for the English Wiktionary dump. `pairs` adds others."
     },
     "optionalLetters": {
       "type": "array",
@@ -1925,6 +1925,40 @@
       ],
       "additionalProperties": false,
       "description": "Case and number on forms (`forms.grammar`): a noun's table forms from Wiktionary's tags, a grammar word's from its grammar-file line. A lookup shows them as labels (`dat sg`), a preposition before the word narrows them, and construction cards fill their slots by case. Leave the table out for none."
+    },
+    "pairs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "wiktionary",
+              "tezaurs"
+            ],
+            "description": "Where the entries come from: `wiktionary`, the English Wiktionary dump, or `tezaurs`, Tēzaurs.lv's dictionary file (`tezaurs_<edition>_tei.xml.zip`), whose definitions are in Latvian."
+          },
+          "grammarFiles": {
+            "type": "boolean",
+            "description": "Whether the language's grammar, numerals and construction card files are read. They are written in the record's `target`, so a pair in another language leaves them out."
+          },
+          "examples": {
+            "type": "boolean",
+            "description": "Senses keep the source's examples, at most three each, without their citation."
+          },
+          "glosses": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The glosses the importer writes, in the pair's target language, by their English text: each `import.derivedWords` rule's `gloss` (\"verbal noun of\"), and \"reflexive of\" of `import.reflexiveSuffix`. A pair whose target isn't English must give every one the record uses."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A dictionary of the language in another target language (`[pairs.lv]` in Latvian's record is `lv_lv`)."
+      },
+      "description": "Dictionaries of the language in other target languages, by the target's code (`[pairs.lv]` is `lv_lv`)."
     }
   },
   "required": [

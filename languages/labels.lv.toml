@@ -1,0 +1,97 @@
+# Names of the labels every language shares, for pairs whose glosses are in
+# Latvian (`lv_lv`, `/v1/get-labels`); see `labels.en.toml`. Only the labels a
+# Latvian-glossed pair can show. A language's own texts go in
+# `languages/<code>/labels.lv.toml`. `name` at most 60 characters, `text` at
+# most 1000; plain text.
+
+[m]
+name = "vīriešu dzimte"
+
+[f]
+name = "sieviešu dzimte"
+
+[pl]
+name = "tikai daudzskaitlī"
+text = "Lietvārdam nav vienskaitļa. Tam ir daudzskaitļa darbības vārdi un īpašības vārdi arī tad, ja tas nosauc vienu lietu (bikses, durvis)."
+
+[vt]
+name = "pārejošs"
+
+[vi]
+name = "nepārejošs"
+
+[vn]
+name = "darbības vārda lietvārds"
+
+["pres act ptcp"]
+name = "darāmās kārtas tagadnes divdabis"
+
+["pres pass ptcp"]
+name = "ciešamās kārtas tagadnes divdabis"
+
+["past act ptcp"]
+name = "darāmās kārtas pagātnes divdabis"
+
+["past pass ptcp"]
+name = "ciešamās kārtas pagātnes divdabis"
+
+["semi ptcp"]
+name = "daļēji lokāmais divdabis"
+
+[conv]
+name = "nelokāmais divdabis"
+
+[agent]
+name = "darītāja vārds"
+
+[dim]
+name = "pamazināmais vārds"
+
+[deb]
+name = "vajadzības izteiksme"
+
+[archaic]
+name = "novecojis"
+text = "Tēzaurs šo vārdu visās nozīmēs atzīmē kā novecojušu: to sastop vecākos vai literāros tekstos. Mūsdienās lietots vārds ar tādu pašu formu ir pirmais."
+
+["form:nom"]
+name = "nominatīvs"
+
+["form:gen"]
+name = "ģenitīvs"
+
+["form:dat"]
+name = "datīvs"
+
+["form:acc"]
+name = "akuzatīvs"
+
+["form:ins"]
+name = "instrumentālis"
+
+["form:loc"]
+name = "lokatīvs"
+
+["form:voc"]
+name = "vokatīvs"
+
+["form:sg"]
+name = "vienskaitlis"
+
+["form:pl"]
+name = "daudzskaitlis"
+
+["form:indeclinable"]
+name = "nelokāms"
+
+["form:plural"]
+name = "daudzskaitlis"
+
+["form:past"]
+name = "pagātne"
+
+["form:future"]
+name = "nākotne"
+
+["form:conditional"]
+name = "vēlējuma izteiksme"

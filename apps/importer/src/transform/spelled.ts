@@ -89,7 +89,7 @@ export const spelledWords = (
     line.pos === "VERB"
       ? suffixReflexive(rules, lemma, raw.forms ?? [], raw.pos)
       : undefined;
-  const ofVerb = `reflexive of ${shownLemma}`;
+  const ofVerb = `${rules.reflexiveGloss} ${shownLemma}`;
   const bases: ReadonlyArray<readonly [DerivationBase, string]> = [
     [
       {

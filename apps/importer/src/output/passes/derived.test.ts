@@ -15,6 +15,22 @@ describe("briefMeanings", () => {
     expect(briefMeanings(["castle; lock"])).toBe("castle; lock");
   });
 
+  it("takes no part that a Latvian relative clause follows", () => {
+    expect(
+      briefMeanings([
+        "tāds, kas ir estētiski pievilcīgs",
+        "Estētikas kategorija, kas raksturo harmonisku veselumu",
+      ]),
+    ).toBe("tāds, kas ir estētiski pievilcīgs");
+    expect(
+      briefMeanings([
+        "Paust ar valodas līdzekļiem",
+        "Deklamēt",
+        "būt tādam, kas ir apguvis runu",
+      ]),
+    ).toBe("Paust ar valodas līdzekļiem; Deklamēt");
+  });
+
   it("leaves brackets out, nested ones too", () => {
     expect(
       briefMeanings([

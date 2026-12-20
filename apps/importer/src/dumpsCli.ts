@@ -1,7 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { NodeRuntime, NodeServices } from "@effect/platform-node";
-import { languageCodes } from "@dict/core/language";
+import {
+  languageCodes,
+  pairSourceFile,
+  readLanguage,
+} from "@dict/core/language";
 import { Console, Effect } from "effect";
 import { Argument, Command } from "effect/cli";
 import {
@@ -35,10 +39,32 @@ const supplements = Command.make(
     for (const name of rules.supplements ?? []) {
       yield* Console.log(supplementFile(name, lang));
     }
+    for (const { file } of otherPairs(lang)) yield* Console.log(file);
   }),
 ).pipe(
   Command.withDescription(
-    "Print the snapshot files a language's supplements need besides its own (JMdict_e.gz, krdict.zip, tezaurs_wordforms_tei.xml.zip, FrequencyWords-<lang>.txt.gz), one per line",
+    "Print the snapshot files a language's supplements and other pairs need besides its own (JMdict_e.gz, krdict.zip, tezaurs_wordforms_tei.xml.zip, FrequencyWords-<lang>.txt.gz; tezaurs_tei.xml.zip for lv_lv), one per line",
+  ),
+);
+
+/** The language's pairs besides its record's own (`pairs`), with the snapshot file each is imported from. */
+const otherPairs = (lang: string) =>
+  Object.entries(readLanguage(lang).pairs).flatMap(([target, pair]) => {
+    const file = pairSourceFile(pair.source);
+    return file === undefined ? [] : [{ target, file }];
+  });
+
+const pairs = Command.make(
+  "pairs",
+  { lang: Argument.String("lang") },
+  Effect.fn(function* ({ lang }) {
+    for (const { target, file } of otherPairs(lang)) {
+      yield* Console.log(`${target} ${file}`);
+    }
+  }),
+).pipe(
+  Command.withDescription(
+    "Print the language's pairs besides its record's own, each as its target and the snapshot file it is imported from (lv tezaurs_tei.xml.zip), one per line",
   ),
 );
 
@@ -98,7 +124,7 @@ const report = Command.make(
 
 Command.make("dumps").pipe(
   Command.withDescription("The dump snapshots pinned in dumps.toml"),
-  Command.withSubcommands([pinned, supplements, pin, diff, report]),
+  Command.withSubcommands([pinned, supplements, pairs, pin, diff, report]),
   Command.run({ version: "0.1.0" }),
   Effect.provide(NodeServices.layer),
   NodeRuntime.runMain,

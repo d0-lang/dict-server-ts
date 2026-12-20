@@ -145,7 +145,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     "INSERT INTO senses (entry_id, idx, glosses, see) VALUES (?, ?, ?, ?)",
   );
   const insertSourceSense = sqlite.prepare(
-    "INSERT INTO senses (entry_id, idx, glosses, see, also_pos) VALUES (?, ?, ?, ?, ?)",
+    "INSERT INTO senses (entry_id, idx, glosses, see, also_pos, examples) VALUES (?, ?, ?, ?, ?, ?)",
   );
   const updateAlsoPos = sqlite.prepare(
     "UPDATE senses SET also_pos = ? WHERE entry_id = ? AND idx = ?",
@@ -339,7 +339,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     for (const form of entry.scriptForms ?? []) {
       insertForm.run(form, state.id, FormSource.Lemma);
     }
-    for (const { glosses, see, alsoPos = [] } of entry.senses) {
+    for (const { glosses, see, alsoPos = [], examples = [] } of entry.senses) {
       const k = glosses.join("\u0000");
       // A sense written already keeps the other parts of speech this line
       // gives it too, whichever line came first.
@@ -358,6 +358,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
         JSON.stringify(glosses),
         see.length > 0 ? JSON.stringify(see) : null,
         alsoPosColumn(alsoPos),
+        examples.length > 0 ? JSON.stringify(examples) : null,
       );
       state.glosses.set(k, { idx: state.glosses.size, alsoPos });
       counts.senses++;

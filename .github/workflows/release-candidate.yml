@@ -76,7 +76,8 @@ jobs:
         run: |
           # The language's file, and its supplements' (JMdict_e.gz for Japanese,
           # krdict.zip for Korean, tezaurs_wordforms_tei.xml.zip for Latvian,
-          # FrequencyWords-<lang>.txt.gz for word counts).
+          # FrequencyWords-<lang>.txt.gz for word counts), and its other pairs'
+          # (tezaurs_tei.xml.zip for lv_lv).
           files=("$LANG_CODE.jsonl.gz" $(bun run --silent dumps supplements "$LANG_CODE"))
           patterns=(--pattern SHA256SUMS)
           for file in "${files[@]}"; do patterns+=(--pattern "$file"); done
@@ -101,6 +102,11 @@ jobs:
           # Into data/<pair>.sqlite, the pair as the language names it (de_en).
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/$LANG_CODE.jsonl.gz" \
             "${supplements[@]}" --dump "$SNAPSHOT" > "dist/$LANG_CODE.stats.json"
+          # The language's other pairs, each from its own source (lv_lv from Tēzaurs).
+          bun run --silent dumps pairs "$LANG_CODE" | while read -r target file; do
+            bun run --silent import --lang "$LANG_CODE" --target "$target" --input "$RUNNER_TEMP/$file" \
+              "${supplements[@]}" --dump "$SNAPSHOT" < /dev/null > "dist/${LANG_CODE}_$target.stats.json"
+          done
           mv data/*.sqlite dist/
       - uses: actions/upload-artifact@v4
         with:
@@ -197,9 +203,15 @@ jobs:
               snapshot=$(jq -r --arg lang "$lang" '.[] | select(.lang == $lang) | .snapshot' <<< "$PLAN")
               jq -r --arg snapshot "$snapshot" --arg lang "$lang" \
                 '"| \($lang) | \($snapshot) | \(.entries) | \(.fileBytes / 1e6 | floor) |"' "$lang.stats.json"
+              # Its other pairs (lv_lv), from the same snapshot.
+              for stats in "$lang"_*.stats.json; do
+                [ -f "$stats" ] || continue
+                jq -r --arg snapshot "$snapshot" \
+                  '"| \(.pair) | \($snapshot) | \(.entries) | \(.fileBytes / 1e6 | floor) |"' "$stats"
+              done
             done
             echo
-            echo "**Licence.** The dictionaries are adapted from the English [Wiktionary](https://en.wiktionary.org/), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the Japanese one also from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) (EDRDG, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), the Korean one also from the [Basic Korean Dictionary](https://krdict.korean.go.kr/) (NIKL, [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/)), and the Latvian one takes word forms from [Tēzaurs.lv](https://tezaurs.lv/) (AI Lab, IMCS, University of Latvia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Each entry links to the page it comes from. More in the [README](https://github.com/$GITHUB_REPOSITORY#licence)."
+            echo "**Licence.** The dictionaries are adapted from the English [Wiktionary](https://en.wiktionary.org/), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the Japanese one also from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) (EDRDG, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), the Korean one also from the [Basic Korean Dictionary](https://krdict.korean.go.kr/) (NIKL, [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/)), and the Latvian one takes word forms from [Tēzaurs.lv](https://tezaurs.lv/) (AI Lab, IMCS, University of Latvia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The Latvian–Latvian one (\`lv_lv\`) is adapted from Tēzaurs.lv alone: its definitions, examples and word forms. Each entry links to the page it comes from. More in the [README](https://github.com/$GITHUB_REPOSITORY#licence)."
             echo
             echo "Tag the version without \`-rc.N\` on the same commit to promote these files and this image unchanged."
           } > notes.md
