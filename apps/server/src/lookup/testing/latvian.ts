@@ -62,6 +62,17 @@ export const latvian = dictionary([
     "Participle=Semi",
   ],
   ["sēta", "NOUN", ["sētā"], ["fence"], "noun", "Gender=Fem"],
+  // Phrases Tēzaurs writes with a placeholder (`context.phrasePlaceholders`).
+  ["iet", "VERB", ["gāja", "iet"], ["to go"], "verb"],
+  ["tēvs", "NOUN", ["tēva"], ["father"], "noun", "Gender=Masc"],
+  ["pēda", "NOUN", ["pēdās"], ["footprint"], "noun", "Gender=Fem"],
+  ["iet kāda pēdās", "X", [], ["to follow someone's example"], "phrase"],
+  ["ēst kāda maizi", "X", [], ["to live at someone's expense"], "phrase"],
+  ["ēst", "VERB", ["ēda"], ["to eat"], "verb"],
+  ["maize", "NOUN", ["maizi"], ["bread"], "noun", "Gender=Fem"],
+  ["pakratīt roku kādam", "X", [], ["to shake someone's hand"], "phrase"],
+  ["pakratīt", "VERB", ["pakratīja"], ["to shake"], "verb"],
+  ["roka", "NOUN", ["roku"], ["hand"], "noun", "Gender=Fem"],
   ["kasts", "NOUN", [], ["[a noun]"], "noun", "Gender=Masc"],
   [
     "runāšana",

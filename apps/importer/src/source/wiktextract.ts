@@ -30,6 +30,15 @@ export const WiktextractSense = Schema.Struct({
   form_of: Schema.optionalKey(Schema.Array(WordLink)),
   /** `alt-of` senses point at the main spelling here. */
   alt_of: Schema.optionalKey(Schema.Array(WordLink)),
+  /**
+   * Words the sense sends the reader to, written by our own readers
+   * (Tēzaurs' "Uzacis"); wiktextract has no such key.
+   */
+  see: Schema.optionalKey(Schema.Array(Schema.String)),
+  /** Sentences that show the sense in use; read only where the pair keeps them (`Pair.examples`). */
+  examples: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ text: Schema.optionalKey(Schema.String) })),
+  ),
 });
 export type WiktextractSense = typeof WiktextractSense.Type;
 
@@ -87,6 +96,11 @@ export const WiktextractEntry = Schema.Struct({
       }),
     ),
   ),
+  /**
+   * Not wiktextract's: the page of another dictionary the line comes from
+   * (Tēzaurs' `https://tezaurs.lv/runāt:1`), stored whole as the entry's page.
+   */
+  page_url: Schema.optionalKey(Schema.String),
 });
 export type WiktextractEntry = typeof WiktextractEntry.Type;
 

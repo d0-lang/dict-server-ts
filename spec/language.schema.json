@@ -13,7 +13,7 @@
     },
     "target": {
       "type": "string",
-      "description": "Target (gloss) language; always `en` for the English Wiktionary dump."
+      "description": "Target (gloss) language of the record's own pair; always `en` for the English Wiktionary dump. `pairs` adds others."
     },
     "optionalLetters": {
       "type": "array",
@@ -523,6 +523,45 @@
           },
           "description": "Words spelled from another word by a regular rule, which Wiktionary has few pages for: Latvian verbal nouns (`runāšana` from `runāt`), participles from a verb's table (`runājošs`, `runājis`), diminutives (`zupiņa` from `zupa`). Each gets an entry of its own, with its features as labels and the base's meanings (`meanings`), where the dump has none, found by the forms no other entry has; the base gives those forms up, so it doesn't show twice. Where the dump has the word and its glosses name the base (`domādams` \"participle of domāt\"), that entry gets the features. A rule fits a word of part of speech `of` (and `gender`) whose `row` or lemma ends in `ending`."
         },
+        "principalParts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pos": {
+                "type": "string",
+                "description": "The word's part of speech, as a UD tag."
+              },
+              "features": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": "Features the word has, one of the values listed for each (`{ VerbClass = [\"Conj1\", \"Irreg\"] }`)."
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "description": "The forms, in order, each as the tags of its table row: the first form whose tags include all of them."
+              }
+            },
+            "required": [
+              "pos",
+              "features",
+              "rows"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (lieku, liku)`, `iet (eju, gāju)`), from its table (`entries.principal_parts`). A word gets them only when it has every row."
+        },
         "declensions": {
           "type": "array",
           "items": {
@@ -730,6 +769,7 @@
                   "Animacy",
                   "Aspect",
                   "Number",
+                  "NounClass",
                   "VerbClass",
                   "Subcat",
                   "AdjClass",
@@ -901,6 +941,13 @@
           "minimum": -9007199254740991,
           "maximum": 9007199254740991,
           "description": "Words allowed between a verb and the rest of its phrase."
+        },
+        "phrasePlaceholders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Words a multi-word entry writes for any word in their place (`kāda` in `iet kāda pēdās`). One stands for any word of the sentence there (`iet tēva pēdās`), though not the clicked word, and one at either end may be left out (`asinis sakāpj galvā kādam`: `man asinis sakāpj galvā`)."
         },
         "separableVerbs": {
           "type": "boolean",
@@ -1796,6 +1843,7 @@
               "Animacy",
               "Aspect",
               "Number",
+              "NounClass",
               "VerbClass",
               "Subcat",
               "AdjClass",
@@ -1815,6 +1863,41 @@
             "type": "string"
           },
           "description": "How this language writes a feature value's label, where the shared one (`packages/core/src/features.ts`) doesn't suit its learners: Latvian names participles by their ending (`{ PresAct = \"-ošs\", Conv = \"-ot\" }`). `labels.toml` explains them under these spellings."
+        },
+        "implied": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "features": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Feature values the entry has, every one (`{ NounClass = \"Decl1\" }`)."
+              },
+              "endings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Lemma endings, one of which the lemma must have (`is`); none: any lemma."
+              },
+              "hides": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The feature values that then show no label (`[\"Decl1\", \"Masc\"]`)."
+              }
+            },
+            "required": [
+              "features",
+              "hides"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Labels a word already tells, which don't show: an entry with every value of `features`, whose lemma ends in one of `endings`, shows none of the values in `hides`. Latvian shows a declension only where the lemma doesn't tell it, and a gender only where the declension doesn't (`galds` none, `sirds` `6th decl`, `puika` `m`): `{ features = { NounClass = \"Decl4\" }, hides = [\"Decl4\", \"Fem\"] }`."
         },
         "otherSpellings": {
           "type": "boolean",
@@ -1925,6 +2008,51 @@
       ],
       "additionalProperties": false,
       "description": "Case and number on forms (`forms.grammar`): a noun's table forms from Wiktionary's tags, a grammar word's from its grammar-file line. A lookup shows them as labels (`dat sg`), a preposition before the word narrows them, and construction cards fill their slots by case. Leave the table out for none."
+    },
+    "pairs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "wiktionary",
+              "tezaurs"
+            ],
+            "description": "Where the entries come from: `wiktionary`, the English Wiktionary dump, or `tezaurs`, Tēzaurs.lv's dictionary file (`tezaurs_<edition>_tei.xml.zip`), whose definitions are in Latvian."
+          },
+          "grammarFiles": {
+            "type": "boolean",
+            "description": "Whether the language's grammar, numerals and construction card files are read. They are written in the record's `target`, so a pair in another language leaves them out."
+          },
+          "examples": {
+            "type": "boolean",
+            "description": "Senses keep the source's examples, at most three each, without their citation."
+          },
+          "definitions": {
+            "type": "boolean",
+            "description": "The glosses are definitions, sentences in the target language (\"tāds, kas pārvietojas ātri\"), not lists of short meanings. A derived word quotes its base's first definitions whole, where short parts would leave nothing (\"tāds\")."
+          },
+          "labelSpellings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "How the pair writes a feature value's label, over `headword.labelSpellings`: in the target language, as its own dictionaries abbreviate it (`lv_lv`: `{ Masc = \"v.\", Dim = \"dem.\" }`). Its `labels.<target>.toml` explains them under these spellings."
+          },
+          "glosses": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The glosses the importer writes, in the pair's target language, by their English text: each `import.derivedWords` rule's `gloss` (\"verbal noun of\"), and \"reflexive of\" of `import.reflexiveSuffix`. A pair whose target isn't English must give every one the record uses."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A dictionary of the language in another target language (`[pairs.lv]` in Latvian's record is `lv_lv`)."
+      },
+      "description": "Dictionaries of the language in other target languages, by the target's code (`[pairs.lv]` is `lv_lv`)."
     }
   },
   "required": [

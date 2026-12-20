@@ -34,11 +34,40 @@ const valuesIn = (features: Features, name: FeatureName) =>
     (value) => features[name]?.includes(value) === true,
   );
 
+/**
+ * The feature values the word already tells (`headword.implied`): those of
+ * each rule whose features the entry has, and one of whose endings its lemma
+ * has.
+ */
+const impliedValues = (
+  language: Language,
+  lemma: string,
+  features: Features,
+): ReadonlySet<string> => {
+  const hidden = new Set<string>();
+  for (const rule of language.headword.implied) {
+    const fits =
+      Object.entries(rule.features).every(
+        ([name, value]) =>
+          features[name as FeatureName]?.includes(value) === true,
+      ) &&
+      (rule.endings.length === 0 ||
+        rule.endings.some((ending) => lemma.endsWith(ending)));
+    if (fits) for (const value of rule.hides) hidden.add(value);
+  }
+  return hidden;
+};
+
+/**
+ * The headword of an entry. Its `principalParts` follow the lemma in
+ * brackets (`likt (lieku, liku)`), where it has them.
+ */
 export const headwordOf = (
   language: Language,
   lemma: string,
   pos: string,
   featureText: string | null | undefined,
+  principalParts: ReadonlyArray<string> = [],
 ): Headword => {
   const features = parseFeatures(featureText);
   const { articles, labels, labelSpellings } = language.headword;
@@ -47,10 +76,17 @@ export const headwordOf = (
   const shown = labels.filter(
     (name) => article === undefined || (name !== "Gender" && name !== "Number"),
   );
+  const implied = impliedValues(language, lemma, features);
+  const word = article === undefined ? lemma : `${article} ${lemma}`;
   return {
-    lemma: article === undefined ? lemma : `${article} ${lemma}`,
+    lemma:
+      principalParts.length === 0
+        ? word
+        : `${word} (${principalParts.join(", ")})`,
     labels: shown.flatMap((name) => {
-      const values = valuesIn(features, name);
+      const values = valuesIn(features, name).filter(
+        (value) => !implied.has(value),
+      );
       return values.length > 0
         ? [
             values
@@ -79,10 +115,16 @@ const seeHeadwords = (
   const key = lookupKey(word);
   const rows = db.$client
     .query<
-      { lemma: string; pos: string; features: string | null },
+      {
+        lemma: string;
+        pos: string;
+        features: string | null;
+        parts: string | null;
+      },
       [string, number]
     >(
-      `SELECT e.lemma, e.pos, e.features FROM forms f JOIN entries e ON e.id = f.entry_id
+      `SELECT e.lemma, e.pos, e.features, e.principal_parts AS parts
+       FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND f.source = ?2 ORDER BY e.id`,
     )
     .all(key, FormSource.Lemma)
@@ -91,7 +133,14 @@ const seeHeadwords = (
   const spelled = exact.length > 0 ? exact : rows;
   const samePos = spelled.filter((row) => row.pos === pos);
   const heads = (samePos.length > 0 ? samePos : spelled).map(
-    (row) => headwordOf(language, row.lemma, row.pos, row.features).lemma,
+    (row) =>
+      headwordOf(
+        language,
+        row.lemma,
+        row.pos,
+        row.features,
+        row.parts === null ? [] : JSON.parse(row.parts),
+      ).lemma,
   );
   return heads.length > 0 ? [...new Set(heads)] : [word];
 };
@@ -213,7 +262,13 @@ export const presentResult = (
     const entry = result.entries[i]!;
     const segment = segmentOf.get(i);
     const lemma = spelled[i]!.lemma;
-    const head = headwordOf(language, lemma, entry.pos, entry.features);
+    const head = headwordOf(
+      language,
+      lemma,
+      entry.pos,
+      entry.features,
+      entry.principalParts,
+    );
     // A context entry stays apart from an own entry with the same headword,
     // and what a character means from the word it spells (`的` "target" in
     // compounds, and `的` "-ic", both てき). What the form is in each entry's
@@ -336,10 +391,34 @@ export const presentResult = (
 };
 
 /**
+ * A lookup of a headword as `see` writes it, with its article (`der See`) or
+ * its principal parts (`likt (lieku, liku)`): the word to look up, and the
+ * whole string its entries must show.
+ */
+export const headwordLookup = (
+  language: Language,
+  word: string,
+): { readonly word: string; readonly headword: string } | undefined =>
+  articleLookup(language, word) ?? principalPartsLookup(language, word);
+
+/** A word followed by its principal parts in brackets, for a language that has them. */
+const WITH_PARTS = /^(\S+) \([^()]+\)$/u;
+
+const principalPartsLookup = (
+  language: Language,
+  word: string,
+): { readonly word: string; readonly headword: string } | undefined => {
+  if (language.import.principalParts.length === 0) return undefined;
+  const clean = cleanWord(word);
+  const found = WITH_PARTS.exec(clean);
+  return found === null ? undefined : { word: found[1]!, headword: clean };
+};
+
+/**
  * A lookup of a headword with its article (`der See`, as `see` writes it):
  * the word after the article, and the whole string its entries must show.
  */
-export const articleLookup = (
+const articleLookup = (
   language: Language,
   word: string,
 ): { readonly word: string; readonly headword: string } | undefined => {

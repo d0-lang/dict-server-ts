@@ -1,5 +1,21 @@
 import { assert, describe, it } from "@effect/vitest";
-import { decodeLanguage, languageCodes, readLanguage } from "./language.ts";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  decodeLanguage,
+  languageCodes,
+  languageFile,
+  pairSettings,
+  readLanguage,
+  readPairLanguage,
+} from "./language.ts";
 
 describe("language records", () => {
   it("reads every language.toml", () => {
@@ -27,6 +43,7 @@ describe("language records", () => {
       historicalStages: [],
       standardPronNotes: [],
       derivedWords: [],
+      principalParts: [],
       declensions: [],
       untrustedFormTags: [],
       ownEntryForms: [],
@@ -62,6 +79,7 @@ describe("language records", () => {
       imperativeReflexives: [],
       preverbalNegation: [],
       maxGap: 1,
+      phrasePlaceholders: [],
       separableVerbs: false,
       infinitiveMarkers: [],
       clauseConjunctions: [],
@@ -81,6 +99,7 @@ describe("language records", () => {
     assert.deepStrictEqual(language.headword, {
       labels: ["Gender", "Animacy", "Aspect", "Number", "Style"],
       labelSpellings: {},
+      implied: [],
       otherSpellings: false,
     });
   });
@@ -110,5 +129,55 @@ describe("language records", () => {
       () => readLanguage("xx"),
       /known: de, es, fr, it, ja, ko, lv, pl, ru/,
     );
+  });
+
+  it("reads a pair in another target with its settings, and the record's own with the defaults", () => {
+    const lvLv = readPairLanguage("lv_lv");
+    assert.strictEqual(lvLv.target, "lv");
+    assert.strictEqual(pairSettings(lvLv).source, "tezaurs");
+    assert.strictEqual(pairSettings(lvLv).grammarFiles, false);
+    // the pair's label spellings over the record's
+    assert.strictEqual(lvLv.headword.labelSpellings.Masc, "v.");
+    assert.strictEqual(lvLv.headword.labelSpellings.PresAct, "-ošs");
+    const lvEn = readPairLanguage("lv_en");
+    assert.strictEqual(lvEn.target, "en");
+    assert.strictEqual(pairSettings(lvEn).source, "wiktionary");
+    assert.strictEqual(pairSettings(lvEn).grammarFiles, true);
+    assert.isUndefined(lvEn.headword.labelSpellings.Masc);
+    assert.strictEqual(readPairLanguage("xx_de").target, "de");
+  });
+
+  it("reads a bare code as the record's own pair, whatever its target", () => {
+    const dir = mkdtempSync(join(tmpdir(), "dict-pairs-"));
+    try {
+      mkdirSync(join(dir, "xx"));
+      writeFileSync(
+        languageFile("xx", dir),
+        'code = "xx"\nname = "Xx"\ntarget = "de"\n',
+      );
+      assert.strictEqual(readPairLanguage("xx", dir).target, "de");
+      assert.strictEqual(readPairLanguage("xx_de", dir).target, "de");
+      assert.throws(() => readPairLanguage("xx_en", dir), /no pair xx_en/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a pair the record doesn't list, and one without the importer's glosses in its language", () => {
+    assert.throws(() => readPairLanguage("lv_de"), /no pair lv_de/);
+    const dir = mkdtempSync(join(tmpdir(), "dict-pairs-"));
+    try {
+      mkdirSync(join(dir, "lv"));
+      const record = readFileSync(languageFile("lv"), "utf8");
+      const at = record.indexOf("[pairs.lv.glosses]");
+      assert.isAbove(at, 0);
+      writeFileSync(languageFile("lv", dir), record.slice(0, at));
+      assert.throws(
+        () => readPairLanguage("lv_lv", dir),
+        /pairs\.lv\.glosses has no text for "verbal noun of"/,
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

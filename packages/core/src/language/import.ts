@@ -294,6 +294,25 @@ export const Import = doc(
       ),
       [],
     ),
+    principalParts: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            pos: doc(Schema.String, "The word's part of speech, as a UD tag."),
+            features: doc(
+              Schema.Record(Schema.String, strings),
+              'Features the word has, one of the values listed for each (`{ VerbClass = ["Conj1", "Irreg"] }`).',
+            ),
+            rows: doc(
+              Schema.Array(strings),
+              "The forms, in order, each as the tags of its table row: the first form whose tags include all of them.",
+            ),
+          }),
+        ),
+        "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (lieku, liku)`, `iet (eju, gāju)`), from its table (`entries.principal_parts`). A word gets them only when it has every row.",
+      ),
+      [],
+    ),
     declensions: orDefault(
       doc(
         Schema.Array(

@@ -3,10 +3,31 @@
 # here. `text` at most 1000 characters, plain text.
 
 [m]
-text = "Masculine nouns take masculine adjectives and participles: liels galds, viņš ir bijis. Most end in -s, -š, -is or -us; a few in -a or -e (puika, bende)."
+text = "Masculine nouns take masculine adjectives and participles: liels galds, viņš ir bijis. Most end in -s, -š, -is or -us and need no label; it shows on those that don't (puika, bende, ļaudis)."
 
 [f]
-text = "Feminine nouns take feminine adjectives and participles: liela māja, viņa ir bijusi. Most end in -a or -e; a few in -s (sirds, pils)."
+text = "Feminine nouns take feminine adjectives and participles: liela māja, viņa ir bijusi. Most end in -a or -e and need no label; it shows on those that don't."
+
+["2nd decl"]
+text = "Some masculine nouns in -s decline like brālis, not like galds: akmens, akmens, akmenim, akmeni, akmenī; plural akmeņi, akmeņu, akmeņiem. The genitive singular is the nominative (akmens, ūdens, rudens), and the consonant before the ending changes in the plural (n becomes ņ). suns has suņa, sunim."
+
+["6th decl"]
+text = "Feminine nouns in -s (sirds, pils, nakts), which look like masculine ones: sirds, sirds, sirdij, sirdi, sirdī; plural sirdis, siržu, sirdīm, sirdīs. The genitive singular is the nominative, and the genitive plural changes the consonant (siržu, nakšu, piļu). They take feminine adjectives: liela sirds. A few are masculine (ļaudis)."
+
+["gen only"]
+text = "A noun used only in this genitive form, as an adjective that never changes: sešstāvu māja \"a six-storey house\", sešstāvu mājā, sešstāvu mājas. Most are compounds: sīkziedu \"small-flowered\", skujveida \"needle-shaped\"."
+
+["refl noun"]
+text = "A noun from a reflexive verb, mostly in -šanās (tikšanās \"meeting\", from tikties). It has three cases: in the singular, nominative and genitive -šanās, accusative -šanos; in the plural, nominative and accusative -šanās, genitive -šanos. Where another case is needed, a phrase is used instead: tikšanās laikā \"during the meeting\"."
+
+[indecl]
+text = "The noun never changes its ending: ar kanu, bez mohito. Mostly loanwords."
+
+["2nd conj"]
+text = "The present keeps the infinitive's vowel, with j: runāt gives es runāju, tu runā, viņš runā, mēs runājam; vērtēt gives vērtēju, vērtē. The past: runāju, runāji, runāja. Verbs in -ot are all of this conjugation; those in -āt, -ēt and -īt may be 2nd or 3rd."
+
+["3rd conj"]
+text = "The present drops the infinitive's vowel: redzēt gives es redzu, tu redzi, viņš redz; zināt gives zinu, zini, zina; lasīt gives lasu, lasi, lasa. The past keeps it: redzēju, zināju, lasīju."
 
 
 [vn]

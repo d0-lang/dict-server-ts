@@ -42,6 +42,8 @@ export type WriterContext = {
   /** Soft redirects spell the word in the other script: lemmas, wherever they point (`otherScriptTags`). */
   readonly otherScript: boolean;
   readonly naming: Naming;
+  /** The glosses are definitions, quoted whole in derived senses (`Pair.definitions`). */
+  readonly definitions: boolean;
   /** entry id -> gloss -> its derived sense */
   readonly derivedByEntry: ReadonlyMap<
     number,

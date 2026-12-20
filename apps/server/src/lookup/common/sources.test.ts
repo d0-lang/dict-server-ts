@@ -15,13 +15,22 @@ import {
 } from "./sources.ts";
 
 describe("supplement sources", () => {
+  // Every pair of a record that names the supplement, and each pair whose
+  // source it is (`lv_lv`, from Tēzaurs).
   const pairs = (supplement: Supplement) =>
     languageCodes()
       .map((code) => readLanguage(code))
-      .filter((language) => language.import.supplements.includes(supplement))
-      .map((language) => `${language.code}_${language.target}`);
+      .flatMap((language) =>
+        [language.target, ...Object.keys(language.pairs)]
+          .filter(
+            (target) =>
+              language.import.supplements.includes(supplement) ||
+              language.pairs[target]?.source === supplement,
+          )
+          .map((target) => `${language.code}_${target}`),
+      );
 
-  it("credit every language whose record names them", () => {
+  it("credit every pair that uses them", () => {
     assert.deepStrictEqual([...(JMDICT.languages ?? [])], pairs("jmdict"));
     assert.deepStrictEqual([...(KRDICT.languages ?? [])], pairs("krdict"));
     assert.deepStrictEqual([...(TEZAURS.languages ?? [])], pairs("tezaurs"));

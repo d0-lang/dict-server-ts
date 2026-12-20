@@ -1,0 +1,48 @@
+# Names of the labels every language shares, for pairs whose glosses are in
+# Latvian (`lv_lv`, `/v1/get-labels`); see `labels.en.toml`. Only those a
+# Latvian-glossed pair can show: the forms' cases. Its headword labels are
+# Latvian spellings (`pairs.<target>.labelSpellings`), named in
+# `languages/<code>/labels.lv.toml`. `name` at most 60 characters, `text` at
+# most 1000; plain text.
+
+["form:nom"]
+name = "nominatīvs"
+
+["form:gen"]
+name = "ģenitīvs"
+
+["form:dat"]
+name = "datīvs"
+
+["form:acc"]
+name = "akuzatīvs"
+
+["form:ins"]
+name = "instrumentālis"
+
+["form:loc"]
+name = "lokatīvs"
+
+["form:voc"]
+name = "vokatīvs"
+
+["form:sg"]
+name = "vienskaitlis"
+
+["form:pl"]
+name = "daudzskaitlis"
+
+["form:indeclinable"]
+name = "nelokāms"
+
+["form:plural"]
+name = "daudzskaitlis"
+
+["form:past"]
+name = "pagātne"
+
+["form:future"]
+name = "nākotne"
+
+["form:conditional"]
+name = "vēlējuma izteiksme"

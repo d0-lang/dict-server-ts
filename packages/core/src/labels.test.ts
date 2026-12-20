@@ -1,11 +1,27 @@
 import { assert, describe, it } from "@effect/vitest";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CONSTRUCTION_LABEL, readConstructions } from "./constructions.ts";
 import { FEATURE_LABELS } from "./features.ts";
-import { explainFormLabel, explainLabel, readLabels } from "./labels.ts";
-import { decodeLanguage, languageCodes, readLanguage } from "./language.ts";
+import {
+  explainFormLabel,
+  explainLabel,
+  languageLabelsFile,
+  readLabels,
+} from "./labels.ts";
+import {
+  decodeLanguage,
+  languageCodes,
+  readLanguage,
+  readPairLanguage,
+} from "./language.ts";
 
 const SINGLE = new Set(Object.values(FEATURE_LABELS));
 
@@ -112,6 +128,35 @@ describe("label explanations", () => {
     );
     assert.isUndefined(explainLabel(labels, "m/xyz"));
     assert.isUndefined(explainLabel(labels, "xyz"));
+  });
+
+  it("read a pair's own file in its target, which explains what the record's own does", () => {
+    const own = readLabels(readLanguage("lv"));
+    const pair = readPairLanguage("lv_lv");
+    const latvian = readLabels(pair);
+    assert.strictEqual(latvian["v."]?.name, "vīriešu dzimte");
+    assert.strictEqual(
+      latvian["-ošs"]?.name,
+      "darāmās kārtas tagadnes divdabis",
+    );
+    assert.match(latvian["jā-"]?.text ?? "", /^Vajadzības izteiksme/);
+    // Each label lv_en explains, as lv_lv spells it, has a Latvian text.
+    const { labelSpellings } = pair.headword;
+    const valueOf = new Map(
+      Object.entries({
+        ...FEATURE_LABELS,
+        ...readLanguage("lv").headword.labelSpellings,
+      }).map(([value, label]) => [label, value]),
+    );
+    const file = Bun.TOML.parse(
+      readFileSync(languageLabelsFile("lv"), "utf8"),
+    ) as Record<string, unknown>;
+    for (const label of Object.keys(file)) {
+      assert.isDefined(own[label], label);
+      const value = valueOf.get(label);
+      const spelled = (value && labelSpellings[value]) ?? label;
+      assert.isDefined(latvian[spelled]?.text, `${label} (${spelled})`);
+    }
   });
 
   it("rejects texts longer than the protocol allows, and labels with no name", () => {

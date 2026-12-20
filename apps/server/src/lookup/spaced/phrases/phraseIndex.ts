@@ -2,6 +2,7 @@ import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { CONSTRUCTION_SOURCE_POS } from "@dict/core/constructions";
 import type { Language } from "@dict/core/language";
 import { FormSource, type UdPos } from "@dict/core/schema";
+import { lookupKey } from "@dict/core/lookupKey";
 import { tokenize } from "../../common/tokenize.ts";
 
 /** A multi-word form of a multi-word entry, as words. */
@@ -107,34 +108,51 @@ export const phraseIndex = (
     phrase.noun &&= row.pos === "NOUN";
     byForm.set(row.form, phrase);
   }
+  const placeholders = new Set(
+    language.context.phrasePlaceholders.map(lookupKey),
+  );
   const byWord = new Map<string, Array<Phrase>>();
   const phrases: Array<Phrase> = [];
   for (const [form, { ids, verb, verbEntry, interjection, noun }] of byForm) {
     const tokens = tokenize(form, locale);
     if (tokens.length < 2) continue;
-    const phrase: Phrase = {
-      tokens: tokens.map((token) => token.key),
-      breaks: tokens.map((token) => token.breakBefore),
-      joined: tokens.map((token) => token.joinedBefore),
-      entryIds: ids,
-      verb,
-      verbEntry,
-      interjection,
-      noun,
-      order: phrases.length,
-    };
-    phrases.push(phrase);
-    for (const key of new Set(phrase.tokens)) {
-      const list = byWord.get(key);
-      if (list === undefined) byWord.set(key, [phrase]);
-      else list.push(phrase);
+    // A placeholder at either end may be left out: the word it stands for
+    // goes anywhere in the clause (`man asinis sakāpj galvā` of `asinis
+    // sakāpj galvā kādam`). In the middle it needs its word.
+    const first = placeholders.has(tokens[0]!.key) ? 1 : 0;
+    const last = placeholders.has(tokens.at(-1)!.key) ? 1 : 0;
+    const trimmed = tokens.slice(first, tokens.length - last);
+    const spellings =
+      trimmed.length === tokens.length ||
+      trimmed.length < 2 ||
+      trimmed.every((token) => placeholders.has(token.key))
+        ? [tokens]
+        : [tokens, trimmed];
+    for (const words of spellings) {
+      const phrase: Phrase = {
+        tokens: words.map((token) => token.key),
+        breaks: words.map((token) => token.breakBefore),
+        joined: words.map((token) => token.joinedBefore),
+        entryIds: ids,
+        verb,
+        verbEntry,
+        interjection,
+        noun,
+        order: phrases.length,
+      };
+      phrases.push(phrase);
+      for (const key of new Set(phrase.tokens)) {
+        const list = byWord.get(key);
+        if (list === undefined) byWord.set(key, [phrase]);
+        else list.push(phrase);
+      }
     }
   }
   const byRarest = new Map<string, Array<Phrase>>();
   const count = (word: string) => byWord.get(word)?.length ?? 0;
   for (const phrase of phrases) {
     const words = phrase.tokens.filter(
-      (word) => word !== language.context.reflexive,
+      (word) => word !== language.context.reflexive && !placeholders.has(word),
     );
     const rarest = (words.length > 0 ? words : phrase.tokens).reduce(
       (best, word) => (count(word) < count(best) ? word : best),

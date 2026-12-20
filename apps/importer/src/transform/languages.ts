@@ -1,5 +1,10 @@
 import type { FeatureName } from "@dict/core/features";
-import type { Language, Supplement } from "@dict/core/language";
+import {
+  type Language,
+  type Pair,
+  pairSettings,
+  type Supplement,
+} from "@dict/core/language";
 
 /**
  * Per-language import rules, read from `languages/<lang>/language.toml`
@@ -13,8 +18,18 @@ export type LanguageRules = {
   readonly code: string;
   /** Language name, as in the `#Polish` anchors of wiktextract links. */
   readonly name: string;
-  /** Target (gloss) language; always English for the English Wiktionary dump. */
+  /** Target (gloss) language of the pair being imported (`lv` for `lv_lv`). */
   readonly target: string;
+  /** Where the pair's entries come from (`Pair.source`). */
+  readonly source: Pair["source"];
+  /** Whether the grammar, numerals and cards files are read (`Pair.grammarFiles`). */
+  readonly grammarFiles: boolean;
+  /** Senses keep their examples (`Pair.examples`). */
+  readonly examples: boolean;
+  /** The glosses are definitions (`Pair.definitions`). */
+  readonly definitions: boolean;
+  /** The gloss of a reflexive spelled with `reflexiveSuffix`, in the target language ("reflexive of"). */
+  readonly reflexiveGloss: string;
   /**
    * Historical stages of the language. A sense, form or pronunciation is dropped
    * when its tags contain every tag of a stage. Each stage is a list because
@@ -78,6 +93,8 @@ export type LanguageRules = {
     readonly ending: string;
     readonly endings: ReadonlyArray<string>;
   }>;
+  /** Forms learned with the lemma, by the word's grammar (`likt (lieku, liku)`): see `principalPartsOf`. */
+  readonly principalParts?: Language["import"]["principalParts"];
   /** Form-gloss openings that keep an entry of their own (`passive`, `active participle`): see `isOwnEntryGloss`. */
   readonly ownEntryForms?: ReadonlyArray<string>;
   /** Words that may make up a gloss opening that only names another word's form (`Yang-vowel form of -어서`): see `languagePointerTarget`. */
@@ -178,21 +195,35 @@ export type DerivedWordRule = {
  * The import rules of a language record (`languages/<lang>/language.toml`),
  * flat, as the transform reads them.
  */
-export const importRules = (language: Language): LanguageRules => ({
-  code: language.code,
-  name: language.name,
-  target: language.target,
-  ...language.import,
-  optionalLetters: language.optionalLetters,
-  declinedEndings: language.declinedEndings,
-  articles: language.headword.articles,
-  reflexiveParticles: language.context.reflexiveParticles,
-  analyzed: language.context.analyzer !== undefined,
-  formGrammar: language.formGrammar,
-  wordCompounds:
-    language.compounds !== undefined &&
-    language.compounds.stemEndings === undefined,
-});
+export const importRules = (language: Language): LanguageRules => {
+  const pair = pairSettings(language);
+  const gloss = (english: string) => pair.glosses[english] ?? english;
+  return {
+    code: language.code,
+    name: language.name,
+    target: language.target,
+    source: pair.source,
+    grammarFiles: pair.grammarFiles,
+    examples: pair.examples,
+    definitions: pair.definitions,
+    reflexiveGloss: gloss("reflexive of"),
+    ...language.import,
+    derivedWords: language.import.derivedWords.map((rule) => ({
+      ...rule,
+      gloss: gloss(rule.gloss),
+    })),
+
+    optionalLetters: language.optionalLetters,
+    declinedEndings: language.declinedEndings,
+    articles: language.headword.articles,
+    reflexiveParticles: language.context.reflexiveParticles,
+    analyzed: language.context.analyzer !== undefined,
+    formGrammar: language.formGrammar,
+    wordCompounds:
+      language.compounds !== undefined &&
+      language.compounds.stemEndings === undefined,
+  };
+};
 
 export const languagePair = (rules: LanguageRules): string =>
   `${rules.code}_${rules.target}`;

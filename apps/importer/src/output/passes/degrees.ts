@@ -18,14 +18,24 @@ import type { WriterContext } from "./context.ts";
 export const settleDegreeEntries = ({
   sqlite,
   counts,
-  insertSense,
   addPages,
   degreeFormsByEntry,
 }: WriterContext) => {
+  // A sense moves whole, its examples and other parts of speech with it.
   const sensesOf = sqlite.query<
-    { glosses: string; see: string | null },
+    {
+      glosses: string;
+      see: string | null;
+      examples: string | null;
+      also_pos: string | null;
+    },
     [number]
-  >("SELECT glosses, see FROM senses WHERE entry_id = ? ORDER BY idx");
+  >(
+    "SELECT glosses, see, examples, also_pos FROM senses WHERE entry_id = ? ORDER BY idx",
+  );
+  const insertSense = sqlite.prepare(
+    "INSERT INTO senses (entry_id, idx, glosses, see, examples, also_pos) VALUES (?, ?, ?, ?, ?, ?)",
+  );
   const headOf = sqlite.query<
     { lemma: string; pos: string; pages: string | null },
     [number]
@@ -80,7 +90,14 @@ export const settleDegreeEntries = ({
         if (ordered.some((row, i) => row !== rows[i])) {
           deleteSenses.run(id);
           ordered.forEach((row, idx) =>
-            insertSense.run(id, idx, row.glosses, row.see),
+            insertSense.run(
+              id,
+              idx,
+              row.glosses,
+              row.see,
+              row.examples,
+              row.also_pos,
+            ),
           );
         }
         continue;
@@ -122,7 +139,14 @@ export const settleDegreeEntries = ({
       if (other === undefined) continue;
       let idx = nextIdx.get(other.id)!.n;
       for (const row of senses) {
-        insertSense.run(other.id, idx++, row.glosses, row.see);
+        insertSense.run(
+          other.id,
+          idx++,
+          row.glosses,
+          row.see,
+          row.examples,
+          row.also_pos,
+        );
         counts.senses++;
       }
       if (head.pages !== null) addPages(other.id, JSON.parse(head.pages));

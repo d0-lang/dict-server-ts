@@ -23,7 +23,10 @@ import { headwordOf } from "./headword.ts";
  * string its lookups can show, and no others. Which those are depends on the
  * dictionary (the grammar its entries have, `m/f` included) and the language
  * (German shows gender as the article, so `de_en` has no `m`), so they are
- * read from the file, as `headwordOf` would show them. A label with no
+ * read from the file, as `headwordOf` would show them. Lemmas aren't read:
+ * as `-`, which ends in none of `headword.implied`'s endings, an entry shows
+ * the labels its ending would hide too (`2nd decl` of `brālis`), which are
+ * explained then though no headword shows them. A label with no
  * explanation is left out; the client shows it as it always did.
  */
 export const pairLabels = (

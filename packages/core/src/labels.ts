@@ -11,7 +11,9 @@ import { LANGUAGES_DIR, type Language } from "./language.ts";
  * - `languages/labels.<target>.toml`: a name for each label every language
  *   shares (`m`, `anim`, `pf`), in that target language;
  * - `languages/<code>/labels.toml`: the language's own longer texts, and any
- *   name it says differently. A key there may give only `text`.
+ *   name it says differently, in its record's `target`; a pair in another
+ *   target (`pairs`) has them in `labels.<target>.toml` beside it (`lv_lv`:
+ *   `languages/lv/labels.lv.toml`). A key there may give only `text`.
  *
  * Each file is a table per label string, as an entry's `labels` shows it
  * (`[pf]`, `["impf/pf"]`).
@@ -45,8 +47,17 @@ export type Labels = Readonly<Record<string, LabelExplanation>>;
 export const defaultLabelsFile = (target: string, dir = LANGUAGES_DIR) =>
   join(dir, `labels.${target}.toml`);
 
-export const languageLabelsFile = (code: string, dir = LANGUAGES_DIR) =>
-  join(dir, code, "labels.toml");
+/** The language's own labels file for `target`, `undefined` for its record's own (`labels.toml`). */
+export const languageLabelsFile = (
+  code: string,
+  dir = LANGUAGES_DIR,
+  target?: string,
+) =>
+  join(
+    dir,
+    code,
+    target === undefined ? "labels.toml" : `labels.${target}.toml`,
+  );
 
 const readToml = <S extends Schema.Top & { readonly DecodingServices: never }>(
   schema: S,
@@ -75,13 +86,18 @@ export const readLabels = (language: Language, dir = LANGUAGES_DIR): Labels => {
     DefaultsFile,
     defaultLabelsFile(language.target, dir),
   );
-  const own = readToml(LanguageFile, languageLabelsFile(language.code, dir));
+  const ownFile = languageLabelsFile(
+    language.code,
+    dir,
+    language.target in language.pairs ? language.target : undefined,
+  );
+  const own = readToml(LanguageFile, ownFile);
   const labels: Record<string, LabelExplanation> = { ...defaults };
   for (const [label, entry] of Object.entries(own ?? {})) {
     const name = entry.name ?? defaults?.[label]?.name;
     if (name === undefined) {
       throw new Error(
-        `${languageLabelsFile(language.code, dir)}: "${label}" has no name, and ${defaultLabelsFile(language.target, dir)} has none either`,
+        `${ownFile}: "${label}" has no name, and ${defaultLabelsFile(language.target, dir)} has none either`,
       );
     }
     const text = entry.text ?? defaults?.[label]?.text;

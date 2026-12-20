@@ -127,6 +127,10 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
   const insertEntry = sqlite.prepare(
     "INSERT INTO entries (id, lemma, pos, source_pos, etymology, case_class, features, pages) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
   );
+  // The first line of an entry that has them gives its principal parts.
+  const setPrincipalParts = sqlite.prepare(
+    "UPDATE entries SET principal_parts = ? WHERE id = ? AND principal_parts IS NULL",
+  );
   const selectPages = sqlite.query<{ pages: string | null }, [number]>(
     "SELECT pages FROM entries WHERE id = ?",
   );
@@ -145,7 +149,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     "INSERT INTO senses (entry_id, idx, glosses, see) VALUES (?, ?, ?, ?)",
   );
   const insertSourceSense = sqlite.prepare(
-    "INSERT INTO senses (entry_id, idx, glosses, see, also_pos) VALUES (?, ?, ?, ?, ?)",
+    "INSERT INTO senses (entry_id, idx, glosses, see, also_pos, examples) VALUES (?, ?, ?, ?, ?, ?)",
   );
   const updateAlsoPos = sqlite.prepare(
     "UPDATE senses SET also_pos = ? WHERE entry_id = ? AND idx = ?",
@@ -336,10 +340,13 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
         addPages(state.id, [entry.page]);
       }
     }
+    if (entry.principalParts !== undefined) {
+      setPrincipalParts.run(JSON.stringify(entry.principalParts), state.id);
+    }
     for (const form of entry.scriptForms ?? []) {
       insertForm.run(form, state.id, FormSource.Lemma);
     }
-    for (const { glosses, see, alsoPos = [] } of entry.senses) {
+    for (const { glosses, see, alsoPos = [], examples = [] } of entry.senses) {
       const k = glosses.join("\u0000");
       // A sense written already keeps the other parts of speech this line
       // gives it too, whichever line came first.
@@ -358,6 +365,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
         JSON.stringify(glosses),
         see.length > 0 ? JSON.stringify(see) : null,
         alsoPosColumn(alsoPos),
+        examples.length > 0 ? JSON.stringify(examples) : null,
       );
       state.glosses.set(k, { idx: state.glosses.size, alsoPos });
       counts.senses++;

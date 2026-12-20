@@ -168,6 +168,39 @@ type Link = { readonly lemma: string; readonly headword: string };
  * the whole sense when none do, so a base the opening doesn't name isn't
  * linked.
  */
+/** The longest a second definition may make `leadingDefinitions`' text. */
+const MAX_DEFINITIONS_LENGTH = 160;
+
+/**
+ * What a derived sense says its base means where the glosses are
+ * definitions (`Pair.definitions`): sentences (`tāds, kas pārvietojoties spēj
+ * veikt lielu attālumu`) that short parts would cut to nothing. The base's
+ * first definition whole, without its labels, and the second where both fit
+ * in `MAX_DEFINITIONS_LENGTH`.
+ */
+export const leadingDefinitions = (
+  definitions: ReadonlyArray<string>,
+): string => {
+  const texts = [
+    ...new Set(
+      definitions
+        .map((text) =>
+          text
+            .replace(/^\([^()]*\)\s*/, "")
+            .trim()
+            .replace(/[.;:]$/, ""),
+        )
+        .filter((text) => text !== ""),
+    ),
+  ];
+  const [first, second] = texts;
+  if (first === undefined) return "";
+  return second !== undefined &&
+    first.length + second.length + 2 <= MAX_DEFINITIONS_LENGTH
+    ? `${first}; ${second}`
+    : first;
+};
+
 export const nameBase = (
   opening: string,
   { lemma, headword }: Link,
@@ -223,10 +256,10 @@ const NONE: Meanings = { meanings: [], from: [] };
 export const copyDerivedMeanings = ({
   sqlite,
   counts,
-  insertSense,
   addPages,
   derivedByEntry,
   naming,
+  definitions,
 }: WriterContext) => {
   const entriesOf = sqlite.query<{ id: number; source_pos: string }, [string]>(
     `SELECT e.id, e.source_pos FROM lemma_rows f JOIN entries e ON e.id = f.entry_id
@@ -243,16 +276,36 @@ export const copyDerivedMeanings = ({
        AND (e.lemma LIKE ?1 || ' %' OR e.lemma LIKE '% ' || ?1)
      ORDER BY e.id`,
   );
-  const sensesOf = (id: number) =>
+  // A rewritten sense keeps its examples and other parts of speech.
+  type Row = {
+    glosses: Array<string>;
+    see: string | null;
+    examples: string | null;
+    alsoPos: string | null;
+  };
+  const sensesOf = (id: number): Array<Row> =>
     sqlite
-      .query<{ glosses: string; see: string | null }, [number]>(
-        "SELECT glosses, see FROM senses WHERE entry_id = ? ORDER BY idx",
+      .query<
+        {
+          glosses: string;
+          see: string | null;
+          examples: string | null;
+          also_pos: string | null;
+        },
+        [number]
+      >(
+        "SELECT glosses, see, examples, also_pos FROM senses WHERE entry_id = ? ORDER BY idx",
       )
       .all(id)
       .map((row) => ({
         glosses: JSON.parse(row.glosses) as Array<string>,
         see: row.see,
+        examples: row.examples,
+        alsoPos: row.also_pos,
       }));
+  const insertSense = sqlite.prepare(
+    "INSERT INTO senses (entry_id, idx, glosses, see, examples, also_pos) VALUES (?, ?, ?, ?, ?, ?)",
+  );
   const headOf = sqlite.query<
     { lemma: string; pos: string; features: string | null },
     [number]
@@ -303,9 +356,9 @@ export const copyDerivedMeanings = ({
       const meanings = group.flatMap((entry) => {
         const own = sensesOf(entry.id).flatMap(({ glosses }) => {
           if (derivedByEntry.get(entry.id)?.has(glosses[0]!)) return [];
-          const meaning = glosses
-            .filter((gloss) => !isPointerGloss(gloss))
-            .join("; ");
+          const kept = glosses.filter((gloss) => !isPointerGloss(gloss));
+          // A definition is a sentence: the group's first is its meaning.
+          const meaning = definitions ? (kept[0] ?? "") : kept.join("; ");
           return meaning === "" ? [] : [meaning];
         });
         if (own.length > 0) from.push(entry.id);
@@ -346,7 +399,12 @@ export const copyDerivedMeanings = ({
       }
       counts.derivedCopied++;
       if (sense.style === "same") {
-        return meanings.map((meaning) => ({ glosses: [meaning], see: null }));
+        return meanings.map((meaning, i): Row => ({
+          glosses: [meaning],
+          see: null,
+          examples: i === 0 ? row.examples : null,
+          alsoPos: i === 0 ? row.alsoPos : null,
+        }));
       }
       // One sense: the opening once, then a little of what the base means.
       // The base is a link for the rest.
@@ -362,10 +420,11 @@ export const copyDerivedMeanings = ({
       }
       return [
         {
+          ...row,
           glosses: [
             AGENT_NOUN.test(opening)
               ? opening
-              : `${opening}: ${briefMeanings(meanings)}`,
+              : `${opening}: ${definitions ? leadingDefinitions(meanings) : briefMeanings(meanings)}`,
           ],
           // Not the row's own: subsense synonyms the brief text leaves out.
           see: see.length > 0 ? JSON.stringify(see) : null,
@@ -411,8 +470,15 @@ export const copyDerivedMeanings = ({
         [...from].flatMap((id) => basePages.get(id) ?? []),
       );
       counts.senses -= deleteSenses.run(entryId).changes;
-      rows.forEach(({ glosses, see }, idx) => {
-        insertSense.run(entryId, idx, JSON.stringify(glosses), see);
+      rows.forEach(({ glosses, see, examples, alsoPos }, idx) => {
+        insertSense.run(
+          entryId,
+          idx,
+          JSON.stringify(glosses),
+          see,
+          examples,
+          alsoPos,
+        );
         counts.senses++;
       });
     }

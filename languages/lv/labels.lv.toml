@@ -1,0 +1,102 @@
+# What Latvian's labels mean, in Latvian, for `lv_lv` (`/v1/get-labels`),
+# under the Latvian spellings `[pairs.lv.labelSpellings]` gives them; the
+# English texts for `lv_en` are in `labels.toml`. `name` at most 60
+# characters, `text` at most 1000; plain text.
+
+["v."]
+name = "vīriešu dzimte"
+text = "Vīriešu dzimtes lietvārdam ir vīriešu dzimtes īpašības vārdi un divdabji: liels galds, viņš ir bijis. Parasti tas beidzas ar -s, -š, -is vai -us, un tad dzimti neraksta; to raksta tiem, kas beidzas citādi (puika, bende, ļaudis)."
+
+["s."]
+name = "sieviešu dzimte"
+text = "Sieviešu dzimtes lietvārdam ir sieviešu dzimtes īpašības vārdi un divdabji: liela māja, viņa ir bijusi. Parasti tas beidzas ar -a vai -e, un tad dzimti neraksta; to raksta tiem, kas beidzas citādi."
+
+["dsk."]
+name = "tikai daudzskaitlī"
+text = "Lietvārdam nav vienskaitļa: arī tad, ja tas nosauc vienu lietu, tam ir daudzskaitļa īpašības vārdi un darbības vārdi (durvis ir atvērtas)."
+
+["1. dekl."]
+name = "1. deklinācija"
+
+["2. dekl."]
+name = "2. deklinācija"
+text = "Daži vīriešu dzimtes lietvārdi ar -s locās kā brālis, nevis kā galds: akmens, akmens, akmenim, akmeni, akmenī; daudzskaitlī akmeņi, akmeņu, akmeņiem. Vienskaitļa ģenitīvs ir tāds pats kā nominatīvs (akmens, ūdens, rudens), un daudzskaitlī līdzskanis mijas (n → ņ). suns: suņa, sunim."
+
+["3. dekl."]
+name = "3. deklinācija"
+
+["4. dekl."]
+name = "4. deklinācija"
+
+["5. dekl."]
+name = "5. deklinācija"
+
+["6. dekl."]
+name = "6. deklinācija"
+text = "Sieviešu dzimtes lietvārdi ar -s (sirds, pils, nakts), kas izskatās kā vīriešu dzimtes: sirds, sirds, sirdij, sirdi, sirdī; daudzskaitlī sirdis, siržu, sirdīm, sirdīs. Vienskaitļa ģenitīvs ir tāds pats kā nominatīvs, un daudzskaitļa ģenitīvā līdzskanis mijas (siržu, nakšu, piļu). Daži ir vīriešu dzimtē (ļaudis)."
+
+["ģen."]
+name = "ģenitīvenis"
+text = "Lietvārds, ko lieto tikai šajā ģenitīva formā, kā īpašības vārdu, kas nemainās: sešstāvu māja, sešstāvu mājā, sešstāvu mājas. Lielākoties salikteņi: sīkziedu, skujveida."
+
+["atgr."]
+name = "atgriezeniskais lietvārds"
+text = "Lietvārds no atgriezeniska darbības vārda, parasti ar -šanās (tikšanās no tikties). Tam ir trīs locījumi: vienskaitlī nominatīvs un ģenitīvs -šanās, akuzatīvs -šanos; daudzskaitlī nominatīvs un akuzatīvs -šanās, ģenitīvs -šanos. Citu locījumu vietā lieto vārdu savienojumu: tikšanās laikā."
+
+["nelok."]
+name = "nelokāms lietvārds"
+text = "Lietvārds, kam galotne nemainās: ar kanu, bez mohito. Lielākoties aizguvumi."
+
+["1. konj."]
+name = "1. konjugācija"
+
+["2. konj."]
+name = "2. konjugācija"
+text = "Tagadnē paliek nenoteiksmes patskanis ar j: runāt → es runāju, tu runā, viņš runā, mēs runājam; vērtēt → vērtēju, vērtē. Pagātnē: runāju, runāji, runāja. Visi darbības vārdi ar -ot ir 2. konjugācijā; tie ar -āt, -ēt un -īt var būt 2. vai 3. konjugācijā."
+
+["3. konj."]
+name = "3. konjugācija"
+text = "Tagadnē nenoteiksmes patskanis izkrīt: redzēt → es redzu, tu redzi, viņš redz; zināt → zinu, zini, zina; lasīt → lasu, lasi, lasa. Pagātnē tas paliek: redzēju, zināju, lasīju."
+
+["nekārtns"]
+name = "nekārtns darbības vārds"
+
+["-šana"]
+name = "lietvārds, kas nosauc darbību"
+text = "Lietvārds, kas nosauc darbību: runāt → runāšana, ierasties → ierašanās. -šana locās kā sieviešu dzimtes lietvārds ar -a (runāšanas, runāšanu, runāšanā); -šanās, no darbības vārda ar -ties, ir tikai dažas formas (-šanās, -šanos). Tas, uz ko darbība vērsta, ir ģenitīvā: grāmatas lasīšana."
+
+["-ošs"]
+name = "darāmās kārtas tagadnes divdabis"
+text = "Kas dara vai notiek tagad: runājošs cilvēks, augoša ekonomika. Locās kā īpašības vārds (runājošā, runājošie)."
+
+["-ams"]
+name = "ciešamās kārtas tagadnes divdabis"
+text = "Ko dara, ko var vai vajag darīt: lasāma grāmata, ēdamas sēnes. Dažiem darbības vārdiem -āms (darāms). Locās kā īpašības vārds."
+
+["-ts"]
+name = "ciešamās kārtas pagātnes divdabis"
+text = "Kas izdarīts: uzrakstīta vēstule. Ar tikt tas veido ciešamo kārtu (tika uzcelts), ar būt – pabeigtu stāvokli (ir izdarīts). Locās kā īpašības vārds."
+
+["-is"]
+name = "darāmās kārtas pagātnes divdabis"
+text = "Kas ir izdarījis: atbraukušais viesis. Ar būt tas veido saliktos laikus: esmu bijis, ir noticis. Sieviešu dzimtē -usi, daudzskaitlī -uši, -ušas."
+
+["-dams"]
+name = "daļēji lokāmais divdabis"
+text = "Darbība, ko teikuma priekšmets dara reizē ar citu: viņš gāja dziedādams. Saskaņojas ar teikuma priekšmetu: -dama sievietei, daudzskaitlī -dami, -damas."
+
+["-ot"]
+name = "nelokāmais divdabis"
+text = "Darbība, kas notiek reizē ar citu, vai tas, ar ko ko panāk: ejot mājās, izmantojot blenderi. Arī tas, ko kāds esot darījis (atstāstījuma izteiksme): viņš esot slims."
+
+["-tājs"]
+name = "darītāja vārds"
+text = "Kas to dara: uzvarēt → uzvarētājs, skatīties → skatītājs. Sievietei -tāja (skatītāja)."
+
+["dem."]
+name = "pamazināmais vārds"
+text = "Pamazināmais vārds: kaut kas mazs, vai teikts ar mīlestību. zupa → zupiņa, upe → upīte, brālis → brālītis, galds → galdiņš. Bieži sarunvalodā un runājot ar bērniem, kur tas mēdz nozīmēt to pašu, ko pamatvārds, tikai sirsnīgāk. Izskaņas -iņš, -iņa, -ītis, -īte."
+
+["jā-"]
+name = "vajadzības izteiksme"
+text = "Vajadzības izteiksme: jā + darbības vārda tagadnes 3. persona nozīmē, ka kas jādara, un tā nemainās. Tas, kam jādara, ir datīvā, un laiku rāda būt forma: man ir jāstrādā, man bija jāstrādā, man būs jāstrādā, man nav jāstrādā. Sarunvalodā ir bieži izlaiž (man jāstrādā). Tas, kas jādara, ir nominatīvā: man ir jāraksta vēstule."

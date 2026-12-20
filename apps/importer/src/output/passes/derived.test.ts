@@ -1,5 +1,29 @@
 import { describe, expect, it } from "@effect/vitest";
-import { briefMeanings, nameBase, pickLink } from "./derived.ts";
+import {
+  briefMeanings,
+  leadingDefinitions,
+  nameBase,
+  pickLink,
+} from "./derived.ts";
+
+describe("leadingDefinitions", () => {
+  it("quotes the first definition whole, and the second where both fit", () => {
+    expect(
+      leadingDefinitions([
+        "tāds, kas pārvietojoties spēj veikt lielu attālumu samērā īsā laika sprīdī",
+        "tāds, kas darbojas bez traucējumiem, bez kavēšanās (par ierīcēm)",
+      ]),
+    ).toBe(
+      "tāds, kas pārvietojoties spēj veikt lielu attālumu samērā īsā laika sprīdī; tāds, kas darbojas bez traucējumiem, bez kavēšanās (par ierīcēm)",
+    );
+    expect(
+      leadingDefinitions([
+        "(pareti) mazliet uztūkt, rodoties zemādas sastrutojumam.",
+        "Celtne dzīvošanai, kurā ir vairāki stāvi, dzīvokļi, telpas, kāpnes un pagrabs un kas paredzēta ilgstošai uzturēšanās vietai cilvēkiem",
+      ]),
+    ).toBe("mazliet uztūkt, rodoties zemādas sastrutojumam");
+  });
+});
 
 describe("briefMeanings", () => {
   it("takes up to three short meanings", () => {

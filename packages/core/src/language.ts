@@ -7,6 +7,7 @@ import { doc, LetterPair, orDefault, strings } from "./language/fields.ts";
 import { FormGrammar } from "./language/formGrammar.ts";
 import { Headword } from "./language/headword.ts";
 import { Import } from "./language/import.ts";
+import { Pair } from "./language/pairs.ts";
 
 /**
  * A language's settings, from `languages/<code>/language.toml`: what the
@@ -22,6 +23,7 @@ import { Import } from "./language/import.ts";
  */
 
 export { type Supplement, supplementFile } from "./language/import.ts";
+export { type Pair, PAIR_SOURCES, pairSourceFile } from "./language/pairs.ts";
 
 export const Language = doc(
   Schema.Struct({
@@ -35,7 +37,7 @@ export const Language = doc(
     ),
     target: doc(
       Schema.String,
-      "Target (gloss) language; always `en` for the English Wiktionary dump.",
+      "Target (gloss) language of the record's own pair; always `en` for the English Wiktionary dump. `pairs` adds others.",
     ),
     optionalLetters: orDefault(
       doc(
@@ -98,6 +100,13 @@ export const Language = doc(
     compounds: Schema.optionalKey(Compounds),
     headword: orDefault(Headword, {}),
     formGrammar: Schema.optionalKey(FormGrammar),
+    pairs: orDefault(
+      doc(
+        Schema.Record(Schema.String, Pair),
+        "Dictionaries of the language in other target languages, by the target's code (`[pairs.lv]` is `lv_lv`).",
+      ),
+      {},
+    ),
   }),
   "A language record, languages/<code>/language.toml. Every key but code, name and target may be left out.",
 );
@@ -176,19 +185,72 @@ export const loadLanguage = (
           }),
   });
 
+/** The settings of a pair that `pairs` doesn't list: the record's own. */
+const OWN_PAIR: Pair = Schema.decodeUnknownSync(Pair)({});
+
 /**
- * The source language of a pair (`ru_en` -> `ru`): its record, or every
- * default when it has none, so a server can serve a pair before anyone
- * writes its record. Throws a `LanguageError` when the record is invalid.
+ * The settings of the pair a language was read for (`readPairLanguage`):
+ * its `pairs` entry, or the record's own pair's.
+ */
+export const pairSettings = (language: Language): Pair =>
+  language.pairs[language.target] ?? OWN_PAIR;
+
+/**
+ * The glosses the importer writes in English (`Pair.glosses`): each
+ * `derivedWords` rule's, and "reflexive of" with `reflexiveSuffix`.
+ */
+export const englishGlosses = (language: Language): ReadonlyArray<string> => [
+  ...new Set([
+    ...language.import.derivedWords.map((rule) => rule.gloss),
+    ...(language.import.reflexiveSuffix === undefined ? [] : ["reflexive of"]),
+  ]),
+];
+
+/**
+ * The source language of a pair (`ru_en` -> `ru`): its record, with the
+ * pair's target, or every default when it has none, so a server can serve a
+ * pair before anyone writes its record. A target other than the record's
+ * own must be one of its `pairs`, which gives the importer's glosses in it.
+ * Throws a `LanguageError` when the record is invalid or has no such pair.
  */
 export const readPairLanguage = (
   pair: string,
   dir = LANGUAGES_DIR,
 ): Language => {
-  const [code = pair, target = "en"] = pair.split("_");
-  return existsSync(languageFile(code, dir))
-    ? readLanguage(code, dir)
-    : decodeLanguage({ code, name: code, target });
+  const [code = pair, asked] = pair.split("_");
+  if (!existsSync(languageFile(code, dir))) {
+    return decodeLanguage({ code, name: code, target: asked ?? "en" });
+  }
+  const language = readLanguage(code, dir);
+  const target = asked ?? language.target;
+  if (target === language.target) return language;
+  const settings = language.pairs[target];
+  if (settings === undefined) {
+    throw new LanguageError({
+      file: languageFile(code, dir),
+      message: `no pair ${pair}: target is "${language.target}", and pairs has ${Object.keys(language.pairs).join(", ") || "none"}`,
+    });
+  }
+  const missing = englishGlosses(language).filter(
+    (gloss) => settings.glosses[gloss] === undefined,
+  );
+  if (target !== "en" && missing.length > 0) {
+    throw new LanguageError({
+      file: languageFile(code, dir),
+      message: `pairs.${target}.glosses has no text for ${missing.map((gloss) => `"${gloss}"`).join(", ")}`,
+    });
+  }
+  return {
+    ...language,
+    target,
+    headword: {
+      ...language.headword,
+      labelSpellings: {
+        ...language.headword.labelSpellings,
+        ...settings.labelSpellings,
+      },
+    },
+  };
 };
 
 /** `readPairLanguage` as an Effect. */

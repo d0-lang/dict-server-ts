@@ -39,6 +39,8 @@ env:
   FREQUENCY_WORDS_URL: https://raw.githubusercontent.com/hermitdave/FrequencyWords/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018
   # Tēzaurs' word forms, pinned to an edition (Summer 2026): a newer one is a new URL.
   TEZAURS_URL: https://repository.clarin.lv/repository/xmlui/bitstream/handle/20.500.12574/160/tezaurs_2026_3_wordforms_tei.xml.zip
+  # Tēzaurs' dictionary, the same edition: lv_lv's entries.
+  TEZAURS_DICTIONARY_URL: https://repository.clarin.lv/repository/xmlui/bitstream/handle/20.500.12574/160/tezaurs_2026_3_tei.xml.zip
 
 jobs:
   check:
@@ -54,6 +56,7 @@ jobs:
       jmdict_missing: ${{ steps.dump.outputs.jmdict_missing }}
       krdict_missing: ${{ steps.dump.outputs.krdict_missing }}
       tezaurs_missing: ${{ steps.dump.outputs.tezaurs_missing }}
+      tezaurs_dictionary_missing: ${{ steps.dump.outputs.tezaurs_dictionary_missing }}
       counts_missing: ${{ steps.dump.outputs.counts_missing }}
       run: ${{ steps.dump.outputs.run }}
       languages: ${{ steps.languages.outputs.languages }}
@@ -91,6 +94,7 @@ jobs:
           jmdict_missing=true
           krdict_missing=true
           tezaurs_missing=true
+          tezaurs_dictionary_missing=true
           counts_missing=$COUNTS
           if release=$(gh release view "$snapshot" --repo "$GITHUB_REPOSITORY" --json body,assets 2>/dev/null); then
             if ! printf '%s' "$release" | jq -r .body | grep -qF "$etag"; then
@@ -116,11 +120,14 @@ jobs:
             if jq -e 'index("tezaurs_wordforms_tei.xml.zip")' <<< "$listed" > /dev/null && jq -e 'index("tezaurs_wordforms_tei.xml.zip")' <<< "$assets" > /dev/null; then
               tezaurs_missing=false
             fi
+            if jq -e 'index("tezaurs_tei.xml.zip")' <<< "$listed" > /dev/null && jq -e 'index("tezaurs_tei.xml.zip")' <<< "$assets" > /dev/null; then
+              tezaurs_dictionary_missing=false
+            fi
             counts_missing=$(jq -nc --argjson want "$COUNTS" --argjson listed "$listed" --argjson assets "$assets" \
               '$want - ($listed - ($listed - $assets))')
           fi
           run=true
-          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$krdict_missing" = false ] && [ "$tezaurs_missing" = false ] && [ "$counts_missing" = "[]" ] && [ "$COMPARE" != true ]; then run=false; fi
+          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$krdict_missing" = false ] && [ "$tezaurs_missing" = false ] && [ "$tezaurs_dictionary_missing" = false ] && [ "$counts_missing" = "[]" ] && [ "$COMPARE" != true ]; then run=false; fi
           {
             echo "snapshot=$snapshot"
             echo "etag=$etag"
@@ -130,17 +137,18 @@ jobs:
             echo "jmdict_missing=$jmdict_missing"
             echo "krdict_missing=$krdict_missing"
             echo "tezaurs_missing=$tezaurs_missing"
+            echo "tezaurs_dictionary_missing=$tezaurs_dictionary_missing"
             echo "counts_missing=$counts_missing"
             echo "run=$run"
           } >> "$GITHUB_OUTPUT"
-          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, KRDict missing: $krdict_missing, Tēzaurs missing: $tezaurs_missing, word counts missing: $counts_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
+          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, KRDict missing: $krdict_missing, Tēzaurs missing: $tezaurs_missing, Tēzaurs dictionary missing: $tezaurs_dictionary_missing, word counts missing: $counts_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
 
   # Downloads the dump once, keeps each language's lines and stores them as the snapshot, with
   # the supplements, or adds the languages or the supplements it lacks to a snapshot already
   # stored from the same dump.
   snapshot:
     needs: check
-    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true' || needs.check.outputs.krdict_missing == 'true' || needs.check.outputs.tezaurs_missing == 'true' || needs.check.outputs.counts_missing != '[]')
+    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true' || needs.check.outputs.krdict_missing == 'true' || needs.check.outputs.tezaurs_missing == 'true' || needs.check.outputs.tezaurs_dictionary_missing == 'true' || needs.check.outputs.counts_missing != '[]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -153,6 +161,7 @@ jobs:
       JMDICT_MISSING: ${{ needs.check.outputs.jmdict_missing }}
       KRDICT_MISSING: ${{ needs.check.outputs.krdict_missing }}
       TEZAURS_MISSING: ${{ needs.check.outputs.tezaurs_missing }}
+      TEZAURS_DICTIONARY_MISSING: ${{ needs.check.outputs.tezaurs_dictionary_missing }}
       COUNTS_MISSING: ${{ needs.check.outputs.counts_missing }}
     steps:
       - uses: actions/checkout@v4
@@ -240,6 +249,26 @@ jobs:
             exit 1
           fi
           echo "- Tēzaurs (\`tezaurs_wordforms_tei.xml.zip\`): the word forms of Tēzaurs.lv, the Dictionary and Thesaurus of Latvian by the AI Lab of the University of Latvia's IMCS (\`$name\`), from $TEZAURS_URL, under CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0/), as its [repository page](https://repository.clarin.lv/repository/xmlui/handle/20.500.12574/160) states)" >> "$RUNNER_TEMP/supplements.md"
+      # As JMdict: without it only lv_lv fails to import.
+      - name: Download Tēzaurs' dictionary
+        if: env.TEZAURS_DICTIONARY_MISSING == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/snapshot"
+          file="$RUNNER_TEMP/snapshot/tezaurs_tei.xml.zip"
+          if ! curl -fL --retry 5 --retry-all-errors -o "$file" "$TEZAURS_DICTIONARY_URL"; then
+            rm -f "$file"
+            echo "::error::could not download $TEZAURS_DICTIONARY_URL"
+            exit 1
+          fi
+          # A zip without the dictionary file is no Tēzaurs (the import checks it too).
+          name=$({ unzip -Z1 "$file" || true; } | grep -v '_wordforms_tei\.xml$' | grep -m 1 '_tei\.xml$' || true)
+          if [ -z "$name" ]; then
+            rm -f "$file"
+            echo "::error::$TEZAURS_DICTIONARY_URL has no *_tei.xml file"
+            exit 1
+          fi
+          echo "- Tēzaurs (\`tezaurs_tei.xml.zip\`): the dictionary of Tēzaurs.lv, the Dictionary and Thesaurus of Latvian by the AI Lab of the University of Latvia's IMCS (\`$name\`), from $TEZAURS_DICTIONARY_URL, under CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0/), as its [repository page](https://repository.clarin.lv/repository/xmlui/handle/20.500.12574/160) states)" >> "$RUNNER_TEMP/supplements.md"
       # As JMdict: without them only the languages that read them fail to import.
       - name: Download word counts
         if: env.COUNTS_MISSING != '[]'

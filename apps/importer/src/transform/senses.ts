@@ -14,6 +14,7 @@ import {
   type SkippedSenseReason,
 } from "./rules.ts";
 import type { WiktextractSense } from "../source/wiktextract.ts";
+import type { SenseExample } from "@dict/core/schema";
 import type { ImportSense } from "./types.ts";
 import { isHistorical, isLaterVariety } from "./languages.ts";
 import { isKeptWhenAlone, seeTargets } from "./rules.ts";
@@ -138,27 +139,59 @@ const labelled = (
 
 /** Senses being built, merged by their top parent in first-seen order. */
 const makeSenseGroups = () => {
-  const groups = new Map<string, { glosses: Set<string>; see: Set<string> }>();
+  const groups = new Map<
+    string,
+    { glosses: Set<string>; see: Set<string>; examples: Array<SenseExample> }
+  >();
   return {
     groups,
-    add: (path: ReadonlyArray<string>, see: ReadonlyArray<string> = []) => {
+    /** `examples` go to the group, parent's first, until it has `MAX_EXAMPLES`. */
+    add: (
+      path: ReadonlyArray<string>,
+      see: ReadonlyArray<string> = [],
+      examples: ReadonlyArray<SenseExample> = [],
+    ) => {
       const head = path[0];
       if (head === undefined) return;
       const group = groups.get(head) ?? {
         glosses: new Set([head]),
         see: new Set<string>(),
+        examples: [],
       };
       groups.set(head, group);
       path.forEach((gloss) => group.glosses.add(gloss));
       see.forEach((word) => group.see.add(word));
+      for (const example of examples) {
+        if (group.examples.length >= MAX_EXAMPLES) break;
+        if (!group.examples.some((e) => e.text === example.text)) {
+          group.examples.push(example);
+        }
+      }
     },
     senses: (): ReadonlyArray<ImportSense> =>
-      [...groups.values()].map(({ glosses, see }) => ({
+      [...groups.values()].map(({ glosses, see, examples }) => ({
         glosses: [...glosses],
         see: [...see],
+        ...(examples.length > 0 ? { examples } : {}),
       })),
   };
 };
+
+/** Most examples a sense shows, as the protocol allows. */
+const MAX_EXAMPLES = 3;
+
+/** A sense's examples, where the pair keeps them (`Pair.examples`). */
+const senseExamples = (
+  rules: LanguageRules,
+  sense: WiktextractSense,
+): ReadonlyArray<SenseExample> =>
+  rules.examples
+    ? (sense.examples ?? []).flatMap((example) =>
+        example.text === undefined || example.text.trim() === ""
+          ? []
+          : [{ text: example.text.trim() }],
+      )
+    : [];
 
 /**
  * What remains of a skipped sense: its parents, down to the first one labelled
@@ -459,9 +492,11 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
           !senses.groups.has(path[0] ?? "");
         (later ? laterSenses : own.senses).add(
           path,
-          seeTargets(rules, outcome.gloss, sense.links ?? []).filter(
-            (word) => lookupKey(word) !== lemmaKey,
-          ),
+          [
+            ...seeTargets(rules, outcome.gloss, sense.links ?? []),
+            ...(sense.see ?? []),
+          ].filter((word) => lookupKey(word) !== lemmaKey),
+          senseExamples(rules, sense),
         );
         break;
       }

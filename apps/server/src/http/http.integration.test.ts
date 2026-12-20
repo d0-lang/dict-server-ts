@@ -115,7 +115,7 @@ describe("HTTP API", () => {
         url: "https://tezaurs.lv/",
         license: "CC-BY-SA-4.0",
         license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
-        languages: ["lv_en"],
+        languages: ["lv_en", "lv_lv"],
       },
       {
         name: "FrequencyWords (OpenSubtitles 2018)",
@@ -128,6 +128,7 @@ describe("HTTP API", () => {
           "fr_en",
           "it_en",
           "lv_en",
+          "lv_lv",
           "pl_en",
           "ru_en",
           "uk_en",

@@ -1,7 +1,7 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import type { LookupResult } from "./common/entries.ts";
-import { articleLookup, presentResult } from "./headword.ts";
+import { headwordLookup, presentResult } from "./headword.ts";
 import { readerFor } from "./reader.ts";
 import { findEntriesWithCompounds } from "./word/compounds/lookup.ts";
 import { compoundRules } from "./word/compounds/split.ts";
@@ -9,8 +9,9 @@ import { compoundRules } from "./word/compounds/split.ts";
 /**
  * A `/v1/lookup` result:
  *
- * 1. A headword with its article (`der See`, how `see` names it) finds the
- *    entries with that headword.
+ * 1. A headword with its article or principal parts (`der See`, `likt
+ *    (lieku, liku)`: how `see` names it) finds the entries with that
+ *    headword.
  * 2. Otherwise the language's reader (`reader.ts`) reads the word, alone or
  *    in the sentence the client sent (`context`).
  * 3. The entries become headwords as the protocol sends them
@@ -23,13 +24,13 @@ export const lookupWord = (
   context?: string,
   at?: number,
 ): LookupResult => {
-  const article = articleLookup(language, word);
-  if (article !== undefined) {
+  const headword = headwordLookup(language, word);
+  if (headword !== undefined) {
     const found = presentResult(
       db,
       language,
-      findEntriesWithCompounds(db, article.word, compoundRules(language)),
-    ).entries.filter((entry) => entry.lemma === article.headword);
+      findEntriesWithCompounds(db, headword.word, compoundRules(language)),
+    ).entries.filter((entry) => entry.lemma === headword.headword);
     if (found.length > 0) return { entries: found };
   }
   const reader = readerFor(language);

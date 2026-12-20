@@ -173,3 +173,35 @@ export const copyGrammarPronunciations = ({
     }
   }
 };
+
+/**
+ * A grammar-file line is shown as its word: it takes the principal parts
+ * (`import.principalParts`) the entries it shares its word and part of
+ * speech with have, when they have one set (`piekrist (piekrītu, piekritu)`;
+ * not `tikt`, whose two words have `tieku, tiku` and `tīku, tiku`), so a
+ * lookup shows it with the word's entry, not beside it. Runs before
+ * `replaceGrammarWords` drops the entries the lines replace.
+ */
+export const copyGrammarPrincipalParts = ({ sqlite }: WriterContext) => {
+  const lines = sqlite
+    .query<{ id: number; lemma: string; pos: string }, []>(
+      `SELECT id, lemma, pos FROM entries
+       WHERE source_pos = '${GRAMMAR_SOURCE_POS}' AND principal_parts IS NULL
+       ORDER BY id`,
+    )
+    .all();
+  const own = sqlite.query<{ parts: string }, [string, string]>(
+    `SELECT DISTINCT e.principal_parts AS parts FROM forms f
+     JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ?1 AND f.source = ${FormSource.Lemma}
+       AND e.source_pos NOT IN ('${GRAMMAR_SOURCE_POS}', '${NUMERAL_SOURCE_POS}')
+       AND e.pos = ?2 AND e.principal_parts IS NOT NULL`,
+  );
+  const update = sqlite.prepare(
+    "UPDATE entries SET principal_parts = ? WHERE id = ?",
+  );
+  for (const line of lines) {
+    const parts = own.all(lookupKey(line.lemma), line.pos);
+    if (parts.length === 1) update.run(parts[0]!.parts, line.id);
+  }
+};

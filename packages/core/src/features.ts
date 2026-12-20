@@ -12,9 +12,26 @@ export const FEATURES = {
   Animacy: ["Anim", "Inan"],
   Aspect: ["Imp", "Perf"],
   Number: ["Ptan"],
-  // Not UD's: how a Japanese verb conjugates, and whether it takes an
-  // object (UD's `Subcat`, which some treebanks use), and a な-adjective.
-  VerbClass: ["Godan", "Ichidan", "Irreg"],
+  // How a noun declines, where its lemma doesn't tell (UD's `NounClass` is
+  // for noun classes, Bantu's; this is a language's declension): Latvian's
+  // six declensions, and nouns used only in the genitive (`sešstāvu`
+  // "six-storey"), reflexive nouns of three cases (`tikšanās` "meeting"),
+  // and indeclinable ones (`kanu`).
+  NounClass: [
+    "Decl1",
+    "Decl2",
+    "Decl3",
+    "Decl4",
+    "Decl5",
+    "Decl6",
+    "GenOnly",
+    "ReflDecl",
+    "Indecl",
+  ],
+  // Not UD's: how a verb conjugates (a Japanese godan verb, a Latvian
+  // 2nd-conjugation one), and whether it takes an object (UD's `Subcat`,
+  // which some treebanks use), and a な-adjective.
+  VerbClass: ["Godan", "Ichidan", "Conj1", "Conj2", "Conj3", "Irreg"],
   Subcat: ["Tran", "Intr"],
   AdjClass: ["Na"],
   // Words spelled from another by a rule (`import.derivedWords`): a verbal
@@ -49,8 +66,20 @@ export const FEATURE_LABELS: Readonly<Record<string, string>> = {
   Imp: "impf",
   Perf: "pf",
   Ptan: "pl",
+  Decl1: "1st decl",
+  Decl2: "2nd decl",
+  Decl3: "3rd decl",
+  Decl4: "4th decl",
+  Decl5: "5th decl",
+  Decl6: "6th decl",
+  GenOnly: "gen only",
+  ReflDecl: "refl noun",
+  Indecl: "indecl",
   Godan: "godan",
   Ichidan: "ichidan",
+  Conj1: "1st conj",
+  Conj2: "2nd conj",
+  Conj3: "3rd conj",
   Irreg: "irregular",
   Tran: "vt",
   Intr: "vi",

@@ -16,6 +16,7 @@ import type { Later, Redirect, WriterContext } from "./passes/context.ts";
 import { addDegreeForms, settleDegreeEntries } from "./passes/degrees.ts";
 import { copyDerivedMeanings } from "./passes/derived.ts";
 import {
+  copyGrammarPrincipalParts,
   copyGrammarPronunciations,
   dropUnreachedEntries,
   replaceGrammarWords,
@@ -220,6 +221,7 @@ export const makeWriter = (
     verbChainsThroughEntries: rules.verbChainsThroughEntries ?? false,
     otherScript,
     naming: rules,
+    definitions: rules.definitions,
     derivedByEntry: store.derivedByEntry,
     degreeFormsByEntry: store.degreeFormsByEntry,
   };
@@ -300,6 +302,7 @@ export const makeWriter = (
     sqlite.transaction(() => {
       // Before Wiktionary's entries the lines replace are dropped.
       copyGrammarPronunciations(ctx);
+      copyGrammarPrincipalParts(ctx);
       replaceGrammarWords(ctx);
       replaceNumerals(ctx);
       dropUnreachedEntries(ctx);
