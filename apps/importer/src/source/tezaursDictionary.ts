@@ -15,7 +15,8 @@ import { zipTextStream } from "./zip.ts";
  * before them (`(sarunvaloda) koķetēt`). The word forms come from the forms
  * file, as for Wiktionary's lines (`withTezaursForms`).
  *
- * Kept: every entry but names (`isKept`), entries the site hides, affixes, and hidden
+ * Kept: every entry but names without a part of speech (`isKept`; a name
+ * with one is a `name` line), entries the site hides, affixes, and hidden
  * examples (corpus quotes the site doesn't show). Those without a part of
  * speech are terms (`asteja`) and regional and old words (`sērmukšķe`), which
  * a reader meets in books; the old and regional ones answer only where no

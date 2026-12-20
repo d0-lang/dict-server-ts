@@ -399,6 +399,21 @@ describe("Tēzaurs' forms on Wiktionary lines", () => {
       forms(withTezaursForms(read(), line("Juta", "name"))),
       ["Juta", "Jutas"],
     );
+    // and beside its own table no plural it leaves out
+    const table = line("Juta", "name", {
+      forms: [
+        {
+          form: "Juta",
+          tags: ["nominative", "singular"],
+          source: "declension",
+        },
+        { form: "Jutos", tags: ["locative", "plural"], source: "declension" },
+      ],
+    });
+    assert.deepStrictEqual(forms(withTezaursForms(read(), table)), [
+      "Juta",
+      "Jutos",
+    ]);
   });
 
   it("gives a name none of the forms a common word has", () => {

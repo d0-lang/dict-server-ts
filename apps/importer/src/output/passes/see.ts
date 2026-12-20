@@ -7,7 +7,7 @@ import type { WriterContext } from "./context.ts";
  * and not the words of a kept target of several (`iskrzyć` and `się` of
  * `iskrzyć się`). Where the glosses are definitions (`Pair.definitions`), a
  * word they write in another form goes to its one lemma (a plural, "Uzacis",
- * to `uzacs`).
+ * to `uzacs`), but not to the entry's own (`agave` "Agaves").
  */
 export const resolveSee = ({ sqlite, counts, definitions }: WriterContext) =>
   sqlite.transaction(() => {
@@ -29,8 +29,9 @@ export const resolveSee = ({ sqlite, counts, definitions }: WriterContext) =>
       "UPDATE senses SET see = ? WHERE entry_id = ? AND idx = ?",
     );
     const rows = sqlite
-      .query<{ entry_id: number; idx: number; see: string }, []>(
-        "SELECT entry_id, idx, see FROM senses WHERE see IS NOT NULL",
+      .query<{ entry_id: number; idx: number; see: string; lemma: string }, []>(
+        `SELECT s.entry_id, s.idx, s.see, e.lemma FROM senses s
+         JOIN entries e ON e.id = s.entry_id WHERE s.see IS NOT NULL`,
       )
       .all();
     for (const row of rows) {
@@ -47,7 +48,9 @@ export const resolveSee = ({ sqlite, counts, definitions }: WriterContext) =>
           return parts.length > 1 ? parts : [];
         }),
       );
-      const see = found.filter((word) => !partOfFound.has(word));
+      const see = found.filter(
+        (word) => !partOfFound.has(word) && word !== row.lemma,
+      );
       update.run(
         see.length > 0 ? JSON.stringify(see) : null,
         row.entry_id,

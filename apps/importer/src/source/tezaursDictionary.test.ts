@@ -156,12 +156,23 @@ ${[
     { def: "Ēka, celtne" },
     { def: "Dzīvesvieta" },
   ]),
-  entry("mājiņa__1", "mājiņa", NOUN_F, [{ def: "dem. → māja" }], {
-    forms: [["variant", "mājele"]],
-  }),
-  entry("dzejnieks__1", "dzejnieks", NOUN_M, [{ def: "Dzejas autors" }], {
-    forms: [["derivative", "dzejniece"]],
-  }),
+  entry(
+    "mājiņa__1",
+    "mājiņa",
+    NOUN_F,
+    [{ def: "dem. → māja", examples: ["Balta <anchor/>mājiņa."] }],
+    {
+      forms: [["variant", "mājele"]],
+    },
+  ),
+  entry(
+    "dzejnieks__1",
+    "dzejnieks",
+    NOUN_M,
+    // the second, another form of the word itself, as a genus is ("Agaves")
+    [{ def: "Dzejas autors" }, { def: "Dzejnieces" }],
+    { forms: [["derivative", "dzejniece"]] },
+  ),
   // a definition that is another form of a word ("Dzejnieces", a plural)
   entry("poētes__1", "poētes", NOUN_F, [{ def: "Dzejnieces" }]),
   entry("pareizs__1", "pareizs", { Vārdšķira: "Īpašības vārds" }, [
@@ -500,6 +511,12 @@ describe("lv_lv", () => {
             assert.deepStrictEqual(see("mājiņa"), [["māja"]]);
             assert.deepStrictEqual(see("pareizi"), [["pareizs"], null]);
             assert.deepStrictEqual(see("poētes"), [["dzejnieks"]]);
+            // but not to the entry's own
+            assert.deepStrictEqual(see("dzejnieks"), [null, null]);
+            // a rewritten sense keeps its examples
+            assert.deepStrictEqual(JSON.parse(senses("mājiņa")[0]!.examples!), [
+              { text: "Balta mājiņa." },
+            ]);
             // an old sense's subsense brings back no old parent
             assert.notInclude(
               senses("runāt")

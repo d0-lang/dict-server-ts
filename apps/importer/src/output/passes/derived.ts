@@ -256,7 +256,6 @@ const NONE: Meanings = { meanings: [], from: [] };
 export const copyDerivedMeanings = ({
   sqlite,
   counts,
-  insertSense,
   addPages,
   derivedByEntry,
   naming,
@@ -277,16 +276,36 @@ export const copyDerivedMeanings = ({
        AND (e.lemma LIKE ?1 || ' %' OR e.lemma LIKE '% ' || ?1)
      ORDER BY e.id`,
   );
-  const sensesOf = (id: number) =>
+  // A rewritten sense keeps its examples and other parts of speech.
+  type Row = {
+    glosses: Array<string>;
+    see: string | null;
+    examples: string | null;
+    alsoPos: string | null;
+  };
+  const sensesOf = (id: number): Array<Row> =>
     sqlite
-      .query<{ glosses: string; see: string | null }, [number]>(
-        "SELECT glosses, see FROM senses WHERE entry_id = ? ORDER BY idx",
+      .query<
+        {
+          glosses: string;
+          see: string | null;
+          examples: string | null;
+          also_pos: string | null;
+        },
+        [number]
+      >(
+        "SELECT glosses, see, examples, also_pos FROM senses WHERE entry_id = ? ORDER BY idx",
       )
       .all(id)
       .map((row) => ({
         glosses: JSON.parse(row.glosses) as Array<string>,
         see: row.see,
+        examples: row.examples,
+        alsoPos: row.also_pos,
       }));
+  const insertSense = sqlite.prepare(
+    "INSERT INTO senses (entry_id, idx, glosses, see, examples, also_pos) VALUES (?, ?, ?, ?, ?, ?)",
+  );
   const headOf = sqlite.query<
     { lemma: string; pos: string; features: string | null },
     [number]
@@ -380,7 +399,12 @@ export const copyDerivedMeanings = ({
       }
       counts.derivedCopied++;
       if (sense.style === "same") {
-        return meanings.map((meaning) => ({ glosses: [meaning], see: null }));
+        return meanings.map((meaning, i): Row => ({
+          glosses: [meaning],
+          see: null,
+          examples: i === 0 ? row.examples : null,
+          alsoPos: i === 0 ? row.alsoPos : null,
+        }));
       }
       // One sense: the opening once, then a little of what the base means.
       // The base is a link for the rest.
@@ -396,6 +420,7 @@ export const copyDerivedMeanings = ({
       }
       return [
         {
+          ...row,
           glosses: [
             AGENT_NOUN.test(opening)
               ? opening
@@ -445,8 +470,15 @@ export const copyDerivedMeanings = ({
         [...from].flatMap((id) => basePages.get(id) ?? []),
       );
       counts.senses -= deleteSenses.run(entryId).changes;
-      rows.forEach(({ glosses, see }, idx) => {
-        insertSense.run(entryId, idx, JSON.stringify(glosses), see);
+      rows.forEach(({ glosses, see, examples, alsoPos }, idx) => {
+        insertSense.run(
+          entryId,
+          idx,
+          JSON.stringify(glosses),
+          see,
+          examples,
+          alsoPos,
+        );
         counts.senses++;
       });
     }

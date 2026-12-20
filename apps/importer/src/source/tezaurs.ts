@@ -403,11 +403,22 @@ const formOwnersOf = (tezaurs: Tezaurs): ReadonlyMap<string, number> => {
 };
 
 /**
+ * Whether a name keeps Tēzaurs' row: a name's plural is rare, and a name's
+ * form spelled like a common word's is that word in a sentence (`Maijā`,
+ * `maijā` "in May"; `Jutās`, `jutās` "felt", which a word spelled from
+ * another then doesn't get).
+ */
+const isNameRow = (tezaurs: Tezaurs, row: WiktextractForm): boolean =>
+  !(row.tags ?? []).includes("plural") &&
+  !commonFormsOf(tezaurs).has(row.form.toLowerCase());
+
+/**
  * The rows of Tēzaurs' `word` none of the line's `forms` has, which are
  * another spelling of a form it has: tagged as one of its rows, or less (`bij`
  * "was", third person, beside the `table`'s `bija`, third person singular;
  * `esu` beside `esmu`). Not a negated form (`nav`, a word of its own), a
- * vocative (`man` of `mans` is "to me"), nor a form another word has.
+ * vocative (`man` of `mans` is "to me"), nor a form another word has, and
+ * a name's only as `isNameRow` keeps them.
  */
 const missingRows = (
   tezaurs: Tezaurs,
@@ -431,6 +442,7 @@ const missingRows = (
       tags.length === 0 ||
       tags.includes("vocative") ||
       (owners.get(key) ?? 0) > 1 ||
+      (word.pos === "PROPN" && !isNameRow(tezaurs, row)) ||
       !tagSets.some((set) => tags.every((tag) => set.has(tag)))
     ) {
       return false;
@@ -575,15 +587,7 @@ export const withTezaursForms = (
   const seen = new Set<string>();
   const rows = words
     .flatMap((word) => word.forms)
-    // A name's plural is rare, and a name's form spelled like a common
-    // word's is that word in a sentence (`Maijā`, `maijā` "in May"; `Jutās`,
-    // `jutās` "felt", which a word spelled from another then doesn't get).
-    .filter(
-      (row) =>
-        pos !== "PROPN" ||
-        (!(row.tags ?? []).includes("plural") &&
-          !commonFormsOf(tezaurs).has(row.form.toLowerCase())),
-    )
+    .filter((row) => pos !== "PROPN" || isNameRow(tezaurs, row))
     .filter((row) => {
       const key = `${row.form}\t${(row.tags ?? []).join(" ")}`;
       if (seen.has(key)) return false;
