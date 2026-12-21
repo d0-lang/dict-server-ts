@@ -1,6 +1,6 @@
 import { formatFeatures, parseFeatures } from "@dict/core/features";
 import { lookupKey } from "@dict/core/lookupKey";
-import { FormSource } from "@dict/core/schema";
+import { CaseClass, FormSource } from "@dict/core/schema";
 import type { ImportEntry } from "../../transform/types.ts";
 import type { EntryStore } from "../store.ts";
 import type { Later } from "./context.ts";
@@ -18,7 +18,6 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
     insertSense,
     insertForm,
     writeEntry,
-    hasEntry,
     hasForm,
     conjugating,
     derivedByEntry,
@@ -84,7 +83,7 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
     for (const [key, entry] of mergedByKey(suffixReflexives, (e) =>
       lookupKey(e.lemma),
     )) {
-      if (hasEntry(key)) continue;
+      if (hasWord(key)) continue;
       // Shared forms wait for the spelled words: one the reflexive had by
       // then would keep its participle from the form.
       const shared = new Set(entry.sharedForms ?? []);
@@ -111,13 +110,24 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       .all(lookupKey(base), FormSource.Lemma, pos)
       .map((row) => row.id);
   /** Whether an entry other than `ids` has the form. */
+  // A name (`Kaķītis`, a lake) is another word: it keeps no word spelled in
+  // lower case (`kaķītis` "kitten") from being written, nor from its forms.
+  const hasWord = (key: string): boolean =>
+    sqlite
+      .query<{ n: number }, [string, number, number]>(
+        `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
+         WHERE f.form = ? AND f.source = ? AND e.case_class = ?
+           AND e.id NOT IN (SELECT id FROM out_of_use)`,
+      )
+      .get(key, FormSource.Lemma, CaseClass.Lower)!.n > 0;
   const hasFormBesides = (form: string, ids: ReadonlyArray<number>): boolean =>
     sqlite
-      .query<{ id: number }, [string]>(
-        `SELECT entry_id AS id FROM forms WHERE form = ?
-           AND entry_id NOT IN (SELECT id FROM out_of_use)`,
+      .query<{ id: number }, [string, number]>(
+        `SELECT f.entry_id AS id FROM forms f JOIN entries e ON e.id = f.entry_id
+         WHERE f.form = ? AND e.case_class = ?
+           AND e.id NOT IN (SELECT id FROM out_of_use)`,
       )
-      .all(form)
+      .all(form, CaseClass.Lower)
       .some((row) => !ids.includes(row.id));
   const ownEntries = sqlite.query<
     { id: number; pos: string; features: string | null; glosses: string },
@@ -218,7 +228,7 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       e.formsOnly === true ? e.forms[0]! : lookupKey(e.lemma),
     )) {
       const from = entry.spelledFrom!;
-      if (entry.formsOnly !== true && hasEntry(key)) {
+      if (entry.formsOnly !== true && hasWord(key)) {
         relabel(entry, key);
         continue;
       }

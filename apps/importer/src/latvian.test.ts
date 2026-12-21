@@ -252,6 +252,8 @@ const LINES = [
   // The dump's own verbal noun stays; nothing is spelled over it.
   { word: "runāšana", pos: "noun", senses: [{ glosses: ["speech"] }] },
   { word: "zupa", pos: "noun", senses: [feminine("soup")] },
+  // A name spelled as a diminutive keeps no word from it.
+  { word: "Zupiņa", pos: "name", senses: [{ glosses: ["a lake"] }] },
   { word: "roka", pos: "noun", senses: [feminine("hand")] },
   { word: "galds", pos: "noun", senses: [masculine("table")] },
   { word: "brālis", pos: "noun", senses: [masculine("brother")] },
@@ -450,6 +452,10 @@ describe("Latvian import", () => {
       const db = yield* imported;
       assert.deepStrictEqual(entriesOf(db, "runātāja"), ["runātājs NOUN"]);
       assert.deepStrictEqual(entriesOf(db, "zupiņu"), ["zupiņa NOUN"]);
+      assert.deepStrictEqual(entriesOf(db, "zupiņa"), [
+        "Zupiņa PROPN",
+        "zupiņa NOUN",
+      ]);
       assert.deepStrictEqual(glossesOf(db, "zupiņa"), [
         "diminutive of zupa: soup",
       ]);
