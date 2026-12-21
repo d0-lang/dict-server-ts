@@ -388,119 +388,135 @@ const byWordFrequency = (
   key: string,
   rows: ReadonlyArray<RankedRow>,
 ): ReadonlyArray<RankedRow> => {
-  const out: Array<RankedRow> = [];
+  // A group's rows need not be next to each other once the spelling steps
+  // are left out (a grammar line spelled otherwise sorts between them): each
+  // group is weighed whole, and its words, each with all its rows, take the
+  // places its words had, in their new order.
   const acrossSpelling = moreCommonThanSpelled(db) !== Infinity;
-  for (let start = 0; start < rows.length;) {
-    let end = start + 1;
-    const group = groupOf(rows[start]!.tier, acrossSpelling);
-    while (
-      end < rows.length &&
-      groupOf(rows[end]!.tier, acrossSpelling) === group
-    ) {
-      end++;
-    }
-    const words = new Map<string, Array<RankedRow>>();
-    const lemmas = new Set(
-      rows.slice(start, end).map((row) => lookupKey(row.lemma)),
-    );
-    // A verb split from another here (`creerse` from `creer`, whose forms it
-    // shares) goes after the tier's words, and doesn't count as a word of
-    // its own: `cree` is `creer`, then `crear`, then `creerse`.
-    const splitRows: Array<RankedRow> = [];
-    const tierRows: Array<RankedRow> = [];
-    for (const row of rows.slice(start, end)) {
-      if (row.splitFrom !== null && lemmas.has(lookupKey(row.splitFrom))) {
-        splitRows.push(row);
-        continue;
-      }
-      tierRows.push(row);
-      // Capitals make another word: the name `Vale` is not `vale`.
-      const word = `${row.caseClass} ${lookupKey(row.lemma)}`;
-      const list = words.get(word);
-      if (list === undefined) words.set(word, [row]);
-      else list.push(row);
-    }
-    const lists = [...words.values()];
-    // A word's weighed count; a guess from its headword (no form count) is
-    // no reason to rank it up past a word with a count of its own, but, at
-    // most the whole headword's, can be passed. Between two guesses the
-    // guesses decide: `armi` is `arma` "weapon" before `arme` "blazon",
-    // though neither has a form to itself.
-    const weight = (list: ReadonlyArray<RankedRow>, guess: boolean) =>
-      Math.max(
-        0,
-        ...list.map((row) =>
-          row.frequency === null || (row.formCount === null && !guess)
-            ? 0
-            : row.frequency / Math.sqrt(row.formCount ?? 1),
-        ),
-      );
-    // Only a word after the first with a count, its own or a guess, can
-    // move up (none without word counts); else no `related` queries.
-    const counted = (list: ReadonlyArray<RankedRow>) =>
-      list.some((row) => row.formCount !== null);
-    // A word counted on its own forms that hardly occur, and no name, whose
-    // count may be low only because subtitles seldom name it.
-    const barelyWritten = (list: ReadonlyArray<RankedRow>) =>
-      list.every(
-        (row) =>
-          row.pos !== "PROPN" &&
-          row.frequency !== null &&
-          row.formCount !== null,
-      ) && weight(list, false) < BARELY_WRITTEN;
-    const canMove = lists.slice(1).some((list) => weight(list, true) > 0);
-    if (!canMove) {
-      out.push(...tierRows);
-    } else {
-      // Whether two words are forms of one another, by their place in
-      // `lists`: asked only of a word that would move, and once.
-      const known = new Map<number, boolean>();
-      const linked = (i: number, j: number) => {
-        const pair = Math.min(i, j) * lists.length + Math.max(i, j);
-        let answer = known.get(pair);
-        if (answer === undefined) {
-          answer = lists[i]!.some((a) =>
-            lists[j]!.some((b) => related(db, key, a, b)),
-          );
-          known.set(pair, answer);
-        }
-        return answer;
-      };
-      // Next, the import order's next word, unless another of its case is
-      // clearly more common and no form of a word it would pass. A guess
-      // counts only to pass guesses: a word with a count of its own stays
-      // ahead of every word that has none.
-      const left = lists.map((_, i) => i);
-      while (left.length > 0) {
-        let next = 0;
-        for (let i = 1; i < left.length; i++) {
-          const word = left[i]!;
-          const passed = left.slice(0, i);
-          const factor =
-            spellingOf(lists[word]![0]!.tier) ===
-            spellingOf(lists[left[next]!]![0]!.tier)
-              ? CLEARLY_MORE_COMMON
-              : moreCommonThanSpelled(db);
-          if (
-            lists[word]![0]!.caseClass === lists[left[next]!]![0]!.caseClass &&
-            weight(
-              lists[word]!,
-              !passed.some((before) => counted(lists[before]!)),
-            ) >= Math.max(1, factor * weight(lists[left[next]!]!, true)) &&
-            !passed.some(
-              (before) =>
-                linked(word, before) && !barelyWritten(lists[before]!),
-            )
-          ) {
-            next = i;
-          }
-        }
-        out.push(...lists[left.splice(next, 1)[0]!]!);
-      }
-    }
-    out.push(...splitRows);
-    start = end;
+  const groups = new Map<string, Array<RankedRow>>();
+  for (const row of rows) {
+    const group = groupOf(row.tier, acrossSpelling);
+    const list = groups.get(group);
+    if (list === undefined) groups.set(group, [row]);
+    else list.push(row);
   }
+  const place = new Map(rows.map((row, i) => [row, i]));
+  const at = new Map<number, ReadonlyArray<RankedRow>>();
+  for (const groupRows of groups.values()) {
+    const words = weighed(db, key, groupRows);
+    const places = words
+      .map((word) => Math.min(...word.map((row) => place.get(row)!)))
+      .sort((a, b) => a - b);
+    words.forEach((word, i) => at.set(places[i]!, word));
+  }
+  return rows.flatMap((_, i) => at.get(i) ?? []);
+};
+
+/** `byWordFrequency` within one group of rows: its words in order, each with its rows. */
+const weighed = (
+  db: DictionaryDb,
+  key: string,
+  groupRows: ReadonlyArray<RankedRow>,
+): Array<ReadonlyArray<RankedRow>> => {
+  const out: Array<ReadonlyArray<RankedRow>> = [];
+  const words = new Map<string, Array<RankedRow>>();
+  const lemmas = new Set(groupRows.map((row) => lookupKey(row.lemma)));
+  // A verb split from another here (`creerse` from `creer`, whose forms it
+  // shares) goes after the tier's words, and doesn't count as a word of
+  // its own: `cree` is `creer`, then `crear`, then `creerse`.
+  const splitRows: Array<RankedRow> = [];
+  const tierRows: Array<RankedRow> = [];
+  for (const row of groupRows) {
+    if (row.splitFrom !== null && lemmas.has(lookupKey(row.splitFrom))) {
+      splitRows.push(row);
+      continue;
+    }
+    tierRows.push(row);
+    // Capitals make another word: the name `Vale` is not `vale`.
+    const word = `${row.caseClass} ${lookupKey(row.lemma)}`;
+    const list = words.get(word);
+    if (list === undefined) words.set(word, [row]);
+    else list.push(row);
+  }
+  const lists = [...words.values()];
+  // A word's weighed count; a guess from its headword (no form count) is
+  // no reason to rank it up past a word with a count of its own, but, at
+  // most the whole headword's, can be passed. Between two guesses the
+  // guesses decide: `armi` is `arma` "weapon" before `arme` "blazon",
+  // though neither has a form to itself.
+  const weight = (list: ReadonlyArray<RankedRow>, guess: boolean) =>
+    Math.max(
+      0,
+      ...list.map((row) =>
+        row.frequency === null || (row.formCount === null && !guess)
+          ? 0
+          : row.frequency / Math.sqrt(row.formCount ?? 1),
+      ),
+    );
+  // Only a word after the first with a count, its own or a guess, can
+  // move up (none without word counts); else no `related` queries.
+  const counted = (list: ReadonlyArray<RankedRow>) =>
+    list.some((row) => row.formCount !== null);
+  // A word counted on its own forms that hardly occur, and no name, whose
+  // count may be low only because subtitles seldom name it.
+  const barelyWritten = (list: ReadonlyArray<RankedRow>) =>
+    list.every(
+      (row) =>
+        row.pos !== "PROPN" && row.frequency !== null && row.formCount !== null,
+    ) && weight(list, false) < BARELY_WRITTEN;
+  const canMove = lists.slice(1).some((list) => weight(list, true) > 0);
+  if (!canMove) {
+    out.push(...tierRows.map((row) => [row]));
+  } else {
+    // Whether two words are forms of one another, by their place in
+    // `lists`: asked only of a word that would move, and once.
+    const known = new Map<number, boolean>();
+    const linked = (i: number, j: number) => {
+      const pair = Math.min(i, j) * lists.length + Math.max(i, j);
+      let answer = known.get(pair);
+      if (answer === undefined) {
+        answer = lists[i]!.some((a) =>
+          lists[j]!.some((b) => related(db, key, a, b)),
+        );
+        known.set(pair, answer);
+      }
+      return answer;
+    };
+    // Next, the import order's next word, unless another of its case is
+    // clearly more common and no form of a word it would pass. A guess
+    // counts only to pass guesses: a word with a count of its own stays
+    // ahead of every word that has none.
+    const left = lists.map((_, i) => i);
+    while (left.length > 0) {
+      let next = 0;
+      for (let i = 1; i < left.length; i++) {
+        const word = left[i]!;
+        const passed = left.slice(0, i);
+        // Past a word spelled as the form, only with a count of its own:
+        // `pirms` "before", counted only as a headword, stays after `pirmā`.
+        const spelledAlike =
+          spellingOf(lists[word]![0]!.tier) ===
+          spellingOf(lists[left[next]!]![0]!.tier);
+        const factor = spelledAlike
+          ? CLEARLY_MORE_COMMON
+          : moreCommonThanSpelled(db);
+        if (
+          lists[word]![0]!.caseClass === lists[left[next]!]![0]!.caseClass &&
+          weight(
+            lists[word]!,
+            spelledAlike && !passed.some((before) => counted(lists[before]!)),
+          ) >= Math.max(1, factor * weight(lists[left[next]!]!, true)) &&
+          !passed.some(
+            (before) => linked(word, before) && !barelyWritten(lists[before]!),
+          )
+        ) {
+          next = i;
+        }
+      }
+      out.push(lists[left.splice(next, 1)[0]!]!);
+    }
+  }
+  out.push(...splitRows.map((row) => [row]));
   return out;
 };
 

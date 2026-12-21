@@ -371,6 +371,37 @@ describe("findEntriesByForm with word counts", () => {
     assert.deepStrictEqual(words(3), ["laika NOUN", "laiks NOUN"]);
   });
 
+  it("weighs a group whole when a grammar line spelled otherwise sorts inside it", () => {
+    // `pirmais`, a grammar line (step 10), sorts between the word spelled as
+    // the form and `pirms`, which still passes it and takes its place.
+    const words = (factor?: number, pirms: number | null = 7) =>
+      counted(
+        [
+          ["pirmā", "NUM", 3, 7, [["pirmā", Lemma]]],
+          ["pirmais", "GRAMMAR", 100, 7, [["pirmā", Inflection]]],
+          ["pirms", "ADV", 5000, pirms, [["pirmā", Inflection]]],
+        ],
+        "pirmā",
+        factor,
+      );
+    assert.deepStrictEqual(words(20), [
+      "pirms ADV",
+      "pirmais GRAMMAR",
+      "pirmā NUM",
+    ]);
+    assert.deepStrictEqual(words(), [
+      "pirmā NUM",
+      "pirmais GRAMMAR",
+      "pirms ADV",
+    ]);
+    // a count guessed from the headword passes no word spelled as the form
+    assert.deepStrictEqual(words(20, null), [
+      "pirmā NUM",
+      "pirmais GRAMMAR",
+      "pirms ADV",
+    ]);
+  });
+
   it("ranks a word up past another when both counts are guesses", () => {
     // Neither has a form of its own (`armi` is both plurals), so both counts
     // are guesses from the headword: `arma` is far more common.
