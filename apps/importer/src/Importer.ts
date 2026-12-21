@@ -1,7 +1,10 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import { Effect, Result, Stream } from "effect";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
-import { SCHEMA_VERSION } from "@dict/core/schema";
+import {
+  MORE_COMMON_THAN_SPELLED_KEY,
+  SCHEMA_VERSION,
+} from "@dict/core/schema";
 import { supplementFile } from "./dumps.ts";
 import { ImportError, importFailure } from "./errors.ts";
 import { loadGrammar, type GrammarEntry } from "./grammar.ts";
@@ -568,6 +571,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     ...(tezaurs !== undefined ? { tezaurs: tezaurs.edition } : {}),
     ...(wordCounts !== undefined
       ? { word_counts: String(wordCounts.tokens) }
+      : {}),
+    ...(wordCounts !== undefined && rules.moreCommonThanSpelled !== undefined
+      ? {
+          [MORE_COMMON_THAN_SPELLED_KEY]: String(rules.moreCommonThanSpelled),
+        }
       : {}),
     imported_at: new Date().toISOString(),
     limit: options.limit === undefined ? "none" : String(options.limit),

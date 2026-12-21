@@ -4,6 +4,7 @@ import {
   CaseClass,
   FormSource,
   GRAMMAR_SOURCE_POS,
+  MORE_COMMON_THAN_SPELLED_KEY,
   type SenseExample,
   type UdPos,
 } from "@dict/core/schema";
@@ -312,15 +313,29 @@ const related = (
  */
 const CLEARLY_MORE_COMMON = 5;
 
+const spelledFactors = new WeakMap<DictionaryDb, number>();
+
 /**
  * How many times as common a word must be to go before a word spelled as the
- * form is (`rankedRows`' steps 3 and 4), which it otherwise follows: `laika`
- * is `laiks` "time" (3,550) before the dog breed `laika` (3), `deva` `dot`
- * "to give" before `deva` "dose". Far over `CLEARLY_MORE_COMMON`, since the
- * spelling is the better guess between words about as common (`passe`
- * "pass" before `passer`, which the sentence moves).
+ * form is (`rankedRows`' steps 3 and 4), which it otherwise follows: the
+ * file's `MORE_COMMON_THAN_SPELLED_KEY` (Latvian: `laika` is `laiks` "time",
+ * 3,550, before the dog breed `laika`, 3), else never. Far over
+ * `CLEARLY_MORE_COMMON`, since the spelling is the better guess between words
+ * about as common (`passe` "pass" before `passer`, which the sentence moves).
  */
-const MORE_COMMON_THAN_SPELLED = 20;
+const moreCommonThanSpelled = (db: DictionaryDb): number => {
+  let factor = spelledFactors.get(db);
+  if (factor === undefined) {
+    const row = db.$client
+      .query<{ value: string }, [string]>(
+        "SELECT value FROM meta WHERE key = ?1",
+      )
+      .get(MORE_COMMON_THAN_SPELLED_KEY);
+    factor = row === null ? Infinity : Number(row.value);
+    spelledFactors.set(db, factor);
+  }
+  return factor;
+};
 
 /** The rank's characters of steps 3 and 4, spelling (`rankedRows`' `tier`: `case,t1t2t3t4…`). */
 const SPELLING_AT = 3;
@@ -352,7 +367,7 @@ const BARELY_WRITTEN = 0.5;
  * Step 6, with word counts (`entries.frequency`): within a tier, a word the
  * form belongs to goes before the ones the import put first when it is
  * `CLEARLY_MORE_COMMON` and capitalised alike, and before a word spelled as
- * the form (steps 3 and 4) when it is `MORE_COMMON_THAN_SPELLED` (the counts are
+ * the form (steps 3 and 4) when it is `moreCommonThanSpelled` (the counts are
  * lowercased), so `лет` gives `год` "year" before `лето` "summer", and
  * `подам` `подать` "to give" before `под` "hearth". A word goes past no
  * word it is a form of, or that is a form of it (`related`): `armi` is
@@ -455,7 +470,7 @@ const byWordFrequency = (
             spellingOf(lists[word]![0]!.tier) ===
             spellingOf(lists[left[next]!]![0]!.tier)
               ? CLEARLY_MORE_COMMON
-              : MORE_COMMON_THAN_SPELLED;
+              : moreCommonThanSpelled(db);
           if (
             lists[word]![0]!.caseClass === lists[left[next]!]![0]!.caseClass &&
             weight(

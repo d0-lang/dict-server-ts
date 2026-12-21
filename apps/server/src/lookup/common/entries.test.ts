@@ -2,7 +2,11 @@ import { assert, describe, it } from "@effect/vitest";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import { caseClass } from "@dict/core/lookupKey";
 import { findEntriesByForm } from "./entries.ts";
-import { CaseClass, FormSource } from "@dict/core/schema";
+import {
+  CaseClass,
+  FormSource,
+  MORE_COMMON_THAN_SPELLED_KEY,
+} from "@dict/core/schema";
 
 describe("caseClass", () => {
   it("classifies lowercase, capitalised and all-caps words", () => {
@@ -201,8 +205,15 @@ const counted = (
     ]
   >,
   word: string,
+  spelledFactor?: number,
 ) => {
   const db = createDictionaryFile(":memory:");
+  if (spelledFactor !== undefined) {
+    db.$client.run("INSERT INTO meta VALUES (?, ?)", [
+      MORE_COMMON_THAN_SPELLED_KEY,
+      String(spelledFactor),
+    ]);
+  }
   entries.forEach(([lemma, pos, frequency, formCount, forms, page], i) => {
     db.$client.run(
       "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, ?, ?, ?, NULL)",
@@ -325,8 +336,8 @@ describe("findEntriesByForm with word counts", () => {
     );
   });
 
-  it("ranks a far more common word up past a word spelled as the form", () => {
-    const words = (husky: number) =>
+  it("ranks a far more common word up past a word spelled as the form, where the file says so", () => {
+    const words = (husky: number, factor?: number) =>
       counted(
         [
           [
@@ -351,10 +362,13 @@ describe("findEntriesByForm with word counts", () => {
           ],
         ],
         "laika",
+        factor,
       );
-    assert.deepStrictEqual(words(3), ["laiks NOUN", "laika NOUN"]);
+    assert.deepStrictEqual(words(3, 20), ["laiks NOUN", "laika NOUN"]);
     // five times as common is not enough against the spelling
-    assert.deepStrictEqual(words(500), ["laika NOUN", "laiks NOUN"]);
+    assert.deepStrictEqual(words(500, 20), ["laika NOUN", "laiks NOUN"]);
+    // nor anything, in a file without the setting
+    assert.deepStrictEqual(words(3), ["laika NOUN", "laiks NOUN"]);
   });
 
   it("ranks a word up past another when both counts are guesses", () => {

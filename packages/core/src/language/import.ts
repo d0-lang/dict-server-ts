@@ -470,6 +470,12 @@ export const Import = doc(
       ),
       [],
     ),
+    moreCommonThanSpelled: Schema.optionalKey(
+      doc(
+        Schema.Number,
+        "With word counts: how many times as common a word must be (each count over the square root of the word's number of forms) for lookups to rank it before a word spelled as the clicked form, which otherwise comes first (Latvian `laika` is `laiks` \"time\" before the dog breed `laika`). Written into the file's meta; without it, the spelled word always comes first. For a dictionary with many rare words whose lemma is a common word's form (Tēzaurs); Wiktionary's are mostly as common as the words they look like (German `damit`, Italian `cui`).",
+      ),
+    ),
     supplementFirst: orDefault(
       doc(
         Schema.Boolean,

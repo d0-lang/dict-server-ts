@@ -126,6 +126,8 @@ export type LanguageRules = {
   readonly verbChainsThroughEntries?: boolean;
   /** Data read besides Wiktionary (`jmdict`, `frequencywords`). */
   readonly supplements?: ReadonlyArray<Supplement>;
+  /** How many times as common a word must be to rank before a word spelled as the form (`moreCommonThanSpelled`). */
+  readonly moreCommonThanSpelled?: number;
   /** The supplement as the main source: its senses replace Wiktionary's for a word both have (`supplementFirst`). */
   readonly supplementFirst?: boolean;
   /** The supplement's senses on Wiktionary's entries of the same headword and part of speech (`supplementSenses`). */
