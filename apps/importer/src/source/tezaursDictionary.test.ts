@@ -291,7 +291,7 @@ describe("Tēzaurs' dictionary", () => {
     assert.deepStrictEqual(line("dzejnieks").tags, ["masculine"]);
   });
 
-  it("keeps words with a part of speech, terms, regional words and prefixes, not names, hidden entries or other affixes", () => {
+  it("keeps words with a part of speech, terms, regional words, names and prefixes, not old names, hidden entries or other affixes", () => {
     assert.deepStrictEqual(
       lines().map((l) => [l.word, l.pos]),
       [
@@ -308,6 +308,7 @@ describe("Tēzaurs' dictionary", () => {
         ["ara", "unknown"],
         ["vīlēšana", "noun"],
         ["gulēt", "verb"],
+        ["Abēlanēva", "untyped-name"],
         ["ne-", "prefix"],
         ["aiziet kāda pēdās", "phrase"],
       ],

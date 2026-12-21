@@ -174,7 +174,7 @@ type RankedRow = {
  *    the letter И". So does a grammar-file `X` line, which only adds: `な`
  *    gives the particle before "the form of だ before a noun". So does a word
  *    its dictionary gives no part of speech or calls foreign (Tēzaurs' terms,
- *    regional words and Latin): `tika` gives `tikt` before the yoga mark
+ *    regional words, place names and Latin): `tika` gives `tikt` before the yoga mark
  *    `tika`, and `ko` the pronoun `kas` before Tēzaurs' pointer to it.
  * 3. Spelling: the entry whose own lemma is this form (`forms.source` =
  *    lemma) before the entries it is a form of, so the noun `Frage` comes
@@ -227,8 +227,8 @@ const rankedRows = (
            ELSE 0
          END AS caseRank,
          -- a letter, or a word its dictionary gives no part of speech or
-         -- calls foreign (Tēzaurs' terms and regional words)
-         e.source_pos IN ('character', 'letter-name', 'syllable', 'unknown', 'residual') AS t1,
+         -- calls foreign (Tēzaurs' terms, regional words and place names)
+         e.source_pos IN ('character', 'letter-name', 'syllable', 'unknown', 'residual', 'untyped-name') AS t1,
          -- a grammar-file ending that only adds (な after a な-adjective)
          e.source_pos = '${GRAMMAR_SOURCE_POS}' AND e.pos = 'X' AS t2,
          -- a redirect spells the word itself, in kana, so it ranks with the lemma

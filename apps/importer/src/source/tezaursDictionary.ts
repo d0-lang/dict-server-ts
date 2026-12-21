@@ -15,13 +15,12 @@ import { zipTextStream } from "./zip.ts";
  * before them (`(sarunvaloda) koķetēt`). The word forms come from the forms
  * file, as for Wiktionary's lines (`withTezaursForms`).
  *
- * Kept: every entry but names without a part of speech (`isKept`; a name
- * with one is a `name` line), entries the site hides, affixes other than
- * prefixes, and hidden
- * examples (corpus quotes the site doesn't show). Those without a part of
- * speech are terms (`asteja`) and regional and old words (`sērmukšķe`), which
- * a reader meets in books; the old and regional ones answer only where no
- * other word does (`OBSOLETE`). Multi-word entries are phrases (`iet kāda
+ * Kept: every entry but those the site hides, affixes other than prefixes,
+ * and hidden examples (corpus quotes the site doesn't show). Those without a
+ * part of speech are terms (`asteja`), regional and old words (`sērmukšķe`),
+ * which a reader meets in books, and names, mostly places (`Austrija`,
+ * `UNTYPED_NAME`); the old and regional ones answer only where no other word
+ * does (`OBSOLETE`), and lookups rank the rest after words with one. Multi-word entries are phrases (`iet kāda
  * pēdās`). A definition that only points at another word (`dem. → māja`)
  * gets that word's short meaning (`pamazinājums → māja: ēka, …`).
  *
@@ -36,6 +35,12 @@ export const tezaursPageUrl = (id: string): string => {
   const path = at < 0 ? local : `${local.slice(0, at)}:${local.slice(at + 2)}`;
   return `https://tezaurs.lv/${encodeURIComponent(path).replaceAll("%3A", ":")}`;
 };
+
+/**
+ * The part of speech of a name Tēzaurs gives none (`Austrija`, `Pauls`):
+ * mostly places, which lookups rank after the form's other words.
+ */
+export const UNTYPED_NAME = "untyped-name";
 
 /** Parts of speech, as wiktextract names them. */
 const POS: Readonly<Record<string, string>> = {
@@ -351,7 +356,7 @@ const isKept = (entry: TeiEntry, grams: Grams, lemma: string): boolean => {
   if (entry.type === "affix") return isPrefix(grams);
   if (grams.Vārdšķira !== undefined) return true;
   return (
-    grams.Lietvārda_tips !== "Īpašvārds" &&
+    grams.Lietvārda_tips === "Īpašvārds" ||
     !(PAST_OR_REGIONAL.has(grams.Lietojums ?? "") && /^\p{Lu}/u.test(lemma))
   );
 };
@@ -491,9 +496,10 @@ export const tezaursLines = (
       ? "phrase"
       : entry.type === "affix"
         ? "prefix"
-        : grams.Vārdšķira === "Lietvārds" &&
-            grams.Lietvārda_tips === "Īpašvārds"
-          ? "name"
+        : grams.Lietvārda_tips === "Īpašvārds"
+          ? grams.Vārdšķira === "Lietvārds"
+            ? "name"
+            : UNTYPED_NAME
           : (POS[grams.Vārdšķira ?? ""] ?? "unknown");
     const entryLabels = [...gramLabels(grams), ...entry.labels];
     const entryObsolete = OBSOLETE.has(grams.Lietojums ?? "");
