@@ -480,6 +480,25 @@ describe("HTTP API", () => {
     }
   });
 
+  it("POST /v1/lookup answers other texts with 412 before reading the body, however long the header", async () => {
+    for (const [seen, body] of [
+      ["none", "not json"],
+      ["a".repeat(1000), JSON.stringify({ word: "Mutter", lang: "de_en" })],
+    ] as const) {
+      const response = await handler(
+        new Request("http://localhost/v1/lookup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Legal": seen },
+          body,
+        }),
+      );
+      assert.strictEqual(response.status, 412);
+      assert.deepStrictEqual(await response.json(), {
+        error: "legal_changed",
+      });
+    }
+  });
+
   it("POST /v1/lookup on a server without legal texts takes X-Legal none only", async () => {
     const bare = makeWebHandler(dictHandlersMemory({ includeLegal: false }));
     try {

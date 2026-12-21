@@ -1,6 +1,7 @@
 import { Effect, Layer } from "effect";
+import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder, HttpApiMiddleware } from "effect/http-api";
-import { Api, LookupBodyErrors } from "../api/Api.ts";
+import { Api, LegalCheck, LookupBodyErrors } from "../api/Api.ts";
 import { AppConfig } from "../config.ts";
 import { Dictionaries } from "../lookup/Dictionaries.ts";
 import {
@@ -14,7 +15,7 @@ import {
 } from "../domain/schemas.ts";
 import { Identity } from "../identity/Identity.ts";
 import { SOURCES } from "../lookup/common/sources.ts";
-import { legalSection } from "../legal.ts";
+import { legalSection, servedLegal } from "../legal.ts";
 import { newSource } from "../newSource.ts";
 import { reportUrl } from "../report.ts";
 import { signedMetaResponse } from "./signMeta.ts";
@@ -22,6 +23,27 @@ import { signedMetaResponse } from "./signMeta.ts";
 const LookupBodyErrorsLive = HttpApiMiddleware.layerSchemaErrorTransform(
   LookupBodyErrors,
   () => Effect.fail(new LookupError({ error: "bad_request" })),
+);
+
+const LegalCheckLive = Layer.effect(
+  LegalCheck,
+  Effect.gen(function* () {
+    const config = yield* AppConfig;
+    // Unreadable documents fail the handlers' layer too, which says why.
+    const served = yield* servedLegal(config).pipe(Effect.orDie);
+    return (httpEffect) =>
+      Effect.gen(function* () {
+        const seen = (yield* HttpServerRequest.HttpServerRequest).headers[
+          "x-legal"
+        ];
+        if (seen !== undefined && seen.trim() !== served) {
+          return yield* Effect.fail(
+            new LegalChanged({ error: "legal_changed" }),
+          );
+        }
+        return yield* httpEffect;
+      });
+  }),
 );
 
 export const DictHandlersNoDeps = HttpApiBuilder.group(
@@ -40,9 +62,6 @@ export const DictHandlersNoDeps = HttpApiBuilder.group(
     );
     // And a move to an address that isn't an absolute URL.
     const new_source = yield* newSource(config.newSource).pipe(Effect.orDie);
-    // What a lookup's `X-Legal` names when the client's user has seen the texts served now.
-    const legalSeen =
-      legal === undefined ? "none" : `${legal.privacy_hash} ${legal.tos_hash}`;
 
     return handlers.handleAll({
       getKey: () =>
@@ -98,12 +117,7 @@ export const DictHandlersNoDeps = HttpApiBuilder.group(
           }),
         );
       },
-      lookup: ({ headers, payload }) => {
-        // Before anything else: nothing from the request is used under texts the user hasn't seen.
-        const seen = headers["x-legal"];
-        if (seen !== undefined && seen.trim() !== legalSeen) {
-          return Effect.fail(new LegalChanged({ error: "legal_changed" }));
-        }
+      lookup: ({ payload }) => {
         const { word, lang, context, at } = payload;
         // Checked before any lookup work: the length of `word` and `context`
         // is what makes a lookup expensive.
@@ -136,7 +150,7 @@ export const DictHandlersNoDeps = HttpApiBuilder.group(
       },
     });
   }),
-).pipe(Layer.provideMerge(LookupBodyErrorsLive));
+).pipe(Layer.provideMerge(Layer.merge(LookupBodyErrorsLive, LegalCheckLive)));
 
 /** The protocol's caps, in UTF-16 code units, which is what `length` counts. */
 const MAX_WORD = 64;

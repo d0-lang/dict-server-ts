@@ -23,6 +23,15 @@ export class LookupBodyErrors extends HttpApiMiddleware.Service<LookupBodyErrors
   { error: LookupError },
 ) {}
 
+/**
+ * Answers a lookup whose `X-Legal` names other legal texts than the served ones with `412 legal_changed`, before
+ * anything of the request is decoded.
+ */
+export class LegalCheck extends HttpApiMiddleware.Service<LegalCheck>()(
+  "server/api/LegalCheck",
+  { error: LegalChanged },
+) {}
+
 export class DictApi extends HttpApiGroup.make("dict")
   .add(
     HttpApiEndpoint.get("getKey", "/get-key", {
@@ -40,12 +49,6 @@ export class DictApi extends HttpApiGroup.make("dict")
     }),
     // A POST: words and sentences travel in the body, which no access log or cache keeps.
     HttpApiEndpoint.post("lookup", "/lookup", {
-      headers: {
-        // The legal texts the user last acknowledged: two sha256 hex and a space, or `none`.
-        "x-legal": Schema.optionalKey(
-          Schema.String.check(Schema.isMaxLength(256)),
-        ),
-      },
       payload: Schema.Struct({
         // Loose so a missing or mistyped one gets the protocol's error body from the handler.
         word: Schema.optionalKey(Schema.Unknown),
@@ -56,8 +59,11 @@ export class DictApi extends HttpApiGroup.make("dict")
         at: Schema.optionalKey(Schema.Unknown),
       }),
       success: LookupResponse,
-      error: [LookupError, LegalChanged],
-    }).middleware(LookupBodyErrors),
+      error: LookupError,
+    })
+      .middleware(LookupBodyErrors)
+      // Added last, so it runs first: before the body is read.
+      .middleware(LegalCheck),
     HttpApiEndpoint.get("getLabels", "/get-labels", {
       query: {
         // One or more pairs, joined by commas. Optional so a missing one gets the protocol's error body.
