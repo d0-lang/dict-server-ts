@@ -318,9 +318,11 @@ const CLEARLY_MORE_COMMON = 5;
  * "roof" (203) before `jumt` "to thatch" (1), though `jumts` is also `jumt`'s
  * participle and `jumt` the noun's vocative. Only a count of the word's own
  * forms says so, and not a name's: `У Миколаєві` stays the city
- * `Миколаїв` (0), not the name `Микола` (34).
+ * `Миколаїв` (0), not the name `Микола` (34). Half an occurrence per form,
+ * since counts of shared forms are estimates: `vācu` "German" stays `vāci`
+ * (2 over 5 forms, 0.9), not `vākt` "to collect".
  */
-const BARELY_WRITTEN = 1;
+const BARELY_WRITTEN = 0.5;
 
 /**
  * Step 6, with word counts (`entries.frequency`): within a tier, a word the
