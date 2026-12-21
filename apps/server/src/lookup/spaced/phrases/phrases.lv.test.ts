@@ -38,4 +38,14 @@ describe("phrases with a placeholder", () => {
       ["pakratīt roku kādam", "roka"],
     );
   });
+
+  it("reads the placeholder as itself in a phrase of one other word", () => {
+    assert.deepStrictEqual(lemmas(latvian, "lv_en", "tur", "Viņa tur dzied."), [
+      "tur",
+    ]);
+    assert.deepStrictEqual(lemmas(latvian, "lv_en", "tur", "Kāds tur dzied."), [
+      "kāds tur",
+      "tur",
+    ]);
+  });
 });

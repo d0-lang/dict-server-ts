@@ -72,6 +72,14 @@ export const latvian = dictionary([
   ["ēst", "VERB", ["ēda"], ["to eat"], "verb"],
   ["maize", "NOUN", ["maizi"], ["bread"], "noun", "Gender=Fem"],
   ["pakratīt roku kādam", "X", [], ["to shake someone's hand"], "phrase"],
+  // One word besides the placeholder: `kāds` is itself.
+  ["kāds tur", "X", [], ["some kind of"], "phrase"],
+  ["tur", "ADV", [], ["there"], "adv"],
+  ["kāds", "PRON", [], ["some"], "pron"],
+  ["viņa", "PRON", [], ["she"], "pron"],
+  // No part of speech in Tēzaurs (a yoga mark), and the verb it is a form of.
+  ["tika", "X", [], ["a mark on the forehead"], "unknown"],
+  ["tikt", "VERB", ["tika"], ["to get"], "verb"],
   ["pakratīt", "VERB", ["pakratīja"], ["to shake"], "verb"],
   ["roka", "NOUN", ["roku"], ["hand"], "noun", "Gender=Fem"],
   ["kasts", "NOUN", [], ["[a noun]"], "noun", "Gender=Masc"],
