@@ -213,6 +213,14 @@ ${[
     { def: "dem. → māja 1" },
     { def: "Skaitlis, cipars 8; arī rīki 2" },
   ]),
+  // the old conjugation is the lemma's lexeme, the living one another
+  entry(
+    "gulēt__1",
+    "gulēt",
+    { ...VERB, Lietojums: "Novecojis" },
+    [{ def: "būt aizmigušam" }],
+    { forms: [["simple", "gulēt"]] },
+  ),
   entry("Abēlanēva__1", "Abēlanēva", { Lietvārda_tips: "Īpašvārds" }, [
     { def: "apdzīvota vieta Beļģijā" },
   ]),
@@ -299,6 +307,7 @@ describe("Tēzaurs' dictionary", () => {
         ["asteja", "unknown"],
         ["ara", "unknown"],
         ["vīlēšana", "noun"],
+        ["gulēt", "verb"],
         ["ne-", "prefix"],
         ["aiziet kāda pēdās", "phrase"],
       ],
@@ -336,6 +345,12 @@ describe("Tēzaurs' dictionary", () => {
       { text: "Radio runā." },
       { text: "Otrs." },
       { text: "Trešais." },
+    ]);
+  });
+
+  it("leaves a word living whose old usage is one lexeme's", () => {
+    assert.deepStrictEqual(line("gulēt").senses, [
+      { glosses: ["būt aizmigušam"] },
     ]);
   });
 

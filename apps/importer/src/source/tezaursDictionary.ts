@@ -468,6 +468,20 @@ export const tezaursLines = (
     const lemma = lemmaForm?.orth;
     if (lemma === undefined) return [];
     const grams = { ...entry.grams, ...lemmaForm!.grams };
+    // A usage on the lemma that another lexeme spelled alike goes without
+    // is its inflection's, not the word's: `gulēt` "to lie, sleep" has an
+    // old conjugation (guļu) beside the living one (gulu).
+    if (
+      lemmaForm!.grams.Lietojums !== undefined &&
+      entry.forms.some(
+        (form) =>
+          form.type === "simple" &&
+          form.orth === lemma &&
+          form.grams.Lietojums === undefined,
+      )
+    ) {
+      delete grams.Lietojums;
+    }
     if (!isKept(entry, grams, lemma)) return [];
     const phrase = entry.type === "mwe";
     const spellings = phrase ? phraseSpellings(lemma) : [lemma];
