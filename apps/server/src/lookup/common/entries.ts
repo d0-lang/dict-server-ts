@@ -331,7 +331,9 @@ const moreCommonThanSpelled = (db: DictionaryDb): number => {
         "SELECT value FROM meta WHERE key = ?1",
       )
       .get(MORE_COMMON_THAN_SPELLED_KEY);
-    factor = row === null ? Infinity : Number(row.value);
+    // anything but a finite number (a file written by hand) is no setting
+    const value = row === null ? Infinity : Number(row.value);
+    factor = Number.isFinite(value) ? value : Infinity;
     spelledFactors.set(db, factor);
   }
   return factor;
