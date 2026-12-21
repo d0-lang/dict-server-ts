@@ -208,6 +208,7 @@ export const importRules = (language: Language): LanguageRules => {
     grammarFiles: pair.grammarFiles,
     examples: pair.examples,
     definitions: pair.definitions,
+    moreCommonThanSpelled: pair.moreCommonThanSpelled,
     reflexiveGloss: gloss("reflexive of"),
     ...language.import,
     derivedWords: language.import.derivedWords.map((rule) => ({

@@ -73,10 +73,6 @@ historicalStages = []
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first.
 supplements = ["frequencywords", "tezaurs"]
-# Tēzaurs has many rare words spelled as a common word's form (`laika`, a
-# dog breed, is `laiks` "time" in the genitive; `deva` "dose" is `dot`'s
-# past): a word 20 times as common goes before them.
-moreCommonThanSpelled = 20
 # How a noun declines and a verb conjugates: Wiktionary tags most nouns'
 # declension (`declension-2`), Tēzaurs every word's class (`classTags` in
 # `source/tezaurs.ts`). `[[headword.implied]]` says which show.
@@ -712,6 +708,10 @@ examples = true
 # Tēzaurs' definitions are sentences ("tāds, kas …"): a derived word quotes
 # its base's first ones whole, not short parts of them.
 definitions = true
+# Tēzaurs has many rare words spelled as a common word's form (`laika`, a
+# dog breed, is `laiks` "time" in the genitive; `deva` "dose" is `dot`'s
+# past): a word 20 times as common goes before them.
+moreCommonThanSpelled = 20
 
 # Labels as Latvian dictionaries abbreviate them (`galds` v., `mājiņa` dem.),
 # and the verbal noun and the debitive by their form, as the participles are.
