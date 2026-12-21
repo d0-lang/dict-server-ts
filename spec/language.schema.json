@@ -1020,6 +1020,13 @@
           },
           "description": "Words no verb follows (determiners that are never a pronoun: French `des`, `ces`, `mon`): after one, in its clause, a word's one-word verb entries come after its others (`des mesures` opens on the noun, not `mesurer`)."
         },
+        "noVerbAfterAdjectiveEndings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Endings of adjective forms no verb follows (Latvian definite `-o`, `-ais`, `-ajā`): after a word that can be an adjective (it has an `ADJ` entry) and ends in one, as after one of `noVerbAfter` (`mīļo pasaku` opens on the noun `pasaka`, not `pasacīt`)."
+        },
         "participleEndings": {
           "type": "array",
           "items": {

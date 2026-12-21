@@ -628,6 +628,13 @@ ending = "e"
 endings = ["es", "ei", "i", "ē", "ēm", "ēs"]
 
 [context]
+# A definite adjective stands before its noun (`mīļo pasaku` "the dear fairy
+# tale"), so a word after one that is a noun and a verb's form (`pasaku`,
+# also "I say" of `pasacīt`) opens on the noun. Its endings, masculine and
+# feminine, singular and plural: -ais, -ā, -ajam, -o, -ajā, -ie, -ajiem, -os,
+# -ajos, -ās, -ajai, -ajām, -ajās. A word with one of them counts only when it
+# can be an adjective.
+noVerbAfterAdjectiveEndings = ["ais", "ā", "ajam", "o", "ajā", "ie", "ajiem", "os", "ajos", "ās", "ajai", "ajām", "ajās"]
 # Tēzaurs writes a multi-word entry with a form of `kāds` "someone" for any
 # word in its place (`iet kāda pēdās`, "to follow someone's lead"): it stands
 # for the word there (`gāja tēva pēdās`), and at either end may be left out,

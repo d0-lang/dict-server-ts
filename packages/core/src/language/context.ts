@@ -211,6 +211,13 @@ export const Context = doc(
       ),
       [],
     ),
+    noVerbAfterAdjectiveEndings: orDefault(
+      doc(
+        strings,
+        "Endings of adjective forms no verb follows (Latvian definite `-o`, `-ais`, `-ajā`): after a word that can be an adjective (it has an `ADJ` entry) and ends in one, as after one of `noVerbAfter` (`mīļo pasaku` opens on the noun `pasaka`, not `pasacīt`).",
+      ),
+      [],
+    ),
     participleEndings: orDefault(
       doc(
         strings,

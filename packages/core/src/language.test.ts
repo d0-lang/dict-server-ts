@@ -88,6 +88,7 @@ describe("language records", () => {
       verbAfter: [],
       verbBeforeJoined: [],
       noVerbAfter: [],
+      noVerbAfterAdjectiveEndings: [],
       participleEndings: [],
       abbreviationLeads: [],
       reflexiveParticles: [],

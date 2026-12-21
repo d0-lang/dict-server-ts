@@ -98,8 +98,8 @@ const permute = (
 
 /**
  * A word's entries ordered by its neighbours, for languages that set the
- * `[context]` hints `verbAfter`, `verbBeforeJoined`, `noVerbAfter` and
- * `participleEndings` (French). Without them a word's entries take no notice
+ * `[context]` hints `verbAfter`, `verbBeforeJoined`, `noVerbAfter`,
+ * `noVerbAfterAdjectiveEndings` and `participleEndings` (French, Latvian). Without them a word's entries take no notice
  * of the sentence, and the rare noun whose lemma the word is beats the common
  * verb whose form it is: `passe` "pass" before `passer`.
  *
@@ -118,8 +118,10 @@ const permute = (
  *   "goes → aller", then `aller`. A word of either list is itself
  *   a pronoun on the way to the verb, so it keeps its order: `il lui dit` is
  *   no `luire`.
- * - After one of `noVerbAfter` (`des mesures`), the verb entries come last.
- *   Only verbs move, so `un petit chien` keeps the adjective first.
+ * - After one of `noVerbAfter` (`des mesures`), or a word that can be an
+ *   adjective and ends in one of `noVerbAfterAdjectiveEndings` (Latvian
+ *   `mīļo pasaku`), the verb entries come last. Only verbs move, so `un
+ *   petit chien` keeps the adjective first.
  *
  * The participle comes first because it reads the most (an auxiliary, the
  * word's shape and its verb); then a verb pronoun, then a determiner. In
@@ -144,11 +146,13 @@ export const orderByNeighbours = (
   const verbAfter = keys(context.verbAfter);
   const verbBeforeJoined = keys(context.verbBeforeJoined);
   const noVerbAfter = keys(context.noVerbAfter);
+  const adjectiveEndings = context.noVerbAfterAdjectiveEndings;
   const endings = context.participleEndings;
   if (
     verbAfter.size === 0 &&
     verbBeforeJoined.size === 0 &&
     noVerbAfter.size === 0 &&
+    adjectiveEndings.length === 0 &&
     endings.length === 0
   ) {
     return result;
@@ -224,7 +228,16 @@ export const orderByNeighbours = (
     ) {
       return "verb";
     }
-    if (prev !== undefined && noVerbAfter.has(prev)) return "noVerb";
+    if (
+      prev !== undefined &&
+      (noVerbAfter.has(prev) ||
+        (adjectiveEndings.some(
+          (ending) => prev.length > ending.length && prev.endsWith(ending),
+        ) &&
+          canBe(db, prev, "ADJ")))
+    ) {
+      return "noVerb";
+    }
     return undefined;
   };
 
