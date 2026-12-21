@@ -270,6 +270,41 @@ describe("findEntriesByForm with word counts", () => {
     );
   });
 
+  it("ranks a word up past a word of its forms that is barely written", () => {
+    // `jumts` is also `jumt`'s participle, and `jumt` the noun's vocative,
+    // but the verb is hardly ever written.
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "jumt",
+            "VERB",
+            1,
+            28,
+            [
+              ["jumt", Lemma],
+              ["jumts", Inflection],
+              ["jumtu", Inflection],
+            ],
+          ],
+          [
+            "jumts",
+            "NOUN",
+            203,
+            10,
+            [
+              ["jumts", Lemma],
+              ["jumt", Inflection],
+              ["jumtu", Inflection],
+            ],
+          ],
+        ],
+        "jumtu",
+      ),
+      ["jumts NOUN", "jumt VERB"],
+    );
+  });
+
   it("ranks a word up past another when both counts are guesses", () => {
     // Neither has a form of its own (`armi` is both plurals), so both counts
     // are guesses from the headword: `arma` is far more common.

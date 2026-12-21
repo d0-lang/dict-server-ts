@@ -308,6 +308,14 @@ const related = (
 const CLEARLY_MORE_COMMON = 5;
 
 /**
+ * A word whose weighed count is under this is barely written at all, so a
+ * word it shares forms with may pass it all the same: `jumtu` is `jumts`
+ * "roof" (203) before `jumt` "to thatch" (1), though `jumts` is also `jumt`'s
+ * participle and `jumt` the noun's vocative.
+ */
+const BARELY_WRITTEN = 1;
+
+/**
  * Step 6, with word counts (`entries.frequency`): within a tier, a word the
  * form belongs to goes before the ones the import put first when it is
  * `CLEARLY_MORE_COMMON` and capitalised alike (the counts are
@@ -315,7 +323,8 @@ const CLEARLY_MORE_COMMON = 5;
  * `подам` `подать` "to give" before `под` "hearth". A word goes past no
  * word it is a form of, or that is a form of it (`related`): `armi` is
  * `arma` "weapon" before `arme` "blazon", though `arma` is also a form of
- * `armare`, which stays after it. A word's own entries
+ * `armare`, which stays after it, unless the word is barely written
+ * (`BARELY_WRITTEN`). A word's own entries
  * keep theirs (Wiktionary's, by etymology and part of speech): the counts
  * are of spellings, which they share.
  */
@@ -406,7 +415,11 @@ const byWordFrequency = (
                 1,
                 CLEARLY_MORE_COMMON * weight(lists[left[next]!]!, true),
               ) &&
-            !passed.some((before) => linked(word, before))
+            !passed.some(
+              (before) =>
+                linked(word, before) &&
+                weight(lists[before]!, true) >= BARELY_WRITTEN,
+            )
           ) {
             next = i;
           }
