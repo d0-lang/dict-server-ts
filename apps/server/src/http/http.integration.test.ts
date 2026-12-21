@@ -435,6 +435,82 @@ describe("HTTP API", () => {
     });
   });
 
+  const lookupSeen = (
+    on: typeof handler,
+    legal: string | undefined,
+    body: unknown = { word: "Mutter", lang: "de_en" },
+  ) =>
+    on(
+      new Request("http://localhost/v1/lookup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(legal !== undefined ? { "X-Legal": legal } : {}),
+        },
+        body: JSON.stringify(body),
+      }),
+    );
+
+  it("POST /v1/lookup answers an X-Legal naming the served texts, and one without it", async () => {
+    const meta = await handler(
+      new Request("http://localhost/v1/get-meta", {
+        headers: { "X-Nonce": "n" },
+      }),
+    );
+    const { legal } = (await meta.json()) as {
+      legal: { privacy_hash: string; tos_hash: string };
+    };
+    for (const seen of [`${legal.privacy_hash} ${legal.tos_hash}`, undefined]) {
+      const response = await lookupSeen(handler, seen);
+      assert.strictEqual(response.status, 200);
+    }
+  });
+
+  it("POST /v1/lookup answers other texts with 412 legal_changed, before checking the body", async () => {
+    for (const [seen, body] of [
+      ["0".repeat(64) + " " + "0".repeat(64), undefined],
+      ["none", undefined],
+      ["none", { word: "", lang: "xx_en" }],
+    ] as const) {
+      const response = await lookupSeen(handler, seen, body);
+      assert.strictEqual(response.status, 412);
+      assert.deepStrictEqual(await response.json(), {
+        error: "legal_changed",
+      });
+    }
+  });
+
+  it("POST /v1/lookup on a server without legal texts takes X-Legal none only", async () => {
+    const bare = makeWebHandler(dictHandlersMemory({ includeLegal: false }));
+    try {
+      assert.strictEqual((await lookupSeen(bare.handler, "none")).status, 200);
+      assert.strictEqual(
+        (await lookupSeen(bare.handler, "a".repeat(64) + " " + "b".repeat(64)))
+          .status,
+        412,
+      );
+    } finally {
+      await bare.dispose();
+    }
+  });
+
+  it("a browser may send X-Legal", async () => {
+    const response = await handler(
+      new Request("http://localhost/v1/lookup", {
+        method: "OPTIONS",
+        headers: {
+          Origin: "http://example.com",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "x-legal, content-type",
+        },
+      }),
+    );
+    assert.include(
+      response.headers.get("access-control-allow-headers") ?? "",
+      "x-legal",
+    );
+  });
+
   it("GET /v1/lookup is gone, so a word cannot be put in a URL", async () => {
     const response = await handler(
       new Request("http://localhost/v1/lookup?word=Mutter&lang=de_en"),

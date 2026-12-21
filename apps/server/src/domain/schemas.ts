@@ -125,3 +125,8 @@ export class LookupError extends Schema.Class<LookupError>(
   { error: Schema.Literals(["bad_request", "unsupported_lang"]) },
   { httpApiStatus: 400 },
 ) {}
+
+/** A lookup whose `X-Legal` names other legal texts than the ones served now. */
+export class LegalChanged extends Schema.Class<LegalChanged>(
+  "server/domain/LegalChanged",
+)({ error: Schema.Literal("legal_changed") }, { httpApiStatus: 412 }) {}

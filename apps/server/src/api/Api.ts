@@ -9,6 +9,7 @@ import {
 import { Schema } from "effect";
 import {
   LabelsResponse,
+  LegalChanged,
   LookupError,
   LookupResponse,
   Meta,
@@ -39,6 +40,12 @@ export class DictApi extends HttpApiGroup.make("dict")
     }),
     // A POST: words and sentences travel in the body, which no access log or cache keeps.
     HttpApiEndpoint.post("lookup", "/lookup", {
+      headers: {
+        // The legal texts the user last acknowledged: two sha256 hex and a space, or `none`.
+        "x-legal": Schema.optionalKey(
+          Schema.String.check(Schema.isMaxLength(256)),
+        ),
+      },
       payload: Schema.Struct({
         // Loose so a missing or mistyped one gets the protocol's error body from the handler.
         word: Schema.optionalKey(Schema.Unknown),
@@ -49,7 +56,7 @@ export class DictApi extends HttpApiGroup.make("dict")
         at: Schema.optionalKey(Schema.Unknown),
       }),
       success: LookupResponse,
-      error: LookupError,
+      error: [LookupError, LegalChanged],
     }).middleware(LookupBodyErrors),
     HttpApiEndpoint.get("getLabels", "/get-labels", {
       query: {

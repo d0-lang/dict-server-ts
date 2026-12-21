@@ -5,6 +5,7 @@ import { AppConfig } from "../config.ts";
 import { Dictionaries } from "../lookup/Dictionaries.ts";
 import {
   LabelsResponse,
+  LegalChanged,
   LookupError,
   LookupResponse,
   Meta,
@@ -39,6 +40,9 @@ export const DictHandlersNoDeps = HttpApiBuilder.group(
     );
     // And a move to an address that isn't an absolute URL.
     const new_source = yield* newSource(config.newSource).pipe(Effect.orDie);
+    // What a lookup's `X-Legal` names when the client's user has seen the texts served now.
+    const legalSeen =
+      legal === undefined ? "none" : `${legal.privacy_hash} ${legal.tos_hash}`;
 
     return handlers.handleAll({
       getKey: () =>
@@ -94,7 +98,12 @@ export const DictHandlersNoDeps = HttpApiBuilder.group(
           }),
         );
       },
-      lookup: ({ payload }) => {
+      lookup: ({ headers, payload }) => {
+        // Before anything else: nothing from the request is used under texts the user hasn't seen.
+        const seen = headers["x-legal"];
+        if (seen !== undefined && seen.trim() !== legalSeen) {
+          return Effect.fail(new LegalChanged({ error: "legal_changed" }));
+        }
         const { word, lang, context, at } = payload;
         // Checked before any lookup work: the length of `word` and `context`
         // is what makes a lookup expensive.

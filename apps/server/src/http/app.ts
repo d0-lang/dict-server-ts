@@ -39,7 +39,7 @@ export const makeHttpLive = (
     Layer.provide(QuietNotFound),
     Layer.provide(
       HttpRouter.cors({
-        allowedHeaders: ["x-nonce", "content-type"],
+        allowedHeaders: ["x-nonce", "x-legal", "content-type"],
         exposedHeaders: ["x-signature"],
       }),
     ),
