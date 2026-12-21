@@ -325,6 +325,38 @@ describe("findEntriesByForm with word counts", () => {
     );
   });
 
+  it("ranks a far more common word up past a word spelled as the form", () => {
+    const words = (husky: number) =>
+      counted(
+        [
+          [
+            "laika",
+            "NOUN",
+            husky,
+            7,
+            [
+              ["laika", Lemma],
+              ["laikas", Inflection],
+            ],
+          ],
+          [
+            "laiks",
+            "NOUN",
+            3550,
+            7,
+            [
+              ["laiks", Lemma],
+              ["laika", Inflection],
+            ],
+          ],
+        ],
+        "laika",
+      );
+    assert.deepStrictEqual(words(3), ["laiks NOUN", "laika NOUN"]);
+    // five times as common is not enough against the spelling
+    assert.deepStrictEqual(words(500), ["laika NOUN", "laiks NOUN"]);
+  });
+
   it("ranks a word up past another when both counts are guesses", () => {
     // Neither has a form of its own (`armi` is both plurals), so both counts
     // are guesses from the headword: `arma` is far more common.

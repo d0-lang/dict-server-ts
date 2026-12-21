@@ -313,6 +313,30 @@ const related = (
 const CLEARLY_MORE_COMMON = 5;
 
 /**
+ * How many times as common a word must be to go before a word spelled as the
+ * form is (`rankedRows`' steps 3 and 4), which it otherwise follows: `laika`
+ * is `laiks` "time" (3,550) before the dog breed `laika` (3), `deva` `dot`
+ * "to give" before `deva` "dose". Far over `CLEARLY_MORE_COMMON`, since the
+ * spelling is the better guess between words about as common (`passe`
+ * "pass" before `passer`, which the sentence moves).
+ */
+const MORE_COMMON_THAN_SPELLED = 20;
+
+/** The rank's characters of steps 3 and 4, spelling (`rankedRows`' `tier`: `case,t1t2t3t4…`). */
+const SPELLING_AT = 3;
+
+const spellingOf = (tier: string): string => {
+  const at = tier.indexOf(",") + SPELLING_AT;
+  return tier.slice(at, at + 2);
+};
+
+/** The tier with its spelling steps left out: words that differ only there are weighed together. */
+const withoutSpelling = (tier: string): string => {
+  const at = tier.indexOf(",") + SPELLING_AT;
+  return tier.slice(0, at) + tier.slice(at + 2);
+};
+
+/**
  * A word whose weighed count is under this is barely written at all, so a
  * word it shares forms with may pass it all the same: `jumtu` is `jumts`
  * "roof" (203) before `jumt` "to thatch" (1), though `jumts` is also `jumt`'s
@@ -327,7 +351,8 @@ const BARELY_WRITTEN = 0.5;
 /**
  * Step 6, with word counts (`entries.frequency`): within a tier, a word the
  * form belongs to goes before the ones the import put first when it is
- * `CLEARLY_MORE_COMMON` and capitalised alike (the counts are
+ * `CLEARLY_MORE_COMMON` and capitalised alike, and before a word spelled as
+ * the form (steps 3 and 4) when it is `MORE_COMMON_THAN_SPELLED` (the counts are
  * lowercased), so `лет` gives `год` "year" before `лето` "summer", and
  * `подам` `подать` "to give" before `под` "hearth". A word goes past no
  * word it is a form of, or that is a form of it (`related`): `armi` is
@@ -345,7 +370,10 @@ const byWordFrequency = (
   const out: Array<RankedRow> = [];
   for (let start = 0; start < rows.length;) {
     let end = start + 1;
-    while (end < rows.length && rows[end]!.tier === rows[start]!.tier) end++;
+    const group = withoutSpelling(rows[start]!.tier);
+    while (end < rows.length && withoutSpelling(rows[end]!.tier) === group) {
+      end++;
+    }
     const words = new Map<string, Array<RankedRow>>();
     const lemmas = new Set(
       rows.slice(start, end).map((row) => lookupKey(row.lemma)),
@@ -423,16 +451,17 @@ const byWordFrequency = (
         for (let i = 1; i < left.length; i++) {
           const word = left[i]!;
           const passed = left.slice(0, i);
+          const factor =
+            spellingOf(lists[word]![0]!.tier) ===
+            spellingOf(lists[left[next]!]![0]!.tier)
+              ? CLEARLY_MORE_COMMON
+              : MORE_COMMON_THAN_SPELLED;
           if (
             lists[word]![0]!.caseClass === lists[left[next]!]![0]!.caseClass &&
             weight(
               lists[word]!,
               !passed.some((before) => counted(lists[before]!)),
-            ) >=
-              Math.max(
-                1,
-                CLEARLY_MORE_COMMON * weight(lists[left[next]!]!, true),
-              ) &&
+            ) >= Math.max(1, factor * weight(lists[left[next]!]!, true)) &&
             !passed.some(
               (before) =>
                 linked(word, before) && !barelyWritten(lists[before]!),
