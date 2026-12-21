@@ -12,13 +12,16 @@ const MIN_REST = 3;
 
 /**
  * A word with no entry that is the language's `negationPrefix` and a word
- * with one: Latvian `nesanāca` is `sanāca` (a form of `sanākt`) and `ne`
- * "not", with a segment each, the word's entries first, since they carry the
+ * with one: Latvian `nesanāca` is `sanāca` (a form of `sanākt`) and `ne-`,
+ * with a segment each, the word's entries first, since they carry the
  * meaning. The rest is looked up by `lookupRest`, so it may be split again.
+ * The prefix shows its own entry (`ne-`) where the dictionary has one, not
+ * the word spelled like it (`ne` the conjunction and particle, `Ne` neon);
+ * else that word.
  *
  * Undefined when the word has an entry of its own (`nekas` "nothing",
  * `nevarēt`), when it doesn't start with the prefix, when the rest is short
- * (`neto`) or has no entry, or when the prefix has no entry.
+ * (`neto`) or has no entry, or when the prefix has neither entry.
  */
 export const negatedResult = (
   db: DictionaryDb,
@@ -38,7 +41,9 @@ export const negatedResult = (
   if ([...rest].length < MIN_REST) return undefined;
   const found = lookupRest(rest);
   if (found.entries.length === 0) return undefined;
-  const negation = findEntriesByForm(db, prefix);
+  const asPrefix = findEntriesByForm(db, `${prefix}-`);
+  const negation =
+    asPrefix.length > 0 ? asPrefix : findEntriesByForm(db, prefix);
   if (negation.length === 0) return undefined;
   const first = found.entries.length;
   const segments: ReadonlyArray<Segment> = [

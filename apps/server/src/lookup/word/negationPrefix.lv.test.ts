@@ -1,14 +1,14 @@
 import { assert, describe, it } from "@effect/vitest";
 import { lookupWord } from "../lookup.ts";
-import { languageOf, lemmas } from "../testing/dictionary.ts";
+import { dictionary, languageOf, lemmas } from "../testing/dictionary.ts";
 import { latvian } from "../testing/latvian.ts";
 
 describe("negation prefix", () => {
-  it("shows a negated word as the word and ne, with a segment each", () => {
+  it("shows a negated word as the word and ne-, with a segment each", () => {
     const result = lookupWord(latvian, languageOf("lv_en"), "Nesanāca");
     assert.deepStrictEqual(
       result.entries.map((entry) => entry.lemma),
-      ["sanākt", "ne"],
+      ["sanākt", "ne-"],
     );
     assert.deepStrictEqual(result.segments, [
       { text: "Ne", entries: [1] },
@@ -17,8 +17,19 @@ describe("negation prefix", () => {
     // in a sentence too
     assert.deepStrictEqual(
       lemmas(latvian, "lv_en", "nesanāca", "Man tas nesanāca."),
-      ["sanākt", "ne"],
+      ["sanākt", "ne-"],
     );
+  });
+
+  it("shows the word ne where the dictionary has no prefix entry", () => {
+    const withoutPrefix = dictionary([
+      ["sanākt", "VERB", ["sanāca"], ["to come together"], "verb"],
+      ["ne", "CCONJ", [], ["not"], "conj"],
+    ]);
+    assert.deepStrictEqual(lemmas(withoutPrefix, "lv_en", "nesanāca"), [
+      "sanākt",
+      "ne",
+    ]);
   });
 
   it("keeps a word's own entry, and leaves short words whole", () => {

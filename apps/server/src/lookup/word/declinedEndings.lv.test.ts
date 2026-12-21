@@ -40,7 +40,7 @@ describe("declined endings", () => {
     const result = lookupWord(latvian, languageOf("lv_en"), "neparedzamā");
     assert.deepStrictEqual(
       result.entries.map((entry) => entry.lemma),
-      ["paredzams", "ne"],
+      ["paredzams", "ne-"],
     );
     assert.deepStrictEqual(result.segments, [
       { text: "ne", entries: [1] },

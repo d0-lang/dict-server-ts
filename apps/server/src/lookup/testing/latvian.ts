@@ -3,6 +3,7 @@ import { dictionary } from "./dictionary.ts";
 export const latvian = dictionary([
   ["sanākt", "VERB", ["sanāca", "sanāk"], ["to come together"], "verb"],
   ["ne", "CCONJ", [], ["not"], "conj"],
+  ["ne-", "X", [], ["negates the word it is written onto"], "prefix"],
   // A word of its own that starts with `ne`, and one Wiktionary gives a page.
   ["nekas", "PRON", ["neko"], ["nothing"], "pron"],
   ["kas", "PRON", ["ko"], ["what"], "pron"],
