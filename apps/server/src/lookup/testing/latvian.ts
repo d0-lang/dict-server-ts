@@ -27,6 +27,14 @@ export const latvian = dictionary([
     "adj",
     "Participle=PastAct",
   ],
+  [
+    "mazgājies",
+    "ADJ",
+    [],
+    ["-is form of mazgāties: to wash oneself"],
+    "adj",
+    "Participle=PastAct",
+  ],
   // Participles, stored in their dictionary form only (`declinedEndings`).
   [
     "runāts",

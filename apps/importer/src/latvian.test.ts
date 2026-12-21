@@ -113,7 +113,10 @@ const LINES = [
   {
     word: "smieties",
     pos: "verb",
-    forms: [row("smejas", "indicative", "present", "singular", "third-person")],
+    forms: [
+      row("smejas", "indicative", "present", "singular", "third-person"),
+      row("smējos", "first-person", "indicative", "past", "singular"),
+    ],
     senses: [{ glosses: ["to laugh"] }],
   },
   { word: "es", pos: "pron", senses: [{ glosses: ["I"] }] },
@@ -426,6 +429,11 @@ describe("Latvian import", () => {
         assert.deepStrictEqual(entriesOf(db, "palikdams"), ["palikdams VERB"]);
         assert.deepStrictEqual(entriesOf(db, "paliekot"), ["paliekot VERB"]);
         assert.deepStrictEqual(entriesOf(db, "ēdis"), ["ēdis ADJ"]);
+        // a reflexive's, on the past's stem with -ies
+        assert.deepStrictEqual(entriesOf(db, "smējies"), ["smējies ADJ"]);
+        assert.deepStrictEqual(glossesOf(db, "smējies"), [
+          "-is form of smieties: to laugh",
+        ]);
         // their declined forms aren't stored: lookups find them from the
         // lemma (`declinedEndings`)
         for (const form of ["palikuša", "palikusi", "paliekoša", "paliktā"]) {
