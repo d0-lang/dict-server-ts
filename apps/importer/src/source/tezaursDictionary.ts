@@ -16,7 +16,8 @@ import { zipTextStream } from "./zip.ts";
  * file, as for Wiktionary's lines (`withTezaursForms`).
  *
  * Kept: every entry but names without a part of speech (`isKept`; a name
- * with one is a `name` line), entries the site hides, affixes, and hidden
+ * with one is a `name` line), entries the site hides, affixes other than
+ * prefixes, and hidden
  * examples (corpus quotes the site doesn't show). Those without a part of
  * speech are terms (`asteja`) and regional and old words (`sērmukšķe`), which
  * a reader meets in books; the old and regional ones answer only where no
@@ -330,6 +331,9 @@ const gramLabels = (grams: Grams): ReadonlyArray<string> =>
     grams.Joma?.toLowerCase(),
   ].filter((label) => label !== undefined);
 
+const isPrefix = (grams: Grams): boolean =>
+  grams["Kategorija_(vārda_daļai)"] === "Priedēklis";
+
 /** Usage of old, regional and historical words (`OBSOLETE` and `Vēsturisks`). */
 const PAST_OR_REGIONAL = new Set([...OBSOLETE, "Vēsturisks"]);
 
@@ -341,7 +345,10 @@ const PAST_OR_REGIONAL = new Set([...OBSOLETE, "Vēsturisks"]);
  */
 const isKept = (entry: TeiEntry, grams: Grams, lemma: string): boolean => {
   if (entry.hidden) return false;
-  if (entry.type === "affix") return false;
+  // Of the affixes, only prefixes (`ne-`, `aiz-`): the negation shows `ne-`
+  // on a word written with it (`nezinu`). The rest are mostly the parts of
+  // learned compounds (`-fobija`, `-cīts`).
+  if (entry.type === "affix") return isPrefix(grams);
   if (grams.Vārdšķira !== undefined) return true;
   return (
     grams.Lietvārda_tips !== "Īpašvārds" &&
@@ -349,9 +356,16 @@ const isKept = (entry: TeiEntry, grams: Grams, lemma: string): boolean => {
   );
 };
 
-/** A sense reference after a word (`runu (3)`), which means nothing outside Tēzaurs. */
+/**
+ * A homonym's number (`ara¹`, `Apvīlēt²`) and a sense reference after a word
+ * (`runu (3)`, `bandas¹(1)`), which mean nothing outside Tēzaurs. A number
+ * after a short word is a unit's power (`m²`, `km²`) and stays.
+ */
 const tidyDef = (def: string): string =>
-  def.replace(/\s+\(\d+\)(?=[\s,.;:]|$)/g, "").trim();
+  def
+    .replace(/(\p{L}{3,})[¹²³⁴⁵⁶⁷⁸⁹⁰]+(?:\s?\(\d+\))?/gu, "$1")
+    .replace(/\s+\(\d+\)(?=[\s,.;:]|$)/g, "")
+    .trim();
 
 /** A definition that only points at another word: its opening and the word (`dem.`, `māja`). */
 const POINTER = /^([^→]{1,60}?)\s*→\s*([^\s,;()]+)$/;
@@ -448,9 +462,12 @@ export const tezaursLines = (
     if (word === undefined) return [];
     const pos = phrase
       ? "phrase"
-      : grams.Vārdšķira === "Lietvārds" && grams.Lietvārda_tips === "Īpašvārds"
-        ? "name"
-        : (POS[grams.Vārdšķira ?? ""] ?? "unknown");
+      : entry.type === "affix"
+        ? "prefix"
+        : grams.Vārdšķira === "Lietvārds" &&
+            grams.Lietvārda_tips === "Īpašvārds"
+          ? "name"
+          : (POS[grams.Vārdšķira ?? ""] ?? "unknown");
     const entryLabels = [...gramLabels(grams), ...entry.labels];
     const entryObsolete = OBSOLETE.has(grams.Lietojums ?? "");
 
@@ -468,7 +485,13 @@ export const tezaursLines = (
         ...new Set([...inherited, ...gramLabels(sense.grams), ...sense.labels]),
       ];
       const old = obsolete || OBSOLETE.has(sense.grams.Lietojums ?? "");
-      const { text: def, see } = pointed(tidyDef(sense.def), word);
+      const tidy = tidyDef(sense.def);
+      // A definition that is only the word itself points at its other
+      // homonym (`ara`'s Latin entry: "ara¹"), which has its own entry.
+      const { text: def, see } =
+        tidy.toLowerCase() === word.toLowerCase()
+          ? { text: "", see: [] }
+          : pointed(tidy, word);
       const examples = sense.examples
         .filter((text) => text !== "" && text.length <= MAX_EXAMPLE_LENGTH)
         .slice(0, MAX_EXAMPLES)
