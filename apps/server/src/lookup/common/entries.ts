@@ -345,8 +345,14 @@ const spellingOf = (tier: string): string => {
   return tier.slice(at, at + 2);
 };
 
-/** The tier with its spelling steps left out: words that differ only there are weighed together. */
-const withoutSpelling = (tier: string): string => {
+/**
+ * The tier words are weighed together in: with the spelling steps left out
+ * where the file has `moreCommonThanSpelled`, else the whole tier (merging
+ * them moves more than the spelling: a verb split from another of the group
+ * goes after it, `браться` after `брать`).
+ */
+const groupOf = (tier: string, acrossSpelling: boolean): string => {
+  if (!acrossSpelling) return tier;
   const at = tier.indexOf(",") + SPELLING_AT;
   return tier.slice(0, at) + tier.slice(at + 2);
 };
@@ -383,10 +389,14 @@ const byWordFrequency = (
   rows: ReadonlyArray<RankedRow>,
 ): ReadonlyArray<RankedRow> => {
   const out: Array<RankedRow> = [];
+  const acrossSpelling = moreCommonThanSpelled(db) !== Infinity;
   for (let start = 0; start < rows.length;) {
     let end = start + 1;
-    const group = withoutSpelling(rows[start]!.tier);
-    while (end < rows.length && withoutSpelling(rows[end]!.tier) === group) {
+    const group = groupOf(rows[start]!.tier, acrossSpelling);
+    while (
+      end < rows.length &&
+      groupOf(rows[end]!.tier, acrossSpelling) === group
+    ) {
       end++;
     }
     const words = new Map<string, Array<RankedRow>>();
