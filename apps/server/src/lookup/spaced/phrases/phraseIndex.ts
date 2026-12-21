@@ -11,6 +11,13 @@ export type Phrase = {
   readonly breaks: ReadonlyArray<boolean>;
   /** A hyphen joins the word to the one before it: `ce` of `est-ce que`. */
   readonly joined: ReadonlyArray<boolean>;
+  /**
+   * The word stands for any word of the sentence (`kāda` of `iet kāda
+   * pēdās`, `context.phrasePlaceholders`). A phrase of one other word writes
+   * its placeholder as itself: `kāds tur` is "some kind of", not any word
+   * before `tur`.
+   */
+  readonly slots: ReadonlyArray<boolean>;
   readonly entryIds: ReadonlyArray<number>;
   /** Its verb may inflect and stand apart: a verb entry, or an untyped phrase with a verb. */
   readonly verb: boolean;
@@ -128,11 +135,14 @@ export const phraseIndex = (
       trimmed.every((token) => placeholders.has(token.key))
         ? [tokens]
         : [tokens, trimmed];
+    const slotted =
+      tokens.filter((token) => !placeholders.has(token.key)).length >= 2;
     for (const words of spellings) {
       const phrase: Phrase = {
         tokens: words.map((token) => token.key),
         breaks: words.map((token) => token.breakBefore),
         joined: words.map((token) => token.joinedBefore),
+        slots: words.map((token) => slotted && placeholders.has(token.key)),
         entryIds: ids,
         verb,
         verbEntry,

@@ -113,7 +113,10 @@ const LINES = [
   {
     word: "smieties",
     pos: "verb",
-    forms: [row("smejas", "indicative", "present", "singular", "third-person")],
+    forms: [
+      row("smejas", "indicative", "present", "singular", "third-person"),
+      row("smējos", "first-person", "indicative", "past", "singular"),
+    ],
     senses: [{ glosses: ["to laugh"] }],
   },
   { word: "es", pos: "pron", senses: [{ glosses: ["I"] }] },
@@ -249,6 +252,8 @@ const LINES = [
   // The dump's own verbal noun stays; nothing is spelled over it.
   { word: "runāšana", pos: "noun", senses: [{ glosses: ["speech"] }] },
   { word: "zupa", pos: "noun", senses: [feminine("soup")] },
+  // A name spelled as a diminutive keeps no word from it.
+  { word: "Zupiņa", pos: "name", senses: [{ glosses: ["a lake"] }] },
   { word: "roka", pos: "noun", senses: [feminine("hand")] },
   { word: "galds", pos: "noun", senses: [masculine("table")] },
   { word: "brālis", pos: "noun", senses: [masculine("brother")] },
@@ -426,6 +431,11 @@ describe("Latvian import", () => {
         assert.deepStrictEqual(entriesOf(db, "palikdams"), ["palikdams VERB"]);
         assert.deepStrictEqual(entriesOf(db, "paliekot"), ["paliekot VERB"]);
         assert.deepStrictEqual(entriesOf(db, "ēdis"), ["ēdis ADJ"]);
+        // a reflexive's, on the past's stem with -ies
+        assert.deepStrictEqual(entriesOf(db, "smējies"), ["smējies ADJ"]);
+        assert.deepStrictEqual(glossesOf(db, "smējies"), [
+          "-is form of smieties: to laugh",
+        ]);
         // their declined forms aren't stored: lookups find them from the
         // lemma (`declinedEndings`)
         for (const form of ["palikuša", "palikusi", "paliekoša", "paliktā"]) {
@@ -442,6 +452,10 @@ describe("Latvian import", () => {
       const db = yield* imported;
       assert.deepStrictEqual(entriesOf(db, "runātāja"), ["runātājs NOUN"]);
       assert.deepStrictEqual(entriesOf(db, "zupiņu"), ["zupiņa NOUN"]);
+      assert.deepStrictEqual(entriesOf(db, "zupiņa"), [
+        "Zupiņa PROPN",
+        "zupiņa NOUN",
+      ]);
       assert.deepStrictEqual(glossesOf(db, "zupiņa"), [
         "diminutive of zupa: soup",
       ]);

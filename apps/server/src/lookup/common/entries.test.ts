@@ -2,7 +2,11 @@ import { assert, describe, it } from "@effect/vitest";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import { caseClass } from "@dict/core/lookupKey";
 import { findEntriesByForm } from "./entries.ts";
-import { CaseClass, FormSource } from "@dict/core/schema";
+import {
+  CaseClass,
+  FormSource,
+  MORE_COMMON_THAN_SPELLED_KEY,
+} from "@dict/core/schema";
 
 describe("caseClass", () => {
   it("classifies lowercase, capitalised and all-caps words", () => {
@@ -201,8 +205,15 @@ const counted = (
     ]
   >,
   word: string,
+  spelledFactor?: number,
 ) => {
   const db = createDictionaryFile(":memory:");
+  if (spelledFactor !== undefined) {
+    db.$client.run("INSERT INTO meta VALUES (?, ?)", [
+      MORE_COMMON_THAN_SPELLED_KEY,
+      String(spelledFactor),
+    ]);
+  }
   entries.forEach(([lemma, pos, frequency, formCount, forms, page], i) => {
     db.$client.run(
       "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, ?, ?, ?, NULL)",
@@ -268,6 +279,127 @@ describe("findEntriesByForm with word counts", () => {
       ),
       ["лю́ди NOUN", "челове́к NOUN"],
     );
+  });
+
+  it("ranks a word up past a word of its forms that is barely written", () => {
+    // `jumts` is also `jumt`'s participle, and `jumt` the noun's vocative,
+    // but the verb is hardly ever written.
+    assert.deepStrictEqual(
+      counted(
+        [
+          [
+            "jumt",
+            "VERB",
+            1,
+            28,
+            [
+              ["jumt", Lemma],
+              ["jumts", Inflection],
+              ["jumtu", Inflection],
+            ],
+          ],
+          [
+            "jumts",
+            "NOUN",
+            203,
+            10,
+            [
+              ["jumts", Lemma],
+              ["jumt", Inflection],
+              ["jumtu", Inflection],
+            ],
+          ],
+        ],
+        "jumtu",
+      ),
+      ["jumts NOUN", "jumt VERB"],
+    );
+    // A name's low count is no sign it is barely written.
+    assert.deepStrictEqual(
+      counted(
+        [
+          ["Миколаїв", "PROPN", 0, 6, [["миколаєві", Inflection]]],
+          [
+            "Микола",
+            "PROPN",
+            340,
+            23,
+            [
+              ["миколаєві", Inflection],
+              ["миколаїв", Inflection],
+            ],
+          ],
+        ],
+        "миколаєві",
+      ),
+      ["Миколаїв PROPN", "Микола PROPN"],
+    );
+  });
+
+  it("ranks a far more common word up past a word spelled as the form, where the file says so", () => {
+    const words = (husky: number, factor?: number) =>
+      counted(
+        [
+          [
+            "laika",
+            "NOUN",
+            husky,
+            7,
+            [
+              ["laika", Lemma],
+              ["laikas", Inflection],
+            ],
+          ],
+          [
+            "laiks",
+            "NOUN",
+            3550,
+            7,
+            [
+              ["laiks", Lemma],
+              ["laika", Inflection],
+            ],
+          ],
+        ],
+        "laika",
+        factor,
+      );
+    assert.deepStrictEqual(words(3, 20), ["laiks NOUN", "laika NOUN"]);
+    // five times as common is not enough against the spelling
+    assert.deepStrictEqual(words(500, 20), ["laika NOUN", "laiks NOUN"]);
+    // nor anything, in a file without the setting
+    assert.deepStrictEqual(words(3), ["laika NOUN", "laiks NOUN"]);
+  });
+
+  it("weighs a group whole when a grammar line spelled otherwise sorts inside it", () => {
+    // `pirmais`, a grammar line (step 10), sorts between the word spelled as
+    // the form and `pirms`, which still passes it and takes its place.
+    const words = (factor?: number, pirms: number | null = 7) =>
+      counted(
+        [
+          ["pirmā", "NUM", 3, 7, [["pirmā", Lemma]]],
+          ["pirmais", "GRAMMAR", 100, 7, [["pirmā", Inflection]]],
+          ["pirms", "ADV", 5000, pirms, [["pirmā", Inflection]]],
+        ],
+        "pirmā",
+        factor,
+      );
+    assert.deepStrictEqual(words(20), [
+      "pirms ADV",
+      "pirmais GRAMMAR",
+      "pirmā NUM",
+    ]);
+    assert.deepStrictEqual(words(), [
+      "pirmā NUM",
+      "pirmais GRAMMAR",
+      "pirms ADV",
+    ]);
+    // a count guessed from the headword passes no word spelled as the form
+    assert.deepStrictEqual(words(20, null), [
+      "pirmā NUM",
+      "pirmais GRAMMAR",
+      "pirms ADV",
+    ]);
   });
 
   it("ranks a word up past another when both counts are guesses", () => {

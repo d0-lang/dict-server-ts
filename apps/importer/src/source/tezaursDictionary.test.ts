@@ -201,11 +201,44 @@ ${[
   entry("asteja__1", "asteja", { Joma: "Mitoloģija" }, [
     { def: 'Ezoterismā - "trešā atturēšanās"' },
   ]),
+  // a Latin homonym whose definition only names the word itself, numbered
+  entry("ara__1", "ara", {}, [{ def: "Papagaiļu ģints putns" }]),
+  entry("ara__2", "ara", { Vārdšķira: "Reziduālis" }, [{ def: "ara¹" }], {
+    type: "foreign",
+  }),
+  entry("vīlēšana__1", "vīlēšana", NOUN_F, [
+    { def: "Apstrāde ar vīli¹, 100 m² platībā" },
+    { def: "Piedalīšanās bandas¹(1) darbībā" },
+    { def: "Apvīlēt²" },
+    { def: "dem. → māja 1" },
+    { def: "Skaitlis, cipars 8; arī rīki 2" },
+  ]),
+  // the old conjugation is the lemma's lexeme, the living one another
+  entry(
+    "gulēt__1",
+    "gulēt",
+    { ...VERB, Lietojums: "Novecojis" },
+    [{ def: "būt aizmigušam" }],
+    { forms: [["simple", "gulēt"]] },
+  ),
   entry("Abēlanēva__1", "Abēlanēva", { Lietvārda_tips: "Īpašvārds" }, [
     { def: "apdzīvota vieta Beļģijā" },
   ]),
   entry("slēpts__1", "slēpts", VERB, [{ def: "Nerādīts" }], { hidden: true }),
-  entry("aiz-__1", "aiz-", {}, [{ def: "priedēklis" }], { type: "affix" }),
+  entry(
+    "ne-__1",
+    "ne-",
+    { "Kategorija_(vārda_daļai)": "Priedēklis" },
+    [{ def: "savienojumā ar verbu norāda uz noliegumu" }],
+    { type: "affix" },
+  ),
+  entry(
+    "-fobija__1",
+    "-fobija",
+    { "Kategorija_(vārda_daļai)": "Salikteņu daļa" },
+    [{ def: "salikteņu daļa ar nozīmi 'bailes'" }],
+    { type: "affix" },
+  ),
   entry(
     "mwe__5417",
     "(aiz)iet kāda pēdās",
@@ -258,7 +291,7 @@ describe("Tēzaurs' dictionary", () => {
     assert.deepStrictEqual(line("dzejnieks").tags, ["masculine"]);
   });
 
-  it("keeps words with a part of speech, terms and regional words, not names, hidden entries or affixes", () => {
+  it("keeps words with a part of speech, terms, regional words, names and prefixes, not old names, hidden entries or other affixes", () => {
     assert.deepStrictEqual(
       lines().map((l) => [l.word, l.pos]),
       [
@@ -272,6 +305,11 @@ describe("Tēzaurs' dictionary", () => {
         ["tas", "pron"],
         ["ābēle", "unknown"],
         ["asteja", "unknown"],
+        ["ara", "unknown"],
+        ["vīlēšana", "noun"],
+        ["gulēt", "verb"],
+        ["Abēlanēva", "untyped-name"],
+        ["ne-", "prefix"],
         ["aiziet kāda pēdās", "phrase"],
       ],
     );
@@ -309,6 +347,32 @@ describe("Tēzaurs' dictionary", () => {
       { text: "Otrs." },
       { text: "Trešais." },
     ]);
+  });
+
+  it("leaves a word living whose old usage is one lexeme's", () => {
+    assert.deepStrictEqual(line("gulēt").senses, [
+      { glosses: ["būt aizmigušam"] },
+    ]);
+  });
+
+  it("drops homonym numbers, and a definition that is only the word itself", () => {
+    assert.deepStrictEqual(
+      line("vīlēšana").senses!.map((s) => s.glosses),
+      [
+        ["Apstrāde ar vīli, 100 m² platībā"],
+        ["Piedalīšanās bandas darbībā"],
+        ["Apvīlēt"],
+        ["pamazinājums → māja: Ēka, celtne; Dzīvesvieta"],
+        ["Skaitlis, cipars 8; arī rīki"],
+      ],
+    );
+    assert.deepStrictEqual(line("vīlēšana").senses![2]!.see, ["apvīlēt"]);
+    assert.deepStrictEqual(
+      lines()
+        .filter((l) => l.word === "ara")
+        .map((l) => l.senses!.map((s) => s.glosses)),
+      [[["Papagaiļu ģints putns"]]],
+    );
   });
 
   it("writes out a pointing definition with the meaning of its word", () => {

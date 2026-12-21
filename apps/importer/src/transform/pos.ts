@@ -11,6 +11,8 @@ import type { UdPos } from "@dict/core/schema";
 const POS_MAP: Readonly<Record<string, UdPos>> = {
   noun: "NOUN",
   name: "PROPN",
+  // Tēzaurs' names without a part of speech (`source/tezaursDictionary.ts`).
+  "untyped-name": "PROPN",
   verb: "VERB",
   adj: "ADJ",
   adv: "ADV",

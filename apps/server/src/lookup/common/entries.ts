@@ -4,6 +4,7 @@ import {
   CaseClass,
   FormSource,
   GRAMMAR_SOURCE_POS,
+  MORE_COMMON_THAN_SPELLED_KEY,
   type SenseExample,
   type UdPos,
 } from "@dict/core/schema";
@@ -172,7 +173,10 @@ type RankedRow = {
  *    names it, comes after the word's others, so `в` gives "in" before "the
  *    third letter of the alphabet" and `и` gives "and" before "the name of
  *    the letter И". So does a grammar-file `X` line, which only adds: `な`
- *    gives the particle before "the form of だ before a noun".
+ *    gives the particle before "the form of だ before a noun". So does a word
+ *    its dictionary gives no part of speech or calls foreign (Tēzaurs' terms,
+ *    regional words, place names and Latin): `tika` gives `tikt` before the yoga mark
+ *    `tika`, and `ko` the pronoun `kas` before Tēzaurs' pointer to it.
  * 3. Spelling: the entry whose own lemma is this form (`forms.source` =
  *    lemma) before the entries it is a form of, so the noun `Frage` comes
  *    before the verb `fragen`. For one word, an entry of several words it is a
@@ -223,7 +227,9 @@ const rankedRows = (
              AND NOT (?6 = 1 AND e.pos = 'VERB' AND f.source = ${FormSource.Lemma})
            ELSE 0
          END AS caseRank,
-         e.source_pos IN ('character', 'letter-name', 'syllable') AS t1,
+         -- a letter, or a word its dictionary gives no part of speech or
+         -- calls foreign (Tēzaurs' terms, regional words and place names)
+         e.source_pos IN ('character', 'letter-name', 'syllable', 'unknown', 'residual', 'untyped-name') AS t1,
          -- a grammar-file ending that only adds (な after a な-adjective)
          e.source_pos = '${GRAMMAR_SOURCE_POS}' AND e.pos = 'X' AS t2,
          -- a redirect spells the word itself, in kana, so it ranks with the lemma
@@ -307,15 +313,75 @@ const related = (
  */
 const CLEARLY_MORE_COMMON = 5;
 
+const spelledFactors = new WeakMap<DictionaryDb, number>();
+
+/**
+ * How many times as common a word must be to go before a word spelled as the
+ * form is (`rankedRows`' steps 3 and 4), which it otherwise follows: the
+ * file's `MORE_COMMON_THAN_SPELLED_KEY` (Latvian: `laika` is `laiks` "time",
+ * 3,550, before the dog breed `laika`, 3), else never. Far over
+ * `CLEARLY_MORE_COMMON`, since the spelling is the better guess between words
+ * about as common (`passe` "pass" before `passer`, which the sentence moves).
+ */
+const moreCommonThanSpelled = (db: DictionaryDb): number => {
+  let factor = spelledFactors.get(db);
+  if (factor === undefined) {
+    const row = db.$client
+      .query<{ value: string }, [string]>(
+        "SELECT value FROM meta WHERE key = ?1",
+      )
+      .get(MORE_COMMON_THAN_SPELLED_KEY);
+    // anything but a finite number (a file written by hand) is no setting
+    const value = row === null ? Infinity : Number(row.value);
+    factor = Number.isFinite(value) ? value : Infinity;
+    spelledFactors.set(db, factor);
+  }
+  return factor;
+};
+
+/** The rank's characters of steps 3 and 4, spelling (`rankedRows`' `tier`: `case,t1t2t3t4…`). */
+const SPELLING_AT = 3;
+
+const spellingOf = (tier: string): string => {
+  const at = tier.indexOf(",") + SPELLING_AT;
+  return tier.slice(at, at + 2);
+};
+
+/**
+ * The tier words are weighed together in: with the spelling steps left out
+ * where the file has `moreCommonThanSpelled`, else the whole tier (merging
+ * them moves more than the spelling: a verb split from another of the group
+ * goes after it, `браться` after `брать`).
+ */
+const groupOf = (tier: string, acrossSpelling: boolean): string => {
+  if (!acrossSpelling) return tier;
+  const at = tier.indexOf(",") + SPELLING_AT;
+  return tier.slice(0, at) + tier.slice(at + 2);
+};
+
+/**
+ * A word whose weighed count is under this is barely written at all, so a
+ * word it shares forms with may pass it all the same: `jumtu` is `jumts`
+ * "roof" (203) before `jumt` "to thatch" (1), though `jumts` is also `jumt`'s
+ * participle and `jumt` the noun's vocative. Only a count of the word's own
+ * forms says so, and not a name's: `У Миколаєві` stays the city
+ * `Миколаїв` (0), not the name `Микола` (34). Half an occurrence per form,
+ * since counts of shared forms are estimates: `vācu` "German" stays `vāci`
+ * (2 over 5 forms, 0.9), not `vākt` "to collect".
+ */
+const BARELY_WRITTEN = 0.5;
+
 /**
  * Step 6, with word counts (`entries.frequency`): within a tier, a word the
  * form belongs to goes before the ones the import put first when it is
- * `CLEARLY_MORE_COMMON` and capitalised alike (the counts are
+ * `CLEARLY_MORE_COMMON` and capitalised alike, and before a word spelled as
+ * the form (steps 3 and 4) when it is `moreCommonThanSpelled` (the counts are
  * lowercased), so `лет` gives `год` "year" before `лето` "summer", and
  * `подам` `подать` "to give" before `под` "hearth". A word goes past no
  * word it is a form of, or that is a form of it (`related`): `armi` is
  * `arma` "weapon" before `arme` "blazon", though `arma` is also a form of
- * `armare`, which stays after it. A word's own entries
+ * `armare`, which stays after it, unless the word is barely written
+ * (`BARELY_WRITTEN`). A word's own entries
  * keep theirs (Wiktionary's, by etymology and part of speech): the counts
  * are of spellings, which they share.
  */
@@ -324,99 +390,135 @@ const byWordFrequency = (
   key: string,
   rows: ReadonlyArray<RankedRow>,
 ): ReadonlyArray<RankedRow> => {
-  const out: Array<RankedRow> = [];
-  for (let start = 0; start < rows.length;) {
-    let end = start + 1;
-    while (end < rows.length && rows[end]!.tier === rows[start]!.tier) end++;
-    const words = new Map<string, Array<RankedRow>>();
-    const lemmas = new Set(
-      rows.slice(start, end).map((row) => lookupKey(row.lemma)),
-    );
-    // A verb split from another here (`creerse` from `creer`, whose forms it
-    // shares) goes after the tier's words, and doesn't count as a word of
-    // its own: `cree` is `creer`, then `crear`, then `creerse`.
-    const splitRows: Array<RankedRow> = [];
-    const tierRows: Array<RankedRow> = [];
-    for (const row of rows.slice(start, end)) {
-      if (row.splitFrom !== null && lemmas.has(lookupKey(row.splitFrom))) {
-        splitRows.push(row);
-        continue;
-      }
-      tierRows.push(row);
-      // Capitals make another word: the name `Vale` is not `vale`.
-      const word = `${row.caseClass} ${lookupKey(row.lemma)}`;
-      const list = words.get(word);
-      if (list === undefined) words.set(word, [row]);
-      else list.push(row);
-    }
-    const lists = [...words.values()];
-    // A word's weighed count; a guess from its headword (no form count) is
-    // no reason to rank it up past a word with a count of its own, but, at
-    // most the whole headword's, can be passed. Between two guesses the
-    // guesses decide: `armi` is `arma` "weapon" before `arme` "blazon",
-    // though neither has a form to itself.
-    const weight = (list: ReadonlyArray<RankedRow>, guess: boolean) =>
-      Math.max(
-        0,
-        ...list.map((row) =>
-          row.frequency === null || (row.formCount === null && !guess)
-            ? 0
-            : row.frequency / Math.sqrt(row.formCount ?? 1),
-        ),
-      );
-    // Only a word after the first with a count, its own or a guess, can
-    // move up (none without word counts); else no `related` queries.
-    const counted = (list: ReadonlyArray<RankedRow>) =>
-      list.some((row) => row.formCount !== null);
-    const canMove = lists.slice(1).some((list) => weight(list, true) > 0);
-    if (!canMove) {
-      out.push(...tierRows);
-    } else {
-      // Whether two words are forms of one another, by their place in
-      // `lists`: asked only of a word that would move, and once.
-      const known = new Map<number, boolean>();
-      const linked = (i: number, j: number) => {
-        const pair = Math.min(i, j) * lists.length + Math.max(i, j);
-        let answer = known.get(pair);
-        if (answer === undefined) {
-          answer = lists[i]!.some((a) =>
-            lists[j]!.some((b) => related(db, key, a, b)),
-          );
-          known.set(pair, answer);
-        }
-        return answer;
-      };
-      // Next, the import order's next word, unless another of its case is
-      // clearly more common and no form of a word it would pass. A guess
-      // counts only to pass guesses: a word with a count of its own stays
-      // ahead of every word that has none.
-      const left = lists.map((_, i) => i);
-      while (left.length > 0) {
-        let next = 0;
-        for (let i = 1; i < left.length; i++) {
-          const word = left[i]!;
-          const passed = left.slice(0, i);
-          if (
-            lists[word]![0]!.caseClass === lists[left[next]!]![0]!.caseClass &&
-            weight(
-              lists[word]!,
-              !passed.some((before) => counted(lists[before]!)),
-            ) >=
-              Math.max(
-                1,
-                CLEARLY_MORE_COMMON * weight(lists[left[next]!]!, true),
-              ) &&
-            !passed.some((before) => linked(word, before))
-          ) {
-            next = i;
-          }
-        }
-        out.push(...lists[left.splice(next, 1)[0]!]!);
-      }
-    }
-    out.push(...splitRows);
-    start = end;
+  // A group's rows need not be next to each other once the spelling steps
+  // are left out (a grammar line spelled otherwise sorts between them): each
+  // group is weighed whole, and its words, each with all its rows, take the
+  // places its words had, in their new order.
+  const acrossSpelling = moreCommonThanSpelled(db) !== Infinity;
+  const groups = new Map<string, Array<RankedRow>>();
+  for (const row of rows) {
+    const group = groupOf(row.tier, acrossSpelling);
+    const list = groups.get(group);
+    if (list === undefined) groups.set(group, [row]);
+    else list.push(row);
   }
+  const place = new Map(rows.map((row, i) => [row, i]));
+  const at = new Map<number, ReadonlyArray<RankedRow>>();
+  for (const groupRows of groups.values()) {
+    const words = weighed(db, key, groupRows);
+    const places = words
+      .map((word) => Math.min(...word.map((row) => place.get(row)!)))
+      .sort((a, b) => a - b);
+    words.forEach((word, i) => at.set(places[i]!, word));
+  }
+  return rows.flatMap((_, i) => at.get(i) ?? []);
+};
+
+/** `byWordFrequency` within one group of rows: its words in order, each with its rows. */
+const weighed = (
+  db: DictionaryDb,
+  key: string,
+  groupRows: ReadonlyArray<RankedRow>,
+): Array<ReadonlyArray<RankedRow>> => {
+  const out: Array<ReadonlyArray<RankedRow>> = [];
+  const words = new Map<string, Array<RankedRow>>();
+  const lemmas = new Set(groupRows.map((row) => lookupKey(row.lemma)));
+  // A verb split from another here (`creerse` from `creer`, whose forms it
+  // shares) goes after the tier's words, and doesn't count as a word of
+  // its own: `cree` is `creer`, then `crear`, then `creerse`.
+  const splitRows: Array<RankedRow> = [];
+  const tierRows: Array<RankedRow> = [];
+  for (const row of groupRows) {
+    if (row.splitFrom !== null && lemmas.has(lookupKey(row.splitFrom))) {
+      splitRows.push(row);
+      continue;
+    }
+    tierRows.push(row);
+    // Capitals make another word: the name `Vale` is not `vale`.
+    const word = `${row.caseClass} ${lookupKey(row.lemma)}`;
+    const list = words.get(word);
+    if (list === undefined) words.set(word, [row]);
+    else list.push(row);
+  }
+  const lists = [...words.values()];
+  // A word's weighed count; a guess from its headword (no form count) is
+  // no reason to rank it up past a word with a count of its own, but, at
+  // most the whole headword's, can be passed. Between two guesses the
+  // guesses decide: `armi` is `arma` "weapon" before `arme` "blazon",
+  // though neither has a form to itself.
+  const weight = (list: ReadonlyArray<RankedRow>, guess: boolean) =>
+    Math.max(
+      0,
+      ...list.map((row) =>
+        row.frequency === null || (row.formCount === null && !guess)
+          ? 0
+          : row.frequency / Math.sqrt(row.formCount ?? 1),
+      ),
+    );
+  // Only a word after the first with a count, its own or a guess, can
+  // move up (none without word counts); else no `related` queries.
+  const counted = (list: ReadonlyArray<RankedRow>) =>
+    list.some((row) => row.formCount !== null);
+  // A word counted on its own forms that hardly occur, and no name, whose
+  // count may be low only because subtitles seldom name it.
+  const barelyWritten = (list: ReadonlyArray<RankedRow>) =>
+    list.every(
+      (row) =>
+        row.pos !== "PROPN" && row.frequency !== null && row.formCount !== null,
+    ) && weight(list, false) < BARELY_WRITTEN;
+  const canMove = lists.slice(1).some((list) => weight(list, true) > 0);
+  if (!canMove) {
+    out.push(...tierRows.map((row) => [row]));
+  } else {
+    // Whether two words are forms of one another, by their place in
+    // `lists`: asked only of a word that would move, and once.
+    const known = new Map<number, boolean>();
+    const linked = (i: number, j: number) => {
+      const pair = Math.min(i, j) * lists.length + Math.max(i, j);
+      let answer = known.get(pair);
+      if (answer === undefined) {
+        answer = lists[i]!.some((a) =>
+          lists[j]!.some((b) => related(db, key, a, b)),
+        );
+        known.set(pair, answer);
+      }
+      return answer;
+    };
+    // Next, the import order's next word, unless another of its case is
+    // clearly more common and no form of a word it would pass. A guess
+    // counts only to pass guesses: a word with a count of its own stays
+    // ahead of every word that has none.
+    const left = lists.map((_, i) => i);
+    while (left.length > 0) {
+      let next = 0;
+      for (let i = 1; i < left.length; i++) {
+        const word = left[i]!;
+        const passed = left.slice(0, i);
+        // Past a word spelled as the form, only with a count of its own:
+        // `pirms` "before", counted only as a headword, stays after `pirmā`.
+        const spelledAlike =
+          spellingOf(lists[word]![0]!.tier) ===
+          spellingOf(lists[left[next]!]![0]!.tier);
+        const factor = spelledAlike
+          ? CLEARLY_MORE_COMMON
+          : moreCommonThanSpelled(db);
+        if (
+          lists[word]![0]!.caseClass === lists[left[next]!]![0]!.caseClass &&
+          weight(
+            lists[word]!,
+            spelledAlike && !passed.some((before) => counted(lists[before]!)),
+          ) >= Math.max(1, factor * weight(lists[left[next]!]!, true)) &&
+          !passed.some(
+            (before) => linked(word, before) && !barelyWritten(lists[before]!),
+          )
+        ) {
+          next = i;
+        }
+      }
+      out.push(lists[left.splice(next, 1)[0]!]!);
+    }
+  }
+  out.push(...splitRows.map((row) => [row]));
   return out;
 };
 

@@ -17,7 +17,9 @@ One SQLite file per language pair, `data/<source>_<target>.sqlite` (e.g. `data/r
 
 ## Tables
 
-- **`meta`**: key/value pairs about the import, with the keys in `format.json`'s `metaKeys` (pair, source, date, counts). Informational only.
+- **`meta`**: key/value pairs about the import, with the keys in `format.json`'s `metaKeys` (pair, source, date, counts), which are informational only. Two optional keys change how lookups rank, and a reader should honour them:
+  - `preferredLetters`: for a language written in two scripts, a JSON object from a letter of the other script to the letters whose other-script spelling it mostly is (`"后": ["後"]`); a lookup in that script ranks those letters' entries first. Absent: no letter is preferred.
+  - `moreCommonThanSpelled`: a finite number from the pair's `moreCommonThanSpelled` in `language.toml`, written only with word counts. A word whose own count (`frequency` over the square root of `form_count`) is at least this many times that of a word spelled as the form looked up ranks before it (`lv_lv`: `laika` is `laiks` "time" before the dog breed `laika`). Absent: a word spelled as the form always comes first.
 - **`entries`**: one row per word + etymology + part of speech. The `id` order is the order lookups return entries in, ties aside.
   - `lemma`: the headword. For Russian it carries stress marks (`соба́ка`).
   - `pos`: a Universal Dependencies tag from `udPos`, `X` when unmapped.

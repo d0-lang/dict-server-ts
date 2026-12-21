@@ -65,6 +65,13 @@ export type CaseClass = (typeof CaseClass)[keyof typeof CaseClass];
  */
 export const PREFERRED_LETTERS_KEY = "preferredLetters";
 
+/**
+ * `meta` key: the language's `import.moreCommonThanSpelled`, written with
+ * word counts. Lookups rank a word this many times as common before a word
+ * spelled as the form; without it, never.
+ */
+export const MORE_COMMON_THAN_SPELLED_KEY = "moreCommonThanSpelled";
+
 /** Key/value info about the import (pair, source, date, counts). */
 export const meta = sqliteTable("meta", {
   key: text("key").primaryKey(),

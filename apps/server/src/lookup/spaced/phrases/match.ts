@@ -47,8 +47,6 @@ type Matcher = {
   readonly capitalNouns: boolean;
   /** Words allowed between a verb and the rest of its phrase (`context.maxGap`). */
   readonly maxGap: number;
-  /** Words a phrase writes for any word in their place (`context.phrasePlaceholders`). */
-  readonly placeholders: ReadonlySet<string>;
   /** This language's verb negation (`context.negation`). */
   readonly negation: string | undefined;
   /**
@@ -99,7 +97,7 @@ const keyMatches = (
 ): boolean => {
   const word = phrase.tokens[p]!;
   if (key === word) return true;
-  if (m.placeholders.has(word)) return /\p{L}/u.test(key);
+  if (phrase.slots[p]) return /\p{L}/u.test(key);
   if (
     p === phrase.tokens.length - 1 &&
     phrase.tokens.length > 1 &&
@@ -524,9 +522,9 @@ const placeWords = (
   const n = phrase.tokens.length;
   if (
     !phrase.tokens.every(
-      (word) =>
+      (word, p) =>
         m.available.has(word) ||
-        m.placeholders.has(word) ||
+        phrase.slots[p] ||
         (word === m.reflexive && m.reflexives !== undefined),
     )
   ) {
@@ -535,7 +533,7 @@ const placeWords = (
   const all = phrase.tokens.map((_, p) => p);
   for (let p = 0; p < n; p++) {
     // The clicked word is no placeholder's: `tēva` of `iet tēva pēdās` is `tēvs`.
-    if (m.placeholders.has(phrase.tokens[p]!)) continue;
+    if (phrase.slots[p]) continue;
     const start = clicked - p;
     if (start < 0 || !runMatches(m, phrase, all, start)) continue;
     const at = all.map((offset) => start + offset);
@@ -583,7 +581,7 @@ const placeWords = (
       if (
         !at.some(
           (i, k) =>
-            !m.placeholders.has(phrase.tokens[rest[k]!]!) &&
+            !phrase.slots[rest[k]!] &&
             isContent(m, m.tokens[i]!, phrase.tokens[rest[k]!]!),
         ) &&
         !at.every((i) => m.reflexiveParticles.has(m.tokens[i]!.key)) &&
@@ -612,10 +610,8 @@ const placeWords = (
           !(ownPart && (i < partStart || i > partEnd)),
       );
       const covers =
-        at.some(
-          (i, k) =>
-            i === clicked && !m.placeholders.has(phrase.tokens[rest[k]!]!),
-        ) || verbAt.includes(clicked);
+        at.some((i, k) => i === clicked && !phrase.slots[rest[k]!]) ||
+        verbAt.includes(clicked);
       if (!covers || verbAt.length === 0) continue;
       // Words between the verb at `i` and the rest. The negation belongs to
       // the verb (`слова никому не давал`), so it doesn't count.

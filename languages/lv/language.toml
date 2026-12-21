@@ -49,6 +49,14 @@ lemma = "is"
 lemmaShifts = [["k", "c"], ["g", "dz"]]
 endings = ["uša", "ušam", "ušu", "ušā", "uši", "ušiem", "ušus", "ušos", "usi", "ušas", "ušai", "ušām", "ušās", "ušais", "usī", "ušajam", "ušo", "ušajā", "ušie", "ušajiem", "ušajos", "ušajai", "ušajām", "ušajās"]
 
+# A reflexive one declines in the nominative and accusative only
+# (`mazgājies`, `mazgājusies`, `mazgājušies`, `mazgājušās`, `mazgājušos`).
+[[declinedEndings]]
+features = { Participle = "PastAct" }
+lemma = "ies"
+lemmaShifts = [["k", "c"], ["g", "dz"]]
+endings = ["usies", "ušies", "ušās", "ušos"]
+
 # -dams declines for gender and number (`runādama`, `runādami`), and rarely
 # in the dative (`runādamam`).
 [[declinedEndings]]
@@ -279,6 +287,20 @@ of = "VERB"
 ending = "t"
 stemRow = { tags = ["past"], ending = "u" }
 lemma = "is"
+lemmaShifts = [["k", "c"], ["g", "dz"]]
+endings = []
+pos = "ADJ"
+features = { Participle = "PastAct" }
+gloss = "-is form of"
+
+# A reflexive verb's: the past's stem with -ies (`sēdos` -> `sēdies`,
+# `mazgājos` -> `mazgājies`, `mazgājusies`), from a table or not.
+[[import.derivedWords]]
+kind = "past active participle"
+of = "VERB"
+ending = "ties"
+stemRow = { tags = ["past"], ending = "os" }
+lemma = "ies"
 lemmaShifts = [["k", "c"], ["g", "dz"]]
 endings = []
 pos = "ADJ"
@@ -628,6 +650,13 @@ ending = "e"
 endings = ["es", "ei", "i", "ē", "ēm", "ēs"]
 
 [context]
+# A definite adjective stands before its noun (`mīļo pasaku` "the dear fairy
+# tale"), so a word after one that is a noun and a verb's form (`pasaku`,
+# also "I say" of `pasacīt`) opens on the noun. Its endings, masculine and
+# feminine, singular and plural: -ais, -ā, -ajam, -o, -ajā, -ie, -ajiem, -os,
+# -ajos, -ās, -ajai, -ajām, -ajās. A word with one of them counts only when it
+# can be an adjective.
+noVerbAfterAdjectiveEndings = ["ais", "ā", "ajam", "o", "ajā", "ie", "ajiem", "os", "ajos", "ās", "ajai", "ajām", "ajās"]
 # Tēzaurs writes a multi-word entry with a form of `kāds` "someone" for any
 # word in its place (`iet kāda pēdās`, "to follow someone's lead"): it stands
 # for the word there (`gāja tēva pēdās`), and at either end may be left out,
@@ -679,6 +708,10 @@ examples = true
 # Tēzaurs' definitions are sentences ("tāds, kas …"): a derived word quotes
 # its base's first ones whole, not short parts of them.
 definitions = true
+# Tēzaurs has many rare words spelled as a common word's form (`laika`, a
+# dog breed, is `laiks` "time" in the genitive; `deva` "dose" is `dot`'s
+# past): a word 20 times as common goes before them.
+moreCommonThanSpelled = 20
 
 # Labels as Latvian dictionaries abbreviate them (`galds` v., `mājiņa` dem.),
 # and the verbal noun and the debitive by their form, as the participles are.

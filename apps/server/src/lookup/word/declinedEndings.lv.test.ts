@@ -19,6 +19,12 @@ describe("declined endings", () => {
     assert.deepStrictEqual(lemmas(latvian, "lv_en", "PALIKUŠO"), ["palicis"]);
   });
 
+  it("finds a reflexive's participle by its plural or feminine", () => {
+    for (const word of ["mazgājušies", "mazgājusies", "mazgājušos"]) {
+      assert.deepStrictEqual(lemmas(latvian, "lv_en", word), ["mazgājies"]);
+    }
+  });
+
   it("tries each rule's lemma, though another rule spells it too", () => {
     // `likd` + `ams` is `likdams` too, which is no -ams participle
     assert.deepStrictEqual(lemmas(latvian, "lv_en", "likdama"), ["likdams"]);
@@ -40,7 +46,7 @@ describe("declined endings", () => {
     const result = lookupWord(latvian, languageOf("lv_en"), "neparedzamā");
     assert.deepStrictEqual(
       result.entries.map((entry) => entry.lemma),
-      ["paredzams", "ne"],
+      ["paredzams", "ne-"],
     );
     assert.deepStrictEqual(result.segments, [
       { text: "ne", entries: [1] },

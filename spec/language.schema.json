@@ -1020,6 +1020,13 @@
           },
           "description": "Words no verb follows (determiners that are never a pronoun: French `des`, `ces`, `mon`): after one, in its clause, a word's one-word verb entries come after its others (`des mesures` opens on the noun, not `mesurer`)."
         },
+        "noVerbAfterAdjectiveEndings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Endings of adjective forms no verb follows (Latvian definite `-o`, `-ais`, `-ajā`): after a word that can be an adjective (it has an `ADJ` entry) and ends in one, as after one of `noVerbAfter` (`mīļo pasaku` opens on the noun `pasaka`, not `pasacīt`)."
+        },
         "participleEndings": {
           "type": "array",
           "items": {
@@ -2033,6 +2040,10 @@
           "definitions": {
             "type": "boolean",
             "description": "The glosses are definitions, sentences in the target language (\"tāds, kas pārvietojas ātri\"), not lists of short meanings. A derived word quotes its base's first definitions whole, where short parts would leave nothing (\"tāds\")."
+          },
+          "moreCommonThanSpelled": {
+            "type": "number",
+            "description": "With word counts: how many times as common a word must be (each count over the square root of the word's number of forms) for lookups to rank it before a word spelled as the clicked form, which otherwise comes first (Latvian `laika` is `laiks` \"time\" before the dog breed `laika`). Written into the file's meta; without it, the spelled word always comes first. For a dictionary with many rare words whose lemma is a common word's form (Tēzaurs); Wiktionary's are mostly as common as the words they look like (German `damit`, Italian `cui`) or are a form's own entry (Latvian `tai` \"to that\"), so a Wiktionary pair leaves it out."
           },
           "labelSpellings": {
             "type": "object",

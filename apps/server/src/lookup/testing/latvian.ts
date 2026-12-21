@@ -3,6 +3,7 @@ import { dictionary } from "./dictionary.ts";
 export const latvian = dictionary([
   ["sanākt", "VERB", ["sanāca", "sanāk"], ["to come together"], "verb"],
   ["ne", "CCONJ", [], ["not"], "conj"],
+  ["ne-", "X", [], ["negates the word it is written onto"], "prefix"],
   // A word of its own that starts with `ne`, and one Wiktionary gives a page.
   ["nekas", "PRON", ["neko"], ["nothing"], "pron"],
   ["kas", "PRON", ["ko"], ["what"], "pron"],
@@ -23,6 +24,14 @@ export const latvian = dictionary([
     "ADJ",
     ["palikušas"],
     ["past active participle (having done) of palikt: to remain"],
+    "adj",
+    "Participle=PastAct",
+  ],
+  [
+    "mazgājies",
+    "ADJ",
+    [],
+    ["-is form of mazgāties: to wash oneself"],
     "adj",
     "Participle=PastAct",
   ],
@@ -71,6 +80,14 @@ export const latvian = dictionary([
   ["ēst", "VERB", ["ēda"], ["to eat"], "verb"],
   ["maize", "NOUN", ["maizi"], ["bread"], "noun", "Gender=Fem"],
   ["pakratīt roku kādam", "X", [], ["to shake someone's hand"], "phrase"],
+  // One word besides the placeholder: `kāds` is itself.
+  ["kāds tur", "X", [], ["some kind of"], "phrase"],
+  ["tur", "ADV", [], ["there"], "adv"],
+  ["kāds", "PRON", [], ["some"], "pron"],
+  ["viņa", "PRON", [], ["she"], "pron"],
+  // No part of speech in Tēzaurs (a yoga mark), and the verb it is a form of.
+  ["tika", "X", [], ["a mark on the forehead"], "unknown"],
+  ["tikt", "VERB", ["tika"], ["to get"], "verb"],
   ["pakratīt", "VERB", ["pakratīja"], ["to shake"], "verb"],
   ["roka", "NOUN", ["roku"], ["hand"], "noun", "Gender=Fem"],
   ["kasts", "NOUN", [], ["[a noun]"], "noun", "Gender=Masc"],
