@@ -357,13 +357,26 @@ const isKept = (entry: TeiEntry, grams: Grams, lemma: string): boolean => {
 };
 
 /**
- * A homonym's number (`ara¹`, `Apvīlēt²`) and a sense reference after a word
- * (`runu (3)`, `bandas¹(1)`), which mean nothing outside Tēzaurs. A number
- * after a short word is a unit's power (`m²`, `km²`) and stays.
+ * A homonym's number written plainly, at the end or before a comma or
+ * semicolon (`Griba 1`, `dem. → aķis 1`, `rīkot balles 1; …`).
+ */
+const PLAIN_HOMONYM = /(\p{L}{3,}) [1-9](?=$|[,;] )/gu;
+
+/** Words a plain number after them is the number of (`cipars 8`, `signāls 1`). */
+const NUMBER_WORD = /^(skaitl|cipar|signāl|numur)/iu;
+
+/**
+ * A homonym's number (`ara¹`, `Apvīlēt²`, `Griba 1`) and a sense reference
+ * after a word (`runu (3)`, `bandas¹(1)`), which mean nothing outside
+ * Tēzaurs. A number after a short word is a unit's power (`m²`, `km²`) and
+ * stays.
  */
 const tidyDef = (def: string): string =>
   def
     .replace(/(\p{L}{3,})[¹²³⁴⁵⁶⁷⁸⁹⁰]+(?:\s?\(\d+\))?/gu, "$1")
+    .replace(PLAIN_HOMONYM, (whole, word: string) =>
+      NUMBER_WORD.test(word) ? whole : word,
+    )
     .replace(/\s+\(\d+\)(?=[\s,.;:]|$)/g, "")
     .trim();
 

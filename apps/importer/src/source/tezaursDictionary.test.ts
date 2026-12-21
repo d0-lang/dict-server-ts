@@ -210,6 +210,8 @@ ${[
     { def: "Apstrāde ar vīli¹, 100 m² platībā" },
     { def: "Piedalīšanās bandas¹(1) darbībā" },
     { def: "Apvīlēt²" },
+    { def: "dem. → māja 1" },
+    { def: "Skaitlis, cipars 8; arī rīki 2" },
   ]),
   entry("Abēlanēva__1", "Abēlanēva", { Lietvārda_tips: "Īpašvārds" }, [
     { def: "apdzīvota vieta Beļģijā" },
@@ -344,6 +346,8 @@ describe("Tēzaurs' dictionary", () => {
         ["Apstrāde ar vīli, 100 m² platībā"],
         ["Piedalīšanās bandas darbībā"],
         ["Apvīlēt"],
+        ["pamazinājums → māja: Ēka, celtne; Dzīvesvieta"],
+        ["Skaitlis, cipars 8; arī rīki"],
       ],
     );
     assert.deepStrictEqual(line("vīlēšana").senses![2]!.see, ["apvīlēt"]);
