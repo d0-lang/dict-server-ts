@@ -316,7 +316,9 @@ const CLEARLY_MORE_COMMON = 5;
  * A word whose weighed count is under this is barely written at all, so a
  * word it shares forms with may pass it all the same: `jumtu` is `jumts`
  * "roof" (203) before `jumt` "to thatch" (1), though `jumts` is also `jumt`'s
- * participle and `jumt` the noun's vocative.
+ * participle and `jumt` the noun's vocative. Only a count of the word's own
+ * forms says so, and not a name's: `У Миколаєві` stays the city
+ * `Миколаїв` (0), not the name `Микола` (34).
  */
 const BARELY_WRITTEN = 1;
 
@@ -382,6 +384,15 @@ const byWordFrequency = (
     // move up (none without word counts); else no `related` queries.
     const counted = (list: ReadonlyArray<RankedRow>) =>
       list.some((row) => row.formCount !== null);
+    // A word counted on its own forms that hardly occur, and no name, whose
+    // count may be low only because subtitles seldom name it.
+    const barelyWritten = (list: ReadonlyArray<RankedRow>) =>
+      list.every(
+        (row) =>
+          row.pos !== "PROPN" &&
+          row.frequency !== null &&
+          row.formCount !== null,
+      ) && weight(list, false) < BARELY_WRITTEN;
     const canMove = lists.slice(1).some((list) => weight(list, true) > 0);
     if (!canMove) {
       out.push(...tierRows);
@@ -422,8 +433,7 @@ const byWordFrequency = (
               ) &&
             !passed.some(
               (before) =>
-                linked(word, before) &&
-                weight(lists[before]!, true) >= BARELY_WRITTEN,
+                linked(word, before) && !barelyWritten(lists[before]!),
             )
           ) {
             next = i;

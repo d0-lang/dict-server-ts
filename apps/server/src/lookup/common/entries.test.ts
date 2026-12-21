@@ -303,6 +303,26 @@ describe("findEntriesByForm with word counts", () => {
       ),
       ["jumts NOUN", "jumt VERB"],
     );
+    // A name's low count is no sign it is barely written.
+    assert.deepStrictEqual(
+      counted(
+        [
+          ["Миколаїв", "PROPN", 0, 6, [["миколаєві", Inflection]]],
+          [
+            "Микола",
+            "PROPN",
+            340,
+            23,
+            [
+              ["миколаєві", Inflection],
+              ["миколаїв", Inflection],
+            ],
+          ],
+        ],
+        "миколаєві",
+      ),
+      ["Миколаїв PROPN", "Микола PROPN"],
+    );
   });
 
   it("ranks a word up past another when both counts are guesses", () => {
