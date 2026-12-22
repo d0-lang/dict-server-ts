@@ -14,6 +14,13 @@ RUN bun apps/server/scripts/kiwi-model.ts
 
 COPY packages/core/src packages/core/src
 COPY apps/server/src apps/server/src
+# The server as one file: loading its packages' thousands of files took 3 s, and
+# far longer from a cold disk. Three folders deep, as the sources are, since
+# they find `languages/` and `spec/` from their own path. The analyzers stay
+# packages: they read their WebAssembly from their folders.
+RUN bun build apps/server/src/index.ts \
+  --target=bun --outdir=apps/server/dist --sourcemap=linked \
+  --external lindera-wasm-unidic --external kiwi-nlp
 # Each language's settings, read at startup (grammar files are the importer's).
 COPY languages languages
 # The templates, the default legal documents with INCLUDE_LEGAL=true. Mount
@@ -29,4 +36,4 @@ ENV DICT_RELEASE=$VERSION
 RUN mkdir -p /app/data /app/identity && chown bun:bun /app/data /app/identity
 USER bun
 EXPOSE 3000
-CMD ["bun", "apps/server/src/index.ts"]
+CMD ["bun", "apps/server/dist/index.js"]

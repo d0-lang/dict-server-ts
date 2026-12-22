@@ -799,7 +799,7 @@ export const phraseEntryIds = (
   // up the sentence's other words.
   if (
     !positions.some((clicked) =>
-      words(tokens[clicked]!.key).some((word) => index.byWord.has(word)),
+      words(tokens[clicked]!.key).some((word) => index.has(word)),
     )
   ) {
     return [];
@@ -808,10 +808,7 @@ export const phraseEntryIds = (
     for (const word of words(token.key)) available.add(word);
   }
   // The phrases that can match here: those whose rarest word the sentence has.
-  const present = new Set<Phrase>();
-  for (const word of available) {
-    for (const phrase of index.byRarest.get(word) ?? []) present.add(phrase);
-  }
+  const present = index.present(available);
   const m: Matcher = {
     tokens,
     info,
@@ -819,22 +816,16 @@ export const phraseEntryIds = (
     negated: false,
     available,
   };
-  const matches = new Map<Phrase, PhraseMatch>();
+  const matches = new Map<number, PhraseMatch>();
   for (const clicked of positions) {
     // Those with the clicked word, in the order its words list them: by the
     // first of its words they have, then in index order.
     const own = words(tokens[clicked]!.key);
-    const candidates = [...present]
-      .flatMap((phrase) => {
-        const first = own.findIndex((word) => phrase.tokens.includes(word));
-        return first < 0 ? [] : [{ phrase, first }];
-      })
-      .sort((a, b) => a.first - b.first || a.phrase.order - b.phrase.order);
-    for (const { phrase } of candidates) {
+    for (const phrase of index.having(present, own)) {
       const match = matchPhrase(m, phrase, clicked);
-      const old = matches.get(phrase);
+      const old = matches.get(phrase.order);
       if (match !== undefined && (old === undefined || rank(match, old) < 0)) {
-        matches.set(phrase, match);
+        matches.set(phrase.order, match);
       }
     }
   }

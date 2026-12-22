@@ -9,45 +9,38 @@ const MAX_KANA_STEM = 4;
 
 /**
  * The dictionary's verbs of `kanaVerbs`' class written in kanji, by their
- * reading in hiragana (`くむ`: `組む`, `汲む`), in the dictionary's order:
- * built the first time a reading is asked for.
+ * reading in hiragana (`くむ`: `組む`, `汲む`), in the dictionary's order.
  */
 const kanaVerbIndex = (
   db: DictionaryDb,
   settings: AnalyzerSettings,
 ): ((reading: string) => ReadonlyArray<string>) => {
-  let index: Map<string, Array<string>> | undefined;
-  return (reading) => {
-    const feature = settings.kanaVerbs?.feature;
-    if (feature === undefined) return [];
-    if (index === undefined) {
-      // Built whole before it is kept, so a failed read is tried again.
-      const built = new Map<string, Array<string>>();
-      const rows = db.$client
-        .query<{ lemma: string; reading: string; features: string }, []>(
-          `SELECT e.lemma AS lemma, p.value AS reading, e.features AS features
+  const index = new Map<string, Array<string>>();
+  const feature = settings.kanaVerbs?.feature;
+  if (feature !== undefined) {
+    const rows = db.$client
+      .query<{ lemma: string; reading: string; features: string }, []>(
+        `SELECT e.lemma AS lemma, p.value AS reading, e.features AS features
            FROM entries e JOIN pronunciations p ON p.entry_id = e.id AND p.kind = 'reading'
            WHERE e.pos = 'VERB' AND e.features IS NOT NULL ORDER BY e.id`,
-        )
-        .all();
-      for (const row of rows) {
-        const kana = hiragana(row.reading);
-        // Written with kanji, its okurigana ending as its reading does.
-        if (
-          !row.features.split("|").includes(feature) ||
-          !/\p{Script=Han}/u.test(row.lemma) ||
-          row.lemma.at(-1) !== kana.at(-1)
-        ) {
-          continue;
-        }
-        const lemmas = built.get(kana) ?? [];
-        if (!lemmas.includes(row.lemma)) lemmas.push(row.lemma);
-        built.set(kana, lemmas);
+      )
+      .all();
+    for (const row of rows) {
+      const kana = hiragana(row.reading);
+      // Written with kanji, its okurigana ending as its reading does.
+      if (
+        !row.features.split("|").includes(feature) ||
+        !/\p{Script=Han}/u.test(row.lemma) ||
+        row.lemma.at(-1) !== kana.at(-1)
+      ) {
+        continue;
       }
-      index = built;
+      const lemmas = index.get(kana) ?? [];
+      if (!lemmas.includes(row.lemma)) lemmas.push(row.lemma);
+      index.set(kana, lemmas);
     }
-    return index.get(reading) ?? [];
-  };
+  }
+  return (reading) => index.get(reading) ?? [];
 };
 
 /**

@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, assert, describe, it } from "@effect/vitest";
+import { Schema } from "effect";
 import { Base64 } from "effect/encoding";
+import { LookupResponse } from "../domain/schemas.ts";
 import { DictHandlersMemory, dictHandlersMemory } from "./testing.ts";
 import { makeWebHandler } from "./app.ts";
 
@@ -328,6 +330,27 @@ describe("HTTP API", () => {
         source: "https://commons.wikimedia.org/wiki/File:De-Mutter.ogg",
       },
     ]);
+  });
+
+  it("POST /v1/lookup answers with the schema's fields and no others", async () => {
+    const strict = Schema.decodeUnknownSync(LookupResponse, {
+      onExcessProperty: "error",
+    });
+    for (const body of [
+      { word: "Mutter" },
+      { word: "Hunde" },
+      { word: "Gemüsefonds" },
+      { word: "nope" },
+      { word: "Mutter", context: "Meine Mutter kocht.", at: 1 },
+      { word: "tritt", context: "Das Gesetz tritt morgen in Kraft.", at: 1 },
+    ]) {
+      const response = await lookup({ ...body, lang: "de_en" });
+      assert.strictEqual(
+        response.headers.get("content-type"),
+        "application/json",
+      );
+      strict(await response.json());
+    }
   });
 
   it("GET /v1/get-labels explains the labels of the pairs it serves", async () => {
