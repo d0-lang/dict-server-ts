@@ -16,7 +16,7 @@ export type Redirect = {
 /** What a sense needs to write another word as `see` shows it. */
 export type Naming = Pick<
   LanguageRules,
-  "articles" | "elision" | "reflexiveParticles"
+  "articles" | "otherArticles" | "elision" | "reflexiveParticles"
 >;
 
 /**

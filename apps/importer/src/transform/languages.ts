@@ -53,6 +53,8 @@ export type LanguageRules = {
   readonly optionalLetters?: ReadonlyArray<readonly [string, string]>;
   /** `headword.articles`: the derived pass writes them where a sense names a noun. */
   readonly articles?: Language["headword"]["articles"];
+  /** `headword.otherArticles`: a lemma that starts with one gets no other. */
+  readonly otherArticles?: Language["headword"]["otherArticles"];
   /** `headword.elision`: how those articles elide (`l'eau`). */
   readonly elision?: Language["headword"]["elision"];
   /** `context.reflexiveParticles`: a sense may name a reflexive verb without its particle. */
@@ -228,6 +230,7 @@ export const importRules = (language: Language): LanguageRules => {
     optionalLetters: language.optionalLetters,
     declinedEndings: language.declinedEndings,
     articles: language.headword.articles,
+    otherArticles: language.headword.otherArticles,
     elision: language.headword.elision,
     reflexiveParticles: language.context.reflexiveParticles,
     analyzed: language.context.analyzer !== undefined,

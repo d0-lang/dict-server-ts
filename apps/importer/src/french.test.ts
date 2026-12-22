@@ -21,6 +21,32 @@ const LINES = [
     tags: ["masculine"],
     senses: [{ glosses: ["long-eared owl"] }],
   },
+  {
+    word: "héritier",
+    pos: "noun",
+    tags: ["masculine"],
+    categories: ["French terms with mute h"],
+    senses: [{ glosses: ["heir"] }],
+  },
+  {
+    word: "héritier apparent",
+    pos: "noun",
+    tags: ["masculine"],
+    senses: [{ glosses: ["heir apparent"] }],
+  },
+  {
+    word: "héritière apparente",
+    pos: "noun",
+    tags: ["feminine"],
+    senses: [
+      {
+        glosses: ["female equivalent of héritier apparent"],
+        links: [["héritier apparent", "héritier apparent#French"]],
+        form_of: [{ word: "héritier apparent" }],
+        tags: ["feminine", "form-of"],
+      },
+    ],
+  },
   // The extract puts some categories on a sense.
   {
     word: "homme",
@@ -178,7 +204,7 @@ describe("French nouns in h", () => {
         const db = yield* imported;
         const features = db
           .query<{ lemma: string; features: string | null }, []>(
-            "SELECT lemma, features FROM entries WHERE pos = 'NOUN' AND lemma LIKE 'h%' ORDER BY lemma",
+            "SELECT lemma, features FROM entries WHERE pos = 'NOUN' AND lemma GLOB 'h*' ORDER BY lemma",
           )
           .all()
           .map((row) => `${row.lemma} ${row.features}`);
@@ -187,8 +213,27 @@ describe("French nouns in h", () => {
           "hibou Elision=NoElision|Gender=Masc",
           "hibou moyen-duc Elision=NoElision|Gender=Masc",
           "homme Elision=Elides|Gender=Masc",
+          "héritier Elision=Elides|Gender=Masc",
+          "héritier apparent Elision=Elides|Gender=Masc",
+          "héritière apparente Gender=Fem",
         ]);
       }).pipe(Effect.scoped),
+  );
+});
+
+describe("French definitions that name a noun", () => {
+  it.effect("write its article, a phrase in h too", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      const [sense] = db
+        .query<{ glosses: string }, []>(
+          "SELECT s.glosses FROM senses s JOIN entries e ON e.id = s.entry_id WHERE e.lemma = 'héritière apparente'",
+        )
+        .all();
+      assert.deepStrictEqual(JSON.parse(sense!.glosses), [
+        "female equivalent of l'héritier apparent: heir apparent",
+      ]);
+    }).pipe(Effect.scoped),
   );
 });
 

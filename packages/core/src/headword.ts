@@ -13,6 +13,7 @@ type Elision = NonNullable<Language["headword"]["elision"]>;
 /** The settings an article is chosen by. */
 export type ArticleRules = {
   readonly articles?: Articles | undefined;
+  readonly otherArticles?: ReadonlyArray<string> | undefined;
   readonly elision?: Elision | undefined;
 };
 
@@ -68,15 +69,18 @@ const elides = (
 
 /** `lemma` with the article its headword gets, if any. */
 export const withArticle = (
-  { articles, elision }: ArticleRules,
+  { articles, otherArticles = [], elision }: ArticleRules,
   lemma: string,
   pos: string,
   features: Features,
 ): WithArticle | undefined => {
   if (articles === undefined || pos !== "NOUN") return undefined;
-  // A lemma may already start with one (`die Alten`, `l'art pour l'art`).
+  // A lemma may already start with one (`die Alten`, `l'art pour l'art`,
+  // `un contre un`).
   if (
-    Object.values(articles).some((a) => lemma.startsWith(`${a} `)) ||
+    [...Object.values(articles), ...otherArticles].some((a) =>
+      lemma.startsWith(`${a} `),
+    ) ||
     (elision !== undefined && lemma.startsWith(elision.article))
   ) {
     return undefined;

@@ -61,6 +61,13 @@ export const Headword = doc(
         "The article a noun's lemma starts with, by gender (`Ptan`: plural-only nouns, which get none without it), for languages whose learners learn nouns with it (German `der Hund`). Several genders give `der/das Bonbon`. The gender is then not a label.",
       ),
     ),
+    otherArticles: orDefault(
+      doc(
+        strings,
+        "Articles besides `articles` that a lemma may start with, which then gets none of its own and keeps its gender label (French `un`: `un contre un` `m`).",
+      ),
+      [],
+    ),
     elision: Schema.optionalKey(
       doc(
         Schema.Struct({

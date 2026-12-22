@@ -136,6 +136,8 @@ participleEndings = ["é", "i", "u", "û", "ï", "is", "it", "int", "ert", "ort"
 # journaliste. l' hides the gender, so the label stays: l'eau `f`. A
 # plural-only noun gets none, since les would hide its gender: gens `m`, `pl`.
 articles = { Masc = "le", Fem = "la" }
+# Idioms that open on an article of their own get none: un mal pour un bien.
+otherArticles = ["un", "une", "les", "des"]
 
 [headword.elision]
 article = "l'"

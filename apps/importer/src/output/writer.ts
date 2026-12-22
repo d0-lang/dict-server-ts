@@ -261,6 +261,8 @@ export const makeWriter = (
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);
     followLinkChains(ctx);
+    // Before a definition writes a noun with its article.
+    sqlite.transaction(() => elideAsFirstWord(ctx))();
     copyDerivedMeanings(ctx);
     settleDegreeEntries(ctx);
     copySameAsSenses(ctx);
@@ -315,7 +317,6 @@ export const makeWriter = (
       dropUnreachedEntries(ctx);
       keepReachedArchaicForms(store, ctx.optionalLetters);
     })();
-    sqlite.transaction(() => elideAsFirstWord(ctx))();
     // Once no form or entry is dropped any more.
     resolveSee(ctx);
     keepShortForGlosses(store, meaningLinks);

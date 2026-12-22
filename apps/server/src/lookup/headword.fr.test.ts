@@ -24,6 +24,7 @@ const french = dictionary([
   noun("gens", "Gender=Masc|Number=Ptan"),
   noun("la majeur", "Gender=Masc"),
   noun("l'art pour l'art", "Gender=Masc"),
+  noun("un contre un", "Gender=Masc"),
   ["le", "DET", ["l'"], ["the"], "det"],
   noun("une", "Gender=Fem"),
   ["être", "VERB", [], ["to be"], "verb"],
@@ -72,6 +73,7 @@ describe("French headwords", () => {
   it("adds none to a lemma that starts with one", () => {
     assert.strictEqual(headword("la majeur"), "la majeur m");
     assert.strictEqual(headword("l'art pour l'art"), "l'art pour l'art m");
+    assert.strictEqual(headword("un contre un"), "un contre un m");
   });
 
   it("finds a headword by its article, after an entry spelled so whole", () => {

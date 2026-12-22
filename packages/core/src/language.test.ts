@@ -111,6 +111,7 @@ describe("language records", () => {
       labelSpellings: {},
       implied: [],
       otherSpellings: false,
+      otherArticles: [],
     });
   });
 
