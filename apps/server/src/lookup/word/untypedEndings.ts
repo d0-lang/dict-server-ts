@@ -13,27 +13,30 @@ import {
 const MIN_STEM = 3;
 
 /**
- * The words spelled `lemma`, in lower case, that the dictionary gives no
- * part of speech (`unknown`): not a species' Latin name (`residual`) or a
- * phrase, which don't decline, nor a name.
+ * Whether a word spelled `lemma`, in lower case, has no part of speech in the
+ * dictionary (`unknown`): not a Latin word (`residual`) or a phrase,
+ * which don't decline, nor a name.
  */
-const untypedIds = (db: DictionaryDb, lemma: string): ReadonlySet<number> =>
-  new Set(
-    db.$client
-      .query<{ id: number }, [string]>(
-        `SELECT e.id AS id FROM forms f JOIN entries e ON e.id = f.entry_id
-         WHERE f.form = ? AND f.source = ${FormSource.Lemma}
-           AND e.source_pos = 'unknown' AND e.case_class = ${CaseClass.Lower}`,
-      )
-      .all(lemma)
-      .map((row) => row.id),
-  );
+const isUntyped = (db: DictionaryDb, lemma: string): boolean =>
+  db.$client
+    .query<{ one: number }, [string]>(
+      `SELECT 1 AS one FROM forms f JOIN entries e ON e.id = f.entry_id
+       WHERE f.form = ? AND f.source = ${FormSource.Lemma}
+         AND e.source_pos = 'unknown' AND e.case_class = ${CaseClass.Lower}
+       LIMIT 1`,
+    )
+    .get(lemma) !== null;
 
 /**
  * A declined form of a word the dictionary gives no part of speech, and so
- * no forms (`untypedEndings`): Latvian `reģistrēti` finds Tēzaurs'
- * `reģistrēts`. A reader asks it last, for a word nothing else finds: the
- * endings are a guess at how the word declines.
+ * no forms (`untypedEndings`): Latvian `droniem` finds Tēzaurs' `drons`. A
+ * reader asks it last, for a word nothing else finds: the endings are a guess
+ * at how the word declines.
+ *
+ * It answers as the dictionary form does, so with the verb of a participle
+ * (`traucēti`: `traucēt` "to disturb", then `traucēts`, slang for "stupid")
+ * and words spelled alike, but not with another word it is a form of (`rups`
+ * of `rupjš`).
  *
  * Undefined when no rule finds a word.
  */
@@ -49,13 +52,20 @@ export const untypedResult = (
     for (const ending of rule.endings) {
       if (ending === "" || !key.endsWith(ending)) continue;
       const stem = key.slice(0, key.length - ending.length);
-      if ([...stem].length < MIN_STEM) continue;
+      if (
+        [...stem].length < MIN_STEM ||
+        rule.unlessStemEnding.some((end) => stem.endsWith(end))
+      ) {
+        continue;
+      }
       const lemma = stem + rule.lemma;
-      const ids = untypedIds(db, lemma);
-      if (ids.size === 0) continue;
+      if (!isUntyped(db, lemma)) continue;
       for (const entry of findEntriesByForm(db, lemma)) {
         const id = entryIdOf(entry);
-        if (id !== undefined && ids.has(id)) found.set(id, entry);
+        if (id === undefined) continue;
+        if (entry.pos === "VERB" || lookupKey(entry.lemma) === lemma) {
+          found.set(id, entry);
+        }
       }
     }
   }
