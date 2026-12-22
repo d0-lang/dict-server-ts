@@ -206,6 +206,15 @@ export const nameBase = (
   { lemma, headword }: Link,
   particles: ReadonlyArray<string> = [],
 ): string | undefined => {
+  // Capitals the lemma doesn't have name a title or a person (`abbreviation
+  // of Madame`), which `la madame` isn't.
+  const capital = lemma.charAt(0).toUpperCase() + lemma.slice(1);
+  if (
+    capital !== lemma &&
+    rewriteName(opening, capital, capital, (word) => word) !== undefined
+  ) {
+    return opening;
+  }
   const words = lemma.split(" ");
   const bare =
     words.length > 1 && particles.includes(words.at(-1)!)

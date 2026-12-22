@@ -31,6 +31,12 @@ const french = dictionary([
   noun("être", "Gender=Masc"),
   ["est", "AUX", [], ["is (être)"], "grammar"],
   ["la une", "ADV", [], ["on the front page"], "adv"],
+  ["la tête la première", "ADV", ["tête la première"], ["headfirst"], "adv"],
+  noun("ouillage", "Gender=Masc"),
+  noun(
+    "trouble du déficit de l'attention avec ou sans hyperactivité",
+    "Elision=Elides|Gender=Masc",
+  ),
 ]);
 
 french.$client.run(
@@ -55,6 +61,7 @@ describe("French headwords", () => {
     assert.strictEqual(headword("homme"), "l'homme m");
     assert.strictEqual(headword("ytterbium"), "l'ytterbium m");
     assert.strictEqual(headword("ouïe"), "l'ouïe f");
+    assert.strictEqual(headword("ouillage"), "l'ouillage m");
   });
 
   it("doesn't elide before aspirated h and words like it", () => {
@@ -63,6 +70,11 @@ describe("French headwords", () => {
     assert.strictEqual(headword("yaourt"), "le yaourt");
     assert.strictEqual(headword("yoga"), "le yoga");
     assert.strictEqual(headword("ouistiti"), "le ouistiti");
+    // Wiktionary marks the phrase for hyperactivité.
+    assert.strictEqual(
+      headword("trouble du déficit de l'attention avec ou sans hyperactivité"),
+      "le trouble du déficit de l'attention avec ou sans hyperactivité",
+    );
   });
 
   it("gives no article where the h isn't known, nor to a plural-only noun", () => {
@@ -88,6 +100,14 @@ describe("French headwords", () => {
         ["la une", "ADV"],
         ["la une", "NOUN"],
       ],
+    );
+  });
+
+  it("shows an entry found with and without its article once", () => {
+    assert.strictEqual(
+      lookupWord(french, languageOf("fr_en"), "la tête la première").entries
+        .length,
+      1,
     );
   });
 

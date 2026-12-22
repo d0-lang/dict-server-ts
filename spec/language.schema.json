@@ -198,6 +198,13 @@
             "accent": {
               "type": "string",
               "description": "The tag of the accent to take first, where several speakers recorded the word."
+            },
+            "hyphenatedSpeakers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Speakers with a hyphen in their name. In other files a second hyphen before the word means a longer word was recorded (`LL-Q150_(fra)-X-Javier-tige.wav` says `tige`, `LL-Q150_(fra)-Lyokoï-cranio-facial.wav` isn't of `facial`)."
             }
           },
           "required": [

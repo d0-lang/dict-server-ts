@@ -21,7 +21,7 @@ historicalStages = []
 standardPronNotes = []
 # Wiktionary's older recordings (Fr-maison.ogg) say `une maison`, `la maison`
 # or `maison`, and most common words have one; Lingua Libre's say the word.
-wordRecordings = { prefix = "LL-", accent = "France" }
+wordRecordings = { prefix = "LL-", accent = "France", hyphenatedSpeakers = ["Jérémy-Günther-Heinz Jähnick", "X-Javier"] }
 # Whether l' stands before a noun in h (headword.elision). The aspirated
 # category also has oui, onze, yaourt and yen.
 featureCategories = { "French terms with aspirated h" = ["Elision", "NoElision"], "French terms with mute h" = ["Elision", "Elides"] }
@@ -147,7 +147,7 @@ article = "l'"
 # Vowels, but not the words said as if they started with a consonant: le oui,
 # le ouistiti, le onze, la une, le uhlan, le one-man-show. y does before a consonant
 # (l'ytterbium, but le yaourt) and in yeuse.
-before = "(?!oui(?!e)|ouïg|oued|ouao|ouan|ouo|onz|une?(?!\\p{L})|uhlan|ulul|one-)[aeiouàâäéèêëîïôöùûüœæ]|y[^aeiouéèêëïy]|yeuse"
+before = "(?!oui(?!e|ll)|ouïg|oued|ouao|ouan|ouo|onz|une?(?!\\p{L})|uhlan|ulul|one-)[aeiouàâäåéèêëîïôöùûüœæ]|y[^aeiouéèêëïy]|yeuse"
 # Mute h elides (l'homme), aspirated h doesn't (le héros): import.featureCategories.
 unsure = "h"
 

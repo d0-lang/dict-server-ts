@@ -62,6 +62,12 @@ export const Import = doc(
               "The tag of the accent to take first, where several speakers recorded the word.",
             ),
           ),
+          hyphenatedSpeakers: Schema.optionalKey(
+            doc(
+              strings,
+              "Speakers with a hyphen in their name. In other files a second hyphen before the word means a longer word was recorded (`LL-Q150_(fra)-X-Javier-tige.wav` says `tige`, `LL-Q150_(fra)-Lyokoï-cranio-facial.wav` isn't of `facial`).",
+            ),
+          ),
         }),
         "Recordings that say only the word, played before the others, of which some say more: French `Fr-maison.ogg` may say `une maison` or `la maison`, Lingua Libre's (`LL-`) `maison`. An entry without one keeps its first recording.",
       ),

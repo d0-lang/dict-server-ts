@@ -46,6 +46,30 @@ describe("French recordings", () => {
     );
   });
 
+  it("aren't taken from a longer word that ends with this one", () => {
+    const exact = old("Fr-Paris--Laval.ogg");
+    const longer = lingua("Benoît Prieur", "hôtel de la Croix-Laval", "France");
+    assert.strictEqual(played("Laval", [exact, longer])[0], exact.ogg_url);
+    const word = lingua("X-Javier", "tige", "France");
+    assert.strictEqual(
+      played("tige", [lingua("X-Javier", "légume-tige", "France"), word])[0],
+      word.ogg_url,
+    );
+  });
+
+  it("know a speaker with hyphens in their name", () => {
+    const word = lingua("Jérémy-Günther-Heinz Jähnick", "livre", "France");
+    assert.strictEqual(
+      played("livre", [old("Fr-livre.ogg"), word])[0],
+      word.ogg_url,
+    );
+  });
+
+  it("read a file name with a bare percent sign", () => {
+    const first = old("Fr-100%.ogg");
+    assert.strictEqual(played("cent", [first])[0], first.ogg_url);
+  });
+
   it("keep the first where none says the word alone", () => {
     const first = old("Fr-jet.ogg");
     assert.strictEqual(

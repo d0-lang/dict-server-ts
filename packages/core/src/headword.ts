@@ -60,9 +60,10 @@ const elides = (
   features: Features,
 ): boolean | undefined => {
   if (features.Elision?.includes("NoElision") === true) return false;
-  if (features.Elision?.includes("Elides") === true) return true;
+  // Only where the spelling doesn't tell: a phrase may be marked for a later
+  // word (`trouble du déficit de l'attention avec ou sans hyperactivité`).
   if (elision.unsure !== undefined && startsWith(elision.unsure, lemma)) {
-    return undefined;
+    return features.Elision?.includes("Elides") === true ? true : undefined;
   }
   return startsWith(elision.before, lemma);
 };

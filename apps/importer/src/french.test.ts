@@ -47,6 +47,22 @@ const LINES = [
       },
     ],
   },
+  // One etymology has the category, the other doesn't.
+  {
+    word: "herbier",
+    pos: "noun",
+    etymology_number: 1,
+    tags: ["masculine"],
+    categories: ["French terms with mute h"],
+    senses: [{ glosses: ["herbarium"] }],
+  },
+  {
+    word: "herbier",
+    pos: "noun",
+    etymology_number: 2,
+    tags: ["masculine"],
+    senses: [{ glosses: ["place where fresh plants are stored"] }],
+  },
   // The extract puts some categories on a sense.
   {
     word: "homme",
@@ -210,6 +226,8 @@ describe("French nouns in h", () => {
           .map((row) => `${row.lemma} ${row.features}`);
         assert.deepStrictEqual(features, [
           "hacker Gender=Masc",
+          "herbier Elision=Elides|Gender=Masc",
+          "herbier Elision=Elides|Gender=Masc",
           "hibou Elision=NoElision|Gender=Masc",
           "hibou moyen-duc Elision=NoElision|Gender=Masc",
           "homme Elision=Elides|Gender=Masc",

@@ -27,15 +27,26 @@ export const lookupWord = (
 ): LookupResult => {
   const headword = headwordLookup(language, word);
   if (headword !== undefined) {
-    const named = (text: string) =>
-      presentResult(
-        db,
-        language,
-        findEntriesWithCompounds(db, text, compoundRules(language)),
-      ).entries.filter((entry) => entry.lemma === headword.headword);
-    const found = named(headword.word);
+    const named = (result: LookupResult) =>
+      presentResult(db, language, result).entries.filter(
+        (entry) => entry.lemma === headword.headword,
+      );
+    const found = named(
+      findEntriesWithCompounds(db, headword.word, compoundRules(language)),
+    );
     if (found.length > 0) {
-      return { entries: [...named(headword.headword), ...found] };
+      // One spelled so whole is no compound to split. It may be found without
+      // the article too (`la tête la première` by `tête la première`).
+      const whole = named(
+        findEntriesWithCompounds(db, headword.headword, undefined),
+      );
+      const spelledWhole = new Set(whole.map((entry) => JSON.stringify(entry)));
+      return {
+        entries: [
+          ...whole,
+          ...found.filter((entry) => !spelledWhole.has(JSON.stringify(entry))),
+        ],
+      };
     }
   }
   const reader = readerFor(language);

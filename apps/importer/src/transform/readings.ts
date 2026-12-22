@@ -160,20 +160,40 @@ const firstIpa = (
   return other === undefined ? [first] : [first, other];
 };
 
-/** Whether a recording's file name says it is of `word` alone (`wordRecordings`). */
+/** A URL's last part, decoded; undefined when its escapes are malformed. */
+const fileName = (url: string): string | undefined => {
+  try {
+    return decodeURIComponent(url.split("/").at(-1)!);
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Whether a recording's file name says it is of `word` alone
+ * (`wordRecordings`): the language and the speaker stand before the word, with
+ * one hyphen between them. More are a longer word's (`…-hôtel de la
+ * Croix-Laval` isn't of `Laval`), or the speaker's own.
+ */
 const saysOnlyWord = (
   rules: LanguageRules,
   word: string,
   url: string,
 ): boolean => {
   if (rules.wordRecordings === undefined) return false;
-  const file = decodeURIComponent(url.split("/").at(-1)!)
-    .replace(/(?:\.\w{3,4})+$/, "")
+  const { prefix, hyphenatedSpeakers = [] } = rules.wordRecordings;
+  const file = fileName(url)
+    ?.replace(/(?:\.\w{3,4})+$/, "")
     .replaceAll("_", " ");
-  return (
-    file.startsWith(rules.wordRecordings.prefix) &&
-    lookupKey(file).endsWith(`-${lookupKey(word)}`)
+  if (file?.startsWith(prefix) !== true) return false;
+  const name = lookupKey(file.slice(prefix.length));
+  const ending = `-${lookupKey(word)}`;
+  if (!name.endsWith(ending)) return false;
+  const before = hyphenatedSpeakers.reduce(
+    (text, speaker) => text.replace(`-${lookupKey(speaker)}`, "-"),
+    name.slice(0, -ending.length),
   );
+  return before.split("-").length === 2;
 };
 
 /** The first phonemic (`/…/`) pronunciation in each of `accents`, as `import.ipaAccents` says. */

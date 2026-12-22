@@ -7,7 +7,8 @@ const FIRST_WORD = /^(\p{L}+)[ '’-]/u;
 /**
  * A noun of several words elides an article as its first word does, where
  * Wiktionary marks only that one (`hockey sur table` by `hockey`). Only words
- * whose spelling doesn't tell (`headword.elision.unsure`) need it.
+ * whose spelling doesn't tell (`headword.elision.unsure`) need it. So does a
+ * noun as the one spelled alike, marked under another etymology (`herbier`).
  */
 export const elideAsFirstWord = ({ sqlite, naming }: WriterContext) => {
   if (naming.elision?.unsure === undefined) return;
@@ -27,9 +28,10 @@ export const elideAsFirstWord = ({ sqlite, naming }: WriterContext) => {
   }
   const update = sqlite.prepare("UPDATE entries SET features = ? WHERE id = ?");
   for (const { id, lemma, features } of nouns) {
+    if (features.Elision !== undefined) continue;
     const first = FIRST_WORD.exec(lemma)?.[1];
-    if (first === undefined || features.Elision !== undefined) continue;
-    const Elision = known.get(first);
+    const Elision =
+      known.get(lemma) ?? (first === undefined ? undefined : known.get(first));
     if (Elision === undefined) continue;
     update.run(formatFeatures({ ...features, Elision }) ?? null, id);
   }
