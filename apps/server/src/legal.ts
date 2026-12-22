@@ -94,3 +94,15 @@ export const legalSection = Effect.fnUntraced(function* (
     ...(config.tosChange !== undefined ? { tos_change: config.tosChange } : {}),
   });
 });
+
+/**
+ * The `X-Legal` a client sends once its user has seen the served texts: the two hashes, privacy first, or `none`
+ * with `INCLUDE_LEGAL=false`.
+ */
+export const servedLegal = Effect.fnUntraced(function* (
+  config: AppConfigValues,
+) {
+  if (!config.includeLegal) return "none";
+  const { privacy, terms } = yield* readLegalDocuments(config);
+  return `${sha256Hex(privacy)} ${sha256Hex(terms)}`;
+});

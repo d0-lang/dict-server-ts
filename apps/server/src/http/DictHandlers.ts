@@ -1,10 +1,12 @@
 import { Effect, Layer } from "effect";
+import { HttpServerRequest } from "effect/http";
 import { HttpApiBuilder, HttpApiMiddleware } from "effect/http-api";
-import { Api, LookupBodyErrors } from "../api/Api.ts";
+import { Api, LegalCheck, LookupBodyErrors } from "../api/Api.ts";
 import { AppConfig } from "../config.ts";
 import { Dictionaries } from "../lookup/Dictionaries.ts";
 import {
   LabelsResponse,
+  LegalChanged,
   LookupError,
   LookupResponse,
   Meta,
@@ -13,7 +15,7 @@ import {
 } from "../domain/schemas.ts";
 import { Identity } from "../identity/Identity.ts";
 import { SOURCES } from "../lookup/common/sources.ts";
-import { legalSection } from "../legal.ts";
+import { legalSection, servedLegal } from "../legal.ts";
 import { newSource } from "../newSource.ts";
 import { reportUrl } from "../report.ts";
 import { signedMetaResponse } from "./signMeta.ts";
@@ -21,6 +23,27 @@ import { signedMetaResponse } from "./signMeta.ts";
 const LookupBodyErrorsLive = HttpApiMiddleware.layerSchemaErrorTransform(
   LookupBodyErrors,
   () => Effect.fail(new LookupError({ error: "bad_request" })),
+);
+
+const LegalCheckLive = Layer.effect(
+  LegalCheck,
+  Effect.gen(function* () {
+    const config = yield* AppConfig;
+    // Unreadable documents fail the handlers' layer too, which says why.
+    const served = yield* servedLegal(config).pipe(Effect.orDie);
+    return (httpEffect) =>
+      Effect.gen(function* () {
+        const seen = (yield* HttpServerRequest.HttpServerRequest).headers[
+          "x-legal"
+        ];
+        if (seen !== undefined && seen.trim() !== served) {
+          return yield* Effect.fail(
+            new LegalChanged({ error: "legal_changed" }),
+          );
+        }
+        return yield* httpEffect;
+      });
+  }),
 );
 
 export const DictHandlersNoDeps = HttpApiBuilder.group(
@@ -127,7 +150,7 @@ export const DictHandlersNoDeps = HttpApiBuilder.group(
       },
     });
   }),
-).pipe(Layer.provideMerge(LookupBodyErrorsLive));
+).pipe(Layer.provideMerge(Layer.merge(LookupBodyErrorsLive, LegalCheckLive)));
 
 /** The protocol's caps, in UTF-16 code units, which is what `length` counts. */
 const MAX_WORD = 64;

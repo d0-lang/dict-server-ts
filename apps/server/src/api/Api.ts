@@ -9,6 +9,7 @@ import {
 import { Schema } from "effect";
 import {
   LabelsResponse,
+  LegalChanged,
   LookupError,
   LookupResponse,
   Meta,
@@ -20,6 +21,15 @@ import {
 export class LookupBodyErrors extends HttpApiMiddleware.Service<LookupBodyErrors>()(
   "server/api/LookupBodyErrors",
   { error: LookupError },
+) {}
+
+/**
+ * Answers a lookup whose `X-Legal` names other legal texts than the served ones with `412 legal_changed`, before
+ * anything of the request is decoded.
+ */
+export class LegalCheck extends HttpApiMiddleware.Service<LegalCheck>()(
+  "server/api/LegalCheck",
+  { error: LegalChanged },
 ) {}
 
 export class DictApi extends HttpApiGroup.make("dict")
@@ -50,7 +60,10 @@ export class DictApi extends HttpApiGroup.make("dict")
       }),
       success: LookupResponse,
       error: LookupError,
-    }).middleware(LookupBodyErrors),
+    })
+      .middleware(LookupBodyErrors)
+      // Added last, so it runs first: before the body is read.
+      .middleware(LegalCheck),
     HttpApiEndpoint.get("getLabels", "/get-labels", {
       query: {
         // One or more pairs, joined by commas. Optional so a missing one gets the protocol's error body.
