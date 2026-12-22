@@ -88,6 +88,25 @@ export const latvian = dictionary([
   // No part of speech in Tēzaurs (a yoga mark), and the verb it is a form of.
   ["tika", "X", [], ["a mark on the forehead"], "unknown"],
   ["tikt", "VERB", ["tika"], ["to get"], "verb"],
+  // Others, which have no forms (`untypedEndings`).
+  ["reģistrēts", "X", [], ["entered in a register"], "unknown"],
+  ["galdiņš", "X", [], ["a small table"], "unknown"],
+  ["japāns", "X", [], ["a kind of cloth"], "unknown"],
+  ["absens", "X", [], ["[a Latin word]"], "residual"],
+  ["rus", "X", [], ["[a dialect word]"], "unknown"],
+  ["nezins", "X", [], ["[a dialect word]"], "unknown"],
+  ["zināt", "VERB", ["zinu"], ["to know"], "verb"],
+  ["drons", "X", [], ["a drone"], "unknown"],
+  ["Balkāns", "X", [], ["[a name]"], "unknown"],
+  ["lielis", "X", [], ["[a dialect word]"], "unknown"],
+  // A participle used as an adjective, beside its verb.
+  ["traucēt", "VERB", ["traucēts"], ["to disturb"], "verb"],
+  ["traucēts", "X", [], ["(slang) stupid"], "unknown"],
+  // Another word's form is spelled like it.
+  ["rupjš", "ADJ", ["rups"], ["coarse"], "adj"],
+  ["rups", "X", [], ["[a medical term]"], "unknown"],
+  // Its form is found through a phrase only.
+  ["pa dronu", "X", [], ["[a phrase]"], "phrase"],
   ["pakratīt", "VERB", ["pakratīja"], ["to shake"], "verb"],
   ["roka", "NOUN", ["roku"], ["hand"], "noun", "Gender=Fem"],
   ["kasts", "NOUN", [], ["[a noun]"], "noun", "Gender=Masc"],
