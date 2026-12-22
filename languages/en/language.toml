@@ -1,0 +1,27 @@
+#:schema ../../spec/language.schema.json
+code = "en"
+name = "English"
+target = "en"
+enclitics = ["'s", "'ll", "'d", "'ve", "'re"]
+
+[import]
+skippedPos = ["character", "letter-name"]
+headwordInflections = true
+markedAlternatives = true
+supplements = ["frequencywords", "simplewiktionary"]
+supplementSenses = true
+ownEntryForms = ["contraction"]
+ipaAccents = [["Received-Pronunciation", "UK"], ["General-American", "US"]]
+glossLabels = ["figuratively", "informal", "colloquial", "slang", "vulgar", "derogatory", "offensive", "humorous", "euphemistic", "formal", "literary", "poetic", "dated", "rare", "historical", "dialectal", "UK", "US", "Australia", "Canada", "Ireland", "Scotland", "India"]
+
+[context]
+verbAfter = ["i", "he", "she", "we", "they", "who", "to", "will", "would", "can", "could", "shall", "should", "may", "might", "must", "i'll", "you'll", "he'll", "she'll", "we'll", "they'll", "it'll", "i'd", "you'd", "he'd", "she'd", "we'd", "they'd", "don't", "doesn't", "didn't", "won't", "wouldn't", "can't", "cannot", "couldn't", "shouldn't", "let's"]
+noVerbAfter = ["a", "an", "the", "my", "your", "our", "their", "its", "every", "each"]
+maxGap = 2
+phrasalParticles = ["about", "across", "along", "apart", "around", "aside", "away", "back", "by", "down", "forward", "in", "off", "on", "out", "over", "round", "through", "together", "up"]
+phrasePlaceholders = ["someone", "somebody", "something", "one's", "someone's", "somebody's", "oneself"]
+
+[pairs.en]
+definitions = true
+examples = true
+moreCommonThanSpelled = 5

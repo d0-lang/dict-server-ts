@@ -48,6 +48,10 @@ export type ContextRules = {
   readonly conjunctions: ReadonlySet<string>;
   readonly abbreviationLeads: ReadonlySet<string>;
   readonly reflexiveParticles: ReadonlySet<string>;
+  /** Particles of phrasal verbs (`context.phrasalParticles`): `off` of `take off`. */
+  readonly phrasalParticles: ReadonlySet<string>;
+  /** Words no verb follows (`context.noVerbAfter`). */
+  readonly noVerbAfter: ReadonlySet<string>;
   /**
    * The word a context word stands for as a phrase's last word, merged with
    * the word after it (`context.contractions`): `de` for `du`, `que` for
@@ -144,6 +148,8 @@ export const contextRules = (language: Language): ContextRules => {
     conjunctions: new Set(context.clauseConjunctions),
     abbreviationLeads: new Set(context.abbreviationLeads),
     reflexiveParticles: new Set(context.reflexiveParticles),
+    phrasalParticles: new Set(context.phrasalParticles.map(lookupKey)),
+    noVerbAfter: new Set(context.noVerbAfter.map(lookupKey)),
     contracted: contractedForms(context.contractions),
     elision: language.elision,
   };

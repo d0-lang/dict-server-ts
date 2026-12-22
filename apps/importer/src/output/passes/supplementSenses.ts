@@ -6,7 +6,7 @@ import type { EntryStore } from "../store.ts";
 
 /** What `supplementSenses` did, for the import's summary. */
 export type SupplementSensesTally = {
-  /** Wiktionary entries whose senses the supplement's replaced. */
+  /** Wiktionary entries whose senses the supplement's replaced, or came before. */
   replaced: number;
   /** Supplement entries added under a headword Wiktionary has: a homograph or a part of speech it lacks. */
   added: number;
@@ -15,15 +15,19 @@ export type SupplementSensesTally = {
 type Row = {
   readonly id: number;
   readonly pos: string;
+  readonly caseClass: number;
   readonly glosses: string;
 };
 
 /**
- * Parts of speech left as Wiktionary has them: particles and endings, whose
- * grammar notes the supplement's short glosses lack (KRDict's `-는` is
+ * Parts of speech left as Wiktionary has them, unless the supplement
+ * comes before them (`SupplementEntry.before`): particles and endings, whose grammar notes the supplement's short glosses lack (KRDict's `-는` is
  * "neun"), and which the grammar file replaces.
  */
 const FUNCTION_POS = new Set(["PART", "AUX", "ADP"]);
+
+/** More senses than an entry has: where its own wait while others are written before them. */
+const MOVED = 100_000;
 
 /** Words too common to tell two senses' glosses apart. */
 const STOP = new Set([
@@ -67,7 +71,9 @@ const shared = (a: ReadonlySet<string>, b: ReadonlySet<string>): number =>
  * its glosses (`다음` "next", `다음` "the next, the following"). A homograph
  * or a part of speech Wiktionary lacks (`차` the counter "-th") is an entry
  * of its own under the headword. Particles and endings (`-면` "if", whose
- * KRDict homograph is the particle "connecting objects") stay Wiktionary's.
+ * KRDict homograph is the particle "connecting objects") stay Wiktionary's,
+ * but for a supplement whose senses replace none (`SupplementEntry.before`:
+ * Simple Wiktionary's), which come before Wiktionary's on every word. Capitals make another word (`march`, `March`).
  * Nor does an entry out of use take the supplement's senses, since it is
  * dropped later: the word is then an entry of its own too, written here, as
  * `writeSupplement` keeps out every word Wiktionary has a headword of.
@@ -83,7 +89,7 @@ export const supplementSenses = (
   const { sqlite } = store;
   const tally: SupplementSensesTally = { replaced: 0, added: 0 };
   const rowsOf = sqlite.query<Row, [string]>(
-    `SELECT e.id, e.pos,
+    `SELECT e.id, e.pos, e.case_class AS caseClass,
        (SELECT group_concat(s.glosses, char(9)) FROM senses s
         WHERE s.entry_id = e.id) AS glosses
      FROM forms f JOIN entries e ON e.id = f.entry_id
@@ -98,21 +104,35 @@ export const supplementSenses = (
        AND e.source_pos <> '${GRAMMAR_SOURCE_POS}'`,
   );
   const deleteSenses = sqlite.prepare("DELETE FROM senses WHERE entry_id = ?");
-  const insertSense = sqlite.prepare(
-    "INSERT INTO senses (entry_id, idx, glosses) VALUES (?, ?, ?)",
+  const moveSenses = sqlite.prepare(
+    "UPDATE senses SET idx = idx + ? WHERE entry_id = ? AND idx >= ?",
   );
   const writeSenses = (id: number, entry: ImportEntry) => {
     entry.senses.forEach((sense, i) =>
-      insertSense.run(id, i, JSON.stringify(sense.glosses)),
+      store.insertSourceSense.run(
+        id,
+        i,
+        JSON.stringify(sense.glosses),
+        null,
+        null,
+        sense.examples === undefined ? null : JSON.stringify(sense.examples),
+      ),
     );
     store.counts.senses += entry.senses.length;
   };
   const glossesOf = (entry: ImportEntry) =>
     entry.senses.flatMap((sense) => sense.glosses);
 
-  const replace = (row: Row, entry: ImportEntry) => {
-    store.counts.senses -= deleteSenses.run(row.id).changes;
-    writeSenses(row.id, entry);
+  const replace = (row: Row, entry: ImportEntry, before: boolean) => {
+    if (before) {
+      // Past every index in use, then back to follow the new ones.
+      moveSenses.run(MOVED, row.id, 0);
+      writeSenses(row.id, entry);
+      moveSenses.run(entry.senses.length - MOVED, row.id, MOVED);
+    } else {
+      store.counts.senses -= deleteSenses.run(row.id).changes;
+      writeSenses(row.id, entry);
+    }
     store.addPages(row.id, [entry.page]);
     tally.replaced++;
   };
@@ -138,7 +158,10 @@ export const supplementSenses = (
   };
 
   // The items by headword and part of speech, in the file's order.
-  const groups = new Map<string, Array<ImportEntry>>();
+  const groups = new Map<
+    string,
+    { readonly entries: Array<ImportEntry>; readonly before: boolean }
+  >();
   const rest: Array<SupplementEntry> = [];
   for (const item of supplement) {
     const entry = item.entries[0];
@@ -146,25 +169,32 @@ export const supplementSenses = (
       rest.push(item);
       continue;
     }
-    const key = `${lookupKey(entry.lemma)}\u0000${entry.pos}`;
+    const key = `${lookupKey(entry.lemma)}\u0000${entry.pos}\u0000${caseClass(entry.lemma)}`;
     const group = groups.get(key);
     if (group === undefined) {
       if (hasHeadword.get(lookupKey(entry.lemma))!.n === 0) {
         rest.push(item);
         continue;
       }
-      groups.set(key, [entry]);
-    } else group.push(entry);
+      groups.set(key, {
+        entries: [entry],
+        before: item.before === true,
+      });
+    } else group.entries.push(entry);
   }
 
   sqlite.transaction(() => {
-    for (const entries of groups.values()) {
+    for (const { entries, before } of groups.values()) {
       const { lemma, pos } = entries[0]!;
       const rows = rowsOf
         .all(lookupKey(lemma))
-        .filter((row) => row.pos === pos);
+        .filter((row) => row.pos === pos && row.caseClass === caseClass(lemma));
       // Particles and endings (`-면`, written with a hyphen) stay Wiktionary's.
-      if ((FUNCTION_POS.has(pos) || lemma.startsWith("-")) && rows.length > 0) {
+      if (
+        !before &&
+        (FUNCTION_POS.has(pos) || lemma.startsWith("-")) &&
+        rows.length > 0
+      ) {
         continue;
       }
       // Pairs by the words their glosses share, most first.
@@ -193,7 +223,7 @@ export const supplementSenses = (
       }
       for (const entry of entries) {
         const row = paired.get(entry);
-        if (row !== undefined) replace(row, entry);
+        if (row !== undefined) replace(row, entry, before);
         else insert(entry);
       }
     }

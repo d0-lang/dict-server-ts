@@ -37,7 +37,15 @@ export const WiktextractSense = Schema.Struct({
   see: Schema.optionalKey(Schema.Array(Schema.String)),
   /** Sentences that show the sense in use; read only where the pair keeps them (`Pair.examples`). */
   examples: Schema.optionalKey(
-    Schema.Array(Schema.Struct({ text: Schema.optionalKey(Schema.String) })),
+    Schema.Array(
+      Schema.Struct({
+        text: Schema.optionalKey(Schema.String),
+        /** `quotation` from a book, or an `example` written for the entry. */
+        type: Schema.optionalKey(Schema.String),
+        /** The work a quotation is from. */
+        ref: Schema.optionalKey(Schema.String),
+      }),
+    ),
   ),
 });
 export type WiktextractSense = typeof WiktextractSense.Type;

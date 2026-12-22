@@ -6,6 +6,7 @@ import { languagePair } from "./transform/languages.ts";
 import {
   DEFAULT_JMDICT,
   DEFAULT_KRDICT,
+  DEFAULT_SIMPLE_WIKTIONARY,
   DEFAULT_TEZAURS,
   DEFAULT_TEZAURS_DICTIONARY,
   RAW_DUMP_URL,
@@ -81,6 +82,12 @@ const command = Command.make(
       ),
       Flag.optional,
     ),
+    simplewiktionary: Flag.String("simplewiktionary").pipe(
+      Flag.withDescription(
+        "wiktextract's extract of the Simple English Wiktionary, plain or .gz, for a language whose supplements name simplewiktionary (default data/raw/simplewiktionary.jsonl.gz)",
+      ),
+      Flag.optional,
+    ),
     limit: Flag.Int("limit").pipe(
       Flag.withDescription("stop after this many lines of the language"),
       Flag.optional,
@@ -98,6 +105,7 @@ const command = Command.make(
     krdict,
     frequency,
     tezaurs,
+    simplewiktionary,
     limit,
   }) {
     const rules = yield* languageRules(lang, Option.getOrUndefined(target));
@@ -130,6 +138,9 @@ const command = Command.make(
         : undefined,
       tezaurs: (rules.supplements ?? []).includes("tezaurs")
         ? Option.getOrElse(tezaurs, () => DEFAULT_TEZAURS)
+        : undefined,
+      simpleWiktionary: (rules.supplements ?? []).includes("simplewiktionary")
+        ? Option.getOrElse(simplewiktionary, () => DEFAULT_SIMPLE_WIKTIONARY)
         : undefined,
       limit: Option.getOrUndefined(limit),
       progressEvery: 20_000,

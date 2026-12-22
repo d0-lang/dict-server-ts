@@ -8,6 +8,7 @@ import {
   FREQUENCY_WORDS,
   JMDICT,
   KRDICT,
+  SIMPLE_WIKTIONARY,
   TEZAURS,
   commonsFilePage,
   pageUrl,
@@ -21,7 +22,7 @@ describe("supplement sources", () => {
     languageCodes()
       .map((code) => readLanguage(code))
       .flatMap((language) =>
-        [language.target, ...Object.keys(language.pairs)]
+        [...new Set([language.target, ...Object.keys(language.pairs)])]
           .filter(
             (target) =>
               language.import.supplements.includes(supplement) ||
@@ -34,6 +35,10 @@ describe("supplement sources", () => {
     assert.deepStrictEqual([...(JMDICT.languages ?? [])], pairs("jmdict"));
     assert.deepStrictEqual([...(KRDICT.languages ?? [])], pairs("krdict"));
     assert.deepStrictEqual([...(TEZAURS.languages ?? [])], pairs("tezaurs"));
+    assert.deepStrictEqual(
+      [...(SIMPLE_WIKTIONARY.languages ?? [])],
+      pairs("simplewiktionary"),
+    );
     assert.deepStrictEqual(
       [...(FREQUENCY_WORDS.languages ?? [])],
       pairs("frequencywords"),

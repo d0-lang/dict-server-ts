@@ -159,6 +159,23 @@ const firstIpa = (
   return other === undefined ? [first] : [first, other];
 };
 
+/** The first phonemic (`/…/`) pronunciation in each of `accents`, as `import.ipaAccents` says. */
+const accentIpa = (
+  sounds: ReadonlyArray<WiktextractSound>,
+  accents: ReadonlyArray<ReadonlyArray<string>>,
+): ReadonlyArray<string> => {
+  const phonemic = sounds.filter((s) => s.ipa!.startsWith("/"));
+  const found = accents.flatMap(
+    (accent) =>
+      phonemic.find((s) => s.tags?.some((tag) => accent.includes(tag)))?.ipa ??
+      [],
+  );
+  if (found.length > 0) return found;
+  const first =
+    phonemic.find((s) => s.tags === undefined) ?? phonemic[0] ?? sounds[0];
+  return first === undefined ? [] : [first.ipa!];
+};
+
 export const pickPronunciations = (
   rules: LanguageRules,
   sounds: ReadonlyArray<WiktextractSound>,
@@ -177,15 +194,23 @@ export const pickPronunciations = (
   const listed = (standardIpa.length > 0 ? standardIpa : withIpa).map(
     (s) => s.ipa!,
   );
+  const accents = rules.ipaAccents ?? [];
   const ipa =
-    rules.firstIpa !== undefined
-      ? firstIpa(listed, rules.firstIpa.alsoReplacing)
-      : listed;
-  const audio = usable.flatMap((s) =>
-    [s.ogg_url, s.mp3_url].filter(
-      (u): u is string => u !== undefined && u.startsWith("https://"),
-    ),
-  );
+    accents.length > 0
+      ? accentIpa(withIpa, accents)
+      : rules.firstIpa !== undefined
+        ? firstIpa(listed, rules.firstIpa.alsoReplacing)
+        : listed;
+  // The first recording, in each format: lookups send no other
+  // (`firstRecording` in the server's `headword.ts`), and `water` has 15.
+  const audio =
+    usable
+      .map((s) =>
+        [s.ogg_url, s.mp3_url].filter(
+          (u): u is string => u !== undefined && u.startsWith("https://"),
+        ),
+      )
+      .find((urls) => urls.length > 0) ?? [];
   return [
     ...[...new Set(ipa)].map((value) => ({ kind: "ipa" as const, value })),
     ...[...new Set(audio)].map((value) => ({ kind: "audio" as const, value })),

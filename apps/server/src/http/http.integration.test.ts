@@ -118,12 +118,20 @@ describe("HTTP API", () => {
         languages: ["lv_en", "lv_lv"],
       },
       {
+        name: "Simple English Wiktionary",
+        url: "https://simple.wiktionary.org/",
+        license: "CC-BY-SA-4.0",
+        license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+        languages: ["en_en"],
+      },
+      {
         name: "FrequencyWords (OpenSubtitles 2018)",
         url: "https://github.com/hermitdave/FrequencyWords",
         license: "CC-BY-SA-4.0",
         license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
         languages: [
           "de_en",
+          "en_en",
           "es_en",
           "fr_en",
           "it_en",

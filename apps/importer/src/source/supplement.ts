@@ -23,6 +23,12 @@ export type SupplementEntry = {
    */
   readonly apart?: true;
   /**
+   * With `supplementSenses`, its senses come before Wiktionary's and replace
+   * none (Simple Wiktionary, which defines a word's common meanings in plain
+   * words and lacks the rest), those of particles and prepositions too.
+   */
+  readonly before?: true;
+  /**
    * Its part of speech, where a Wiktionary form of another word keeps it out
    * only if it is a headword or a form of the same part of speech: `거리낌`
    * the noun is added though it is a form of the verb `거리끼다`. None: any

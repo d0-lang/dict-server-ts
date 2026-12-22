@@ -53,6 +53,13 @@ export const Language = doc(
       ),
       false,
     ),
+    enclitics: orDefault(
+      doc(
+        strings,
+        "Words written onto the end of another with an apostrophe (English `'s`, `'ll`: `the dog's tail`, `John'll come`), which segmenters keep with it as one word. A word that ends in one, with no entry of its own but a noun's or a name's (`dog's`, short for a vulgar phrase), is split when both parts have entries: the word's come first, then the enclitic's, then the whole's own, with a segment for each part. Other words with an entry of their own stay whole (`it's`, `let's`).",
+      ),
+      [],
+    ),
     negationPrefix: Schema.optionalKey(
       doc(
         Schema.String,
@@ -103,7 +110,7 @@ export const Language = doc(
     pairs: orDefault(
       doc(
         Schema.Record(Schema.String, Pair),
-        "Dictionaries of the language in other target languages, by the target's code (`[pairs.lv]` is `lv_lv`).",
+        "Dictionaries of the language in other target languages, by the target's code (`[pairs.lv]` is `lv_lv`); under the record's own `target`, settings of its own pair (`[pairs.en]` of English).",
       ),
       {},
     ),

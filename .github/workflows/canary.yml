@@ -7,7 +7,8 @@
 # file in that snapshot yet; the next run filters the same dump again for just those
 # languages and adds their files to it, so they can be pinned too. A snapshot also stores the
 # supplements languages read besides Wiktionary (EDRDG's JMdict, for Japanese, NIKL's Basic
-# Korean Dictionary, for Korean, Tēzaurs' word forms, for Latvian, and FrequencyWords' word
+# Korean Dictionary, for Korean, Tēzaurs' word forms, for Latvian, the Simple English
+# Wiktionary, for English, and FrequencyWords' word
 # counts, for the languages that name them), downloaded when it is stored, or added to a
 # stored snapshot that lacks them.
 name: Dump canary
@@ -41,6 +42,8 @@ env:
   TEZAURS_URL: https://repository.clarin.lv/repository/xmlui/bitstream/handle/20.500.12574/160/tezaurs_2026_3_wordforms_tei.xml.zip
   # Tēzaurs' dictionary, the same edition: lv_lv's entries.
   TEZAURS_DICTIONARY_URL: https://repository.clarin.lv/repository/xmlui/bitstream/handle/20.500.12574/160/tezaurs_2026_3_tei.xml.zip
+  # wiktextract's extract of the Simple English Wiktionary: en_en's plain definitions.
+  SIMPLE_WIKTIONARY_URL: https://kaikki.org/dictionary/downloads/simple/simple-extract.jsonl.gz
 
 jobs:
   check:
@@ -57,6 +60,7 @@ jobs:
       krdict_missing: ${{ steps.dump.outputs.krdict_missing }}
       tezaurs_missing: ${{ steps.dump.outputs.tezaurs_missing }}
       tezaurs_dictionary_missing: ${{ steps.dump.outputs.tezaurs_dictionary_missing }}
+      simple_missing: ${{ steps.dump.outputs.simple_missing }}
       counts_missing: ${{ steps.dump.outputs.counts_missing }}
       run: ${{ steps.dump.outputs.run }}
       languages: ${{ steps.languages.outputs.languages }}
@@ -95,6 +99,7 @@ jobs:
           krdict_missing=true
           tezaurs_missing=true
           tezaurs_dictionary_missing=true
+          simple_missing=true
           counts_missing=$COUNTS
           if release=$(gh release view "$snapshot" --repo "$GITHUB_REPOSITORY" --json body,assets 2>/dev/null); then
             if ! printf '%s' "$release" | jq -r .body | grep -qF "$etag"; then
@@ -123,11 +128,14 @@ jobs:
             if jq -e 'index("tezaurs_tei.xml.zip")' <<< "$listed" > /dev/null && jq -e 'index("tezaurs_tei.xml.zip")' <<< "$assets" > /dev/null; then
               tezaurs_dictionary_missing=false
             fi
+            if jq -e 'index("simplewiktionary.jsonl.gz")' <<< "$listed" > /dev/null && jq -e 'index("simplewiktionary.jsonl.gz")' <<< "$assets" > /dev/null; then
+              simple_missing=false
+            fi
             counts_missing=$(jq -nc --argjson want "$COUNTS" --argjson listed "$listed" --argjson assets "$assets" \
               '$want - ($listed - ($listed - $assets))')
           fi
           run=true
-          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$krdict_missing" = false ] && [ "$tezaurs_missing" = false ] && [ "$tezaurs_dictionary_missing" = false ] && [ "$counts_missing" = "[]" ] && [ "$COMPARE" != true ]; then run=false; fi
+          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$krdict_missing" = false ] && [ "$tezaurs_missing" = false ] && [ "$tezaurs_dictionary_missing" = false ] && [ "$simple_missing" = false ] && [ "$counts_missing" = "[]" ] && [ "$COMPARE" != true ]; then run=false; fi
           {
             echo "snapshot=$snapshot"
             echo "etag=$etag"
@@ -138,17 +146,18 @@ jobs:
             echo "krdict_missing=$krdict_missing"
             echo "tezaurs_missing=$tezaurs_missing"
             echo "tezaurs_dictionary_missing=$tezaurs_dictionary_missing"
+            echo "simple_missing=$simple_missing"
             echo "counts_missing=$counts_missing"
             echo "run=$run"
           } >> "$GITHUB_OUTPUT"
-          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, KRDict missing: $krdict_missing, Tēzaurs missing: $tezaurs_missing, Tēzaurs dictionary missing: $tezaurs_dictionary_missing, word counts missing: $counts_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
+          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, KRDict missing: $krdict_missing, Tēzaurs missing: $tezaurs_missing, Tēzaurs dictionary missing: $tezaurs_dictionary_missing, Simple Wiktionary missing: $simple_missing, word counts missing: $counts_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
 
   # Downloads the dump once, keeps each language's lines and stores them as the snapshot, with
   # the supplements, or adds the languages or the supplements it lacks to a snapshot already
   # stored from the same dump.
   snapshot:
     needs: check
-    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true' || needs.check.outputs.krdict_missing == 'true' || needs.check.outputs.tezaurs_missing == 'true' || needs.check.outputs.tezaurs_dictionary_missing == 'true' || needs.check.outputs.counts_missing != '[]')
+    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true' || needs.check.outputs.krdict_missing == 'true' || needs.check.outputs.tezaurs_missing == 'true' || needs.check.outputs.tezaurs_dictionary_missing == 'true' || needs.check.outputs.simple_missing == 'true' || needs.check.outputs.counts_missing != '[]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -162,6 +171,7 @@ jobs:
       KRDICT_MISSING: ${{ needs.check.outputs.krdict_missing }}
       TEZAURS_MISSING: ${{ needs.check.outputs.tezaurs_missing }}
       TEZAURS_DICTIONARY_MISSING: ${{ needs.check.outputs.tezaurs_dictionary_missing }}
+      SIMPLE_MISSING: ${{ needs.check.outputs.simple_missing }}
       COUNTS_MISSING: ${{ needs.check.outputs.counts_missing }}
     steps:
       - uses: actions/checkout@v4
@@ -269,6 +279,25 @@ jobs:
             exit 1
           fi
           echo "- Tēzaurs (\`tezaurs_tei.xml.zip\`): the dictionary of Tēzaurs.lv, the Dictionary and Thesaurus of Latvian by the AI Lab of the University of Latvia's IMCS (\`$name\`), from $TEZAURS_DICTIONARY_URL, under CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0/), as its [repository page](https://repository.clarin.lv/repository/xmlui/handle/20.500.12574/160) states)" >> "$RUNNER_TEMP/supplements.md"
+      # As JMdict: without it only English fails to import.
+      - name: Download the Simple English Wiktionary
+        if: env.SIMPLE_MISSING == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/snapshot"
+          file="$RUNNER_TEMP/snapshot/simplewiktionary.jsonl.gz"
+          if ! curl -fL --retry 5 --retry-all-errors -o "$file" "$SIMPLE_WIKTIONARY_URL"; then
+            rm -f "$file"
+            echo "::error::could not download $SIMPLE_WIKTIONARY_URL"
+            exit 1
+          fi
+          # A file without English entries is no extract (the import checks it too).
+          if ! { gzip -dc "$file" || true; } | head -n 100 | grep -q '"lang_code": "en"'; then
+            rm -f "$file"
+            echo "::error::$SIMPLE_WIKTIONARY_URL has no English entry"
+            exit 1
+          fi
+          echo "- Simple English Wiktionary (\`simplewiktionary.jsonl.gz\`): wiktextract's extract of the [Simple English Wiktionary](https://simple.wiktionary.org/), by its contributors, from $SIMPLE_WIKTIONARY_URL, under CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0/))" >> "$RUNNER_TEMP/supplements.md"
       # As JMdict: without them only the languages that read them fail to import.
       - name: Download word counts
         if: env.COUNTS_MISSING != '[]'
@@ -378,6 +407,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/new" stats
           # The language's file, and its supplements' (JMdict_e.gz for Japanese,
           # krdict.zip for Korean, tezaurs_wordforms_tei.xml.zip for Latvian,
+          # simplewiktionary.jsonl.gz for English,
           # FrequencyWords-<lang>.txt.gz for word counts).
           patterns=(--pattern "$LANG_CODE.jsonl.gz" --pattern SHA256SUMS)
           for file in $(bun run --silent dumps supplements "$LANG_CODE"); do patterns+=(--pattern "$file"); done
@@ -388,6 +418,7 @@ jobs:
           if [ -f "$RUNNER_TEMP/new/JMdict_e.gz" ]; then supplements+=(--jmdict "$RUNNER_TEMP/new/JMdict_e.gz"); fi
           if [ -f "$RUNNER_TEMP/new/krdict.zip" ]; then supplements+=(--krdict "$RUNNER_TEMP/new/krdict.zip"); fi
           if [ -f "$RUNNER_TEMP/new/tezaurs_wordforms_tei.xml.zip" ]; then supplements+=(--tezaurs "$RUNNER_TEMP/new/tezaurs_wordforms_tei.xml.zip"); fi
+          if [ -f "$RUNNER_TEMP/new/simplewiktionary.jsonl.gz" ]; then supplements+=(--simplewiktionary "$RUNNER_TEMP/new/simplewiktionary.jsonl.gz"); fi
           counts="FrequencyWords-$LANG_CODE.txt.gz"
           if [ -f "$RUNNER_TEMP/new/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/new/$counts"); fi
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/new/$LANG_CODE.jsonl.gz" \
@@ -413,6 +444,8 @@ jobs:
           elif [ -f "$RUNNER_TEMP/new/krdict.zip" ]; then supplements+=(--krdict "$RUNNER_TEMP/new/krdict.zip"); fi
           if [ -f "$RUNNER_TEMP/old/tezaurs_wordforms_tei.xml.zip" ]; then supplements+=(--tezaurs "$RUNNER_TEMP/old/tezaurs_wordforms_tei.xml.zip")
           elif [ -f "$RUNNER_TEMP/new/tezaurs_wordforms_tei.xml.zip" ]; then supplements+=(--tezaurs "$RUNNER_TEMP/new/tezaurs_wordforms_tei.xml.zip"); fi
+          if [ -f "$RUNNER_TEMP/old/simplewiktionary.jsonl.gz" ]; then supplements+=(--simplewiktionary "$RUNNER_TEMP/old/simplewiktionary.jsonl.gz")
+          elif [ -f "$RUNNER_TEMP/new/simplewiktionary.jsonl.gz" ]; then supplements+=(--simplewiktionary "$RUNNER_TEMP/new/simplewiktionary.jsonl.gz"); fi
           counts="FrequencyWords-$LANG_CODE.txt.gz"
           if [ -f "$RUNNER_TEMP/old/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/old/$counts")
           elif [ -f "$RUNNER_TEMP/new/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/new/$counts"); fi

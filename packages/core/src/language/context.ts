@@ -162,6 +162,13 @@ export const Context = doc(
       ),
       [],
     ),
+    phrasalParticles: orDefault(
+      doc(
+        strings,
+        "Particles that make another verb of the one before them (English `off`: `take off`, `turn off`). In a verb phrase they may stand after the verb, apart from it by its object (`took his coat off`, at most `maxGap` words), though they are no content word; not where a word of `noVerbAfter` or a content word follows, whose preposition they are (`put it in the box` is not `put in`). Such a phrase is no match either right after a word of `noVerbAfter` (`turn the lights off` is not `light off`).",
+      ),
+      [],
+    ),
     reflexiveParticles: orDefault(
       doc(
         strings,

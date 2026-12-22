@@ -180,14 +180,25 @@ const makeSenseGroups = () => {
 /** Most examples a sense shows, as the protocol allows. */
 const MAX_EXAMPLES = 3;
 
-/** A sense's examples, where the pair keeps them (`Pair.examples`). */
+/** The longest example a sense shows, as the protocol allows. */
+const MAX_EXAMPLE_LENGTH = 300;
+
+/**
+ * A sense's examples, where the pair keeps them (`Pair.examples`): sentences
+ * written to show the word in use, not quotations from books, which are other
+ * people's text and long.
+ */
 const senseExamples = (
   rules: LanguageRules,
   sense: WiktextractSense,
 ): ReadonlyArray<SenseExample> =>
   rules.examples
     ? (sense.examples ?? []).flatMap((example) =>
-        example.text === undefined || example.text.trim() === ""
+        example.text === undefined ||
+        example.text.trim() === "" ||
+        example.text.length > MAX_EXAMPLE_LENGTH ||
+        example.type === "quotation" ||
+        example.ref !== undefined
           ? []
           : [{ text: example.text.trim() }],
       )

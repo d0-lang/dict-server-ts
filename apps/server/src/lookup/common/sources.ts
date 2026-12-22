@@ -65,6 +65,7 @@ export const FREQUENCY_WORDS: Source = {
   license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
   languages: [
     "de_en",
+    "en_en",
     "es_en",
     "fr_en",
     "it_en",
@@ -92,8 +93,21 @@ export const TEZAURS: Source = {
 };
 
 /**
+ * The Simple English Wiktionary (`supplements`): in `en_en`, the definitions
+ * of the words it has, in plain words, before Wiktionary's in one entry,
+ * which links to both pages.
+ */
+export const SIMPLE_WIKTIONARY: Source = {
+  name: "Simple English Wiktionary",
+  url: "https://simple.wiktionary.org/",
+  license: "CC-BY-SA-4.0",
+  license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+  languages: ["en_en"],
+};
+
+/**
  * What the dictionaries are built from (the importer reads the English
- * Wiktionary; Japanese also JMdict, Korean also KRDict, Latvian also
+ * Wiktionary; English also the Simple English Wiktionary, Japanese also JMdict, Korean also KRDict, Latvian also
  * Tēzaurs' forms, and `lv_lv` Tēzaurs alone; word counts from FrequencyWords). A source added here also goes in the legal texts:
  * CLAUDE.md, "A new data source".
  */
@@ -103,6 +117,7 @@ export const SOURCES: ReadonlyArray<Source> = [
   JMDICT,
   KRDICT,
   TEZAURS,
+  SIMPLE_WIKTIONARY,
   FREQUENCY_WORDS,
 ];
 
@@ -126,16 +141,18 @@ export const wiktionaryPageUrl = (title: string, section: string): string =>
 /**
  * The link to a page an entry is built from: a Wiktionary title, or a page
  * stored as its URL (a JMdict entry's, on edrdg.org; a KRDict entry's, on
- * krdict.korean.go.kr; a Tēzaurs entry's, on tezaurs.lv).
+ * krdict.korean.go.kr; a Tēzaurs entry's, on tezaurs.lv; a Simple Wiktionary
+ * page).
  */
 export const pageUrl = (page: string, section: string): string =>
   supplementPage(page) ? page : wiktionaryPageUrl(page, section);
 
-/** Whether a page an entry is built from is another dictionary's than Wiktionary (JMdict, KRDict, Tēzaurs). */
+/** Whether a page an entry is built from is another dictionary's than Wiktionary (JMdict, KRDict, Tēzaurs, Simple Wiktionary). */
 export const supplementPage = (page: string): boolean =>
   page.startsWith(JMDICT.url) ||
   page.startsWith(KRDICT.url) ||
-  page.startsWith(TEZAURS.url);
+  page.startsWith(TEZAURS.url) ||
+  page.startsWith(SIMPLE_WIKTIONARY.url);
 
 const COMMONS_UPLOAD = "https://upload.wikimedia.org/wikipedia/commons/";
 const COMMONS_FILE_PATH = `${COMMONS.url}wiki/Special:FilePath/`;

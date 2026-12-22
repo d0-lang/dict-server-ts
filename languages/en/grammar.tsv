@@ -1,0 +1,11 @@
+# English grammar words, explained in plain English. One line per word as
+# written + part of speech: word <TAB> UD part of speech <TAB> senses
+# separated by " | ". See languages/es/grammar.tsv and
+# apps/importer/src/grammar.ts for what a line replaces.
+
+## Written onto the word before
+'s	PART	shows who or what something belongs to: my friend's car (the car of my friend) | is or has, written short: John's here (John is here), she's gone (she has gone)
+'ll	AUX	will, written short: John'll come (John will come)
+'d	AUX	would or had, written short: who'd do that (who would do that), they'd left (they had left)
+'ve	AUX	have, written short: they've gone (they have gone)
+'re	AUX	are, written short: they're here (they are here)
