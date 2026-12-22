@@ -95,6 +95,31 @@ export const Language = doc(
       ),
       [],
     ),
+    untypedEndings: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            lemma: doc(
+              Schema.String,
+              "The ending of the word's dictionary form, which takes the place of the clicked word's (`s`: `reģistrēti` is `reģistrēts`).",
+            ),
+            endings: doc(
+              strings,
+              "The endings of its declined forms (`a`, `am`, `iem`).",
+            ),
+            unlessStemEnding: orDefault(
+              doc(
+                strings,
+                "Ends of the stem that keep the rule from fitting: a Latvian word in a vowel and -s (`lielis`, `pensionēties`) doesn't decline so.",
+              ),
+              [],
+            ),
+          }),
+        ),
+        "How words the dictionary gives no part of speech decline, which it therefore mostly has no forms of (Tēzaurs: 41,000 in -s and -š, terms and participles used as adjectives). A word nothing else finds, not even in its sentence, that ends in one of a rule's `endings` answers as such a word spelled with the rule's `lemma` in its place: `droniem` is `drons`, `traucēti` is `traucēts` and its verb `traucēt`. A word capitalised inside a sentence is a name and finds none (`Japānā` is not `japāns`).",
+      ),
+      [],
+    ),
     katakanaWords: orDefault(
       doc(
         Schema.Boolean,

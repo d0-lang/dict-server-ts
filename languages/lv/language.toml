@@ -64,6 +64,23 @@ features = { Participle = "Semi" }
 lemma = "dams"
 endings = ["dama", "dami", "damas", "damam", "damai", "damiem", "damām"]
 
+# Tēzaurs gives a third of its words no part of speech, and most of those in a
+# consonant and -s or in -š (41,000) no forms: nouns (`drons`, `podkāsts`) and
+# adjectives (`reģistrēts`, `aizsargājams`), which nothing tells apart, so both
+# declensions are tried. About 250 of 121,000 corpus clicks. Left out: a vowel
+# and -s, which declines otherwise or not at all (`čateris`, `pensionēties`),
+# plural nouns in -i (`mušļi`), and the verbs in -t (`čekot`), whose forms are
+# often a name or another word.
+[[untypedEndings]]
+lemma = "s"
+unlessStemEnding = ["a", "ā", "e", "ē", "i", "ī", "o", "u", "ū"]
+endings = ["a", "am", "u", "ā", "i", "iem", "us", "os", "as", "ai", "ām", "ās", "ais", "ajam", "o", "ajā", "ie", "ajiem", "ajos", "ajai", "ajām", "ajās"]
+
+[[untypedEndings]]
+lemma = "š"
+unlessStemEnding = ["a", "ā", "e", "ē", "i", "ī", "o", "u", "ū"]
+endings = ["a", "am", "u", "ā", "i", "iem", "us", "os", "as", "ai", "ām", "ās", "ais", "ajam", "o", "ajā", "ie", "ajiem", "ajos", "ajai", "ajām", "ajās"]
+
 [import]
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.

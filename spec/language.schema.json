@@ -98,6 +98,38 @@
       },
       "description": "Words that decline like adjectives, whose dictionary form alone is stored (Latvian participles: 23 forms each, for every verb). A word without an entry of its own that ends in one of a rule's `endings` finds the entries spelled with the rule's `lemma` in their place that have its `features`: `runātajā` is the participle `runāts`, `palikušo` is `palicis`. A word that has an entry of its own keeps it (`sēta` the fence is not `sēts`)."
     },
+    "untypedEndings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lemma": {
+            "type": "string",
+            "description": "The ending of the word's dictionary form, which takes the place of the clicked word's (`s`: `reģistrēti` is `reģistrēts`)."
+          },
+          "endings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The endings of its declined forms (`a`, `am`, `iem`)."
+          },
+          "unlessStemEnding": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ends of the stem that keep the rule from fitting: a Latvian word in a vowel and -s (`lielis`, `pensionēties`) doesn't decline so."
+          }
+        },
+        "required": [
+          "lemma",
+          "endings"
+        ],
+        "additionalProperties": false
+      },
+      "description": "How words the dictionary gives no part of speech decline, which it therefore mostly has no forms of (Tēzaurs: 41,000 in -s and -š, terms and participles used as adjectives). A word nothing else finds, not even in its sentence, that ends in one of a rule's `endings` answers as such a word spelled with the rule's `lemma` in its place: `droniem` is `drons`, `traucēti` is `traucēts` and its verb `traucēt`. A word capitalised inside a sentence is a name and finds none (`Japānā` is not `japāns`)."
+    },
     "katakanaWords": {
       "type": "boolean",
       "description": "A word of two or more letters written in katakana alone, with no entry of its own, finds the entries of its hiragana spelling (Japanese `タマ`: `たま`'s `玉`, `球`, `魂`): a native word written in katakana for slang or emphasis, which the dictionary lists in kanji and hiragana only."

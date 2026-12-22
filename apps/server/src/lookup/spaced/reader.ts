@@ -1,6 +1,8 @@
 import type { LookupResult } from "../common/entries.ts";
 import type { Reader } from "../common/reader.ts";
+import { capitalisedInside } from "../common/tokenize.ts";
 import { ownEntries } from "../word/ownEntries.ts";
+import { untypedResult } from "../word/untypedEndings.ts";
 import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
 import { placeHits } from "./place.ts";
@@ -41,16 +43,29 @@ const ownOrPhrase = (...args: Parameters<typeof ownEntries>): LookupResult => {
  * adds, found by the features in `hits.ts` (cards, phrases, abbreviations,
  * hyphen-joined words, separable verbs), placed around them (`place.ts`).
  * A hyphen-joined word written onto an elided word is split as a whole
- * (`hyphenSplit.ts`).
+ * (`hyphenSplit.ts`). A word nothing finds may be a form of one without a
+ * part of speech (`untypedEndings.ts`), unless its capital says it is a name.
  */
 export const spacedReader: Reader = {
-  alone: ({ db, language, word }) => ownOrPhrase(db, language, word),
+  alone: ({ db, language, word }) => {
+    const own = ownOrPhrase(db, language, word);
+    return own.entries.length > 0
+      ? own
+      : (untypedResult(db, language.untypedEndings, word) ?? own);
+  },
   inSentence: (query) => {
     const s = sentenceOf(query);
     const own = OWN_STEPS.reduce(
       (result, step) => step(s, result),
       ownOrPhrase(s.db, s.language, s.word, capitalsOf(s)),
     );
-    return hyphenWordSplit(s, placeHits(s, own, collectHits(s)));
+    const found = hyphenWordSplit(s, placeHits(s, own, collectHits(s)));
+    if (
+      found.entries.length > 0 ||
+      capitalisedInside(s.context, s.tokens, s.clicked)
+    ) {
+      return found;
+    }
+    return untypedResult(s.db, s.language.untypedEndings, s.word) ?? found;
   },
 };
