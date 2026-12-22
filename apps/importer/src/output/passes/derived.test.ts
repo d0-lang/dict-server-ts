@@ -97,6 +97,9 @@ describe("nameBase", () => {
     expect(nameBase("diminutive of Feuer", link("Feuer", "das Feuer"))).toBe(
       "diminutive of das Feuer",
     );
+    expect(
+      nameBase("abbreviation of Madame", link("madame", "la madame")),
+    ).toBe("abbreviation of Madame");
     expect(nameBase("verbal noun of грати (hraty)", link("гра́ти"))).toBe(
       "verbal noun of гра́ти (hraty)",
     );

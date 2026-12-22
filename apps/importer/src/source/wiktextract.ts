@@ -155,3 +155,18 @@ export const parseLine = (
   const decoded = decodeEntry(value);
   return Exit.isSuccess(decoded) ? withoutLeakedTags(decoded.value) : "invalid";
 };
+
+/** The names of a line's or sense's categories (wiktextract gives strings or `{ name }`). */
+export const categoryNames = (raw: {
+  readonly categories?: ReadonlyArray<unknown> | undefined;
+}): ReadonlyArray<string> =>
+  (raw.categories ?? []).flatMap((category) =>
+    typeof category === "string"
+      ? [category]
+      : typeof category === "object" &&
+          category !== null &&
+          "name" in category &&
+          typeof category.name === "string"
+        ? [category.name]
+        : [],
+  );

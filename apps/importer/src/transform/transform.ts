@@ -146,6 +146,7 @@ const transformWord = (
     );
     const sounds = pickPronunciations(
       rules,
+      raw.word,
       raw.sounds ?? [],
       withAdded(reading, added),
     );

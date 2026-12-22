@@ -188,6 +188,31 @@
           },
           "description": "Accents an entry's pronunciation is given in, each as the tags that name it: of each, the first phonemic (`/…/`) one is kept, and no other (English lists `water` in 15 accents: `/ˈwɔː.tə/` and `/ˈwɑ.tɚ/` stay). An entry with none of them keeps its first phonemic one that names no accent, else its first."
         },
+        "wordRecordings": {
+          "type": "object",
+          "properties": {
+            "prefix": {
+              "type": "string",
+              "description": "How the recordings' file names start; they end with the word (`LL-Q150_(fra)-Poslovitch-maison.wav`)."
+            },
+            "accent": {
+              "type": "string",
+              "description": "The tag of the accent to take first, where several speakers recorded the word."
+            },
+            "hyphenatedSpeakers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Speakers with a hyphen in their name. In other files a second hyphen before the word means a longer word was recorded (`LL-Q150_(fra)-X-Javier-tige.wav` says `tige`, `LL-Q150_(fra)-Lyokoï-cranio-facial.wav` isn't of `facial`)."
+            }
+          },
+          "required": [
+            "prefix"
+          ],
+          "additionalProperties": false,
+          "description": "Recordings that say only the word, played before the others, of which some say more: French `Fr-maison.ogg` may say `une maison` or `la maison`, Lingua Libre's (`LL-`) `maison`. An entry without one keeps its first recording."
+        },
         "untrustedFormTags": {
           "type": "array",
           "items": {
@@ -835,6 +860,7 @@
                   "Mood",
                   "Participle",
                   "Derivation",
+                  "Elision",
                   "Style"
                 ]
               },
@@ -846,6 +872,40 @@
             "minItems": 2
           },
           "description": "This language's wiktextract tags that give a headword feature, besides the shared ones (`masculine`, `perfective`), for a line all of whose senses have the tag: `godan = [\"VerbClass\", \"Godan\"]`. They apply to nouns, verbs and adjectives (`-na` on a Japanese な-adjective), not to suffixes, where a tag may mean something else. The value must be one of the feature's values in `packages/core/src/features.ts`."
+        },
+        "featureCategories": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "enum": [
+                  "Gender",
+                  "Animacy",
+                  "Aspect",
+                  "Number",
+                  "NounClass",
+                  "VerbClass",
+                  "Subcat",
+                  "AdjClass",
+                  "VerbForm",
+                  "Degree",
+                  "Mood",
+                  "Participle",
+                  "Derivation",
+                  "Elision",
+                  "Style"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2
+          },
+          "description": "Wiktionary categories that give a noun a headword feature, where no tag does: French `French terms with aspirated h` = `[\"Elision\", \"NoElision\"]` (`le héros`)."
         },
         "lemmaSuffixes": {
           "type": "object",
@@ -1958,6 +2018,7 @@
               "Mood",
               "Participle",
               "Derivation",
+              "Elision",
               "Style"
             ]
           },
@@ -2029,7 +2090,37 @@
             }
           },
           "additionalProperties": false,
-          "description": "The article a noun's lemma starts with, by gender (`Ptan`: plural-only nouns), for languages whose learners learn nouns with it (German `der Hund`). Several genders give `der/das Bonbon`. The gender is then not a label."
+          "description": "The article a noun's lemma starts with, by gender (`Ptan`: plural-only nouns, which get none without it), for languages whose learners learn nouns with it (German `der Hund`). Several genders give `der/das Bonbon`. The gender is then not a label."
+        },
+        "otherArticles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Articles besides `articles` that a lemma may start with, which then gets none of its own and keeps its gender label (French `un`: `un contre un` `m`)."
+        },
+        "elision": {
+          "type": "object",
+          "properties": {
+            "article": {
+              "type": "string",
+              "description": "What every article is before a word that elides it, written onto the word (`l'`: `l'eau`)."
+            },
+            "before": {
+              "type": "string",
+              "description": "A regular expression, matched from the lemma's start, ignoring case: the words the article elides before."
+            },
+            "unsure": {
+              "type": "string",
+              "description": "The same, for words whose spelling doesn't tell (French `h`): the word's `Elision` feature says (`import.featureCategories`), and one without it gets no article but the gender as a label."
+            }
+          },
+          "required": [
+            "article",
+            "before"
+          ],
+          "additionalProperties": false,
+          "description": "How `articles` elide before a vowel (French `l'eau`, `l'homme`, but `le héros`). The elided article is the same for every gender, so the gender stays a label."
         }
       },
       "additionalProperties": false,

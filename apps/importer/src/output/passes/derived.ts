@@ -1,5 +1,5 @@
 import { parseFeatures } from "@dict/core/features";
-import { headwordArticle } from "@dict/core/headword";
+import { withArticle } from "@dict/core/headword";
 import { lookupKey, withoutStress } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import { isDegreeGloss, isPointerGloss } from "../../transform/rules.ts";
@@ -206,6 +206,15 @@ export const nameBase = (
   { lemma, headword }: Link,
   particles: ReadonlyArray<string> = [],
 ): string | undefined => {
+  // Capitals the lemma doesn't have name a title or a person (`abbreviation
+  // of Madame`), which `la madame` isn't.
+  const capital = lemma.charAt(0).toUpperCase() + lemma.slice(1);
+  if (
+    capital !== lemma &&
+    rewriteName(opening, capital, capital, (word) => word) !== undefined
+  ) {
+    return opening;
+  }
   const words = lemma.split(" ");
   const bare =
     words.length > 1 && particles.includes(words.at(-1)!)
@@ -312,15 +321,10 @@ export const copyDerivedMeanings = ({
   >("SELECT lemma, pos, features FROM entries WHERE id = ?");
   const linkOf = (id: number): Link => {
     const { lemma, pos, features } = headOf.get(id)!;
-    const article = headwordArticle(
-      naming.articles,
-      lemma,
-      pos,
-      parseFeatures(features),
-    );
     return {
       lemma,
-      headword: article === undefined ? lemma : `${article} ${lemma}`,
+      headword:
+        withArticle(naming, lemma, pos, parseFeatures(features))?.text ?? lemma,
     };
   };
   const linkTargets = sqlite.query<{ lemma: string }, [string]>(

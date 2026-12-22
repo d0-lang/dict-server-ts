@@ -9,6 +9,76 @@ import { importWiktextract } from "./Importer.ts";
 /** Trimmed French lines, as the dump writes them. */
 const LINES = [
   {
+    word: "hibou",
+    pos: "noun",
+    tags: ["masculine"],
+    categories: ["French terms with aspirated h"],
+    senses: [{ glosses: ["owl"] }],
+  },
+  {
+    word: "hibou moyen-duc",
+    pos: "noun",
+    tags: ["masculine"],
+    senses: [{ glosses: ["long-eared owl"] }],
+  },
+  {
+    word: "héritier",
+    pos: "noun",
+    tags: ["masculine"],
+    categories: ["French terms with mute h"],
+    senses: [{ glosses: ["heir"] }],
+  },
+  {
+    word: "héritier apparent",
+    pos: "noun",
+    tags: ["masculine"],
+    senses: [{ glosses: ["heir apparent"] }],
+  },
+  {
+    word: "héritière apparente",
+    pos: "noun",
+    tags: ["feminine"],
+    senses: [
+      {
+        glosses: ["female equivalent of héritier apparent"],
+        links: [["héritier apparent", "héritier apparent#French"]],
+        form_of: [{ word: "héritier apparent" }],
+        tags: ["feminine", "form-of"],
+      },
+    ],
+  },
+  // One etymology has the category, the other doesn't.
+  {
+    word: "herbier",
+    pos: "noun",
+    etymology_number: 1,
+    tags: ["masculine"],
+    categories: ["French terms with mute h"],
+    senses: [{ glosses: ["herbarium"] }],
+  },
+  {
+    word: "herbier",
+    pos: "noun",
+    etymology_number: 2,
+    tags: ["masculine"],
+    senses: [{ glosses: ["place where fresh plants are stored"] }],
+  },
+  // The extract puts some categories on a sense.
+  {
+    word: "homme",
+    pos: "noun",
+    tags: ["masculine"],
+    senses: [
+      { glosses: ["man"], categories: [{ name: "French terms with mute h" }] },
+    ],
+  },
+  {
+    word: "hacker",
+    pos: "noun",
+    tags: ["masculine"],
+    senses: [{ glosses: ["hacker"] }],
+  },
+  {
     word: "prendre",
     pos: "verb",
     forms: [
@@ -141,6 +211,49 @@ const entriesOf = (db: Database, form: string) =>
     )
     .all(form)
     .map((row) => `${row.lemma} ${row.pos}${row.grammar ? " (line)" : ""}`);
+
+describe("French nouns in h", () => {
+  it.effect(
+    "say whether l' stands before them, a phrase as its first word",
+    () =>
+      Effect.gen(function* () {
+        const db = yield* imported;
+        const features = db
+          .query<{ lemma: string; features: string | null }, []>(
+            "SELECT lemma, features FROM entries WHERE pos = 'NOUN' AND lemma GLOB 'h*' ORDER BY lemma",
+          )
+          .all()
+          .map((row) => `${row.lemma} ${row.features}`);
+        assert.deepStrictEqual(features, [
+          "hacker Gender=Masc",
+          "herbier Elision=Elides|Gender=Masc",
+          "herbier Elision=Elides|Gender=Masc",
+          "hibou Elision=NoElision|Gender=Masc",
+          "hibou moyen-duc Elision=NoElision|Gender=Masc",
+          "homme Elision=Elides|Gender=Masc",
+          "héritier Elision=Elides|Gender=Masc",
+          "héritier apparent Elision=Elides|Gender=Masc",
+          "héritière apparente Gender=Fem",
+        ]);
+      }).pipe(Effect.scoped),
+  );
+});
+
+describe("French definitions that name a noun", () => {
+  it.effect("write its article, a phrase in h too", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      const [sense] = db
+        .query<{ glosses: string }, []>(
+          "SELECT s.glosses FROM senses s JOIN entries e ON e.id = s.entry_id WHERE e.lemma = 'héritière apparente'",
+        )
+        .all();
+      assert.deepStrictEqual(JSON.parse(sense!.glosses), [
+        "female equivalent of l'héritier apparent: heir apparent",
+      ]);
+    }).pipe(Effect.scoped),
+  );
+});
 
 describe("French import with lines for irregular verb forms", () => {
   it.effect(

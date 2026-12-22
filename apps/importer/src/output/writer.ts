@@ -35,6 +35,7 @@ import {
   writeOutOfUseEntries,
   yieldToOtherEntries,
 } from "./passes/outOfUse.ts";
+import { elideAsFirstWord } from "./passes/elision.ts";
 import { addParticipleForms } from "./passes/participles.ts";
 import { addRedirects } from "./passes/redirects.ts";
 import { takeReflexiveOwnForms } from "./passes/reflexiveOwn.ts";
@@ -260,6 +261,8 @@ export const makeWriter = (
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);
     followLinkChains(ctx);
+    // Before a definition writes a noun with its article.
+    sqlite.transaction(() => elideAsFirstWord(ctx))();
     copyDerivedMeanings(ctx);
     settleDegreeEntries(ctx);
     copySameAsSenses(ctx);

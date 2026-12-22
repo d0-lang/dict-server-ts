@@ -58,7 +58,35 @@ export const Headword = doc(
           Com: Schema.optionalKey(Schema.String),
           Ptan: Schema.optionalKey(Schema.String),
         }),
-        "The article a noun's lemma starts with, by gender (`Ptan`: plural-only nouns), for languages whose learners learn nouns with it (German `der Hund`). Several genders give `der/das Bonbon`. The gender is then not a label.",
+        "The article a noun's lemma starts with, by gender (`Ptan`: plural-only nouns, which get none without it), for languages whose learners learn nouns with it (German `der Hund`). Several genders give `der/das Bonbon`. The gender is then not a label.",
+      ),
+    ),
+    otherArticles: orDefault(
+      doc(
+        strings,
+        "Articles besides `articles` that a lemma may start with, which then gets none of its own and keeps its gender label (French `un`: `un contre un` `m`).",
+      ),
+      [],
+    ),
+    elision: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          article: doc(
+            Schema.String,
+            "What every article is before a word that elides it, written onto the word (`l'`: `l'eau`).",
+          ),
+          before: doc(
+            Schema.String,
+            "A regular expression, matched from the lemma's start, ignoring case: the words the article elides before.",
+          ),
+          unsure: Schema.optionalKey(
+            doc(
+              Schema.String,
+              "The same, for words whose spelling doesn't tell (French `h`): the word's `Elision` feature says (`import.featureCategories`), and one without it gets no article but the gender as a label.",
+            ),
+          ),
+        }),
+        "How `articles` elide before a vowel (French `l'eau`, `l'homme`, but `le héros`). The elided article is the same for every gender, so the gender stays a label.",
       ),
     ),
   }),

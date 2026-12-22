@@ -11,7 +11,8 @@ import { compoundRules } from "./word/compounds/split.ts";
  *
  * 1. A headword with its article or principal parts (`der See`, `likt
  *    (lieku, liku)`: how `see` names it) finds the entries with that
- *    headword.
+ *    headword, after those spelled so whole (`la une` "the front page"
+ *    before the noun `une`).
  * 2. Otherwise the language's reader (`reader.ts`) reads the word, alone or
  *    in the sentence the client sent (`context`).
  * 3. The entries become headwords as the protocol sends them
@@ -26,12 +27,27 @@ export const lookupWord = (
 ): LookupResult => {
   const headword = headwordLookup(language, word);
   if (headword !== undefined) {
-    const found = presentResult(
-      db,
-      language,
+    const named = (result: LookupResult) =>
+      presentResult(db, language, result).entries.filter(
+        (entry) => entry.lemma === headword.headword,
+      );
+    const found = named(
       findEntriesWithCompounds(db, headword.word, compoundRules(language)),
-    ).entries.filter((entry) => entry.lemma === headword.headword);
-    if (found.length > 0) return { entries: found };
+    );
+    if (found.length > 0) {
+      // One spelled so whole is no compound to split. It may be found without
+      // the article too (`la tête la première` by `tête la première`).
+      const whole = named(
+        findEntriesWithCompounds(db, headword.headword, undefined),
+      );
+      const spelledWhole = new Set(whole.map((entry) => JSON.stringify(entry)));
+      return {
+        entries: [
+          ...whole,
+          ...found.filter((entry) => !spelledWhole.has(JSON.stringify(entry))),
+        ],
+      };
+    }
   }
   const reader = readerFor(language);
   const entries =

@@ -56,6 +56,7 @@ export const entryMaker =
       senses: entrySenses,
       pronunciations: pickPronunciations(
         rules,
+        raw.word,
         raw.sounds ?? [],
         withAdded(reading, added),
       ),

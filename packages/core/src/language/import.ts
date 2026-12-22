@@ -49,6 +49,29 @@ export const Import = doc(
       ),
       [],
     ),
+    wordRecordings: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          prefix: doc(
+            Schema.String,
+            "How the recordings' file names start; they end with the word (`LL-Q150_(fra)-Poslovitch-maison.wav`).",
+          ),
+          accent: Schema.optionalKey(
+            doc(
+              Schema.String,
+              "The tag of the accent to take first, where several speakers recorded the word.",
+            ),
+          ),
+          hyphenatedSpeakers: Schema.optionalKey(
+            doc(
+              strings,
+              "Speakers with a hyphen in their name. In other files a second hyphen before the word means a longer word was recorded (`LL-Q150_(fra)-X-Javier-tige.wav` says `tige`, `LL-Q150_(fra)-Lyokoï-cranio-facial.wav` isn't of `facial`).",
+            ),
+          ),
+        }),
+        "Recordings that say only the word, played before the others, of which some say more: French `Fr-maison.ogg` may say `une maison` or `la maison`, Lingua Libre's (`LL-`) `maison`. An entry without one keeps its first recording.",
+      ),
+    ),
     untrustedFormTags: orDefault(
       doc(
         strings,
@@ -532,6 +555,16 @@ export const Import = doc(
           Schema.Tuple([FeatureName, Schema.String]),
         ),
         'This language\'s wiktextract tags that give a headword feature, besides the shared ones (`masculine`, `perfective`), for a line all of whose senses have the tag: `godan = ["VerbClass", "Godan"]`. They apply to nouns, verbs and adjectives (`-na` on a Japanese な-adjective), not to suffixes, where a tag may mean something else. The value must be one of the feature\'s values in `packages/core/src/features.ts`.',
+      ),
+      {},
+    ),
+    featureCategories: orDefault(
+      doc(
+        Schema.Record(
+          Schema.String,
+          Schema.Tuple([FeatureName, Schema.String]),
+        ),
+        'Wiktionary categories that give a noun a headword feature, where no tag does: French `French terms with aspirated h` = `["Elision", "NoElision"]` (`le héros`).',
       ),
       {},
     ),

@@ -46,6 +46,10 @@ export const FEATURES = {
   Participle: ["PresAct", "PresPass", "PastAct", "PastPass", "Semi", "Conv"],
   // Not UD's: a noun made from a verb for who does it (Latvian `-tājs`).
   Derivation: ["Agent"],
+  // Not UD's: whether an article elides before the word, where its first
+  // letter doesn't tell (French mute h, `l'homme`, and aspirated h, `le
+  // héros`). Never a label: `headword.elision` reads it.
+  Elision: ["Elides", "NoElision"],
   // UD's `Style=Arch`: a word whose every sense Wiktionary labels archaic
   // (Polish `tuszyć` "to hope"). Lookups show it after the living words
   // that share its form (`tuszę`, also `tusza`).

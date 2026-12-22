@@ -1,4 +1,5 @@
 import { hiragana } from "@dict/core/kana";
+import { lookupKey } from "@dict/core/lookupKey";
 import { isHistorical, type LanguageRules } from "./languages.ts";
 import type {
   WiktextractForm,
@@ -159,6 +160,42 @@ const firstIpa = (
   return other === undefined ? [first] : [first, other];
 };
 
+/** A URL's last part, decoded; undefined when its escapes are malformed. */
+const fileName = (url: string): string | undefined => {
+  try {
+    return decodeURIComponent(url.split("/").at(-1)!);
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * Whether a recording's file name says it is of `word` alone
+ * (`wordRecordings`): the language and the speaker stand before the word, with
+ * one hyphen between them. More are a longer word's (`…-hôtel de la
+ * Croix-Laval` isn't of `Laval`), or the speaker's own.
+ */
+const saysOnlyWord = (
+  rules: LanguageRules,
+  word: string,
+  url: string,
+): boolean => {
+  if (rules.wordRecordings === undefined) return false;
+  const { prefix, hyphenatedSpeakers = [] } = rules.wordRecordings;
+  const file = fileName(url)
+    ?.replace(/(?:\.\w{3,4})+$/, "")
+    .replaceAll("_", " ");
+  if (file?.startsWith(prefix) !== true) return false;
+  const name = lookupKey(file.slice(prefix.length));
+  const ending = `-${lookupKey(word)}`;
+  if (!name.endsWith(ending)) return false;
+  const before = hyphenatedSpeakers.reduce(
+    (text, speaker) => text.replace(`-${lookupKey(speaker)}`, "-"),
+    name.slice(0, -ending.length),
+  );
+  return before.split("-").length === 2;
+};
+
 /** The first phonemic (`/…/`) pronunciation in each of `accents`, as `import.ipaAccents` says. */
 const accentIpa = (
   sounds: ReadonlyArray<WiktextractSound>,
@@ -178,6 +215,7 @@ const accentIpa = (
 
 export const pickPronunciations = (
   rules: LanguageRules,
+  word: string,
   sounds: ReadonlyArray<WiktextractSound>,
   reading?: string,
 ): ImportEntry["pronunciations"] => {
@@ -201,16 +239,28 @@ export const pickPronunciations = (
       : rules.firstIpa !== undefined
         ? firstIpa(listed, rules.firstIpa.alsoReplacing)
         : listed;
-  // The first recording, in each format: lookups send no other
+  // One recording, the first unless `wordRecordings` says, in each format: lookups send no other
   // (`firstRecording` in the server's `headword.ts`), and `water` has 15.
+  const recordings = usable
+    .map((s) => ({
+      tags: s.tags,
+      urls: [s.ogg_url, s.mp3_url].filter(
+        (u): u is string => u !== undefined && u.startsWith("https://"),
+      ),
+    }))
+    .filter(({ urls }) => urls.length > 0);
+  const ofWord = recordings.filter(({ urls }) =>
+    saysOnlyWord(rules, word, urls[0]!),
+  );
+  const accent = rules.wordRecordings?.accent;
   const audio =
-    usable
-      .map((s) =>
-        [s.ogg_url, s.mp3_url].filter(
-          (u): u is string => u !== undefined && u.startsWith("https://"),
-        ),
-      )
-      .find((urls) => urls.length > 0) ?? [];
+    (
+      ofWord.find(
+        ({ tags }) => accent !== undefined && tags?.includes(accent) === true,
+      ) ??
+      ofWord[0] ??
+      recordings[0]
+    )?.urls ?? [];
   return [
     ...[...new Set(ipa)].map((value) => ({ kind: "ipa" as const, value })),
     ...[...new Set(audio)].map((value) => ({ kind: "audio" as const, value })),

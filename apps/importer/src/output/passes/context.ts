@@ -14,7 +14,10 @@ export type Redirect = {
 };
 
 /** What a sense needs to write another word as `see` shows it. */
-export type Naming = Pick<LanguageRules, "articles" | "reflexiveParticles">;
+export type Naming = Pick<
+  LanguageRules,
+  "articles" | "otherArticles" | "elision" | "reflexiveParticles"
+>;
 
 /**
  * What the passes `finish` runs share with the writer: the open file, its

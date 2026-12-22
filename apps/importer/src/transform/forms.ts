@@ -8,9 +8,10 @@ import type { UdPos } from "@dict/core/schema";
 import type { LanguageRules } from "./languages.ts";
 import { withoutInnerStress } from "./stress.ts";
 import { keepForm, type Degree } from "./rules.ts";
-import type {
-  WiktextractEntry,
-  WiktextractForm,
+import {
+  categoryNames,
+  type WiktextractEntry,
+  type WiktextractForm,
 } from "../source/wiktextract.ts";
 import type { DegreeForm } from "./types.ts";
 import { parseFeatures } from "@dict/core/features";
@@ -168,7 +169,8 @@ export const degreeOnlyForms = (
  * The grammar of a noun or verb line: what the word's own tags, its canonical
  * form's tags (Russian) and the tags every sense shares (German, Polish) say.
  * A tag on only some senses describes those senses, not the word (`Apfel` is
- * not plural-only because one sense is).
+ * not plural-only because one sense is). A noun's categories say the rest
+ * (`featureCategories`), its senses' too: Wiktionary's extract puts some there.
  */
 const lineFeatures = (
   rules: LanguageRules,
@@ -198,13 +200,19 @@ const lineFeatures = (
   const canonical = (raw.forms ?? [])
     .filter((form) => form.tags?.includes("canonical"))
     .flatMap((form) => form.tags ?? []);
-  return formatFeatures(
-    featuresOfTags(
+  const categories = rules.featureCategories ?? {};
+  const named =
+    pos === "NOUN" && Object.keys(categories).length > 0
+      ? [raw, ...(raw.senses ?? [])].flatMap(categoryNames)
+      : [];
+  return formatFeatures({
+    ...featuresOfTags(
       [...(raw.tags ?? []), ...canonical, ...(common ?? [])],
       own,
       sharedTags,
     ),
-  );
+    ...featuresOfTags(named, categories, false),
+  });
 };
 
 const WORD = /^\p{L}{2,}$/u;
