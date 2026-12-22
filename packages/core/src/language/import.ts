@@ -208,6 +208,13 @@ export const Import = doc(
               ),
               [],
             ),
+            unlessTags: orDefault(
+              doc(
+                strings,
+                'Tags of the base\'s line, any of which keeps the rule from fitting: a Latvian adverb that is `not-comparable` (`ļoti` "very") has no comparative.',
+              ),
+              [],
+            ),
             lastRow: orDefault(
               doc(
                 Schema.Boolean,

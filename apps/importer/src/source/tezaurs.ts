@@ -109,7 +109,8 @@ type Grams = Readonly<Record<string, string>>;
  * own (`genitive-only`: `sešstāvu`; `reflexive-declension`: `tikšanās`;
  * `indeclinable-noun`: `kanu`; `irregular-conjugation`: `iet`), and a noun
  * whose lemma is plural (`durvis`) `plural-only`. The language's
- * `featureTags` read them.
+ * `featureTags` read them. An adverb without degrees (`ļoti`) is
+ * `not-comparable`, wiktextract's tag, which `derivedWords`' `unlessTags` read.
  */
 export const classTags = (grams: Grams): ReadonlyArray<string> => {
   const tags: Array<string> = [];
@@ -127,6 +128,8 @@ export const classTags = (grams: Grams): ReadonlyArray<string> => {
     const conjugation = grams.Konjugācija ?? "";
     if (/^[1-3]$/.test(conjugation)) tags.push(`conjugation-${conjugation}`);
     else if (conjugation === "Nekārtns") tags.push("irregular-conjugation");
+  } else if (grams.Vārdšķira === "Apstākļa vārds") {
+    if (grams.Pakāpe === "Nepiemīt") tags.push("not-comparable");
   }
   return tags;
 };

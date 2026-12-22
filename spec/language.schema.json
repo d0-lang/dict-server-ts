@@ -402,6 +402,13 @@
                 },
                 "description": "Endings that keep a row, or for a rule without `row` the lemma, from fitting: Latvian's third person present never ends in `u`, so a headword line that lists only the first person (`runāju`) gives no debitive. Without a table, a Latvian `-st` verb gives no -dams, whose stem may take z (`mest`, `mezdams`)."
               },
+              "unlessTags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Tags of the base's line, any of which keeps the rule from fitting: a Latvian adverb that is `not-comparable` (`ļoti` \"very\") has no comparative."
+              },
               "lastRow": {
                 "type": "boolean",
                 "description": "Take the last row that fits, not the first: the headword line lists the present's first person before its third (`palieku`, `paliec`, `paliek`)."

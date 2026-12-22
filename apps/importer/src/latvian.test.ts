@@ -272,6 +272,18 @@ const LINES = [
     pos: "adj",
     senses: [{ glosses: ["bigger; comparative degree of liels"] }],
   },
+  // An adverb's own comparative; `ļoti` has no degrees.
+  { word: "labi", pos: "adv", senses: [{ glosses: ["well"] }] },
+  { word: "labs", pos: "adj", senses: [{ glosses: ["good"] }] },
+  { word: "klusu", pos: "adv", senses: [{ glosses: ["quietly"] }] },
+  { word: "maz", pos: "adv", senses: [{ glosses: ["few, little"] }] },
+  { word: "daudz", pos: "adv", senses: [{ glosses: ["many, much"] }] },
+  {
+    word: "ļoti",
+    pos: "adv",
+    tags: ["not-comparable"],
+    senses: [{ glosses: ["very"] }],
+  },
   // Pages without a table, declined by their ending.
   { word: "arhitektūra", pos: "noun", senses: [feminine("architecture")] },
   { word: "patvērums", pos: "noun", senses: [masculine("asylum")] },
@@ -593,6 +605,26 @@ describe("Latvian import", () => {
       assert.deepStrictEqual(glossesOf(db, "lielāks"), [
         "bigger; comparative degree of liels",
       ]);
+    }).pipe(Effect.scoped),
+  );
+
+  it.effect("spells an adverb's comparative from the adverb", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      // not `labāks` "better", the adjective's, which has its other forms
+      assert.deepStrictEqual(entriesOf(db, "labāk"), ["labāk ADV"]);
+      assert.deepStrictEqual(entriesOf(db, "labākā"), ["labāks ADJ"]);
+      assert.deepStrictEqual(glossesOf(db, "labāk"), [
+        "comparative of labi: well",
+      ]);
+      assert.deepStrictEqual(seeOf(db, "labāk"), ["labi"]);
+      assert.deepStrictEqual(glossesOf(db, "vislabāk"), [
+        "superlative of labi: well",
+      ]);
+      assert.deepStrictEqual(entriesOf(db, "klusāk"), ["klusāk ADV"]);
+      assert.deepStrictEqual(entriesOf(db, "mazāk"), ["mazāk ADV"]);
+      assert.deepStrictEqual(entriesOf(db, "daudzāk"), []);
+      assert.deepStrictEqual(entriesOf(db, "ļotāk"), []);
     }).pipe(Effect.scoped),
   );
 
