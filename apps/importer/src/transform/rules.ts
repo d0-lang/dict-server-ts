@@ -303,7 +303,7 @@ export const languagePointerTarget = (
     (language.pointerWords ?? []).map((word) => word.toLowerCase()),
   );
   if (words.size === 0) return undefined;
-  const match = gloss.match(/^(.+?) of (\S+?)(?: \([^()]*\))?\.?$/);
+  const match = gloss.match(/^(.+?) of (.+?)(?: \([^()]*\))?\.?$/);
   if (match === null) return undefined;
   const opening = match[1]!.toLowerCase().split(/[\s,]+/);
   if (!opening.every((word) => words.has(word))) return undefined;

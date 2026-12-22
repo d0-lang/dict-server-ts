@@ -28,5 +28,7 @@ export const english = dictionary([
   ["enjoy oneself", "VERB", [], ["to have fun"], "verb"],
   ["valley", "NOUN", ["valleys"], ["low land"], "noun"],
   ["The Valley", "PROPN", [], ["a town"], "name"],
+  ["build", "VERB", ["built", "builds"], ["to make something"], "verb"],
+  ["built-in", "ADJ", [], ["part of something larger"], "adj"],
   ["coat", "NOUN", ["coats"], ["warm clothes"], "noun"],
 ]);
