@@ -105,6 +105,7 @@ export const spelledWords = (
         lemma,
         pos: line.pos,
         features: parseFeatures(features),
+        tags: raw.tags ?? [],
         rows: raw.forms ?? [],
       },
       shownLemma,

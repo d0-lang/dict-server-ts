@@ -468,6 +468,10 @@ describe("Tēzaurs' classes", () => {
     assert.deepStrictEqual(classTags({ ...VERB, Konjugācija: "Nekārtns" }), [
       "irregular-conjugation",
     ]);
+    assert.deepStrictEqual(
+      classTags({ Vārdšķira: "Apstākļa vārds", Pakāpe: "Nepiemīt" }),
+      ["not-comparable"],
+    );
     // an adjective's declension isn't a class
     assert.deepStrictEqual(
       classTags({ Vārdšķira: "Īpašības vārds", Deklinācija: "Nepiemīt" }),

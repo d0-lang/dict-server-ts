@@ -175,6 +175,7 @@ export type DerivedWordRule = {
   readonly row?: ReadonlyArray<string>;
   readonly ending: string;
   readonly unlessEnding: ReadonlyArray<string>;
+  readonly unlessTags: ReadonlyArray<string>;
   readonly lastRow: boolean;
   readonly prefix: string;
   readonly stemRow?: {

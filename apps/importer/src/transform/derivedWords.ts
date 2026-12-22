@@ -35,11 +35,12 @@ const declinedRule = (
   );
 };
 
-/** The base a rule reads: its lemma, part of speech (UD), features and table rows. */
+/** The base a rule reads: its lemma, part of speech (UD), features, line tags and table rows. */
 export type DerivationBase = {
   readonly lemma: string;
   readonly pos: string;
   readonly features: Features;
+  readonly tags?: ReadonlyArray<string>;
   readonly rows: ReadonlyArray<WiktextractForm>;
 };
 
@@ -89,6 +90,7 @@ const spell = (
   ) {
     return undefined;
   }
+  if (rule.unlessTags.some((tag) => base.tags?.includes(tag))) return undefined;
   const source =
     rule.row === undefined
       ? base.lemma.endsWith(rule.ending) &&

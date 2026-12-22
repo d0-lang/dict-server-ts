@@ -601,6 +601,76 @@ endings = ["ākais", "ākā", "ākajam", "āko", "ākajā", "ākie", "ākajiem",
 pos = "ADJ"
 gloss = "superlative of"
 
+# An adverb's own comparative and superlative (`labi` -> `labāk`, `vislabāk`),
+# where the adverb has an entry: Tēzaurs has most only under the adjective
+# (`viegli` in `viegls`), whose comparative then has the form. Not of adverbs
+# it marks as having no degrees (`ļoti`, `parasti`). In -z only `maz`
+# (`mazāk`) and `drīz` (`drīzāk`) compare so; `daudz` has `vairāk`.
+[[import.derivedWords]]
+kind = "comparative"
+of = "ADV"
+ending = "i"
+unlessTags = ["not-comparable"]
+lemma = "āk"
+endings = []
+pos = "ADV"
+gloss = "comparative of"
+
+[[import.derivedWords]]
+kind = "comparative"
+of = "ADV"
+ending = "u"
+unlessTags = ["not-comparable"]
+lemma = "āk"
+endings = []
+pos = "ADV"
+gloss = "comparative of"
+
+[[import.derivedWords]]
+kind = "comparative"
+of = "ADV"
+ending = "z"
+unlessEnding = ["daudz", "reiz"]
+unlessTags = ["not-comparable"]
+lemma = "zāk"
+endings = []
+pos = "ADV"
+gloss = "comparative of"
+
+[[import.derivedWords]]
+kind = "superlative"
+of = "ADV"
+ending = "i"
+unlessTags = ["not-comparable"]
+prefix = "vis"
+lemma = "āk"
+endings = []
+pos = "ADV"
+gloss = "superlative of"
+
+[[import.derivedWords]]
+kind = "superlative"
+of = "ADV"
+ending = "u"
+unlessTags = ["not-comparable"]
+prefix = "vis"
+lemma = "āk"
+endings = []
+pos = "ADV"
+gloss = "superlative of"
+
+[[import.derivedWords]]
+kind = "superlative"
+of = "ADV"
+ending = "z"
+unlessEnding = ["daudz", "reiz"]
+unlessTags = ["not-comparable"]
+prefix = "vis"
+lemma = "zāk"
+endings = []
+pos = "ADV"
+gloss = "superlative of"
+
 # Nouns whose page has no table (285; `arhitektūra`, `akcija`, `patvērums`),
 # declined by their ending, which in these declensions doesn't change the
 # stem. Left out: -is (`brālis` -> `brāļa`), and the -e plural genitive
