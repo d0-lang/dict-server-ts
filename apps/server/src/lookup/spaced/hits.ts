@@ -7,6 +7,7 @@ import { hyphenEntryIds } from "./hyphenWords.ts";
 import { phraseEntryIds } from "./phrases/match.ts";
 import type { Sentence } from "./sentence.ts";
 import { separableEntryIds } from "./separableVerbs.ts";
+import { verbFormHits } from "./verbForms.ts";
 
 /**
  * An entry the sentence adds around the clicked word, with the words it
@@ -45,6 +46,12 @@ const FEATURES: ReadonlyArray<(s: Sentence) => ReadonlyArray<Hit>> = [
   // The construction card the word is part of (`мне нравится`).
   (s) =>
     constructionHits(s.db, s.word, s.context, s.language, s.at).map((hit) => ({
+      ...hit,
+      mark: (entry) => cardEntry(entry, hit),
+    })),
+  // What it means before a verb's form (`is sleeping`).
+  (s) =>
+    verbFormHits(s).map((hit) => ({
       ...hit,
       mark: (entry) => cardEntry(entry, hit),
     })),

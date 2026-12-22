@@ -1,0 +1,7 @@
+# What English's labels mean, for `/v1/get-labels`. Names come from
+# `languages/labels.en.toml` unless given here. `text` at most 1000
+# characters, plain text.
+
+[construction]
+name = "construction"
+text = "What the word means together with another word of the sentence; both are underlined. In she is sleeping, is with sleeping says that it is going on now."

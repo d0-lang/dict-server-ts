@@ -11,6 +11,7 @@ import {
   constructionEntries,
   pronounForms,
   readConstructions,
+  verbFormEntries,
 } from "@dict/core/constructions";
 import { pronounLines } from "../spaced/constructions.ts";
 import { lookupWord } from "../lookup.ts";
@@ -142,17 +143,20 @@ export const withConstructions = (
   code: string,
 ): DictionaryDb => {
   const file = readConstructions(code);
+  if (file === undefined) return db;
   const settings = readPairLanguage(`${code}_en`).formGrammar;
-  if (file === undefined || settings === undefined) return db;
   const slotForm = pronounForms(
     file,
-    pronounLines(db, new Set(Object.values(settings.numbers))),
+    pronounLines(db, new Set(Object.values(settings?.numbers ?? {}))),
   );
   let id =
     db.$client
       .query<{ id: number }, []>("SELECT max(id) AS id FROM entries")
       .get()?.id ?? 0;
-  for (const entry of constructionEntries(file, slotForm)) {
+  for (const entry of [
+    ...constructionEntries(file, slotForm),
+    ...verbFormEntries(file),
+  ]) {
     id++;
     db.$client.run(
       "INSERT INTO entries VALUES (?, ?, 'X', ?, 0, ?, NULL, NULL, NULL, NULL, NULL)",
@@ -171,7 +175,7 @@ export const withConstructions = (
     );
     db.$client.run(
       "INSERT OR IGNORE INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
-      [lookupKey(entry.lemma), id, FormSource.Lemma],
+      [lookupKey(entry.key ?? entry.lemma), id, FormSource.Lemma],
     );
   }
   return db;

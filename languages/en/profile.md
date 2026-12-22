@@ -24,6 +24,7 @@ Corpus: `../corpus/en`, 32 texts: videos with human-made subtitles, Wikipedia, W
 ## Sentences
 
 - **`literalPhrases`:** Wiktionary has entries for `to the`, `of a` and `do in`, which stood first on 4% of the words in the corpus. The list is picked by hand; phrases with an ordinary meaning as well (`go on`) still show.
+- **`be` before a word in -ing** is a card (`constructions.toml`, `verbForms.ts`), not a line of the grammar file: `is` in `she is not really sleeping` opens on `be + -ing`, and `is` in `it is cold` doesn't mention it. Adjectives (`interesting`) are listed by hand from 90,000 example sentences. In a question the subject may stand between (`is the rice boiling?`). It misses a verb further off (`was probably out drag-racing`).
 - **`hyphenWords`:** `built` in `built-in clock` opens on `built-in`.
 - **Enclitics** (`dog's`, `John'll`) are split. Their lines are `VERB` in the grammar file, as Wiktionary files them, or its own entries stay beside them.
 

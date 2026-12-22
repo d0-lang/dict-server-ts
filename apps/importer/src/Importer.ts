@@ -14,6 +14,7 @@ import {
   constructionEntries,
   pronounForms,
   readConstructions,
+  verbFormEntries,
 } from "@dict/core/constructions";
 import {
   countForms,
@@ -434,16 +435,19 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
       const file = readConstructions(rules.code);
       return file === undefined
         ? []
-        : constructionEntries(
-            file,
-            pronounForms(
+        : [
+            ...constructionEntries(
               file,
-              grammar.map((entry) => ({
-                lemma: entry.lemma,
-                readings: entry.readings ?? [],
-              })),
+              pronounForms(
+                file,
+                grammar.map((entry) => ({
+                  lemma: entry.lemma,
+                  readings: entry.readings ?? [],
+                })),
+              ),
             ),
-          );
+            ...verbFormEntries(file),
+          ];
     },
     catch: importFailure("cannot read the constructions file"),
   });

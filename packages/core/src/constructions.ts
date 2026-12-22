@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Schema } from "effect";
 import { LANGUAGES_DIR } from "./language.ts";
+import { orDefault } from "./language/fields.ts";
 import { AFTER_PREPOSITION, type Reading } from "./formGrammar.ts";
 import { lookupKey } from "./lookupKey.ts";
 import type { SenseExample } from "./schema.ts";
@@ -16,6 +17,10 @@ import type { SenseExample } from "./schema.ts";
  * a card with `meanings`), with the person's gloss, the card's explanation
  * and its examples (`constructionEntries`). The server matches the pattern in
  * the sentence and shows that entry first, underlining the words it matched.
+ *
+ * A second kind, `verbForm`, is a grammar word and a form of any verb after it
+ * (English `is sleeping`): what the word means only there, shown on the word
+ * when the sentence has the verb.
  */
 
 /** `source_pos` of a construction card's entries. */
@@ -94,17 +99,58 @@ const Card = Schema.Struct({
 });
 export type ConstructionCard = typeof Card.Type;
 
+const VerbFormCard = Schema.Struct({
+  id: Text,
+  /** The headword the card shows (`be + -ing`). */
+  headword: Text,
+  /** How the verb's form ends (`ing`). */
+  ending: Text,
+  /**
+   * The words that take the verb, with what they mean before it; `withSubject`
+   * are those written onto their subject (`he's`).
+   */
+  word: Schema.Array(
+    Schema.Struct({
+      words: Words,
+      withSubject: orDefault(Schema.Array(Text), []),
+      gloss: Text,
+    }),
+  ).check(Schema.isMinLength(1)),
+  /** Words that may stand between the word and the verb (`is not really sleeping`), as many as there are. */
+  between: Schema.Array(Text),
+  /** Subjects that may stand there too, one of them (`is she sleeping`). */
+  subjects: Schema.Array(Text),
+  /**
+   * Words a question can open with before the word. In a question that opens
+   * so, or with the word itself, the subject may be anything of up to three
+   * words (`why is the man waiting?`), and a verb's form right after the word
+   * is the subject (`why is housing so expensive?`).
+   */
+  questionWords: Schema.Array(Text),
+  /** Those that can be the subject themselves (`who is coming?`). */
+  questionSubjects: Schema.Array(Text),
+  /** Forms of verbs that are other words here, mostly adjectives (`interesting`). */
+  except: Schema.Array(Text),
+  /** Forms that before `to` and a verb are another construction (`is going to rain`). */
+  notBeforeToVerb: Schema.Array(Text),
+});
+export type VerbFormCard = typeof VerbFormCard.Type;
+
 const File = Schema.Struct({
   /**
    * The person pronouns that fill a slot, in order (`я`, `ты`, ...); the
    * glosses follow it. The grammar file gives their forms (`я: dat` on `мне`).
    */
-  persons: Words,
+  persons: orDefault(Schema.Array(Text), []),
   /** Words that may stand between the slot and the words (`мне уже пора`). */
-  between: Schema.Array(Text),
+  between: orDefault(Schema.Array(Text), []),
   /** Most of them in a row. */
-  maxBetween: Schema.Number.check(Schema.isInt(), Schema.isGreaterThan(0)),
-  card: Schema.Array(Card),
+  maxBetween: orDefault(
+    Schema.Number.check(Schema.isInt(), Schema.isGreaterThan(0)),
+    1,
+  ),
+  card: orDefault(Schema.Array(Card), []),
+  verbForm: orDefault(Schema.Array(VerbFormCard), []),
 });
 export type Constructions = typeof File.Type;
 
@@ -141,7 +187,14 @@ export const readConstructions = (
     return fail(cause instanceof Error ? cause.message : String(cause));
   }
   const persons = parsed.persons.length;
+  if (parsed.card.length > 0 && persons === 0) {
+    fail("the cards' slots need persons");
+  }
   const ids = new Set<string>();
+  for (const card of parsed.verbForm) {
+    if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
+    ids.add(card.id);
+  }
   for (const card of parsed.card) {
     if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
     ids.add(card.id);
@@ -322,6 +375,8 @@ export const nounGloss = (gloss: string, noun: string): string =>
 
 export type ConstructionEntry = {
   readonly lemma: string;
+  /** What the server finds it by, when not the lemma. */
+  readonly key?: string;
   /**
    * The person's gloss, then the card's explanation with its examples: two
    * senses, which read better than one sense of both (`he doesn't care;
@@ -363,6 +418,27 @@ const explain = (
     .replaceAll("{others}", others)
     .replaceAll("….", "…");
 };
+
+/**
+ * What the entry of a `verbForm` card's word is found by: `is: be + -ing`,
+ * the first of the words that share the gloss.
+ */
+export const verbFormKey = (
+  card: VerbFormCard,
+  words: ReadonlyArray<string>,
+): string => `${words[0]!}: ${card.headword}`;
+
+/** One entry per gloss of the `verbForm` cards. */
+export const verbFormEntries = (
+  file: Constructions,
+): ReadonlyArray<ConstructionEntry> =>
+  file.verbForm.flatMap((card) =>
+    card.word.map(({ words, gloss }) => ({
+      lemma: card.headword,
+      key: verbFormKey(card, words),
+      senses: [{ glosses: [gloss] }],
+    })),
+  );
 
 /** One entry per card and person, and per word of a card with `meanings`. */
 export const constructionEntries = (

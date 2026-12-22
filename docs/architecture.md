@@ -26,7 +26,7 @@ A reader (`common/reader.ts`) reads a word alone and in its sentence. The two ne
 1. `sentence.ts`: the sentence cut into words once, and which one was clicked.
 2. The word's own entries (`word/`), as its capitals there say.
 3. `OWN_STEPS`: the words around it reorder them (`neighbours.ts`: `je passe` opens on `passer`) or narrow their case (`prepositionCase.ts`: `у брата`).
-4. `hits.ts`: the features that find entries the sentence adds, in the order they show: construction cards, phrases, abbreviations, hyphen-joined words, separable verbs. An entry an earlier feature found is not found again.
+4. `hits.ts`: the features that find entries the sentence adds, in the order they show: construction cards, what a word means before a verb's form (`verbForms.ts`: `is sleeping`), phrases, abbreviations, hyphen-joined words, separable verbs. An entry an earlier feature found is not found again.
 5. `place.ts`: those go before the own entries (or after them, for an impersonal reflexive), and duplicates go.
 6. `hyphenSplit.ts`: a hyphen-joined word written onto an elided word, found from a piece of it (`midi` of `l'après-midi`), is split as the whole word: `l'` + `après-midi`.
 7. Nothing found: maybe a form of a word the dictionary gives no part of speech (`word/untypedEndings.ts`: `reģistrēti` is `reģistrēts`).

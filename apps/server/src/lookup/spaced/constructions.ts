@@ -109,6 +109,11 @@ export const preparedOf = (
   if (known !== undefined) return known ?? undefined;
   const file = readConstructions(language.code);
   const cards = hasCards(db);
+  // Cards for a verb's form alone (`verbForms.ts`) have no slots to fill.
+  if (file !== undefined && file.card.length === 0) {
+    prepared.set(db, null);
+    return undefined;
+  }
   if (file === undefined || language.formGrammar === undefined || !cards) {
     // A dictionary imported with cards needs them to show them: without the
     // file (left out of an image), the server stops instead of quietly
@@ -435,7 +440,7 @@ export const constructionHits = (
           context.slice(tokens[best.slot]!.start, tokens[best.slot]!.end),
         )
       : undefined;
-  return entryIds(db, lookupKey(lemma)).map((id) => ({
+  return cardEntryIds(db, lookupKey(lemma)).map((id) => ({
     id,
     tokens: best.tokens,
     ...(noun === undefined ? {} : { noun }),
@@ -614,7 +619,11 @@ const beforeSlot = (
   return { run: run.map((_, offset) => from + offset), end: start, gap: 0 };
 };
 
-const entryIds = (db: DictionaryDb, form: string): ReadonlyArray<number> =>
+/** The card entries found by `form` (`verbForms.ts` too). */
+export const cardEntryIds = (
+  db: DictionaryDb,
+  form: string,
+): ReadonlyArray<number> =>
   db.$client
     .query<{ id: number }, [string]>(
       `SELECT e.id AS id FROM forms f JOIN entries e ON e.id = f.entry_id

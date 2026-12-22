@@ -1,4 +1,4 @@
-import { dictionary } from "./dictionary.ts";
+import { dictionary, withConstructions } from "./dictionary.ts";
 
 export const english = dictionary([
   ["dog", "NOUN", ["dogs"], ["a pet animal"], "noun"],
@@ -32,3 +32,29 @@ export const english = dictionary([
   ["built-in", "ADJ", [], ["part of something larger"], "adj"],
   ["coat", "NOUN", ["coats"], ["warm clothes"], "noun"],
 ]);
+
+/** The forms of be and some verbs, with the cards of `languages/en/constructions.toml`. */
+export const englishCards = withConstructions(
+  dictionary([
+    ["is", "AUX", [], ["form of be"], "grammar"],
+    ["are", "AUX", [], ["form of be"], "grammar"],
+    ["was", "AUX", [], ["past form of be"], "grammar"],
+    ["been", "AUX", [], ["form of be"], "grammar"],
+    ["be", "AUX", [], ["the basic form of am, is and are"], "grammar"],
+    ["he's", "X", [], ["Contraction of he + is."], "contraction"],
+    ["isn't", "VERB", [], ["Contraction of is + not."], "contraction"],
+    ["the", "DET", [], ["points at a known thing"], "grammar"],
+    ["to", "PART", [], ["marks the infinitive"], "grammar"],
+    ["sleep", "VERB", ["sleeping"], ["to rest"], "verb"],
+    ["wait", "VERB", ["waiting"], ["to stay for something"], "verb"],
+    ["go", "VERB", ["going"], ["to move"], "verb"],
+    ["rain", "VERB", ["raining"], ["to fall as water"], "verb"],
+    ["build", "VERB", ["building"], ["to make something"], "verb"],
+    ["building", "NOUN", [], ["a house"], "noun"],
+    ["interest", "VERB", ["interesting"], ["to hold attention"], "verb"],
+    ["interesting", "ADJ", [], ["holding attention"], "adj"],
+    ["sing", "VERB", ["singing"], ["to make music"], "verb"],
+    ["man", "NOUN", [], ["a grown male"], "noun"],
+  ]),
+  "en",
+);

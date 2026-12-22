@@ -113,7 +113,8 @@ export const writeFileEntries = (
 
   /**
    * Construction cards' entries (`@dict/core/constructions`), found by their
-   * whole headword (`у тебя есть`), which the server builds from the match.
+   * whole headword (`у тебя есть`), which the server builds from the match,
+   * or by the entry's `key` (`is: be + -ing`).
    */
   const insertExampleSense = sqlite.prepare(
     "INSERT INTO senses (entry_id, idx, glosses, see, examples) VALUES (?, ?, ?, NULL, ?)",
@@ -131,7 +132,7 @@ export const writeFileEntries = (
         null,
         null,
       );
-      insertForm.run(lookupKey(entry.lemma), id, FormSource.Lemma);
+      insertForm.run(lookupKey(entry.key ?? entry.lemma), id, FormSource.Lemma);
       entry.senses.forEach((sense, idx) => {
         insertExampleSense.run(
           id,

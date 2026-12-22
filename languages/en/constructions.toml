@@ -1,0 +1,68 @@
+# English construction cards (packages/core/src/constructions.ts): what a
+# grammar word means only before a verb's form. A click on the word shows the
+# card when the sentence has the verb, so grammar.tsv leaves that sense out.
+
+[[verbForm]]
+id = "be-ing"
+headword = "be + -ing"
+ending = "ing"
+# Not `no`, `each`, `there` and `that`, which stand before nouns too (`there is
+# no building`, `is that building yours?`).
+between = [
+  "not", "n't", "all", "both", "also", "just", "still", "now", "then", "always",
+  "already", "only", "never", "ever", "even", "often", "sometimes", "usually", "soon",
+  "once", "again", "maybe", "perhaps", "probably", "possibly", "certainly", "clearly",
+  "obviously", "apparently", "definitely", "really", "actually", "basically",
+  "essentially", "literally", "simply", "merely", "hardly", "barely", "nearly", "almost",
+  "finally", "suddenly", "currently", "presently", "constantly", "continually",
+  "continuously", "forever", "gradually", "slowly", "quickly", "rapidly", "fast",
+  "steadily", "increasingly", "quietly", "secretly", "eagerly", "busily", "desperately",
+  "happily", "actively", "together", "here", "today",
+]
+subjects = ["i", "you", "he", "she", "it", "we", "they", "someone", "somebody", "something", "anyone", "anybody", "anything", "everyone", "everybody", "everything", "nobody"]
+questionWords = ["where", "when", "why", "how", "and", "but", "so", "or"]
+questionSubjects = ["what", "who", "whom", "whose", "which"]
+# Nearly always an adjective after be, or a noun (`it was evening`). Not those
+# that are the verb as often: missing, moving, living, burning.
+except = [
+  "according", "alarming", "amazing", "amusing", "annoying", "appalling", "appealing",
+  "astonishing", "astounding", "baffling", "becalming", "boring", "breathtaking",
+  "captivating", "challenging", "charming", "comforting", "compelling", "concerning",
+  "condescending", "confusing", "convincing", "damning", "daunting", "dazzling",
+  "demanding", "demeaning", "depressing", "devastating", "disappointing", "disconcerting",
+  "discouraging", "disgusting", "disquieting", "distressing", "disturbing",
+  "electrifying", "embarrassing", "empowering", "enchanting", "encouraging",
+  "endearing", "engrossing", "enlightening", "entertaining", "evening",
+  "exasperating", "exciting", "exhausting", "exhilarating", "fascinating", "fitting",
+  "flattering", "forthcoming", "frightening", "frustrating", "fulfilling",
+  "gratifying", "gripping", "gruelling", "harrowing", "heartbreaking", "horrifying",
+  "humiliating", "infuriating", "inspiring", "insulting", "interesting",
+  "intimidating", "intoxicating", "intriguing", "invigorating", "irritating",
+  "maddening", "mesmerizing", "misleading", "morning", "off-putting", "outgoing",
+  "outstanding", "overwhelming", "owing", "perplexing", "petrifying", "pleasing",
+  "promising", "puzzling", "reassuring", "refreshing", "relaxing", "revealing",
+  "revolting", "rewarding", "satisfying", "scathing", "shocking", "sickening",
+  "sobering", "soothing", "startling", "striking", "stunning", "surprising",
+  "tempting", "terrifying", "thrilling", "tiring", "touching", "troubling",
+  "unbecoming", "unconvincing", "underwhelming", "unforgiving", "unnerving",
+  "unsettling", "upsetting", "welcoming", "willing", "worrying",
+]
+# `it is going to rain` is the phrase `be going to`.
+notBeforeToVerb = ["going"]
+
+[[verbForm.word]]
+words = ["is", "am", "are", "isn't", "aren't", "ain't"]
+withSubject = ["i'm", "you're", "we're", "they're", "he's", "she's", "it's", "that's", "who's", "what's"]
+gloss = "for what is going on now or is planned: she is sleeping, we are leaving tomorrow"
+
+[[verbForm.word]]
+words = ["was", "were", "wasn't", "weren't"]
+gloss = "for what was going on at the time: she was reading when I came in"
+
+[[verbForm.word]]
+words = ["been"]
+gloss = "for something that started earlier and went on: I have been waiting for an hour"
+
+[[verbForm.word]]
+words = ["be"]
+gloss = "for something going on: she must be sleeping, they will be waiting for us"
