@@ -632,7 +632,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Words that may make up the opening of a gloss that only names another word's form, before \"of\" and the linked word: `Yang-vowel form of -어서 (-eoseo)`, `topic-marked form of 나 (na)`, `Post-vowel and post-liquid allomorphic form of -으면`. Every word of the opening must be one of these, compared in lower case. wiktextract reads no `form-of` link there, so without this the reader gets the form's name and not its meaning: the sense becomes a link to the word, as a `form-of` sense is."
+          "description": "Words that may make up the opening of a gloss that only names another word's form, before \"of\" and the linked word: `Yang-vowel form of -어서 (-eoseo)`, `topic-marked form of 나 (na)`, `Post-vowel and post-liquid allomorphic form of -으면`, `UK and Canada standard spelling of center`. Every word of the opening must be one of these, compared in lower case. wiktextract reads no `form-of` link there, so without this the reader gets the form's name and not its meaning: the sense becomes a link to the word, as a `form-of` sense is."
         },
         "readingTags": {
           "type": "array",
@@ -973,6 +973,41 @@
             "type": "string"
           },
           "description": "Words a multi-word entry writes for any word in their place (`kāda` in `iet kāda pēdās`). One stands for any word of the sentence there (`iet tēva pēdās`), though not the clicked word, and one at either end may be left out (`asinis sakāpj galvā kādam`: `man asinis sakāpj galvā`)."
+        },
+        "possessivePlaceholders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Of `phrasePlaceholders`, those that stand for a possessive (`one's` in `on one's way`): one of `possessives`, or a word ending in one of `possessiveEndings` (`on my way`, `on Tom's way`, not `on the way`)."
+        },
+        "possessives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "With `possessivePlaceholders`: the possessive words (`my`)."
+        },
+        "possessiveEndings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "With `possessivePlaceholders`: what a noun's possessive ends in (`'s`)."
+        },
+        "literalPhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Headwords of several words that a sentence nearly always writes literally: `to the` is an entry (\"to the power of\"), and `went to the shop` has nothing of it. A word of the sentence doesn't show them; looked up themselves, they answer as any entry."
+        },
+        "nameArticles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Articles that open names (English `The Valley`): a headword of one and a capitalised word matches a sentence only where that word is capitalised, so `the valley` stays a valley."
         },
         "separableVerbs": {
           "type": "boolean",

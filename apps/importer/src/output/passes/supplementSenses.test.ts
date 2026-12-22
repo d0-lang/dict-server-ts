@@ -68,7 +68,11 @@ describe("supplementSenses", () => {
       item(entry("차", "X", ["-th (a counter)"], "kr:3")),
     ]);
     assert.deepStrictEqual(rest, []);
-    assert.deepStrictEqual(tally, { replaced: 2, added: 1 });
+    assert.deepStrictEqual(tally, {
+      replaced: 2,
+      added: 1,
+      repeated: 0,
+    });
     const entries = shown(store);
     assert.deepStrictEqual(
       entries.map((e) => [e.pos, e.glosses[0], e.pages.at(-1)]),
@@ -112,7 +116,11 @@ describe("supplementSenses", () => {
     const { rest, tally } = supplementSenses(store, [
       item(entry("갓", "NOUN", ["gat (traditional hat)"], "kr:5")),
     ]);
-    assert.deepStrictEqual(tally, { replaced: 0, added: 1 });
+    assert.deepStrictEqual(tally, {
+      replaced: 0,
+      added: 1,
+      repeated: 0,
+    });
     assert.deepStrictEqual(rest, []);
     assert.deepStrictEqual(
       shown(store).map((e) => e.glosses[0]),

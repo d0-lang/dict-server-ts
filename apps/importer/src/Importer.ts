@@ -41,6 +41,7 @@ import {
   readSimpleLine,
   simpleSupplements,
   simpleWords,
+  withoutGrammarWords,
 } from "./source/simpleWiktionary.ts";
 import type { SupplementEntry } from "./source/supplement.ts";
 import {
@@ -539,7 +540,10 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
   const simple =
     options.simpleWiktionary !== undefined &&
     (rules.supplements ?? []).includes("simplewiktionary")
-      ? yield* readSimpleWiktionary(options.simpleWiktionary)
+      ? withoutGrammarWords(
+          yield* readSimpleWiktionary(options.simpleWiktionary),
+          grammar,
+        )
       : undefined;
   const words = simple === undefined ? undefined : simpleWords(simple);
   // With a supplement that orders a page's lines, a batch ends with a page:

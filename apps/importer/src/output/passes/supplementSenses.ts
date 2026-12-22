@@ -3,6 +3,7 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { SupplementEntry } from "../../source/supplement.ts";
 import type { ImportEntry } from "../../transform/types.ts";
 import type { EntryStore } from "../store.ts";
+import { definingWords, isRepeated } from "./repeatedSenses.ts";
 
 /** What `supplementSenses` did, for the import's summary. */
 export type SupplementSensesTally = {
@@ -10,6 +11,8 @@ export type SupplementSensesTally = {
   replaced: number;
   /** Supplement entries added under a headword Wiktionary has: a homograph or a part of speech it lacks. */
   added: number;
+  /** Wiktionary senses taken out because one put before them says the same. */
+  repeated: number;
 };
 
 type Row = {
@@ -73,7 +76,8 @@ const shared = (a: ReadonlySet<string>, b: ReadonlySet<string>): number =>
  * of its own under the headword. Particles and endings (`-면` "if", whose
  * KRDict homograph is the particle "connecting objects") stay Wiktionary's,
  * but for a supplement whose senses replace none (`SupplementEntry.before`:
- * Simple Wiktionary's), which come before Wiktionary's on every word. Capitals make another word (`march`, `March`).
+ * Simple Wiktionary's), which come before Wiktionary's on every word, less
+ * those of Wiktionary's that only repeat one (`isRepeated`). Capitals make another word (`march`, `March`).
  * Nor does an entry out of use take the supplement's senses, since it is
  * dropped later: the word is then an entry of its own too, written here, as
  * `writeSupplement` keeps out every word Wiktionary has a headword of.
@@ -87,7 +91,11 @@ export const supplementSenses = (
   readonly tally: SupplementSensesTally;
 } => {
   const { sqlite } = store;
-  const tally: SupplementSensesTally = { replaced: 0, added: 0 };
+  const tally: SupplementSensesTally = {
+    replaced: 0,
+    added: 0,
+    repeated: 0,
+  };
   const rowsOf = sqlite.query<Row, [string]>(
     `SELECT e.id, e.pos, e.case_class AS caseClass,
        (SELECT group_concat(s.glosses, char(9)) FROM senses s
@@ -107,6 +115,36 @@ export const supplementSenses = (
   const moveSenses = sqlite.prepare(
     "UPDATE senses SET idx = idx + ? WHERE entry_id = ? AND idx >= ?",
   );
+  const sensesOf = sqlite.query<{ idx: number; glosses: string }, [number]>(
+    "SELECT idx, glosses FROM senses WHERE entry_id = ? ORDER BY idx",
+  );
+  const moveSense = sqlite.prepare(
+    "UPDATE senses SET idx = ? WHERE entry_id = ? AND idx = ?",
+  );
+  const deleteSense = sqlite.prepare(
+    "DELETE FROM senses WHERE entry_id = ? AND idx = ?",
+  );
+  /** Take out the senses that only repeat one of `entry`'s (`isRepeated`), and close the gaps. */
+  const dropRepeated = (id: number, entry: ImportEntry) => {
+    const given = entry.senses.map((sense) =>
+      definingWords(sense.glosses.join(" "), entry.lemma),
+    );
+    let dropped = 0;
+    for (const { idx, glosses } of sensesOf.all(id)) {
+      const own = definingWords(
+        (JSON.parse(glosses) as ReadonlyArray<string>).join(" "),
+        entry.lemma,
+      );
+      if (given.some((words) => isRepeated(words, own))) {
+        deleteSense.run(id, idx);
+        dropped++;
+      } else if (dropped > 0) {
+        moveSense.run(idx - dropped, id, idx);
+      }
+    }
+    store.counts.senses -= dropped;
+    tally.repeated += dropped;
+  };
   const writeSenses = (id: number, entry: ImportEntry) => {
     entry.senses.forEach((sense, i) =>
       store.insertSourceSense.run(
@@ -125,6 +163,7 @@ export const supplementSenses = (
 
   const replace = (row: Row, entry: ImportEntry, before: boolean) => {
     if (before) {
+      dropRepeated(row.id, entry);
       // Past every index in use, then back to follow the new ones.
       moveSenses.run(MOVED, row.id, 0);
       writeSenses(row.id, entry);

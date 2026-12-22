@@ -1,5 +1,10 @@
 import { assert, describe, it } from "@effect/vitest";
-import { orderPage, readSimpleLine, simpleWords } from "./simpleWiktionary.ts";
+import {
+  orderPage,
+  readSimpleLine,
+  simpleWords,
+  withoutGrammarWords,
+} from "./simpleWiktionary.ts";
 
 const line = (word: string, pos: string, senses: ReadonlyArray<unknown>) =>
   JSON.stringify({ word, pos, lang_code: "en", senses });
@@ -118,6 +123,23 @@ describe("orderPage", () => {
     assert.deepStrictEqual(
       orderPage(words, page).map((entry) => entry.pos),
       ["verb", "noun", "adj"],
+    );
+  });
+
+  it("leaves grammar words to the grammar file, not their nouns", () => {
+    const lines = [
+      { word: "can", pos: "verb" },
+      { word: "can", pos: "noun" },
+      { word: "of", pos: "prep" },
+      { word: "cat", pos: "noun" },
+    ].map((line) => ({ ...line, lang_code: "en" }));
+    const kept = withoutGrammarWords(lines, [
+      { lemma: "can", pos: "AUX", senses: ["be able to"] },
+      { lemma: "of", pos: "ADP", senses: ["belonging to"] },
+    ]);
+    assert.deepStrictEqual(
+      kept.map(({ word, pos }) => `${word} ${pos}`),
+      ["can noun", "cat noun"],
     );
   });
 });

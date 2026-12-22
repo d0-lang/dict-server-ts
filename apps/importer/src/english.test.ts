@@ -21,7 +21,10 @@ const WIKTIONARY = jsonl([
   {
     word: "reveal",
     pos: "verb",
-    senses: [{ glosses: ["To uncover; to show and display."] }],
+    senses: [
+      { glosses: ["To uncover; to show and display."] },
+      { glosses: ["(theology) To communicate a divine truth."] },
+    ],
     sounds: [
       { ipa: "/ɹəˈviːl/", tags: ["Scotland"] },
       { ipa: "/ɹɪˈviːl/", tags: ["Received-Pronunciation"] },
@@ -35,6 +38,21 @@ const WIKTIONARY = jsonl([
     word: "of",
     pos: "prep",
     senses: [{ glosses: ["Expressing distance or motion."] }],
+  },
+  {
+    word: "center",
+    pos: "noun",
+    senses: [{ glosses: ["The middle of a circle."] }],
+  },
+  {
+    word: "centre",
+    pos: "noun",
+    senses: [
+      {
+        glosses: ["UK, Canada, and Ireland standard spelling of center."],
+        links: [["center", "center#English"]],
+      },
+    ],
   },
   {
     word: "ken",
@@ -117,13 +135,19 @@ const imported = (simple: boolean) =>
       )
       .all()
       .map((row) => row.value);
+    const centre = db
+      .query<{ lemma: string }, []>(
+        "SELECT e.lemma FROM forms f JOIN entries e ON e.id = f.entry_id WHERE f.form = 'centre'",
+      )
+      .all()
+      .map((row) => row.lemma);
     db.close();
-    return { rows, sounds };
+    return { rows, sounds, centre };
   });
 
 describe("English import", () => {
   it.effect(
-    "puts Simple Wiktionary's senses before Wiktionary's, on the word's first entries",
+    "puts Simple Wiktionary's senses before Wiktionary's, less those that repeat one",
     () =>
       Effect.gen(function* () {
         const { rows } = yield* imported(true);
@@ -136,7 +160,7 @@ describe("English import", () => {
           },
           {
             word: "reveal VERB",
-            glosses: ["To uncover; to show and display."],
+            glosses: ["(theology) To communicate a divine truth."],
             examples: [],
             pages: ["reveal", "https://simple.wiktionary.org/wiki/reveal"],
           },
@@ -159,6 +183,12 @@ describe("English import", () => {
             pages: ["of", "https://simple.wiktionary.org/wiki/of"],
           },
           {
+            word: "center NOUN",
+            glosses: ["The middle of a circle."],
+            examples: [],
+            pages: ["center"],
+          },
+          {
             word: "ken NOUN",
             glosses: ["Knowledge, perception, or sight."],
             examples: ["beyond my ken"],
@@ -173,8 +203,22 @@ describe("English import", () => {
       const { rows } = yield* imported(false);
       assert.deepStrictEqual(
         rows.map((row) => row.word),
-        ["reveal NOUN", "reveal VERB", "of ADP", "ken NOUN"],
+        [
+          "reveal NOUN",
+          "reveal VERB",
+          "reveal VERB",
+          "of ADP",
+          "center NOUN",
+          "ken NOUN",
+        ],
       );
+    }),
+  );
+
+  it.effect("reads another country's spelling as the word it spells", () =>
+    Effect.gen(function* () {
+      const { centre } = yield* imported(true);
+      assert.deepStrictEqual(centre, ["center"]);
     }),
   );
 

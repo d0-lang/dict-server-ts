@@ -68,6 +68,10 @@ type Matcher = {
   readonly reflexiveParticles: ReadonlySet<string>;
   /** Particles of phrasal verbs (`context.phrasalParticles`). */
   readonly phrasalParticles: ReadonlySet<string>;
+  /** Placeholders only a possessive fills (`context.possessivePlaceholders`). */
+  readonly possessivePlaceholders: ReadonlySet<string>;
+  /** The word is a possessive (`my`, `Tom's`). */
+  readonly isPossessive: (key: string) => boolean;
   /** Words no verb follows (`context.noVerbAfter`). */
   readonly noVerbAfter: ReadonlySet<string>;
   /** The word a contraction stands for as a phrase's last word (`context.contractions`). */
@@ -101,7 +105,11 @@ const keyMatches = (
 ): boolean => {
   const word = phrase.tokens[p]!;
   if (key === word) return true;
-  if (phrase.slots[p]) return /\p{L}/u.test(key);
+  if (phrase.slots[p]) {
+    return m.possessivePlaceholders.has(word)
+      ? m.isPossessive(key)
+      : /\p{L}/u.test(key);
+  }
   if (
     p === phrase.tokens.length - 1 &&
     phrase.tokens.length > 1 &&
@@ -463,6 +471,7 @@ const placePhrase = (
   if (
     match === undefined ||
     (phrase.noun && !nounInflected(m, phrase, match.placed)) ||
+    !namePlaced(m, phrase, match.placed) ||
     !reflexivesAgree(m, phrase, match.placed) ||
     climbsToInfinitive(m, phrase, match)
   ) {
@@ -516,6 +525,15 @@ const isPhrasal = (m: Matcher, phrase: Phrase): boolean =>
   phrase.verb &&
   phrase.tokens.length === 2 &&
   m.phrasalParticles.has(phrase.tokens[1]!);
+
+/** A name of an article and a word (`The Valley`) stands only where the word is capitalised. */
+const namePlaced = (
+  m: Matcher,
+  phrase: Phrase,
+  placed: ReadonlyArray<number>,
+): boolean =>
+  !phrase.articleName ||
+  m.tokens[placed.at(-1)!]!.caseClass !== CaseClass.Lower;
 
 /** The context word at `i` is no verb: right after a word of `noVerbAfter` (`lights` in `turn the lights off`). */
 const isNounPlace = (m: Matcher, i: number): boolean =>

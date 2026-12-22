@@ -1,4 +1,6 @@
 import { lookupKey } from "@dict/core/lookupKey";
+import type { UdPos } from "@dict/core/schema";
+import type { GrammarEntry } from "../grammar.ts";
 import type { LanguageRules } from "../transform/languages.ts";
 import { toUdPos } from "../transform/pos.ts";
 import { transformEntry } from "../transform/transform.ts";
@@ -152,6 +154,32 @@ export const simpleSupplements = (
           },
         ];
   });
+
+/** Parts of speech a word keeps beside its grammar lines (`can` the box). */
+const CONTENT_POS: ReadonlySet<UdPos> = new Set(["NOUN", "VERB", "ADJ", "ADV"]);
+
+/**
+ * The lines without those about words the grammar file explains: Simple
+ * Wiktionary is at its weakest there ("If you have you join something", "A
+ * word that has no meaning"). The word's nouns, verbs, adjectives and adverbs
+ * stay (`can` "a metal container"), but for the verb of an auxiliary (`have`).
+ */
+export const withoutGrammarWords = (
+  lines: ReadonlyArray<WiktextractEntry>,
+  grammar: ReadonlyArray<GrammarEntry>,
+): ReadonlyArray<WiktextractEntry> => {
+  const listed = new Set(grammar.map((line) => line.lemma));
+  const auxiliaries = new Set(
+    grammar.filter((line) => line.pos === "AUX").map((line) => line.lemma),
+  );
+  return lines.filter(({ word, pos }) => {
+    const udPos = toUdPos(pos);
+    return (
+      !listed.has(word) ||
+      (CONTENT_POS.has(udPos) && !(udPos === "VERB" && auxiliaries.has(word)))
+    );
+  });
+};
 
 /** A word and part of speech, as `orderPage` compares them. */
 const wordKey = (word: string, pos: string): string =>

@@ -5,7 +5,8 @@ target = "en"
 enclitics = ["'s", "'ll", "'d", "'ve", "'re"]
 
 [import]
-skippedPos = ["character", "letter-name"]
+skippedPos = ["character", "letter-name", "suffix", "interfix", "infix", "circumfix"]
+pointerWords = ["spelling", "standard", "alternative", "dated", "rare", "uncommon", "informal", "nonstandard", "elongated", "censored", "filter-avoidance", "feminist", "traditional", "early", "modern", "english", "british", "american", "commonwealth", "oxford", "non-oxford", "uk", "us", "canada", "canadian", "ireland", "irish", "australia", "australian", "new", "zealand", "south", "africa", "scotland", "scottish", "india", "and"]
 headwordInflections = true
 markedAlternatives = true
 supplements = ["frequencywords", "simplewiktionary"]
@@ -19,7 +20,55 @@ verbAfter = ["i", "he", "she", "we", "they", "who", "to", "will", "would", "can"
 noVerbAfter = ["a", "an", "the", "my", "your", "our", "their", "its", "every", "each"]
 maxGap = 2
 phrasalParticles = ["about", "across", "along", "apart", "around", "aside", "away", "back", "by", "down", "forward", "in", "off", "on", "out", "over", "round", "through", "together", "up"]
-phrasePlaceholders = ["someone", "somebody", "something", "one's", "someone's", "somebody's", "oneself"]
+reflexive = "oneself"
+reflexives = ["myself", "yourself", "himself", "herself", "itself", "ourselves", "yourselves", "themselves", "themself"]
+phrasePlaceholders = ["someone", "somebody", "something", "one's", "someone's", "somebody's"]
+possessivePlaceholders = ["one's", "someone's", "somebody's"]
+possessives = ["my", "your", "his", "her", "its", "our", "their", "whose"]
+possessiveEndings = ["'s"]
+nameArticles = ["the"]
+literalPhrases = [
+  "A & A", "A cup", "A major", "A minor", "A number", "about me", "about you", "all and some",
+  "all for", "all in", "all of", "all one", "and all", "and change", "and how", "and that",
+  "any one", "any thing", "any way", "as one", "as so", "as was", "as what", "as you do", "at it",
+  "at that", "back into", "be a man", "be about", "be all about", "be here for", "be into",
+  "be on", "be on at", "be on one", "be on to", "be out for", "be right", "be there", "be to",
+  "be with", "be wrong", "best of", "bring to", "build in", "but if", "but that", "call to",
+  "can do", "can it", "can man", "can not", "can we say", "care of", "come for", "come it",
+  "come of", "come with", "could do", "deal to", "do by", "do down", "do for", "do in", "do it",
+  "do off", "do one", "do one's own thing", "do out", "do over", "do the work", "do up", "do want",
+  "do what", "do with", "do you", "down there", "down to", "find in", "first time", "for here",
+  "for it", "for the time", "for time", "for to", "for why", "for you", "full of", "get at",
+  "get some", "get there", "get this", "get with", "get you", "give it to someone", "give me",
+  "go at", "go in", "go it", "go there", "go to", "go to work", "go with", "hand on",
+  "have a thing", "have a time", "have at", "have done", "have down", "have here", "have in",
+  "have off", "have on", "have out", "have over", "have something over someone", "have time",
+  "have up", "have way", "he he he", "hot bar", "how my", "how no", "how see", "how you say",
+  "I am", "I and I", "I do", "I know", "I like that", "I like you", "I say", "I see you",
+  "I think", "I would", "if that", "in and out", "in for", "in green", "in it", "in on", "in one",
+  "in one's life", "in someone's light", "in that", "in the right", "in the world", "in with",
+  "into time", "is all", "is it", "is it me", "it me", "it's going", "just on", "just so",
+  "know about", "less than", "let us", "like a man", "like like", "like of", "like that",
+  "like to", "long a", "make for", "make me", "make of", "make something of", "make with",
+  "man on", "many time", "may be", "May Day", "more like", "must not", "my man", "no thing",
+  "no time", "no you", "not for", "not me", "not on", "not one", "not out", "not up", "of a",
+  "of an", "of his", "of the like", "of the world", "on about", "on at", "on it", "on the",
+  "one and one", "one of us", "one time", "out to", "over to", "over with", "person up",
+  "piece of someone", "put to", "quarter of", "run on", "run to", "say less", "say that",
+  "say what", "say when", "see about", "see how", "see in", "see out", "see over", "see that",
+  "see you", "set in", "so way", "some time", "somebody's in here", "something is up",
+  "something like", "something like that", "something to", "speak of", "stand on", "stay in",
+  "take for", "take it", "take something to", "take that", "take to", "take with", "talk to",
+  "tell story", "that is", "that there", "that way", "the day", "the end", "the house", "the man",
+  "the one", "the same", "the thing", "the way", "them all", "them there", "they say", "think on",
+  "this here", "this is me", "this is someone", "this just in", "this time", "this you",
+  "time about", "time in", "time on", "time over", "time to come", "to come", "to go", "to let",
+  "to the", "to the day", "to time", "too too", "up and", "up from", "up on", "up to something",
+  "us all", "use it", "want to", "what is it", "what is that", "what it is", "what say",
+  "what the", "what time", "what was that", "where are we", "where are you", "who are you",
+  "why for", "will on", "with it", "with this", "with us", "you do you", "you get that",
+  "you know something", "you man", "you think", "you think what", "you what", "your man",
+]
 
 [pairs.en]
 definitions = true

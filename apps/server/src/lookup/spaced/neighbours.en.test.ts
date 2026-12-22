@@ -35,4 +35,48 @@ describe("English neighbours and phrases", () => {
       "light off",
     );
   });
+
+  it("keeps a literal phrase out of a sentence, not out of its own lookup", () => {
+    assert.notInclude(
+      lemmas(english, "en_en", "to", "He took it to the valley."),
+      "to the",
+    );
+    assert.include(lemmas(english, "en_en", "to the"), "to the");
+  });
+
+  it("puts only a possessive in place of one's", () => {
+    for (const sentence of ["He is on my way.", "It is on Tom's way."]) {
+      assert.strictEqual(
+        lemmas(english, "en_en", "way", sentence)[0],
+        "on one's way",
+        sentence,
+      );
+    }
+    assert.notInclude(
+      lemmas(english, "en_en", "way", "It is on the way."),
+      "on one's way",
+    );
+  });
+
+  it("reads myself as oneself", () => {
+    assert.strictEqual(
+      lemmas(english, "en_en", "enjoyed", "I enjoyed myself.")[0],
+      "enjoy oneself",
+    );
+    assert.notInclude(
+      lemmas(english, "en_en", "enjoyed", "I enjoyed it."),
+      "enjoy oneself",
+    );
+  });
+
+  it("takes a name with an article only where it is capitalised", () => {
+    assert.strictEqual(
+      lemmas(english, "en_en", "Valley", "He is in The Valley.")[0],
+      "The Valley",
+    );
+    assert.notInclude(
+      lemmas(english, "en_en", "valley", "He is in the valley."),
+      "The Valley",
+    );
+  });
 });

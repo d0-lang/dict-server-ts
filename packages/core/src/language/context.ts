@@ -134,6 +134,41 @@ export const Context = doc(
       ),
       [],
     ),
+    possessivePlaceholders: orDefault(
+      doc(
+        strings,
+        "Of `phrasePlaceholders`, those that stand for a possessive (`one's` in `on one's way`): one of `possessives`, or a word ending in one of `possessiveEndings` (`on my way`, `on Tom's way`, not `on the way`).",
+      ),
+      [],
+    ),
+    possessives: orDefault(
+      doc(
+        strings,
+        "With `possessivePlaceholders`: the possessive words (`my`).",
+      ),
+      [],
+    ),
+    possessiveEndings: orDefault(
+      doc(
+        strings,
+        "With `possessivePlaceholders`: what a noun's possessive ends in (`'s`).",
+      ),
+      [],
+    ),
+    literalPhrases: orDefault(
+      doc(
+        strings,
+        'Headwords of several words that a sentence nearly always writes literally: `to the` is an entry ("to the power of"), and `went to the shop` has nothing of it. A word of the sentence doesn\'t show them; looked up themselves, they answer as any entry.',
+      ),
+      [],
+    ),
+    nameArticles: orDefault(
+      doc(
+        strings,
+        "Articles that open names (English `The Valley`): a headword of one and a capitalised word matches a sentence only where that word is capitalised, so `the valley` stays a valley.",
+      ),
+      [],
+    ),
     separableVerbs: orDefault(
       doc(
         Schema.Boolean,

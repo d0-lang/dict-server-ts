@@ -31,6 +31,8 @@ export type Phrase = {
   readonly interjection: boolean;
   /** Every entry is a noun, whose words may stand in any of their forms (`moyens de transports`). */
   readonly noun: boolean;
+  /** Every entry is a name of an article and a capitalised word (`The Valley`, `context.nameArticles`). */
+  readonly articleName: boolean;
   /** Its place in the index: each list holds its phrases in this order. */
   readonly order: number;
 };
@@ -76,8 +78,17 @@ export const phraseIndex = (
   // A one-word verb's forms of several words are a reflexive's with its
   // pronoun (`me levanto` of `levantarse`, `mi alzo` of `alzarsi`).
   const rows = db.$client
-    .query<{ form: string; id: number; pos: UdPos; sourcePos: string }, []>(
-      `SELECT f.form AS form, e.id AS id, e.pos AS pos, e.source_pos AS sourcePos FROM forms f JOIN entries e ON e.id = f.entry_id
+    .query<
+      {
+        form: string;
+        id: number;
+        lemma: string;
+        pos: UdPos;
+        sourcePos: string;
+      },
+      []
+    >(
+      `SELECT f.form AS form, e.id AS id, e.lemma AS lemma, e.pos AS pos, e.source_pos AS sourcePos FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE instr(f.form, ' ') > 0
          AND (instr(e.lemma, ' ') > 0 OR (e.pos = 'VERB' AND f.source = ${FormSource.Inflection}))
          AND f.source <> ${FormSource.Abbreviation}
@@ -94,15 +105,30 @@ export const phraseIndex = (
       verbEntry: boolean;
       interjection: boolean;
       noun: boolean;
+      articleName: boolean;
     }
   >();
+  const literal = new Set(language.context.literalPhrases.map(lookupKey));
+  const articles = new Set(language.context.nameArticles.map(lookupKey));
+  const isArticleName = (lemma: string): boolean => {
+    const [article, name, ...more] = lemma.split(" ");
+    return (
+      article !== undefined &&
+      name !== undefined &&
+      more.length === 0 &&
+      articles.has(lookupKey(article)) &&
+      /^\p{Lu}/u.test(name)
+    );
+  };
   for (const row of rows) {
+    if (literal.size > 0 && literal.has(lookupKey(row.lemma))) continue;
     const phrase = byForm.get(row.form) ?? {
       ids: [],
       verb: false,
       verbEntry: false,
       interjection: true,
       noun: true,
+      articleName: true,
     };
     phrase.ids.push(row.id);
     phrase.verbEntry ||= row.pos === "VERB";
@@ -113,6 +139,7 @@ export const phraseIndex = (
         tokenize(row.form, locale).some((token) => verbLemmas.has(token.key)));
     phrase.interjection &&= row.pos === "INTJ";
     phrase.noun &&= row.pos === "NOUN";
+    phrase.articleName &&= isArticleName(row.lemma);
     byForm.set(row.form, phrase);
   }
   const placeholders = new Set(
@@ -120,7 +147,7 @@ export const phraseIndex = (
   );
   const byWord = new Map<string, Array<Phrase>>();
   const phrases: Array<Phrase> = [];
-  for (const [form, { ids, verb, verbEntry, interjection, noun }] of byForm) {
+  for (const [form, { ids, ...kind }] of byForm) {
     const tokens = tokenize(form, locale);
     if (tokens.length < 2) continue;
     // A placeholder at either end may be left out: the word it stands for
@@ -144,10 +171,7 @@ export const phraseIndex = (
         joined: words.map((token) => token.joinedBefore),
         slots: words.map((token) => slotted && placeholders.has(token.key)),
         entryIds: ids,
-        verb,
-        verbEntry,
-        interjection,
-        noun,
+        ...kind,
         order: phrases.length,
       };
       phrases.push(phrase);
