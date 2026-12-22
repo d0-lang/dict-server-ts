@@ -99,43 +99,66 @@ const Card = Schema.Struct({
 });
 export type ConstructionCard = typeof Card.Type;
 
+const WordList = orDefault(Schema.Array(Text), []);
+
 const VerbFormCard = Schema.Struct({
   id: Text,
   /** The headword the card shows (`be + -ing`). */
   headword: Text,
-  /** How the verb's form ends (`ing`). */
-  ending: Text,
+  /**
+   * Which verbs the word takes, one of three: a form with this ending (`ing`),
+   * a form with none of these (English participles: not `ing`, not `s`), or
+   * the verb itself after this word (`to`).
+   */
+  ending: Schema.optionalKey(Text),
+  notEndings: Schema.optionalKey(Words),
+  particle: Schema.optionalKey(Text),
   /**
    * The words that take the verb, with what they mean before it; `short`
    * are those written onto another word (`isn't`), `withSubject` onto their
    * subject (`he's`). On both the card comes after the word's own entries,
-   * which say what it is short for.
+   * which say what it is short for. With `after`, only right after one of
+   * these or with one between (`she is to start`, `how am I to know`), or
+   * before a verb that a card of `notEndings` covers (`it is to be divided`).
    */
   word: Schema.Array(
     Schema.Struct({
       words: Words,
-      short: orDefault(Schema.Array(Text), []),
-      withSubject: orDefault(Schema.Array(Text), []),
+      short: WordList,
+      withSubject: WordList,
+      after: WordList,
+      /** Not with one of these earlier in the clause (`if he were to go`). */
+      notWith: WordList,
       gloss: Text,
     }),
   ).check(Schema.isMinLength(1)),
   /** Words that may stand between the word and the verb (`is not really sleeping`), as many as there are. */
-  between: Schema.Array(Text),
+  between: WordList,
+  /** An adverb with this ending may too (`is widely used`). */
+  betweenEnding: Schema.optionalKey(Text),
   /** Subjects that may stand there too, one of them (`is she sleeping`). */
-  subjects: Schema.Array(Text),
+  subjects: WordList,
   /**
    * Words a question can open with before the word. In a question that opens
    * so, or with the word itself, the subject may be anything of up to three
    * words (`why is the man waiting?`), and a verb's form right after the word
    * is the subject (`why is housing so expensive?`).
    */
-  questionWords: Schema.Array(Text),
+  questionWords: WordList,
   /** Those that can be the subject themselves (`who is coming?`). */
-  questionSubjects: Schema.Array(Text),
+  questionSubjects: WordList,
+  /** Words right before the word after which a verb's form belongs to a noun (`there are broken windows`). */
+  notAfter: WordList,
+  /** Verbs whose form is spelled as the verb (`put`). */
+  also: WordList,
   /** Forms of verbs that are other words here, mostly adjectives (`interesting`). */
-  except: Schema.Array(Text),
+  except: WordList,
+  /** Those that are so only on a `withSubject` word (`I'm done`). */
+  exceptWithSubject: WordList,
   /** Forms that before `to` and a verb are another construction (`is going to rain`). */
-  notBeforeToVerb: Schema.Array(Text),
+  notBeforeToVerb: WordList,
+  /** Forms that before `to` and anything but a verb are (`is used to the cold`). */
+  onlyBeforeToVerb: WordList,
 });
 export type VerbFormCard = typeof VerbFormCard.Type;
 
@@ -197,6 +220,10 @@ export const readConstructions = (
   for (const card of parsed.verbForm) {
     if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
     ids.add(card.id);
+    const kinds = [card.ending, card.notEndings, card.particle];
+    if (kinds.filter((kind) => kind !== undefined).length !== 1) {
+      fail(`card ${card.id}: give one of ending, notEndings and particle`);
+    }
   }
   for (const card of parsed.card) {
     if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);

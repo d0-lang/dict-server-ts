@@ -1,5 +1,5 @@
 # English construction cards (packages/core/src/constructions.ts): what a
-# grammar word means only before a verb's form. A click on the word shows the
+# grammar word means only before a verb. A click on the word shows the
 # card when the sentence has the verb, so grammar.tsv leaves that sense out.
 
 [[verbForm]]
@@ -68,3 +68,127 @@ gloss = "for something that started earlier and went on: I have been waiting for
 [[verbForm.word]]
 words = ["be"]
 gloss = "for something going on: she must be sleeping, they will be waiting for us"
+
+# `it is made of wood`. A participle after be is any form of a verb but those in
+# -ing and -s: the past tense never follows be, so it needs no marking.
+[[verbForm]]
+id = "be-participle"
+headword = "be + past participle"
+notEndings = ["ing", "s"]
+between = [
+  "not", "n't", "all", "both", "also", "just", "still", "now", "then", "always", "already",
+  "only", "never", "ever", "even", "often", "sometimes", "usually", "soon", "once", "again",
+  "maybe", "perhaps", "probably", "possibly", "certainly", "clearly", "obviously",
+  "apparently", "definitely", "really", "actually", "basically", "essentially", "literally",
+  "simply", "merely", "hardly", "barely", "nearly", "almost", "finally", "suddenly",
+  "currently", "presently", "constantly", "continually", "continuously", "forever",
+  "gradually", "slowly", "quickly", "rapidly", "fast", "steadily", "increasingly",
+  "quietly", "secretly", "eagerly", "busily", "desperately", "happily", "actively",
+  "together", "here", "today", "first", "well", "better", "best", "twice", "since",
+]
+betweenEnding = "ly"
+subjects = ["i", "you", "he", "she", "it", "we", "they", "someone", "somebody", "something", "anyone", "anybody", "anything", "everyone", "everybody", "everything", "nobody"]
+questionWords = ["where", "when", "why", "how", "and", "but", "so", "or"]
+questionSubjects = ["what", "who", "whom", "whose", "which"]
+# `there are broken windows`: the participle belongs to the noun.
+notAfter = ["there", "here"]
+also = ["put", "set", "cut", "read", "hit", "cast", "spread", "shut", "hurt", "let", "split", "shed", "run", "broadcast", "overcome"]
+# How somebody or something is, rather than what is done to them, and verbs
+# nobody does to anything (`she is gone`).
+except = [
+  "accustomed", "addicted", "afraid", "agreed", "alarmed", "amazed", "amused", "angered",
+  "annoyed", "appalled", "arrived", "ashamed", "astonished", "astounded", "baffled",
+  "become", "begun", "beholden", "bewildered", "biased", "blessed", "bored", "born",
+  "bothered", "bound", "come", "complicated", "concerned", "confused", "contented",
+  "convinced", "crooked", "crowded", "damned", "dazzled", "dedicated", "delighted",
+  "depressed", "destined", "determined", "devastated", "devoted", "disappointed",
+  "discontented", "disgusted", "disillusioned", "dismayed", "displeased", "dissatisfied",
+  "distressed", "disturbed", "drunk", "elated", "embarrassed", "enchanted", "engrossed",
+  "enthralled", "entitled", "exasperated", "excited", "exhausted", "experienced", "fallen",
+  "fascinated", "flabbergasted", "flattered", "flushed", "focused", "fraught", "frightened",
+  "frustrated", "gifted", "glued", "gone", "got", "gotten", "gratified", "grown", "gutted",
+  "had", "hooked", "horrified", "humbled", "impressed", "inclined", "infatuated",
+  "interested", "intimidated", "intrigued", "involved", "irritated", "jaded", "knackered",
+  "laden", "lived", "loaded", "married", "mistaken", "mortified", "motivated", "naked",
+  "obliged", "obsessed", "occupied", "opposed", "outdated", "outspoken", "overjoyed",
+  "overwhelmed", "peeved", "perplexed", "perturbed", "pissed", "pleased", "poised",
+  "preoccupied", "prepared", "puzzled", "qualified", "relaxed", "relieved", "renowned",
+  "retired", "rooted", "rugged", "satisfied", "scared", "seated", "shocked", "situated",
+  "skilled", "smitten", "spaced", "spoiled", "startled", "stoned", "stressed", "stuck",
+  "stunned", "suited", "supposed", "surprised", "talented", "terrified", "thrilled",
+  "tired", "touched", "troubled", "unaffected", "unchanged", "undecided", "unheard",
+  "unknown", "unlimited", "unprepared", "unprotected", "unseen", "untouched", "unused",
+  "upset", "versed", "vexed", "wicked", "worried", "wretched", "able", "a", "arsed", "acquainted", "bare", "could", "did", "falne", "gane", "hadst", "hast", "headed", "low", "love", "might", "minded", "present", "should", "would", "are", "is",
+  "was", "were", "am", "be", "been", "more", "less", "better", "best", "closest", "de",
+  "art", "faine", "really", "okay", "teeth",
+]
+exceptWithSubject = ["done", "finished", "lost", "left", "set"]
+# `this is used to cut bread`, but `I am used to the cold`.
+onlyBeforeToVerb = ["used"]
+
+[[verbForm.word]]
+words = ["is", "am", "are"]
+short = ["isn't", "aren't"]
+withSubject = ["i'm", "you're", "we're", "they're"]
+gloss = "for something done to somebody or something: it is made of wood, I am often asked that"
+
+[[verbForm.word]]
+words = ["was", "were"]
+short = ["wasn't", "weren't"]
+gloss = "for something done to somebody or something in the past: the house was built in 1900"
+
+[[verbForm.word]]
+words = ["been"]
+gloss = "for something already done to somebody or something: it has been sold"
+
+[[verbForm.word]]
+words = ["being"]
+gloss = "for something being done to somebody or something: a road is being built"
+
+[[verbForm.word]]
+words = ["be"]
+gloss = "for something done to somebody or something: it can be repaired"
+
+# `she is to start on Monday`. Not after a noun, which `is to` mostly explains
+# (`the goal is to win`), but for a passive (`the house is to be sold`).
+[[verbForm]]
+id = "be-to"
+headword = "be + to"
+particle = "to"
+between = ["not", "n't", "also", "now", "then", "still", "never", "always", "both", "all", "soon", "later"]
+# `who is to blame?` is a phrase.
+except = ["blame"]
+
+[[verbForm.word]]
+words = ["is"]
+short = ["isn't"]
+after = ["he", "she", "who"]
+gloss = "for what is planned or must happen: she is to start on Monday"
+
+[[verbForm.word]]
+words = ["am"]
+withSubject = ["i'm"]
+after = ["i"]
+gloss = "for what is planned or must happen: I am to meet them at six"
+
+[[verbForm.word]]
+words = ["are"]
+short = ["aren't"]
+withSubject = ["you're", "we're", "they're"]
+after = ["you", "we", "they", "who"]
+gloss = "for what is planned or must happen: you are to wait here"
+
+[[verbForm.word]]
+words = ["was"]
+short = ["wasn't"]
+after = ["i", "he", "she", "who"]
+notWith = ["if"]
+gloss = "for what was planned or happened later: he was to become king"
+
+[[verbForm.word]]
+words = ["were"]
+short = ["weren't"]
+after = ["you", "we", "they", "who"]
+# `if they were to go` only imagines it.
+notWith = ["if"]
+gloss = "for what was planned or happened later: they were to meet again"
