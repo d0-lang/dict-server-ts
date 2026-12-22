@@ -1,5 +1,5 @@
 import { Effect, Layer } from "effect";
-import { HttpServerRequest } from "effect/http";
+import { HttpServerRequest, HttpServerResponse } from "effect/http";
 import { HttpApiBuilder, HttpApiMiddleware } from "effect/http-api";
 import { Api, LegalCheck, LookupBodyErrors } from "../api/Api.ts";
 import { AppConfig } from "../config.ts";
@@ -8,7 +8,6 @@ import {
   LabelsResponse,
   LegalChanged,
   LookupError,
-  LookupResponse,
   Meta,
   Moved,
   PublicKey,
@@ -137,14 +136,20 @@ export const DictHandlersNoDeps = HttpApiBuilder.group(
         if (!config.languages.includes(lang)) {
           return Effect.fail(new LookupError({ error: "unsupported_lang" }));
         }
+        // Sent as it is: `LookupBody` types it, and checking and encoding it
+        // by `LookupResponse` walks every sense twice, for the same bytes
+        // (http.integration.test.ts checks answers against the schema).
         return Effect.succeed(
-          new LookupResponse(
-            dictionaries.lookup(
-              lang,
-              word,
-              config.context ? context : undefined,
-              config.context && isClickedCopy(at) ? at : undefined,
+          HttpServerResponse.text(
+            JSON.stringify(
+              dictionaries.lookup(
+                lang,
+                word,
+                config.context ? context : undefined,
+                config.context && isClickedCopy(at) ? at : undefined,
+              ),
             ),
+            { contentType: "application/json" },
           ),
         );
       },

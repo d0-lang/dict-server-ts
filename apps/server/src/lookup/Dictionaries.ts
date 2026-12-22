@@ -1,6 +1,7 @@
 import { Context, Effect, Layer } from "effect";
 import { AppConfig, DATA_DIR } from "../config.ts";
 import { compoundRules } from "./word/compounds/split.ts";
+import { hyphenAffixes } from "./spaced/hyphenWords.ts";
 import { phraseIndex } from "./spaced/phrases/phraseIndex.ts";
 import { openDictionary, type DictionaryDb } from "@dict/core/DictionaryDb";
 import { pairLanguage, type Language } from "@dict/core/language";
@@ -10,7 +11,8 @@ import { warmCompounds } from "./word/compounds/stems.ts";
 import type { LabelExplanation } from "@dict/core/labels";
 import type { LookupBody } from "../domain/schemas.ts";
 import { pairLabels } from "./labels.ts";
-import { loadAnalyzer } from "./analyzed/analyzer/analyzer.ts";
+import { analyzerFor, loadAnalyzer } from "./analyzed/analyzer/analyzer.ts";
+import { spellingsByLemma } from "./scripts.ts";
 
 /** The dictionary files of the language pairs this server lists. */
 export class Dictionaries extends Context.Service<
@@ -36,7 +38,8 @@ export class Dictionaries extends Context.Service<
    * Opens `<dir>/<pair>.sqlite` for each listed pair, with the source
    * language's record (`languages/<lang>/language.toml`, defaults when there
    * is none); a missing file or an invalid record is fatal.
-   * With `context` on, the phrase index is built here, not on the first lookup.
+   * What lookups read from the whole file (the phrase index and the like) is
+   * built here, so that no reader waits for it on the first click.
    * So are the label explanations, and an invalid labels file is fatal too.
    * The language's analyzer loads here as well, and one that can't is fatal.
    */
@@ -61,8 +64,11 @@ export class Dictionaries extends Context.Service<
             catch: (cause) =>
               new Error(`analyzer of ${pair}: ${String(cause)}`, { cause }),
           });
+          analyzerFor(language, db);
+          if (language.headword.otherSpellings) spellingsByLemma(db);
           if (context) {
             phraseIndex(db, language);
+            if (language.context.hyphenWords) hyphenAffixes(db);
             yield* Effect.try({
               try: () => preparedOf(db, language),
               catch: (cause) =>

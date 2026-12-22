@@ -35,6 +35,9 @@ export const createDictionaryFile = (path: string): DictionaryDb => {
   return wrap(client);
 };
 
+/** More than any dictionary file (lv_lv, the largest, is 220 MB). */
+const MMAP_SIZE = 2 ** 30;
+
 /**
  * Open a finished dictionary read-only, scoped: the connection closes with the
  * scope. Fails when the file is missing or was built for another schema.
@@ -54,6 +57,11 @@ export const openDictionary = Effect.fnUntraced(function* (path: string) {
             `schema version ${version}, expected ${SCHEMA_VERSION}; re-run the importer`,
           );
         }
+        // Read the file from the page cache in place, not copied page by page
+        // into a cache of each connection: the scans at startup and lookups
+        // are faster, and the memory is the kernel's to take back. The
+        // importer replaces a file by renaming, so an open one never shrinks.
+        client.run(`PRAGMA mmap_size = ${MMAP_SIZE}`);
         return wrap(client);
       },
       catch: (cause) =>

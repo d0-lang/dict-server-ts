@@ -18,4 +18,4 @@ With `context` (and `at`, which copy of the word was clicked), the entries match
 - German separable verbs: the clicked verb with the particle that ends its clause, or the clicked particle with the nearest verb before it, when particle + verb is a form of a verb starting with that particle (`fand ... statt` -> `stattfinden`; `geht mit ihr` stays `gehen`)
 - then the word's own entries, without those already shown
 
-The phrase index is built at startup, about 0.5 s for German. A lookup with context takes about 0.7 ms on average for German and 0.35 ms for Polish, against 0.2 ms without.
+The phrase index is built at startup, about 0.5 s for German and 2 s for Italian, whose reflexive verbs make 430,000 phrases. A lookup with context takes about 0.7 ms on average for German and 0.35 ms for Polish, against 0.2 ms without.

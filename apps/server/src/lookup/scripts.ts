@@ -29,13 +29,13 @@ const casedAs = (lemma: string, form: string): string => {
 };
 
 /**
- * The lemma's spellings stored as its lemma besides itself (`学习` of `學習`),
- * gathered once per file: entries have no index by lemma.
+ * Each lemma's spellings stored as its lemma besides itself (`学习` of `學習`),
+ * gathered once per file, when the server opens it (`Dictionaries.layer`):
+ * entries have no index by lemma, and it reads every form.
  */
-const otherSpellings = (
+export const spellingsByLemma = (
   db: DictionaryDb,
-  lemma: string,
-): ReadonlyArray<string> => {
+): ReadonlyMap<string, ReadonlyArray<string>> => {
   let byLemma = spellingsByDb.get(db);
   if (byLemma === undefined) {
     const map = new Map<string, Array<string>>();
@@ -52,8 +52,13 @@ const otherSpellings = (
     byLemma = map;
     spellingsByDb.set(db, byLemma);
   }
-  return byLemma.get(lemma) ?? [];
+  return byLemma;
 };
+
+const otherSpellings = (
+  db: DictionaryDb,
+  lemma: string,
+): ReadonlyArray<string> => spellingsByLemma(db).get(lemma) ?? [];
 
 /**
  * The lemma with its other spellings, the one `texts` use first (the
