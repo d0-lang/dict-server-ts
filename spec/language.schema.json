@@ -188,6 +188,24 @@
           },
           "description": "Accents an entry's pronunciation is given in, each as the tags that name it: of each, the first phonemic (`/…/`) one is kept, and no other (English lists `water` in 15 accents: `/ˈwɔː.tə/` and `/ˈwɑ.tɚ/` stay). An entry with none of them keeps its first phonemic one that names no accent, else its first."
         },
+        "wordRecordings": {
+          "type": "object",
+          "properties": {
+            "prefix": {
+              "type": "string",
+              "description": "How the recordings' file names start; they end with the word (`LL-Q150_(fra)-Poslovitch-maison.wav`)."
+            },
+            "accent": {
+              "type": "string",
+              "description": "The tag of the accent to take first, where several speakers recorded the word."
+            }
+          },
+          "required": [
+            "prefix"
+          ],
+          "additionalProperties": false,
+          "description": "Recordings that say only the word, played before the others, of which some say more: French `Fr-maison.ogg` may say `une maison` or `la maison`, Lingua Libre's (`LL-`) `maison`. An entry without one keeps its first recording."
+        },
         "untrustedFormTags": {
           "type": "array",
           "items": {

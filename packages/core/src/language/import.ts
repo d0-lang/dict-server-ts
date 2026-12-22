@@ -49,6 +49,23 @@ export const Import = doc(
       ),
       [],
     ),
+    wordRecordings: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          prefix: doc(
+            Schema.String,
+            "How the recordings' file names start; they end with the word (`LL-Q150_(fra)-Poslovitch-maison.wav`).",
+          ),
+          accent: Schema.optionalKey(
+            doc(
+              Schema.String,
+              "The tag of the accent to take first, where several speakers recorded the word.",
+            ),
+          ),
+        }),
+        "Recordings that say only the word, played before the others, of which some say more: French `Fr-maison.ogg` may say `une maison` or `la maison`, Lingua Libre's (`LL-`) `maison`. An entry without one keeps its first recording.",
+      ),
+    ),
     untrustedFormTags: orDefault(
       doc(
         strings,

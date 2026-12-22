@@ -45,6 +45,8 @@ export type LanguageRules = {
   readonly firstIpa?: Language["import"]["firstIpa"];
   /** `import.ipaAccents`: the first phonemic pronunciation of each accent, by its tags. */
   readonly ipaAccents?: ReadonlyArray<ReadonlyArray<string>>;
+  /** Recordings of the word alone, taken before the others (Lingua Libre's): see `import.wordRecordings`. */
+  readonly wordRecordings?: Language["import"]["wordRecordings"];
   /**
    * Letters that running text may write as another letter (`ё` as `е`), as
    * `[letter, plain]` pairs. Every form with `letter` is also indexed with

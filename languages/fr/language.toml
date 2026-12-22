@@ -19,6 +19,9 @@ skippedPos = ["character", "letter-name"]
 # tags on French senses.
 historicalStages = []
 standardPronNotes = []
+# Wiktionary's older recordings (Fr-maison.ogg) say `une maison`, `la maison`
+# or `maison`, and most common words have one; Lingua Libre's say the word.
+wordRecordings = { prefix = "LL-", accent = "France" }
 # Whether l' stands before a noun in h (headword.elision). The aspirated
 # category also has oui, onze, yaourt and yen.
 featureCategories = { "French terms with aspirated h" = ["Elision", "NoElision"], "French terms with mute h" = ["Elision", "Elides"] }
