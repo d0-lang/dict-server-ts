@@ -6,10 +6,11 @@ import {
 } from "./languages.ts";
 import { withoutInnerStress } from "./stress.ts";
 import { keepForm } from "./rules.ts";
-import type {
-  WiktextractEntry,
-  WiktextractForm,
-  WiktextractSense,
+import {
+  categoryNames,
+  type WiktextractEntry,
+  type WiktextractForm,
+  type WiktextractSense,
 } from "../source/wiktextract.ts";
 import type { LineForms } from "./forms.ts";
 import type { SortedSenses } from "./senses.ts";
@@ -99,19 +100,6 @@ const labelParticle = (
     ? rules.reflexiveParticle
     : undefined;
 };
-
-/** The names of a line's categories (wiktextract gives strings or `{ name }`). */
-const categoryNames = (raw: WiktextractEntry): ReadonlyArray<string> =>
-  (raw.categories ?? []).flatMap((category) =>
-    typeof category === "string"
-      ? [category]
-      : typeof category === "object" &&
-          category !== null &&
-          "name" in category &&
-          typeof category.name === "string"
-        ? [category.name]
-        : [],
-  );
 
 /**
  * Join `words` to the word after them, eliding the last where

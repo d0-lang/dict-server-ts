@@ -9,6 +9,34 @@ import { importWiktextract } from "./Importer.ts";
 /** Trimmed French lines, as the dump writes them. */
 const LINES = [
   {
+    word: "hibou",
+    pos: "noun",
+    tags: ["masculine"],
+    categories: ["French terms with aspirated h"],
+    senses: [{ glosses: ["owl"] }],
+  },
+  {
+    word: "hibou moyen-duc",
+    pos: "noun",
+    tags: ["masculine"],
+    senses: [{ glosses: ["long-eared owl"] }],
+  },
+  // The extract puts some categories on a sense.
+  {
+    word: "homme",
+    pos: "noun",
+    tags: ["masculine"],
+    senses: [
+      { glosses: ["man"], categories: [{ name: "French terms with mute h" }] },
+    ],
+  },
+  {
+    word: "hacker",
+    pos: "noun",
+    tags: ["masculine"],
+    senses: [{ glosses: ["hacker"] }],
+  },
+  {
     word: "prendre",
     pos: "verb",
     forms: [
@@ -141,6 +169,28 @@ const entriesOf = (db: Database, form: string) =>
     )
     .all(form)
     .map((row) => `${row.lemma} ${row.pos}${row.grammar ? " (line)" : ""}`);
+
+describe("French nouns in h", () => {
+  it.effect(
+    "say whether l' stands before them, a phrase as its first word",
+    () =>
+      Effect.gen(function* () {
+        const db = yield* imported;
+        const features = db
+          .query<{ lemma: string; features: string | null }, []>(
+            "SELECT lemma, features FROM entries WHERE pos = 'NOUN' AND lemma LIKE 'h%' ORDER BY lemma",
+          )
+          .all()
+          .map((row) => `${row.lemma} ${row.features}`);
+        assert.deepStrictEqual(features, [
+          "hacker Gender=Masc",
+          "hibou Elision=NoElision|Gender=Masc",
+          "hibou moyen-duc Elision=NoElision|Gender=Masc",
+          "homme Elision=Elides|Gender=Masc",
+        ]);
+      }).pipe(Effect.scoped),
+  );
+});
 
 describe("French import with lines for irregular verb forms", () => {
   it.effect(

@@ -30,6 +30,7 @@
       "Conv"
     ],
     "Derivation": ["Agent"],
+    "Elision": ["Elides", "NoElision"],
     "Style": ["Arch"]
   },
   "pos": ["NOUN", "VERB"],

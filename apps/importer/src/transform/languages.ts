@@ -53,6 +53,8 @@ export type LanguageRules = {
   readonly optionalLetters?: ReadonlyArray<readonly [string, string]>;
   /** `headword.articles`: the derived pass writes them where a sense names a noun. */
   readonly articles?: Language["headword"]["articles"];
+  /** `headword.elision`: how those articles elide (`l'eau`). */
+  readonly elision?: Language["headword"]["elision"];
   /** `context.reflexiveParticles`: a sense may name a reflexive verb without its particle. */
   readonly reflexiveParticles?: ReadonlyArray<string>;
   /** The language has `context.analyzer`, whose lookups read every forms row. */
@@ -146,6 +148,10 @@ export type LanguageRules = {
   readonly featureTags?: Readonly<
     Record<string, readonly [FeatureName, string]>
   >;
+  /** Wiktionary categories that give a noun a headword feature (French aspirated h). */
+  readonly featureCategories?: Readonly<
+    Record<string, readonly [FeatureName, string]>
+  >;
   /** Head template name -> what the lemma gets added (`ja-verb-suru` -> `する`). */
   readonly lemmaSuffixes?: Readonly<Record<string, string>>;
   /** Form tags naming the word in the other script (Chinese `Simplified-Chinese`): such forms are lemmas too. */
@@ -222,6 +228,7 @@ export const importRules = (language: Language): LanguageRules => {
     optionalLetters: language.optionalLetters,
     declinedEndings: language.declinedEndings,
     articles: language.headword.articles,
+    elision: language.headword.elision,
     reflexiveParticles: language.context.reflexiveParticles,
     analyzed: language.context.analyzer !== undefined,
     formGrammar: language.formGrammar,

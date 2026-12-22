@@ -35,6 +35,7 @@ import {
   writeOutOfUseEntries,
   yieldToOtherEntries,
 } from "./passes/outOfUse.ts";
+import { elideAsFirstWord } from "./passes/elision.ts";
 import { addParticipleForms } from "./passes/participles.ts";
 import { addRedirects } from "./passes/redirects.ts";
 import { takeReflexiveOwnForms } from "./passes/reflexiveOwn.ts";
@@ -314,6 +315,7 @@ export const makeWriter = (
       dropUnreachedEntries(ctx);
       keepReachedArchaicForms(store, ctx.optionalLetters);
     })();
+    sqlite.transaction(() => elideAsFirstWord(ctx))();
     // Once no form or entry is dropped any more.
     resolveSee(ctx);
     keepShortForGlosses(store, meaningLinks);

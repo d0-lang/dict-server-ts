@@ -69,6 +69,7 @@ describe("language records", () => {
       formlessPos: [],
       historicalTables: [],
       featureTags: {},
+      featureCategories: {},
       lemmaSuffixes: {},
     });
     assert.deepStrictEqual(language.context, {

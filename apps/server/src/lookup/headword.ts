@@ -8,7 +8,7 @@ import {
   type FeatureName,
   type Features,
 } from "@dict/core/features";
-import { headwordArticle } from "@dict/core/headword";
+import { withArticle } from "@dict/core/headword";
 import type { Language } from "@dict/core/language";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
@@ -70,14 +70,16 @@ export const headwordOf = (
   principalParts: ReadonlyArray<string> = [],
 ): Headword => {
   const features = parseFeatures(featureText);
-  const { articles, labels, labelSpellings } = language.headword;
-  const article = headwordArticle(articles, lemma, pos, features);
-  // An article shows the gender, and for plural-only nouns their number.
+  const { labels, labelSpellings } = language.headword;
+  const named = withArticle(language.headword, lemma, pos, features);
+  // An article shows the gender, and for plural-only nouns their number; an
+  // elided one doesn't (`l'homme`).
   const shown = labels.filter(
-    (name) => article === undefined || (name !== "Gender" && name !== "Number"),
+    (name) =>
+      named?.showsGender !== true || (name !== "Gender" && name !== "Number"),
   );
   const implied = impliedValues(language, lemma, features);
-  const word = article === undefined ? lemma : `${article} ${lemma}`;
+  const word = named?.text ?? lemma;
   return {
     lemma:
       principalParts.length === 0
@@ -104,7 +106,8 @@ export const headwordOf = (
 /**
  * The headwords a `see` word stands for: those of its entries, the ones
  * spelled exactly so first (the verb `fahren`, not the noun `Fahren`), then
- * those of `pos`. A word with two headwords (`der See`, `die See`) gives both.
+ * those of `pos`; an auxiliary's word is its verb (`est` → `être`, not
+ * `l'être` "being"). A word with two headwords (`der See`, `die See`) gives both.
  */
 const seeHeadwords = (
   db: DictionaryDb,
@@ -131,7 +134,11 @@ const seeHeadwords = (
     .filter((row) => lookupKey(row.lemma) === key);
   const exact = rows.filter((row) => row.lemma === word);
   const spelled = exact.length > 0 ? exact : rows;
-  const samePos = spelled.filter((row) => row.pos === pos);
+  const own = spelled.filter((row) => row.pos === pos);
+  const samePos =
+    own.length === 0 && pos === "AUX"
+      ? spelled.filter((row) => row.pos === "VERB")
+      : own;
   const heads = (samePos.length > 0 ? samePos : spelled).map(
     (row) =>
       headwordOf(

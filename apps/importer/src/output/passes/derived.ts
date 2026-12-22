@@ -1,5 +1,5 @@
 import { parseFeatures } from "@dict/core/features";
-import { headwordArticle } from "@dict/core/headword";
+import { withArticle } from "@dict/core/headword";
 import { lookupKey, withoutStress } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import { isDegreeGloss, isPointerGloss } from "../../transform/rules.ts";
@@ -312,15 +312,10 @@ export const copyDerivedMeanings = ({
   >("SELECT lemma, pos, features FROM entries WHERE id = ?");
   const linkOf = (id: number): Link => {
     const { lemma, pos, features } = headOf.get(id)!;
-    const article = headwordArticle(
-      naming.articles,
-      lemma,
-      pos,
-      parseFeatures(features),
-    );
     return {
       lemma,
-      headword: article === undefined ? lemma : `${article} ${lemma}`,
+      headword:
+        withArticle(naming, lemma, pos, parseFeatures(features))?.text ?? lemma,
     };
   };
   const linkTargets = sqlite.query<{ lemma: string }, [string]>(

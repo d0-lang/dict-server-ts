@@ -535,6 +535,16 @@ export const Import = doc(
       ),
       {},
     ),
+    featureCategories: orDefault(
+      doc(
+        Schema.Record(
+          Schema.String,
+          Schema.Tuple([FeatureName, Schema.String]),
+        ),
+        'Wiktionary categories that give a noun a headword feature, where no tag does: French `French terms with aspirated h` = `["Elision", "NoElision"]` (`le héros`).',
+      ),
+      {},
+    ),
     lemmaSuffixes: orDefault(
       doc(
         Schema.Record(Schema.String, Schema.String),
