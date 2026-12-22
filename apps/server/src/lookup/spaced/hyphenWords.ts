@@ -22,9 +22,10 @@ const affixIndexes = new WeakMap<DictionaryDb, ReadonlySet<string>>();
 /**
  * Affixes that attach with a hyphen (`-то`, `-нибудь`, `экс-`), read from the
  * dictionary's hyphenated forms: `-то` ends many (`кто-то`, `где-то`), while
- * the suffixes `-ак` and `-е` end none. Built once per file, on first use.
+ * the suffixes `-ак` and `-е` end none. Built once per file, when the server
+ * opens it (`Dictionaries.layer`): it reads every form.
  */
-const hyphenAffixes = (db: DictionaryDb): ReadonlySet<string> => {
+export const hyphenAffixes = (db: DictionaryDb): ReadonlySet<string> => {
   const cached = affixIndexes.get(db);
   if (cached !== undefined) return cached;
   const counts = new Map<string, number>();

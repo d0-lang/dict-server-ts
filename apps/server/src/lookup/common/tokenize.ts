@@ -126,6 +126,27 @@ const wordsOf = (text: string, locale: string): ReadonlyArray<Token> => {
   return tokens;
 };
 
+/** What a phrase of the dictionary keeps of each of its words. */
+export type PhraseWord = Pick<Token, "key" | "breakBefore" | "joinedBefore">;
+
+/** Words of lowercase letters with one space between them. */
+const PLAIN_WORDS = /^\p{Ll}+(?: \p{Ll}+)*$/u;
+
+/**
+ * The words of a stored form (`forms.form`, a `lookupKey`), as `tokenize`
+ * cuts them. Most are lowercase letters and spaces, which need no segmenter:
+ * a server opening its files reads about a million.
+ */
+export const phraseWords = (
+  form: string,
+  locale: string,
+): ReadonlyArray<PhraseWord> =>
+  PLAIN_WORDS.test(form)
+    ? form
+        .split(" ")
+        .map((key) => ({ key, breakBefore: false, joinedBefore: false }))
+    : wordsOf(form, locale);
+
 /** Where the client clicked: the context as sent, and `at` from the protocol. */
 export type Click = {
   readonly context: string;
