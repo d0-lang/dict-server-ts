@@ -3,8 +3,8 @@ import { doc, orDefault } from "./fields.ts";
 
 /**
  * The `pairs` table: a dictionary of the language in a target language other
- * than its record's `target` (`[pairs.lv]` makes `lv_lv`). Settings left out
- * are those of the record's own pair.
+ * than its record's `target` (`[pairs.lv]` makes `lv_lv`), or settings of the
+ * record's own pair (`[pairs.en]` of English, whose own pair is `en_en`).
  */
 
 /** Where a pair's entries come from. */
@@ -38,7 +38,7 @@ export const Pair = doc(
     examples: orDefault(
       doc(
         Schema.Boolean,
-        "Senses keep the source's examples, at most three each, without their citation.",
+        "Senses keep the source's examples, at most three each, without their citation. Quotations from books and other works (Wiktionary's `quotation`) are left out.",
       ),
       false,
     ),

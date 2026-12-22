@@ -14,6 +14,7 @@ import {
   constructionEntries,
   pronounForms,
   readConstructions,
+  verbFormEntries,
 } from "@dict/core/constructions";
 import {
   countForms,
@@ -36,6 +37,13 @@ import {
   type JmdictEntry,
 } from "./source/jmdict.ts";
 import { krdictSupplements, readKrdictZip } from "./source/krdict.ts";
+import {
+  orderPage,
+  readSimpleLine,
+  simpleSupplements,
+  simpleWords,
+  withoutGrammarWords,
+} from "./source/simpleWiktionary.ts";
 import type { SupplementEntry } from "./source/supplement.ts";
 import {
   addKanaUsual,
@@ -94,6 +102,9 @@ export const DEFAULT_KRDICT = `data/raw/${supplementFile("krdict", "ko")}`;
 /** Where the CLI reads Tēzaurs' word forms (`supplements`) unless told otherwise. */
 export const DEFAULT_TEZAURS = `data/raw/${supplementFile("tezaurs", "lv")}`;
 
+/** Where the CLI reads the Simple English Wiktionary (`supplements`) unless told otherwise. */
+export const DEFAULT_SIMPLE_WIKTIONARY = `data/raw/${supplementFile("simplewiktionary", "en")}`;
+
 /** Where the CLI reads Tēzaurs' dictionary, for a pair whose `source` is `tezaurs`, unless told otherwise. */
 export const DEFAULT_TEZAURS_DICTIONARY = `data/raw/${pairSourceFile("tezaurs")}`;
 
@@ -145,6 +156,8 @@ export type ImportOptions = {
   readonly frequency?: string;
   /** Tēzaurs' word forms (`tezaurs_<edition>_wordforms_tei.xml.zip`), for a language whose `supplements` name it; without them, a line without a table gets none */
   readonly tezaurs?: string;
+  /** wiktextract's extract of the Simple English Wiktionary (JSONL, plain or .gz), for a language whose `supplements` name it; without it, every definition is Wiktionary's */
+  readonly simpleWiktionary?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
   /** JMdict sense decisions to use instead of `languages/<lang>/senses.tsv` (tests) */
@@ -233,6 +246,30 @@ const readTezaursFile = (input: string) =>
       );
     }
     return tezaurs;
+  });
+
+/** The Simple English Wiktionary's lines that define a word (`supplements`). */
+const readSimpleWiktionary = (input: string) =>
+  Effect.gen(function* () {
+    const lines: Array<WiktextractEntry> = [];
+    yield* openInput(input).pipe(
+      Stream.decodeText(),
+      Stream.splitLines,
+      Stream.runForEach((line) =>
+        Effect.sync(() => {
+          const entry = readSimpleLine(line);
+          if (entry !== undefined) lines.push(entry);
+        }),
+      ),
+    );
+    if (lines.length === 0) {
+      return yield* Effect.fail(
+        new ImportError({
+          message: `${input} is no extract of the Simple English Wiktionary (no definition)`,
+        }),
+      );
+    }
+    return lines;
   });
 
 /**
@@ -398,16 +435,19 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
       const file = readConstructions(rules.code);
       return file === undefined
         ? []
-        : constructionEntries(
-            file,
-            pronounForms(
+        : [
+            ...constructionEntries(
               file,
-              grammar.map((entry) => ({
-                lemma: entry.lemma,
-                readings: entry.readings ?? [],
-              })),
+              pronounForms(
+                file,
+                grammar.map((entry) => ({
+                  lemma: entry.lemma,
+                  readings: entry.readings ?? [],
+                })),
+              ),
             ),
-          );
+            ...verbFormEntries(file),
+          ];
     },
     catch: importFailure("cannot read the constructions file"),
   });
@@ -501,14 +541,42 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
             }),
           ),
         );
+  const simple =
+    options.simpleWiktionary !== undefined &&
+    (rules.supplements ?? []).includes("simplewiktionary")
+      ? withoutGrammarWords(
+          yield* readSimpleWiktionary(options.simpleWiktionary),
+          grammar,
+        )
+      : undefined;
+  const words = simple === undefined ? undefined : simpleWords(simple);
+  // With a supplement that orders a page's lines, a batch ends with a page:
+  // the last one's lines wait for the next batch.
+  let held: ReadonlyArray<WiktextractEntry> = [];
+  const writePages = (
+    batch: ReadonlyArray<WiktextractEntry>,
+    last: boolean,
+  ) => {
+    if (words === undefined) return writeBatch(batch);
+    const lines = [...held, ...batch];
+    const pages: Array<Array<WiktextractEntry>> = [];
+    for (const line of lines) {
+      const page = pages.at(-1);
+      if (page?.[0]!.word === line.word) page.push(line);
+      else pages.push([line]);
+    }
+    held = last ? [] : (pages.pop() ?? []);
+    writeBatch(pages.flatMap((page) => orderPage(words, page)));
+  };
   yield* (
     options.limit === undefined
       ? entries
       : entries.pipe(Stream.take(options.limit))
   ).pipe(
     Stream.grouped(options.batchSize ?? DEFAULT_BATCH_SIZE),
-    Stream.runForEach((batch) => Effect.sync(() => writeBatch(batch))),
+    Stream.runForEach((batch) => Effect.sync(() => writePages(batch, false))),
   );
+  if (held.length > 0) writePages([], true);
 
   // A wrong or truncated input would otherwise publish a dictionary of the
   // grammar file alone, over a good one with `force`.
@@ -536,6 +604,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
   const formOf = writer.finish(formOfFallback, [
     ...(jmdict?.entries ?? []),
     ...(krdict?.entries ?? []),
+    ...(simple === undefined ? [] : simpleSupplements(rules, simple)),
   ]);
   const wordCounts =
     options.frequency !== undefined &&
@@ -569,6 +638,9 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     ...(jmdict !== undefined ? { jmdict: jmdict.created } : {}),
     ...(krdict !== undefined ? { krdict: krdict.created } : {}),
     ...(tezaurs !== undefined ? { tezaurs: tezaurs.edition } : {}),
+    ...(simple !== undefined
+      ? { simple_wiktionary: String(simple.length) }
+      : {}),
     ...(wordCounts !== undefined
       ? { word_counts: String(wordCounts.tokens) }
       : {}),

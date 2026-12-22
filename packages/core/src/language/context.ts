@@ -134,6 +134,41 @@ export const Context = doc(
       ),
       [],
     ),
+    possessivePlaceholders: orDefault(
+      doc(
+        strings,
+        "Of `phrasePlaceholders`, those that stand for a possessive (`one's` in `on one's way`): one of `possessives`, or a word ending in one of `possessiveEndings` (`on my way`, `on Tom's way`, not `on the way`).",
+      ),
+      [],
+    ),
+    possessives: orDefault(
+      doc(
+        strings,
+        "With `possessivePlaceholders`: the possessive words (`my`).",
+      ),
+      [],
+    ),
+    possessiveEndings: orDefault(
+      doc(
+        strings,
+        "With `possessivePlaceholders`: what a noun's possessive ends in (`'s`).",
+      ),
+      [],
+    ),
+    literalPhrases: orDefault(
+      doc(
+        strings,
+        'Headwords of several words that a sentence nearly always writes literally: `to the` is an entry ("to the power of"), and `went to the shop` has nothing of it. A word of the sentence doesn\'t show them; looked up themselves, they answer as any entry.',
+      ),
+      [],
+    ),
+    nameArticles: orDefault(
+      doc(
+        strings,
+        "Articles that open names (English `The Valley`): a headword of one and a capitalised word matches a sentence only where that word is capitalised, so `the valley` stays a valley.",
+      ),
+      [],
+    ),
     separableVerbs: orDefault(
       doc(
         Schema.Boolean,
@@ -159,6 +194,13 @@ export const Context = doc(
       doc(
         strings,
         "With `separableVerbs`: what a verb's participle ends in before an adjective ending (`import.participleDeclension.endings`), so a declined participle counts as an adjective (`befestigt` + `en`) and a past form (`stand` + `en`) doesn't. A comma between two adjectives with the same ending is a list's, inside the clause (`lassen sich in isolierten, befestigten Außenposten nieder`).",
+      ),
+      [],
+    ),
+    phrasalParticles: orDefault(
+      doc(
+        strings,
+        "Particles that make another verb of the one before them (English `off`: `take off`, `turn off`). In a verb phrase they may stand after the verb, apart from it by its object (`took his coat off`, at most `maxGap` words), though they are no content word; not where a word of `noVerbAfter` or a content word follows, whose preposition they are (`put it in the box` is not `put in`). Such a phrase is no match either right after a word of `noVerbAfter` (`turn the lights off` is not `light off`).",
       ),
       [],
     ),

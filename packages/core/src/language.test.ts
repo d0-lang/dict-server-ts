@@ -22,6 +22,7 @@ describe("language records", () => {
     const codes = languageCodes();
     assert.deepStrictEqual(codes, [
       "de",
+      "en",
       "es",
       "fr",
       "it",
@@ -42,6 +43,7 @@ describe("language records", () => {
     assert.deepStrictEqual(language.import, {
       historicalStages: [],
       standardPronNotes: [],
+      ipaAccents: [],
       derivedWords: [],
       principalParts: [],
       declensions: [],
@@ -80,6 +82,11 @@ describe("language records", () => {
       preverbalNegation: [],
       maxGap: 1,
       phrasePlaceholders: [],
+      possessivePlaceholders: [],
+      possessives: [],
+      possessiveEndings: [],
+      literalPhrases: [],
+      nameArticles: [],
       separableVerbs: false,
       infinitiveMarkers: [],
       clauseConjunctions: [],
@@ -91,6 +98,7 @@ describe("language records", () => {
       noVerbAfterAdjectiveEndings: [],
       participleEndings: [],
       abbreviationLeads: [],
+      phrasalParticles: [],
       reflexiveParticles: [],
       capitalNouns: false,
       nominalizers: [],
@@ -128,7 +136,7 @@ describe("language records", () => {
   it("names the file and the known codes when a record is missing", () => {
     assert.throws(
       () => readLanguage("xx"),
-      /known: de, es, fr, it, ja, ko, lv, pl, ru/,
+      /known: de, en, es, fr, it, ja, ko, lv, pl, ru/,
     );
   });
 

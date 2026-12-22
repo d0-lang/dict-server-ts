@@ -66,6 +66,14 @@ type Matcher = {
   readonly conjunctions: ReadonlySet<string>;
   /** Particles of reflexive verbs (`context.reflexiveParticles`). */
   readonly reflexiveParticles: ReadonlySet<string>;
+  /** Particles of phrasal verbs (`context.phrasalParticles`). */
+  readonly phrasalParticles: ReadonlySet<string>;
+  /** Placeholders only a possessive fills (`context.possessivePlaceholders`). */
+  readonly possessivePlaceholders: ReadonlySet<string>;
+  /** The word is a possessive (`my`, `Tom's`). */
+  readonly isPossessive: (key: string) => boolean;
+  /** Words no verb follows (`context.noVerbAfter`). */
+  readonly noVerbAfter: ReadonlySet<string>;
   /** The word a contraction stands for as a phrase's last word (`context.contractions`). */
   readonly contracted: (key: string) => string | undefined;
   /** Elided words are written onto the next word (`elision`). */
@@ -97,7 +105,11 @@ const keyMatches = (
 ): boolean => {
   const word = phrase.tokens[p]!;
   if (key === word) return true;
-  if (phrase.slots[p]) return /\p{L}/u.test(key);
+  if (phrase.slots[p]) {
+    return m.possessivePlaceholders.has(word)
+      ? m.isPossessive(key)
+      : /\p{L}/u.test(key);
+  }
   if (
     p === phrase.tokens.length - 1 &&
     phrase.tokens.length > 1 &&
@@ -459,6 +471,7 @@ const placePhrase = (
   if (
     match === undefined ||
     (phrase.noun && !nounInflected(m, phrase, match.placed)) ||
+    !namePlaced(m, phrase, match.placed) ||
     !reflexivesAgree(m, phrase, match.placed) ||
     climbsToInfinitive(m, phrase, match)
   ) {
@@ -507,6 +520,40 @@ const reflexiveNear = (m: Matcher, verb: number, pronoun: number): boolean => {
   return true;
 };
 
+/** The phrase is a verb and a particle (`take off`), with `phrasalParticles`. */
+const isPhrasal = (m: Matcher, phrase: Phrase): boolean =>
+  phrase.verb &&
+  phrase.tokens.length === 2 &&
+  m.phrasalParticles.has(phrase.tokens[1]!);
+
+/** A name of an article and a word (`The Valley`) stands only where the word is capitalised. */
+const namePlaced = (
+  m: Matcher,
+  phrase: Phrase,
+  placed: ReadonlyArray<number>,
+): boolean =>
+  !phrase.articleName ||
+  m.tokens[placed.at(-1)!]!.caseClass !== CaseClass.Lower;
+
+/** The context word at `i` is no verb: right after a word of `noVerbAfter` (`lights` in `turn the lights off`). */
+const isNounPlace = (m: Matcher, i: number): boolean =>
+  i > 0 && !m.tokens[i]!.breakBefore && m.noVerbAfter.has(m.tokens[i - 1]!.key);
+
+/**
+ * The particle at context word `i` stands apart from its verb, as in `took
+ * his coat off`: no noun of its own follows it, whose preposition it would be
+ * (`took his coat in the rain`).
+ */
+const isPlacedParticle = (m: Matcher, i: number): boolean => {
+  if (!m.phrasalParticles.has(m.tokens[i]!.key)) return false;
+  const next = m.tokens[i + 1];
+  return (
+    next === undefined ||
+    next.breakBefore ||
+    (!m.noVerbAfter.has(next.key) && !m.info(next.key, next.caseClass).content)
+  );
+};
+
 /**
  * How `phrase` covers the context word `clicked`, if it does. All its words in
  * a row, or for a verb phrase, the rest in a row and the verb elsewhere in the
@@ -537,6 +584,8 @@ const placeWords = (
     const start = clicked - p;
     if (start < 0 || !runMatches(m, phrase, all, start)) continue;
     const at = all.map((offset) => start + offset);
+    // The noun of `turn the lights off` is no verb of `light off`.
+    if (isPhrasal(m, phrase) && isNounPlace(m, start)) continue;
     // `Może być.` is "OK, that will do"; `nie może być gorzki` is literal.
     if (
       phrase.interjection &&
@@ -576,8 +625,11 @@ const placeWords = (
       if (!runMatches(m, phrase, rest, start)) continue;
       // The rest needs a content word, or a reflexive verb's particle
       // (`się` of `bawić się`), which stands apart from its verb, as does a
-      // reflexive pronoun (`sich` of `sich freuen`: `freue mich`).
+      // reflexive pronoun (`sich` of `sich freuen`: `freue mich`), and a
+      // phrasal verb's particle after its object.
       const onlyReflexive = rest.every((p) => isReflexiveSlot(m, phrase, p));
+      const particle =
+        verb === 0 && isPhrasal(m, phrase) && isPlacedParticle(m, at[0]!);
       if (
         !at.some(
           (i, k) =>
@@ -585,6 +637,7 @@ const placeWords = (
             isContent(m, m.tokens[i]!, phrase.tokens[rest[k]!]!),
         ) &&
         !at.every((i) => m.reflexiveParticles.has(m.tokens[i]!.key)) &&
+        !particle &&
         !onlyReflexive
       ) {
         continue;
@@ -606,6 +659,7 @@ const placeWords = (
         (i) =>
           !at.includes(i) &&
           !inHyphenWord(m, i) &&
+          !(particle && (i > at[0]! || isNounPlace(m, i))) &&
           wordMatches(m, phrase, verb, i) &&
           !(ownPart && (i < partStart || i > partEnd)),
       );

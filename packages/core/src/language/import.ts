@@ -4,7 +4,13 @@ import { strings, doc, orDefault, FeatureName } from "./fields.ts";
 /** The `import` table: what the importer does differently for the language. */
 
 /** What `import.supplements` may name. */
-const SUPPLEMENTS = ["jmdict", "krdict", "frequencywords", "tezaurs"] as const;
+const SUPPLEMENTS = [
+  "jmdict",
+  "krdict",
+  "frequencywords",
+  "tezaurs",
+  "simplewiktionary",
+] as const;
 
 export const Import = doc(
   Schema.Struct({
@@ -35,6 +41,13 @@ export const Import = doc(
         }),
         "Keep only the first phonemic (`/…/`) pronunciation of an entry, where Wiktionary lists regional variants after it with nothing naming the region, each also written phonetically (Spanish `llave`: eight, `/ˈʝabe/ [ˈɟ͡ʝa.β̞e] /ˈʎabe/ …`). An entry with no phonemic one keeps its first.",
       ),
+    ),
+    ipaAccents: orDefault(
+      doc(
+        Schema.Array(strings),
+        "Accents an entry's pronunciation is given in, each as the tags that name it: of each, the first phonemic (`/…/`) one is kept, and no other (English lists `water` in 15 accents: `/ˈwɔː.tə/` and `/ˈwɑ.tɚ/` stay). An entry with none of them keeps its first phonemic one that names no accent, else its first.",
+      ),
+      [],
     ),
     untrustedFormTags: orDefault(
       doc(
@@ -355,7 +368,7 @@ export const Import = doc(
     pointerWords: orDefault(
       doc(
         strings,
-        "Words that may make up the opening of a gloss that only names another word's form, before \"of\" and the linked word: `Yang-vowel form of -어서 (-eoseo)`, `topic-marked form of 나 (na)`, `Post-vowel and post-liquid allomorphic form of -으면`. Every word of the opening must be one of these, compared in lower case. wiktextract reads no `form-of` link there, so without this the reader gets the form's name and not its meaning: the sense becomes a link to the word, as a `form-of` sense is.",
+        "Words that may make up the opening of a gloss that only names another word's form, before \"of\" and the linked word: `Yang-vowel form of -어서 (-eoseo)`, `topic-marked form of 나 (na)`, `Post-vowel and post-liquid allomorphic form of -으면`, `UK and Canada standard spelling of center`. Every word of the opening must be one of these, compared in lower case. wiktextract reads no `form-of` link there, so without this the reader gets the form's name and not its meaning: the sense becomes a link to the word, as a `form-of` sense is.",
       ),
       [],
     ),
@@ -473,7 +486,7 @@ export const Import = doc(
     supplements: orDefault(
       doc(
         Schema.Array(Schema.Literals(SUPPLEMENTS)),
-        "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `krdict` is the National Institute of Korean Language's Basic Korean Dictionary (한국어기초사전, CC BY-SA 2.0 KR; its recordings and pictures, under terms of their own, are left out), for Korean: words, idioms, proverbs and grammar expressions Wiktionary lacks (`취합하다`, `미역국(을) 먹다`, `-는 탓`), each added only where no Wiktionary entry has any of its spellings as a headword or a form of its part of speech, credited to its own page, and never merged into a Wiktionary entry (its licence differs, so `supplementFirst` leaves it alone) unless `supplementSenses` gives its senses to Wiktionary's entries; the import reads the site's JSON download from `--krdict` (`data/raw/krdict.zip` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). `tezaurs` is the word forms appendix of Tēzaurs.lv (the University of Latvia's Dictionary and Thesaurus of Latvian, CC BY-SA 4.0), for Latvian: a Wiktionary line without a table gets the forms of the word Tēzaurs has under its lemma and part of speech, as its table, except negated forms, comparatives and the declined forms of participles; the import reads the zip from `--tezaurs` (`data/raw/tezaurs_wordforms_tei.xml.zip` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words.",
+        "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `krdict` is the National Institute of Korean Language's Basic Korean Dictionary (한국어기초사전, CC BY-SA 2.0 KR; its recordings and pictures, under terms of their own, are left out), for Korean: words, idioms, proverbs and grammar expressions Wiktionary lacks (`취합하다`, `미역국(을) 먹다`, `-는 탓`), each added only where no Wiktionary entry has any of its spellings as a headword or a form of its part of speech, credited to its own page, and never merged into a Wiktionary entry (its licence differs, so `supplementFirst` leaves it alone) unless `supplementSenses` gives its senses to Wiktionary's entries; the import reads the site's JSON download from `--krdict` (`data/raw/krdict.zip` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). `tezaurs` is the word forms appendix of Tēzaurs.lv (the University of Latvia's Dictionary and Thesaurus of Latvian, CC BY-SA 4.0), for Latvian: a Wiktionary line without a table gets the forms of the word Tēzaurs has under its lemma and part of speech, as its table, except negated forms, comparatives and the declined forms of participles; the import reads the zip from `--tezaurs` (`data/raw/tezaurs_wordforms_tei.xml.zip` by default). `simplewiktionary` is the Simple English Wiktionary (CC BY-SA 4.0), for English explained in English: definitions of about 22,000 common words in plain words, each credited to its own page, whose senses `supplementSenses` puts before Wiktionary's; lines about a word's form (\"The plural form of cat\") are left out; the import reads wiktextract's extract of it from `--simplewiktionary` (`data/raw/simplewiktionary.jsonl.gz` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words.",
       ),
       [],
     ),
@@ -487,7 +500,7 @@ export const Import = doc(
     supplementSenses: orDefault(
       doc(
         Schema.Boolean,
-        "The supplement's senses on Wiktionary's entries (for `krdict`): for a word both have, by headword and part of speech, the supplement's senses replace Wiktionary's word for word, and the entry keeps Wiktionary's headword, forms, pronunciations and page, credited to the supplement's page as well. Homographs pair by the words their glosses share; one Wiktionary lacks, or a part of speech it lacks, is an entry of its own under the headword. Particles and endings stay Wiktionary's. Words Wiktionary has no headword of are added as `supplements` says.",
+        "The supplement's senses on Wiktionary's entries (for `krdict` and `simplewiktionary`): for a word both have, by headword and part of speech, the supplement's senses replace Wiktionary's word for word, and the entry keeps Wiktionary's headword, forms, pronunciations and page, credited to the supplement's page as well. Homographs pair by the words their glosses share; one Wiktionary lacks, or a part of speech it lacks, is an entry of its own under the headword. Particles and endings stay Wiktionary's. `simplewiktionary` replaces nothing: its senses come first, on particles too (`of`), and Wiktionary's follow, since it defines only a word's common meanings; the entries it has senses for also come before the word's others (`reveal` the verb before the noun). Words Wiktionary has no headword of are added as `supplements` says.",
       ),
       false,
     ),
@@ -547,4 +560,6 @@ export const supplementFile = (name: Supplement, lang: string): string =>
       ? "krdict.zip"
       : name === "tezaurs"
         ? "tezaurs_wordforms_tei.xml.zip"
-        : `FrequencyWords-${lang}.txt.gz`;
+        : name === "simplewiktionary"
+          ? "simplewiktionary.jsonl.gz"
+          : `FrequencyWords-${lang}.txt.gz`;

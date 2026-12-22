@@ -35,6 +35,8 @@ export type Phrase = {
   readonly interjection: boolean;
   /** Every entry is a noun, whose words may stand in any of their forms (`moyens de transports`). */
   readonly noun: boolean;
+  /** Every entry is a name of an article and a capitalised word (`The Valley`, `context.nameArticles`). */
+  readonly articleName: boolean;
   /** Its number in the index, which candidates come in the order of. */
   readonly order: number;
 };
@@ -70,6 +72,7 @@ const VERB = 1;
 const VERB_ENTRY = 2;
 const INTERJECTION = 4;
 const NOUN = 8;
+const ARTICLE_NAME = 16;
 
 /**
  * Every phrase in a few flat arrays, words as numbers, and only the phrases
@@ -131,6 +134,7 @@ const indexOf = (packed: Packed): PhraseIndex => {
       verbEntry: has(VERB_ENTRY),
       interjection: has(INTERJECTION),
       noun: has(NOUN),
+      articleName: has(ARTICLE_NAME),
       order: i,
     };
   };
@@ -247,8 +251,17 @@ const packPhrases = (db: DictionaryDb, language: Language): Packed => {
   // A one-word verb's forms of several words are a reflexive's with its
   // pronoun (`me levanto` of `levantarse`, `mi alzo` of `alzarsi`).
   const rows = db.$client
-    .query<{ form: string; id: number; pos: UdPos; sourcePos: string }, []>(
-      `SELECT f.form AS form, e.id AS id, e.pos AS pos, e.source_pos AS sourcePos FROM forms f JOIN entries e ON e.id = f.entry_id
+    .query<
+      {
+        form: string;
+        id: number;
+        lemma: string;
+        pos: UdPos;
+        sourcePos: string;
+      },
+      []
+    >(
+      `SELECT f.form AS form, e.id AS id, e.lemma AS lemma, e.pos AS pos, e.source_pos AS sourcePos FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE instr(f.form, ' ') > 0
          AND (instr(e.lemma, ' ') > 0 OR (e.pos = 'VERB' AND f.source = ${FormSource.Inflection}))
          AND f.source <> ${FormSource.Abbreviation}
@@ -257,16 +270,29 @@ const packPhrases = (db: DictionaryDb, language: Language): Packed => {
        ORDER BY f.form, e.id`,
     )
     .iterate();
+  const literal = new Set(language.context.literalPhrases.map(lookupKey));
+  const articles = new Set(language.context.nameArticles.map(lookupKey));
+  const isArticleName = (lemma: string): boolean => {
+    const [article, name, ...more] = lemma.split(" ");
+    return (
+      article !== undefined &&
+      name !== undefined &&
+      more.length === 0 &&
+      articles.has(lookupKey(article)) &&
+      /^\p{Lu}/u.test(name)
+    );
+  };
   // The rows of one form come one after another.
   let form: string | undefined;
   let idStart = 0;
   let flag = 0;
   for (const row of rows) {
+    if (literal.size > 0 && literal.has(lookupKey(row.lemma))) continue;
     if (row.form !== form) {
       if (form !== undefined) add(form, idStart, flag);
       form = row.form;
       idStart = ids.length;
-      flag = INTERJECTION | NOUN;
+      flag = INTERJECTION | NOUN | ARTICLE_NAME;
     }
     ids.push(row.id);
     if (row.pos === "VERB") flag |= VERB_ENTRY | VERB;
@@ -279,6 +305,7 @@ const packPhrases = (db: DictionaryDb, language: Language): Packed => {
     }
     if (row.pos !== "INTJ") flag &= ~INTERJECTION;
     if (row.pos !== "NOUN") flag &= ~NOUN;
+    if (!isArticleName(row.lemma)) flag &= ~ARTICLE_NAME;
   }
   if (form !== undefined) add(form, idStart, flag);
 

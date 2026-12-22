@@ -48,6 +48,14 @@ export type ContextRules = {
   readonly conjunctions: ReadonlySet<string>;
   readonly abbreviationLeads: ReadonlySet<string>;
   readonly reflexiveParticles: ReadonlySet<string>;
+  /** Particles of phrasal verbs (`context.phrasalParticles`): `off` of `take off`. */
+  readonly phrasalParticles: ReadonlySet<string>;
+  /** Placeholders only a possessive fills (`context.possessivePlaceholders`). */
+  readonly possessivePlaceholders: ReadonlySet<string>;
+  /** The word is a possessive (`context.possessives`, `context.possessiveEndings`). */
+  readonly isPossessive: (key: string) => boolean;
+  /** Words no verb follows (`context.noVerbAfter`). */
+  readonly noVerbAfter: ReadonlySet<string>;
   /**
    * The word a context word stands for as a phrase's last word, merged with
    * the word after it (`context.contractions`): `de` for `du`, `que` for
@@ -97,6 +105,8 @@ export const contextRules = (language: Language): ContextRules => {
   const cached = rulesByLanguage.get(language);
   if (cached !== undefined) return cached;
   const { context } = language;
+  const possessives = new Set(context.possessives.map(lookupKey));
+  const possessiveEndings = context.possessiveEndings.map(lookupKey);
   const rules: ContextRules = {
     reflexive: context.reflexive,
     reflexives:
@@ -144,6 +154,14 @@ export const contextRules = (language: Language): ContextRules => {
     conjunctions: new Set(context.clauseConjunctions),
     abbreviationLeads: new Set(context.abbreviationLeads),
     reflexiveParticles: new Set(context.reflexiveParticles),
+    phrasalParticles: new Set(context.phrasalParticles.map(lookupKey)),
+    possessivePlaceholders: new Set(
+      context.possessivePlaceholders.map(lookupKey),
+    ),
+    isPossessive: (key) =>
+      possessives.has(key) ||
+      possessiveEndings.some((ending) => key.endsWith(ending)),
+    noVerbAfter: new Set(context.noVerbAfter.map(lookupKey)),
     contracted: contractedForms(context.contractions),
     elision: language.elision,
   };

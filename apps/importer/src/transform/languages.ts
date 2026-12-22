@@ -43,6 +43,8 @@ export type LanguageRules = {
   readonly standardPronNotes: ReadonlyArray<string>;
   /** `import.firstIpa`: only the first phonemic pronunciation, and its `alsoReplacing` versions. */
   readonly firstIpa?: Language["import"]["firstIpa"];
+  /** `import.ipaAccents`: the first phonemic pronunciation of each accent, by its tags. */
+  readonly ipaAccents?: ReadonlyArray<ReadonlyArray<string>>;
   /**
    * Letters that running text may write as another letter (`ё` as `е`), as
    * `[letter, plain]` pairs. Every form with `letter` is also indexed with

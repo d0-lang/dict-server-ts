@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { NodeRuntime, NodeServices } from "@effect/platform-node";
 import {
+  type Language,
   languageCodes,
   pairSourceFile,
   readLanguage,
@@ -53,7 +54,7 @@ const supplements = Command.make(
  * second Wiktionary pair) fails, rather than a release leaving it out.
  */
 const otherPairs = (lang: string) =>
-  Object.entries(readLanguage(lang).pairs).map(([target, pair]) => {
+  otherTargets(readLanguage(lang)).map(({ target, pair }) => {
     const file = pairSourceFile(pair.source);
     if (file === undefined) {
       throw new Error(
@@ -62,6 +63,12 @@ const otherPairs = (lang: string) =>
     }
     return { target, file };
   });
+
+/** `pairs` without the record's own pair, which its settings may be under (`[pairs.en]` of English). */
+const otherTargets = (language: Language) =>
+  Object.entries(language.pairs)
+    .filter(([target]) => target !== language.target)
+    .map(([target, pair]) => ({ target, pair }));
 
 const pairs = Command.make(
   "pairs",
