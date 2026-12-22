@@ -7,11 +7,11 @@
 # VERB, as Wiktionary files them: the line then replaces its entries, one for
 # each verb the ending is short for.
 's	PART	shows who or what something belongs to: my friend's car (the car of my friend)
-'s	VERB	is or has, written short: John's here (John is here), she's gone (she has gone)
-'ll	VERB	will, written short: John'll come (John will come)
-'d	VERB	would or had, written short: who'd do that (who would do that), they'd left (they had left)
-'ve	VERB	have, written short: they've gone (they have gone)
-'re	VERB	are, written short: they're here (they are here)
+'s	VERB	is or has, written short: John's here (John is here), she's gone (she has gone) → is, has
+'ll	VERB	will, written short: John'll come (John will come) → will
+'d	VERB	would or had, written short: who'd do that (who would do that), they'd left (they had left) → would, had
+'ve	VERB	have, written short: they've gone (they have gone) → have
+'re	VERB	are, written short: they're here (they are here) → are
 
 ## be, have, do
 # Wiktionary has these as verbs, which stay below. The lines say what the form
@@ -45,17 +45,17 @@ must	AUX	it is necessary to: you must stop at a red light | it is almost certain
 
 ## Articles and words that point at something
 a	DET	one, when it isn't known or doesn't matter which one: I saw a dog, a cup of tea | any, every: a cat has four legs | for each, in each: twice a day, two dollars a kilo
-an	DET	form of a before a vowel sound: one, when it isn't known or doesn't matter which one: an apple, an hour | for each, in each: ten dollars an hour
+an	DET	form of a, used before vowel sounds: one, when it isn't known or doesn't matter which one: an apple, an hour → a | for each, in each: ten dollars an hour
 the	DET	used before somebody or something that is known, was just mentioned, or is the only one: the sun, close the door | with an adjective, all people like that: the rich, the blind | with "more", "better" and the like, twice: as one thing changes, so does the other: the more you read, the more you learn | one of a kind of thing, for all of them: the whale is a mammal
 this	DET	used before somebody or something close, or being talked about now: this book, this idea | the present one: this week, this morning | in a story, one not mentioned before: then this man comes in
 this	PRON	somebody or something close, happening now, or being talked about: this is my brother, listen to this
 that	DET	used before somebody or something farther away, or already mentioned: that house over there, that day
 that	PRON	somebody or something farther away, or already mentioned: that is my house, who told you that? | which or who, adding which one is meant: the book that I read, the man that called
 that	SCONJ	joins what is said, thought or felt to the rest: I know that he left, I'm glad that you came | after "so" or "such", for the result: so cold that the river froze
-these	DET	more than one of this: used before people or things close, or being talked about: these shoes, these days (now, at the present time)
-these	PRON	more than one of this: people or things close, or being talked about: these are mine
-those	DET	more than one of that: used before people or things farther away, or already mentioned: those trees, in those days (at that time)
-those	PRON	more than one of that: people or things farther away, or already mentioned: those are mine | the people or things described next: those who came early
+these	DET	more than one of this: used before people or things close, or being talked about: these shoes, these days (now, at the present time) → this
+these	PRON	more than one of this: people or things close, or being talked about: these are mine → this
+those	DET	more than one of that: used before people or things farther away, or already mentioned: those trees, in those days (at that time) → that
+those	PRON	more than one of that: people or things farther away, or already mentioned: those are mine → that | the people or things described next: those who came early
 
 ## Pronouns
 I	PRON	the person speaking or writing: I live here
@@ -93,7 +93,7 @@ themselves	PRON	the people, animals or things already mentioned, when the same o
 
 ## Question words
 who	PRON	asks which person or people: who is that? | adds which person is meant, or more about them: the man who called, my sister, who lives in Spain
-whom	PRON	form of who, in formal English: which person: to whom did you speak?, the man whom I met
+whom	PRON	form of who, in formal English: which person: to whom did you speak?, the man whom I met → who
 whose	DET	asks who something belongs to: whose bag is this? | of whom, of which: a girl whose father is a doctor
 what	PRON	asks for something not known: what is that?, what did he say? | the thing or things that: I know what you want
 what	DET	asks which one or which kind: what time is it?, what colour is it? | makes a feeling stronger: what a day!, what beautiful flowers!
