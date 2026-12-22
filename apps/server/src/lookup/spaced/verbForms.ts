@@ -15,7 +15,8 @@ import type { Sentence } from "./sentence.ts";
 /**
  * `verbForm` cards (`languages/<lang>/constructions.toml`): what a grammar
  * word means before a form of a verb. A click on `is` in `is she sleeping`
- * shows `be + -ing` first, with `is` and `sleeping` underlined; a click on
+ * shows `be + -ing` first, with `is` and `sleeping` underlined (last on
+ * `isn't` and `he's`, whose own entry says what they are short for); a click on
  * `sleeping` doesn't, as the verb is what its reader asks for.
  */
 
@@ -25,6 +26,7 @@ type PreparedCard = {
   readonly words: ReadonlyMap<string, string>;
   readonly between: ReadonlySet<string>;
   readonly subjects: ReadonlySet<string>;
+  readonly short: ReadonlySet<string>;
   readonly withSubject: ReadonlySet<string>;
   readonly questionWords: ReadonlySet<string>;
   readonly questionSubjects: ReadonlySet<string>;
@@ -43,14 +45,15 @@ const prepare = (
   (file?.verbForm ?? []).map((card) => ({
     card,
     words: new Map(
-      card.word.flatMap(({ words, withSubject }) =>
-        [...words, ...withSubject].map(
+      card.word.flatMap(({ words, short, withSubject }) =>
+        [...words, ...short, ...withSubject].map(
           (word) => [lookupKey(word), verbFormKey(card, words)] as const,
         ),
       ),
     ),
     between: keySet(card.between),
     subjects: keySet(card.subjects),
+    short: keySet(card.word.flatMap((word) => word.short)),
     withSubject: keySet(card.word.flatMap((word) => word.withSubject)),
     questionWords: keySet(card.questionWords),
     questionSubjects: keySet(card.questionSubjects),
@@ -156,6 +159,10 @@ export const verbFormHits = (s: Sentence): ReadonlyArray<ContextHit> => {
       return cardEntryIds(db, lookupKey(key)).map((id) => ({
         id,
         tokens: [from, verb],
+        ...(prepared.short.has(tokens[from]!.key) ||
+        prepared.withSubject.has(tokens[from]!.key)
+          ? { after: true }
+          : {}),
       }));
     }
   }

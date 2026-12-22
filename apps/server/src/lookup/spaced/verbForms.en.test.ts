@@ -28,17 +28,11 @@ describe("English be + -ing", () => {
     assert.match(gloss("was", "He was waiting.")!, /at the time/);
     assert.match(gloss("been", "I have been waiting.")!, /started earlier/);
     assert.match(gloss("be", "He must be sleeping.")!, /^for something going/);
-    assert.match(gloss("He's", "He's sleeping.")!, /^for what is going on/);
-    assert.match(gloss("He’s", "He’s sleeping.")!, /^for what is going on/);
   });
 
   it("reaches over not, adverbs and a question's subject", () => {
     assert.deepStrictEqual(match("is", "He is not really sleeping."), [
       "is",
-      "sleeping",
-    ]);
-    assert.deepStrictEqual(match("isn't", "Isn't he sleeping?"), [
-      "Isn't",
       "sleeping",
     ]);
     assert.deepStrictEqual(match("is", "Why is the old man waiting there?"), [
@@ -47,11 +41,26 @@ describe("English be + -ing", () => {
     ]);
   });
 
-  it("takes the verb right after who, or a subject written with be", () => {
+  it("comes after what a short form is short for", () => {
+    for (const [word, context] of [
+      ["He's", "He's sleeping."],
+      ["He’s", "He’s sleeping."],
+      ["He's", "He's sleeping?"],
+      ["Isn't", "Isn't he sleeping?"],
+    ] as const) {
+      const own = word === "Isn't" ? "isn't" : "he's";
+      assert.deepStrictEqual(
+        lemmas(englishCards, "en_en", word, context),
+        [own, "be + -ing"],
+        context,
+      );
+    }
+  });
+
+  it("takes the verb right after who", () => {
     assert.deepStrictEqual(match("is", "Who is waiting there?"), [
       "is waiting",
     ]);
-    assert.deepStrictEqual(match("He's", "He's sleeping?"), ["He's sleeping"]);
   });
 
   it("doesn't take an adjective, a noun or the verb itself", () => {

@@ -51,12 +51,14 @@ except = [
 notBeforeToVerb = ["going"]
 
 [[verbForm.word]]
-words = ["is", "am", "are", "isn't", "aren't", "ain't"]
+words = ["is", "am", "are"]
+short = ["isn't", "aren't", "ain't"]
 withSubject = ["i'm", "you're", "we're", "they're", "he's", "she's", "it's", "that's", "who's", "what's"]
 gloss = "for what is going on now or is planned: she is sleeping, we are leaving tomorrow"
 
 [[verbForm.word]]
-words = ["was", "were", "wasn't", "weren't"]
+words = ["was", "were"]
+short = ["wasn't", "weren't"]
 gloss = "for what was going on at the time: she was reading when I came in"
 
 [[verbForm.word]]

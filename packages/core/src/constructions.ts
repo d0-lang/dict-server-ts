@@ -106,12 +106,15 @@ const VerbFormCard = Schema.Struct({
   /** How the verb's form ends (`ing`). */
   ending: Text,
   /**
-   * The words that take the verb, with what they mean before it; `withSubject`
-   * are those written onto their subject (`he's`).
+   * The words that take the verb, with what they mean before it; `short`
+   * are those written onto another word (`isn't`), `withSubject` onto their
+   * subject (`he's`). On both the card comes after the word's own entries,
+   * which say what it is short for.
    */
   word: Schema.Array(
     Schema.Struct({
       words: Words,
+      short: orDefault(Schema.Array(Text), []),
       withSubject: orDefault(Schema.Array(Text), []),
       gloss: Text,
     }),
