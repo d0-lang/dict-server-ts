@@ -31,7 +31,7 @@ before = [
   [
     # As good a reading as the definite form Wiktionary lists, and it says
     # what the first letters are.
-    { text = "ال", shows = "اَلْ", share = 1.01, hosts = ["NOUN", "ADJ", "NUM"] },
+    { text = "ال", shows = "اَلْ", pos = "DET", share = 1.01, hosts = ["NOUN", "ADJ", "NUM"] },
   ],
 ]
 after = [

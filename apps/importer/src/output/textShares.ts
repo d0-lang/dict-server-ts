@@ -9,7 +9,15 @@ const UNSEEN = 0.02;
 /** And for one it does not have: rarer than the count of its spelling says. */
 const ABSENT = 0.05;
 
-const CONTENT: ReadonlySet<string> = new Set(["NOUN", "ADJ", "VERB"]);
+const CONTENT: ReadonlySet<string> = new Set(["NOUN", "ADJ", "VERB", "PROPN"]);
+
+/**
+ * What puts a line before the other words of its spelling, as many times as
+ * common as the commonest: twice, and lookups count a name for a twentieth
+ * (`NAME_SHARE`).
+ */
+const LINE_FIRST = 2;
+const NAME_FIRST = 40;
 
 type Row = {
   id: number;
@@ -29,11 +37,17 @@ type Row = {
  * adverb all of it. A grammar line it doesn't have (`لَهُ` "to him", two words there) takes
  * its spelling's whole count, unless another line spelled so is there
  * (`لٰكِنْ` "but" before `لَكُنَّ` "to you").
+ *
+ * `first` are the lines in place of Wiktionary's noun, verb, adjective or
+ * name: each is there because the spelling is mostly that word (`أَقَلّ`
+ * "less", not `أَقُلْ` "I say"; `الْمَغْرِب` "Morocco", not "the sunset"), so
+ * it counts for more than any other word spelled so.
  */
 export const addTextShares = (
   sqlite: Database,
   shares: CamelShares,
   { counts, tokens }: WordCounts,
+  first: ReadonlySet<string> = new Set(),
 ): void => {
   const update = sqlite.prepare<void, [number, number]>(
     "UPDATE entries SET frequency = ? WHERE id = ?",
@@ -58,14 +72,6 @@ export const addTextShares = (
     (row.pos === "ADV" && !listed.has(lookupKey(row.lemma)));
   const frequencyOf = (row: Row): number => {
     const share = shares.get(row.id);
-    // A line in place of Wiktionary's noun, verb or adjective is there because
-    // the spelling is mostly that word (`أَقَلّ` "less", not `أَقُلْ` "I say").
-    if (isLine(row) && CONTENT.has(row.pos)) {
-      return Math.max(
-        (share ?? 0) * tokens,
-        counts.get(lookupKey(row.lemma)) ?? 0,
-      );
-    }
     if (share !== undefined && share > 0) return share * tokens;
     if (isLine(row)) {
       const key = lookupKey(row.lemma);
@@ -74,7 +80,23 @@ export const addTextShares = (
     if (share === 0) return row.frequency * UNSEEN;
     return kept(row) ? row.frequency : row.frequency * ABSENT;
   };
+  const isFirst = (row: Row) =>
+    isLine(row) && CONTENT.has(row.pos) && first.has(row.lemma);
+  const commonest = sqlite.query<{ most: number | null }, [string, number]>(
+    `SELECT MAX(e.frequency) AS most FROM forms f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ? AND e.id <> ?`,
+  );
   sqlite.transaction(() => {
     for (const row of rows) update.run(Math.round(frequencyOf(row)), row.id);
+    for (const row of rows.filter(isFirst)) {
+      const most = commonest.get(lookupKey(row.lemma), row.id)?.most ?? 0;
+      update.run(
+        Math.max(
+          Math.round(frequencyOf(row)),
+          most * (row.pos === "PROPN" ? NAME_FIRST : LINE_FIRST),
+        ),
+        row.id,
+      );
+    }
   })();
 };

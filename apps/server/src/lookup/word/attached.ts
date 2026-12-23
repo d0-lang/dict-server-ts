@@ -15,7 +15,7 @@ import { surfaceSlices } from "./compounds/lookup.ts";
 /** A reading this many times rarer than the first isn't shown. */
 const SHOWN_WITHIN = 200;
 
-/** What a word read whole counts for where a split of the same word wins (`rarelyWhole`). */
+/** What a word counts for where another reading of the same word wins (`rarelyWhole`, a verb with an article). */
 const RARELY_WHOLE = 0.01;
 
 type Weighed = ReturnType<typeof weighedEntries>[number];
@@ -151,22 +151,51 @@ export const attachedResult = (
       )
       .sort((a, b) => b.weight - a.weight);
   };
+  // Words with an article (`الخارج` "the outside") that has a word to go on.
+  const articled = new Set(
+    splits.flatMap(({ split, words }) => {
+      const article = split.before.at(-1);
+      return article?.affix.pos === "DET" && words.length > 0
+        ? [article.text + split.host]
+        : [];
+    }),
+  );
+  /** A verb has no article: the word is its participle, which has an entry (`خَارِج`, not "to go out"). */
+  const withoutVerbs = (
+    words: ReadonlyArray<Weighed>,
+    host: string,
+  ): ReadonlyArray<Weighed> =>
+    articled.has(host)
+      ? words
+          .map((word) =>
+            word.entry.pos === "VERB"
+              ? { ...word, weight: word.weight * RARELY_WHOLE }
+              : word,
+          )
+          .sort((a, b) => b.weight - a.weight)
+      : words;
   const readings = splits.flatMap(({ split, words }) => {
     const reading = readingOf(
-      split.after === undefined ? withoutAfter(words, split.before) : words,
+      withoutVerbs(
+        split.after === undefined ? withoutAfter(words, split.before) : words,
+        split.host,
+      ),
       split,
     );
     return reading === undefined ? [] : [reading];
   });
   if (readings.length === 0) return undefined;
   const own = readingOf(
-    withoutAfter(
-      weighedEntries(db, word).filter(
-        ({ entry }) =>
-          !attached.splits.includes(entry.pos) ||
-          lookupKey(entry.lemma) === key,
+    withoutVerbs(
+      withoutAfter(
+        weighedEntries(db, word).filter(
+          ({ entry }) =>
+            !attached.splits.includes(entry.pos) ||
+            lookupKey(entry.lemma) === key,
+        ),
+        [],
       ),
-      [],
+      key,
     ),
   );
   settleListed(readings);

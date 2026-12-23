@@ -1,7 +1,7 @@
 import { parseFeatures } from "@dict/core/features";
 import { withArticle } from "@dict/core/headword";
 import { lookupKey, withoutStress } from "@dict/core/lookupKey";
-import { FormSource } from "@dict/core/schema";
+import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import {
   isDegreeGloss,
   isMadeFromGloss,
@@ -355,7 +355,8 @@ export const copyDerivedMeanings = ({
     const spelled =
       own.length > 0 ? own : reflexiveOf.all(word, FormSource.Inflection);
     // Of the words spelled alike, those the sense writes with their marks
-    // (`عَلَّمَ` "to teach", not `عَلِمَ` "to know").
+    // (`عَلَّمَ` "to teach", not `عَلِمَ` "to know"). Capitals don't
+    // count: the abbreviation of "South" is the direction, not the surname.
     const meant =
       of === undefined
         ? []
@@ -363,7 +364,9 @@ export const copyDerivedMeanings = ({
             const { lemma } = headOf.get(id)!;
             return (
               id !== of.id &&
-              rewriteName(of.gloss, lemma, lemma, (word) => word) !== undefined
+              rewriteName(of.gloss, lemma, lemma, (word) =>
+                word.toLowerCase(),
+              ) !== undefined
             );
           });
     const all =
@@ -372,7 +375,15 @@ export const copyDerivedMeanings = ({
       return follow(linkTargets.all(word).map((row) => row.lemma));
     }
     const samePos = all.filter((e) => e.source_pos === sourcePos);
-    const otherPos = all.filter((e) => e.source_pos !== sourcePos);
+    // A grammar line says what a word does, not what it means: its text is
+    // no meaning of the noun made from a verb spelled alike.
+    const others = all.filter(
+      (e) => e.source_pos !== sourcePos && e.source_pos !== GRAMMAR_SOURCE_POS,
+    );
+    const otherPos =
+      others.length > 0
+        ? others
+        : all.filter((e) => e.source_pos !== sourcePos);
     const links = [...samePos, ...otherPos].map((entry) => linkOf(entry.id));
     for (const group of [samePos, otherPos]) {
       const from: Array<number> = [];

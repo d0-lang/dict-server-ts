@@ -412,17 +412,20 @@ const byCommonness = (
   key: string,
   rows: ReadonlyArray<RankedRow>,
 ): ReadonlyArray<RankedRow> => {
-  // One letter is only ever written onto a word: its affix is what it is.
+  // One letter is only ever written onto a word: its affix is what it is,
+  // unless the grammar file has the letter by itself (`م` "AD").
   const last = (row: RankedRow) =>
-    isAffixRow(row)
-      ? key.length === 1
-        ? -1
-        : 2
-      : isLetterRow(row)
-        ? 2
-        : row.lemma.includes(" ")
-          ? 1
-          : 0;
+    key.length === 1 && row.line === 1 && !isAffixRow(row)
+      ? -2
+      : isAffixRow(row)
+        ? key.length === 1
+          ? -1
+          : 2
+        : isLetterRow(row)
+          ? 2
+          : row.lemma.includes(" ")
+            ? 1
+            : 0;
   return rows
     .map((row, i) => ({ row, i }))
     .sort(
