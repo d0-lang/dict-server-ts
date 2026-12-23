@@ -83,6 +83,16 @@ describe("words written onto a word", () => {
 });
 
 describe("the most common word first", () => {
+  it("never reads a word with an article as a verb first", () => {
+    assert.strictEqual(read("الخارج").entries[0], "خَارِج NOUN");
+    assert.strictEqual(read("والخارج").entries[0], "خَارِج NOUN");
+    assert.strictEqual(read("خارج").entries[0], "خَرَجَ VERB");
+  });
+
+  it("reads a letter by itself as the grammar file's word, not a prefix", () => {
+    assert.strictEqual(read("م").entries[0], "م NOUN");
+  });
+
   it("puts a form of a common word before a rare word spelled so", () => {
     assert.deepStrictEqual(read("كبيرة").entries, [
       "كَبِير ADJ",

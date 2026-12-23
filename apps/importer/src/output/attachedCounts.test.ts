@@ -129,4 +129,28 @@ describe("addCamelMorph", () => {
     assert.strictEqual(count("عَلَم"), 250);
     assert.strictEqual(count("إِثَارَة"), 20);
   });
+
+  it("puts a grammar line in place of a word first, not one that adds to it", () => {
+    const store = storeOf([
+      entry("مَغْرِب", "NOUN", "sunset", ["المغرب"]),
+      { ...entry("الْمَغْرِب", "PROPN", "Morocco"), sourcePos: "grammar" },
+      { ...entry("مُغَرِّب", "NOUN", "added"), sourcePos: "grammar" },
+    ]);
+    store.sqlite.run("UPDATE entries SET frequency = 100");
+    addTextShares(
+      store.sqlite,
+      new Map([[1, 0.5]]),
+      { counts: new Map([["المغرب", 10]]), tokens: 1000 },
+      new Set(["الْمَغْرِب"]),
+    );
+    assert.deepStrictEqual(
+      store.sqlite
+        .query<{ frequency: number }, []>(
+          "SELECT frequency FROM entries ORDER BY id",
+        )
+        .all()
+        .map(({ frequency }) => frequency),
+      [500, 20000, 0],
+    );
+  });
 });
