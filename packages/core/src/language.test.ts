@@ -21,6 +21,7 @@ describe("language records", () => {
   it("reads every language.toml", () => {
     const codes = languageCodes();
     assert.deepStrictEqual(codes, [
+      "ar",
       "de",
       "en",
       "es",
@@ -139,7 +140,7 @@ describe("language records", () => {
   it("names the file and the known codes when a record is missing", () => {
     assert.throws(
       () => readLanguage("xx"),
-      /known: de, en, es, fr, it, ja, ko, lv, pl, ru/,
+      /known: ar, de, en, es, fr, it, ja, ko, lv, pl, ru/,
     );
   });
 

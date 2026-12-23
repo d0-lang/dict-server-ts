@@ -136,9 +136,9 @@ export type LanguageRules = {
   readonly supplements?: ReadonlyArray<Supplement>;
   /** How many times as common a word must be to rank before a word spelled as the form (`moreCommonThanSpelled`). */
   readonly moreCommonThanSpelled?: number;
-  /** Lookups order a form's words by how common they are (`mostCommonFirst`). */
   /** "verbal noun of X" after the word's meanings (`import.meaningsFirst`). */
   readonly meaningsFirst?: boolean;
+  /** Lookups order a form's words by how common they are (`mostCommonFirst`). */
   readonly mostCommonFirst?: boolean;
   /** Words written onto others (`attached`): the word counts are split by it. */
   readonly attached?: Language["attached"];

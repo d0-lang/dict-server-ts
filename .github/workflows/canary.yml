@@ -7,7 +7,7 @@
 # file in that snapshot yet; the next run filters the same dump again for just those
 # languages and adds their files to it, so they can be pinned too. A snapshot also stores the
 # supplements languages read besides Wiktionary (EDRDG's JMdict, for Japanese, NIKL's Basic
-# Korean Dictionary, for Korean, Tēzaurs' word forms, for Latvian, the Simple English
+# Korean Dictionary, for Korean, Tēzaurs' word forms, for Latvian, Camel Morph, for Arabic, the Simple English
 # Wiktionary, for English, and FrequencyWords' word
 # counts, for the languages that name them), downloaded when it is stored, or added to a
 # stored snapshot that lacks them.
@@ -38,6 +38,8 @@ env:
   KRDICT_PAGE: https://krdict.korean.go.kr/download/downloadPopup
   # Pinned to a commit, so a file stored from it is the same in every snapshot.
   FREQUENCY_WORDS_URL: https://raw.githubusercontent.com/hermitdave/FrequencyWords/525f9b560de45753a5ea01069454e72e9aa541c6/content/2018
+  # Camel Morph's MSA database v1.0, pinned to a commit; stored gzipped.
+  CAMEL_MORPH_URL: https://raw.githubusercontent.com/CAMeL-Lab/camel_morph/aaa39653c2a53ebacf087f0b98e7f7cfb55cca81/official_releases/lrec-coling2024_release/databases/camel-morph-msa/camel_morph_msa_v1.0.db
   # Tēzaurs' word forms, pinned to an edition (Summer 2026): a newer one is a new URL.
   TEZAURS_URL: https://repository.clarin.lv/repository/xmlui/bitstream/handle/20.500.12574/160/tezaurs_2026_3_wordforms_tei.xml.zip
   # Tēzaurs' dictionary, the same edition: lv_lv's entries.
@@ -61,6 +63,7 @@ jobs:
       tezaurs_missing: ${{ steps.dump.outputs.tezaurs_missing }}
       tezaurs_dictionary_missing: ${{ steps.dump.outputs.tezaurs_dictionary_missing }}
       simple_missing: ${{ steps.dump.outputs.simple_missing }}
+      camel_missing: ${{ steps.dump.outputs.camel_missing }}
       counts_missing: ${{ steps.dump.outputs.counts_missing }}
       run: ${{ steps.dump.outputs.run }}
       languages: ${{ steps.languages.outputs.languages }}
@@ -100,6 +103,7 @@ jobs:
           tezaurs_missing=true
           tezaurs_dictionary_missing=true
           simple_missing=true
+          camel_missing=true
           counts_missing=$COUNTS
           if release=$(gh release view "$snapshot" --repo "$GITHUB_REPOSITORY" --json body,assets 2>/dev/null); then
             if ! printf '%s' "$release" | jq -r .body | grep -qF "$etag"; then
@@ -131,11 +135,14 @@ jobs:
             if jq -e 'index("simplewiktionary.jsonl.gz")' <<< "$listed" > /dev/null && jq -e 'index("simplewiktionary.jsonl.gz")' <<< "$assets" > /dev/null; then
               simple_missing=false
             fi
+            if jq -e 'index("camel_morph_msa_v1.0.db.gz")' <<< "$listed" > /dev/null && jq -e 'index("camel_morph_msa_v1.0.db.gz")' <<< "$assets" > /dev/null; then
+              camel_missing=false
+            fi
             counts_missing=$(jq -nc --argjson want "$COUNTS" --argjson listed "$listed" --argjson assets "$assets" \
               '$want - ($listed - ($listed - $assets))')
           fi
           run=true
-          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$krdict_missing" = false ] && [ "$tezaurs_missing" = false ] && [ "$tezaurs_dictionary_missing" = false ] && [ "$simple_missing" = false ] && [ "$counts_missing" = "[]" ] && [ "$COMPARE" != true ]; then run=false; fi
+          if [ "$stored" = true ] && [ "$missing" = "[]" ] && [ "$jmdict_missing" = false ] && [ "$krdict_missing" = false ] && [ "$tezaurs_missing" = false ] && [ "$tezaurs_dictionary_missing" = false ] && [ "$simple_missing" = false ] && [ "$camel_missing" = false ] && [ "$counts_missing" = "[]" ] && [ "$COMPARE" != true ]; then run=false; fi
           {
             echo "snapshot=$snapshot"
             echo "etag=$etag"
@@ -147,17 +154,18 @@ jobs:
             echo "tezaurs_missing=$tezaurs_missing"
             echo "tezaurs_dictionary_missing=$tezaurs_dictionary_missing"
             echo "simple_missing=$simple_missing"
+            echo "camel_missing=$camel_missing"
             echo "counts_missing=$counts_missing"
             echo "run=$run"
           } >> "$GITHUB_OUTPUT"
-          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, KRDict missing: $krdict_missing, Tēzaurs missing: $tezaurs_missing, Tēzaurs dictionary missing: $tezaurs_dictionary_missing, Simple Wiktionary missing: $simple_missing, word counts missing: $counts_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
+          echo "$snapshot, ETag $etag, stored: $stored, missing: $missing, JMdict missing: $jmdict_missing, KRDict missing: $krdict_missing, Tēzaurs missing: $tezaurs_missing, Tēzaurs dictionary missing: $tezaurs_dictionary_missing, Simple Wiktionary missing: $simple_missing, Camel Morph missing: $camel_missing, word counts missing: $counts_missing, run: $run" >> "$GITHUB_STEP_SUMMARY"
 
   # Downloads the dump once, keeps each language's lines and stores them as the snapshot, with
   # the supplements, or adds the languages or the supplements it lacks to a snapshot already
   # stored from the same dump.
   snapshot:
     needs: check
-    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true' || needs.check.outputs.krdict_missing == 'true' || needs.check.outputs.tezaurs_missing == 'true' || needs.check.outputs.tezaurs_dictionary_missing == 'true' || needs.check.outputs.simple_missing == 'true' || needs.check.outputs.counts_missing != '[]')
+    if: needs.check.outputs.run == 'true' && (needs.check.outputs.missing != '[]' || needs.check.outputs.jmdict_missing == 'true' || needs.check.outputs.krdict_missing == 'true' || needs.check.outputs.tezaurs_missing == 'true' || needs.check.outputs.tezaurs_dictionary_missing == 'true' || needs.check.outputs.simple_missing == 'true' || needs.check.outputs.camel_missing == 'true' || needs.check.outputs.counts_missing != '[]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -172,6 +180,7 @@ jobs:
       TEZAURS_MISSING: ${{ needs.check.outputs.tezaurs_missing }}
       TEZAURS_DICTIONARY_MISSING: ${{ needs.check.outputs.tezaurs_dictionary_missing }}
       SIMPLE_MISSING: ${{ needs.check.outputs.simple_missing }}
+      CAMEL_MISSING: ${{ needs.check.outputs.camel_missing }}
       COUNTS_MISSING: ${{ needs.check.outputs.counts_missing }}
     steps:
       - uses: actions/checkout@v4
@@ -298,6 +307,27 @@ jobs:
             exit 1
           fi
           echo "- Simple English Wiktionary (\`simplewiktionary.jsonl.gz\`): wiktextract's extract of the [Simple English Wiktionary](https://simple.wiktionary.org/), by its contributors, from $SIMPLE_WIKTIONARY_URL, under CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0/))" >> "$RUNNER_TEMP/supplements.md"
+      # As JMdict: without it only Arabic fails to import.
+      - name: Download Camel Morph
+        if: env.CAMEL_MISSING == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/snapshot"
+          plain="$RUNNER_TEMP/camel_morph.db"
+          if ! curl -fL --retry 5 --retry-all-errors -o "$plain" "$CAMEL_MORPH_URL"; then
+            rm -f "$plain"
+            echo "::error::could not download $CAMEL_MORPH_URL"
+            exit 1
+          fi
+          # A file without stems is no database (the import checks it too).
+          if ! grep -q '^###STEMS###' "$plain"; then
+            rm -f "$plain"
+            echo "::error::$CAMEL_MORPH_URL has no stems"
+            exit 1
+          fi
+          gzip -9nc "$plain" > "$RUNNER_TEMP/snapshot/camel_morph_msa_v1.0.db.gz"
+          rm -f "$plain"
+          echo "- Camel Morph MSA (\`camel_morph_msa_v1.0.db.gz\`): the Modern Standard Arabic database v1.0 of [Camel Morph](https://github.com/CAMeL-Lab/camel_morph), © 2024 by New York University Abu Dhabi, from $CAMEL_MORPH_URL, gzipped, under CC BY 4.0 ([licence](https://creativecommons.org/licenses/by/4.0/), as its README states)" >> "$RUNNER_TEMP/supplements.md"
       # As JMdict: without them only the languages that read them fail to import.
       - name: Download word counts
         if: env.COUNTS_MISSING != '[]'
@@ -407,7 +437,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/new" stats
           # The language's file, and its supplements' (JMdict_e.gz for Japanese,
           # krdict.zip for Korean, tezaurs_wordforms_tei.xml.zip for Latvian,
-          # simplewiktionary.jsonl.gz for English,
+          # simplewiktionary.jsonl.gz for English, camel_morph_msa_v1.0.db.gz for Arabic,
           # FrequencyWords-<lang>.txt.gz for word counts).
           patterns=(--pattern "$LANG_CODE.jsonl.gz" --pattern SHA256SUMS)
           for file in $(bun run --silent dumps supplements "$LANG_CODE"); do patterns+=(--pattern "$file"); done
@@ -419,6 +449,7 @@ jobs:
           if [ -f "$RUNNER_TEMP/new/krdict.zip" ]; then supplements+=(--krdict "$RUNNER_TEMP/new/krdict.zip"); fi
           if [ -f "$RUNNER_TEMP/new/tezaurs_wordforms_tei.xml.zip" ]; then supplements+=(--tezaurs "$RUNNER_TEMP/new/tezaurs_wordforms_tei.xml.zip"); fi
           if [ -f "$RUNNER_TEMP/new/simplewiktionary.jsonl.gz" ]; then supplements+=(--simplewiktionary "$RUNNER_TEMP/new/simplewiktionary.jsonl.gz"); fi
+          if [ -f "$RUNNER_TEMP/new/camel_morph_msa_v1.0.db.gz" ]; then supplements+=(--camelmorph "$RUNNER_TEMP/new/camel_morph_msa_v1.0.db.gz"); fi
           counts="FrequencyWords-$LANG_CODE.txt.gz"
           if [ -f "$RUNNER_TEMP/new/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/new/$counts"); fi
           bun run --silent import --lang "$LANG_CODE" --input "$RUNNER_TEMP/new/$LANG_CODE.jsonl.gz" \
@@ -446,6 +477,8 @@ jobs:
           elif [ -f "$RUNNER_TEMP/new/tezaurs_wordforms_tei.xml.zip" ]; then supplements+=(--tezaurs "$RUNNER_TEMP/new/tezaurs_wordforms_tei.xml.zip"); fi
           if [ -f "$RUNNER_TEMP/old/simplewiktionary.jsonl.gz" ]; then supplements+=(--simplewiktionary "$RUNNER_TEMP/old/simplewiktionary.jsonl.gz")
           elif [ -f "$RUNNER_TEMP/new/simplewiktionary.jsonl.gz" ]; then supplements+=(--simplewiktionary "$RUNNER_TEMP/new/simplewiktionary.jsonl.gz"); fi
+          if [ -f "$RUNNER_TEMP/old/camel_morph_msa_v1.0.db.gz" ]; then supplements+=(--camelmorph "$RUNNER_TEMP/old/camel_morph_msa_v1.0.db.gz")
+          elif [ -f "$RUNNER_TEMP/new/camel_morph_msa_v1.0.db.gz" ]; then supplements+=(--camelmorph "$RUNNER_TEMP/new/camel_morph_msa_v1.0.db.gz"); fi
           counts="FrequencyWords-$LANG_CODE.txt.gz"
           if [ -f "$RUNNER_TEMP/old/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/old/$counts")
           elif [ -f "$RUNNER_TEMP/new/$counts" ]; then supplements+=(--frequency "$RUNNER_TEMP/new/$counts"); fi

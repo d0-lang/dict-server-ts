@@ -5,6 +5,7 @@ import {
   type Supplement,
 } from "@dict/core/language";
 import {
+  CAMEL_MORPH,
   FREQUENCY_WORDS,
   JMDICT,
   KRDICT,
@@ -35,6 +36,10 @@ describe("supplement sources", () => {
     assert.deepStrictEqual([...(JMDICT.languages ?? [])], pairs("jmdict"));
     assert.deepStrictEqual([...(KRDICT.languages ?? [])], pairs("krdict"));
     assert.deepStrictEqual([...(TEZAURS.languages ?? [])], pairs("tezaurs"));
+    assert.deepStrictEqual(
+      [...(CAMEL_MORPH.languages ?? [])],
+      pairs("camelmorph"),
+    );
     assert.deepStrictEqual(
       [...(SIMPLE_WIKTIONARY.languages ?? [])],
       pairs("simplewiktionary"),

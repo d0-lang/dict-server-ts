@@ -30,11 +30,11 @@
 اَلْ	DET	makes the noun definite: the. An adjective after a noun with it takes it too (البيت الكبير, the big house) | something in general, where English says nothing (الحياة جميلة, life is beautiful)
 
 ## Pronouns written onto the end of a word
-ـهُ	DET	whose it is: his, its (بيته, his house)
+ـهُ	DET	whose it is: his, its (بيته, his house) | on a noun made from a verb, who does it or whom it is done to: his, him, it (قراءته, reading it; وصوله, his arrival)
 ـهُ	PRON	him, it (رأيته, I saw him) | after إِنَّ, أَنَّ, لِأَنَّ, لٰكِنَّ: he, it (لأنه مريض, because he is ill)
-ـهَا	DET	whose it is: her (بيتها, her house) | its, their: things in the plural take the same form as she (الكتب وأسعارها, the books and their prices)
+ـهَا	DET	whose it is: her (بيتها, her house) | its, their: things in the plural take the same form as she (الكتب وأسعارها, the books and their prices) | on a noun made from a verb, who does it or whom it is done to: her, it, them (قراءتها, reading it; وصولها, her arrival)
 ـهَا	PRON	her (رأيتها, I saw her) | it, them: things in the plural take the same form as she | after إِنَّ, أَنَّ, لِأَنَّ, لٰكِنَّ: she, it, they (لأنها مريضة, because she is ill)
-ـهُمْ	DET	whose it is: their (بيتهم, their house)
+ـهُمْ	DET	whose it is: their (بيتهم, their house) | on a noun made from a verb, who does it or whom it is done to: their, them (مساعدتهم, helping them; وصولهم, their arrival)
 ـهُمْ	PRON	them (رأيتهم, I saw them) | after إِنَّ, أَنَّ, لِأَنَّ, لٰكِنَّ: they (لأنهم هنا, because they are here)
 ـهُنَّ	DET	whose it is, of women: their (بيتهن, their house)
 ـهُنَّ	PRON	them, of women (رأيتهن, I saw them) | after إِنَّ, أَنَّ, لِأَنَّ, لٰكِنَّ: they
@@ -48,10 +48,10 @@
 ـكُمَا	PRON	you two (رأيتكما, I saw you two)
 ـكُنَّ	DET	whose it is, to several women: your (بيتكن, your house)
 ـكُنَّ	PRON	you, to several women (رأيتكن, I saw you)
-ـِي	DET	whose it is: my (بيتي, my house)
+ـِي	DET	whose it is: my (بيتي, my house) | on a noun made from a verb, who does it or whom it is done to: my, me (مساعدتي, helping me)
 ـِي	PRON	me (معي, with me) | after إِنَّ, أَنَّ, لِأَنَّ, لٰكِنَّ: I (إني أعرف, I know)
 ـنِي	PRON	me, after a verb (رآني, he saw me) | after إِنَّ, أَنَّ, لِأَنَّ, لٰكِنَّ: I (لأنني مريض, because I am ill)
-ـنَا	DET	whose it is: our (بيتنا, our house)
+ـنَا	DET	whose it is: our (بيتنا, our house) | on a noun made from a verb, who does it or whom it is done to: our, us (مساعدتنا, helping us)
 ـنَا	PRON	us (رآنا, he saw us) | after إِنَّ, أَنَّ, لِأَنَّ, لٰكِنَّ: we (لأننا هنا, because we are here)
 
 ## One letter and a pronoun
@@ -227,6 +227,7 @@
 إِذْ	SCONJ	since, as | at the moment when
 لَوْ	SCONJ	what isn't so, or is unlikely: if (لو كنت مكانك, if I were you)
 لَوْلَا	SCONJ	what stopped it from happening: if it weren't for
+لِمَا	PRON	to what, for what, of what (وفقا لما قاله, according to what he said)
 لَمَّا	SCONJ	when, in the past (لما وصل, when he arrived) | before a verb, it hasn't happened so far: not yet
 لَمَا	PART	after لو, what would not have happened: would not have (لو عرفت لما جئت, if I had known, I wouldn't have come)
 عِنْدَمَا	SCONJ	when (عندما وصل, when he arrived)
@@ -248,7 +249,6 @@
 مِمَّا	PRON	from what, of what (من + ما) | what follows from all of that: which (تأخر القطار مما أغضبه, the train was late, which made him angry) | in comparisons: than what
 عَمَّا	PRON	about what, from what (عن + ما)
 بِمَا	PRON	with what, by what (بـ + ما) | بما أن: since, because | بما في ذلك: including
-لِمَا	PRON	for what, of what (لـ + ما)
 فِيمَ	PRON	asks: in what?
 مِمَّنْ	PRON	from whom, of those who (من + من)
 
@@ -257,13 +257,13 @@
 لَمْ	PART	says it didn't happen: did not (لم يأت, he didn't come)
 لَنْ	PART	says it won't happen: will not (لن يأتي, he won't come)
 وَلَا	CCONJ	adds another thing that isn't so: nor, and not
-لَيْسَ	AUX	says it is not so: is not (ليس هنا, he is not here)
+لَيْسَ	AUX	says it is not so: is not (ليس هنا, he is not here) | with لـ or لدى: doesn't have (ليس له بيت, he has no house)
 لَيْسَتْ	AUX	form of لَيْسَ for a feminine noun or for things in the plural: is not, are not → لَيْسَ
 لَسْتُ	AUX	form of لَيْسَ: I am not; you are not → لَيْسَ
 لَيْسُوا	AUX	form of لَيْسَ: they are not → لَيْسَ
 لَسْنَا	AUX	form of لَيْسَ: we are not → لَيْسَ
 لَسْتُمْ	AUX	form of لَيْسَ: you are not, to several people → لَيْسَ
-أَلَيْسَ	AUX	asks for a yes: isn't it? (أليس كذلك؟, isn't that so?) → لَيْسَ
+أَلَيْسَ	AUX	form of لَيْسَ, asks for a yes: isn't it? (أليس كذلك؟, isn't that so?) → لَيْسَ
 كَلَّا	INTJ	a firm no: no, not at all
 نَعَمْ	INTJ	an answer: yes
 
@@ -282,7 +282,7 @@
 أَكُونُ	AUX	form of كَانَ: I am, I will be → كَانَ
 نَكُونُ	AUX	form of كَانَ: we are, we will be → كَانَ
 يَكُونُوا	AUX	form of كَانَ after أَنْ, لَنْ or لَمْ: they … be; they were not (لم يكونوا, they were not) → كَانَ
-قَدْ	PART	before a past verb, it is done: has, had, already (قد وصل, he has arrived) | before a present verb: may, might (قد يأتي, he might come)
+قَدْ	PART	before a past verb, it is done: has, had, already (قد وصل, he has arrived); often only stresses it, and English says nothing | before a present verb: may, might (قد يأتي, he might come)
 لَقَدْ	PART	before a past verb, stresses that it is done: has, indeed (لقد وصل, he has arrived)
 سَوْفَ	PART	puts the verb in the future: will (سوف يأتي, he will come)
 هَلْ	PART	makes a yes-or-no question: is it, did it…? (هل تعرف؟, do you know?)
@@ -347,7 +347,8 @@
 مَا لَمْ	SCONJ	if not: unless
 مَا إِذَا	SCONJ	what one doesn't know or asks: whether (لا أعرف ما إذا كان هنا, I don't know whether he is here)
 هَا	PART	points at something: here is, here are (ها هو, here he is)
-وَإِنْ	SCONJ	even if, although
+حَتَّى وَإِنْ	SCONJ	even if (حتى وإن لم يأت, even if he doesn't come)
+وَإِنْ كَانَ/وَإِنْ كَانَتْ/وَإِنْ كَانُوا	SCONJ	even if it is, although it is (وإن كان صعبا, even if it is difficult)
 بِنَحْوِ	ADP	before a number: by about, at about
 لِغَايَةِ	ADP	up to a point: until, up to
 عَلَى سَبِيلِ الْمِثَالِ	ADV	gives an example: for example
@@ -358,7 +359,7 @@
 عَلَى مَا يُرَامُ	ADV	fine, all right
 عَلَى يَدِ	ADP	who did it: by, at the hands of
 عَلَى مَدَارِ	ADP	how long: throughout, over the course of
-عَلَى مَدَى	ADP	how long: over a period of
+عَلَى مَدَى	ADP	how long: over a period of (على مدى سنوات, over several years) | after a verb that needs عَلَى: on how much, on how far (يعتمد على مدى نجاحه, it depends on how successful he is)
 فِي الْحَالِ	ADV	right away, at once
 فِي الْوَاقِعِ	ADV	in fact, actually
 فِي الْحَقِيقَةِ	ADV	in fact, actually
@@ -367,7 +368,7 @@
 فِي النِّهَايَةِ	ADV	in the end, finally
 فِي الْمِئَةِ/فِي الْمِائَةِ/بِالْمِئَةِ/بِالْمِائَةِ	ADV	of each hundred: percent
 فِي ظِلِّ	ADP	under, amid, given
-فِي حِين	SCONJ	sets two things side by side: while, whereas
+فِي حِينِ	SCONJ	sets two things side by side: while, whereas (هو طبيب في حين أن أخاه مهندس, he is a doctor while his brother is an engineer)
 عَنْ بُعْدٍ	ADV	from a distance: remotely, distance (التعلم عن بعد, distance learning)
 بَعْضَ الشَّيْءِ	ADV	a little, somewhat
 إِلَى حَدٍّ مَا	ADV	to some extent, somewhat
@@ -389,11 +390,10 @@
 بِالْكَامِلِ	ADV	completely
 عَادَةً	ADV	usually
 غَالِبًا	ADV	often, mostly; غالبا ما: often
-جَيِّدًا	ADV	well (أعرفه جيدا, I know him well)
+جَيِّدًا	ADV	well (أعرفه جيدا, I know him well) | describing a noun, or after كان: good (كان يوما جيدا, it was a good day)
 نَظَرًا	ADV	gives the reason, with لـ: because of, given (نظرا للوضع, given the situation)
-بِنَاءً	ADV	what it is based on, with على: based on, according to
-فَضْلًا	ADV	adds something, with عن: in addition to, besides
-ذٰلِكَ أَنَّ	SCONJ	gives the reason: because, since
+بِنَاءً عَلَى	ADP	what it is based on: based on, according to (بناء على طلبه, at his request)
+فَضْلًا	ADV	adds something, with عن: in addition to, besides; after a "not": let alone | alone, in a request: please (فضلا انتظر, please wait)
 مَا إِنْ	SCONJ	one thing right after another, with حتى: as soon as, no sooner … than
 لَا سِيَّمَا	ADV	especially, particularly
 وَعَلَيْكُمُ السَّلَامُ	INTJ	the answer to السلام عليكم: and peace be upon you, hello
@@ -402,5 +402,28 @@
 كَالَّتِي	PRON	comparison: like the one that, like those that
 كَمَنْ	PRON	comparison: like someone who
 أَقَلّ	ADJ	of a smaller amount: less, fewer; least (أقل من سنة, less than a year)
-عُظْمَى	ADJ	of a feminine noun: greatest, great (القوى العظمى, the great powers) → أَعْظَم
-وُسْطَى	ADJ	of a feminine noun: middle, central (آسيا الوسطى, Central Asia) → أَوْسَط
+عُظْمَى	ADJ	form of أَعْظَم for a feminine noun: greatest, great (القوى العظمى, the great powers) → أَعْظَم
+إِلَّا أَنَّ	SCONJ	sets it against what was said: but, however, yet
+غَيْرَ أَنَّ	SCONJ	sets it against what was said: but, however
+كَمَا أَنَّ	SCONJ	adds a point: also, moreover (كما أنه يتكلم الفرنسية, he also speaks French)
+بَعْدَ أَنْ	SCONJ	what happened first: after (بعد أن وصل, after he arrived)
+قَبْلَ أَنْ	SCONJ	what happens later: before (قبل أن يصل, before he arrives)
+حَتَّى لَوْ	SCONJ	even if (حتى لو تأخرت, even if you're late)
+مِنْ أَجْلِ	ADP	the purpose or the person: for, for the sake of, in order to (من أجل السلام, for peace)
+مِنْ خِلَالِ	ADP	the means or the way: through, by (من خلال العمل, through work)
+مِنْ دُونِ	ADP	without (من دون سبب, for no reason)
+فِي إِطَارِ	ADP	what it is part of: within, as part of (في إطار المشروع, as part of the project)
+كُلٌّ مِنْ	PRON	before a list: both, each of (كل من مصر والأردن, both Egypt and Jordan) | read كُلُّ مَنْ before a verb: everyone who (كل من يعمل, everyone who works)
+حَتَّى الْآنَ	ADV	so far, until now; after a "not": yet
+عَلَى الْأَقَلِّ	ADV	no less than that: at least (ثلاثة أيام على الأقل, at least three days)
+لِلْغَايَةِ	ADV	after an adjective: extremely, very (صعب للغاية, extremely difficult)
+مِنْ جِهَةٍ أُخْرَى/مِنْ نَاحِيَةٍ أُخْرَى	ADV	turns to another side or topic: on the other hand; meanwhile
+عَلَى أَنَّ	SCONJ	what someone or something is taken for: as (يعرف على أنه خبير, he is known as an expert) | that, after a verb that needs عَلَى (اتفقوا على أن الحل صعب, they agreed that the solution is hard)
+عَلَى الرَّغْمِ	ADV	it didn't stop it: despite, although
+فِيمَا بَيْنَ	ADP	between, among
+بِمَا يُقَارِبُ	ADP	before a number: about, nearly
+مُحِيط	ADJ+	all around it: surrounding (المنطقة المحيطة, the surrounding area)
+كَوْن	NOUN+	everything there is: the universe (أصل الكون, the origin of the universe)
+دَوْر	NOUN+	a stage of a competition: round (الدور النهائي, the final)
+وُصُول	NOUN+	being able to reach it, with إلى: access (الوصول إلى الإنترنت, internet access)
+إِصَابَة	NOUN+	getting an illness, with بـ: catching, having (الإصابة بالمرض, catching the disease)

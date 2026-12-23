@@ -64,6 +64,7 @@ Under the EU General Data Protection Regulation, our grounds are:
 - **EDRDG:** the source link of a Japanese entry built from JMdict points to its page on edrdg.org, the site of the Electronic Dictionary Research and Development Group. When you open it, your browser fetches it from edrdg.org directly, not through us, and that site's own terms apply.
 - **NIKL:** the source link of a Korean entry whose meanings come from the Basic Korean Dictionary points to its page on krdict.korean.go.kr, the site of the National Institute of Korean Language. When you open it, your browser fetches it from krdict.korean.go.kr directly, not through us, and that site's own terms apply.
 - **AI Lab, University of Latvia:** the source link of an entry of the Latvian dictionary explained in Latvian points to its page on tezaurs.lv, the site of Tēzaurs.lv. When you open it, your browser fetches it from tezaurs.lv directly, not through us, and that site's own terms apply.
+- **GitHub:** the source link of an Arabic entry built from Camel Morph points to the project's page on github.com. When you open it, your browser fetches it from github.com directly, not through us, and the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies there.
 
 We share data with nobody else.
 

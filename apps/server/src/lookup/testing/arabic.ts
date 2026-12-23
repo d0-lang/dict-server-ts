@@ -1,0 +1,62 @@
+import { MOST_COMMON_FIRST_KEY } from "@dict/core/schema";
+import { dictionary, type Word } from "./dictionary.ts";
+
+/** `[word, how often it is met]`, as the importer counts it. */
+const counted: ReadonlyArray<readonly [Word, number]> = [
+  [["كِتَاب", "NOUN", ["الكتاب", "كتب"], ["book"], "noun"], 5000],
+  [["مُدَرِّسَة", "NOUN", ["المدرسة"], ["teacher"], "noun"], 100],
+  [["مَدْرَسَة", "NOUN", ["المدرسة"], ["school"], "noun"], 3000],
+  [["كَتَبَ", "VERB", ["كتبوا", "يكتب"], ["to write"], "verb"], 2000],
+  [["وَجَدَ", "VERB", ["يجد"], ["to find"], "verb"], 4000],
+  [["جَدّ", "NOUN", ["الجد"], ["grandfather"], "noun"], 200],
+  [["كَبِير", "ADJ", ["كبيرة"], ["big"], "adj"], 6000],
+  [["كَبِيرَة", "NOUN", [], ["major sin"], "noun"], 20],
+  [
+    [
+      "صَدِيق",
+      "NOUN",
+      ["صديقي"],
+      ["friend"],
+      "noun",
+      undefined,
+      undefined,
+      { صديقي: "=dual" },
+    ],
+    3000,
+  ],
+  [
+    [
+      "مُعَلِّم",
+      "NOUN",
+      ["معلمي"],
+      ["teacher"],
+      "noun",
+      undefined,
+      undefined,
+      { معلمي: "=dual, =plural" },
+    ],
+    3000,
+  ],
+  [["كُلّ", "DET", [], ["every, each"], "grammar"], 90000],
+  [["لَهُ", "PRON", [], ["to him"], "grammar"], 60000],
+  [["أَنَّ", "SCONJ", [], ["that"], "grammar"], 90000],
+  [["لِأَنَّ", "SCONJ", [], ["because"], "grammar"], 9000],
+  [["عَلَى", "ADP", ["عليه"], ["on"], "grammar"], 90000],
+  [["وَـ", "CCONJ", [], ["and"], "grammar"], 0],
+  [["بِـ", "ADP", [], ["with, by"], "grammar"], 0],
+  [["لِـ", "ADP", [], ["for, to"], "grammar"], 0],
+  [["كَـ", "ADP", [], ["like, as"], "grammar"], 0],
+  [["اَلْ", "DET", [], ["the"], "grammar"], 0],
+  [["ـهُ", "DET", [], ["his"], "grammar"], 0],
+  [["ـهُ", "PRON", [], ["him"], "grammar"], 0],
+  [["ـِي", "DET", [], ["my"], "grammar"], 0],
+];
+
+export const arabic = dictionary(counted.map(([word]) => word));
+arabic.$client.run("INSERT INTO meta VALUES (?, '1')", [MOST_COMMON_FIRST_KEY]);
+counted.forEach(([, frequency], i) =>
+  arabic.$client.run("UPDATE entries SET frequency = ? WHERE id = ?", [
+    frequency,
+    i + 1,
+  ]),
+);

@@ -80,6 +80,9 @@ export const addCamelMorph = (
       "SELECT id, lemma, pos FROM entries WHERE source_pos = ?",
     )
     .all(GRAMMAR_SOURCE_POS)) {
+    // A noun's, verb's or adjective's line is a word like Wiktionary's, and
+    // with `+` becomes part of its entry.
+    if (pos === "NOUN" || pos === "ADJ" || pos === "VERB") continue;
     const key = vowelKey(lemma);
     const same = lines.get(key);
     if (same === undefined) lines.set(key, [{ id, pos }]);

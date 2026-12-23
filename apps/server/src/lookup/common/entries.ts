@@ -363,7 +363,7 @@ const mostCommonFirst = (db: DictionaryDb): boolean => {
 /** What a name's count is worth beside another word's: the counts are of spellings, which it shares. */
 const NAME_SHARE = 0.05;
 
-/** The forms a word is taken to have whose count is only a guess from its headword; a grammar line has its own only. */
+/** The forms a word is taken to have whose count is only a guess from its headword; a grammar line is weighed as its own form only. */
 const GUESSED_FORMS = 12;
 
 /** Whether `key` is the headword, or it with the article written on (`الكتاب`). */
@@ -392,7 +392,7 @@ const commonness = (
 ): number =>
   (((row.frequency ?? 0) + 0.5) /
     Math.sqrt(
-      Math.max(1, row.formCount ?? (row.line === 1 ? 1 : GUESSED_FORMS)),
+      row.line === 1 ? 1 : Math.max(1, row.formCount ?? GUESSED_FORMS),
     )) *
   (isHeadword(key, row.lemma) ? AS_HEADWORD : 1) *
   (row.pos === "PROPN" ? NAME_SHARE : 1);

@@ -1,5 +1,6 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import type { Language } from "@dict/core/language";
+import { attachedSplits, type Split } from "@dict/core/attached";
+import type { Attached, Language } from "@dict/core/language";
 import { CaseClass } from "@dict/core/schema";
 import {
   contextRules,
@@ -78,6 +79,8 @@ type Matcher = {
   readonly contracted: (key: string) => string | undefined;
   /** Elided words are written onto the next word (`elision`). */
   readonly elision: boolean;
+  /** Short words are written onto the next or the last (`attached`). */
+  readonly attached: Attached | undefined;
   /** Every context word and its lemmas: a phrase with a word outside it can't match. */
   readonly available: ReadonlySet<string>;
 };
@@ -90,6 +93,42 @@ const elidedHost = (elision: boolean, key: string): string | undefined => {
   if (!elision) return undefined;
   const host = key.slice(key.indexOf("'") + 1);
   return host !== key && /\p{L}/u.test(host) ? host : undefined;
+};
+
+type Hosts = Readonly<Record<"before" | "after", ReadonlyArray<string>>>;
+
+/** `attachedHosts` of words met before: every phrase asks for the same ones. */
+const hostsByLanguage = new WeakMap<Attached, Map<string, Hosts>>();
+const MAX_HOSTS = 10_000;
+
+/**
+ * With `attached`, the words `key` is with short ones written onto it: before
+ * it only (`وعلى` is `على`), which a phrase can start with, or after it only
+ * (`أنه` is `أن`), which it can end with.
+ */
+const attachedHosts = (
+  attached: Attached,
+  key: string,
+  side: "before" | "after",
+): ReadonlyArray<string> => {
+  let known = hostsByLanguage.get(attached);
+  if (known === undefined || known.size >= MAX_HOSTS) {
+    known = new Map();
+    hostsByLanguage.set(attached, known);
+  }
+  let hosts = known.get(key);
+  if (hosts === undefined) {
+    const splits = attachedSplits(attached, key);
+    const of = (kept: (split: Split) => boolean) => [
+      ...new Set(splits.filter(kept).map(({ host }) => host)),
+    ];
+    hosts = {
+      before: of((split) => split.after === undefined),
+      after: of((split) => split.before.length === 0),
+    };
+    known.set(key, hosts);
+  }
+  return hosts[side];
 };
 
 /**
@@ -139,7 +178,8 @@ const keyMatches = (
  * doesn't make the interjection `to nic`. The last word may also be
  * merged with the word after it (`à partir du` for `à partir de`, `parce
  * qu'il` for `parce que`), and the first written onto an elided word before
- * it (`j'en ai marre` for `en avoir marre`, `il m'en veut` for `en vouloir`),
+ * it (`j'en ai marre` for `en avoir marre`, `il m'en veut` for `en vouloir`)
+ * or a short word (`وعلى سبيل المثال`; the last word with one after it, `بعد أنه`),
  * unless the phrase joins its next word to it with a hyphen: `c'est ce que`
  * is not `est-ce que`.
  */
@@ -157,7 +197,19 @@ const wordMatches = (
     p === 0 && phrase.joined[1] !== true
       ? elidedHost(m.elision, token.key)
       : undefined;
-  return host !== undefined && keyMatches(m, phrase, p, host, inflected);
+  if (host !== undefined && keyMatches(m, phrase, p, host, inflected)) {
+    return true;
+  }
+  const { attached } = m;
+  if (attached === undefined) return false;
+  const hosts = (side: keyof Hosts) =>
+    attachedHosts(attached, token.key, side).some((word) =>
+      keyMatches(m, phrase, p, word, inflected),
+    );
+  return (
+    (p === 0 && hosts("before")) ||
+    (p === phrase.tokens.length - 1 && hosts("after"))
+  );
 };
 
 /**
@@ -793,6 +845,12 @@ export const phraseEntryIds = (
         : []),
       ...(contracted === undefined ? [] : [contracted]),
       ...(host === undefined ? [] : [host, ...info(host).lemmas]),
+      ...(rules.attached === undefined
+        ? []
+        : [
+            ...attachedHosts(rules.attached, key, "before"),
+            ...attachedHosts(rules.attached, key, "after"),
+          ].flatMap((word) => [word, ...info(word).lemmas])),
     ];
   };
   // No phrase has the clicked word: nothing to match, and no need to look

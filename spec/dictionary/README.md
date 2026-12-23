@@ -20,6 +20,7 @@ One SQLite file per language pair, `data/<source>_<target>.sqlite` (e.g. `data/r
 - **`meta`**: key/value pairs about the import, with the keys in `format.json`'s `metaKeys` (pair, source, date, counts), which are informational only. Two optional keys change how lookups rank, and a reader should honour them:
   - `preferredLetters`: for a language written in two scripts, a JSON object from a letter of the other script to the letters whose other-script spelling it mostly is (`"后": ["後"]`); a lookup in that script ranks those letters' entries first. Absent: no letter is preferred.
   - `moreCommonThanSpelled`: a finite number from the pair's `moreCommonThanSpelled` in `language.toml`, written only with word counts. A word whose own count (`frequency` over the square root of `form_count`) is at least this many times that of a word spelled as the form looked up ranks before it (`lv_lv`: `laika` is `laiks` "time" before the dog breed `laika`). Absent: a word spelled as the form always comes first.
+  - `mostCommonFirst`: `1` where the pair's `mostCommonFirst` is set in `language.toml` (Arabic), written only with word counts. A form's words are then ordered by `frequency` over the square root of `form_count` alone, four times that for a word whose lemma, or lemma with `ال` before it, is the form, and a twentieth for a name; neither the spelling nor the grammar file's lines go first by themselves.
 - **`entries`**: one row per word + etymology + part of speech. The `id` order is the order lookups return entries in, ties aside.
   - `lemma`: the headword. For Russian it carries stress marks (`соба́ка`).
   - `pos`: a Universal Dependencies tag from `udPos`, `X` when unmapped.
@@ -54,6 +55,7 @@ One SQLite file per language pair, `data/<source>_<target>.sqlite` (e.g. `data/r
 3. Lowercase.
 4. Replace the typographic apostrophes U+2018, U+2019 and U+02BC with `'` (U+0027): texts write `п’ять` and `пʼять` where the dump writes `п'ять`.
 5. For a word that contains a Cyrillic letter, drop the combining acute and grave (U+0301, U+0300): decompose to NFD, remove them, recompose to NFC. `й` and `ё` keep their marks.
+6. For a word that contains an Arabic letter, drop the vowel points, the small alef above and the tatweel (U+064B–U+0652, U+0656–U+065F, U+0670, U+0640), and write alef wasla (U+0671) as alef (U+0627): `كَتَبَ` is `كتب`. The hamza and madda are spelling and stay (`أ`, `آ`).
 
 All other diacritics are kept (Polish `łza` and `lza` are different words).
 

@@ -1,0 +1,45 @@
+# Arabic (ar_en)
+
+Tier: **Model only**. Nobody who reads Arabic has checked it: the developer (a model) wrote the settings and the grammar file, a second model proofread the grammar file without seeing the reasons, and two treebanks people annotated check the lookups with no model involved.
+
+Gates (tier 1): TODO.
+
+Treebanks (`apps/server/eval/treebank-bench.ts`, the entry a lookup opens on is the annotated lemma): TODO. PUD is the honest figure: Camel Morph's shares probably come from news text that PADT shares. About a third of the content misses are not misses: the treebank files `بالنسبة` and `الآن` under a noun, the grammar file under what they mean.
+
+Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,000 words, short of the 30,000 target) is videos with subtitles people wrote: most Arabic video is in a dialect, and those were left out.
+
+## What it covers
+
+- **Modern Standard Arabic only.** Dialects are other languages to a dictionary: other words, other grammar. A dialect word gets no entry or a wrong one.
+
+## Spelling and headword
+
+- Texts leave the vowels out, so `lookupKey` drops them on both sides, and the headword shows them (`stressedLemmas`): a reader can't say the word without them. The reading in Latin letters comes with it (`readingTags`).
+- Hamza left off an alef and a final ya without dots are letter variants (`optionalLetters`), not dropped marks: `أن` and `إن` stay apart where the text writes them.
+- Labels: gender, `plural`, `two of them` and `past`, since the vowels that tell `كُتُب` "books" from `كَتَبَ` "he wrote" are gone. No cases, which texts don't show. A passive is mostly spelled as its active, so it can't be labelled.
+
+## Which word it is
+
+- **Order by how common each word is** (`mostCommonFirst`). Every spelling is several words; "the headword spelled so comes first", the rule elsewhere, opened 83% of PUD's content words right, this 92%.
+- **Camel Morph's shares, not subtitle counts.** Counts are of spellings and can't tell `عِلْم` "knowledge" from `عَلِمَ` "to know"; Camel Morph's say how often each word was meant. It also adds words and forms Wiktionary lacks. Its data built from the GPL analysers (calima, MLE) isn't used.
+- **No sentence context yet.** The words around it would settle most of what is left (verb or noun, `مِنْ` or `مَنْ`). Tier 2.
+
+## Written-on words
+
+- `[attached]` splits them off and gives each a segment. The shares are estimates tuned on PADT's dev part, checked on PUD.
+- A pronoun ending has two lines, DET after a noun (his) and PRON after the rest (him). `أم`, `أو` take none, so `أمي` is "my mother".
+- `صديقي` is "my friend", not the dual "the two friends of" (`rarelyWhole`); `معلمي` stays "teachers of", which news writes as often as "my teacher".
+
+## Grammar file
+
+- A word listed as written is read whole: `لأن`, `كذلك`, `بالنسبة`. Don't list one that is also a common word with something written on.
+- A listed word takes endings, and the longest wins: `لأنه` is `لأن` and `ه`.
+- One letter and a pronoun (`له`, `بها`) are lines of their own: one letter is too little to find a word by.
+- `لٰكِنَّ` is PART, not CCONJ, because it takes endings and the CCONJ words don't.
+
+## Known limits
+
+- The second reading is often the right one where two words are equally common.
+- Names: few have entries, and those that are also words open on the word.
+- A dual or plural Camel Morph adds has no label.
+- Wiktionary's oldest meanings can come first (`مِثَال` "resemblance").

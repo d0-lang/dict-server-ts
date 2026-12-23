@@ -1,0 +1,25 @@
+# What Arabic's labels mean, in English (the pair's target language), for
+# `/v1/get-labels`. Names come from `languages/labels.en.toml` unless given
+# here. `text` at most 1000 characters, plain text.
+
+[m]
+text = "In the singular, masculine nouns take masculine adjectives, verbs and pronouns: بيت كبير (a big house), هذا البيت (this house). Plurals of things take feminine ones: بيوت كبيرة (big houses). Most nouns without ة at the end are masculine."
+
+[f]
+text = "Feminine nouns take feminine adjectives, verbs and pronouns: مدرسة كبيرة (a big school), هذه المدرسة (this school). Most end in ة; some, like شمس (sun) and يد (hand), don't."
+
+["m/f"]
+text = "The noun is used as masculine and as feminine: طريق طويل and طريق طويلة are both a long road."
+
+[pl]
+text = "The noun has no singular, or none in this meaning. If it means things, its adjectives and verbs are feminine singular, as after other plurals of things; if it means people, they are plural."
+
+["form:plural"]
+text = "The word you clicked is the plural: كتب is \"books\", of كتاب (book). Many Arabic plurals change the word inside instead of adding an ending: ولد, أولاد (boy, boys); مدينة, مدن (city, cities)."
+
+["form:dual"]
+name = "two of them"
+text = "The word you clicked says there are two: كتابان or كتابين is \"two books\", of كتاب (book). The ending ان or ين does it, with no word for two. Before an owner the ن drops: كتابا الطالب (the student's two books)."
+
+["form:past"]
+text = "The word you clicked is a past form: كتبت is \"I wrote\", \"you wrote\" or \"she wrote\", وصلوا \"they arrived\". The ending says who. The headword is a past form too, its shortest: كتب is \"he wrote\"."

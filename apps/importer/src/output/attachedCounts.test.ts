@@ -1,0 +1,132 @@
+import { createDictionaryFile } from "@dict/core/DictionaryDb";
+import { readLanguage } from "@dict/core/language";
+import type { UdPos } from "@dict/core/schema";
+import { assert, describe, it } from "@effect/vitest";
+import type { CamelWord } from "../source/camelMorph.ts";
+import type { ImportEntry } from "../transform/types.ts";
+import { splitCounts } from "./attachedCounts.ts";
+import { addCamelMorph } from "./passes/camelMorph.ts";
+import { makeEntryStore } from "./store.ts";
+import { addTextShares } from "./textShares.ts";
+
+const entry = (
+  lemma: string,
+  pos: UdPos,
+  gloss: string,
+  forms: ReadonlyArray<string> = [],
+): ImportEntry => ({
+  lemma,
+  page: lemma,
+  pos,
+  sourcePos: pos.toLowerCase(),
+  etymology: 0,
+  senses: [{ glosses: [gloss], see: [] }],
+  pronunciations: [],
+  forms,
+  derived: [],
+  verbalNouns: [],
+});
+
+const storeOf = (entries: ReadonlyArray<ImportEntry>) => {
+  const store = makeEntryStore(createDictionaryFile(":memory:").$client, false);
+  entries.forEach(store.writeEntry);
+  return store;
+};
+
+const word = (
+  lemma: string,
+  pos: UdPos,
+  equivalent: string,
+  forms: ReadonlyArray<string>,
+  logShare?: number,
+): CamelWord => ({
+  lemma,
+  pos,
+  sourcePos: pos.toLowerCase(),
+  equivalents: [equivalent],
+  forms,
+  ...(logShare === undefined ? {} : { logShare }),
+});
+
+describe("splitCounts", () => {
+  const attached = readLanguage("ar").attached!;
+  const { sqlite } = storeOf([
+    entry("كِتَاب", "NOUN", "book"),
+    entry("وَجَدَ", "VERB", "to find"),
+    entry("جَدّ", "NOUN", "grandfather"),
+  ]);
+
+  it("gives a word the count of those it is written in with others, and leaves a word of its own its own", () => {
+    const counts = splitCounts(
+      sqlite,
+      attached,
+      new Map([
+        ["كتاب", 10],
+        ["وكتابه", 5],
+        ["وجد", 7],
+        ["جد", 1],
+      ]),
+    );
+    assert.strictEqual(counts.get("كتاب"), 15);
+    assert.strictEqual(counts.get("وجد"), 7);
+    assert.strictEqual(counts.get("جد"), 1);
+  });
+});
+
+describe("addCamelMorph", () => {
+  const store = storeOf([
+    entry("عِلْم", "NOUN", "science"),
+    entry("عَلَم", "NOUN", "flag"),
+    entry("إِثَارَة", "NOUN", "verbal noun of أَثَارَ (ʔaṯāra) (form IV)"),
+  ]);
+  const shares = addCamelMorph(store, [
+    word("عِلْم", "NOUN", "science", ["علم", "علوم"], Math.log(0.5)),
+    word("عَلَم", "NOUN", "flag", ["علم", "اعلام"], Math.log(0.25)),
+    word("إِثارَة", "NOUN", "excitement", ["اثاره"]),
+    word("تَطْبِيقِيّ", "ADJ", "applied", ["تطبيقي"]),
+  ]);
+  const idOf = (lemma: string) =>
+    store.sqlite
+      .query<{ id: number }, [string]>("SELECT id FROM entries WHERE lemma = ?")
+      .get(lemma)!.id;
+  const glosses = (lemma: string) =>
+    store.sqlite
+      .query<{ glosses: string }, [number]>(
+        "SELECT glosses FROM senses WHERE entry_id = ? ORDER BY idx",
+      )
+      .all(idOf(lemma))
+      .map((row) => JSON.parse(row.glosses) as Array<string>);
+
+  it("tells words spelled alike apart by their vowels, and adds a word's forms to its entry", () => {
+    const forms = store.sqlite
+      .query<{ form: string }, [number]>(
+        "SELECT form FROM forms WHERE entry_id = ? ORDER BY form",
+      )
+      .all(idOf("عِلْم"))
+      .map(({ form }) => form);
+    assert.deepStrictEqual(forms, ["علم", "علوم"]);
+  });
+
+  it("adds a word that is missing, and a meaning where there is only a verb's noun", () => {
+    assert.deepStrictEqual(glosses("تَطْبِيقِيّ"), [["applied"]]);
+    assert.deepStrictEqual(glosses("إِثَارَة")[0], ["excitement"]);
+    assert.deepStrictEqual(glosses("عِلْم"), [["science"]]);
+  });
+
+  it("counts each word by its share of text, not by its spelling", () => {
+    store.sqlite.run("UPDATE entries SET frequency = 1000");
+    addTextShares(store.sqlite, shares, {
+      counts: new Map([["علم", 1000]]),
+      tokens: 1000,
+    });
+    const count = (lemma: string) =>
+      store.sqlite
+        .query<{ frequency: number }, [number]>(
+          "SELECT frequency FROM entries WHERE id = ?",
+        )
+        .get(idOf(lemma))!.frequency;
+    assert.strictEqual(count("عِلْم"), 500);
+    assert.strictEqual(count("عَلَم"), 250);
+    assert.strictEqual(count("إِثَارَة"), 20);
+  });
+});

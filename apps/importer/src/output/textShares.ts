@@ -9,6 +9,8 @@ const UNSEEN = 0.02;
 /** And for one it does not have: rarer than the count of its spelling says. */
 const ABSENT = 0.05;
 
+const CONTENT: ReadonlySet<string> = new Set(["NOUN", "ADJ", "VERB"]);
+
 type Row = {
   id: number;
   lemma: string;
@@ -56,6 +58,14 @@ export const addTextShares = (
     (row.pos === "ADV" && !listed.has(lookupKey(row.lemma)));
   const frequencyOf = (row: Row): number => {
     const share = shares.get(row.id);
+    // A line in place of Wiktionary's noun, verb or adjective is there because
+    // the spelling is mostly that word (`أَقَلّ` "less", not `أَقُلْ` "I say").
+    if (isLine(row) && CONTENT.has(row.pos)) {
+      return Math.max(
+        (share ?? 0) * tokens,
+        counts.get(lookupKey(row.lemma)) ?? 0,
+      );
+    }
     if (share !== undefined && share > 0) return share * tokens;
     if (isLine(row)) {
       const key = lookupKey(row.lemma);
