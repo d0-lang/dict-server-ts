@@ -69,6 +69,7 @@ describe("language records", () => {
       formlessPos: [],
       historicalTables: [],
       featureTags: {},
+      untaggedPlurals: false,
       featureCategories: {},
       lemmaSuffixes: {},
     });
@@ -111,6 +112,7 @@ describe("language records", () => {
       labelSpellings: {},
       implied: [],
       otherSpellings: false,
+      articlesBefore: [],
       otherArticles: [],
     });
   });

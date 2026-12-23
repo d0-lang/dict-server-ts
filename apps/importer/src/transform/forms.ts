@@ -207,7 +207,16 @@ const lineFeatures = (
       : [];
   return formatFeatures({
     ...featuresOfTags(
-      [...(raw.tags ?? []), ...canonical, ...(common ?? [])],
+      [
+        ...(raw.tags ?? []),
+        ...canonical,
+        ...(common ?? []),
+        ...(rules.untaggedPlurals === true &&
+        pos === "NOUN" &&
+        isUntaggedPlural(raw, common)
+          ? ["plural-only"]
+          : []),
+      ],
       own,
       sharedTags,
     ),
@@ -216,6 +225,21 @@ const lineFeatures = (
 };
 
 const WORD = /^\p{L}{2,}$/u;
+
+/**
+ * Whether a noun is plural-only though no tag says so
+ * (`import.untaggedPlurals`): its line lists no plural, and its senses are all
+ * plural (`spaghetti`), or it is also another word's plural (`soldi`).
+ */
+const isUntaggedPlural = (
+  raw: WiktextractEntry,
+  common: ReadonlySet<string> | undefined,
+): boolean =>
+  raw.forms?.some((form) => form.tags?.includes("plural")) !== true &&
+  (common?.has("plural") === true ||
+    raw.senses?.some(
+      ({ tags }) => tags?.includes("form-of") && tags.includes("plural"),
+    ) === true);
 
 /**
  * The forms learned with the lemma (`import.principalParts`): for a word

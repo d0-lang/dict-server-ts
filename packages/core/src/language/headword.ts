@@ -61,6 +61,25 @@ export const Headword = doc(
         "The article a noun's lemma starts with, by gender (`Ptan`: plural-only nouns, which get none without it), for languages whose learners learn nouns with it (German `der Hund`). Several genders give `der/das Bonbon`. The gender is then not a label.",
       ),
     ),
+    articlesBefore: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            gender: doc(
+              Schema.Literals(["Masc", "Fem", "Neut", "Com"]),
+              "The gender whose article changes.",
+            ),
+            article: doc(Schema.String, "The article it takes instead."),
+            before: doc(
+              Schema.String,
+              "A regular expression, matched from the lemma's start, ignoring case: the words it takes it before.",
+            ),
+          }),
+        ),
+        "Articles that depend on how the word starts: Italian `lo` for `il` (`lo studente`, `lo/la stilista`), Spanish `el` for `la` (`el agua`). One that is another gender's in `articles` hides the gender, which then stays a label, and isn't used for a noun of both genders (`el/la árabe`).",
+      ),
+      [],
+    ),
     otherArticles: orDefault(
       doc(
         strings,

@@ -8,7 +8,7 @@ Corpus: `../corpus/it`, videos (two from learner channels), Wikipedia and INPS g
 
 ## Spelling and headword
 
-- **Gender labels, not articles:** the article (`il`, `lo`, `l'`) depends on the next sound.
+- **Articles** (`il libro`, `lo studente`, `la casa`), by the word's first letters; `l'acqua` keeps the `f`. Initials and newer words in h get only the label.
 - **`import.unmarkedStressForms`:** tables write stress marks that texts don't. A form is indexed without them only in a cell with no unmarked spelling, so `vòi` beside `vuoi` doesn't become `voi`. `lookupKey` stays: final accents tell words apart (`è`/`e`).
 - Some current words have every sense tagged archaic, and so are dropped (`gente`, `carcere`).
 

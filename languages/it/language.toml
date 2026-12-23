@@ -34,6 +34,9 @@ untrustedFormTags = ["error-unrecognized-form"]
 # are on the headword line (`casa`, plural `case`). 60,942 of 120,607 noun
 # entries have only headword-line forms, and 59,665 none at all.
 headwordInflections = true
+# Plural nouns Wiktionary doesn't tag plural-only get no singular article
+# either (soldi, spaghetti).
+untaggedPlurals = true
 # Adjectives and determiners have their genders on the headword line too
 # (`bancario`: `bancaria`, `bancari`, `bancarie`), and 8,498 of those 54,231
 # forms reached no entry of their word: `altri` (whose own page Wiktionary
@@ -91,6 +94,30 @@ compound = { tags = ["participle", "past"], before = [
   "mi sono", "ti sei", "si è", "ci siamo", "vi siete", "si sono",
   "mi ero", "ti eri", "si era", "ci eravamo", "vi eravate", "si erano",
 ], ending = "o", endings = ["o", "a", "i", "e"] }
+
+[headword]
+# Learners learn a noun with its article: il libro, la casa, lo/la stilista.
+# l' hides the gender, so the label stays: l'acqua `f`. Plural-only nouns get
+# none and keep their labels: pantaloni `m`, `pl`.
+articles = { Masc = "il", Fem = "la" }
+# Idioms that open on another article get none: i pro e i contro.
+otherArticles = ["i", "gli", "le", "un", "uno", "una"]
+
+# lo before s and a consonant, z, x, gn, ps and other hard clusters, and before
+# i or y said as a consonant: lo studente, lo zio, lo psicologo, lo iato, lo yoga.
+[[headword.articlesBefore]]
+gender = "Masc"
+article = "lo"
+before = 's[^aeiouàèéìíòóùú\P{L}]|z|x|gn|pn|ps|pt|ct|cn|ft|mn|bd|ts|tm|y[aeiou]|i[aeou]|ui|uad|j(?:ugo|ung|od)'
+
+[headword.elision]
+article = "l'"
+# Vowels, but not an i or u said as a consonant (la iena, lo uistiti); io alone
+# is l'io. h is silent in words long in use (l'hotel).
+before = "io(?!\\p{L})|(?!i[aeou]|ui|uad)h?[aeiouàáèéìíòóùú]"
+# Initials are read by letter (l'SMS, il CD), and speakers differ on newer words
+# in h (la/l'hostess): no article, only the label.
+unsure = '(?-i:\p{Lu}{2})|h(?!otel|obby|andicap|ashtag|angar|arem|erpes|umus|amburger|abitat|ockey|ashish|ardware|interland)'
 
 [context]
 # After these verbs a pronoun may be the infinitive's (mi posso alzare, si

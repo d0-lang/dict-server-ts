@@ -55,6 +55,8 @@ export type LanguageRules = {
   readonly optionalLetters?: ReadonlyArray<readonly [string, string]>;
   /** `headword.articles`: the derived pass writes them where a sense names a noun. */
   readonly articles?: Language["headword"]["articles"];
+  /** `headword.articlesBefore`: the ones that depend on the word's start. */
+  readonly articlesBefore?: Language["headword"]["articlesBefore"];
   /** `headword.otherArticles`: a lemma that starts with one gets no other. */
   readonly otherArticles?: Language["headword"]["otherArticles"];
   /** `headword.elision`: how those articles elide (`l'eau`). */
@@ -152,6 +154,8 @@ export type LanguageRules = {
   readonly featureTags?: Readonly<
     Record<string, readonly [FeatureName, string]>
   >;
+  /** Tell plural-only nouns Wiktionary doesn't tag (Italian `soldi`). */
+  readonly untaggedPlurals?: boolean;
   /** Wiktionary categories that give a noun a headword feature (French aspirated h). */
   readonly featureCategories?: Readonly<
     Record<string, readonly [FeatureName, string]>
@@ -232,6 +236,7 @@ export const importRules = (language: Language): LanguageRules => {
     optionalLetters: language.optionalLetters,
     declinedEndings: language.declinedEndings,
     articles: language.headword.articles,
+    articlesBefore: language.headword.articlesBefore,
     otherArticles: language.headword.otherArticles,
     elision: language.headword.elision,
     reflexiveParticles: language.context.reflexiveParticles,

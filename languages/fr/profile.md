@@ -9,7 +9,7 @@ Corpus: `../corpus/fr`, videos, Wikipedia and service-public.fr guides. No histo
 ## Spelling and headword
 
 - Nothing to fold: texts write accented capitals and `œ`, and `lookupKey` already reads `’` as `'`.
-- **Gender labels, not articles:** `le` and `la` both become `l'`, which would hide the gender.
+- **Articles** (`le chien`, `la maison`); `l'` hides the gender, so `l'eau` keeps the `f`.
 
 ## Import
 

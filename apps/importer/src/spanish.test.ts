@@ -241,3 +241,56 @@ describe("Spanish import of a verb with reflexive senses", () => {
     }).pipe(Effect.scoped),
   );
 });
+
+/** A noun of one sense. */
+const noun = (word: string, gender: string, gloss: string, etymology = 1) => ({
+  lang_code: "es",
+  word,
+  pos: "noun",
+  etymology_number: etymology,
+  forms: [{ form: `${word}s`, tags: ["plural"] }],
+  senses: [{ glosses: [gloss], tags: [gender] }],
+});
+const diminutive = (word: string, of: string) => ({
+  lang_code: "es",
+  word,
+  pos: "noun",
+  forms: [{ form: `${word}s`, tags: ["plural"] }],
+  senses: [
+    {
+      glosses: [`diminutive of ${of}`],
+      form_of: [{ word: of }],
+      tags: ["diminutive", "form-of", "feminine"],
+    },
+  ],
+});
+
+describe("Spanish import of a word made from a noun", () => {
+  it.effect("names the noun with its article, unless its words differ", () =>
+    Effect.gen(function* () {
+      const db = yield* importLines(
+        [
+          noun("casa", "feminine", "house"),
+          diminutive("casita", "casa"),
+          noun("papa", "masculine", "pope"),
+          noun("papa", "feminine", "potato", 2),
+          diminutive("papita", "papa"),
+        ].map((line) => JSON.stringify(line)),
+      );
+      const glossesOf = (lemma: string) =>
+        db
+          .query<{ glosses: string }, [string]>(
+            `SELECT s.glosses FROM senses s JOIN entries e ON e.id = s.entry_id
+             WHERE e.lemma = ? ORDER BY s.idx`,
+          )
+          .all(lemma)
+          .flatMap((row) => JSON.parse(row.glosses) as Array<string>);
+      assert.deepStrictEqual(glossesOf("casita"), [
+        "diminutive of la casa: house",
+      ]);
+      assert.deepStrictEqual(glossesOf("papita"), [
+        "diminutive of papa: pope; potato",
+      ]);
+    }).pipe(Effect.scoped),
+  );
+});

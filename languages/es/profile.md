@@ -9,7 +9,7 @@ Corpus: `../corpus/es`. Spoken mostly from Spain; written all from Spain (Wikipe
 ## Spelling and headword
 
 - Accents tell words apart (`el`/`él`, `si`/`sí`), so `lookupKey` keeps them.
-- **Gender labels, not articles:** feminine nouns with a stressed first a take `el` (`el agua`), where an article in the lemma would mislead.
+- **Articles** (`el libro`, `la casa`). Feminine nouns with a stressed first a take `el` and keep the `f` (`el agua` `f`), told by the spelling; `headword.articlesBefore` names the exceptions.
 
 ## Import
 

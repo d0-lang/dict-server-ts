@@ -8,11 +8,13 @@ import type { Language } from "./language.ts";
  */
 
 type Articles = NonNullable<Language["headword"]["articles"]>;
+type ArticlesBefore = NonNullable<Language["headword"]["articlesBefore"]>;
 type Elision = NonNullable<Language["headword"]["elision"]>;
 
 /** The settings an article is chosen by. */
 export type ArticleRules = {
   readonly articles?: Articles | undefined;
+  readonly articlesBefore?: ArticlesBefore | undefined;
   readonly otherArticles?: ReadonlyArray<string> | undefined;
   readonly elision?: Elision | undefined;
 };
@@ -23,22 +25,7 @@ export type WithArticle = {
   readonly showsGender: boolean;
 };
 
-/** The article(s) a noun's lemma starts with (`der/das`), or undefined. */
-const articlesOf = (
-  articles: Articles,
-  features: Features,
-): string | undefined => {
-  if (features.Number?.includes("Ptan") === true) return articles.Ptan;
-  const genders = FEATURES.Gender.flatMap((gender) => {
-    const article = articles[gender as keyof Articles];
-    return features.Gender?.includes(gender) === true && article !== undefined
-      ? [article]
-      : [];
-  });
-  return genders.length > 0 ? [...new Set(genders)].join("/") : undefined;
-};
-
-/** `Elision` patterns, compiled once each. */
+/** The settings' patterns, compiled once each. */
 const patterns = new Map<string, RegExp>();
 
 const startsWith = (pattern: string, lemma: string): boolean => {
@@ -48,6 +35,47 @@ const startsWith = (pattern: string, lemma: string): boolean => {
     patterns.set(pattern, compiled);
   }
   return compiled.test(lemma.normalize("NFC"));
+};
+
+/**
+ * The article(s) a noun's lemma starts with (`der/das`, `lo/la`), and whether
+ * they show its gender; undefined when it gets none. An article of another
+ * gender (Spanish `el agua`) doesn't show it, and a noun of both genders keeps
+ * its own there (`el/la árabe`).
+ */
+const articlesOf = (
+  articles: Articles,
+  before: ArticlesBefore,
+  lemma: string,
+  features: Features,
+): { readonly text: string; readonly showsGender: boolean } | undefined => {
+  if (features.Number?.includes("Ptan") === true) {
+    return articles.Ptan === undefined
+      ? undefined
+      : { text: articles.Ptan, showsGender: true };
+  }
+  const genders = FEATURES.Gender.filter(
+    (gender) =>
+      features.Gender?.includes(gender) === true &&
+      articles[gender as keyof Articles] !== undefined,
+  );
+  const found = genders.map((gender) => {
+    const usual = articles[gender as keyof Articles]!;
+    const other = before.find(
+      (rule) => rule.gender === gender && startsWith(rule.before, lemma),
+    )?.article;
+    if (other === undefined) return { text: usual, showsGender: true };
+    const showsGender = !Object.values(articles).includes(other);
+    return !showsGender && genders.length > 1
+      ? { text: usual, showsGender: true }
+      : { text: other, showsGender };
+  });
+  return found.length === 0
+    ? undefined
+    : {
+        text: [...new Set(found.map(({ text }) => text))].join("/"),
+        showsGender: found.every(({ showsGender }) => showsGender),
+      };
 };
 
 /**
@@ -68,25 +96,37 @@ const elides = (
   return startsWith(elision.before, lemma);
 };
 
+/** Every article a headword may get in front of its lemma, but the elided one. */
+export const headwordArticles = ({
+  articles = {},
+  articlesBefore = [],
+}: ArticleRules): ReadonlyArray<string> => [
+  ...new Set([
+    ...Object.values(articles),
+    ...articlesBefore.map(({ article }) => article),
+  ]),
+];
+
 /** `lemma` with the article its headword gets, if any. */
 export const withArticle = (
-  { articles, otherArticles = [], elision }: ArticleRules,
+  rules: ArticleRules,
   lemma: string,
   pos: string,
   features: Features,
 ): WithArticle | undefined => {
+  const { articles, articlesBefore = [], otherArticles = [], elision } = rules;
   if (articles === undefined || pos !== "NOUN") return undefined;
   // A lemma may already start with one (`die Alten`, `l'art pour l'art`,
   // `un contre un`).
   if (
-    [...Object.values(articles), ...otherArticles].some((a) =>
+    [...headwordArticles(rules), ...otherArticles].some((a) =>
       lemma.startsWith(`${a} `),
     ) ||
     (elision !== undefined && lemma.startsWith(elision.article))
   ) {
     return undefined;
   }
-  const article = articlesOf(articles, features);
+  const article = articlesOf(articles, articlesBefore, lemma, features);
   if (article === undefined) return undefined;
   if (elision !== undefined) {
     const elided = elides(elision, lemma, features);
@@ -95,5 +135,8 @@ export const withArticle = (
       return { text: `${elision.article}${lemma}`, showsGender: false };
     }
   }
-  return { text: `${article} ${lemma}`, showsGender: true };
+  return {
+    text: `${article.text} ${lemma}`,
+    showsGender: article.showsGender,
+  };
 };

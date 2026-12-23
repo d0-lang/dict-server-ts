@@ -8,7 +8,7 @@ import {
   type FeatureName,
   type Features,
 } from "@dict/core/features";
-import { withArticle } from "@dict/core/headword";
+import { headwordArticles, withArticle } from "@dict/core/headword";
 import type { Language } from "@dict/core/language";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
@@ -429,7 +429,7 @@ const articleLookup = (
   language: Language,
   word: string,
 ): { readonly word: string; readonly headword: string } | undefined => {
-  const articles = Object.values(language.headword.articles ?? {});
+  const articles = headwordArticles(language.headword);
   if (articles.length === 0) return undefined;
   const clean = cleanWord(word);
   const space = clean.indexOf(" ");

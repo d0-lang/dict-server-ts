@@ -679,6 +679,36 @@ describe("transformEntry", () => {
     ]);
   });
 
+  it("takes a noun that lists no plural and is one for plural-only", () => {
+    const features = (raw: Partial<WiktextractEntry>) =>
+      transformEntry(es, entry({ lang_code: "es", ...raw })).entry?.features;
+    const plural = ["masculine", "plural"];
+    // Every sense is plural.
+    assert.strictEqual(
+      features({ senses: [{ glosses: ["fireworks"], tags: plural }] }),
+      "Gender=Masc|Number=Ptan",
+    );
+    // Another word's plural too (`soldi`, `restos`).
+    const formOf = {
+      glosses: ["plural of resto"],
+      form_of: [{ word: "resto" }],
+      tags: ["form-of", ...plural],
+    };
+    const own = { glosses: ["remains"], tags: ["masculine"] };
+    assert.strictEqual(
+      features({ senses: [formOf, own] }),
+      "Gender=Masc|Number=Ptan",
+    );
+    // `paraguas` "umbrella" has a plural of its own, spelled alike.
+    assert.strictEqual(
+      features({
+        senses: [formOf, own],
+        forms: [{ form: "paraguas", tags: ["plural"] }],
+      }),
+      "Gender=Masc",
+    );
+  });
+
   it("keeps Spanish's first phonemic IPA, and its s for θ", () => {
     const pron = (ipa: ReadonlyArray<string>) =>
       transformEntry(
