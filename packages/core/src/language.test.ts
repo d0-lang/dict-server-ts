@@ -50,6 +50,8 @@ describe("language records", () => {
       untrustedFormTags: [],
       ownEntryForms: [],
       pointerWords: [],
+      formGlosses: [],
+      reflexiveIntransitive: false,
       readingTags: [],
       otherScriptTags: [],
       markedAlternatives: false,

@@ -75,6 +75,7 @@ What gets imported:
 - table rows that aren't forms of the word are dropped: German verb tables list the perfect auxiliary (`haben`, `sein`)
 - an abbreviation is also found without its period (`bzw` -> `bzw.`), which tokenizers drop, when that spelling reaches nothing else
 - with `[import] reflexive` (Polish), senses Wiktionary labels "reflexive with się" (or `sobie`) become an entry of their own, `bawić się` "to play" next to `bawić` "to amuse", found by the verb's forms; a sentence with `się` near the verb puts it first (`[context] reflexiveParticles`)
+- form labels with no case (`[[formGrammar.tagged]]`) come from the verb's or noun's table, or from the tags of a form's own page where the table spells it otherwise (`voglio` `who: I`), or from what the page's gloss says (`import.formGlosses`: `dame` `command`). Each set labels by itself, so a form may say who, and when (`hablaba` `who: I/he/she`, `past`)
 
 ## The file format
 

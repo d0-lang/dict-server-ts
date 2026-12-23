@@ -3,6 +3,7 @@ import type { Reader } from "../common/reader.ts";
 import { capitalisedInside } from "../common/tokenize.ts";
 import { ownEntries } from "../word/ownEntries.ts";
 import { untypedResult } from "../word/untypedEndings.ts";
+import { orderAttachedReflexive } from "./attachedReflexives.ts";
 import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
 import { orderByPartOfSpeech } from "./partOfSpeech.ts";
@@ -28,6 +29,9 @@ const OWN_STEPS: ReadonlyArray<
       s,
       orderByNeighbours(s.db, s.language, s.word, s.tokens, s.clicked, own),
     ),
+  // The verb before it says whose the pronoun written onto it is (`voy a
+  // sentarme`).
+  orderAttachedReflexive,
   // A preposition before it narrows its case (`у брата`: genitive).
   (s, own) => narrowedByPreposition(s.db, s.language, s.tokens, s.clicked, own),
 ];

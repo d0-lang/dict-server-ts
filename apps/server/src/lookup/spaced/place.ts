@@ -12,6 +12,7 @@ import { matchStrings } from "../common/tokenize.ts";
 import type { Hit, Hits } from "./hits.ts";
 import { impersonalLabel } from "./impersonal.ts";
 import type { Sentence } from "./sentence.ts";
+import { whoOfHit } from "./who.ts";
 
 /** Entries that read the same: same lemma (spacing aside: `и т. д.`, `и т.д.`), part of speech and senses. */
 const entryId = (entry: LookupEntry) =>
@@ -82,7 +83,9 @@ const entriesOf = (
       hits.map((hit) => hit.id),
     ).map((entry, i) => {
       const hit = hits[i]!;
+      const who = whoOfHit(s, hit, entry);
       return {
+        ...(who === undefined ? {} : { formGrammar: who }),
         ...(hit.mark?.(entry) ?? entry),
         match: matchStrings(s.context, spansOf(s, hit, entry)),
       };
@@ -105,14 +108,19 @@ const capitalised = (text: string | undefined): boolean =>
   text !== undefined && /^\p{Lu}/u.test(text);
 
 /**
- * A name of several words the sentence writes in lowercase: `los lagos` are
- * lakes before the region `Los Lagos`, `la mattina` the morning before a
- * surname. It is still shown, since people type names in lowercase.
+ * A name of several words with a word the sentence writes in lowercase: `los
+ * lagos` are lakes before the region `Los Lagos`, `la mattina` the morning and
+ * `il libro di Marco` the book of Marco before a surname. It is still shown,
+ * since people type names in lowercase.
  */
-const lowercasedName = (entry: LookupEntry): boolean =>
-  entry.pos === "PROPN" &&
-  capitalised(entry.lemma.split(/\s+/u).at(-1)) &&
-  !capitalised(entry.match?.at(-1)?.split(/\s+/u).at(-1));
+const lowercasedName = (entry: LookupEntry): boolean => {
+  if (entry.pos !== "PROPN") return false;
+  const lemma = entry.lemma.split(/\s+/u);
+  const written = (entry.match ?? []).flatMap((text) => text.split(/\s+/u));
+  return written.length === lemma.length
+    ? lemma.some((word, i) => capitalised(word) && !capitalised(written[i]))
+    : capitalised(lemma.at(-1)) && !capitalised(written.at(-1));
+};
 
 /** `segments` with their entries' indexes moved as `moved` says; an entry not there is gone. */
 const reindexed = (
@@ -130,22 +138,26 @@ const reindexed = (
   });
 
 /**
- * `segments` with the construction shown last in the elided word's (`n'` of
- * `n'oublie pas`), which is its part in the click: outside them a client shows
- * it before the verb.
+ * `segments` with the construction shown last inside them, since outside them
+ * a client shows it before the verb: first in the elided word's (`n'` of
+ * `n'oublie pas`), which is its part in the click, else last in the verb's
+ * (`ponerla` of `vamos a ponerla`).
  */
 const withConstruction = (
   segments: ReadonlyArray<Segment>,
   at: ReadonlyArray<number>,
 ): ReadonlyArray<Segment> => {
+  if (at.length === 0) return segments;
   const elided = segments.findIndex(({ text }) => /['’]$/u.test(text));
-  return at.length === 0 || elided < 0
-    ? segments
-    : segments.map((segment, i) =>
-        i === elided
-          ? { text: segment.text, entries: [...at, ...(segment.entries ?? [])] }
-          : segment,
-      );
+  return segments.map(({ text, entries = [] }, i) => {
+    const shown =
+      i === elided
+        ? [...at, ...entries]
+        : elided < 0 && i === 0
+          ? [...entries, ...at]
+          : entries;
+    return shown.length === 0 ? { text } : { text, entries: shown };
+  });
 };
 
 /**

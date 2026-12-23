@@ -357,6 +357,39 @@ describe("reflexive senses labelled only `reflexive`", () => {
     }
   });
 
+  it("take a Spanish sense labelled intransitive too, which has no object", () => {
+    const quedar = verb("es", "quedar", [
+      ["intransitive", "to be left"],
+      ["reflexive, intransitive", "to stay"],
+      ["reflexive, ambitransitive", "to keep"],
+    ]);
+    assert.deepStrictEqual(reflexives(transformEntry(es, quedar)), [
+      ["quedarse", ["to stay"]],
+    ]);
+    // French doesn't label so.
+    const refroidir = verb("fr", "refroidir", [
+      ["intransitive, reflexive", "to become cooler"],
+    ]);
+    assert.isUndefined(reflexives(transformEntry(fr, refroidir)));
+  });
+
+  it("take a sense labelled pronominal, which says the same", () => {
+    const labelled = (lang: string, word: string) =>
+      verb(lang, word, [
+        ["transitive", "to call"],
+        ["pronominal", "to be called"],
+        ["transitive, pronominal", "to name"],
+      ]);
+    assert.deepStrictEqual(
+      reflexives(transformEntry(es, labelled("es", "llamar"))),
+      [["llamarse", ["to be called"]]],
+    );
+    assert.deepStrictEqual(
+      reflexives(transformEntry(fr, labelled("fr", "appeler"))),
+      [["s'appeler", ["to be called"]]],
+    );
+  });
+
   it("write the Spanish particle onto a phrase's verb", () => {
     const manga = transformEntry(
       es,

@@ -22,6 +22,9 @@ text = "What the word means together with other words of the sentence; all of th
 ["form:dat"]
 text = "To or for whom: me, te, le, nos, os, les. Also the one who likes or feels something: me gusta, nos encanta."
 
+["form:plural"]
+text = "The word you clicked is the plural: casas is \"houses\" (casa)."
+
 ["form:past"]
 text = "The word you clicked is a past-tense form: leí is \"I read\" (leer), estaban \"they were\" (estar). It covers both Spanish pasts, the preterite (fui, hablé) and the imperfect (era, hablaba)."
 
@@ -33,6 +36,46 @@ text = "The word you clicked is a conditional form, \"would\": haría is \"I wou
 
 ["form:past participle"]
 text = "The word you clicked is the verb's past participle: hecho is \"done, made\" (hacer). With haber it makes the perfect: he hecho \"I have done\"; with ser or estar it describes: está hecho \"it is done\"."
+
+["form:I"]
+name = "I"
+text = "Said of \"I\": tengo is \"I have\" (tener). The verb's ending says who does it, so yo is mostly left out."
+
+["form:you"]
+name = "you"
+text = "Said to one person you call tú: tienes is \"you have\" (tener). The verb's ending says who does it, so tú is mostly left out."
+
+["form:he"]
+name = "he"
+text = "Said of he, she or it, and to someone you call usted: tiene is \"he, she or it has, you have\" (tener). The verb's ending says who does it, so the word for them is mostly left out."
+
+["form:she"]
+name = "she"
+text = "Said of he, she or it, and to someone you call usted: tiene is \"he, she or it has, you have\" (tener). The verb's ending says who does it, so the word for them is mostly left out."
+
+["form:we"]
+name = "we"
+text = "Said of \"we\": tenemos is \"we have\" (tener). The verb's ending says who does it, so nosotros is mostly left out."
+
+["form:you all"]
+name = "you all"
+text = "Said to several people you call vosotros, in Spain: tenéis is \"you all have\" (tener). The verb's ending says who does it."
+
+["form:they"]
+name = "they"
+text = "Said of \"they\", and to several people you call ustedes: tienen is \"they have, you all have\" (tener). The verb's ending says who does it, so ellos is mostly left out."
+
+["form:command"]
+name = "a command"
+text = "Used to tell someone to do it: ¡habla! \"speak!\", ¡ven! \"come!\", no hables \"don't speak\"."
+
+["form:or command"]
+name = "also a command"
+text = "The form is also used to tell someone to do it: habla is \"he or she speaks\" and \"speak!\" (hablar)."
+
+["form:-ing"]
+name = "-ing form"
+text = "The word you clicked is the verb's -ing form: durmiendo is \"sleeping\" (dormir). With estar it says what is going on now: está durmiendo, he is sleeping."
 
 ["impersonal se"]
 name = "se meaning people in general"

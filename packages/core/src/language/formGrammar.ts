@@ -54,9 +54,43 @@ export const FormGrammar = doc(
               ),
               [],
             ),
+            rather: orDefault(
+              doc(
+                strings,
+                'Tags (or several, as in `tags`) whose rows count only for a form with no other row: Italian `subjunctive`, as `parli` is "you speak" first.',
+              ),
+              [],
+            ),
+            joined: orDefault(
+              doc(
+                Schema.Boolean,
+                'A form\'s labels are one, joined by `/` in the order of `tags`: Spanish `hablaba` is `who: I/he/she`. Its parts are explained each (`["form:I"]`).',
+              ),
+              false,
+            ),
+            prefix: orDefault(
+              doc(
+                Schema.String,
+                "Written before the labels (`who: `, for `who: we`).",
+              ),
+              "",
+            ),
+            partly: Schema.optionalKey(
+              doc(
+                Schema.String,
+                'A form with rows that have none of the tags still gets the label, after this: Spanish `manda`, "he sends" and "send!", is `or command`. Without it, it gets none.',
+              ),
+            ),
+            onCards: orDefault(
+              doc(
+                strings,
+                'The labels (of `tags`) that a construction card shows too when its verb has only them (`voy a viajar`: `who: I`). Not "he" or "they", which its verb is in where nobody does it (`c\'è`, "there is").',
+              ),
+              [],
+            ),
           }),
         ),
-        "Labels with no case on a part of speech's table forms, from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets them only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none.",
+        "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none.",
       ),
       [],
     ),

@@ -72,6 +72,11 @@ describe("reflexive verbs", () => {
       "no sé",
     );
     assert.strictEqual(lemmas(spanish, "es_en", "no", "No sé.")[0], "no sé");
+    // `se` is a word of its own
+    assert.notInclude(
+      lemmas(spanish, "es_en", "no", "El perro no se levanta."),
+      "no sé",
+    );
   });
 
   it("keeps the pronoun of a verb that doesn't let it climb", () => {

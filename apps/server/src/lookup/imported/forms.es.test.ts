@@ -46,7 +46,7 @@ const grammarOf = (lang: string, entry: object, forms: ReadonlyArray<string>) =>
 
 describe("importWiktextract", () => {
   it.effect(
-    "labels a Spanish verb's past, future, conditional and past participle, not a form that is present too",
+    "labels who does a Spanish verb's forms, and its past, future, conditional and past participle",
     () =>
       Effect.gen(function* () {
         const [hablé, hablaba, hablaré, hablaría, hablado, hablamos, hablara] =
@@ -129,15 +129,15 @@ describe("importWiktextract", () => {
               "hablara",
             ],
           );
-        assert.deepStrictEqual(hablé, ["=past"]);
-        assert.deepStrictEqual(hablaba, ["=past"]);
-        assert.deepStrictEqual(hablaré, ["=future"]);
-        assert.deepStrictEqual(hablaría, ["=conditional"]);
+        assert.deepStrictEqual(hablé, ["=who: I, =past"]);
+        assert.deepStrictEqual(hablaba, ["=who: I, =past"]);
+        assert.deepStrictEqual(hablaré, ["=who: I, =future"]);
+        assert.deepStrictEqual(hablaría, ["=who: I, =conditional"]);
         assert.deepStrictEqual(hablado, ["=past participle"]);
         // Present and preterite alike.
-        assert.deepStrictEqual(hablamos, [null]);
+        assert.deepStrictEqual(hablamos, ["=who: we"]);
         // The subjunctive's tenses aren't labelled.
-        assert.deepStrictEqual(hablara, [null]);
+        assert.deepStrictEqual(hablara, ["=who: I"]);
       }),
   );
 });

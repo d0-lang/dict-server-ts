@@ -11,6 +11,7 @@ import type { ContextHit } from "../common/tokenize.ts";
 import { cardEntryIds } from "./constructions.ts";
 import { isBreak, type TaggedPiece, taggedPieces } from "./partOfSpeech.ts";
 import type { Sentence } from "./sentence.ts";
+import { whoOf } from "./who.ts";
 
 /**
  * `pattern` cards (`languages/<lang>/constructions.toml`): words that mean
@@ -102,6 +103,8 @@ type Found = {
   /** The pieces of its words, and those with its verb. */
   readonly words: ReadonlyArray<number>;
   readonly covered: ReadonlyArray<number>;
+  /** What its own verb says of who does it (`voy a`: `=who: I`). */
+  readonly grammar: string | undefined;
   /** How many parts it has, and how far apart the outer ones are. */
   readonly parts: number;
   readonly length: number;
@@ -152,10 +155,17 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
       const words = of("word");
       const covered = [...words, ...of("verb")].sort((a, b) => a - b);
       if (!covered.some((i) => clicked.has(i))) continue;
+      const verb = parts.findIndex((part) => part.lemmas.size > 0);
       const found = {
         key,
         words,
         covered,
+        grammar:
+          verb < 0
+            ? undefined
+            : whoOf(s.db, s.language, pieces[at[verb]!]!.key, (lemma) =>
+                parts[verb]!.lemmas.has(lemma),
+              ),
         parts: parts.length,
         length: at.at(-1)! - at[0]!,
       };
@@ -194,6 +204,7 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
             pieces[i]!.start + pieces[i]!.length,
           ]),
           construction: tokensOf(found.words),
+          ...(found.grammar === undefined ? {} : { grammar: found.grammar }),
           ...(after ? { after } : {}),
         }));
   return [...hitsOf(best, false), ...hitsOf(beside, true)];

@@ -22,6 +22,9 @@ text = "What the word means together with other words of the sentence; all of th
 ["form:dat"]
 text = "To or for whom: mi, ti, gli, le, ci, vi. Also the one who likes something: mi piace, ti piacerebbe."
 
+["form:plural"]
+text = "The word you clicked is the plural: case is \"houses\" (casa)."
+
 ["form:past"]
 text = "The word you clicked is a past-tense form: dicevo is \"I was saying\" (dire), parlò \"he spoke\" (parlare). It covers the imperfect (ero, parlavo) and the past historic (fui, parlò)."
 
@@ -33,6 +36,46 @@ text = "The word you clicked is a conditional form, \"would\": direi is \"I woul
 
 ["form:past participle"]
 text = "The word you clicked is the verb's past participle: visto is \"seen\" (vedere). With avere or essere it makes the past: ho visto \"I saw, I have seen\", sono arrivata \"I arrived\"."
+
+["form:I"]
+name = "I"
+text = "Said of \"I\": prendo is \"I take\" (prendere). The verb's ending says who does it, so io is mostly left out."
+
+["form:you"]
+name = "you"
+text = "Said to one person you call tu: prendi is \"you take\" (prendere). The verb's ending says who does it, so tu is mostly left out."
+
+["form:he"]
+name = "he"
+text = "Said of he, she or it, and to someone you call Lei: prende is \"he, she or it takes, you take\" (prendere). The verb's ending says who does it, so the word for them is mostly left out."
+
+["form:she"]
+name = "she"
+text = "Said of he, she or it, and to someone you call Lei: prende is \"he, she or it takes, you take\" (prendere). The verb's ending says who does it, so the word for them is mostly left out."
+
+["form:we"]
+name = "we"
+text = "Said of \"we\": prendiamo is \"we take\" (prendere), and also \"let's take\". The verb's ending says who does it, so noi is mostly left out."
+
+["form:you all"]
+name = "you all"
+text = "Said to several people: prendete is \"you all take\" (prendere). The verb's ending says who does it, so voi is mostly left out."
+
+["form:they"]
+name = "they"
+text = "Said of \"they\": prendono is \"they take\" (prendere). The verb's ending says who does it, so loro is mostly left out."
+
+["form:command"]
+name = "a command"
+text = "Used to tell someone to do it: guarda! \"look!\", vieni! \"come!\", scusi \"excuse me\"."
+
+["form:or command"]
+name = "also a command"
+text = "The form is also used to tell someone to do it: guarda is \"he or she looks\" and \"look!\" (guardare)."
+
+["form:-ing"]
+name = "-ing form"
+text = "The word you clicked is the verb's -ing form: mangiando is \"eating\" (mangiare). With stare it says what is going on now: sta mangiando, he is eating."
 
 ["impersonal si"]
 name = "si meaning people in general"

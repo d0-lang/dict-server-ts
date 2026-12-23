@@ -112,27 +112,46 @@ const kindOf = (tag: string): string => {
   return pos === "AUX" ? "VERB" : pos === "CCONJ" ? "SCONJ" : pos;
 };
 
-/**
- * The verb does not pass an adjective when the word is a participle without
- * the perfect's auxiliary (`context.perfectAuxiliary`): `la porte est
- * ouverte`, `un jeu annoté` read best as the adjective "open", "annotated",
- * while `j'ai travaillé` is the verb.
- */
-const asAdjective = (
+/** The perfect's auxiliary (`context.perfectAuxiliary`) stands before the word, at most adverbs between. */
+const afterPerfect = (
   s: Sentence,
   pieces: ReadonlyArray<TaggedPiece>,
   at: number,
 ): boolean => {
-  if (!pieces[at]!.tag.endsWith(":Part")) return false;
   let i = at - 1;
   while (pieces[i]?.tag === "ADV") i--;
   const before = pieces[i];
   return (
-    before === undefined ||
-    !formRows(s.db, before.key).some(
+    before !== undefined &&
+    formRows(s.db, before.key).some(
       (row) => row.lemma === s.language.context.perfectAuxiliary,
     )
   );
+};
+
+const PARTICIPLE = "VERB:Part";
+
+/**
+ * A participle is the verb after the perfect's auxiliary, even where the
+ * tagger takes it for an adjective (`non abbiamo ovviamente vinto`), and else
+ * doesn't pass an adjective: `la porte est ouverte`, `un jeu annoté` read best
+ * as "open", "annotated", while `j'ai travaillé` is the verb.
+ */
+const participleKind = (
+  s: Sentence,
+  pieces: ReadonlyArray<TaggedPiece>,
+  at: number,
+  tags: ReadonlyArray<string>,
+): "VERB" | "ADJ" | undefined => {
+  const { tag, scores } = pieces[at]!;
+  const verbs = tags.flatMap((one, t) =>
+    kindOf(one) === "VERB" ? [{ one, score: scores[t]! }] : [],
+  );
+  const likeliest = verbs.reduce((a, b) => (b.score > a.score ? b : a)).one;
+  if (tag !== PARTICIPLE && !(tag === "ADJ" && likeliest === PARTICIPLE)) {
+    return undefined;
+  }
+  return afterPerfect(s, pieces, at) ? "VERB" : "ADJ";
 };
 
 /** The word is a clause of its own, as an interjection is: `Vale.`, `Merci, …`, `Vale y continuamos`. */
@@ -217,6 +236,10 @@ export const orderByPartOfSpeech = (
     // The dictionary has no entry for what the word is here (a treebank's
     // `tout` in `tout le gâteau` is an adjective), so it says nothing.
     if (!kinds.includes(kindOf(piece.tag))) return first;
+    if (first === "ADJ" && kinds.includes("VERB")) {
+      const participle = participleKind(s, pieces, i, tags);
+      if (participle !== undefined) return participle;
+    }
     const score = (kind: string) =>
       tags.reduce(
         (best, tag, t) =>
@@ -227,7 +250,6 @@ export const orderByPartOfSpeech = (
     return best === "PROPN" ||
       // `Un grand merci`: the interjection says it better than "mercy".
       (first === "INTJ" && (best === "NOUN" || standsAlone(pieces, i))) ||
-      (best === "VERB" && first === "ADJ" && asAdjective(s, pieces, i)) ||
       ALIKE.some((kinds) => kinds.has(best) && kinds.has(first)) ||
       score(best) - score(first) < LEAD
       ? first

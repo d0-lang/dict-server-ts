@@ -75,7 +75,7 @@ glosses = ["makes the past: he ate, he has eaten (ha mangiato); with aveva, had 
 
 [[pattern]]
 headword = "essere + past participle"
-pattern = ["essere* [$move]", "($si) essere* [VERB:Part|AUX:Part]"]
+pattern = ["essere* [$move]", "essere* (ADV) [$move]", "($si) essere* [VERB:Part|AUX:Part]"]
 glosses = ["makes the past of verbs of moving, and of verbs with si: she came (è venuta), he got up (si è alzato)"]
 
 [[pattern]]

@@ -63,6 +63,7 @@ const FEATURES: ReadonlyArray<(s: Sentence) => ReadonlyArray<Hit>> = [
       mark: (entry) => ({
         ...entry,
         labels: [...(entry.labels ?? []), CONSTRUCTION_LABEL],
+        ...(hit.grammar === undefined ? {} : { formGrammar: hit.grammar }),
       }),
     })),
   // The phrases it is part of (`и так далее`).

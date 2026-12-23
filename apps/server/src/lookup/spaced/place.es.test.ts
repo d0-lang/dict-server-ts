@@ -5,6 +5,8 @@ const db = dictionary([
   ["lago", "NOUN", ["lagos"], ["lake"]],
   ["Los Lagos", "PROPN", [], ["a region of Chile"]],
   ["los", "DET", [], ["the"]],
+  ["de", "ADP", [], ["of"]],
+  ["De Marcos", "PROPN", [], ["a surname"]],
 ]);
 
 describe("a name of several words", () => {
@@ -17,5 +19,9 @@ describe("a name of several words", () => {
       lemmas(db, "es_en", "Lagos", "Vive en Los Lagos.")[0],
       "Los Lagos",
     );
+    assert.deepStrictEqual(lemmas(db, "es_en", "de", "El libro de Marcos."), [
+      "de",
+      "De Marcos",
+    ]);
   });
 });

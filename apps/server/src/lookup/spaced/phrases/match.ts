@@ -456,6 +456,33 @@ const impersonalUse = (
   return true;
 };
 
+/** An accent mark on a letter, decomposed. */
+const ACCENTS = /[\u0300\u0301]/gu;
+
+const withoutAccents = (word: string): string =>
+  word.normalize("NFD").replace(ACCENTS, "").normalize("NFC");
+
+/**
+ * The context writes one of the phrase's words without its accent, which
+ * makes it another word, a grammar word: `no se acerca` is no `no sé`. A
+ * capitalised word may only lack it for its capital (`A cause de`).
+ */
+const accentMissing = (
+  m: Matcher,
+  phrase: Phrase,
+  placed: ReadonlyArray<number>,
+): boolean =>
+  placed.some((at, p) => {
+    const word = phrase.tokens[p]!;
+    const { key, caseClass } = m.tokens[at]!;
+    return (
+      key !== word &&
+      caseClass === CaseClass.Lower &&
+      key === withoutAccents(word) &&
+      !m.info(key).content
+    );
+  });
+
 /**
  * How `phrase` covers the context word `clicked`, if it does, with its
  * reflexive pronouns agreeing (`reflexivesAgree`) and no infinitive after it
@@ -470,6 +497,7 @@ const placePhrase = (
   const match = placeWords(m, phrase, clicked);
   if (
     match === undefined ||
+    accentMissing(m, phrase, match.placed) ||
     (phrase.noun && !nounInflected(m, phrase, match.placed)) ||
     !namePlaced(m, phrase, match.placed) ||
     !reflexivesAgree(m, phrase, match.placed) ||

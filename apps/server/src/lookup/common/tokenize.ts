@@ -263,6 +263,8 @@ export type ContextHit = {
   readonly spans?: ReadonlyArray<readonly [start: number, end: number]>;
   /** The words a construction is made of (`ne`, `plus`), without the verb it takes; set on a `pattern` card. */
   readonly construction?: ReadonlySet<number>;
+  /** What the construction's own verb says of who does it (`voy a`: `=who: I`). */
+  readonly grammar?: string;
   /** Shown after the word's own entries, not before (an impersonal `se dice`). */
   readonly after?: boolean;
   /** A reflexive's form opening with `context.impersonal.pronoun` (`se vende`): its plain verb gets the rule's label. */

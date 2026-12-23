@@ -92,6 +92,7 @@ export const makeWriter = (
     source_pos TEXT NOT NULL,
     pointer    INTEGER NOT NULL,
     marked     INTEGER NOT NULL,
+    grammar    TEXT,
     PRIMARY KEY (form, lemma, source_pos)
   ) WITHOUT ROWID`);
 
@@ -113,19 +114,26 @@ export const makeWriter = (
   // `dedupeLinks`, so a marked link and a pointer link don't merge into a
   // plain one. (A chain instead takes the weaker value of each flag.) Two as
   // strong that spell the lemma differently (`ihrer` -> `sie`, `Ihrer` ->
-  // `Sie`) keep no spelling, so the link reaches every entry of the lemma.
+  // `Sie`) keep no spelling, so the link reaches every entry of the lemma,
+  // and two that say it is different forms (`sono`: I, they) no grammar.
   const insertPending = sqlite.prepare(
-    `INSERT INTO form_of_pending (form, lemma, written, source_pos, pointer, marked) VALUES (?, ?, ?, ?, ?, ?)
+    `INSERT INTO form_of_pending (form, lemma, written, source_pos, pointer, marked, grammar) VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT DO UPDATE SET
        pointer = CASE WHEN excluded.pointer + excluded.marked < pointer + marked
          THEN excluded.pointer ELSE pointer END,
        marked = CASE WHEN excluded.pointer + excluded.marked < pointer + marked
          THEN excluded.marked ELSE marked END,
        written = CASE WHEN excluded.pointer + excluded.marked < pointer + marked
-         THEN excluded.written END
+         THEN excluded.written
+         WHEN written IS excluded.written THEN written END,
+       grammar = CASE WHEN excluded.pointer + excluded.marked < pointer + marked
+         THEN excluded.grammar
+         WHEN grammar IS NULL THEN excluded.grammar
+         WHEN excluded.grammar IS NULL OR grammar = excluded.grammar THEN grammar END
      WHERE excluded.pointer + excluded.marked < pointer + marked
        OR (excluded.pointer + excluded.marked = pointer + marked
-         AND written IS NOT NULL AND written IS NOT excluded.written)`,
+         AND ((written IS NOT NULL AND written IS NOT excluded.written)
+           OR grammar IS NOT excluded.grammar))`,
   );
 
   const addingLines = writeFileEntries(store, files, otherScript);
@@ -157,6 +165,7 @@ export const makeWriter = (
         link.sourcePos,
         link.pointer ? 1 : 0,
         link.marked ? 1 : 0,
+        link.reading ?? null,
       ).changes;
     }
   };

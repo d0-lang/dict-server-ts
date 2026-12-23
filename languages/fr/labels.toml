@@ -19,6 +19,9 @@ text = "The noun is masculine or feminine according to who is meant (un or une �
 [pl]
 text = "The noun is used in the plural only, or only in the plural in this sense: les gens (people), les mœurs (customs). It takes plural articles, adjectives and verbs."
 
+["form:plural"]
+text = "The word you clicked is the plural: chevaux is \"horses\" (cheval)."
+
 ["form:past"]
 text = "The word you clicked is a past-tense form: étions is \"we were\" (être), entra \"he entered\" (entrer). It covers the imperfect (était, parlait) and the past historic of written stories (fut, parla)."
 
@@ -30,6 +33,10 @@ text = "The word you clicked is a conditional form, \"would\": trouverait is \"h
 
 ["form:past participle"]
 text = "The word you clicked is the verb's past participle: mangé is \"eaten\" (manger). With avoir or être it makes the past: j'ai mangé \"I ate, I have eaten\", je suis allé \"I went\"."
+
+["form:-ing"]
+name = "-ing form"
+text = "The word you clicked is the verb's -ing form: mangeant is \"eating\" (manger). After en it says how or while doing what: en mangeant, while eating, by eating."
 
 ["impersonal se"]
 name = "se meaning people in general"

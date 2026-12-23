@@ -20,10 +20,15 @@ import { LANGUAGES_DIR, type Language } from "./language.ts";
  */
 
 /** `name` at most 60 characters, `text` at most 1000 (UTF-16 code units), as the protocol allows. */
-const Name = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(60));
+const MAX_NAME = 60;
+const MAX_TEXT = 1000;
+const Name = Schema.String.check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(MAX_NAME),
+);
 const Text = Schema.String.check(
   Schema.isMinLength(1),
-  Schema.isMaxLength(1000),
+  Schema.isMaxLength(MAX_TEXT),
 );
 
 export const LabelExplanation = Schema.Struct({
@@ -126,22 +131,64 @@ export const explainLabel = (
   return name.length <= 60 ? { name } : undefined;
 };
 
+/** The labels a set joins into one (`formGrammar.tagged`): what stands before them, and each. */
+export type JoinedLabels = {
+  readonly prefix: string;
+  readonly parts: ReadonlySet<string>;
+};
+
+/** The language's joined labels. */
+export const joinedLabels = (language: Language): ReadonlyArray<JoinedLabels> =>
+  (language.formGrammar?.tagged ?? []).flatMap((set) =>
+    set.joined
+      ? [
+          {
+            prefix: set.prefix,
+            parts: new Set(
+              Object.values(set.tags).flatMap((label) => label.split("/")),
+            ),
+          },
+        ]
+      : [],
+  );
+
 /**
  * The explanation of a form's case label (`readingLabels`): `gen sg` is
  * "genitive singular", from the names of `form:gen` and `form:sg`, with the
  * case's text; merged cases are named together, without a text
  * (`gen/dat sg`: "genitive or dative singular"), or, past 60 characters,
  * counted, with their names as the text; a label with no case (`past
- * participle`, `indeclinable`) is `form:` and the label. Undefined when a
- * part has no name.
+ * participle`, `indeclinable`) is `form:` and the label, and one of a
+ * set of `joined` labels (`who: I/he/she`, `formGrammar.tagged`) is named and
+ * explained by its parts. Undefined when a part has no name.
  */
 export const explainFormLabel = (
   labels: Labels,
   label: string,
+  joined: ReadonlyArray<JoinedLabels> = [],
 ): LabelExplanation | undefined => {
   // A label with no case is named whole (`past participle`).
   const whole = labels[`form:${label}`];
   if (whole !== undefined) return whole;
+  for (const set of joined) {
+    if (!label.startsWith(set.prefix)) continue;
+    const parts = label.slice(set.prefix.length).split("/");
+    if (!parts.every((part) => set.parts.has(part))) continue;
+    const known = parts.flatMap((part) => labels[`form:${part}`] ?? []);
+    if (known.length < parts.length) return undefined;
+    const names = known.map((part) => part.name);
+    const text = [...new Set(known.flatMap((part) => part.text ?? []))].join(
+      " ",
+    );
+    const all = [names.slice(0, -1).join(", "), names.at(-1)]
+      .filter((part) => part !== "")
+      .join(" or ");
+    const name = `${set.prefix}${all}`;
+    return {
+      name: name.length <= MAX_NAME ? name : label,
+      ...(text !== "" && text.length <= MAX_TEXT ? { text } : {}),
+    };
+  }
   const [kase = "", number] = label.split(" ");
   const cases = kase.split("/");
   const caseNames = cases.map((part) => labels[`form:${part}`]?.name);

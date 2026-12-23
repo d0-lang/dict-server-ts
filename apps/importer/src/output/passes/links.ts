@@ -101,8 +101,8 @@ export const resolveFormOf = ({
   // every lemma row counts it.
   const resolveLinks = (where: string, posRows = "lemma_rows f2") =>
     sqlite.run(
-      `INSERT OR IGNORE INTO forms (form, entry_id, source)
-       SELECT p.form, f.entry_id, ${FormSource.FormOf}
+      `INSERT OR IGNORE INTO forms (form, entry_id, source, grammar)
+       SELECT p.form, f.entry_id, ${FormSource.FormOf}, p.grammar
        FROM form_of_pending p
        JOIN lemma_rows f ON f.form = p.lemma
        JOIN entries e ON e.id = f.entry_id
