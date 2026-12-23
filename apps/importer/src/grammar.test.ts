@@ -58,6 +58,10 @@ describe("parseGrammarFile", () => {
       () => parseGrammarFile("un\tPRON+\tone\nun\tDET\ta, an", "t.tsv"),
       /un PRON\+ adds to an entry the word's other line replaces/,
     );
+    assert.throws(
+      () => parseGrammarFile("Weg\tNOUN+\tpath\nweg\tNOUN\tway", "t.tsv"),
+      /Weg NOUN\+ adds to an entry the word's other line replaces/,
+    );
     // A noun's entry stays, and an ending's line replaces nothing.
     assert.strictEqual(
       parseGrammarFile(

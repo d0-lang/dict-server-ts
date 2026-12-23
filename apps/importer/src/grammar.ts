@@ -172,14 +172,18 @@ export const parseGrammarFile = (
   });
   const spellings = ({ lemma, forms = [] }: GrammarEntry) =>
     [lemma, ...forms].map(lookupKey);
+  // Each spelling a plain line replaces, alone and with its part of speech.
   const replaced = new Set(
     entries
       .filter(({ adds, pos }) => adds === undefined && pos !== "X")
-      .flatMap(spellings),
+      .flatMap((entry) =>
+        spellings(entry).flatMap((word) => [word, `${word}\t${entry.pos}`]),
+      ),
   );
   for (const entry of entries) {
-    if (entry.adds === undefined || !GRAMMAR_POS.has(entry.pos)) continue;
-    if (spellings(entry).some((word) => replaced.has(word))) {
+    if (entry.adds === undefined) continue;
+    const taken = GRAMMAR_POS.has(entry.pos) ? "" : `\t${entry.pos}`;
+    if (spellings(entry).some((word) => replaced.has(word + taken))) {
       throw new Error(
         `${file}: ${entry.lemma} ${entry.pos}+ adds to an entry the word's other line replaces`,
       );

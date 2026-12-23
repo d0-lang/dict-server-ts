@@ -260,7 +260,7 @@ describe("addGrammarSenses", () => {
         [id, idx, JSON.stringify([gloss])],
       );
     }
-    const counts = { entries: 4, grammarEntries: 2 };
+    const counts = { entries: 4, grammarEntries: 2, grammarUnmatched: 0 };
     addGrammarSenses({ sqlite, counts } as unknown as WriterContext, [1, 2]);
     assert.deepStrictEqual(senses(sqlite, 4), [
       "0 game",
@@ -277,7 +277,11 @@ describe("addGrammarSenses", () => {
     assert.deepStrictEqual(reached(sqlite, "spēlīte"), ["spēle NOUN"]);
     // Wiktionary has no `zona`.
     assert.deepStrictEqual(reached(sqlite, "zona"), ["zona NOUN"]);
-    assert.deepStrictEqual(counts, { entries: 3, grammarEntries: 1 });
+    assert.deepStrictEqual(counts, {
+      entries: 3,
+      grammarEntries: 1,
+      grammarUnmatched: 1,
+    });
   });
 });
 

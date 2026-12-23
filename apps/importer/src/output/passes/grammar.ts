@@ -154,7 +154,10 @@ export const addGrammarSenses = (
   const dropEntry = sqlite.prepare("DELETE FROM entries WHERE id = ?");
   for (const line of lines) {
     const entry = target.get(line)?.id;
-    if (entry === undefined) continue;
+    if (entry === undefined) {
+      counts.grammarUnmatched++;
+      continue;
+    }
     makeRoom.run(line, entry);
     renumber.run(entry);
     moveSenses.run(line, entry);
