@@ -240,4 +240,53 @@ describe("Spanish import of a verb with reflexive senses", () => {
       assert.sameMembers(lemmasOf(db, "levántate"), ["levantarse", "levantar"]);
     }).pipe(Effect.scoped),
   );
+
+  it.effect(
+    "labels a form by its page, on the page's part of speech only",
+    () =>
+      Effect.gen(function* () {
+        const page = (word: string, lemma: string) => ({
+          lang_code: "es",
+          word,
+          pos: "verb",
+          senses: [
+            {
+              glosses: [`first-person singular present indicative of ${lemma}`],
+              tags: [
+                "first-person",
+                "form-of",
+                "indicative",
+                "present",
+                "singular",
+              ],
+              form_of: [{ word: lemma }],
+            },
+          ],
+        });
+        const entry = (word: string, pos: string) => ({
+          lang_code: "es",
+          word,
+          pos,
+          senses: [{ glosses: [`[${word}]`] }],
+        });
+        const db = yield* importLines(
+          [
+            entry("mover", "verb"),
+            page("muevo", "mover"),
+            // No verb has the entry, so the link goes to the noun.
+            entry("mesa", "noun"),
+            page("meso", "mesa"),
+          ].map((line) => JSON.stringify(line)),
+        );
+        const grammarOf = (form: string) =>
+          db
+            .query<{ grammar: string | null }, [string]>(
+              "SELECT grammar FROM forms WHERE form = ?",
+            )
+            .all(form)
+            .map((row) => row.grammar);
+        assert.deepStrictEqual(grammarOf("muevo"), ["=who: I"]);
+        assert.deepStrictEqual(grammarOf("meso"), [null]);
+      }).pipe(Effect.scoped),
+  );
 });
