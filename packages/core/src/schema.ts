@@ -16,7 +16,7 @@ import {
  * is stored as `PRAGMA user_version`. The constants here are mirrored in
  * `spec/dictionary/format.json` (checked by `format.test.ts`).
  */
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 
 /** Universal Dependencies part-of-speech tags (https://universaldependencies.org/u/pos/). */
 export const UD_POS = [
@@ -71,6 +71,13 @@ export const PREFERRED_LETTERS_KEY = "preferredLetters";
  * spelled as the form; without it, never.
  */
 export const MORE_COMMON_THAN_SPELLED_KEY = "moreCommonThanSpelled";
+
+/**
+ * `meta` key: the pair's `mostCommonFirst`, written (`1`) with word counts.
+ * Lookups order a form's words by how common each is alone (`commonness`),
+ * not by which is spelled as the form or which the import wrote first.
+ */
+export const MOST_COMMON_FIRST_KEY = "mostCommonFirst";
 
 /** Key/value info about the import (pair, source, date, counts). */
 export const meta = sqliteTable("meta", {

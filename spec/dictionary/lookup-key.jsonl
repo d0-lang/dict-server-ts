@@ -17,3 +17,10 @@
 {"word": "Пʼять", "key": "п'ять", "caseClass": "Capitalised", "note": "modifier letter apostrophe (U+02BC)"}
 {"word": "об‘єкт", "key": "об'єкт", "caseClass": "Lower", "note": "left single quotation mark"}
 {"word": "geht’s", "key": "geht's", "caseClass": "Lower", "note": "in every script"}
+{"word": "كَتَبَ", "key": "كتب", "caseClass": "Capitalised", "note": "Arabic vowel points are dropped"}
+{"word": "شكرًا", "key": "شكرا", "caseClass": "Capitalised", "note": "so is a single one, tanwin"}
+{"word": "هٰذَا", "key": "هذا", "caseClass": "Capitalised", "note": "and the small alef"}
+{"word": "مُدَرِّسَة", "key": "مدرسة", "caseClass": "Capitalised", "note": "and the shadda"}
+{"word": "ٱلْكِتَاب", "key": "الكتاب", "caseClass": "Capitalised", "note": "alef wasla is alef"}
+{"word": "أَنَّ", "key": "أن", "caseClass": "Capitalised", "note": "hamza is spelling and stays"}
+{"word": "كتـــاب", "key": "كتاب", "caseClass": "Capitalised", "note": "tatweel is dropped"}

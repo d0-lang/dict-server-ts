@@ -1,0 +1,156 @@
+import { attachedSplits, type Split } from "@dict/core/attached";
+import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import type { Affix, Attached } from "@dict/core/language";
+import { lookupKey } from "@dict/core/lookupKey";
+import {
+  findEntriesByForm,
+  type LookupEntry,
+  type LookupResult,
+  type Segment,
+  weighedEntries,
+} from "../common/entries.ts";
+import { surfaceSlices } from "./compounds/lookup.ts";
+
+/** A reading this many times rarer than the first isn't shown. */
+const SHOWN_WITHIN = 200;
+
+type Weighed = ReturnType<typeof weighedEntries>[number];
+
+/** One way to read the word: whole (no `split`), or a word and its affixes. */
+type Reading = {
+  readonly split?: Split;
+  /** The word's entries, the most common first, each with the affixes' `share` counted. */
+  readonly words: ReadonlyArray<Weighed>;
+  readonly weight: number;
+};
+
+/** The entries that explain an affix: the lemma it `shows`, of its `pos` when it names one. */
+const affixEntries = (
+  db: DictionaryDb,
+  affix: Affix,
+): ReadonlyArray<LookupEntry> => {
+  const spelled = findEntriesByForm(db, affix.shows).filter(
+    (entry) => entry.lemma === affix.shows,
+  );
+  const own = spelled.filter((entry) => entry.pos === affix.pos);
+  return own.length > 0 ? own : spelled;
+};
+
+const readingOf = (
+  words: ReadonlyArray<Weighed>,
+  split?: Split,
+): Reading | undefined => {
+  if (words.length === 0) return undefined;
+  const share = split?.share ?? 1;
+  const weighed = words.map(({ entry, weight }) => ({
+    entry,
+    weight: weight * share,
+  }));
+  return {
+    words: weighed,
+    weight: Math.max(...weighed.map(({ weight }) => weight)),
+    ...(split === undefined ? {} : { split }),
+  };
+};
+
+/**
+ * A word and the short words written onto it (`attached`), read every way
+ * both have entries, the most common reading first: Arabic `وكتابه` is
+ * `كتاب` "book", then `و` "and" and `ه` "his", a segment for each. The
+ * reading's own words come first, since they carry the meaning, then its
+ * affixes, then the other readings' words, which the sentence may mean
+ * instead (`وجد` "to find", and `و` + `جد` "grandfather"). A word read whole
+ * first has no segments.
+ *
+ * Undefined when the word splits no way, so its own lookup (`whole`) stands.
+ */
+export const attachedResult = (
+  db: DictionaryDb,
+  attached: Attached | undefined,
+  word: string,
+  whole: LookupResult,
+): LookupResult | undefined => {
+  if (attached === undefined) return undefined;
+  const key = lookupKey(word);
+  if (/\s/u.test(key)) return undefined;
+  const readings = attachedSplits(attached, key).flatMap((split) => {
+    const reading = readingOf(
+      weighedEntries(
+        db,
+        split.host,
+        (pos) => split.hosts === undefined || split.hosts.has(pos),
+      ),
+      split,
+    );
+    return reading === undefined ? [] : [reading];
+  });
+  if (readings.length === 0) return undefined;
+  const own = readingOf(
+    weighedEntries(db, word).filter(
+      ({ entry }) =>
+        !attached.splits.includes(entry.pos) || lookupKey(entry.lemma) === key,
+    ),
+  );
+  const ranked = [...(own === undefined ? [] : [own]), ...readings].sort(
+    (a, b) => b.weight - a.weight,
+  );
+  const first = ranked[0]!;
+  const seen = new Set<string>();
+  const unseen = (entry: LookupEntry) => {
+    const id = JSON.stringify([entry.lemma, entry.pos, entry.senses]);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  };
+  const words = first.words
+    .map(({ entry }) => entry)
+    .filter((entry) => unseen(entry));
+  const { split } = first;
+  const affixes =
+    split === undefined
+      ? []
+      : [...split.before, ...(split.after === undefined ? [] : [split.after])];
+  const explained = affixes.map(({ text, affix }) => ({
+    text,
+    entries: affixEntries(db, affix).filter(unseen),
+  }));
+  const others = ranked
+    .slice(1)
+    .flatMap((reading) => reading.words)
+    .filter(({ weight }) => weight * SHOWN_WITHIN >= first.weight)
+    .sort((a, b) => b.weight - a.weight)
+    .map(({ entry }) => entry)
+    .filter(unseen);
+  // What only the word's own lookup finds (phrases, archaic words).
+  const rest = whole.entries.filter(
+    (entry) =>
+      own?.words.every(({ entry: known }) => known.lemma !== entry.lemma) ===
+        true && unseen(entry),
+  );
+  const entries = [
+    ...words,
+    ...explained.flatMap((affix) => affix.entries),
+    ...others,
+    ...rest,
+  ];
+  if (split === undefined) return { entries };
+  const slices = surfaceSlices(word, [
+    ...split.before.map(({ text }) => text),
+    split.written,
+    ...(split.after === undefined ? [] : [split.after.text]),
+  ]);
+  if (slices === undefined) return { entries };
+  let next = words.length;
+  const segments = slices.map((text, i): Segment => {
+    if (i === split.before.length) {
+      return { text, entries: words.map((_, k) => k) };
+    }
+    const affix = explained[i < split.before.length ? i : i - 1]!;
+    const from = next;
+    next += affix.entries.length;
+    return affix.entries.length === 0
+      ? { text }
+      : { text, entries: affix.entries.map((_, k) => from + k) };
+  });
+  return { entries, segments };
+};

@@ -1,6 +1,7 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import { isArchaic, type LookupResult } from "../common/entries.ts";
+import { attachedResult } from "./attached.ts";
 import { findEntriesWithCompounds } from "./compounds/lookup.ts";
 import { compoundRules } from "./compounds/split.ts";
 import { declinedResult } from "./declinedEndings.ts";
@@ -20,7 +21,8 @@ export type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
  * `negationPrefix.ts`), or as an elided word and the word it is written onto
  * (`l'homme`, `elision.ts`), where the language writes them as one, or by
  * its hiragana spelling (`タマ`, `katakana.ts`), or as a word and the
- * enclitic written onto it (`dog's`, `enclitics.ts`).
+ * enclitic written onto it (`dog's`, `enclitics.ts`), or as a word and the
+ * short words written onto it (`وكتابه`, `attached.ts`).
  * Both readers start from these.
  */
 export const ownEntries = (
@@ -48,6 +50,7 @@ export const ownEntries = (
     katakanaResult(language.katakanaWords, word, found, (spelling) =>
       ownEntries(db, language, spelling, capitals),
     ) ??
+    attachedResult(db, language.attached, word, found) ??
     encliticResult(db, language.enclitics, word, found, (host) =>
       ownEntries(db, language, host, capitals),
     ) ??

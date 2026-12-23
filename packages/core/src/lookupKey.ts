@@ -13,6 +13,23 @@ const STRESS = /[̀́]/gu;
  */
 const APOSTROPHES = /[\u2018\u2019\u02BC]/gu;
 
+const ARABIC = /\p{Script=Arabic}/u;
+/**
+ * Arabic vowel points and the like (fatha to sukun, the small alef above) and
+ * the tatweel that stretches a word: dictionaries write them (`كِتَاب`), running
+ * text almost never does (`كتاب`), or only one of them (`شكرًا`, `أنّ`). The
+ * hamza and madda above a letter are spelling and stay (`أ`, `آ`).
+ */
+const VOWEL_POINTS = /[\u064B-\u0652\u0656-\u065F\u0670\u0640]/gu;
+/** Alef with a wasla, which only fully pointed text writes (`ٱلله`). */
+const ALEF_WASLA = /\u0671/gu;
+
+/** `word` without the vowel points of an Arabic word. */
+export const withoutVowelPoints = (word: string): string =>
+  ARABIC.test(word)
+    ? word.replace(VOWEL_POINTS, "").replace(ALEF_WASLA, "\u0627")
+    : word;
+
 /** `word` without the stress marks of a Cyrillic word, capitals kept. */
 export const withoutStress = (word: string): string =>
   CYRILLIC.test(word)
@@ -24,6 +41,7 @@ export const withoutStress = (word: string): string =>
  * Diacritics are kept on purpose (Polish "łza" and "lza" are different words),
  * except stress marks on Cyrillic words: Wiktionary writes Russian forms
  * stressed (`соба́ки`) and running text doesn't. `й` and `ё` keep their marks.
+ * So are the vowel points of Arabic words (`كَتَبَ` is found as `كتب`).
  * Typographic apostrophes are written as `'`.
  *
  * Stored `forms` rows are built with this function, so changing it requires
@@ -32,7 +50,8 @@ export const withoutStress = (word: string): string =>
  */
 export const lookupKey = (word: string): string => {
   const clean = cleanWord(word).toLowerCase().replace(APOSTROPHES, "'");
-  return CYRILLIC.test(clean) ? withoutStress(clean).trim() : clean;
+  if (CYRILLIC.test(clean)) return withoutStress(clean).trim();
+  return ARABIC.test(clean) ? withoutVowelPoints(clean).trim() : clean;
 };
 
 const letters = (word: string) => [...word].filter((c) => /\p{L}/u.test(c));

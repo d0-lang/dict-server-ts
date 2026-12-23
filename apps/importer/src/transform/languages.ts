@@ -136,6 +136,10 @@ export type LanguageRules = {
   readonly supplements?: ReadonlyArray<Supplement>;
   /** How many times as common a word must be to rank before a word spelled as the form (`moreCommonThanSpelled`). */
   readonly moreCommonThanSpelled?: number;
+  /** Lookups order a form's words by how common they are (`mostCommonFirst`). */
+  readonly mostCommonFirst?: boolean;
+  /** Words written onto others (`attached`): the word counts are split by it. */
+  readonly attached?: Language["attached"];
   /** The supplement as the main source: its senses replace Wiktionary's for a word both have (`supplementFirst`). */
   readonly supplementFirst?: boolean;
   /** The supplement's senses on Wiktionary's entries of the same headword and part of speech (`supplementSenses`). */
@@ -222,6 +226,8 @@ export const importRules = (language: Language): LanguageRules => {
     examples: pair.examples,
     definitions: pair.definitions,
     moreCommonThanSpelled: pair.moreCommonThanSpelled,
+    mostCommonFirst: pair.mostCommonFirst,
+    attached: language.attached,
     reflexiveGloss: gloss("reflexive of"),
     ...language.import,
     derivedWords: language.import.derivedWords.map((rule) => ({

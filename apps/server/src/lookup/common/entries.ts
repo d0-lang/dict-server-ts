@@ -5,6 +5,7 @@ import {
   FormSource,
   GRAMMAR_SOURCE_POS,
   MORE_COMMON_THAN_SPELLED_KEY,
+  MOST_COMMON_FIRST_KEY,
   type SenseExample,
   type UdPos,
 } from "@dict/core/schema";
@@ -339,6 +340,67 @@ const moreCommonThanSpelled = (db: DictionaryDb): number => {
   return factor;
 };
 
+const commonFirstFiles = new WeakMap<DictionaryDb, boolean>();
+
+/** Whether the file orders a form's words by how common they are (`MOST_COMMON_FIRST_KEY`). */
+const mostCommonFirst = (db: DictionaryDb): boolean => {
+  let set = commonFirstFiles.get(db);
+  if (set === undefined) {
+    set =
+      db.$client
+        .query<{ value: string }, [string]>(
+          "SELECT value FROM meta WHERE key = ?1",
+        )
+        .get(MOST_COMMON_FIRST_KEY)?.value === "1";
+    commonFirstFiles.set(db, set);
+  }
+  return set;
+};
+
+/** What a name's count is worth beside another word's: the counts are of spellings, which it shares. */
+const NAME_SHARE = 0.05;
+
+/** The forms a word is taken to have whose count is only a guess from its headword. */
+const GUESSED_FORMS = 12;
+
+/**
+ * How common one form of a word is, by its count: over the square root of
+ * its number of forms, as `CLEARLY_MORE_COMMON` weighs them. Never zero, so
+ * the readings of a word nobody counted keep an order.
+ */
+const commonness = (row: {
+  readonly pos: string;
+  readonly frequency: number | null;
+  readonly formCount: number | null;
+}): number =>
+  (((row.frequency ?? 0) + 0.5) /
+    Math.sqrt(Math.max(1, row.formCount ?? GUESSED_FORMS))) *
+  (row.pos === "PROPN" ? NAME_SHARE : 1);
+
+/** A letter's own entry and the like come last whatever their count (`rankedRows`' step 2). */
+const isLetterRow = (row: RankedRow): boolean =>
+  row.tier.slice(row.tier.indexOf(",") + 1).startsWith("1");
+
+/**
+ * `rows` for a file with `mostCommonFirst`: a phrase the word is a form of
+ * after the words, then letters.
+ */
+const byCommonness = (
+  rows: ReadonlyArray<RankedRow>,
+): ReadonlyArray<RankedRow> => {
+  const last = (row: RankedRow) =>
+    isLetterRow(row) ? 2 : row.lemma.includes(" ") ? 1 : 0;
+  return rows
+    .map((row, i) => ({ row, i }))
+    .sort(
+      (a, b) =>
+        last(a.row) - last(b.row) ||
+        commonness(b.row) - commonness(a.row) ||
+        a.i - b.i,
+    )
+    .map(({ row }) => row);
+};
+
 /** The rank's characters of steps 3 and 4, spelling (`rankedRows`' `tier`: `case,t1t2t3t4…`). */
 const SPELLING_AT = 3;
 
@@ -390,6 +452,7 @@ const byWordFrequency = (
   key: string,
   rows: ReadonlyArray<RankedRow>,
 ): ReadonlyArray<RankedRow> => {
+  if (mostCommonFirst(db)) return byCommonness(rows);
   // A group's rows need not be next to each other once the spelling steps
   // are left out (a grammar line spelled otherwise sorts between them): each
   // group is weighed whole, and its words, each with all its rows, take the
@@ -792,6 +855,35 @@ export const findEntriesByForm = (
       ),
     ),
   );
+
+/**
+ * The entries of `word`'s form, each with how common the word is
+ * (`commonness`), for a reading of a longer word to be weighed against
+ * another (`word/attached.ts`); only entries `keep` holds.
+ */
+export const weighedEntries = (
+  db: DictionaryDb,
+  word: string,
+  keep: (pos: UdPos) => boolean = () => true,
+): ReadonlyArray<{ readonly entry: LookupEntry; readonly weight: number }> => {
+  const rows = byWordFrequency(
+    db,
+    lookupKey(word),
+    rankedRows(
+      db,
+      lookupKey(word),
+      caseClass(cleanWord(word)),
+      false,
+      false,
+      false,
+      false,
+    ),
+  ).filter((row) => keep(row.pos as UdPos) && !isLetterRow(row));
+  return loadWithGrammar(db, rows).map((entry, i) => ({
+    entry,
+    weight: commonness(rows[i]!),
+  }));
+};
 
 /**
  * The archaic words `word` is also a form of (`archaic_forms`), which go

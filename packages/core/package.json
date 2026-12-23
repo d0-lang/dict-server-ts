@@ -13,7 +13,8 @@
     "./headword": "./src/headword.ts",
     "./labels": "./src/labels.ts",
     "./constructions": "./src/constructions.ts",
-    "./formGrammar": "./src/formGrammar.ts"
+    "./formGrammar": "./src/formGrammar.ts",
+    "./attached": "./src/attached.ts"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",

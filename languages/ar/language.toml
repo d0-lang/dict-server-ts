@@ -1,0 +1,87 @@
+#:schema ../../spec/language.schema.json
+# Arabic: Modern Standard Arabic, the written language of every Arab country.
+# Checked against the dump (data/raw/ar.jsonl, 233,417 lines) and the Arabic
+# UD treebanks (PUD, PADT). Why, where not said here, is in profile.md.
+
+code = "ar"
+name = "Arabic"
+target = "en"
+# Texts often leave the hamza off an alef (`انا` for `أنا`, `الى` for `إلى`),
+# and Egyptian ones write a final ya without its dots (`فى` for `في`).
+optionalLetters = [["أ", "ا"], ["إ", "ا"], ["آ", "ا"], ["ي", "ى"]]
+
+# Short words are written onto the next or the last: وبكتابه is "and", "with",
+# "book", "his". The shares are how often each occurs per word it can stand
+# on, from the readings of the 50,000 commonest subtitle words.
+[attached]
+before = [
+  [
+    { text = "و", shows = "وَـ", share = 0.12 },
+    { text = "ف", shows = "فَـ", share = 0.02 },
+  ],
+  [
+    { text = "ب", shows = "بِـ", share = 0.1, hosts = ["NOUN", "ADJ", "PROPN", "NUM", "PRON", "DET", "SCONJ", "CCONJ", "ADV", "X"] },
+    { text = "ل", shows = "لِـ", share = 0.1 },
+    { text = "ك", shows = "كَـ", share = 0.01, hosts = ["NOUN", "ADJ", "PROPN", "NUM", "PRON", "DET", "SCONJ", "CCONJ", "ADV", "X"] },
+    { text = "س", shows = "سَـ", share = 0.1, hosts = ["VERB", "AUX"], hostStarts = "يتنأ" },
+  ],
+]
+after = [
+  { text = "ه", shows = "ـهُ", pos = "DET", share = 0.1, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "ه", shows = "ـهُ", pos = "PRON", share = 0.1, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "ها", shows = "ـهَا", pos = "DET", share = 0.1, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "ها", shows = "ـهَا", pos = "PRON", share = 0.1, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "هم", shows = "ـهُمْ", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "هم", shows = "ـهُمْ", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "هن", shows = "ـهُنَّ", pos = "DET", share = 0.003, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "هن", shows = "ـهُنَّ", pos = "PRON", share = 0.003, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "هما", shows = "ـهُمَا", pos = "DET", share = 0.01, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "هما", shows = "ـهُمَا", pos = "PRON", share = 0.01, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "ك", shows = "ـكَ", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "ك", shows = "ـكَ", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "كم", shows = "ـكُمْ", pos = "DET", share = 0.02, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "كم", shows = "ـكُمْ", pos = "PRON", share = 0.02, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "كما", shows = "ـكُمَا", pos = "DET", share = 0.002, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "كما", shows = "ـكُمَا", pos = "PRON", share = 0.002, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "كن", shows = "ـكُنَّ", pos = "DET", share = 0.001, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "كن", shows = "ـكُنَّ", pos = "PRON", share = 0.001, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "ي", shows = "ـِي", pos = "DET", share = 0.05, hosts = ["NOUN", "NUM"] },
+  { text = "ي", shows = "ـِي", pos = "PRON", share = 0.05, hosts = ["ADP", "SCONJ", "CCONJ", "PART"] },
+  { text = "ني", shows = "ـنِي", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "SCONJ", "CCONJ", "PART", "ADP"] },
+  { text = "نا", shows = "ـنَا", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM"] },
+  { text = "نا", shows = "ـنَا", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+]
+# للكتاب is ل and الكتاب.
+merged = [["لل", "ل", "ال"]]
+hostEnds = [
+  # مدرسته is مدرسة, كتبوه is كتبوا.
+  { written = "ت", spelled = "ة", hosts = ["NOUN", "ADJ", "NUM"] },
+  { written = "و", spelled = "وا", hosts = ["VERB", "AUX"] },
+  # مستواه is مستوى, رآه is رأى; عليه is على.
+  { written = "ا", spelled = "ى" },
+  { written = "ي", spelled = "ى", hosts = ["ADP"] },
+  # أبنائه and أبناؤه are أبناء.
+  { written = "ئ", spelled = "ء", hosts = ["NOUN", "ADJ"] },
+  { written = "ؤ", spelled = "ء", hosts = ["NOUN", "ADJ"] },
+]
+# A word with the article takes no possessive.
+noneAfter = ["ال"]
+# Wiktionary lists فيه and لها as forms of the preposition, without "it".
+splits = ["ADP"]
+
+[import]
+# A letter's own line: readers take it for a meaning of the word (`و` "and").
+skippedPos = ["character", "letter-name", "symbol", "punct", "root"]
+# The headword with its vowels, which the text leaves out: the reader can't
+# say the word without them.
+stressedLemmas = true
+# How to say it, in Latin letters (`kitāb`).
+readingTags = ["romanization"]
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first. Without vowels, most words are spelled like several others.
+supplements = ["frequencywords"]
+
+[pairs.en]
+# The word spelled as the text writes it is no better guess here than one it
+# is a form of: كبيرة is "big" (feminine) more often than "major sin".
+mostCommonFirst = true

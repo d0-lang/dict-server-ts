@@ -393,6 +393,7 @@ const isAuxiliaryRow = (form: WiktextractForm): boolean =>
 /** Tags that place a verb form in a tense, a mood other than the indicative, or a non-finite form. */
 const VERB_FORM_TAGS: ReadonlySet<string> = new Set([
   "present",
+  "non-past",
   "past",
   "future",
   "imperfect",

@@ -3,6 +3,7 @@ import { Effect, Result, Stream } from "effect";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import {
   MORE_COMMON_THAN_SPELLED_KEY,
+  MOST_COMMON_FIRST_KEY,
   SCHEMA_VERSION,
 } from "@dict/core/schema";
 import { supplementFile } from "./dumps.ts";
@@ -23,6 +24,7 @@ import {
   publish,
 } from "./output/finalize.ts";
 import { addFrequencies } from "./output/frequency.ts";
+import { splitCounts } from "./output/attachedCounts.ts";
 import {
   addPriorityFrequencies,
   rankKanaSpellings,
@@ -612,7 +614,13 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
       ? yield* readWordCounts(options.frequency)
       : undefined;
   if (wordCounts !== undefined) {
-    addFrequencies(db.$client, wordCounts.counts, writer.reflexiveVerbs);
+    addFrequencies(
+      db.$client,
+      rules.attached === undefined
+        ? wordCounts.counts
+        : splitCounts(db.$client, rules.attached, wordCounts.counts),
+      writer.reflexiveVerbs,
+    );
   }
   // Without word counts, JMdict's own say how common a word is.
   const priorityFrequencies =
@@ -648,6 +656,9 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
       ? {
           [MORE_COMMON_THAN_SPELLED_KEY]: String(rules.moreCommonThanSpelled),
         }
+      : {}),
+    ...(wordCounts !== undefined && rules.mostCommonFirst === true
+      ? { [MOST_COMMON_FIRST_KEY]: "1" }
       : {}),
     imported_at: new Date().toISOString(),
     limit: options.limit === undefined ? "none" : String(options.limit),

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
+import { Attached } from "./language/attached.ts";
 import { Compounds } from "./language/compounds.ts";
 import { Context } from "./language/context.ts";
 import { doc, LetterPair, orDefault, strings } from "./language/fields.ts";
@@ -23,6 +24,7 @@ import { Pair } from "./language/pairs.ts";
  */
 
 export { type Supplement, supplementFile } from "./language/import.ts";
+export type { Affix, Attached } from "./language/attached.ts";
 export { type Pair, PAIR_SOURCES, pairSourceFile } from "./language/pairs.ts";
 
 export const Language = doc(
@@ -66,6 +68,7 @@ export const Language = doc(
         "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's.",
       ),
     ),
+    attached: Schema.optionalKey(Attached),
     declinedEndings: orDefault(
       doc(
         Schema.Array(
