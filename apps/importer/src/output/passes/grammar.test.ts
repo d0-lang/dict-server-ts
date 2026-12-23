@@ -2,7 +2,11 @@ import { assert, describe, it } from "@effect/vitest";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { WriterContext } from "./context.ts";
-import { copyGrammarPrincipalParts, replaceGrammarWords } from "./grammar.ts";
+import {
+  addGrammarSenses,
+  copyGrammarPrincipalParts,
+  replaceGrammarWords,
+} from "./grammar.ts";
 
 /**
  * A file with `entries` ([id, lemma, pos, sourcePos]), `forms` ([form, id,
@@ -181,6 +185,99 @@ describe("replaceGrammarWords", () => {
     );
     run(sqlite, [["ё", "е"]]);
     assert.deepStrictEqual(reached(sqlite, "все"), ["все PRON", "всё PRON"]);
+  });
+});
+
+describe("replaceGrammarWords on a word's other forms", () => {
+  it("drops the entry a line replaces from every form the line has", () => {
+    const sqlite = file(
+      [
+        [1, "pats", "PRON", GRAMMAR_SOURCE_POS],
+        [2, "pats", "PRON", "pron"],
+        [3, "pats", "NOUN", "noun"],
+        [4, "paša", "NOUN", "noun"],
+      ],
+      [
+        ["pats", 1, FormSource.Lemma],
+        ["paša", 1, FormSource.Inflection],
+        ["pats", 2, FormSource.Lemma],
+        ["paša", 2, FormSource.Inflection],
+        ["pašais", 2, FormSource.Inflection],
+        ["pats", 3, FormSource.Lemma],
+        ["paša", 3, FormSource.Inflection],
+        ["paša", 4, FormSource.Lemma],
+      ],
+    );
+    run(sqlite);
+    assert.deepStrictEqual(reached(sqlite, "pats"), ["pats PRON", "pats NOUN"]);
+    // Another part of speech and another word stay.
+    assert.deepStrictEqual(reached(sqlite, "paša"), [
+      "pats PRON",
+      "pats NOUN",
+      "paša NOUN",
+    ]);
+    // A form the line lacks still finds Wiktionary's entry.
+    assert.deepStrictEqual(reached(sqlite, "pašais"), ["pats PRON"]);
+  });
+});
+
+describe("addGrammarSenses", () => {
+  const senses = (sqlite: WriterContext["sqlite"], id: number) =>
+    sqlite
+      .query<{ idx: number; glosses: string }, [number]>(
+        "SELECT idx, glosses FROM senses WHERE entry_id = ? ORDER BY idx",
+      )
+      .all(id)
+      .map((row) => `${row.idx} ${JSON.parse(row.glosses).join("; ")}`);
+
+  it("puts a + line's senses first on Wiktionary's entry, else leaves the line", () => {
+    const sqlite = file(
+      [
+        [1, "spēle", "NOUN", GRAMMAR_SOURCE_POS],
+        [2, "zona", "NOUN", GRAMMAR_SOURCE_POS],
+        [3, "spēle", "VERB", "verb"],
+        [4, "spēle", "NOUN", "noun"],
+      ],
+      [
+        ["spēle", 1, FormSource.Lemma],
+        ["spēlīte", 1, FormSource.Inflection],
+        ["zona", 2, FormSource.Lemma],
+        ["spēle", 3, FormSource.Lemma],
+        ["spēle", 4, FormSource.Lemma],
+        ["spēles", 4, FormSource.Inflection],
+      ],
+    );
+    for (const [id, idx, gloss] of [
+      [1, 0, "game"],
+      [1, 1, "sport"],
+      [2, 0, "zone"],
+      [4, 0, "play"],
+      [4, 1, "acting"],
+      [4, 2, "match"],
+    ] as const) {
+      sqlite.run(
+        "INSERT INTO senses (entry_id, idx, glosses) VALUES (?, ?, ?)",
+        [id, idx, JSON.stringify([gloss])],
+      );
+    }
+    const counts = { entries: 4, grammarEntries: 2 };
+    addGrammarSenses({ sqlite, counts } as unknown as WriterContext, [1, 2]);
+    assert.deepStrictEqual(senses(sqlite, 4), [
+      "0 game",
+      "1 sport",
+      "2 play",
+      "3 acting",
+      "4 match",
+    ]);
+    assert.deepStrictEqual(senses(sqlite, 1), []);
+    assert.deepStrictEqual(reached(sqlite, "spēle"), [
+      "spēle VERB",
+      "spēle NOUN",
+    ]);
+    assert.deepStrictEqual(reached(sqlite, "spēlīte"), ["spēle NOUN"]);
+    // Wiktionary has no `zona`.
+    assert.deepStrictEqual(reached(sqlite, "zona"), ["zona NOUN"]);
+    assert.deepStrictEqual(counts, { entries: 3, grammarEntries: 1 });
   });
 });
 

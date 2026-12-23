@@ -53,6 +53,20 @@ describe("parseGrammarFile", () => {
     );
   });
 
+  it("reads a + after the part of speech as adding to Wiktionary's entry", () => {
+    assert.deepStrictEqual(
+      parseGrammarFile("spēle\tNOUN+\tgame\nuz\tADP\ton", "t.tsv"),
+      [
+        { lemma: "spēle", pos: "NOUN", senses: ["game"], adds: true },
+        { lemma: "uz", pos: "ADP", senses: ["on"] },
+      ],
+    );
+    assert.throws(
+      () => parseGrammarFile("в\tADP+\tin\t+acc", "t.tsv"),
+      /a \+ line takes no grammar/,
+    );
+  });
+
   it("reads what a word is in the grammar, and its tags", () => {
     const [me, him, them, inside] = parseGrammarFile(
       [

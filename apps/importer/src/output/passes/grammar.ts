@@ -26,6 +26,10 @@ import type { WriterContext } from "./context.ts";
  * article entry, so the link's fallback gave it `la` the note. A link that
  * spells the other word with its optional letters written plainly stays
  * (Russian `все` is also `всё` without its ё). Reads `form_of_pending`.
+ *
+ * Wiktionary's entry of the word a line is for goes from the line's other
+ * spellings and forms too, or they would show its senses after the line's
+ * (`tradīcijas`: "tradition", "tradition"). It stays on forms the line lacks.
  */
 export const replaceGrammarWords = ({
   sqlite,
@@ -66,6 +70,24 @@ export const replaceGrammarWords = ({
          )
      )`,
   ).changes;
+  // The entry left the line's lemma above, unless the line points at it.
+  counts.grammarReplaced += sqlite.run(
+    `DELETE FROM forms WHERE (form, entry_id) IN (
+       SELECT f.form, e.id FROM entries g
+       CROSS JOIN forms gf ON gf.entry_id = g.id
+       CROSS JOIN forms f ON f.form = gf.form
+       CROSS JOIN entries e ON e.id = f.entry_id
+       WHERE g.source_pos = '${GRAMMAR_SOURCE_POS}' AND g.pos <> 'X'
+         AND e.source_pos <> '${GRAMMAR_SOURCE_POS}' AND e.lemma = g.lemma
+         AND (e.pos = g.pos OR e.source_pos = 'contraction'
+           OR e.pos IN (${[...GRAMMAR_POS].map((p) => `'${p}'`).join(", ")}))
+         AND NOT EXISTS (
+           SELECT 1 FROM forms own JOIN forms word ON word.form = own.form
+           WHERE own.entry_id = e.id AND own.source = ${FormSource.Lemma}
+             AND word.entry_id = g.id AND word.source = ${FormSource.Lemma}
+         )
+     )`,
+  ).changes;
   sqlite.run(`CREATE TEMP TABLE listed AS
     SELECT DISTINCT f.form AS form FROM forms f JOIN entries e ON e.id = f.entry_id
     WHERE f.source = ${FormSource.Lemma} AND e.source_pos = '${GRAMMAR_SOURCE_POS}'
@@ -92,6 +114,56 @@ export const replaceGrammarWords = ({
      )`,
   ).changes;
   sqlite.run("DROP TABLE listed");
+};
+
+/**
+ * A `+` line's senses (`spēle NOUN+` "game") go on Wiktionary's entry of the
+ * same word and part of speech, the first it has, before the entry's own; so
+ * do the line's other spellings. A line without such an entry stays one.
+ * `lines` are the entries of the `+` lines.
+ */
+export const addGrammarSenses = (
+  { sqlite, counts }: WriterContext,
+  lines: ReadonlyArray<number>,
+) => {
+  const target = sqlite.query<{ id: number }, [number]>(
+    `SELECT e.id FROM entries g
+     JOIN forms gf ON gf.entry_id = g.id AND gf.source = ${FormSource.Lemma}
+     JOIN forms f ON f.form = gf.form AND f.source = ${FormSource.Lemma}
+     JOIN entries e ON e.id = f.entry_id
+     WHERE g.id = ? AND e.lemma = g.lemma AND e.pos = g.pos
+       AND e.source_pos NOT IN ('${GRAMMAR_SOURCE_POS}', '${NUMERAL_SOURCE_POS}')
+     ORDER BY e.id LIMIT 1`,
+  );
+  // By way of negative numbers, so no two senses have one number on the way.
+  const makeRoom = sqlite.prepare(
+    `UPDATE senses SET idx = -1 - idx - (SELECT count(*) FROM senses WHERE entry_id = ?1)
+     WHERE entry_id = ?2`,
+  );
+  const renumber = sqlite.prepare(
+    "UPDATE senses SET idx = -1 - idx WHERE entry_id = ? AND idx < 0",
+  );
+  const moveSenses = sqlite.prepare(
+    "UPDATE senses SET entry_id = ?2 WHERE entry_id = ?1",
+  );
+  const moveForms = sqlite.prepare(
+    `INSERT OR IGNORE INTO forms (form, entry_id, source)
+     SELECT form, ?2, source FROM forms WHERE entry_id = ?1`,
+  );
+  const dropForms = sqlite.prepare("DELETE FROM forms WHERE entry_id = ?");
+  const dropEntry = sqlite.prepare("DELETE FROM entries WHERE id = ?");
+  for (const line of lines) {
+    const entry = target.get(line)?.id;
+    if (entry === undefined) continue;
+    makeRoom.run(line, entry);
+    renumber.run(entry);
+    moveSenses.run(line, entry);
+    moveForms.run(line, entry);
+    dropForms.run(line);
+    dropEntry.run(line);
+    counts.entries--;
+    counts.grammarEntries--;
+  }
 };
 
 /** Entries no form reaches any more (Wiktionary's replaced grammar words). */

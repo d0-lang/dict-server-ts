@@ -213,6 +213,22 @@ const accentIpa = (
   return first === undefined ? [] : [first.ipa!];
 };
 
+/** A phonemic and a phonetic form in one value (`/ˈsɪt.i/ [ˈsɪɾ.i]`). */
+const BOTH_FORMS = /^(\/[^/[\]]+\/)\s*(\[[^/[\]]+\])$/u;
+
+/** The two forms of such a value as two sounds, as most pages list them. */
+const splitForms = (
+  sound: WiktextractSound,
+): ReadonlyArray<WiktextractSound> => {
+  const both = sound.ipa === undefined ? null : BOTH_FORMS.exec(sound.ipa);
+  return both === null
+    ? [sound]
+    : [
+        { ...sound, ipa: both[1]! },
+        { ...sound, ipa: both[2]! },
+      ];
+};
+
 export const pickPronunciations = (
   rules: LanguageRules,
   word: string,
@@ -227,7 +243,9 @@ export const pickPronunciations = (
       ? required.every((t) => s.tags?.includes(t) === true) &&
         !(s.tags ?? []).includes("variant")
       : s.tags === undefined || s.tags.every((t) => t === "standard"));
-  const withIpa = usable.filter((s) => s.ipa !== undefined && s.ipa !== "");
+  const withIpa = usable
+    .filter((s) => s.ipa !== undefined && s.ipa !== "")
+    .flatMap(splitForms);
   const standardIpa = withIpa.filter(isStandard);
   const listed = (standardIpa.length > 0 ? standardIpa : withIpa).map(
     (s) => s.ipa!,
