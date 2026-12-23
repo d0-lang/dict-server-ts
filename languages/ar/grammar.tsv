@@ -448,7 +448,7 @@
 فِي حَالِ	SCONJ	if it happens: in case, if (في حال تأخر, if he is late; في حال المرض, in case of illness)
 فِي حَالَةِ	ADP	if it happens: in case of (في حالة الخطر, in case of danger) | how something is: in a state of, in … condition (في حالة جيدة, in good condition)
 عِبَارَةٌ عَنْ	PART	says what something is: is, consists of (هو عبارة عن لعبة, it is a game)
-مِنْ بَعْدُ	ADV	later, afterwards
+مِنْ بَعْدِ	ADP	later than: after (تولى الحكم من بعده, he came to power after him) | read مِنْ بَعْدُ, with nothing after it: later, afterwards
 بَعْدَ ذٰلِكَ	ADV	after that, then
 قَبْلَ ذٰلِكَ	ADV	before that
 مُنْذُ ذٰلِكَ الْحِينِ/مُنْذُ ذٰلِكَ الْوَقْتِ	ADV	since then
@@ -467,7 +467,7 @@
 بِشَكْلٍ	ADP	how it is done, with the next word: in a … way, …ly (بشكل سريع, quickly)
 بِشَكْلٍ خَاصٍّ/بِصِفَةٍ خَاصَّةٍ/بِصُورَةٍ خَاصَّةٍ/بِوَجْهٍ خَاصٍّ	ADV	especially, in particular
 بِصِفَةٍ عَامَّةٍ/بِصُورَةٍ عَامَّةٍ/بِوَجْهٍ عَامٍّ	ADV	in general
-عَلَى حِسَابِ	ADP	at the expense of
+عَلَى حِسَابِ	ADP	who or what pays for it: at the expense of (على حساب الجودة, at the expense of quality) | on a website or at a bank: on the account of (على حسابه على تويتر, on his Twitter account)
 عَلَى أَسَاسِ	ADP	on the basis of
 عَلَى أَرْضِ الْوَاقِعِ	ADV	not only as an idea: in reality, in practice
 عَلَى الدَّوَامِ	ADV	always, constantly
@@ -475,12 +475,12 @@
 عَلَى أَيَّةِ حَالٍ	ADV	whatever was said before: anyway, in any case
 عَلَى مَا يَبْدُو	ADV	it seems, apparently
 كَمَا هُوَ الْحَالُ	SCONJ	as is the case
-إِذَا كَانَ/إِذَا كَانَتْ/إِذَا كَانُوا/إِذَا كُنْتَ/إِذَا كُنَّا/إِذَا كُنْتُمْ	SCONJ	not the past here: if … is, if … are (إذا كان مريضا, if he is ill)
+إِذَا كَانَ/إِذَا كَانَتْ/إِذَا كَانُوا/إِذَا كُنْتَ/إِذَا كُنَّا/إِذَا كُنْتُمْ	SCONJ	not the past here: if … is, if … are, if I am (إذا كان مريضا, if he is ill) | after knowing or asking, often with ما or عما: whether (لا أعرف إذا كان هنا, I don't know whether he is here)
 إِنْ لَمْ/إِذَا لَمْ	SCONJ	if … not (إذا لم يأت, if he doesn't come)
 لَوْ سَمَحْتَ/لَوْ سَمَحْتُمْ	INTJ	asks politely: please, excuse me
 مِنْ فَضْلِكُمْ	INTJ	asks politely: please
 مَاذَا هُنَاكَ	PRON	asks what is going on: what is it?, what's the matter?
-مَا بِكَ/مَا بِهِ/مَا بِهَا/مَا بِكُمْ/مَا بِهِمْ/مَا بِي	PRON	what's wrong with …? (ما بك؟, what's wrong with you?)
+مَا بِكَ/مَا بِهِ/مَا بِهَا/مَا بِكُمْ/مَا بِهِمْ/مَا بِي	PRON	asks: what's wrong with …? (ما بك؟, what's wrong with you?) | not in a question: what is in it (كل ما بها, everything in it)
 مَا رَأْيُكَ/مَا رَأْيُكُمْ	PRON	asks for an opinion: what do you think? (ما رأيك في الفيلم؟, what do you think of the film?) | makes a suggestion, with بـ or أن: how about … ?
 لَيْسَ فَقَطْ	ADV	not only
 دُونَ شَكٍّ/بِدُونِ شَكٍّ/مِنْ دُونِ شَكٍّ	ADV	without doubt, certainly
@@ -493,11 +493,11 @@
 مِنَ السَّهْلِ	ADJ	it is easy
 مِنَ الْمُسْتَحِيلِ	ADJ	it is impossible
 مِنَ الْأَفْضَلِ	ADJ	it is better
-مِنَ الْمُتَوَقَّعِ	ADJ	it is expected
+مِنَ الْمُتَوَقَّعِ	ADJ	it is expected (من المتوقع أن يصل غدا, he is expected to arrive tomorrow) | after a comparison: than expected (أسرع من المتوقع, faster than expected)
 مِنَ الطَّبِيعِيِّ	ADJ	it is natural
 مِنَ الْمَعْرُوفِ	ADJ	it is well known
 مِنَ الْمُثِيرِ لِلِاهْتِمَامِ	ADJ	it is interesting, interestingly
-عَلَيْكَ أَنْ/عَلَيْكُمْ أَنْ/عَلَيْنَا أَنْ/عَلَيْهِ أَنْ/عَلَيْهَا أَنْ/عَلَيْهِمْ أَنْ/عَلَيَّ أَنْ	AUX	what someone has to do: must, have to (عليك أن تنام, you must sleep)
+عَلَيْكَ أَنْ/عَلَيْكُمْ أَنْ/عَلَيْنَا أَنْ/عَلَيْهِ أَنْ/عَلَيْهَا أَنْ/عَلَيْهِمْ أَنْ/عَلَيَّ أَنْ	AUX	what someone has to do: must, have to (عليك أن تنام, you must sleep) | after a verb that needs عَلَى, no "must": to him, to her … that (اقترح عليه أن يسافر, he suggested to him that he travel)
 لَا يُمْكِنُ	AUX	cannot, it is not possible
 مَا بَيْنَ	ADP	between
 مَا قَبْلَ	ADP	the time before: pre- (ما قبل التاريخ, prehistory)
@@ -507,7 +507,7 @@
 كُلَّ مَرَّةٍ	ADV	every time, each time
 كُلُّ وَاحِدٍ	PRON	each one, everyone
 هُوَ الْآخَرُ/أَنْتَ الْآخَرُ/هِيَ الْأُخْرَى/أَنْتِ الْأُخْرَى	ADV	the same is so of this one: too, as well
-بَعْضُهُمُ الْبَعْضُ/بَعْضُهَا الْبَعْضُ/بَعْضُنَا الْبَعْضُ/بَعْضُكُمُ الْبَعْضُ/بَعْضُهُمْ بَعْضًا/بَعْضُهَا بَعْضًا	PRON	each other, one another
+بَعْضُهُمُ الْبَعْضَ/بَعْضُهَا الْبَعْضَ/بَعْضُهُمَا الْبَعْضَ/بَعْضُنَا الْبَعْضَ/بَعْضُكُمُ الْبَعْضَ/بَعْضُهُمْ بَعْضًا/بَعْضُهَا بَعْضًا	PRON	each other, one another
 جَنْبًا إِلَى جَنْبٍ	ADV	side by side
 وَجْهًا لِوَجْهٍ	ADV	face to face
 فِي كُلِّ مَكَانٍ	ADV	everywhere
@@ -525,11 +525,11 @@
 هَيَّا بِنَا	INTJ	let's go, come on
 لَا عَلَيْكَ	INTJ	never mind, don't worry
 لَا دَاعِيَ	PART	there is no need (لا داعي للقلق, no need to worry)
-حَتَّى أَنَّ/حَتَّى إِنَّ	SCONJ	so much that: even (حتى أنه بكى, he even cried)
-مِثْلُ هٰذَا/مِثْلُ هٰذِهِ	DET	such a, this kind of (مثل هذه الأمور, such things)
+حَتَّى إِنَّ/حَتَّى أَنَّ	SCONJ	so much that: even (حتى إنه بكى, he even cried) | read حَتَّى إِنْ, before a verb: even if (حتى إن لم يأت, even if he doesn't come)
+مِثْلُ هٰذَا/مِثْلُ هٰذِهِ	DET	before a noun: such a, this kind of (مثل هذه الأمور, such things) | after a noun: like this (في يوم مثل هذا, on a day like this)
 أَيْ أَنَّ	SCONJ	says it in other words: that is, meaning that
-ذٰلِكَ أَنَّ/ذٰلِكَ لِأَنَّ	SCONJ	gives the reason: that is because
-حَيْثُ أَنَّ	SCONJ	gives the reason: since, because
+ذٰلِكَ أَنَّ	SCONJ	opening a clause, gives the reason: that is because, for | when ذلك belongs to the words before it: that (يعني ذلك أنه مريض, this means that he is ill)
+حَيْثُ إِنَّ/حَيْثُ أَنَّ	SCONJ	gives the reason: since, because
 لَا نِهَائِيٌّ/لَا نِهَائِيَّةٌ	ADJ	infinite, endless
 أَوَّلُ مَنْ	PRON	the first person who (أول من وصل, the first to arrive)
 كَمَا يَلِي/فِيمَا يَلِي/مَا يَلِي	ADV	points at what comes next: as follows, the following
@@ -537,7 +537,7 @@
 كَمَا لَوْ	SCONJ	as if, as though (كما لو كان ملكا, as if he were a king)
 لَوْ أَنَّ	SCONJ	if, if only (لو أنك هنا, if only you were here)
 لَيْسَ إِلَّا	ADV	nothing more than that: only, just
-لَمْ يَعُدْ/لَمْ تَعُدْ/لَمْ أَعُدْ/لَمْ نَعُدْ/لَمْ يَعُودُوا	AUX	it was so and isn't now: no longer (لم يعد يعمل هنا, he no longer works here)
+لَمْ يَعُدْ/لَمْ تَعُدْ/لَمْ أَعُدْ/لَمْ نَعُدْ/لَمْ يَعُودُوا	AUX	it was so and isn't now: no longer (لم يعد يعمل هنا, he no longer works here) | did not come back (لم يعد إلى البيت, he didn't come back home)
 كَانَ قَدْ/كَانَتْ قَدْ/كَانُوا قَدْ/كُنْتُ قَدْ	AUX	before a verb, what had happened by then: had (كان قد وصل, he had arrived)
 فِي بَعْضِ الْأَحْيَانِ/فِي بَعْضِ الْأَوْقَاتِ	ADV	sometimes
 فِي مُعْظَمِ الْأَحْيَانِ/فِي أَغْلَبِ الْأَحْيَانِ/فِي أَغْلَبِ الْأَوْقَاتِ	ADV	most of the time
@@ -552,6 +552,34 @@
 فِي صَالِحِ	ADP	in favour of, for the benefit of
 عَلَى أَمَلِ	ADP	in the hope of
 عَلَى الرَّحْبِ وَالسَّعَةِ	INTJ	answers thanks: you're welcome
+ذٰلِكَ لِأَنَّ	SCONJ	gives the reason: that is because
+مِنْ جِهَتِهِ/مِنْ جِهَتِهَا/مِنْ جِهَتِهِمْ/مِنْ جَانِبِهِ/مِنْ جَانِبِهَا/مِنْ جَانِبِهِمْ/مِنْ نَاحِيَتِهِ/مِنْ نَاحِيَتِهَا	ADV	in the news, turns to what another person said or did: for his part, for her part, for their part (من جهته قال الوزير, for his part, the minister said)
+أَوَّلَ مِنْ أَمْسِ	ADV	the day before yesterday
+بِحُلُولِ	ADP	not later than a time: by (بحلول عام 2030, by 2030) | when it comes: with the arrival of
+يَجِبُ أَنْ	AUX	what has to be done: must, have to, should (يجب أن أذهب, I must go)
+عَلَى الرَّغْمِ مِنْ أَنَّ/بِالرَّغْمِ مِنْ أَنَّ/رَغْمَ أَنَّ	SCONJ	it didn't stop it: although, even though (رغم أنه مريض, although he is ill)
+بِمُجَرَّدِ أَنْ	SCONJ	right after it happens: as soon as (بمجرد أن وصل, as soon as he arrived)
+بِمَا فِي ذٰلِكَ	ADP	counts it in too: including
+دُونَ أَنْ/مِنْ دُونِ أَنْ/بِدُونِ أَنْ	SCONJ	it doesn't happen: without … ing (خرج دون أن يتكلم, he left without speaking)
+فِي حِينِ أَنَّ	SCONJ	sets two things side by side: while, whereas
+لِدَرَجَةِ أَنَّ/إِلَى دَرَجَةِ أَنَّ	SCONJ	how far it goes: so much that, to the point that
+فِي غُضُونِ	ADP	not longer than: within (في غضون أيام, within days)
+مَا إِذَا كَانَ/عَمَّا إِذَا كَانَ/مَا إِذَا كَانَتْ/عَمَّا إِذَا كَانَتْ	SCONJ	what one doesn't know or asks: whether … is, was (سأل عما إذا كان هنا, he asked whether he was here)
+عَلَى مَرِّ	ADP	how long: over, through the course of (على مر السنين, over the years)
+مِنْ شَأْنِهِ أَنْ/مِنْ شَأْنِهَا أَنْ	AUX	what it can or will probably do: would, is likely to (قرار من شأنه أن يغير كل شيء, a decision that would change everything)
+مِنَ الْمُقَرَّرِ أَنْ	AUX	what is planned: is scheduled to, is due to (من المقرر أن يصل غدا, he is due to arrive tomorrow)
+فِي ضَوْءِ/عَلَى ضَوْءِ	ADP	taking it into account: in the light of
+فِي هٰذَا السِّيَاقِ/فِي هٰذَا الصَّدَدِ	ADV	links to the topic just named: in this context, in this regard
+عِلَاوَةً عَلَى ذٰلِكَ/فَضْلًا عَنْ ذٰلِكَ/بِالْإِضَافَةِ إِلَى ذٰلِكَ	ADV	adds a point: moreover, in addition
+بَدَلًا مِنْ ذٰلِكَ	ADV	in its place: instead
+مَا لَبِثَ أَنْ/مَا لَبِثَتْ أَنْ	AUX	it happened soon after: soon, before long (ما لبث أن عاد, he soon came back)
+لِحُسْنِ الْحَظِّ	ADV	fortunately, luckily
+لِسُوءِ الْحَظِّ	ADV	unfortunately
+فِي آنٍ وَاحِدٍ/فِي آنٍ مَعًا	ADV	at the same time, at once
+عَلَى التَّوَالِي	ADV	one after another: in a row (لليوم الثالث على التوالي, for the third day in a row) | in the same order as the list: respectively
+مِنْ أَيِّ وَقْتٍ مَضَى	ADV	after a comparison: than ever before (أكثر من أي وقت مضى, more than ever)
+فِيمَا بَعْدُ	ADV	later, later on, afterwards
+مِنْ حَيْثُ	ADP	the side something is seen from: in terms of, as regards (من حيث الحجم, in terms of size) | from where
 
 ## Frequent uses and meanings Wiktionary lacks or puts last
 تَمَّ	AUX	before a noun of action, says it was done: was …ed (تم بناء البيت, the house was built)
@@ -569,7 +597,7 @@
 اِتِّصَال	NOUN+	exchanging news or messages: communication, contact; a phone call
 اِقْتِصَادِيّ	NOUN+	a person who studies the economy: economist
 اِسْتِجَابَة	NOUN+	what someone or something does because of it: response, reaction
-عَقْد	NOUN+	holding a meeting, making a deal (عقد اجتماع, holding a meeting)
+عَقْد	NOUN+	ten years: decade | an agreement: contract | holding a meeting, making a deal (عقد اجتماع, holding a meeting)
 إِنْشَاء	NOUN+	building something: construction (إنشاء الطرق, building roads)
 مُعَدَّل	ADJ+	changed: modified, adjusted
 بَسِيط	ADJ	simple, easy | small, minor (مشكلة بسيطة, a small problem)
@@ -605,6 +633,6 @@
 الْبَحْر الْمُتَوَسِّط/الْبَحْر الْأَبْيَض الْمُتَوَسِّط	PROPN	the Mediterranean Sea
 مَرْيَم	PROPN	a woman's name: Maryam, Mary
 تُوِيتَر	PROPN	Twitter
-فَيْسبُوك	PROPN	Facebook
+فَيْسْبُوك	PROPN	Facebook
 يُوتْيُوب	PROPN	YouTube
 جُوجِل/غُوغِل	PROPN	Google
