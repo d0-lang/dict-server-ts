@@ -4,7 +4,9 @@ import { capitalisedInside } from "../common/tokenize.ts";
 import { ownEntries } from "../word/ownEntries.ts";
 import { untypedResult } from "../word/untypedEndings.ts";
 import { collectHits } from "./hits.ts";
+import { orderSenses } from "./firstSenses.ts";
 import { orderByNeighbours } from "./neighbours.ts";
+import { orderByPartOfSpeech } from "./partOfSpeech.ts";
 import { placeHits } from "./place.ts";
 import { hyphenWordSplit } from "./hyphenSplit.ts";
 import { phraseFormResult } from "./phraseForms.ts";
@@ -20,9 +22,13 @@ const OWN_STEPS: ReadonlyArray<
   (s: Sentence, own: LookupResult) => LookupResult
 > = [
   // Its neighbours say which entry comes first (`je passe` opens on
-  // `passer`).
+  // `passer`), and so does its part of speech in the sentence (`une belle
+  // maison`: `beau`).
   (s, own) =>
-    orderByNeighbours(s.db, s.language, s.word, s.tokens, s.clicked, own),
+    orderByPartOfSpeech(
+      s,
+      orderByNeighbours(s.db, s.language, s.word, s.tokens, s.clicked, own),
+    ),
   // A preposition before it narrows its case (`у брата`: genitive).
   (s, own) => narrowedByPreposition(s.db, s.language, s.tokens, s.clicked, own),
 ];
@@ -42,7 +48,8 @@ const ownOrPhrase = (...args: Parameters<typeof ownEntries>): LookupResult => {
  * and narrowed by the words around it (`OWN_STEPS`); then what the sentence
  * adds, found by the features in `hits.ts` (cards, phrases, abbreviations,
  * hyphen-joined words, separable verbs), placed around them (`place.ts`).
- * A hyphen-joined word written onto an elided word is split as a whole
+ * Then the words around it say which sense of an entry comes first
+ * (`firstSenses.ts`). A hyphen-joined word written onto an elided word is split as a whole
  * (`hyphenSplit.ts`). A word nothing finds may be a form of one without a
  * part of speech (`untypedEndings.ts`), unless its capital says it is a name.
  */
@@ -59,7 +66,10 @@ export const spacedReader: Reader = {
       (result, step) => step(s, result),
       ownOrPhrase(s.db, s.language, s.word, capitalsOf(s)),
     );
-    const found = hyphenWordSplit(s, placeHits(s, own, collectHits(s)));
+    const found = orderSenses(
+      s,
+      hyphenWordSplit(s, placeHits(s, own, collectHits(s))),
+    );
     if (
       found.entries.length > 0 ||
       capitalisedInside(s.context, s.tokens, s.clicked)

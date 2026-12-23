@@ -40,7 +40,7 @@ const INNER_PERIOD = /(?<=\p{L})\.(?=\p{L})/u;
 
 const segmenters = new Map<string, Intl.Segmenter>();
 
-const segmenterFor = (locale: string): Intl.Segmenter => {
+export const segmenterFor = (locale: string): Intl.Segmenter => {
   let segmenter = segmenters.get(locale);
   if (segmenter === undefined) {
     segmenter = new Intl.Segmenter(locale, { granularity: "word" });

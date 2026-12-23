@@ -68,6 +68,12 @@ compound = { tags = ["participle", "past", "masculine", "singular"], before = [
 alsoReplacing = [["sθ", "s"], ["θ", "s"]]
 
 [context]
+# The tagger (partOfSpeech.model) reads what the lists below can't.
+partOfSpeech = true
+perfectAuxiliary = "haber"
+# Phrases whose words mostly mean what they say: `¿dónde está Bruno?`, `tengo
+# huevos`, `hemos visto que`.
+phrasesAfterWord = ["lo ", "la ", "los ", "las ", "le ", "dónde está", "y eso", "ya está", "con todo", "con mucho", "tener huevos", "visto que"]
 # After these verbs a pronoun may be the infinitive's (te puedes encontrar,
 # me voy a dar una ducha, lo tengo que hacer), so a reflexive's form with it is
 # no match where the infinitive follows. Other verbs keep theirs: me levanto a
@@ -116,6 +122,110 @@ noVerbAfter = ["el", "un", "una", "unos", "unas", "del", "mi", "mis", "tu", "tus
 # gender and number after ser and estar (`está cerrada`). So after haber,
 # ser or estar, `estado` and `partido` open on their verb, not the noun.
 participleEndings = ["ado", "ada", "ados", "adas", "ido", "ida", "idos", "idas", "ído", "ída", "ídos", "ídas", "to", "ta", "tos", "tas", "cho", "cha", "chos", "chas", "so", "sa", "sos", "sas"]
+
+# Which sense comes first by the words around it. `sense` is how the sense
+# begins in grammar.tsv, or in Wiktionary for a word that has no line there.
+[[context.firstSenses]]
+words = ["voy"]
+next = ["a", "VERB:Inf|AUX:Inf"]
+sense = "voy a:"
+
+[[context.firstSenses]]
+words = ["vas"]
+next = ["a", "VERB:Inf|AUX:Inf"]
+sense = "vas a:"
+
+[[context.firstSenses]]
+words = ["va"]
+next = ["a", "VERB:Inf|AUX:Inf"]
+sense = "va a:"
+
+[[context.firstSenses]]
+words = ["vamos"]
+next = ["a", "VERB:Inf|AUX:Inf"]
+sense = "vamos a:"
+
+[[context.firstSenses]]
+words = ["van"]
+next = ["a", "VERB:Inf|AUX:Inf"]
+sense = "van a:"
+
+[[context.firstSenses]]
+words = ["iba"]
+next = ["a", "VERB:Inf|AUX:Inf"]
+sense = "iba a:"
+
+[[context.firstSenses]]
+words = ["para"]
+next = ["VERB:Inf|AUX:Inf"]
+sense = "to, in order to"
+
+[[context.firstSenses]]
+words = ["al"]
+next = ["VERB:Inf|AUX:Inf"]
+sense = "on, when, before a verb"
+
+[[context.firstSenses]]
+words = ["está"]
+next = ["VERB:Ger|AUX:Ger"]
+sense = "is doing it now"
+
+[[context.firstSenses]]
+words = ["están", "estamos", "estás"]
+next = ["VERB:Ger|AUX:Ger"]
+sense = "are doing it now"
+
+[[context.firstSenses]]
+words = ["estoy"]
+next = ["VERB:Ger|AUX:Ger"]
+sense = "am doing it now"
+
+[[context.firstSenses]]
+words = ["estaba"]
+next = ["VERB:Ger|AUX:Ger"]
+sense = "was doing it"
+
+[[context.firstSenses]]
+words = ["hay"]
+next = ["que"]
+sense = "hay que"
+
+[[context.firstSenses]]
+words = ["tiene"]
+next = ["que", "VERB:Inf|AUX:Inf"]
+sense = "tiene que"
+
+[[context.firstSenses]]
+words = ["tengo"]
+next = ["que", "VERB:Inf|AUX:Inf"]
+sense = "tengo que"
+
+[[context.firstSenses]]
+words = ["hace"]
+next = ["frío|calor|sol|viento|fresco|buen|mal|bueno|malo"]
+sense = "is, talking about the weather"
+
+[[context.firstSenses]]
+words = ["hace"]
+next = ["mucho|más|demasiado|bastante", "frío|calor|sol|viento|fresco"]
+sense = "is, talking about the weather"
+
+[[context.firstSenses]]
+words = ["había"]
+next = ["un|una|unos|unas|mucho|mucha|muchos|muchas|algo|nada|nadie|gente|dos|tres"]
+sense = "there was"
+
+[[context.firstSenses]]
+words = ["sabe"]
+next = ["a"]
+sense = "tastes"
+
+[[context.firstSenses]]
+words = ["de"]
+previous = ["más|menos"]
+next = ["NUM|la|un|una"]
+sense = "than, before a number"
+
 
 [formGrammar]
 # Only the dative, and only on the person pronouns the grammar file tags

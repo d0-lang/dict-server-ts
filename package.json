@@ -23,6 +23,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "spec": "bun packages/core/scripts/spec.ts",
+    "train:tagger": "bun packages/core/scripts/trainTagger.ts",
     "kiwi:model": "bun apps/server/scripts/kiwi-model.ts"
   },
   "devDependencies": {

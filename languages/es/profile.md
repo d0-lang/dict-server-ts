@@ -20,6 +20,7 @@ Corpus: `../corpus/es`. Spoken mostly from Spain; written all from Spain (Wikipe
 ## With the sentence
 
 - **`context.contractions`:** a phrase ending in `de` or `a` also matches before `del` and `al`.
+- **The sentence's part of speech** (`partOfSpeech`, a tagger learned from the treebanks `trainTagger.ts` names) and **`firstSenses`**, the words that call for one sense: `¿qué dice esa?` opens on the pronoun `esa`; `voy a comer` on "voy a", `hace frío` on the weather. `phrasesAfterWord` lists phrases that mostly mean what their words say.
 - **Neighbour hints,** because a noun lemma ranks before the verb whose form it is (`trata`, `cuenta`):
   - `verbAfter`: the clitics `me te se nos os le les` and `yo tú usted ustedes`. **Left out:** `no` and the other pronouns (`entre ellos uno` opened on `unir`).
   - `noVerbAfter`: articles and possessives that are never pronouns. Left out: demonstratives (`esto es`) and `al` (`al llegar`).

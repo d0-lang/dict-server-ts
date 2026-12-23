@@ -134,6 +134,130 @@ noVerbAfter = ["un", "une", "des", "du", "au", "aux", "ce", "cet", "cette", "ces
 # open on their verb, not the noun.
 participleEndings = ["é", "i", "u", "û", "ï", "is", "it", "int", "ert", "ort", "os", "us"]
 
+# The tagger (partOfSpeech.model) reads what the lists above can't: `une belle
+# maison`, `bois ceci`, `il en parle`, `tout va bien`.
+partOfSpeech = true
+perfectAuxiliary = "avoir"
+# Idioms opening on an object pronoun (`le chercher` "to have it coming", `la
+# fermer`), and phrases whose words mostly mean what they say: `j'y vais`,
+# `c'est à la fin`, `l'eau tombe du ciel`.
+phrasesAfterWord = ["le ", "la ", "les ", "l'", "y aller", "être à", "tomber du ciel"]
+
+# Which sense comes first by the words around it. `sense` is how the sense
+# begins in grammar.tsv, or in Wiktionary for a word that has no line there.
+
+[[context.firstSenses]]
+words = ["vais", "vas", "va", "allons", "allez", "vont"]
+next = ["VERB:Inf|AUX:Inf"]
+sense = "going to"
+
+[[context.firstSenses]]
+words = ["viens", "vient", "venons", "venez", "viennent", "venais", "venait", "venions", "veniez", "venaient", "venir"]
+next = ["de|d'", "VERB:Inf|AUX:Inf"]
+sense = "to have just done"
+
+[[context.firstSenses]]
+words = ["viens", "vient", "viennent"]
+next = ["de|d'", "VERB:Inf|AUX:Inf"]
+sense = "venir de, ha"
+
+[[context.firstSenses]]
+words = ["de"]
+previous = ["viens|vient|venons|venez|viennent|venais|venait|venions|veniez|venaient"]
+next = ["VERB:Inf|AUX:Inf"]
+sense = "to have just done"
+
+[[context.firstSenses]]
+words = ["de"]
+next = ["VERB:Inf|AUX:Inf"]
+sense = "to, before a verb"
+
+[[context.firstSenses]]
+words = ["à"]
+next = ["VERB:Inf|AUX:Inf"]
+sense = "to, before a verb"
+
+[[context.firstSenses]]
+words = ["pour"]
+next = ["VERB:Inf|AUX:Inf"]
+sense = "to, in order to"
+
+[[context.firstSenses]]
+words = ["en"]
+next = ["VERB:Part|AUX:Part"]
+sense = "while, by doing"
+
+[[context.firstSenses]]
+words = ["sais", "savez", "savons", "savent", "savoir"]
+next = ["VERB:Inf|AUX:Inf"]
+sense = "know how to"
+
+[[context.firstSenses]]
+words = ["sait"]
+next = ["VERB:Inf|AUX:Inf"]
+sense = "knows how to"
+
+[[context.firstSenses]]
+words = ["a", "ont", "as", "avons", "avez"]
+next = ["VERB:Part|AUX:Part"]
+sense = "makes the past"
+
+[[context.firstSenses]]
+words = ["était", "étais", "étaient"]
+next = ["allé|allée|allés|allées|venu|venue|venus|venues|parti|partie|partis|parties|arrivé|arrivée|arrivés|arrivées|resté|restée|restés|restées|sorti|sortie|sortis|sorties|entré|entrée|entrés|entrées|devenu|devenue|devenus|devenues|tombé|tombée|tombés|tombées|né|née|nés|nées|mort|morte|morts|mortes"]
+sense = "had"
+
+[[context.firstSenses]]
+words = ["plus"]
+previous = ["le|la|les|de|bien|beaucoup|encore|un peu"]
+sense = "more, -er"
+
+[[context.firstSenses]]
+words = ["plus"]
+clause = ["ne", "n'"]
+sense = "with ne, no longer"
+
+[[context.firstSenses]]
+words = ["que", "qu'"]
+previous = ["plus|moins|aussi|autant|mieux|même"]
+sense = "than, as"
+
+[[context.firstSenses]]
+words = ["que", "qu'"]
+previous = ["ADJ|ADV", "plus|moins|aussi|autant"]
+sense = "than, as"
+
+[[context.firstSenses]]
+words = ["il"]
+next = ["faut|fallait|faudra|faudrait|pleut|pleuvait|neige|neigeait|s'agit|semble|paraît"]
+sense = "it, a subject that"
+
+[[context.firstSenses]]
+words = ["il"]
+next = ["y", "a|avait|aura|aurait|ait|eut"]
+sense = "it, a subject that"
+
+[[context.firstSenses]]
+words = ["bien"]
+previous = ["AUX"]
+next = ["ADJ"]
+sense = "very, really"
+
+[[context.firstSenses]]
+words = ["assez"]
+next = ["ADJ|ADV"]
+sense = "quite, fairly"
+
+[[context.firstSenses]]
+words = ["dit"]
+previous = ["il|elle|on"]
+sense = "says, tells"
+
+[[context.firstSenses]]
+words = ["après"]
+next = ["PUNCT"]
+sense = "afterwards, then"
+
 [headword]
 # Learners learn a noun with its article: le chien, la maison, le/la
 # journaliste. l' hides the gender, so the label stays: l'eau `f`. A

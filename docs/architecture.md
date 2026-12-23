@@ -25,11 +25,12 @@ A reader (`common/reader.ts`) reads a word alone and in its sentence. The two ne
 
 1. `sentence.ts`: the sentence cut into words once, and which one was clicked.
 2. The word's own entries (`word/`), as its capitals there say.
-3. `OWN_STEPS`: the words around it reorder them (`neighbours.ts`: `je passe` opens on `passer`) or narrow their case (`prepositionCase.ts`: `у брата`).
+3. `OWN_STEPS`: the words around it reorder them (`neighbours.ts`: `je passe` opens on `passer`; then `partOfSpeech.ts`, a tagger: `une belle maison` opens on `beau`) or narrow their case (`prepositionCase.ts`: `у брата`).
 4. `hits.ts`: the features that find entries the sentence adds, in the order they show: construction cards, what a word means before a verb's form (`verbForms.ts`: `is sleeping`), phrases, abbreviations, hyphen-joined words, separable verbs. An entry an earlier feature found is not found again.
-5. `place.ts`: those go before the own entries (or after them, for an impersonal reflexive), and duplicates go.
+5. `place.ts`: those go before the own entries (or after them, for an impersonal reflexive, a phrase that mostly means what its words say, `context.phrasesAfterWord`, or a name written in lowercase), and duplicates go.
 6. `hyphenSplit.ts`: a hyphen-joined word written onto an elided word, found from a piece of it (`midi` of `l'après-midi`), is split as the whole word: `l'` + `après-midi`.
-7. Nothing found: maybe a form of a word the dictionary gives no part of speech (`word/untypedEndings.ts`: `reģistrēti` is `reģistrēts`).
+7. `firstSenses.ts`: the words around it say which sense of an entry comes first (`context.firstSenses`: `je vais partir` opens on "going to").
+8. Nothing found: maybe a form of a word the dictionary gives no part of speech (`word/untypedEndings.ts`: `reģistrēti` is `reģistrēts`).
 
 **`analyzed/reader.ts`**: `analyzer/` cuts the sentence into morphemes (`analyzer.ts`: the backend, Lindera, Kiwi or the dictionary's own words, then variants, kana verbs, rereading), `click.ts` finds the word around the clicked piece, and `STEPS` are tried in order until one answers: phrase, construction, known piece, number, single word, across words, piece in a word, the word around. The number step reads a number and its counter the dictionary lacks by `counterReadings.ts` (`3匹` さんびき). A grammar-file phrase that `grammarAfter` lists only answers after the word its rule asks for (`grammarAfter.ts`: うちに "while" after 若い or の, not in うちに帰る). The answer's parts come from `parts/`. Whichever step answers, `nounUse.ts` puts a noun's entries before its adjective entries where a particle marks it a noun (`危険も`), and its form labels are added (`行きゃ`).
 

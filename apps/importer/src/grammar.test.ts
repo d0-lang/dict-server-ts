@@ -1,7 +1,11 @@
 import { assert, describe, it } from "@effect/vitest";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { LANGUAGES_DIR } from "@dict/core/language";
+import {
+  LANGUAGES_DIR,
+  languageCodes,
+  readLanguage,
+} from "@dict/core/language";
 import { loadGrammar, parseGrammarFile } from "./grammar.ts";
 
 describe("parseGrammarFile", () => {
@@ -169,5 +173,39 @@ describe("grammar-file links", () => {
       ),
     );
     assert.deepStrictEqual(unnamed, []);
+  });
+});
+
+describe("the senses context.firstSenses names", () => {
+  // A line reworded without its rule would silently turn the rule off. A word
+  // without a line, and a phrase (`venir de`), take Wiktionary's senses, which
+  // no test here can read.
+  it("begin a sense of each of the rule's words that has a line", () => {
+    const unknown = languageCodes()
+      .map((code) => readLanguage(code))
+      .filter(({ context }) => context.firstSenses.length > 0)
+      .flatMap(({ code, context: { firstSenses: rules } }) => {
+        const senses = Map.groupBy(loadGrammar(code), (entry) => entry.lemma);
+        const says = (word: string, sense: string) =>
+          senses
+            .get(word)
+            ?.some((entry) =>
+              entry.senses.some((one) => one.startsWith(sense)),
+            );
+        return rules.flatMap(({ words, sense }) => {
+          const same = rules
+            .filter((rule) => rule.sense === sense)
+            .flatMap((rule) => rule.words);
+          const wiktionarys =
+            same.some((word) => !senses.has(word)) &&
+            !same.some((word) => says(word, sense));
+          return wiktionarys
+            ? []
+            : words
+                .filter((word) => says(word, sense) === false)
+                .map((word) => `${code} ${word}: ${sense}`);
+        });
+      });
+    assert.deepStrictEqual(unknown, []);
   });
 });

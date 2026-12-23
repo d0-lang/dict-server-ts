@@ -112,7 +112,7 @@ toi	PRON	you, said with weight or after a preposition: with you (avec toi)
 y	PRON	there: I'm going there (j'y vais) | to it, about it, in it: I think about it (j'y pense)
 
 ## Relatives and questions
-qui	PRON	who, whom | which, that: the book that is there (le livre qui est là)
+qui	PRON	who; of a thing, which, that: the woman who sings (la femme qui chante), the book that is there (le livre qui est là) | who?, whom?: who is it? (qui est-ce ?)
 que	SCONJ	that: I know that (je sais que) | than, as: bigger than (plus grand que), as big as (aussi grand que) | only, with ne: he's only ten (il n'a que dix ans)
 que	PRON	what: what are you doing? (que fais-tu ?) | which, that, whom: the book I'm reading (le livre que je lis)
 que	ADV	how, in surprise: how beautiful it is! (que c'est beau !)
@@ -159,8 +159,8 @@ es	AUX	form of être: are → être
 sommes	AUX	form of être: are → être
 êtes	AUX	form of être: are → être
 était	AUX	past of être: was, used to be → être | had: he had left (il était parti)
-étaient	AUX	past of être: were, used to be → être
-étais	AUX	past of être: was, used to be → être
+étaient	AUX	past of être: were, used to be → être | had: they had left (ils étaient partis)
+étais	AUX	past of être: was, used to be → être | had: I had left (j'étais parti)
 été	AUX	form of être: been, was: he has been, he was (il a été) → être
 sera	AUX	future of être: will be → être
 seront	AUX	future of être: will be → être
@@ -259,7 +259,7 @@ doive	VERB	form of devoir after que: must, have to → devoir
 dû	VERB	form of devoir: had to: he had to leave (il a dû partir) → devoir | must have, a confident guess: he must have forgotten (il a dû oublier) | owed, due: due to (dû à)
 sais	VERB	form of savoir: know, as a fact → savoir | know how to, can: I can drive (je sais conduire) | tu sais: you know, in speech
 sait	VERB	form of savoir: knows: you never know (on ne sait jamais) → savoir | knows how to, can: she can drive (elle sait conduire)
-savent	VERB	form of savoir: know → savoir
+savent	VERB	form of savoir: know → savoir | know how to, can: they can drive (ils savent conduire)
 saura	VERB	future of savoir: will know → savoir
 saurait	VERB	form of savoir: would know → savoir | could, with ne: one couldn't say (on ne saurait dire)
 sache	VERB	form of savoir after que: as far as I know (que je sache) → savoir
@@ -405,3 +405,11 @@ cm	SYM	centimetre
 mm	SYM	millimetre
 ml	SYM	millilitre
 cl	SYM	centilitre
+
+## What a beginner looked up and couldn't use (a reading test, 2026-12-23).
+c'est	X	it is, this is, that is: it's my house (c'est ma maison), that's true (c'est vrai) | it's ... who, that: puts weight on one part: he's the one who knows (c'est lui qui sait)
+n'est-ce pas	X	isn't it?, right?, at the end of a question: it's pretty, isn't it? (c'est joli, n'est-ce pas ?)
+nulle part	ADV	nowhere; with ne, one "nowhere" in two pieces: I'm going nowhere (je ne vais nulle part)
+il faut	VERB	one must, you have to: we have to leave (il faut partir) | it takes, you need: it takes time (il faut du temps)
+n'avoir plus qu'à	VERB	to have only one thing left to do, just have to: you just have to sign (tu n'as plus qu'à signer)
+se dire	VERB+	to think, to tell oneself: I thought, why not (je me suis dit, pourquoi pas)

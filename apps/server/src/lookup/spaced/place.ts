@@ -37,6 +37,31 @@ const entriesOf = (
     }),
   );
 
+/**
+ * A phrase whose words mostly mean what they say (`context.phrasesAfterWord`):
+ * `elle le cherche` is "she looks for him", rarely `le chercher` "to have it
+ * coming".
+ */
+const mostlyLiteral = (s: Sentence, entry: LookupEntry): boolean =>
+  s.language.context.phrasesAfterWord.some((phrase) =>
+    phrase.endsWith(" ")
+      ? entry.pos === "VERB" && entry.lemma.startsWith(phrase)
+      : entry.lemma === phrase,
+  );
+
+const capitalised = (text: string | undefined): boolean =>
+  text !== undefined && /^\p{Lu}/u.test(text);
+
+/**
+ * A name of several words the sentence writes in lowercase: `los lagos` are
+ * lakes before the region `Los Lagos`, `la mattina` the morning before a
+ * surname. It is still shown, since people type names in lowercase.
+ */
+const lowercasedName = (entry: LookupEntry): boolean =>
+  entry.pos === "PROPN" &&
+  capitalised(entry.lemma.split(/\s+/u).at(-1)) &&
+  !capitalised(entry.match?.at(-1)?.split(/\s+/u).at(-1));
+
 /** `segments` with their entries' indexes moved as `moved` says; an entry not there is gone. */
 const reindexed = (
   segments: ReadonlyArray<Segment>,
@@ -54,7 +79,8 @@ const reindexed = (
 
 /**
  * The word's own entries (`own`) with what the sentence adds around them:
- * the first hits before them, the last after them. An own entry already
+ * the first hits before them, the last after them, and with those the phrases
+ * `context.phrasesAfterWord` names and names written in lowercase. An own entry already
  * shown first is dropped (its segments re-indexed); a last hit that is one
  * of the own entries keeps its place there, saying what it covers (`match`).
  * Where a reflexive's form opens with the pronoun that may make it
@@ -76,7 +102,11 @@ export const placeHits = (
     ),
   );
   const seen = new Set<string>();
-  const first = entriesOf(s, hits.first)
+  const before = entriesOf(s, hits.first);
+  const later = (entry: LookupEntry) =>
+    mostlyLiteral(s, entry) || lowercasedName(entry);
+  const first = before
+    .filter((entry) => !later(entry))
     .map((entry) => {
       const grammar = ownGrammar.get(entryId(entry));
       return grammar === undefined ? entry : { ...entry, formGrammar: grammar };
@@ -90,7 +120,7 @@ export const placeHits = (
 
   const ownIds = new Set(own.entries.map(entryId));
   const firstIds = new Set(first.map(entryId));
-  const afterEntries = entriesOf(s, hits.last);
+  const afterEntries = [...before.filter(later), ...entriesOf(s, hits.last)];
   // What an own entry shown last would cover, had it not kept its place.
   const afterMatch = new Map(
     afterEntries.map((entry) => [entryId(entry), entry.match] as const),

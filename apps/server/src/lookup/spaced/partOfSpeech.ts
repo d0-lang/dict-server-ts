@@ -1,0 +1,245 @@
+import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import type { Language } from "@dict/core/language";
+import { lookupKey } from "@dict/core/lookupKey";
+import {
+  type Model,
+  modelFile,
+  piecesOf,
+  readModel,
+  type Tagged,
+  tagWords,
+  WEIGHT_SCALE,
+  wordsOf,
+} from "@dict/core/partOfSpeech";
+import {
+  isArchaic,
+  type LookupEntry,
+  type LookupResult,
+} from "../common/entries.ts";
+import { formRows } from "../common/forms.ts";
+import { segmenterFor } from "../common/tokenize.ts";
+import type { Ordered } from "./neighbours.ts";
+import type { Sentence } from "./sentence.ts";
+
+const models = new Map<string, Model>();
+
+/** Reads the language's tagger, at startup; nothing for a language without one. */
+export const warmTagger = (language: Language): Model | undefined => {
+  if (!language.context.partOfSpeech) return undefined;
+  let model = models.get(language.code);
+  if (model === undefined) {
+    model = readModel(modelFile(language.code));
+    models.set(language.code, model);
+  }
+  return model;
+};
+
+/** A piece of the sentence (`piecesOf`) with its tag. */
+export type TaggedPiece = Tagged & {
+  readonly key: string;
+  readonly start: number;
+};
+
+/** Punctuation: the end of a clause. */
+export const isBreak = (piece: TaggedPiece): boolean =>
+  /^[^\p{L}\p{N}]+$/u.test(piece.key);
+
+/** Sentences whose tags are kept per file: a reader clicks several words of one. */
+const KEPT_SENTENCES = 512;
+
+const kept = new WeakMap<
+  DictionaryDb,
+  Map<string, ReadonlyArray<TaggedPiece>>
+>();
+
+/** The sentence's pieces with their tags; undefined in a language without a tagger. */
+export const taggedPieces = ({
+  db,
+  language,
+  context,
+}: Pick<Sentence, "db" | "language" | "context">):
+  ReadonlyArray<TaggedPiece> | undefined => {
+  const model = warmTagger(language);
+  if (model === undefined) return undefined;
+  let sentences = kept.get(db);
+  if (sentences === undefined) {
+    sentences = new Map();
+    kept.set(db, sentences);
+  }
+  const found = sentences.get(context);
+  if (found !== undefined) return found;
+  const pieces = piecesOf(
+    segmenterFor(language.code).segment(context),
+    (elided) => formRows(db, lookupKey(elided)).length > 0,
+  );
+  const tags = tagWords(
+    model,
+    wordsOf(
+      pieces.map((piece) => piece.text.replace(/’/gu, "'")),
+      (word) =>
+        [...new Set(formRows(db, lookupKey(word)).map((row) => row.pos))]
+          .sort()
+          .join("/"),
+    ),
+  );
+  const tagged = pieces.map(({ text, start }, i) => ({
+    key: lookupKey(text),
+    start,
+    ...tags[i]!,
+  }));
+  if (sentences.size >= KEPT_SENTENCES) {
+    sentences.delete(sentences.keys().next().value!);
+  }
+  sentences.set(context, tagged);
+  return tagged;
+};
+
+/**
+ * Parts of speech a dictionary and a treebank tell apart differently, with
+ * the same meaning either way: `quand` the adverb or the conjunction, `oui`
+ * the adverb or the interjection, French `ne` (`PART` here, `ADV` there).
+ */
+const ALIKE: ReadonlyArray<ReadonlySet<string>> = [
+  new Set(["ADV", "SCONJ"]),
+  new Set(["ADV", "INTJ", "PART"]),
+];
+
+/** The tags' coarse part of speech: an auxiliary is a verb, and conjunctions are one. */
+const kindOf = (tag: string): string => {
+  const pos = tag.split(":")[0]!;
+  return pos === "AUX" ? "VERB" : pos === "CCONJ" ? "SCONJ" : pos;
+};
+
+/**
+ * The verb does not pass an adjective when the word is a participle without
+ * the perfect's auxiliary (`context.perfectAuxiliary`): `la porte est
+ * ouverte`, `un jeu annoté` read best as the adjective "open", "annotated",
+ * while `j'ai travaillé` is the verb.
+ */
+const asAdjective = (
+  s: Sentence,
+  pieces: ReadonlyArray<TaggedPiece>,
+  at: number,
+): boolean => {
+  if (!pieces[at]!.tag.endsWith(":Part")) return false;
+  let i = at - 1;
+  while (pieces[i]?.tag === "ADV") i--;
+  const before = pieces[i];
+  return (
+    before === undefined ||
+    !formRows(s.db, before.key).some(
+      (row) => row.lemma === s.language.context.perfectAuxiliary,
+    )
+  );
+};
+
+/** The word is a clause of its own, as an interjection is: `Vale.`, `Merci, …`, `Vale y continuamos`. */
+const standsAlone = (
+  pieces: ReadonlyArray<TaggedPiece>,
+  at: number,
+): boolean => {
+  const before = pieces[at - 1];
+  const after = pieces[at + 1];
+  return (
+    (before === undefined || isBreak(before)) &&
+    (after === undefined || isBreak(after) || after.tag === "CCONJ")
+  );
+};
+
+/** How far ahead a part of speech must be of the first entry's to pass it. */
+const LEAD = 3 * WEIGHT_SCALE;
+
+/** The clicked word's pieces in the sentence: the host, for an elided word and its host (`homme` of `l'homme`). */
+export const clickedPieces = (
+  s: Sentence,
+  pieces: ReadonlyArray<TaggedPiece>,
+  key: string,
+): ReadonlyArray<number> =>
+  s.clicked.flatMap((i) => {
+    const { start, end } = s.tokens[i]!;
+    const at = pieces.findIndex(
+      (piece) => piece.start >= start && piece.start < end && piece.key === key,
+    );
+    return at < 0 ? [] : [at];
+  });
+
+/**
+ * The word's own entries of the part of speech it has in the sentence first
+ * (`context.partOfSpeech`): `une belle maison` opens on `beau` "beautiful",
+ * not on the noun `la belle`, and `il en parle` on the pronoun `en`.
+ *
+ * Only the parts of speech of the word's entries compete, and one must be
+ * clearly ahead (`LEAD`) of the first entry's, which else stays: the order
+ * without a sentence is by how common a word is. A name never comes first so
+ * (capitals say that), and an entry of several words (`se lever` for `lève`)
+ * keeps its place, as in `orderByNeighbours`. An archaic word stays last.
+ *
+ * What a pronoun or an auxiliary before the word says (`hint`) is surer than
+ * the tagger: `yo como pan` stays a verb, and `elle est déjà partie` a verb or
+ * an adjective.
+ */
+export const orderByPartOfSpeech = (
+  s: Sentence,
+  { own, hint }: Ordered,
+): LookupResult => {
+  if (own.entries.length < 2) return own;
+  const host = own.segments?.at(-1);
+  // Parts of a compound: the sentence speaks of the whole.
+  if (
+    host !== undefined &&
+    !(s.language.elision && own.segments!.at(-2)?.text.match(/['’]$/u))
+  ) {
+    return own;
+  }
+  const pieces = taggedPieces(s);
+  if (pieces === undefined) return own;
+  const at = clickedPieces(s, pieces, lookupKey(host?.text ?? s.word));
+  if (at.length === 0) return own;
+
+  const single = (entry: LookupEntry) => !/\s/u.test(entry.lemma);
+  const positions = (host?.entries ?? own.entries.map((_, i) => i)).filter(
+    (i) => single(own.entries[i]!) && !isArchaic(own.entries[i]!),
+  );
+  const sorted = [...positions].sort((a, b) => a - b);
+  if (sorted.length < 2) return own;
+  const first = kindOf(own.entries[sorted[0]!]!.pos);
+  const allowed = (kind: string) =>
+    kind === "VERB" ||
+    !(hint === "verb" || (hint === "participle" && kind !== "ADJ"));
+  const kinds = [
+    ...new Set(sorted.map((i) => kindOf(own.entries[i]!.pos))),
+  ].filter((kind) => kind === first || allowed(kind));
+  const tags = warmTagger(s.language)!.tags;
+  const winner = (i: number): string => {
+    const piece = pieces[i]!;
+    // The dictionary has no entry for what the word is here (a treebank's
+    // `tout` in `tout le gâteau` is an adjective), so it says nothing.
+    if (!kinds.includes(kindOf(piece.tag))) return first;
+    const score = (kind: string) =>
+      tags.reduce(
+        (best, tag, t) =>
+          kindOf(tag) === kind ? Math.max(best, piece.scores[t]!) : best,
+        -Infinity,
+      );
+    const best = kinds.reduce((a, b) => (score(b) > score(a) ? b : a));
+    return best === "PROPN" ||
+      // `Un grand merci`: the interjection says it better than "mercy".
+      (first === "INTJ" && (best === "NOUN" || standsAlone(pieces, i))) ||
+      (best === "VERB" && first === "ADJ" && asAdjective(s, pieces, i)) ||
+      ALIKE.some((kinds) => kinds.has(best) && kinds.has(first)) ||
+      score(best) - score(first) < LEAD
+      ? first
+      : best;
+  };
+  // Every occurrence must agree, when the click is ambiguous.
+  const kind = winner(at[0]!);
+  if (kind === first || at.some((i) => winner(i) !== kind)) return own;
+
+  const isKind = (i: number) => kindOf(own.entries[i]!.pos) === kind;
+  const order = [...sorted.filter(isKind), ...sorted.filter((i) => !isKind(i))];
+  const entries = [...own.entries];
+  sorted.forEach((position, k) => {
+    entries[position] = own.entries[order[k]!]!;
+  });
+  return { ...own, entries };
+};
