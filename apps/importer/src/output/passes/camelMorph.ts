@@ -12,6 +12,8 @@ import type { EntryStore } from "../store.ts";
  * "Palestinian" as a noun where Camel Morph has the adjective too.
  */
 const NOMINAL: ReadonlySet<UdPos> = new Set(["NOUN", "ADJ", "NUM", "PROPN"]);
+/** Parts of speech a phrase like `بَيْدَ أَنَّ` "however" and its first word have. */
+const FUNCTION: ReadonlySet<UdPos> = new Set(["ADP", "ADV", "CCONJ", "SCONJ"]);
 const kindOf = (pos: UdPos): string => (NOMINAL.has(pos) ? "nominal" : pos);
 
 /** How common the file's words are in text, by entry: `share` 0 for one Camel Morph has but never saw. */
@@ -55,7 +57,10 @@ const addMeaning = (store: EntryStore, id: number, gloss: string) => {
  * "school" and `مدرسة` "teacher" are two. That entry gets the forms it lacks
  * (a page without a table, a broken plural); any other word is added. A word
  * the grammar file has a line for only says how common the line is, whatever
- * its part of speech here (`بَعْد` "after" is a noun).
+ * its part of speech here (`بَعْد` "after" is a noun). A noun Wiktionary has
+ * as a preposition or the like that a phrase opens with (`بَيْد` "however", in
+ * `بَيْدَ أَنَّ`) is left out: it is met in the phrase, and by its count `بيده`
+ * "with his hand" would be read as it.
  */
 export const addCamelMorph = (
   store: EntryStore,
@@ -74,6 +79,24 @@ export const addCamelMorph = (
     if (same === undefined) known.set(key, [{ id, pos }]);
     else same.push({ id, pos });
   }
+  const opening = new Set(
+    sqlite
+      .query<{ lemma: string; pos: UdPos }, []>(
+        "SELECT lemma, pos FROM entries WHERE instr(lemma, ' ') > 0",
+      )
+      .all()
+      .filter(({ pos }) => FUNCTION.has(pos))
+      .map(({ lemma }) => vowelKey(lemma.slice(0, lemma.indexOf(" ")))),
+  );
+  /** Only the first word of a phrase, as a preposition or the like. */
+  const isOfPhrase = (word: CamelWord): boolean => {
+    const key = vowelKey(word.lemma);
+    return (
+      NOMINAL.has(word.pos) &&
+      opening.has(key) &&
+      [...FUNCTION].some((pos) => known.has(`${pos}\t${key}`))
+    );
+  };
   const lines = new Map<string, Array<{ id: number; pos: string }>>();
   for (const { id, lemma, pos } of sqlite
     .query<{ id: number; lemma: string; pos: string }, [string]>(
@@ -123,6 +146,7 @@ export const addCamelMorph = (
         }
         continue;
       }
+      if (isOfPhrase(word)) continue;
       const homonym = `${word.lemma}\t${word.sourcePos}`;
       const etymology = (added.get(homonym) ?? 0) + 1;
       added.set(homonym, etymology);

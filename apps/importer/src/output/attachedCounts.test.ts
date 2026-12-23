@@ -113,6 +113,25 @@ describe("addCamelMorph", () => {
     assert.deepStrictEqual(glosses("عِلْم"), [["science"]]);
   });
 
+  it("leaves out a noun that is only the first word of a phrase, as a preposition", () => {
+    const store = storeOf([
+      entry("بَيْدَ", "ADP", "but"),
+      entry("بَيْدَ أَنَّ", "CCONJ", "however"),
+      entry("قُبَيْلَ", "ADP", "shortly before"),
+    ]);
+    addCamelMorph(store, [
+      word("بَيْد", "NOUN", "however", ["بيد"]),
+      word("قُبَيْل", "NOUN", "shortly before", ["قبيل"]),
+    ]);
+    const nouns = store.sqlite
+      .query<{ lemma: string }, []>(
+        "SELECT lemma FROM entries WHERE pos = 'NOUN'",
+      )
+      .all()
+      .map(({ lemma }) => lemma);
+    assert.deepStrictEqual(nouns, ["قُبَيْل"]);
+  });
+
   it("counts each word by its share of text, not by its spelling", () => {
     store.sqlite.run("UPDATE entries SET frequency = 1000");
     addTextShares(store.sqlite, shares, {

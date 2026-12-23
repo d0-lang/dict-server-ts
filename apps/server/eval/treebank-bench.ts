@@ -51,6 +51,8 @@ const letters = (word: string) =>
 const voweled = (word: string) =>
   word
     .normalize("NFC")
+    // مُسْتَوًى is مُسْتَوَى with its case ending.
+    .replace(/\u064B(?=ى$)/u, "\u064E")
     .replace(/[\u0640\u0652\u0670]/gu, "")
     .replace(/آ/gu, "اا")
     .replace(/[أإٱ]/gu, "ا")

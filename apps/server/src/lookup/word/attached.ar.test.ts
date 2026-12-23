@@ -3,8 +3,13 @@ import { lookupWord } from "../lookup.ts";
 import { arabic } from "../testing/arabic.ts";
 import { languageOf } from "../testing/dictionary.ts";
 
-const read = (word: string) => {
-  const { entries, segments } = lookupWord(arabic, languageOf("ar_en"), word);
+const read = (word: string, context?: string) => {
+  const { entries, segments } = lookupWord(
+    arabic,
+    languageOf("ar_en"),
+    word,
+    context,
+  );
   return {
     entries: entries.map(({ lemma, pos }) => `${lemma} ${pos}`),
     segments: segments?.map(({ text, entries }) => [text, entries ?? []]),
@@ -79,6 +84,51 @@ describe("words written onto a word", () => {
     assert.deepStrictEqual(read("صديقي").entries, ["صَدِيق NOUN", "ـِي DET"]);
     assert.strictEqual(read("ولصديقي").segments?.length, 4);
     assert.strictEqual(read("معلمي").segments, undefined);
+  });
+});
+
+describe("my, or the plural of", () => {
+  const first = (sentence: string) =>
+    read("معلمي", sentence).segments?.map(([text]) => text);
+
+  it("reads the teachers of before a noun", () => {
+    assert.isUndefined(first("كتب معلمي المدرسة"));
+    assert.isUndefined(first("كتب معلمي كل مدرسة"));
+    // A name has no entry.
+    assert.isUndefined(first("كتب معلمي برشلونة"));
+  });
+
+  it("reads my teacher before anything else", () => {
+    for (const sentence of [
+      "كتب معلمي",
+      "كتب معلمي، المدرسة",
+      "كتب معلمي وكتابه",
+      "معلمي كبير",
+      "معلمي وجد كتابه",
+    ]) {
+      assert.deepStrictEqual(first(sentence), ["معلم", "ي"], sentence);
+    }
+  });
+});
+
+describe("the vowel marks a text writes", () => {
+  it("put the words they fit first", () => {
+    assert.strictEqual(read("من").entries[0], "مِنْ ADP");
+    assert.strictEqual(read("مَن").entries[0], "مَنْ PRON");
+    assert.strictEqual(read("قدم").entries[0], "قَدَم NOUN");
+    assert.deepStrictEqual(read("قدّم").entries, [
+      "قَدَّمَ VERB",
+      "قَدَم NOUN",
+      "قَدِمَ VERB",
+    ]);
+    assert.strictEqual(read("يقدّم").entries[0], "قَدَّمَ VERB");
+  });
+
+  it("are read on a word others are written onto, and on those", () => {
+    assert.strictEqual(read("وقدّمه").entries[0], "قَدَّمَ VERB");
+    assert.strictEqual(read("ومَن").entries[0], "مَنْ PRON");
+    // wujid(a), not "and" + "jidd"
+    assert.isUndefined(read("وُجد").segments);
   });
 });
 

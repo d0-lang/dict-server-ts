@@ -21,8 +21,8 @@ export type Token = {
   readonly end: number;
 };
 
-/** Punctuation that ends a clause. A period also ends abbreviations, which only costs a missed match. */
-const CLAUSE_BREAK = /[.!?;:,()[\]{}"„“”«»‹›–—]/u;
+/** Punctuation that ends a clause, Arabic too. A period also ends abbreviations, which only costs a missed match. */
+const CLAUSE_BREAK = /[.!?;:,،؛؟()[\]{}"„“”«»‹›–—]/u;
 
 /** A hyphen joining two words with no space, which the segmenter splits apart. */
 export const JOINING_HYPHEN = /^[-\u2010\u2011]$/u;
@@ -116,7 +116,7 @@ const wordsOf = (text: string, locale: string): ReadonlyArray<Token> => {
       breakBefore,
       joinedBefore: tokens.length > 0 && JOINING_HYPHEN.test(between),
       dottedBefore: tokens.length > 0 && ABBREVIATION_PERIOD.test(between),
-      commaBefore: tokens.length > 0 && between.trim() === ",",
+      commaBefore: tokens.length > 0 && /^[,،]$/u.test(between.trim()),
       start,
       end: offset,
     });

@@ -83,7 +83,7 @@ export const Attached = doc(
     rarelyWhole: orDefault(
       doc(
         strings,
-        'Labels (`formGrammar.tagged`) of forms that give way to a split spelled the same: Arabic `صديقي` is "my friend", hardly ever the dual "the two friends of".',
+        'Labels (`formGrammar.tagged`) of forms that give way to a split spelled the same: Arabic `صديقي` is "my friend", hardly ever the dual "the two friends of". A form with another label too (dual and plural) gives way unless a noun comes next: `معلمي المدرسة` "the teachers of the school".',
       ),
       [],
     ),

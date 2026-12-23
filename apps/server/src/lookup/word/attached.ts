@@ -10,6 +10,7 @@ import {
   type Segment,
   weighedEntries,
 } from "../common/entries.ts";
+import { afterArticle, firstVowel } from "../common/vowelMarks.ts";
 import { surfaceSlices } from "./compounds/lookup.ts";
 
 /** A reading this many times rarer than the first isn't shown. */
@@ -19,6 +20,12 @@ const SHOWN_WITHIN = 200;
 const RARELY_WHOLE = 0.01;
 
 type Weighed = ReturnType<typeof weighedEntries>[number];
+
+/**
+ * What a reading counts for whose first short word has another vowel than the
+ * text writes on it: `كُتب` is no `كَـ` "like" and `تب`.
+ */
+const OTHER_VOWEL = 0.01;
 
 /** One way to read the word: whole (no `split`), or a word and its affixes. */
 type Reading = {
@@ -46,9 +53,9 @@ const affixEntries = (
 const readingOf = (
   words: ReadonlyArray<Weighed>,
   split?: Split,
+  share = split?.share ?? 1,
 ): Reading | undefined => {
   if (words.length === 0) return undefined;
-  const share = split?.share ?? 1;
   const weighed = words.map((word) => ({
     ...word,
     weight: word.weight * share,
@@ -100,35 +107,58 @@ const settleListed = (readings: Array<Reading>): void => {
  * word's own segment. A word read whole
  * first has no segments; one the grammar file lists is read whole.
  *
- * Undefined when the word splits no way, so its own lookup (`whole`) stands.
+ * `nounNext` says whether the sentence goes on with a noun, and is asked only
+ * where that decides. Undefined when the word splits no way, so its own
+ * lookup (`whole`) stands.
  */
 export const attachedResult = (
   db: DictionaryDb,
   attached: Attached | undefined,
   word: string,
   whole: LookupResult,
+  nounNext?: () => boolean,
 ): LookupResult | undefined => {
   if (attached === undefined) return undefined;
   const key = lookupKey(word);
   if (/\s/u.test(key)) return undefined;
+  /** A split's parts as the text writes them, with its vowel marks. */
+  const slicesOf = (split: Split) =>
+    surfaceSlices(word, [
+      ...split.before.map(({ text }) => text),
+      split.written,
+      ...(split.after === undefined ? [] : [split.after.text]),
+    ]);
+  const writtenOf = (split: Split) => {
+    const written = slicesOf(split)?.[split.before.length] ?? split.written;
+    return split.before.at(-1)?.affix.pos === "DET"
+      ? afterArticle(written)
+      : written;
+  };
   const splits = attachedSplits(attached, key).map((split) => ({
     split,
     words: weighedEntries(
       db,
       split.host,
+      writtenOf(split),
       (pos) => split.hosts === undefined || split.hosts.has(pos),
     ),
   }));
   const rare = new Set(
     attached.rarelyWhole.map((label) => formatReading({ label, tags: [] })),
   );
+  const isRare = (grammar: string): boolean => {
+    const labels = grammar.split(", ");
+    if (!labels.some((label) => rare.has(label))) return false;
+    return labels.every((label) => rare.has(label)) || nounNext?.() === false;
+  };
   const startOf = (before: Split["before"]) =>
     before.map(({ text }) => text).join("+");
   /**
    * `words` read with no `after`; those a split with one has too, after the
    * same `before`, count for little: it says whose the word is as well
    * (`صديقي` "my friend"), unless the form has a label that tells it apart
-   * (`معلمي` "teachers of").
+   * (`معلمي` "teachers of") and the sentence has a noun next, for it to be
+   * the teachers of; else it is "my teacher" (`nounNext`).
    */
   const withoutAfter = (
     words: ReadonlyArray<Weighed>,
@@ -144,8 +174,7 @@ export const attachedResult = (
     return words
       .map((word) =>
         withAfter.has(idOf(word.entry)) &&
-        (word.entry.formGrammar === undefined ||
-          rare.has(word.entry.formGrammar))
+        (word.entry.formGrammar === undefined || isRare(word.entry.formGrammar))
           ? { ...word, weight: word.weight * RARELY_WHOLE }
           : word,
       )
@@ -174,6 +203,13 @@ export const attachedResult = (
           )
           .sort((a, b) => b.weight - a.weight)
       : words;
+  const vowelsFit = (split: Split) => {
+    const slices = slicesOf(split);
+    return split.before.every(({ affix }, i) => {
+      const written = firstVowel(slices?.[i] ?? "");
+      return written === undefined || written === firstVowel(affix.shows);
+    });
+  };
   const readings = splits.flatMap(({ split, words }) => {
     const reading = readingOf(
       withoutVerbs(
@@ -181,6 +217,7 @@ export const attachedResult = (
         split.host,
       ),
       split,
+      split.share * (vowelsFit(split) ? 1 : OTHER_VOWEL),
     );
     return reading === undefined ? [] : [reading];
   });
@@ -188,7 +225,7 @@ export const attachedResult = (
   const own = readingOf(
     withoutVerbs(
       withoutAfter(
-        weighedEntries(db, word).filter(
+        weighedEntries(db, word, word).filter(
           ({ entry }) =>
             !attached.splits.includes(entry.pos) ||
             lookupKey(entry.lemma) === key,
@@ -250,11 +287,7 @@ export const attachedResult = (
     ...rest,
   ];
   if (split === undefined) return { entries };
-  const slices = surfaceSlices(word, [
-    ...split.before.map(({ text }) => text),
-    split.written,
-    ...(split.after === undefined ? [] : [split.after.text]),
-  ]);
+  const slices = slicesOf(split);
   if (slices === undefined) return { entries };
   const affixesEnd =
     words.length + explained.flatMap((affix) => affix.entries).length;

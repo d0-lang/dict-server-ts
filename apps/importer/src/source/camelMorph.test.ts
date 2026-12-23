@@ -63,6 +63,7 @@ describe("vowelKey", () => {
   it("is the same for one word written with more vowels or fewer, not for two words", () => {
     assert.strictEqual(vowelKey("كِتَاب"), vowelKey("كِتاب"));
     assert.strictEqual(vowelKey("لٰكِنْ"), vowelKey("لَٰكِن"));
+    assert.strictEqual(vowelKey("مُسْتَشْفًى"), vowelKey("مُسْتَشْفَى"));
     assert.notStrictEqual(vowelKey("مُدَرِّسَة"), vowelKey("مَدْرَسَة"));
     assert.notStrictEqual(vowelKey("عِلْم"), vowelKey("عَلَم"));
   });

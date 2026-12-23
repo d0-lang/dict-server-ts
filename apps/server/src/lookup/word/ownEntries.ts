@@ -23,13 +23,15 @@ export type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
  * its hiragana spelling (`タマ`, `katakana.ts`), or as a word and the
  * enclitic written onto it (`dog's`, `enclitics.ts`), or as a word and the
  * short words written onto it (`وكتابه`, `attached.ts`).
- * Both readers start from these.
+ * Both readers start from these. `nounNext` says whether the sentence goes
+ * on with a noun, for the last of them.
  */
 export const ownEntries = (
   db: DictionaryDb,
   language: Language,
   word: string,
   capitals?: Capitals,
+  nounNext?: () => boolean,
 ): LookupResult => {
   const own = findEntriesWithCompounds(
     db,
@@ -50,7 +52,7 @@ export const ownEntries = (
     katakanaResult(language.katakanaWords, word, found, (spelling) =>
       ownEntries(db, language, spelling, capitals),
     ) ??
-    attachedResult(db, language.attached, word, found) ??
+    attachedResult(db, language.attached, word, found, nounNext) ??
     encliticResult(db, language.enclitics, word, found, (host) =>
       ownEntries(db, language, host, capitals),
     ) ??

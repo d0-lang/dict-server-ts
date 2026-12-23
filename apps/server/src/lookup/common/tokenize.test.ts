@@ -17,6 +17,19 @@ describe("tokenize", () => {
     );
   });
 
+  it("splits clauses at Arabic punctuation", () => {
+    const tokens = tokenize("نعم، من هنا؟ لا", "ar");
+    assert.deepStrictEqual(
+      tokens.map((token) => [token.clause, token.commaBefore]),
+      [
+        [0, false],
+        [1, true],
+        [1, false],
+        [2, false],
+      ],
+    );
+  });
+
   it("normalizes words and splits clauses at punctuation", () => {
     const tokens = tokenize("Er ruft an, weil es eilt.", "de");
     assert.deepStrictEqual(

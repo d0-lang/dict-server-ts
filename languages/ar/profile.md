@@ -22,13 +22,14 @@ Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,
 
 - **Order by how common each word is** (`mostCommonFirst`). Every spelling is several words; "the headword spelled so comes first", the rule elsewhere, opened 83% of PUD's content words right, this 92%.
 - **Camel Morph's shares, not subtitle counts.** Counts are of spellings and can't tell `عِلْم` "knowledge" from `عَلِمَ` "to know"; Camel Morph's say how often each word was meant. It also adds words and forms Wiktionary lacks. Its data built from the GPL analysers (calima, MLE) isn't used.
-- **No sentence context yet.** The words around it would settle most of what is left (verb or noun, `مِنْ` or `مَنْ`). Tier 2.
+- **Marks the text writes decide first** (`مَن` "who", `قدّم` "to present"): a tenth of the corpus's words have some. Before, 128 of 2,058 comparable words opened on a word the marks rule out; now 12, most of them passives spelled as another word. Not used: the last vowel, and a doubling mark left out, which writers often do.
+- **Hardly any sentence context yet.** The words around it would settle most of what is left (verb or noun, `من` as `مِنْ` or `مَنْ`). Tier 2.
 
 ## Written-on words
 
 - `[attached]` splits them off and gives each a segment. The shares are estimates tuned on PADT's dev part, checked on PUD.
 - A pronoun ending has two lines, DET after a noun (his) and PRON after the rest (him). `أم`, `أو` take none, so `أمي` is "my mother".
-- `صديقي` is "my friend", not the dual "the two friends of" (`rarelyWhole`); `معلمي` stays "teachers of", which news writes as often as "my teacher".
+- `صديقي` is "my friend", not the dual "the two friends of" (`rarelyWhole`). `معلمي` is "teachers of" before a noun and "my teacher" elsewhere: of 135 such forms in the treebanks, 2 are "my" (before a verb and before punctuation), and 90 of the others come before a noun. `والدي` before a noun (`والدي أحمد`) is still "the parents of".
 
 ## Grammar file
 

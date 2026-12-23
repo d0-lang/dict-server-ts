@@ -5,6 +5,7 @@ import { ownEntries } from "../word/ownEntries.ts";
 import { untypedResult } from "../word/untypedEndings.ts";
 import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
+import { nounNext } from "./nounNext.ts";
 import { placeHits } from "./place.ts";
 import { hyphenWordSplit } from "./hyphenSplit.ts";
 import { phraseFormResult } from "./phraseForms.ts";
@@ -57,7 +58,7 @@ export const spacedReader: Reader = {
     const s = sentenceOf(query);
     const own = OWN_STEPS.reduce(
       (result, step) => step(s, result),
-      ownOrPhrase(s.db, s.language, s.word, capitalsOf(s)),
+      ownOrPhrase(s.db, s.language, s.word, capitalsOf(s), () => nounNext(s)),
     );
     const found = hyphenWordSplit(s, placeHits(s, own, collectHits(s)));
     if (

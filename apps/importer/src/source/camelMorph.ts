@@ -282,6 +282,8 @@ export const vowelKey = (word: string): string =>
     .replace(/[\u0640\u0652]/gu, "")
     .replace(/ٱ/gu, "ا")
     .replace(new RegExp(`([\\u064B-\\u0650])${SHADDA}`, "gu"), `${SHADDA}$1`)
+    // مُسْتَشْفًى and مُسْتَشْفَى, without its case ending, are one word.
+    .replace(/\u064B(?=ى$)/u, "")
     .replace(new RegExp(`${FATHA}(?=[اةى])`, "gu"), "")
     .replace(/\u064F(?=و(?![\u064B-\u0651]))/gu, "")
     .replace(/\u0650(?=ي(?![\u064B-\u0651]))/gu, "")
