@@ -2,7 +2,11 @@ import { parseFeatures } from "@dict/core/features";
 import { withArticle } from "@dict/core/headword";
 import { lookupKey, withoutStress } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
-import { isDegreeGloss, isPointerGloss } from "../../transform/rules.ts";
+import {
+  isDegreeGloss,
+  isMadeFromGloss,
+  isPointerGloss,
+} from "../../transform/rules.ts";
 import type { WriterContext } from "./context.ts";
 import { MAX_CHAIN_STEPS } from "./context.ts";
 
@@ -335,6 +339,7 @@ export const copyDerivedMeanings = ({
     word: string,
     sourcePos: string,
     seen: ReadonlySet<string>,
+    of?: { readonly gloss: string; readonly id: number },
   ): Meanings => {
     if (seen.has(word) || seen.size >= MAX_CHAIN_STEPS) return NONE;
     const visited = new Set(seen).add(word);
@@ -347,8 +352,22 @@ export const copyDerivedMeanings = ({
     };
 
     const own = entriesOf.all(word);
-    const all =
+    const spelled =
       own.length > 0 ? own : reflexiveOf.all(word, FormSource.Inflection);
+    // Of the words spelled alike, those the sense writes with their marks
+    // (`عَلَّمَ` "to teach", not `عَلِمَ` "to know").
+    const meant =
+      of === undefined
+        ? []
+        : spelled.filter(({ id }) => {
+            const { lemma } = headOf.get(id)!;
+            return (
+              id !== of.id &&
+              rewriteName(of.gloss, lemma, lemma, (word) => word) !== undefined
+            );
+          });
+    const all =
+      meant.length > 0 ? meant : spelled.filter(({ id }) => id !== of?.id);
     if (all.length === 0) {
       return follow(linkTargets.all(word).map((row) => row.lemma));
     }
@@ -393,7 +412,7 @@ export const copyDerivedMeanings = ({
       const sense = derived.get(gloss);
       if (sense === undefined) return [row];
       const found = sense.bases.map((base) =>
-        meaningsOf(base, sourcePos, new Set()),
+        meaningsOf(base, sourcePos, new Set(), { gloss, id: entryId }),
       );
       found.forEach((base) => base.from.forEach((id) => from.add(id)));
       const meanings = found.flatMap((base) => base.meanings);
@@ -485,6 +504,37 @@ export const copyDerivedMeanings = ({
         );
         counts.senses++;
       });
+    }
+  })();
+};
+
+/**
+ * Each entry's meanings before its senses that say how the word is made
+ * ("verbal noun of كَاتَبَ" after "book"), each kept in its order
+ * (`import.meaningsFirst`).
+ */
+export const putMeaningsFirst = ({ sqlite }: WriterContext) => {
+  const byEntry = Map.groupBy(
+    sqlite
+      .query<{ id: number; idx: number; gloss: string }, []>(
+        `SELECT entry_id AS id, idx, glosses ->> 0 AS gloss FROM senses
+         ORDER BY entry_id, idx`,
+      )
+      .all(),
+    (row) => row.id,
+  );
+  // By way of negative numbers: `idx` is unique in an entry.
+  const move = sqlite.prepare<void, [number, number, number]>(
+    "UPDATE senses SET idx = ? WHERE entry_id = ? AND idx = ?",
+  );
+  sqlite.transaction(() => {
+    for (const [id, rows] of byEntry) {
+      const last = rows.filter((row) => isMadeFromGloss(row.gloss));
+      if (last.length === 0 || last.length === rows.length) continue;
+      const order = [...rows.filter((row) => !last.includes(row)), ...last];
+      if (order.every((row, i) => row === rows[i])) continue;
+      order.forEach((row, i) => move.run(-i - 1, id, row.idx));
+      order.forEach((_, i) => move.run(i, id, -i - 1));
     }
   })();
 };

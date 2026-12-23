@@ -16,7 +16,7 @@ import type {
 import { type LanguageFiles, writeFileEntries } from "./fileEntries.ts";
 import type { Later, Redirect, WriterContext } from "./passes/context.ts";
 import { addDegreeForms, settleDegreeEntries } from "./passes/degrees.ts";
-import { copyDerivedMeanings } from "./passes/derived.ts";
+import { copyDerivedMeanings, putMeaningsFirst } from "./passes/derived.ts";
 import {
   addGrammarSenses,
   copyGrammarPrincipalParts,
@@ -268,6 +268,7 @@ export const makeWriter = (
     // Before a definition writes a noun with its article.
     sqlite.transaction(() => elideAsFirstWord(ctx))();
     copyDerivedMeanings(ctx);
+    if (rules.meaningsFirst === true) putMeaningsFirst(ctx);
     settleDegreeEntries(ctx);
     copySameAsSenses(ctx);
     const unresolved = countUnresolvedLinks(ctx);

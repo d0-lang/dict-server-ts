@@ -7,6 +7,7 @@ import {
   isMarked,
   isMisreadFormOf,
   isMisreadTarget,
+  isMadeFromGloss,
   isOwnEntryGloss,
   isPlaceholderGloss,
   languagePointerTarget,
@@ -459,7 +460,13 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
       }
       case "derived": {
         own.senses.add([outcome.gloss]);
-        const bases = outcome.bases.filter((b) => b !== "" && b !== lemmaKey);
+        // Without its marks a word can be spelled as what it is made from
+        // (`عِلْم` "knowledge" of `عَلِمَ` "to know"): the marks tell them apart.
+        const madeFrom =
+          rules.meaningsFirst === true && isMadeFromGloss(outcome.gloss);
+        const bases = outcome.bases.filter(
+          (b) => b !== "" && (b !== lemmaKey || madeFrom),
+        );
         if (bases.length > 0) own.derived.push({ gloss: outcome.gloss, bases });
         break;
       }

@@ -4,6 +4,7 @@ import {
   type CamelWord,
   vowelKey,
 } from "../../source/camelMorph.ts";
+import { isMadeFromGloss } from "../../transform/rules.ts";
 import type { EntryStore } from "../store.ts";
 
 /**
@@ -25,6 +26,27 @@ const glossOf = (word: CamelWord): string =>
   word.equivalents
     .map((en) => (word.pos === "VERB" ? `to ${en}` : en))
     .join(", ");
+
+/**
+ * Camel Morph's meaning on an entry of Wiktionary that has none of its own,
+ * only what it is made from ("verbal noun of هَزَمَ: to defeat"): before that.
+ */
+const addMeaning = (store: EntryStore, id: number, gloss: string) => {
+  const { sqlite, counts } = store;
+  const senses = sqlite
+    .query<{ glosses: string }, [number]>(
+      "SELECT glosses FROM senses WHERE entry_id = ?",
+    )
+    .all(id)
+    .map((row) => (JSON.parse(row.glosses) as ReadonlyArray<string>)[0]!);
+  if (!senses.every(isMadeFromGloss)) return;
+  // By way of negative numbers: `idx` is unique in an entry.
+  sqlite.run("UPDATE senses SET idx = -idx - 2 WHERE entry_id = ?", [id]);
+  sqlite.run("UPDATE senses SET idx = -idx - 1 WHERE entry_id = ?", [id]);
+  store.insertSense.run(id, 0, JSON.stringify([gloss]), null);
+  store.addPages(id, [CAMEL_MORPH_PAGE]);
+  counts.senses++;
+};
 
 /**
  * Camel Morph's words (`supplements`: `camelmorph`) after every Wiktionary
@@ -52,16 +74,16 @@ export const addCamelMorph = (
     if (same === undefined) known.set(key, [{ id, pos }]);
     else same.push({ id, pos });
   }
-  const lines = new Map<string, Array<number>>();
-  for (const { id, lemma } of sqlite
-    .query<{ id: number; lemma: string }, [string]>(
-      "SELECT id, lemma FROM entries WHERE source_pos = ?",
+  const lines = new Map<string, Array<{ id: number; pos: string }>>();
+  for (const { id, lemma, pos } of sqlite
+    .query<{ id: number; lemma: string; pos: string }, [string]>(
+      "SELECT id, lemma, pos FROM entries WHERE source_pos = ?",
     )
     .all(GRAMMAR_SOURCE_POS)) {
     const key = vowelKey(lemma);
     const same = lines.get(key);
-    if (same === undefined) lines.set(key, [id]);
-    else same.push(id);
+    if (same === undefined) lines.set(key, [{ id, pos }]);
+    else same.push({ id, pos });
   }
   // A listed word's other entries (`أَنّ` "moaning" beside `أَنَّ` "that") have
   // only the share a word of their own gives them.
@@ -75,9 +97,13 @@ export const addCamelMorph = (
     for (const word of words) {
       const share = word.logShare === undefined ? 0 : Math.exp(word.logShare);
       const line = lines.get(vowelKey(word.lemma));
-      if (line !== undefined && word.pos !== "VERB") {
-        for (const id of line) addShare(shares, id, share);
-        continue;
+      if (line !== undefined) {
+        for (const { id, pos } of line) {
+          if ((pos === "AUX") === (word.pos === "VERB")) {
+            addShare(shares, id, share);
+          }
+        }
+        if (word.pos !== "VERB") continue;
       }
       if (word.grammar === true) continue;
       const key = `${kindOf(word.pos)}\t${vowelKey(word.lemma)}`;
@@ -87,6 +113,7 @@ export const addCamelMorph = (
       if (targets.length > 0) {
         for (const { id } of targets) {
           addShare(shares, id, share);
+          if (exact.length > 0) addMeaning(store, id, glossOf(word));
           for (const form of word.forms) {
             store.insertForm.run(form, id, FormSource.Inflection);
           }

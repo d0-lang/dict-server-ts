@@ -16,6 +16,9 @@ optionalLetters = [["أ", "ا"], ["إ", "ا"], ["آ", "ا"], ["ي", "ى"]]
 [attached]
 before = [
   [
+    { text = "أ", shows = "أَ", share = 0.002, hosts = ["VERB", "AUX", "PART", "PRON", "ADP", "DET"] },
+  ],
+  [
     { text = "و", shows = "وَـ", share = 0.12 },
     { text = "ف", shows = "فَـ", share = 0.02 },
   ],
@@ -24,6 +27,11 @@ before = [
     { text = "ل", shows = "لِـ", share = 0.1 },
     { text = "ك", shows = "كَـ", share = 0.01, hosts = ["NOUN", "ADJ", "PROPN", "NUM", "PRON", "DET", "SCONJ", "CCONJ", "ADV", "X"] },
     { text = "س", shows = "سَـ", share = 0.1, hosts = ["VERB", "AUX"], hostStarts = "يتنأ" },
+  ],
+  [
+    # As good a reading as the definite form Wiktionary lists, and it says
+    # what the first letters are.
+    { text = "ال", shows = "اَلْ", share = 1.01, hosts = ["NOUN", "ADJ", "NUM"] },
   ],
 ]
 after = [
@@ -80,6 +88,9 @@ readingTags = ["romanization"]
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first. Without vowels, most words are spelled like several others.
 supplements = ["frequencywords", "camelmorph"]
+
+# Two in five nouns open with "verbal noun of X" before what they mean.
+meaningsFirst = true
 
 [pairs.en]
 # The word spelled as the text writes it is no better guess here than one it

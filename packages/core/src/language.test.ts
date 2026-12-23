@@ -57,6 +57,7 @@ describe("language records", () => {
       standardPronTags: [],
       glossLabels: [],
       shortForMeanings: false,
+      meaningsFirst: false,
       stressedLemmas: false,
       headwordGenders: false,
       unmarkedStressForms: false,

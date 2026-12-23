@@ -54,6 +54,36 @@ const readingOf = (
 };
 
 /**
+ * Of splits whose word the grammar file lists, the one that leaves the
+ * longest is at least as common as the others: `لأنه` is `لأن` "because" and
+ * `ه`, not `ل`, `أن` "that" and `ه`.
+ */
+const settleListed = (readings: Array<Reading>): void => {
+  const listed = readings.filter(({ split, words }) =>
+    words.some(
+      ({ entry, line }) =>
+        line && lookupKey(entry.lemma).length === split?.host.length,
+    ),
+  );
+  if (listed.length < 2) return;
+  const length = (reading: Reading) => reading.split?.host.length ?? 0;
+  const longest = Math.max(...listed.map(length));
+  const most = Math.max(...listed.map(({ weight }) => weight));
+  for (const reading of listed) {
+    if (length(reading) !== longest || reading.weight === most) continue;
+    const by = (most * 1.01) / reading.weight;
+    readings[readings.indexOf(reading)] = {
+      ...reading,
+      weight: reading.weight * by,
+      words: reading.words.map((word) => ({
+        ...word,
+        weight: word.weight * by,
+      })),
+    };
+  }
+};
+
+/**
  * A word and the short words written onto it (`attached`), read every way
  * both have entries, the most common reading first: Arabic `وكتابه` is
  * `كتاب` "book", then `و` "and" and `ه` "his", a segment for each. The
@@ -91,11 +121,12 @@ export const attachedResult = (
         !attached.splits.includes(entry.pos) || lookupKey(entry.lemma) === key,
     ),
   );
+  settleListed(readings);
   // A word the grammar file lists as written is that word: `لأن` "because"
   // has a line, and no reader wants it as `ل` "to" and `أن` "that".
   const listed =
     own?.words.some(
-      ({ entry, line }) => line && lookupKey(entry.lemma) === key,
+      ({ entry, line }) => line && lookupKey(entry.lemma).length === key.length,
     ) === true;
   const ranked = [...(own === undefined ? [] : [own]), ...readings].sort(
     (a, b) =>

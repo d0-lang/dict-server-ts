@@ -507,6 +507,13 @@ export const Import = doc(
       ),
       false,
     ),
+    meaningsFirst: orDefault(
+      doc(
+        Schema.Boolean,
+        'Whether a sense that says how the word is made ("verbal noun of كَاتَبَ") goes after the word\'s meanings ("book"), as a comparative\'s does. The dump puts it first, since a table of the word\'s derivation opens the page.',
+      ),
+      false,
+    ),
     supplements: orDefault(
       doc(
         Schema.Array(Schema.Literals(SUPPLEMENTS)),

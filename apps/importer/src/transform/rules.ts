@@ -167,6 +167,16 @@ export const degreeBase = (gloss: string): string | undefined =>
 export const degreeOf = (gloss: string): Degree | undefined =>
   gloss.match(DEGREE_OPENING)?.[1]?.toLowerCase() as Degree | undefined;
 
+/**
+ * A sense that says how the word is made (`isOwnEntryGloss`: "verbal noun of
+ * X"), not that another word means it: with `meaningsFirst`, it goes after
+ * the word's meanings.
+ */
+export const isMadeFromGloss = (gloss: string): boolean =>
+  /^(?:verbal noun|instance noun|(?:active|passive) participle|elative degree|agent noun) of\b/i.test(
+    gloss,
+  );
+
 /** Senses that only refer to another word: not copied onto derived words. */
 export const isPointerGloss = (gloss: string): boolean =>
   /^synonym of\b/i.test(gloss);
@@ -362,7 +372,9 @@ export const isBareDerivedGloss = (
     const after = rest
       .slice(word.length)
       .replace(/^\s+(?:impf|pf)(?:\s+or\s+(?:impf|pf))?/, "")
-      .replace(/^\s*\([^“)]*\)/, "");
+      .replace(/^\s*\([^“)]*\)/, "")
+      // The verb's pattern, after an Arabic verbal noun's: "(form III)".
+      .replace(/^\s*\(form [IVX]+q?\)/i, "");
     return /^[\s.,;:]*$/.test(after);
   });
 };

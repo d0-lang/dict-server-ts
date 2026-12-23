@@ -54,16 +54,20 @@ export const attachedSplits = (
       start,
       ...place.flatMap((affix): ReadonlyArray<Start> => {
         if (!start.spelled.startsWith(affix.text)) return [];
-        const rest = start.rest.slice(affix.text.length);
+        // Less than its letters where one is written into the last (`للكتاب`).
+        const letters =
+          affix.text.length - (start.spelled.length - start.rest.length);
+        const text = start.rest.slice(0, letters);
+        const rest = start.rest.slice(letters);
         const next = (spelled: string): Start => ({
-          before: [...start.before, { text: affix.text, affix }],
+          before: [...start.before, { text, affix }],
           share: start.share * affix.share,
           rest,
           spelled,
           ...withHosts(both(start.hosts, affix.hosts)),
         });
-        const merged = attached.merged.flatMap(([written, text, from]) =>
-          text === affix.text && start.spelled.startsWith(written)
+        const merged = attached.merged.flatMap(([written, own, from]) =>
+          own === affix.text && start.spelled.startsWith(written)
             ? [next(from + start.spelled.slice(written.length))]
             : [],
         );
@@ -88,8 +92,12 @@ export const attachedSplits = (
         ...withHosts(start.hosts),
       });
     }
-    if (attached.noneAfter.some((text) => start.spelled.startsWith(text)))
-      continue;
+    const closed = attached.noneAfter.some(
+      (text) =>
+        start.spelled.startsWith(text) ||
+        before.some(({ affix }) => affix.text === text),
+    );
+    if (closed) continue;
     for (const affix of attached.after) {
       if (!start.spelled.endsWith(affix.text)) continue;
       const written = start.rest.slice(0, -affix.text.length);
