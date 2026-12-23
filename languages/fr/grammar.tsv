@@ -257,8 +257,8 @@ devra	VERB	future of devoir: will have to → devoir
 devront	VERB	future of devoir: will have to → devoir
 doive	VERB	form of devoir after que: must, have to → devoir
 dû	VERB	form of devoir: had to: he had to leave (il a dû partir) → devoir | must have, a confident guess: he must have forgotten (il a dû oublier) | owed, due: due to (dû à)
-sais	VERB	form of savoir: know, as a fact → savoir | tu sais: you know, in speech
-sait	VERB	form of savoir: knows: you never know (on ne sait jamais) → savoir
+sais	VERB	form of savoir: know, as a fact → savoir | know how to, can: I can drive (je sais conduire) | tu sais: you know, in speech
+sait	VERB	form of savoir: knows: you never know (on ne sait jamais) → savoir | knows how to, can: she can drive (elle sait conduire)
 savent	VERB	form of savoir: know → savoir
 saura	VERB	future of savoir: will know → savoir
 saurait	VERB	form of savoir: would know → savoir | could, with ne: one couldn't say (on ne saurait dire)
@@ -322,6 +322,52 @@ ah	INTJ	oh, ah: surprised, pleased, or having just understood
 tout simplement	ADV	simply, quite simply: it's just impossible (c'est tout simplement impossible)
 là	ADV	there; in speech often here: I'm here (je suis là) | then, at that moment (à ce moment-là) | after ce, ces and a noun, points at it: that day (ce jour-là) | in speech, puts weight on now: right now I'm tired (là, je suis fatigué)
 largement	ADV	widely, mostly | by far, easily: he won easily (il a largement gagné) | generously, amply
+
+## Common words whose everyday meaning Wiktionary puts below a rarer one.
+# A + line adds it on top and keeps Wiktionary's others.
+assiette	NOUN+	plate: a plate of pasta (une assiette de pâtes)
+journal	NOUN+	newspaper | the news on TV or radio (le journal télévisé)
+sol	NOUN+	floor, ground: on the ground (au sol)
+verbe	NOUN+	verb: a regular verb (un verbe régulier)
+cliché	NOUN+	cliché, stereotype: an idea everybody repeats
+sujet	NOUN+	subject, topic: what something is about (le sujet du film)
+cours	NOUN+	class, lesson, course: a French class (un cours de français)
+chef	NOUN+	boss, leader, head | chef, head cook
+mail	NOUN+	email
+culture	NOUN+	culture: arts, customs, what one knows
+syndicat	NOUN+	trade union
+parti	NOUN+	party, in politics: a political party (un parti politique)
+parties	NOUN	form of partie: parts, pieces; games, matches → partie
+simple	ADJ+	simple, easy: it's simple (c'est simple)
+réclamer	VERB+	to demand, to ask for
+place	NOUN+	seat, room, space: there's no room left (il n'y a plus de place) | square, in a town (la place du marché)
+plan de travail	NOUN+	worktop, kitchen counter
+populaire	ADJ+	popular, liked by many people: a popular singer (un chanteur populaire)
+pratique	ADJ+	handy, convenient: a handy tool (un outil pratique)
+sentir	VERB+	to feel: to feel the cold (sentir le froid) | to smell: it smells good (ça sent bon)
+en vouloir	VERB+	to want some, to want ... of them: I want two (j'en veux deux) | with à, to be angry with someone: he's angry with me (il m'en veut)
+nouvelle	ADJ	form of nouveau: new → nouveau
+nouvelles	ADJ	form of nouveau: new → nouveau
+première	ADJ	form of premier: first → premier
+premières	ADJ	form of premier: first → premier
+juste	ADV	just, only: just a minute (juste une minute) | right, exactly: right here (juste ici)
+plutôt	ADV	rather, instead: come tomorrow instead (viens plutôt demain) | quite, pretty: quite good (plutôt bon) | or rather, to correct what was said (ou plutôt)
+bien	ADV	well: she sings well (elle chante bien) | very, really: really happy (bien content) | much: much better (bien mieux) | indeed, for sure: it is him (c'est bien lui) | well, so: opens what comes next (eh bien, et bien)
+à moi	PRON	mine: it's mine (c'est à moi) | me, of me: he's thinking of me (il pense à moi)
+comme	CCONJ	like, as: like me (comme moi) | as, in the role of: as a present (comme cadeau) | as, since, for a reason: as it's late (comme il est tard) | how, in surprise: how beautiful it is! (comme c'est beau !)
+dans	ADP	in, inside, into: in the house (dans la maison) | in, this long from now: in an hour (dans une heure) | about, with les: about ten euros (dans les dix euros)
+après	ADP	after: after lunch (après le déjeuner) | afterwards, then: and then? (et après ?) | one after another: day after day (jour après jour)
+jusqu'à	ADP	up to, as far as: as far as the station (jusqu'à la gare) | until: until tomorrow (jusqu'à demain)
+certains	DET	some: some days (certains jours)
+certains	PRON	some, some people: some say (certains disent)
+certaines	DET	some: some people (certaines personnes)
+certaines	PRON	some, some women
+d'autres	PRON	others: others say (d'autres disent)
+d'autres	DET	other, some other: other people (d'autres gens)
+de la	ADP	de and la: of the, from the: from the street (de la rue) → de
+de la	DET	some, an amount of something: some soup (de la soupe)
+que de	ADP	with ne, only: she only eats soup (elle ne mange que de la soupe) | than, before a verb: rather than wait (plutôt que d'attendre) | what a lot of, in surprise: what a lot of people! (que de monde !)
+histoire de	CCONJ	story of, history of: the history of France (l'histoire de France) | just to, in speech: just to laugh (histoire de rire)
 
 ## Set phrases English Wiktionary lacks, or glosses misleadingly
 plus tôt	ADV	earlier, sooner
