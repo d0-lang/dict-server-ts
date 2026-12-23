@@ -12,7 +12,7 @@ optionalLetters = [["أ", "ا"], ["إ", "ا"], ["آ", "ا"], ["ي", "ى"]]
 
 # Short words are written onto the next or the last: وبكتابه is "and", "with",
 # "book", "his". The shares are how often each occurs per word it can stand
-# on, from the readings of the 50,000 commonest subtitle words.
+# on: estimates, tuned on one treebank (PADT dev) and checked on another (PUD).
 [attached]
 before = [
   [
@@ -25,7 +25,7 @@ before = [
   [
     { text = "ب", shows = "بِـ", share = 0.1, hosts = ["NOUN", "ADJ", "PROPN", "NUM", "PRON", "DET", "SCONJ", "CCONJ", "ADV", "X"] },
     { text = "ل", shows = "لِـ", share = 0.1 },
-    { text = "ك", shows = "كَـ", share = 0.01, hosts = ["NOUN", "ADJ", "PROPN", "NUM", "PRON", "DET", "SCONJ", "CCONJ", "ADV", "X"] },
+    { text = "ك", shows = "كَـ", share = 0.01, hosts = ["NOUN", "ADJ", "PROPN", "NUM", "DET", "SCONJ", "CCONJ", "ADV", "X"] },
     { text = "س", shows = "سَـ", share = 0.1, hosts = ["VERB", "AUX"], hostStarts = "يتنأ" },
   ],
   [
@@ -35,29 +35,29 @@ before = [
   ],
 ]
 after = [
-  { text = "ه", shows = "ـهُ", pos = "DET", share = 0.1, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "ه", shows = "ـهُ", pos = "PRON", share = 0.1, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
-  { text = "ها", shows = "ـهَا", pos = "DET", share = 0.1, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "ها", shows = "ـهَا", pos = "PRON", share = 0.1, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
-  { text = "هم", shows = "ـهُمْ", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "هم", shows = "ـهُمْ", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
-  { text = "هن", shows = "ـهُنَّ", pos = "DET", share = 0.003, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "هن", shows = "ـهُنَّ", pos = "PRON", share = 0.003, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
-  { text = "هما", shows = "ـهُمَا", pos = "DET", share = 0.01, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "هما", shows = "ـهُمَا", pos = "PRON", share = 0.01, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
-  { text = "ك", shows = "ـكَ", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "ك", shows = "ـكَ", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
-  { text = "كم", shows = "ـكُمْ", pos = "DET", share = 0.02, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "كم", shows = "ـكُمْ", pos = "PRON", share = 0.02, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
-  { text = "كما", shows = "ـكُمَا", pos = "DET", share = 0.002, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "كما", shows = "ـكُمَا", pos = "PRON", share = 0.002, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
-  { text = "كن", shows = "ـكُنَّ", pos = "DET", share = 0.001, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "كن", shows = "ـكُنَّ", pos = "PRON", share = 0.001, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
-  { text = "ي", shows = "ـِي", pos = "DET", share = 0.05, hosts = ["NOUN", "NUM"] },
-  { text = "ي", shows = "ـِي", pos = "PRON", share = 0.05, hosts = ["ADP", "SCONJ", "CCONJ", "PART"] },
-  { text = "ني", shows = "ـنِي", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "SCONJ", "CCONJ", "PART", "ADP"] },
-  { text = "نا", shows = "ـنَا", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM"] },
-  { text = "نا", shows = "ـنَا", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "CCONJ", "PART", "ADV"] },
+  { text = "ه", shows = "ـهُ", pos = "DET", share = 0.1, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "ه", shows = "ـهُ", pos = "PRON", share = 0.1, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "ها", shows = "ـهَا", pos = "DET", share = 0.1, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "ها", shows = "ـهَا", pos = "PRON", share = 0.1, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "هم", shows = "ـهُمْ", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "هم", shows = "ـهُمْ", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "هن", shows = "ـهُنَّ", pos = "DET", share = 0.003, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "هن", shows = "ـهُنَّ", pos = "PRON", share = 0.003, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "هما", shows = "ـهُمَا", pos = "DET", share = 0.01, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "هما", shows = "ـهُمَا", pos = "PRON", share = 0.01, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "ك", shows = "ـكَ", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "ك", shows = "ـكَ", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "كم", shows = "ـكُمْ", pos = "DET", share = 0.02, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "كم", shows = "ـكُمْ", pos = "PRON", share = 0.02, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "كما", shows = "ـكُمَا", pos = "DET", share = 0.002, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "كما", shows = "ـكُمَا", pos = "PRON", share = 0.002, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "كن", shows = "ـكُنَّ", pos = "DET", share = 0.001, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "كن", shows = "ـكُنَّ", pos = "PRON", share = 0.001, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "ي", shows = "ـِي", pos = "DET", share = 0.15, hosts = ["NOUN", "NUM", "DET"] },
+  { text = "ي", shows = "ـِي", pos = "PRON", share = 0.05, hosts = ["ADP", "SCONJ", "PART"] },
+  { text = "ني", shows = "ـنِي", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "SCONJ", "PART", "ADP"] },
+  { text = "نا", shows = "ـنَا", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "نا", shows = "ـنَا", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
 ]
 # للكتاب is ل and الكتاب.
 merged = [["لل", "ل", "ال"]]
@@ -74,8 +74,10 @@ hostEnds = [
 ]
 # A word with the article takes no possessive.
 noneAfter = ["ال"]
-# Wiktionary lists فيه and لها as forms of the preposition, without "it".
-splits = ["ADP"]
+# Wiktionary lists فيه and لكنه as forms of في and لكنّ, without "it".
+splits = ["ADP", "SCONJ", "CCONJ", "PART"]
+# صديقي is "my friend", not "the two friends of".
+rarelyWhole = ["dual"]
 
 [import]
 # A letter's own line: readers take it for a meaning of the word (`و` "and").
@@ -91,6 +93,22 @@ supplements = ["frequencywords", "camelmorph"]
 
 # Two in five nouns open with "verbal noun of X" before what they mean.
 meaningsFirst = true
+
+# Most plurals change the word inside (كتاب, كتب), and texts leave the vowels
+# out that would tell them apart from other words: the label says what the
+# headword doesn't. A past form is labelled as in the other languages; the
+# headword is a past form itself (كتب "he wrote"). No cases: texts don't
+# write them.
+[formGrammar]
+cases = {}
+pos = []
+[[formGrammar.tagged]]
+pos = ["noun", "adj"]
+tags = { plural = "plural", dual = "dual" }
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { past = "past" }
+skip = ["participle"]
 
 [pairs.en]
 # The word spelled as the text writes it is no better guess here than one it

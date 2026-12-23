@@ -197,6 +197,13 @@
             "type": "string"
           },
           "description": "Parts of speech, as UD tags, whose entries give way to a split though the word is one of their forms: Wiktionary lists `فيه` as a form of `في`, which leaves out \"it\"."
+        },
+        "rarelyWhole": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels (`formGrammar.tagged`) of forms that give way to a split spelled the same: Arabic `صديقي` is \"my friend\", hardly ever the dual \"the two friends of\"."
         }
       },
       "required": [

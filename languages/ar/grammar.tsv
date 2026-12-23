@@ -66,8 +66,8 @@
 لَكُنَّ	PRON	to you, for you, to several women | you have
 لِي	PRON	to me, for me | I have (لي أخ, I have a brother)
 لَنَا	PRON	to us, for us | we have (لنا بيت, we have a house)
-بِهِ	PRON	with it, by it; in it | him, it, after a verb that needs بِـ (آمن به, he believed in him)
-بِهَا	PRON	with it, by it; in it; with her | her, it, them, after a verb that needs بِـ
+بِهِ	PRON	with it, by it; in it | it has (بيت به حديقة, a house that has a garden) | him, it, after a verb that needs بِـ (آمن به, he believed in him)
+بِهَا	PRON	with it, by it; in it; with her | it has, they have (مدينة بها نهر, a city that has a river) | her, it, them, after a verb that needs بِـ
 بِهِمْ	PRON	with them, by them; in them | them, after a verb that needs بِـ
 بِهِنَّ	PRON	with them, by them, of women
 بِهِمَا	PRON	with them, by them, of two
@@ -75,6 +75,10 @@
 بِكُمْ	PRON	with you, by you, to several people (مرحبا بكم, welcome to you) | you, after a verb that needs بِـ
 بِي	PRON	with me, by me; in me | me, after a verb that needs بِـ (اتصل بي, he called me)
 بِنَا	PRON	with us, by us; in us | us, after a verb that needs بِـ (اتصل بنا, he called us)
+مِنِّي	PRON	from me; of me; than me (أكبر مني, older than me) | me, after a verb that needs مِنْ
+مِنَّا	PRON	from us; of us (كل منا, each of us); than us
+عَنِّي	PRON	about me; from me
+عَنَّا	PRON	about us; from us
 
 ## Personal pronouns
 أَنَا	PRON	I
@@ -145,7 +149,7 @@
 
 ## Prepositions
 فِي	ADP	place or time: in, at, on (في البيت, in the house) | topic: about, on | many verbs need it before their object (فكر في الأمر, he thought about it)
-مِنْ	ADP	where it starts or comes from: from (من البيت, from the house) | a part of something: of, some of (واحد منهم, one of them) | in comparisons: than (أكبر من, bigger than) | what it is made of: of | many verbs need it before their object (خاف من الكلب, he was afraid of the dog)
+مِنْ	ADP	where it starts or comes from: from (من البيت, from the house) | a part of something: of, some of (واحد منهم, one of them) | in comparisons: than (أكبر من, bigger than) | what it is made of: of | many verbs need it before their object (خاف من الكلب, he was afraid of the dog) | after a word for near: to (قريب من البيت, near the house)
 إِلَى	ADP	where it goes or how far: to, until (إلى البيت, to the house)
 عَلَى	ADP	on top of: on, over (على الطاولة, on the table) | who has to do it: must (عليك أن تذهب, you must go) | many verbs need it before their object (حصل على, got)
 عَنْ	ADP	topic: about (كتاب عن مصر, a book about Egypt) | away from: from, off (بعيد عن, far from)
@@ -206,7 +210,7 @@
 ثُمَّ	CCONJ	what comes next, after a while: then
 بَلْ	CCONJ	corrects or goes further than what was said: but rather, in fact
 لٰكِنْ	CCONJ	sets it against what was said: but
-لٰكِنَّ	CCONJ	sets it against what was said: but, however (لكنه, but he)
+لٰكِنَّ	PART	sets it against what was said: but, however (لكنه, but he)
 وَلٰكِنْ	CCONJ	sets it against what was said: but
 إِمَّا	CCONJ	the first of two choices: either (إما … أو, either … or)
 أَنَّ	SCONJ	starts what is said, known or thought: that (أعرف أنه هنا, I know that he is here)
@@ -223,7 +227,8 @@
 إِذْ	SCONJ	since, as | at the moment when
 لَوْ	SCONJ	what isn't so, or is unlikely: if (لو كنت مكانك, if I were you)
 لَوْلَا	SCONJ	what stopped it from happening: if it weren't for
-لَمَّا	SCONJ	when, in the past
+لَمَّا	SCONJ	when, in the past (لما وصل, when he arrived) | before a verb, it hasn't happened so far: not yet
+لَمَا	PART	after لو, what would not have happened: would not have (لو عرفت لما جئت, if I had known, I wouldn't have come)
 عِنْدَمَا	SCONJ	when (عندما وصل, when he arrived)
 حِينَ	SCONJ	when, at the time that | في حين: while, whereas
 حِينَمَا	SCONJ	when
@@ -240,7 +245,7 @@
 رَيْثَمَا	SCONJ	until, for as long as it takes
 مَهْمَا	SCONJ	no matter what: whatever, however much
 سَوَاء	CCONJ	it makes no difference which: whether (سواء … أم, سواء … أو, whether … or)
-مِمَّا	PRON	from what, of what (من + ما) | what follows from all of that: which
+مِمَّا	PRON	from what, of what (من + ما) | what follows from all of that: which (تأخر القطار مما أغضبه, the train was late, which made him angry) | in comparisons: than what
 عَمَّا	PRON	about what, from what (عن + ما)
 بِمَا	PRON	with what, by what (بـ + ما) | بما أن: since, because | بما في ذلك: including
 لِمَا	PRON	for what, of what (لـ + ما)
@@ -302,8 +307,6 @@
 لِهٰذَا	ADV	for this reason; for this
 
 ## Set phrases and further forms
-
-## Set phrases and further forms
 لَدَيَّ	PRON	I have (لدي سؤال, I have a question)
 عَلَيَّ	PRON	I must (علي أن أذهب, I must go) | on me, over me
 إِلَيَّ	PRON	to me (جاء إلي, he came to me)
@@ -343,3 +346,61 @@
 دَعْ	VERB	tells someone to allow or leave it: let, leave (دعنا نذهب, let's go)
 مَا لَمْ	SCONJ	if not: unless
 مَا إِذَا	SCONJ	what one doesn't know or asks: whether (لا أعرف ما إذا كان هنا, I don't know whether he is here)
+هَا	PART	points at something: here is, here are (ها هو, here he is)
+وَإِنْ	SCONJ	even if, although
+بِنَحْوِ	ADP	before a number: by about, at about
+لِغَايَةِ	ADP	up to a point: until, up to
+عَلَى سَبِيلِ الْمِثَالِ	ADV	gives an example: for example
+عَلَى وَجْهِ التَّحْدِيدِ	ADV	specifically, exactly
+عَلَى وَجْهِ الْخُصُوصِ	ADV	in particular, especially
+عَلَى الْإِطْلَاقِ	ADV	stresses a "not" or a "most": at all; ever (الأفضل على الإطلاق, the best ever)
+عَلَى الْفَوْرِ	ADV	right away, immediately
+عَلَى مَا يُرَامُ	ADV	fine, all right
+عَلَى يَدِ	ADP	who did it: by, at the hands of
+عَلَى مَدَارِ	ADP	how long: throughout, over the course of
+عَلَى مَدَى	ADP	how long: over a period of
+فِي الْحَالِ	ADV	right away, at once
+فِي الْوَاقِعِ	ADV	in fact, actually
+فِي الْحَقِيقَةِ	ADV	in fact, actually
+فِي الْغَالِبِ	ADV	mostly, usually
+فِي الْعَادَةِ	ADV	usually
+فِي النِّهَايَةِ	ADV	in the end, finally
+فِي الْمِئَةِ/فِي الْمِائَةِ/بِالْمِئَةِ/بِالْمِائَةِ	ADV	of each hundred: percent
+فِي ظِلِّ	ADP	under, amid, given
+فِي حِين	SCONJ	sets two things side by side: while, whereas
+عَنْ بُعْدٍ	ADV	from a distance: remotely, distance (التعلم عن بعد, distance learning)
+بَعْضَ الشَّيْءِ	ADV	a little, somewhat
+إِلَى حَدٍّ مَا	ADV	to some extent, somewhat
+بِشَكْلٍ عَامٍّ	ADV	in general
+مِنَ الْمُفْتَرَضِ	ADV	what should be so: supposed to
+مِنَ الْمُؤَكَّدِ	ADV	it is certain: certainly
+مِنَ الْمُمْكِنِ	ADV	it is possible: possible, may
+مِنَ الْمُحْتَمَلِ	ADV	it is likely: likely, probably
+مِنَ الضَّرُورِيِّ	ADV	it is necessary
+مِنْ بَيْنِ	ADP	one or some of a group: among, out of
+لَا شَكَّ	ADV	no doubt, undoubtedly
+مَعَ ذٰلِكَ	ADV	even so, nevertheless
+بِالتَّالِي	ADV	what follows: so, consequently
+بِالْمُنَاسَبَةِ	ADV	by the way
+بِالْفِعْلِ	ADV	it is so: indeed, really | already
+بِالطَّبْعِ	ADV	of course
+بِالتَّأْكِيدِ	ADV	certainly, of course
+بِالضَّبْطِ	ADV	exactly
+بِالْكَامِلِ	ADV	completely
+عَادَةً	ADV	usually
+غَالِبًا	ADV	often, mostly; غالبا ما: often
+جَيِّدًا	ADV	well (أعرفه جيدا, I know him well)
+نَظَرًا	ADV	gives the reason, with لـ: because of, given (نظرا للوضع, given the situation)
+بِنَاءً	ADV	what it is based on, with على: based on, according to
+فَضْلًا	ADV	adds something, with عن: in addition to, besides
+ذٰلِكَ أَنَّ	SCONJ	gives the reason: because, since
+مَا إِنْ	SCONJ	one thing right after another, with حتى: as soon as, no sooner … than
+لَا سِيَّمَا	ADV	especially, particularly
+وَعَلَيْكُمُ السَّلَامُ	INTJ	the answer to السلام عليكم: and peace be upon you, hello
+إِلٰهِي	INTJ	my God!
+كَالَّذِي	PRON	comparison: like the one that
+كَالَّتِي	PRON	comparison: like the one that, like those that
+كَمَنْ	PRON	comparison: like someone who
+أَقَلّ	ADJ	of a smaller amount: less, fewer; least (أقل من سنة, less than a year)
+عُظْمَى	ADJ	of a feminine noun: greatest, great (القوى العظمى, the great powers) → أَعْظَم
+وُسْطَى	ADJ	of a feminine noun: middle, central (آسيا الوسطى, Central Asia) → أَوْسَط

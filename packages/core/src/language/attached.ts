@@ -80,6 +80,13 @@ export const Attached = doc(
       ),
       [],
     ),
+    rarelyWhole: orDefault(
+      doc(
+        strings,
+        "Labels (`formGrammar.tagged`) of forms that give way to a split spelled the same: Arabic `صديقي` is \"my friend\", hardly ever the dual \"the two friends of\".",
+      ),
+      [],
+    ),
   }),
   "Short words written onto the next or the last with nothing between them (Arabic `وبكتابه`: and, with, book, his; Hebrew works alike), which segmenters keep as one word. A word is read whole and split every way both the rest and the affixes' `hosts` allow, and the most common reading comes first (each reading's word by its count, times the `share` of every affix), with a segment for each part; the word's entries come before the affixes'. Needs word counts (`frequencywords`), which the importer counts by the same splits.",
 );

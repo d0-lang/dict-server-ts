@@ -1,5 +1,6 @@
 import { attachedSplits, type Split } from "@dict/core/attached";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import { formatReading } from "@dict/core/formGrammar";
 import type { Affix, Attached } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import {
@@ -14,6 +15,9 @@ import { surfaceSlices } from "./compounds/lookup.ts";
 /** A reading this many times rarer than the first isn't shown. */
 const SHOWN_WITHIN = 200;
 
+/** What a word read whole counts for where a split of the same word wins (`rarelyWhole`). */
+const RARELY_WHOLE = 0.01;
+
 type Weighed = ReturnType<typeof weighedEntries>[number];
 
 /** One way to read the word: whole (no `split`), or a word and its affixes. */
@@ -23,6 +27,9 @@ type Reading = {
   readonly words: ReadonlyArray<Weighed>;
   readonly weight: number;
 };
+
+const idOf = ({ lemma, pos, senses }: LookupEntry): string =>
+  JSON.stringify([lemma, pos, senses]);
 
 /** The entries that explain an affix: the lemma it `shows`, of its `pos` when it names one. */
 const affixEntries = (
@@ -103,22 +110,62 @@ export const attachedResult = (
   if (attached === undefined) return undefined;
   const key = lookupKey(word);
   if (/\s/u.test(key)) return undefined;
-  const readings = attachedSplits(attached, key).flatMap((split) => {
-    const reading = readingOf(
-      weighedEntries(
-        db,
-        split.host,
-        (pos) => split.hosts === undefined || split.hosts.has(pos),
+  const splits = attachedSplits(attached, key).map((split) => ({
+    split,
+    words: weighedEntries(
+      db,
+      split.host,
+      (pos) => split.hosts === undefined || split.hosts.has(pos),
+    ),
+  }));
+  const rare = new Set(
+    attached.rarelyWhole.map((label) => formatReading({ label, tags: [] })),
+  );
+  const startOf = (before: Split["before"]) =>
+    before.map(({ text }) => text).join("+");
+  /**
+   * `words` read with no `after`; those a split with one has too, after the
+   * same `before`, count for little: it says whose the word is as well
+   * (`صديقي` "my friend"), unless the form has a label that tells it apart
+   * (`معلمي` "teachers of").
+   */
+  const withoutAfter = (
+    words: ReadonlyArray<Weighed>,
+    before: Split["before"],
+  ): ReadonlyArray<Weighed> => {
+    const withAfter = new Set(
+      splits.flatMap(({ split, words }) =>
+        split.after !== undefined && startOf(split.before) === startOf(before)
+          ? words.map(({ entry }) => idOf(entry))
+          : [],
       ),
+    );
+    return words
+      .map((word) =>
+        withAfter.has(idOf(word.entry)) &&
+        (word.entry.formGrammar === undefined ||
+          rare.has(word.entry.formGrammar))
+          ? { ...word, weight: word.weight * RARELY_WHOLE }
+          : word,
+      )
+      .sort((a, b) => b.weight - a.weight);
+  };
+  const readings = splits.flatMap(({ split, words }) => {
+    const reading = readingOf(
+      split.after === undefined ? withoutAfter(words, split.before) : words,
       split,
     );
     return reading === undefined ? [] : [reading];
   });
   if (readings.length === 0) return undefined;
   const own = readingOf(
-    weighedEntries(db, word).filter(
-      ({ entry }) =>
-        !attached.splits.includes(entry.pos) || lookupKey(entry.lemma) === key,
+    withoutAfter(
+      weighedEntries(db, word).filter(
+        ({ entry }) =>
+          !attached.splits.includes(entry.pos) ||
+          lookupKey(entry.lemma) === key,
+      ),
+      [],
     ),
   );
   settleListed(readings);
@@ -136,7 +183,7 @@ export const attachedResult = (
   const first = ranked[0]!;
   const seen = new Set<string>();
   const unseen = (entry: LookupEntry) => {
-    const id = JSON.stringify([entry.lemma, entry.pos, entry.senses]);
+    const id = idOf(entry);
     if (seen.has(id)) return false;
     seen.add(id);
     return true;
