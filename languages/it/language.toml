@@ -104,11 +104,11 @@ articles = { Masc = "il", Fem = "la" }
 otherArticles = ["i", "gli", "le", "un", "uno", "una"]
 
 # lo before s and a consonant, z, x, gn, ps and other hard clusters, and before
-# i or y said as a consonant: lo studente, lo zio, lo psicologo, lo iato, lo yoga.
+# i or y said as a consonant: lo studente, lo zio, lo psicologo, lo iato, lo yoga. French ch is said sh: lo chef.
 [[headword.articlesBefore]]
 gender = "Masc"
 article = "lo"
-before = 's[^aeiouàèéìíòóùú\P{L}]|z|x|gn|pn|ps|pt|ct|cn|ft|mn|bd|ts|tm|y[aeiou]|i[aeou]|ui|uad|j(?:ugo|ung|od)'
+before = 's[^aeiouàèéìíòóùú\P{L}]|z|x|gn|pn|ps|pt|ct|cn|ft|mn|bd|ts|tm|y[aeiou]|i[aeou]|ui|uad|j(?:ugo|ung|od)|ch(?:ef|ampagn|ampignon|alet|arme|iffon|evalier|emisier|ignon|oc(?!\p{L}))'
 
 [headword.elision]
 article = "l'"

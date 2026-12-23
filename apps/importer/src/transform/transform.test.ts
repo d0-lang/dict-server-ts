@@ -709,6 +709,57 @@ describe("transformEntry", () => {
     );
   });
 
+  it("takes a page for the form of a noun as a plural (`dati`)", () => {
+    const dati = transformEntry(
+      es,
+      entry({
+        lang_code: "es",
+        head_templates: [
+          { name: "head", args: { "1": "it", "2": "noun form", g: "m" } },
+        ],
+        senses: [{ glosses: ["data (plural of dato)"], tags: ["masculine"] }],
+      }),
+    ).entry;
+    assert.strictEqual(dati?.features, "Gender=Masc|Number=Ptan");
+  });
+
+  it("leaves out a gender the headword line marks as unusual", () => {
+    const features = (expansion: string) =>
+      transformEntry(
+        es,
+        entry({
+          lang_code: "es",
+          head_templates: [{ name: "es-noun", expansion }],
+          senses: [{ glosses: ["end"], tags: ["feminine", "masculine"] }],
+        }),
+      ).entry?.features;
+    assert.strictEqual(
+      features("fin m or (archaic) f (plural fines)"),
+      "Gender=Masc",
+    );
+    assert.strictEqual(
+      features("artista m or f by sense (plural artistas)"),
+      "Gender=Masc,Fem",
+    );
+  });
+
+  it("gives a noun named by another its gender (`amiga`)", () => {
+    const amiga = transformEntry(
+      es,
+      entry({
+        lang_code: "es",
+        senses: [
+          {
+            glosses: ["female equivalent of amigo, friend"],
+            form_of: [{ word: "amigo" }],
+            tags: ["feminine", "form-of"],
+          },
+        ],
+      }),
+    ).entry;
+    assert.strictEqual(amiga?.features, "Gender=Fem");
+  });
+
   it("keeps Spanish's first phonemic IPA, and its s for θ", () => {
     const pron = (ipa: ReadonlyArray<string>) =>
       transformEntry(

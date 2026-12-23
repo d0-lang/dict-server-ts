@@ -21,6 +21,8 @@ const masc = [
   "hacker",
   "SMS",
   "smalto",
+  "chef",
+  "chilo",
 ];
 const fem = ["casa", "acqua", "università", "iena", "stazione", "hostess"];
 const both = ["cantante", "stilista", "artista"];
@@ -53,6 +55,8 @@ describe("Italian headwords", () => {
     assert.strictEqual(headword("studente"), "lo studente");
     assert.strictEqual(headword("smalto"), "lo smalto");
     assert.strictEqual(headword("shampoo"), "lo shampoo");
+    assert.strictEqual(headword("chef"), "lo chef");
+    assert.strictEqual(headword("chilo"), "il chilo");
     assert.strictEqual(headword("zio"), "lo zio");
     assert.strictEqual(headword("psicologo"), "lo psicologo");
     assert.strictEqual(headword("gnomo"), "lo gnomo");

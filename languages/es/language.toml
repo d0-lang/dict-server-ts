@@ -82,11 +82,11 @@ otherArticles = ["los", "las", "lo", "al", "un", "una"]
 # área), or two syllables that end in a vowel, n or s (el arma, but la arena,
 # la actriz); it agreed with Wiktionary's IPA on all but one of 1,531 nouns
 # (ale, English). Not letters (la hache), women (la árbitra), initials (la ADE)
-# or an adjective before its noun (la alta costura).
+# or an adjective before its noun (la alta costura, la alma mater).
 [[headword.articlesBefore]]
 gender = "Fem"
 article = "el"
-before = '(?!(?:árbitra|ática|ávara|aya|angla|hache|alfa|ale)(?!\p{L})|alta \p{L}|(?-i:\p{Lu}{2}))(?:h?á|h?a[iu]?[^aeiouáéíóúü\P{L}]+(?:[iuü]?[aeo][iu]?|[iu])[ns]?(?!\p{L})|haz(?!\p{L}))'
+before = '(?!(?:árbitra|ática|ávara|aya|angla|hache|alfa|ale)(?!\p{L})|al(?:ta|ma) \p{L}|(?-i:\p{Lu}{2}))(?:h?á|h?a[iu]?[^aeiouáéíóúü\P{L}]+(?:[iuü]?[aeo][iu]?|[iu])[ns]?(?!\p{L})|haz(?!\p{L}))'
 
 [context]
 # After these verbs a pronoun may be the infinitive's (te puedes encontrar,

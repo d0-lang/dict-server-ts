@@ -101,6 +101,8 @@ export const WiktextractEntry = Schema.Struct({
       Schema.Struct({
         name: Schema.String,
         args: Schema.optionalKey(Schema.Unknown),
+        /** The line as readers see it (`fin m or (archaic) f (plural fines)`). */
+        expansion: Schema.optionalKey(Schema.String),
       }),
     ),
   ),
