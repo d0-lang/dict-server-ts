@@ -292,6 +292,11 @@ next = ["VERB:Inf|AUX:Inf"]
 sense = "can, knows how to"
 
 [[context.firstSenses]]
+words = ["cui"]
+previous = ["il|la|i|le"]
+sense = "whose"
+
+[[context.firstSenses]]
 words = ["che"]
 previous = ["NOUN|PROPN|quello|quella|quelli|quelle"]
 sense = "who, whom, which, that"
