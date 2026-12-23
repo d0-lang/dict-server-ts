@@ -96,7 +96,8 @@ const settleListed = (readings: Array<Reading>): void => {
  * `كتاب` "book", then `و` "and" and `ه` "his", a segment for each. The
  * reading's own words come first, since they carry the meaning, then its
  * affixes, then the other readings' words, which the sentence may mean
- * instead (`وجد` "to find", and `و` + `جد` "grandfather"). A word read whole
+ * instead (`وجد` "to find", and `و` + `جد` "grandfather"); those are in the
+ * word's own segment. A word read whole
  * first has no segments; one the grammar file lists is read whole.
  *
  * Undefined when the word splits no way, so its own lookup (`whole`) stands.
@@ -226,10 +227,19 @@ export const attachedResult = (
     ...(split.after === undefined ? [] : [split.after.text]),
   ]);
   if (slices === undefined) return { entries };
+  const affixesEnd =
+    words.length + explained.flatMap((affix) => affix.entries).length;
   let next = words.length;
   const segments = slices.map((text, i): Segment => {
+    // The other readings go with the word, after its own entries: a client
+    // shows an entry of no segment first, as the whole word's.
     if (i === split.before.length) {
-      return { text, entries: words.map((_, k) => k) };
+      return {
+        text,
+        entries: entries.flatMap((_, k) =>
+          k < words.length || k >= affixesEnd ? [k] : [],
+        ),
+      };
     }
     const affix = explained[i < split.before.length ? i : i - 1]!;
     const from = next;

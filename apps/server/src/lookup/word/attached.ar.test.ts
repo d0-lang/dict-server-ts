@@ -60,10 +60,14 @@ describe("words written onto a word", () => {
 
   it("reads a word the grammar file lists whole, and as the longest listed one before an ending", () => {
     assert.strictEqual(read("لأن").segments, undefined);
-    assert.deepStrictEqual(read("لأنه").segments, [
-      ["لأن", [0]],
-      ["ه", [1]],
-    ]);
+    // ل and أنه is another reading: it goes with the word, after its own.
+    assert.deepStrictEqual(read("لأنه"), {
+      entries: ["لِأَنَّ SCONJ", "ـهُ PRON", "أَنَّ SCONJ"],
+      segments: [
+        ["لأن", [0, 2]],
+        ["ه", [1]],
+      ],
+    });
     assert.strictEqual(read("كله").entries[0], "كُلّ DET");
   });
 
