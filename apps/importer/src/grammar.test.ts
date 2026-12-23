@@ -53,6 +53,21 @@ describe("parseGrammarFile", () => {
     );
   });
 
+  it("refuses a + line whose entry a plain line of the word replaces", () => {
+    assert.throws(
+      () => parseGrammarFile("un\tPRON+\tone\nun\tDET\ta, an", "t.tsv"),
+      /un PRON\+ adds to an entry the word's other line replaces/,
+    );
+    // A noun's entry stays, and an ending's line replaces nothing.
+    assert.strictEqual(
+      parseGrammarFile(
+        "spēle\tNOUN+\tgame\nspēle\tPART\twell\nна\tADP+\ton\nна\tX\tto",
+        "t.tsv",
+      ).length,
+      4,
+    );
+  });
+
   it("reads a + after the part of speech as adding to Wiktionary's entry", () => {
     assert.deepStrictEqual(
       parseGrammarFile("spēle\tNOUN+\tgame\nuz\tADP\ton", "t.tsv"),

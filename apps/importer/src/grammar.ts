@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES_DIR } from "@dict/core/language";
 import type { Reading } from "@dict/core/formGrammar";
-import { cleanWord } from "@dict/core/lookupKey";
+import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { UD_POS, type UdPos } from "@dict/core/schema";
 
 /**
@@ -31,6 +31,8 @@ import { UD_POS, type UdPos } from "@dict/core/schema";
  *
  * The entry keeps its forms, pronunciations and labels. Where Wiktionary has
  * no such entry, the line is an entry of its own, as without the `+`.
+ * A grammar word can't have both a `+` line and a plain one (`un PRON+`, `un
+ * DET`): the plain line replaces all its grammar-word entries.
  *
  * In a language with `formGrammar`, a fourth column may say what the word is
  * in the grammar, by the case labels of `formGrammar.cases`: a pronoun's
@@ -168,6 +170,21 @@ export const parseGrammarFile = (
       },
     ];
   });
+  const spellings = ({ lemma, forms = [] }: GrammarEntry) =>
+    [lemma, ...forms].map(lookupKey);
+  const replaced = new Set(
+    entries
+      .filter(({ adds, pos }) => adds === undefined && pos !== "X")
+      .flatMap(spellings),
+  );
+  for (const entry of entries) {
+    if (entry.adds === undefined || !GRAMMAR_POS.has(entry.pos)) continue;
+    if (spellings(entry).some((word) => replaced.has(word))) {
+      throw new Error(
+        `${file}: ${entry.lemma} ${entry.pos}+ adds to an entry the word's other line replaces`,
+      );
+    }
+  }
   return entries;
 };
 
