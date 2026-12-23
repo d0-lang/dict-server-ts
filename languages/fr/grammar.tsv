@@ -18,9 +18,9 @@
 # A form names its base word, which links it: "form of aller: goes → aller".
 
 ## Articles, and the contractions of à and de with them
-le	DET	the, for a masculine noun; after a price, a, per: five euros a metre (cinq euros le mètre) | on, every, before a day or a time of day: on Sundays (le dimanche)
+le	DET	the, for a masculine noun; after a price, a, per: five euros a metre (cinq euros le mètre) | on, every, before a day: on Sundays (le dimanche); in, at, before a time of day: in the morning (le matin)
 le	PRON	him, it | it, so: stands for what was just said: I know (je le sais)
-la	DET	the, for a feminine noun; after a price, a, per: two euros a bottle (deux euros la bouteille)
+la	DET	the, for a feminine noun; after a price, a, per: two euros a bottle (deux euros la bouteille) | at, before a time of day: at night (la nuit)
 la	PRON	her, it
 les	DET	the, for plural nouns
 les	PRON	them
@@ -43,11 +43,11 @@ d'	ADP	de, shortened before a vowel: of, from: of a (d'une) → de
 d'	DET	any, some, after a negation: no money (pas d'argent)
 qu'	SCONJ	que, shortened before a vowel: that: that he come (qu'il vienne) → que | than, as: more than before (plus qu'avant), as tall as her (aussi grand qu'elle) | only, with ne: only one (ne ... qu'un)
 qu'	PRON	what, which, that: que, shortened before a vowel: what he says (ce qu'il dit) → que
-qu'un	DET	only one, only a, with ne: he has only one son (il n'a qu'un fils) | que and un joined: that a, than a, as a → que, un
-qu'une	DET	only one, only a, with ne: she has only one sister (elle n'a qu'une sœur) | que and une joined: that a, than a, as a → que, une
+qu'un	DET	que and un joined: that a, than a, as a → que, un | with ne, only one, only a: he has only one son (il n'a qu'un fils)
+qu'une	DET	que and une joined: that a, than a, as a → que, une | with ne, only one, only a: she has only one sister (elle n'a qu'une sœur)
 j'	PRON	I: je, shortened before a vowel → je
 n'	PART	not: ne, shortened before a vowel; it comes with pas, plus, jamais, rien: I don't have (je n'ai pas) → ne
-s'	PRON	himself, herself, themselves, or each other: se, shortened before a vowel: he is called (il s'appelle); of a thing, is done: it's learned quickly (ça s'apprend vite) → se
+s'	PRON	himself, herself, itself, themselves, or each other: se, shortened before a vowel: he is called (il s'appelle); of a thing, is done: it's learned quickly (ça s'apprend vite) → se
 s'	SCONJ	if: si, shortened before il and ils: if he comes (s'il vient) → si
 c'	PRON	it, this, that: ce, shortened before a vowel: it is (c'est) → ce
 ç'	PRON	it, that: ce, shortened before a: it has been (ç'a été) → ce
@@ -97,14 +97,14 @@ elle	PRON	she | it, for a feminine noun | her, after a preposition
 elles	PRON	they, for women | them, after a preposition
 on	PRON	we, in everyday speech | one, people, you: anyone at all: people say (on dit)
 nous	PRON	we | us, to us: with us (avec nous), at our place (chez nous) | ourselves, or each other
-vous	PRON	you, to several people, or politely to one; friends get tu → tu | yourself, yourselves, or each other
+vous	PRON	you, to several people, or politely to one; friends get tu → tu | to you: I'm writing to you (je vous écris) | yourself, yourselves, or each other
 nous nous	PRON	we ... ourselves, or each other: we help each other (nous nous aidons); part of many verbs, not translated: we get up (nous nous levons) → nous
 vous vous	PRON	you ... yourself, yourselves, or each other: you help each other (vous vous aidez); part of many verbs, not translated: you get up (vous vous levez) → vous
 je	PRON	I
 tu	PRON	you, to one person you know well; strangers get vous → vous
 me	PRON	me, to me, myself
 te	PRON	you, to you, yourself, to someone you call tu → tu
-se	PRON	himself, herself, themselves, or each other: he washes (il se lave), they talk to each other (ils se parlent) | of a thing, is done: French is spoken here (le français se parle ici) | part of many verbs, not translated: to remember (se souvenir)
+se	PRON	himself, herself, itself, themselves, or each other: he washes (il se lave), they talk to each other (ils se parlent) | of a thing, is done: French is spoken here (le français se parle ici) | part of many verbs, not translated: to remember (se souvenir)
 lui	PRON	to him, to her: I speak to him (je lui parle) | him, said with weight or after a preposition: with him (avec lui)
 eux	PRON	them, said with weight or after a preposition: with them (avec eux)
 moi	PRON	me, I, said with weight or after a preposition: with me (avec moi), me too (moi aussi)
@@ -125,7 +125,7 @@ de	ADP	of, 's: Paul's book (le livre de Paul), a lot of time (beaucoup de temps)
 de	DET	any, some, after a negation: no bread (pas de pain)
 à	ADP	to, at, in: in Paris (à Paris) | to, before a verb: to start to (commencer à), something to read (quelque chose à lire) | with, a feature or a flavour: the girl with blue eyes (la fille aux yeux bleus) | for, what it's for: a washing machine (une machine à laver) | by, how: on foot (à pied) | away, how far: two hours away (à deux heures d'ici)
 à la	ADP	à and la: to the, at the, in the: at the beach (à la plage) → à | with, a feature or a flavour: a cream sauce (une sauce à la crème) | in the style of: Greek-style (à la grecque)
-être à	VERB+	to belong to: it's mine (c'est à moi) | to be at, in, or some way away: it's two hours away (c'est à deux heures)
+être à	VERB+	to belong to: it's mine (c'est à moi) | to be at, in, or some way away: it's two hours from here (c'est à deux heures d'ici)
 en	ADP	in, into: in France (en France), in 2020 (en 2020) | by, a way of travelling: by car (en voiture) | made of: wooden (en bois) | while, by doing it: while walking (en marchant)
 en	PRON	of it, of them, some: I have two of them (j'en ai deux) | from there: I come from there (j'en viens)
 dès	ADP	from, as early as: from 1990 on (dès 1990) | dès que: as soon as
@@ -221,7 +221,7 @@ aillent	VERB	form of aller after que: that they go (qu'ils aillent) → aller
 fais	VERB	form of faire: do, make → faire | do!, make!: be careful (fais attention)
 fait	VERB	form of faire: does, makes (il fait) → faire | done, made: he did (il a fait) | with il, talks about the weather: it's nice out (il fait beau)
 font	VERB	form of faire: do, make → faire
-faites	VERB	form of faire: do, make → faire | do!, make!: be careful (faites attention)
+faites	VERB	form of faire: do, make → faire | done, made: well made (bien faites) | do!, make!: be careful (faites attention)
 fera	VERB	future of faire: will do, will make → faire | of the weather, will be: it will be nice (il fera beau)
 ferait	VERB	form of faire: would do, would make → faire
 ferais	VERB	form of faire: would do, would make → faire
@@ -292,7 +292,7 @@ vit	VERB	form of vivre: lives → vivre | past of voir, in written stories: saw 
 dit	VERB	form of dire: said, told: he said (il a dit) → dire | says, tells (il dit) | called, known as: Charles known as the Bald (Charles dit le Chauve)
 dis	VERB	form of dire: say, tell → dire | say!, tell!: tell me (dis-moi)
 disent	VERB	form of dire: say, tell → dire
-dites	VERB	form of dire: say, tell → dire | say!, tell!: tell me (dites-moi)
+dites	VERB	form of dire: say, tell → dire | said, told: the things said (les choses dites) | say!, tell!: tell me (dites-moi)
 dirait	VERB	form of dire: would say → dire | on dirait: it looks like, you'd think
 prend	VERB	form of prendre: takes → prendre
 prends	VERB	form of prendre: take → prendre | take!: take this (prends ça)
@@ -352,8 +352,8 @@ première	ADJ	form of premier: first → premier
 premières	ADJ	form of premier: first → premier
 juste	ADV	just, only: just a minute (juste une minute) | right, exactly: right here (juste ici)
 plutôt	ADV	rather, instead: come tomorrow instead (viens plutôt demain) | quite, pretty: quite good (plutôt bon) | or rather, to correct what was said (ou plutôt)
-bien	ADV	well: she sings well (elle chante bien) | very, really: really happy (bien content) | much: much better (bien mieux) | indeed, for sure: it is him (c'est bien lui) | well, so: opens what comes next (eh bien, et bien)
-à moi	PRON	mine: it's mine (c'est à moi) | me, of me: he's thinking of me (il pense à moi)
+bien	ADV	well: she sings well (elle chante bien) | very, really: really happy (bien content) | much, many: much better (bien mieux), many people (bien des gens) | indeed, for sure: it is him (c'est bien lui) | well, so: opens what comes next (eh bien, et bien)
+à moi	PRON	mine: it's mine (c'est à moi) | to me, of me: he's thinking of me (il pense à moi)
 comme	CCONJ	like, as: like me (comme moi) | as, in the role of: as a present (comme cadeau) | as, since, for a reason: as it's late (comme il est tard) | how, in surprise: how beautiful it is! (comme c'est beau !)
 dans	ADP	in, inside, into: in the house (dans la maison) | in, this long from now: in an hour (dans une heure) | about, with les: about ten euros (dans les dix euros)
 après	ADP	after: after lunch (après le déjeuner) | afterwards, then: and then? (et après ?) | one after another: day after day (jour après jour)
@@ -362,11 +362,11 @@ certains	DET	some: some days (certains jours)
 certains	PRON	some, some people: some say (certains disent)
 certaines	DET	some: some people (certaines personnes)
 certaines	PRON	some, some women
-d'autres	PRON	others: others say (d'autres disent)
 d'autres	DET	other, some other: other people (d'autres gens)
+d'autres	PRON	others: others say (d'autres disent)
 de la	ADP	de and la: of the, from the: from the street (de la rue) → de
 de la	DET	some, an amount of something: some soup (de la soupe)
-que de	ADP	with ne, only: she only eats soup (elle ne mange que de la soupe) | than, before a verb: rather than wait (plutôt que d'attendre) | what a lot of, in surprise: what a lot of people! (que de monde !)
+que de	ADP	with ne, only: she only eats soup (elle ne mange que de la soupe) | than, that: rather than wait (plutôt que d'attendre), it's better than others (c'est mieux que d'autres) | what a lot of, in surprise: what a lot of people! (que de monde !)
 histoire de	CCONJ	story of, history of: the history of France (l'histoire de France) | just to, in speech: just to laugh (histoire de rire)
 
 ## Set phrases English Wiktionary lacks, or glosses misleadingly
@@ -381,16 +381,17 @@ faux bourdon/faux bourdons	NOUN	drone, the male bee
 # Wiktionary's `le temps de` is only "by the time that"; before an infinitive it is "time to".
 le temps de	CCONJ	time to, long enough to: time to go and brush my teeth (le temps d'aller me brosser les dents) | by the time
 mal à la/mal au/mal aux/mal à l'	NOUN	pain in a part of the body, it hurts: a sore throat (mal à la gorge), sore feet (mal aux pieds)
+du mal à/du mal à la/du mal à l'	NOUN	trouble, a hard time doing something: I find it hard to say it (j'ai du mal à le dire)
 il y a	ADP	there is, there are: there's a problem (il y a un problème) | ago: two years ago (il y a deux ans)
 il n'y a	ADP	there is no, there are no, with pas, plus, rien: there's no milk (il n'y a pas de lait) | there is only, with que: there's only one (il n'y en a qu'un)
 il y en a	ADP	there is some, there are some: there are plenty (il y en a beaucoup)
 pour ça	ADV	for that | that's why (c'est pour ça que)
-il me faut	VERB	I need, it takes me: I need a coat (il me faut un manteau)
-il te faut	VERB	you need, it takes you: you need a coat (il te faut un manteau)
-il lui faut	VERB	he needs, she needs, it takes him or her: he needs a coat (il lui faut un manteau)
-il nous faut	VERB	we need, it takes us: we need a coat (il nous faut un manteau)
-il vous faut	VERB	you need, it takes you: you need a coat (il vous faut un manteau)
-il leur faut	VERB	they need, it takes them: they need a coat (il leur faut un manteau)
+il me faut	VERB	I need, have to, it takes me: I need a coat (il me faut un manteau)
+il te faut	VERB	you need, have to, it takes you: you need a coat (il te faut un manteau)
+il lui faut	VERB	he needs, she needs, has to, it takes him or her: he needs a coat (il lui faut un manteau)
+il nous faut	VERB	we need, have to, it takes us: we need a coat (il nous faut un manteau)
+il vous faut	VERB	you need, have to, it takes you: you need a coat (il vous faut un manteau)
+il leur faut	VERB	they need, have to, it takes them: they need a coat (il leur faut un manteau)
 midi moins/minuit moins	NOUN	tells the time, minutes before twelve: ten to twelve (midi moins dix) → moins
 heures moins/heure moins	NOUN	tells the time, minutes before the hour: ten to five (cinq heures moins dix) → moins
 voilà	VERB	here is, there is: here's the book (voilà le livre) | that's it, there you go, summing up: so, that's it (donc voilà)
