@@ -639,7 +639,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     );
   }
   if (camelMorph !== undefined && wordCounts !== undefined) {
-    addTextShares(db.$client, formOf.shares, wordCounts.tokens);
+    addTextShares(db.$client, formOf.shares, wordCounts);
   }
   // Without word counts, JMdict's own say how common a word is.
   const priorityFrequencies =

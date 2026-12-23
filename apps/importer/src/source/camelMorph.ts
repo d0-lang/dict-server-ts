@@ -24,6 +24,8 @@ export type CamelWord = {
   readonly lemma: string;
   readonly pos: UdPos;
   readonly sourcePos: string;
+  /** A preposition, pronoun, conjunction or particle: only its `logShare` is read, for the grammar file's line. */
+  readonly grammar?: true;
   /** English equivalents, in the alphabet's order: the database has no other. */
   readonly equivalents: ReadonlyArray<string>;
   /** Normalized (`lookupKey`) forms, the lemma's own included. */
@@ -35,7 +37,7 @@ export type CamelWord = {
 /** The page every entry from it credits: the database has no page of its own per word. */
 export const CAMEL_MORPH_PAGE = "https://github.com/CAMeL-Lab/camel_morph";
 
-/** The parts of speech read, by the database's; grammar words are the grammar file's. */
+/** The parts of speech read, by the database's; any other (`prep`, `pron_dem`) is a grammar word. */
 const POS: Readonly<Record<string, readonly [UdPos, string]>> = {
   noun: ["NOUN", "noun"],
   noun_quant: ["NOUN", "noun"],
@@ -46,7 +48,9 @@ const POS: Readonly<Record<string, readonly [UdPos, string]>> = {
   adj_num: ["ADJ", "adj"],
   adv: ["ADV", "adv"],
   verb: ["VERB", "verb"],
+  interj: ["INTJ", "intj"],
 };
+const NO_WORD = new Set(["punc", "digit", "latin", "abbrev"]);
 
 type Affix = { readonly diac: string; readonly class: string };
 type Stem = Affix & { readonly key: string };
@@ -145,7 +149,7 @@ export const makeCamelReader = () => {
       const [key, group, features] = text.split("\t");
       if (group === undefined || features === undefined) return;
       const pos = feature(features, "pos")!;
-      if (POS[pos] === undefined || hasClitic(features)) return;
+      if (NO_WORD.has(pos) || hasClitic(features)) return;
       const logShare = Number(feature(features, "pos_lex_logprob") ?? -99);
       // Tens of thousands of names from Wikipedia, whose English is only
       // their spelling: those seen in text.
@@ -228,12 +232,13 @@ export const makeCamelReader = () => {
             forms.add(lookupKey(before + middle + after));
           }
         }
-        const [ud, sourcePos] = POS[pos]!;
+        const known = POS[pos];
         return [
           {
             lemma,
-            pos: ud,
-            sourcePos,
+            pos: known?.[0] ?? "X",
+            sourcePos: known?.[1] ?? "particle",
+            ...(known === undefined ? { grammar: true } : {}),
             equivalents: [...glosses],
             forms: [...forms],
             ...(logShare > -99 ? { logShare } : {}),
@@ -273,7 +278,8 @@ export const readCamelMorph = (input: string) =>
 export const vowelKey = (word: string): string =>
   word
     .normalize("NFC")
-    .replace(/[\u0640\u0652\u0670]/gu, "")
+    .replace(/\u064E?\u0670/gu, "")
+    .replace(/[\u0640\u0652]/gu, "")
     .replace(/ٱ/gu, "ا")
     .replace(new RegExp(`([\\u064B-\\u0650])${SHADDA}`, "gu"), `${SHADDA}$1`)
     .replace(new RegExp(`${FATHA}(?=[اةى])`, "gu"), "")

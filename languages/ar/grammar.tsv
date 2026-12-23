@@ -1,0 +1,302 @@
+# Arabic grammar words (Modern Standard Arabic). One line per word as written + part of speech:
+# word <TAB> UD part of speech <TAB> senses separated by " | ".
+# The file replaces Wiktionary's determiner, pronoun, preposition, conjunction,
+# particle and auxiliary entries for every word listed here; nouns, verbs and
+# adverbs stay.
+# Write the word with its vowels: lookups ignore them, and the reader sees them.
+# A piece written onto another word has a line with ـ on that side (وَـ, ـهُ),
+# spelled exactly as `shows` in language.toml's [attached]: lookups show it
+# beside the word it is written onto. A pronoun ending has two lines, DET on a
+# noun (his) and PRON on the rest (him).
+# A preposition of one letter with a pronoun (له, بها) has a line of its own:
+# one letter is too little to find a word by.
+# Written without a reader of the language (see profile.md): the developer's
+# lines, checked against the dump and by models, not by an Arabic reader.
+# See apps/importer/src/grammar.ts.
+#
+# Each sense explains what the word does, for a learner reading it next to
+# the sentence: what it expresses, then the English, then a short phrase in
+# brackets when the English alone doesn't settle it. No notes on case.
+
+## Written onto the next word
+وَـ	CCONJ	joins words and sentences: and. Arabic often starts a sentence with it, where English says nothing | with what is going on at the same time: while, as (وهو يضحك, while laughing)
+وَـ	ADP	swears by something: by (والله, by God)
+فَـ	CCONJ	what comes next or follows from it: so, then | links the main part to what came before, often not translated (أما أنا فلا أعرف, as for me, I don't know)
+بِـ	ADP	the means: with, by (بالسيارة, by car) | place or time: in, at (بالليل, at night) | many verbs need it before their object (بدأ بالعمل, started the work)
+لِـ	ADP	who it is for or goes to: for, to (هدية لأمي, a gift for my mother) | belonging to: of; X has (لأخي سيارة, my brother has a car) | before a verb, the purpose: to, in order to (جاء ليساعد, he came to help)
+كَـ	ADP	comparison: like, as (كالأسد, like a lion) | role: as (كطبيب, as a doctor)
+سَـ	PART	puts the verb in the future: will (سيأتي, he will come)
+أَ	PART	makes a yes-or-no question: is it, did it…? (أتعرف؟, do you know?)
+اَلْ	DET	makes the noun definite: the. An adjective after a noun with it takes it too (البيت الكبير, the big house)
+
+## Pronouns written onto the end of a word
+ـهُ	DET	whose it is: his, its (بيته, his house)
+ـهُ	PRON	him, it (رأيته, I saw him)
+ـهَا	DET	whose it is: her (بيتها, her house) | its, their: things in the plural take the same form as she (الكتب وأسعارها, the books and their prices)
+ـهَا	PRON	her (رأيتها, I saw her) | it, them: things in the plural take the same form as she
+ـهُمْ	DET	whose it is: their (بيتهم, their house)
+ـهُمْ	PRON	them (رأيتهم, I saw them)
+ـهُنَّ	DET	whose it is, of women: their (بيتهن, their house)
+ـهُنَّ	PRON	them, of women (رأيتهن, I saw them)
+ـهُمَا	DET	whose it is, of two: their (بيتهما, the house of the two)
+ـهُمَا	PRON	them, of two (رأيتهما, I saw them both)
+ـكَ	DET	whose it is, to one person: your (بيتك, your house); to a woman it is said ـكِ
+ـكَ	PRON	you, to one person (رأيتك, I saw you); to a woman it is said ـكِ
+ـكُمْ	DET	whose it is, to several people: your (بيتكم, your house)
+ـكُمْ	PRON	you, to several people (رأيتكم, I saw you)
+ـكُمَا	DET	whose it is, to two people: your (بيتكما, the house of you two)
+ـكُمَا	PRON	you two (رأيتكما, I saw you two)
+ـكُنَّ	DET	whose it is, to several women: your (بيتكن, your house)
+ـكُنَّ	PRON	you, to several women (رأيتكن, I saw you)
+ـِي	DET	whose it is: my (بيتي, my house)
+ـِي	PRON	me (معي, with me)
+ـنِي	PRON	me, after a verb (رآني, he saw me)
+ـنَا	DET	whose it is: our (بيتنا, our house)
+ـنَا	PRON	us (رآنا, he saw us)
+
+## One letter and a pronoun
+لَهُ	PRON	to him, for him; to it | he has, it has (له بيت, he has a house)
+لَهَا	PRON	to her, for her; to it, to them | she has, it has (لها بيت, she has a house)
+لَهُمْ	PRON	to them, for them | they have (لهم بيت, they have a house)
+لَهُنَّ	PRON	to them, for them, of women | they have
+لَهُمَا	PRON	to them, for them, of two | the two of them have
+لَكَ	PRON	to you, for you, to one person; to a woman it is said لَكِ | you have (لك بيت, you have a house)
+لَكُمْ	PRON	to you, for you, to several people | you have
+لَكُمَا	PRON	to you two, for you two | you two have
+لَكُنَّ	PRON	to you, for you, to several women | you have
+لِي	PRON	to me, for me | I have (لي أخ, I have a brother)
+لَنَا	PRON	to us, for us | we have (لنا بيت, we have a house)
+بِهِ	PRON	with it, by it; in it | him, it, after a verb that needs بِـ (آمن به, he believed in him)
+بِهَا	PRON	with it, by it; in it; with her | her, it, them, after a verb that needs بِـ
+بِهِمْ	PRON	with them, by them; in them | them, after a verb that needs بِـ
+بِهِنَّ	PRON	with them, by them, of women
+بِهِمَا	PRON	with them, by them, of two
+بِكَ	PRON	with you, by you, to one person; to a woman it is said بِكِ (مرحبا بك, welcome to you)
+بِكُمْ	PRON	with you, by you, to several people (مرحبا بكم, welcome to you)
+بِي	PRON	with me, by me; in me
+بِنَا	PRON	with us, by us; in us
+
+## Personal pronouns
+أَنَا	PRON	I
+أَنْتَ	PRON	you, to a man; to a woman it is said أَنْتِ
+أَنْتِ	PRON	you, to a woman; to a man it is said أَنْتَ
+أَنْتُمَا	PRON	you two
+أَنْتُمْ	PRON	you, to several people
+أَنْتُنَّ	PRON	you, to several women
+نَحْنُ	PRON	we
+هُوَ	PRON	he; it, for a masculine noun | between two words, says one is the other: is (الحل هو الصبر, the solution is patience)
+هِيَ	PRON	she; it, for a feminine noun; they, for things | between two words, says one is the other: is, are (المشكلة هي الوقت, the problem is time)
+هُمَا	PRON	the two of them, they
+هُمْ	PRON	they | between two words, says one is the other: are
+هُنَّ	PRON	they, of women
+إِيَّاهُ	PRON	him, it, where it can't be written onto the verb (أعطاني إياه, he gave it to me)
+إِيَّاهَا	PRON	her, it, them, where it can't be written onto the verb (أعطاني إياها, he gave it to me)
+إِيَّاكَ	PRON	you, set apart from the verb | a warning: beware, don't you dare (إياك أن تنسى, don't you forget)
+إِيَّاكُمْ	PRON	you, to several people, set apart from the verb | a warning: beware
+
+## This, that, which
+هٰذَا	DET	points at a masculine noun nearby: this (هذا الكتاب, this book)
+هٰذَا	PRON	this, this one: this is a book (هذا كتاب)
+هٰذِهِ	DET	points at a feminine noun nearby, or at things in the plural: this, these (هذه الكتب, these books)
+هٰذِهِ	PRON	this, these: this is a city (هذه مدينة)
+هٰذَانِ	DET	points at two nearby: these two
+هٰذَيْنِ	DET	points at two nearby: these two
+هَاتَانِ	DET	points at two nearby, of a feminine noun: these two
+هَاتَيْنِ	DET	points at two nearby, of a feminine noun: these two
+هٰؤُلَاءِ	DET	points at people nearby: these (هؤلاء الناس, these people)
+هٰؤُلَاءِ	PRON	these people, they
+ذٰلِكَ	DET	points at a masculine noun further away: that (ذلك اليوم, that day)
+ذٰلِكَ	PRON	that; often what was just said (بعد ذلك, after that)
+ذَاكَ	PRON	that, that one
+تِلْكَ	DET	points at a feminine noun further away, or at things in the plural: that, those (تلك المدينة, that city)
+تِلْكَ	PRON	that, those
+أُولٰئِكَ	DET	points at people further away: those
+أُولٰئِكَ	PRON	those people
+اَلَّذِي	PRON	starts a description of a masculine noun: who, which, that (الرجل الذي رأيته, the man I saw) | the one who, what
+اَلَّتِي	PRON	starts a description of a feminine noun, or of things in the plural: who, which, that (المدينة التي زرتها, the city I visited) | the one who, what
+اَلَّذِينَ	PRON	starts a description of people: who, that (الناس الذين يعملون هنا, the people who work here) | those who
+اَللَّذَانِ	PRON	starts a description of two: who, which, that
+اَللَّذَيْنِ	PRON	starts a description of two: who, which, that
+اَللَّتَانِ	PRON	starts a description of two, of a feminine noun: who, which, that
+اَللَّتَيْنِ	PRON	starts a description of two, of a feminine noun: who, which, that
+اَللَّوَاتِي	PRON	starts a description of women: who, that
+اَللَّاتِي	PRON	starts a description of women: who, that
+مَا	PRON	the thing that: what, whatever (ما قاله, what he said) | asks about a thing: what? (ما اسمك؟, what is your name?) | after a noun: some, a certain (شيء ما, something)
+مَا	PART	before a past verb, says it didn't happen: not (ما رأيته, I didn't see him) | with an adjective in أَفْعَل, admires: how…! (ما أجمل البيت!, how beautiful the house is!)
+مَنْ	PRON	the person who: who, whoever (من يعمل ينجح, whoever works succeeds) | asks about a person: who? (من هذا؟, who is this?)
+مَاذَا	PRON	asks about a thing, mostly before a verb: what? (ماذا تريد؟, what do you want?)
+لِمَاذَا	ADV	asks for the reason: why?
+لِمَ	ADV	asks for the reason: why?
+أَيّ	DET	asks which one: which, what? (أي كتاب؟, which book?) | no matter which: any (أي شخص, anyone)
+أَيَّة	DET	asks which one, before a feminine noun: which, what? | no matter which: any (أية مشكلة, any problem)
+أَيْ	PART	explains what was just said: that is, meaning
+كَمْ	DET	asks how many: how many, how much? (كم كتابا؟, how many books?)
+كَيْفَ	ADV	asks the way or state: how? (كيف حالك؟, how are you?)
+أَيْنَ	ADV	asks the place: where?
+مَتَى	ADV	asks the time: when?
+نَفْس	DET	before a noun: the same (نفس اليوم, the same day) | with a pronoun, points back: himself, herself, itself (نفسه, himself)
+كُلّ	DET	before one: every, each (كل يوم, every day) | before the whole or several: all (كل الناس, all people)
+جَمِيع	DET	the whole number of them: all (جميع الناس, all people)
+بَعْض	DET	a part of them: some (بعض الناس, some people) | with بعض again: each other (بعضهم بعضا)
+عِدَّة	DET	more than a few: several (عدة أيام, several days)
+كِلَا	DET	both, of two masculine nouns (كلا الرجلين, both men)
+كِلْتَا	DET	both, of two feminine nouns (كلتا اليدين, both hands)
+غَيْر	DET	before an adjective, says it is not so: un-, not (غير ممكن, impossible) | other than, others (غيره, others than him)
+
+## Prepositions
+فِي	ADP	place or time: in, at, on (في البيت, in the house) | topic: about, on
+مِنْ	ADP	where it starts or comes from: from (من البيت, from the house) | a part of something: of, some of (واحد منهم, one of them) | in comparisons: than (أكبر من, bigger than) | what it is made of: of
+إِلَى	ADP	where it goes or how far: to, until (إلى البيت, to the house)
+عَلَى	ADP	on top of: on, over (على الطاولة, on the table) | who has to do it: must (عليك أن تذهب, you must go) | many verbs need it before their object (حصل على, got)
+عَنْ	ADP	topic: about (كتاب عن مصر, a book about Egypt) | away from: from, off (بعيد عن, far from)
+مَعَ	ADP	together with: with (مع أخي, with my brother) | X has it on them (معي نقود, I have money with me) | although: مع أن
+عِنْدَ	ADP	where or when: at, by, with (عند الباب, at the door) | X has (عندي سيارة, I have a car)
+لَدَى	ADP	X has (لديه عمل, he has work) | at, with (لدى الشركة, at the company)
+لَدُنْ	ADP	from the side of, on the part of (من لدن)
+بَيْنَ	ADP	between, among (بين البلدين, between the two countries)
+بَعْدَ	ADP	later than: after (بعد يومين, after two days) | behind a distance: past
+قَبْلَ	ADP	earlier than: before (قبل العشاء, before dinner) | how long ago: ago (قبل يومين, two days ago)
+مُنْذُ	ADP	when it started: since (منذ الصباح, since the morning) | how long it has lasted: for; how long ago: ago (منذ سنة, for a year, a year ago)
+خِلَالَ	ADP	during, within (خلال الأسبوع, during the week) | من خلال: through, by means of
+أَثْنَاءَ	ADP	during, while (أثناء العمل, during work)
+طِوَالَ	ADP	from start to end of a time: throughout, all (طوال اليوم, all day)
+حَتَّى	ADP	up to a point: until, as far as (حتى المساء, until the evening)
+حَتَّى	SCONJ	before a verb: until; so that (انتظر حتى يعود, wait until he comes back)
+حَتَّى	PART	stresses something surprising: even (حتى الأطفال, even the children)
+حَوْلَ	ADP	around (حول المدينة, around the city) | topic: about, on
+نَحْوَ	ADP	direction: towards | before a number: about, roughly
+حَوَالَيْ	ADP	before a number: about, roughly (حوالي مئة, about a hundred)
+تَحْتَ	ADP	under, below
+فَوْقَ	ADP	above, over, on top of
+أَمَامَ	ADP	in front of; before
+وَرَاءَ	ADP	behind; what is behind it: the cause of
+خَلْفَ	ADP	behind
+دَاخِلَ	ADP	inside
+خَارِجَ	ADP	outside
+وَسْطَ	ADP	in the middle of, amid
+ضِمْنَ	ADP	within, among, as part of
+عَبْرَ	ADP	across, through; via (عبر الإنترنت, over the internet)
+ضِدَّ	ADP	against
+دُونَ	ADP	without (دون سبب, for no reason) | less than, below
+بِدُونِ	ADP	without
+بِلَا	ADP	without
+رَغْمَ	ADP	it didn't stop it: despite, although (رغم المطر, despite the rain)
+بِسَبَبِ	ADP	the cause: because of
+بِفَضْلِ	ADP	the good cause: thanks to
+بَدَلًا	ADV	in its place, with من: instead of
+حَسَبَ	ADP	who says so or what it follows: according to
+بِحَسَبِ	ADP	who says so or what it follows: according to
+وِفْقَ	ADP	in line with: according to
+تُجَاهَ	ADP	towards; one's feelings or duty towards
+إِزَاءَ	ADP	in the face of, towards
+لِأَجْلِ	ADP	for the sake of, for
+مِثْلَ	ADP	like, such as (مثل أبي, like my father)
+سِوَى	ADP	nothing more, after a "not": only, except (لا أريد سوى الماء, I only want water)
+عَدَا	ADP	leaves something out: except (ما عدا, except)
+جَرَّاءَ	ADP	the cause: because of, as a result of
+إِثْرَ	ADP	right after, following
+مُقَابِلَ	ADP	in return for | opposite; compared with
+بِجَانِبِ	ADP	beside, next to
+بِوَاسِطَةِ	ADP	the means: by means of, by
+
+## Joining sentences
+أَوْ	CCONJ	a choice: or
+أَمْ	CCONJ	a choice in a question: or (شاي أم قهوة؟, tea or coffee?)
+ثُمَّ	CCONJ	what comes next, after a while: then
+بَلْ	CCONJ	corrects or goes further than what was said: but rather, in fact
+لٰكِنْ	CCONJ	sets it against what was said: but
+لٰكِنَّ	CCONJ	sets it against what was said: but, however (لكنه, but he)
+وَلٰكِنْ	CCONJ	sets it against what was said: but
+إِمَّا	CCONJ	the first of two choices: either (إما … أو, either … or)
+أَنَّ	SCONJ	starts what is said, known or thought: that (أعرف أنه هنا, I know that he is here)
+أَنْ	SCONJ	joins a verb to the one before: to, that (أريد أن أذهب, I want to go)
+إِنَّ	PART	opens a sentence and stresses it: indeed; often not translated (إن الحياة جميلة, life is beautiful) | after قال: that
+إِنْ	SCONJ	what may happen: if (إن شاء الله, if God wills)
+أَلَّا	SCONJ	joins a verb to the one before and says no: not to (أن + لا)
+لِأَنَّ	SCONJ	gives the reason: because (لأنه مريض, because he is ill)
+كَأَنَّ	SCONJ	as if (كأنه نائم, as if he were asleep)
+لِكَيْ	SCONJ	the purpose: so that, in order to
+كَيْ	SCONJ	the purpose: so that, in order to
+إِذَا	SCONJ	what happens when or if it does: if, when (إذا جاء, if he comes)
+إِذَنْ	ADV	what follows: so, then, in that case
+إِذْ	SCONJ	since, as | at the moment when
+لَوْ	SCONJ	what isn't so, or is unlikely: if (لو كنت مكانك, if I were you)
+لَوْلَا	SCONJ	what stopped it from happening: if it weren't for
+لَمَّا	SCONJ	when, in the past
+عِنْدَمَا	SCONJ	when (عندما وصل, when he arrived)
+حِينَ	SCONJ	when, at the time that | في حين: while, whereas
+حِينَمَا	SCONJ	when
+بَيْنَمَا	SCONJ	while; whereas
+بَعْدَمَا	SCONJ	after (بعدما وصل, after he arrived)
+قَبْلَمَا	SCONJ	before
+طَالَمَا	SCONJ	as long as | for so long, so often
+كُلَّمَا	SCONJ	every time; the more … the more
+كَمَا	SCONJ	the same way: as (كما قلت, as I said) | adds a point, at the start of a sentence: also
+مِثْلَمَا	SCONJ	just as, the way
+حَيْثُ	SCONJ	the place: where | gives the circumstance: as, since (حيث إن)
+حَيْثُمَا	SCONJ	wherever
+فِيمَا	SCONJ	while, whereas | فيما يخص: as regards
+رَيْثَمَا	SCONJ	until, for as long as it takes
+مَهْمَا	SCONJ	no matter what: whatever, however much
+سَوَاء	CCONJ	it makes no difference which: whether (سواء … أو, whether … or)
+مِمَّا	PRON	from what, of what (من + ما) | what follows from all of that: which
+عَمَّا	PRON	about what, from what (عن + ما)
+بِمَا	PRON	with what, by what (بـ + ما) | بما أن: since, because | بما في ذلك: including
+لِمَا	PRON	for what, of what (لـ + ما)
+فِيمَ	PRON	asks: in what?
+مِمَّنْ	PRON	from whom, of those who (من + من)
+
+## Saying no
+لَا	PART	before a verb now or in general: not, don't (لا أعرف, I don't know) | an answer: no | before a noun: there is no (لا مشكلة, no problem)
+لَمْ	PART	says it didn't happen: did not (لم يأت, he didn't come)
+لَنْ	PART	says it won't happen: will not (لن يأتي, he won't come)
+وَلَا	CCONJ	adds another thing that isn't so: nor, and not
+لَيْسَ	AUX	says it is not so: is not (ليس هنا, he is not here)
+لَيْسَتْ	AUX	form of لَيْسَ for a feminine noun or for things: is not, are not → لَيْسَ
+لَسْتُ	AUX	form of لَيْسَ: I am not; you are not → لَيْسَ
+لَيْسُوا	AUX	form of لَيْسَ: they are not → لَيْسَ
+لَسْنَا	AUX	form of لَيْسَ: we are not → لَيْسَ
+لَسْتُمْ	AUX	form of لَيْسَ: you are not, to several people → لَيْسَ
+أَلَيْسَ	AUX	asks for a yes: isn't it? (أ + ليس) → لَيْسَ
+كَلَّا	INTJ	a firm no: no, not at all
+نَعَمْ	INTJ	an answer: yes
+
+## Around the verb
+كَانَ	AUX	puts it in the past: was, were (كان مريضا, he was ill) | before a verb: used to, was …ing (كان يعمل, he used to work)
+كَانَتْ	AUX	form of كَانَ for a feminine noun or for things: was, were → كَانَ
+كَانُوا	AUX	form of كَانَ: they were → كَانَ
+كُنْتُ	AUX	form of كَانَ: I was; you were → كَانَ
+كُنَّا	AUX	form of كَانَ: we were → كَانَ
+كُنْتُمْ	AUX	form of كَانَ: you were, to several people → كَانَ
+يَكُونُ	AUX	form of كَانَ: he is, it is; it may be → كَانَ
+تَكُونُ	AUX	form of كَانَ: she is, it is; you are → كَانَ
+يَكُنْ	AUX	form of كَانَ after لم: he was not, it was not (لم يكن) → كَانَ
+تَكُنْ	AUX	form of كَانَ after لم: she was not, it was not; you were not (لم تكن) → كَانَ
+أَكُنْ	AUX	form of كَانَ after لم: I was not (لم أكن) → كَانَ
+أَكُونُ	AUX	form of كَانَ: I am, I will be → كَانَ
+نَكُونُ	AUX	form of كَانَ: we are, we will be → كَانَ
+يَكُونُوا	AUX	form of كَانَ: they are, they will be → كَانَ
+قَدْ	PART	before a past verb, it is done: has, had, already (قد وصل, he has arrived) | before a present verb: may, might (قد يأتي, he might come)
+لَقَدْ	PART	before a past verb, stresses that it is done: has, indeed (لقد وصل, he has arrived)
+سَوْفَ	PART	puts the verb in the future: will (سوف يأتي, he will come)
+هَلْ	PART	makes a yes-or-no question: is it, did it…? (هل تعرف؟, do you know?)
+يَا	PART	calls someone, before their name: hey, oh (يا أحمد, Ahmed!)
+أَيُّهَا	PART	calls someone, before a word with the (أيها الناس, people!)
+أَيَّتُهَا	PART	calls a woman, before a word with the (أيتها السيدة, madam!)
+إِلَّا	PART	leaves something out: except | after a "not": only (ليس إلا, nothing but) | in telling the time: minus
+إِنَّمَا	PART	only this, not something else: only, just; but rather
+أَمَّا	PART	turns to another topic: as for (أما أنا فـ…, as for me, …)
+لَعَلَّ	PART	what one hopes or guesses: perhaps
+لَيْتَ	PART	a wish: if only
+رُبَّمَا	ADV	it is possible: maybe, perhaps
+فَقَطْ	ADV	no more than that: only
+أَيْضًا	ADV	one more: also, too
+هُنَا	ADV	in this place: here
+هُنَاكَ	ADV	in that place: there | says that something exists: there is, there are (هناك مشكلة, there is a problem)
+ثَمَّةَ	ADV	says that something exists: there is, there are
+هٰكَذَا	ADV	in this way: like this, so
+كَذٰلِكَ	ADV	in the same way: also, likewise
+لِذٰلِكَ	ADV	for that reason: so, therefore
+لِذَا	ADV	for that reason: so, therefore
+لِهٰذَا	ADV	for this reason; for this
+قُرْبَ	ADP	close to: near (قرب البيت, near the house)

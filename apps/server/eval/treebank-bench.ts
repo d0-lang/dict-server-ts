@@ -65,6 +65,8 @@ type Token = {
   readonly text: string;
   readonly lemma: string;
   readonly pos: string;
+  /** Of a grammar word, what a line for the form itself is spelled (`هذه`, `لها`). */
+  readonly own: ReadonlyArray<string>;
 };
 const CONTENT = new Set(["NOUN", "PROPN", "ADJ", "VERB", "ADV", "NUM"]);
 /**
@@ -113,7 +115,17 @@ for (const block of readFileSync(values.file, "utf8").split("\n\n")) {
     const at = text.length;
     text += `${word} `;
     const host = hostOf(parts);
-    return { text: word, lemma: host[2]!, pos: host[3]!, at };
+    // كانت "was" has a line of its own.
+    const own =
+      CONTENT.has(host[3]!) && !["كان", "ليس"].includes(letters(host[2]!))
+        ? []
+        : [
+            word,
+            word.replace(/^[وف]/u, ""),
+            host[1]!,
+            word.replace(/^[وف]?س/u, ""),
+          ].map(letters);
+    return { text: word, lemma: host[2]!, pos: host[3]!, own, at };
   });
   sentences.push({ text: text.trim(), words });
 }
@@ -135,10 +147,12 @@ const add = (
   const counts = to.get(group) ?? new Map<string, number>();
   to.set(group, counts.set(key, (counts.get(key) ?? 0) + 1));
 };
+const GRAMMAR_POS = new Set("ADP AUX CCONJ DET PART PRON SCONJ ADV".split(" "));
 const like = (a: string, b: string) =>
   a === b ||
   (["NOUN", "ADJ"].includes(a) && ["NOUN", "ADJ"].includes(b)) ||
-  (["AUX", "VERB"].includes(a) && ["AUX", "VERB"].includes(b));
+  (["AUX", "VERB"].includes(a) && ["AUX", "VERB"].includes(b)) ||
+  (GRAMMAR_POS.has(a) && GRAMMAR_POS.has(b));
 let ms = 0;
 for (const { text, words } of sentences.slice(
   0,
@@ -160,7 +174,9 @@ for (const { text, words } of sentences.slice(
       .map((e) => ({ lemma: e.lemma.replace(/ \(.*$/u, ""), pos: e.pos }))
       .filter((e) => !e.lemma.includes(" "));
     const gold = letters(word.lemma);
-    const spelled = lemmas.map((e) => letters(e.lemma));
+    const spelled = lemmas.map((e) =>
+      word.own.includes(letters(e.lemma)) ? gold : letters(e.lemma),
+    );
     const names = `${word.text}  is ${word.lemma} ${word.pos}`;
     add(tally, group, "all");
     if (lemmas.length === 0) {

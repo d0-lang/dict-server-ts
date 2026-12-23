@@ -146,6 +146,8 @@ type RankedRow = {
    * Null otherwise.
    */
   readonly splitFrom: string | null;
+  /** Whether it is a line of the grammar file (1) or not (0). */
+  readonly line: number;
   /** Steps 1 to 5, joined: rows with the same tier tie. */
   readonly tier: string; /** `forms.grammar`: what the form is in the entry's grammar. */
   readonly grammar: string | null;
@@ -214,6 +216,7 @@ const rankedRows = (
       `SELECT id, lemma, pos, frequency, formCount, caseClass, grammar,
          CASE WHEN pos = 'VERB' AND json_array_length(pages) = 1
            AND pages ->> 0 <> lemma THEN pages ->> 0 END AS splitFrom,
+         1 - t10 AS line,
          caseRank || ',' || t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 AS tier
        FROM (SELECT f.entry_id AS id, e.lemma, f.grammar AS grammar,
          e.pos, e.pages,
@@ -360,42 +363,72 @@ const mostCommonFirst = (db: DictionaryDb): boolean => {
 /** What a name's count is worth beside another word's: the counts are of spellings, which it shares. */
 const NAME_SHARE = 0.05;
 
-/** The forms a word is taken to have whose count is only a guess from its headword. */
+/** The forms a word is taken to have whose count is only a guess from its headword; a grammar line has its own only. */
 const GUESSED_FORMS = 12;
+
+/** Whether `key` is the headword, or it with the article written on (`الكتاب`). */
+const isHeadword = (key: string, lemma: string): boolean => {
+  const headword = lookupKey(lemma);
+  return key === headword || key === `ال${headword}`;
+};
+
+/** How much likelier a word is met as its headword than as each other form, on average. */
+const AS_HEADWORD = 4;
 
 /**
  * How common one form of a word is, by its count: over the square root of
  * its number of forms, as `CLEARLY_MORE_COMMON` weighs them. Never zero, so
  * the readings of a word nobody counted keep an order.
  */
-const commonness = (row: {
-  readonly pos: string;
-  readonly frequency: number | null;
-  readonly formCount: number | null;
-}): number =>
+const commonness = (
+  key: string,
+  row: {
+    readonly lemma: string;
+    readonly pos: string;
+    readonly frequency: number | null;
+    readonly formCount: number | null;
+    readonly line: number;
+  },
+): number =>
   (((row.frequency ?? 0) + 0.5) /
-    Math.sqrt(Math.max(1, row.formCount ?? GUESSED_FORMS))) *
+    Math.sqrt(
+      Math.max(1, row.formCount ?? (row.line === 1 ? 1 : GUESSED_FORMS)),
+    )) *
+  (isHeadword(key, row.lemma) ? AS_HEADWORD : 1) *
   (row.pos === "PROPN" ? NAME_SHARE : 1);
 
 /** A letter's own entry and the like come last whatever their count (`rankedRows`' step 2). */
 const isLetterRow = (row: RankedRow): boolean =>
   row.tier.slice(row.tier.indexOf(",") + 1).startsWith("1");
 
+/** A piece written onto another word (`ـهُمْ` "them"), which the word alone (`هم` "they") is not. */
+const isAffixRow = (row: RankedRow): boolean => /^[-ـ]|[-ـ]$/u.test(row.lemma);
+
 /**
  * `rows` for a file with `mostCommonFirst`: a phrase the word is a form of
- * after the words, then letters.
+ * after the words, then letters and affixes.
  */
 const byCommonness = (
+  key: string,
   rows: ReadonlyArray<RankedRow>,
 ): ReadonlyArray<RankedRow> => {
+  // One letter is only ever written onto a word: its affix is what it is.
   const last = (row: RankedRow) =>
-    isLetterRow(row) ? 2 : row.lemma.includes(" ") ? 1 : 0;
+    isAffixRow(row)
+      ? key.length === 1
+        ? -1
+        : 2
+      : isLetterRow(row)
+        ? 2
+        : row.lemma.includes(" ")
+          ? 1
+          : 0;
   return rows
     .map((row, i) => ({ row, i }))
     .sort(
       (a, b) =>
         last(a.row) - last(b.row) ||
-        commonness(b.row) - commonness(a.row) ||
+        commonness(key, b.row) - commonness(key, a.row) ||
         a.i - b.i,
     )
     .map(({ row }) => row);
@@ -452,7 +485,7 @@ const byWordFrequency = (
   key: string,
   rows: ReadonlyArray<RankedRow>,
 ): ReadonlyArray<RankedRow> => {
-  if (mostCommonFirst(db)) return byCommonness(rows);
+  if (mostCommonFirst(db)) return byCommonness(key, rows);
   // A group's rows need not be next to each other once the spelling steps
   // are left out (a grammar line spelled otherwise sorts between them): each
   // group is weighed whole, and its words, each with all its rows, take the
@@ -865,7 +898,12 @@ export const weighedEntries = (
   db: DictionaryDb,
   word: string,
   keep: (pos: UdPos) => boolean = () => true,
-): ReadonlyArray<{ readonly entry: LookupEntry; readonly weight: number }> => {
+): ReadonlyArray<{
+  readonly entry: LookupEntry;
+  readonly weight: number;
+  /** A line of the grammar file. */
+  readonly line: boolean;
+}> => {
   const rows = byWordFrequency(
     db,
     lookupKey(word),
@@ -878,10 +916,13 @@ export const weighedEntries = (
       false,
       false,
     ),
-  ).filter((row) => keep(row.pos as UdPos) && !isLetterRow(row));
+  ).filter(
+    (row) => keep(row.pos as UdPos) && !isLetterRow(row) && !isAffixRow(row),
+  );
   return loadWithGrammar(db, rows).map((entry, i) => ({
     entry,
-    weight: commonness(rows[i]!),
+    weight: commonness(lookupKey(word), rows[i]!),
+    line: rows[i]!.line === 1,
   }));
 };
 

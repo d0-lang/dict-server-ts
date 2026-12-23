@@ -42,9 +42,9 @@ const readingOf = (
 ): Reading | undefined => {
   if (words.length === 0) return undefined;
   const share = split?.share ?? 1;
-  const weighed = words.map(({ entry, weight }) => ({
-    entry,
-    weight: weight * share,
+  const weighed = words.map((word) => ({
+    ...word,
+    weight: word.weight * share,
   }));
   return {
     words: weighed,
@@ -60,7 +60,7 @@ const readingOf = (
  * reading's own words come first, since they carry the meaning, then its
  * affixes, then the other readings' words, which the sentence may mean
  * instead (`وجد` "to find", and `و` + `جد` "grandfather"). A word read whole
- * first has no segments.
+ * first has no segments; one the grammar file lists is read whole.
  *
  * Undefined when the word splits no way, so its own lookup (`whole`) stands.
  */
@@ -91,8 +91,16 @@ export const attachedResult = (
         !attached.splits.includes(entry.pos) || lookupKey(entry.lemma) === key,
     ),
   );
+  // A word the grammar file lists as written is that word: `لأن` "because"
+  // has a line, and no reader wants it as `ل` "to" and `أن` "that".
+  const listed =
+    own?.words.some(
+      ({ entry, line }) => line && lookupKey(entry.lemma) === key,
+    ) === true;
   const ranked = [...(own === undefined ? [] : [own]), ...readings].sort(
-    (a, b) => b.weight - a.weight,
+    (a, b) =>
+      (listed ? Number(b === own) - Number(a === own) : 0) ||
+      b.weight - a.weight,
   );
   const first = ranked[0]!;
   const seen = new Set<string>();

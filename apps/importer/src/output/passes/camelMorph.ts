@@ -1,4 +1,4 @@
-import { FormSource, type UdPos } from "@dict/core/schema";
+import { FormSource, GRAMMAR_SOURCE_POS, type UdPos } from "@dict/core/schema";
 import {
   CAMEL_MORPH_PAGE,
   type CamelWord,
@@ -31,7 +31,9 @@ const glossOf = (word: CamelWord): string =>
  * entry is in. A word is Wiktionary's when an entry has its headword, vowels
  * and all, and its kind of part of speech: spelled without vowels, `مدرسة`
  * "school" and `مدرسة` "teacher" are two. That entry gets the forms it lacks
- * (a page without a table, a broken plural); any other word is added.
+ * (a page without a table, a broken plural); any other word is added. A word
+ * the grammar file has a line for only says how common the line is, whatever
+ * its part of speech here (`بَعْد` "after" is a noun).
  */
 export const addCamelMorph = (
   store: EntryStore,
@@ -50,11 +52,34 @@ export const addCamelMorph = (
     if (same === undefined) known.set(key, [{ id, pos }]);
     else same.push({ id, pos });
   }
+  const lines = new Map<string, Array<number>>();
+  for (const { id, lemma } of sqlite
+    .query<{ id: number; lemma: string }, [string]>(
+      "SELECT id, lemma FROM entries WHERE source_pos = ?",
+    )
+    .all(GRAMMAR_SOURCE_POS)) {
+    const key = vowelKey(lemma);
+    const same = lines.get(key);
+    if (same === undefined) lines.set(key, [id]);
+    else same.push(id);
+  }
+  // A listed word's other entries (`أَنّ` "moaning" beside `أَنَّ` "that") have
+  // only the share a word of their own gives them.
+  for (const [key, same] of known) {
+    if (!lines.has(key.slice(key.indexOf("\t") + 1))) continue;
+    for (const { id } of same) shares.set(id, 0);
+  }
   const before = counts.entries;
   sqlite.transaction(() => {
     const added = new Map<string, number>();
     for (const word of words) {
       const share = word.logShare === undefined ? 0 : Math.exp(word.logShare);
+      const line = lines.get(vowelKey(word.lemma));
+      if (line !== undefined && word.pos !== "VERB") {
+        for (const id of line) addShare(shares, id, share);
+        continue;
+      }
+      if (word.grammar === true) continue;
       const key = `${kindOf(word.pos)}\t${vowelKey(word.lemma)}`;
       const same = known.get(key) ?? [];
       const exact = same.filter(({ pos }) => pos === word.pos);
