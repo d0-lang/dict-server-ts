@@ -375,15 +375,14 @@ export const copyDerivedMeanings = ({
       return follow(linkTargets.all(word).map((row) => row.lemma));
     }
     const samePos = all.filter((e) => e.source_pos === sourcePos);
-    // A grammar line says what a word does, not what it means: its text is
-    // no meaning of the noun made from a verb spelled alike.
-    const others = all.filter(
-      (e) => e.source_pos !== sourcePos && e.source_pos !== GRAMMAR_SOURCE_POS,
-    );
-    const otherPos =
-      others.length > 0
-        ? others
-        : all.filter((e) => e.source_pos !== sourcePos);
+    // The grammar line of a word spelled alike says what it does, which is no
+    // meaning of a noun made from a verb (`يَتْم` "to orphan", beside `يَتِمُّ`).
+    const elsewhere = all.filter((e) => e.source_pos !== sourcePos);
+    const others =
+      of !== undefined && isMadeFromGloss(of.gloss)
+        ? elsewhere.filter((e) => e.source_pos !== GRAMMAR_SOURCE_POS)
+        : [];
+    const otherPos = others.length > 0 ? others : elsewhere;
     const links = [...samePos, ...otherPos].map((entry) => linkOf(entry.id));
     for (const group of [samePos, otherPos]) {
       const from: Array<number> = [];

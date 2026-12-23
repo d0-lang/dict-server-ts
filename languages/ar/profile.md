@@ -2,9 +2,9 @@
 
 Tier: **Model only**. Nobody who reads Arabic has checked it: the developer (a model) wrote the settings and the grammar file, a second model proofread the grammar file without seeing the reasons, and two treebanks people annotated check the lookups with no model involved.
 
-Gates (tier 1): TODO.
+Gates (tier 1, 2026-12-23), on a sample nobody had read: 98.0% of common grammar words, 99.4% of common content words, 93.0% of random words. The judge is a model (Haiku); a stronger one (Opus) gave the same verdict on 291 of 300 earlier items, and was no stricter. Fixing only what one sample shows misleads: the first passed with 98.3% of grammar words when an unread one gave 96.6%.
 
-Treebanks (`apps/server/eval/treebank-bench.ts`, the entry a lookup opens on is the annotated lemma): TODO. PUD is the honest figure: Camel Morph's shares probably come from news text that PADT shares. About a third of the content misses are not misses: the treebank files `بالنسبة` and `الآن` under a noun, the grammar file under what they mean.
+Treebanks (`apps/server/eval/treebank-bench.ts`, the entry a lookup opens on is the annotated lemma): PUD 91.9% of content words and 99.4% of grammar words, PADT test 94.7% and 99.5%. PUD is the honest figure: Camel Morph's shares probably come from news text that PADT shares. About a third of the content misses are not misses: the treebank files `بالنسبة` and `الآن` under a noun and China under `صين`, the grammar file under what they mean.
 
 Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,000 words, short of the 30,000 target) is videos with subtitles people wrote: most Arabic video is in a dialect, and those were left out.
 
@@ -35,11 +35,15 @@ Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,
 - A word listed as written is read whole: `لأن`, `كذلك`, `بالنسبة`. Don't list one that is also a common word with something written on.
 - A listed word takes endings, and the longest wins: `لأنه` is `لأن` and `ه`.
 - One letter and a pronoun (`له`, `بها`) are lines of their own: one letter is too little to find a word by.
+- A noun, verb, adjective or name line without `+` always opens first: list one only where the spelling is mostly that word (`الْمَغْرِب` "Morocco", not "sunset"). `+` lines leave the order alone.
+- Two words of a phrase spelled alike share a line: `إلى أن` is "that" and "until". Say both, or the wrong one opens first.
 - `لٰكِنَّ` is PART, not CCONJ, because it takes endings and the CCONJ words don't.
 
 ## Known limits
 
 - The second reading is often the right one where two words are equally common.
 - Names: few have entries, and those that are also words open on the word.
+- A passive reads as its active, `يعرف` "is known" as "to know", though the vowels tell them apart where written.
+- A participle with an entry can open on its verb (`قائلا` "saying" on "to say"); not after `ال`.
 - A dual or plural Camel Morph adds has no label.
 - Wiktionary's oldest meanings can come first (`مِثَال` "resemblance").
