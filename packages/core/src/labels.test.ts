@@ -8,7 +8,11 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CONSTRUCTION_LABEL, readConstructions } from "./constructions.ts";
+import {
+  CONSTRUCTION_LABEL,
+  NEGATIVE_LABEL,
+  readConstructions,
+} from "./constructions.ts";
 import { FEATURE_LABELS } from "./features.ts";
 import {
   explainFormLabel,
@@ -53,6 +57,9 @@ describe("label explanations", () => {
           : [language.context.impersonal.label]),
         // And to a construction card's entry.
         ...(readConstructions(code) !== undefined ? [CONSTRUCTION_LABEL] : []),
+        ...(language.context.constructionNegation.length > 0
+          ? [NEGATIVE_LABEL]
+          : []),
       ]);
       const labels = readLabels(language);
       // A language's own spellings of feature labels (`-ot`).

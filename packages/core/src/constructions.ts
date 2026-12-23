@@ -33,6 +33,9 @@ export const CONSTRUCTION_SOURCE_POS = "construction";
 /** The label a lookup puts on a card's entry, explained in the language's `labels.toml`. */
 export const CONSTRUCTION_LABEL = "construction";
 
+/** The label of a card whose verb is negated in the sentence. */
+export const NEGATIVE_LABEL = "negative";
+
 const Text = Schema.String.check(Schema.isMinLength(1));
 const Words = Schema.Array(Text).check(Schema.isMinLength(1));
 

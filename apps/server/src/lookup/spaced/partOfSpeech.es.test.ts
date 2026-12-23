@@ -18,3 +18,60 @@ describe("a participle", () => {
     assert.strictEqual(first("El bar cerrado."), "cerrado");
   });
 });
+
+describe("a verb that opens its clause", () => {
+  const who = (form: string, label: string) => ({ [form]: `=${label}` });
+  const work = dictionary([
+    ["trabajo", "NOUN", [], ["work"]],
+    [
+      "trabajar",
+      "VERB",
+      ["trabajo"],
+      ["to work"],
+      "",
+      undefined,
+      undefined,
+      who("trabajo", "who: I"),
+    ],
+    ["baño", "NOUN", [], ["bath"]],
+    [
+      "bañar",
+      "VERB",
+      ["baño"],
+      ["to bathe"],
+      "",
+      undefined,
+      undefined,
+      who("baño", "who: I"),
+    ],
+    ["en", "ADP", [], ["in"]],
+    ["al", "ADP", [], ["to the"]],
+    ["de", "ADP", [], ["of"]],
+    ["y", "CCONJ", [], ["and"]],
+    ["mi", "DET", [], ["my"]],
+    ["ser", "AUX", ["son", "es"], ["to be"]],
+    ["perro", "NOUN", [], ["dog"]],
+    ["mujer", "NOUN", ["mujeres"], ["woman"]],
+    ["familia", "NOUN", [], ["family"]],
+    ["importante", "ADJ", ["importantes"], ["important"]],
+  ]);
+  const first = (word: string, context: string) =>
+    lemmas(work, "es_en", word, context)[0];
+
+  it("is read as one, with its subject unsaid", () => {
+    assert.strictEqual(first("Trabajo", "Trabajo en un banco."), "trabajar");
+    assert.strictEqual(first("Baño", "Baño al perro."), "bañar");
+  });
+
+  it("stays a noun with a verb after it, an article before it, or its own `de`", () => {
+    assert.strictEqual(
+      first("Trabajo", "Trabajo y familia son importantes."),
+      "trabajo",
+    );
+    assert.strictEqual(
+      first("trabajo", "Mi trabajo es importante."),
+      "trabajo",
+    );
+    assert.strictEqual(first("Baño", "Baño de mujeres."), "baño");
+  });
+});

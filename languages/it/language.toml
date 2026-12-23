@@ -135,11 +135,15 @@ compound = { tags = ["participle", "past"], before = [
 # The tagger (partOfSpeech.model) reads what the lists below can't.
 partOfSpeech = true
 perfectAuxiliary = "avere"
+# A sentence may open with its verb, the subject unsaid.
+constructionNegation = ["non"]
+openingVerb = { label = "who: I", notBefore = ["di", "d'", "del", "dello", "della", "dell'", "dei", "degli", "delle", "che"] }
 # Idioms opening on an object pronoun: in a sentence it mostly means what it
 # says. And phrases that mean what they say before their set sense: the second
 # floor, "that there is", "what is it called".
 phrasesAfterWord = [
   "lo ", "la ", "li ", "le ", "secondo piano", "che c'è", "come si chiama",
+  "hai capito", "a lei",
 ]
 # After these verbs a pronoun may be the infinitive's (mi posso alzare, si
 # può fare, ti vado a prendere), so a reflexive's form with it is no match
@@ -215,7 +219,7 @@ pos = []
 pos = ["verb"]
 joined = true
 prefix = "who: "
-onCards = ["I", "you", "we", "you all"]
+onCards = ["I", "you", "we", "you all", "I/they"]
 rather = ["subjunctive"]
 skip = ["imperative"]
 tags = { "first-person singular" = "I", "second-person singular" = "you", "third-person singular" = "he/she", "first-person plural" = "we", "second-person plural" = "you all", "third-person plural" = "they" }

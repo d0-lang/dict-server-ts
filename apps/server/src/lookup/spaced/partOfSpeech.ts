@@ -1,4 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import { parseReadings } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import {
@@ -170,6 +171,55 @@ const standsAlone = (
 /** How far ahead a part of speech must be of the first entry's to pass it. */
 const LEAD = 3 * WEIGHT_SCALE;
 
+/**
+ * What a verb that opens its clause gets on top of the tagger's score: before
+ * an article or a pronoun, and as the speaker's form before a preposition or
+ * an adverb. Checked on the Spanish and Italian treebanks and on real text
+ * (2026-12-23): the nouns it takes are mostly headlines (`Vuelo a Leeds`).
+ */
+const OPENING_BEFORE_OBJECT = 33 * WEIGHT_SCALE;
+const OPENING_BY_SPEAKER = 22 * WEIGHT_SCALE;
+
+/**
+ * How much surer it is than the tagger that the word is a verb, because its
+ * clause opens with it and has no other (`context.openingVerb`): `Trabajo en
+ * casa`, `Gioco a calcio`, not `Trabajo y familia son importantes`.
+ */
+const openingVerbLead = (
+  s: Sentence,
+  pieces: ReadonlyArray<TaggedPiece>,
+  at: number,
+  entries: ReadonlyArray<LookupEntry>,
+): number => {
+  const opening = s.language.context.openingVerb;
+  const next = pieces[at + 1];
+  if (
+    opening === undefined ||
+    next === undefined ||
+    !pieces.slice(0, at).every(isBreak) ||
+    opening.notBefore.includes(next.key)
+  ) {
+    return 0;
+  }
+  const verbs = entries.filter((entry) => kindOf(entry.pos) === "VERB");
+  // a form with a person (`who: I`), not `partido`
+  const person = opening.label.slice(0, opening.label.indexOf(":") + 1);
+  const by = (start: string) =>
+    verbs.some((entry) =>
+      parseReadings(entry.formGrammar, new Set()).some(({ label }) =>
+        label?.startsWith(start),
+      ),
+    );
+  if (!by(person)) return 0;
+  for (const piece of pieces.slice(at + 1)) {
+    if (isBreak(piece) || piece.tag === "SCONJ") break;
+    if (piece.tag === "VERB" || piece.tag === "AUX") return 0;
+  }
+  if (next.tag === "DET" || next.tag === "PRON") return OPENING_BEFORE_OBJECT;
+  if (next.tag !== "ADP" && next.tag !== "ADV") return 0;
+  return by(opening.label) ? OPENING_BY_SPEAKER : LEAD;
+};
+
 /** The clicked word's pieces in the sentence: the host, for an elided word and its host (`homme` of `l'homme`). */
 export const clickedPieces = (
   s: Sentence,
@@ -194,6 +244,8 @@ export const clickedPieces = (
  * without a sentence is by how common a word is. A name never comes first so
  * (capitals say that), and an entry of several words (`se lever` for `lève`)
  * keeps its place, as in `orderByNeighbours`. An archaic word stays last.
+ *
+ * A verb that opens its clause needs less (`openingVerbLead`).
  *
  * What a pronoun or an auxiliary before the word says (`hint`) is surer than
  * the tagger: `yo como pan` stays a verb, and `elle est déjà partie` a verb or
@@ -240,12 +292,15 @@ export const orderByPartOfSpeech = (
       const participle = participleKind(s, pieces, i, tags);
       if (participle !== undefined) return participle;
     }
+    const lead = kinds.includes("VERB")
+      ? openingVerbLead(s, pieces, i, own.entries)
+      : 0;
     const score = (kind: string) =>
       tags.reduce(
         (best, tag, t) =>
           kindOf(tag) === kind ? Math.max(best, piece.scores[t]!) : best,
         -Infinity,
-      );
+      ) + (kind === "VERB" ? lead : 0);
     const best = kinds.reduce((a, b) => (score(b) > score(a) ? b : a));
     return best === "PROPN" ||
       // `Un grand merci`: the interjection says it better than "mercy".

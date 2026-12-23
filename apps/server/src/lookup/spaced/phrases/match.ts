@@ -414,13 +414,20 @@ const isImpersonalPronoun = (m: Matcher, i: number): boolean => {
   );
 };
 
+/** The words from `start` to `end` are a preposition and its one noun (`nel messaggio`), so no subject. */
+const isPlacePhrase = (m: Matcher, start: number, end: number): boolean =>
+  m.info(m.tokens[start]!.key).preposition &&
+  m.tokens.slice(start, end).filter(({ key }) => m.info(key).content).length ===
+    1;
+
 /**
  * With `impersonal`, a verb phrase opening with its pronoun, in a row and
  * followed by a marker, with no subject or content word right before it:
  * `se dice que` "it is said that", `si ritiene che`, not `decirse`,
  * `ritenersi`. A content word there may be the subject (`Juan se acuerda
- * que`), and so may a listed pronoun anywhere before it in its part of the
- * clause (`ella se acuerda que`, `ella ya se acuerda que`).
+ * que`), unless it is a preposition's that opens the part (`nel messaggio si
+ * dice che`), and so may a listed pronoun anywhere before it in its part of
+ * the clause (`ella se acuerda que`, `ella ya se acuerda que`).
  */
 const impersonalUse = (
   m: Matcher,
@@ -448,8 +455,13 @@ const impersonalUse = (
     return false;
   }
   if (m.tokens[first]!.breakBefore || first === 0) return true;
-  if (m.info(m.tokens[first - 1]!.key).content) return false;
   const [start] = partOf(m.tokens, m.conjunctions, first);
+  if (
+    m.info(m.tokens[first - 1]!.key).content &&
+    !isPlacePhrase(m, start, first)
+  ) {
+    return false;
+  }
   for (let i = start; i < first; i++) {
     if (rule.subjects.has(m.tokens[i]!.key)) return false;
   }

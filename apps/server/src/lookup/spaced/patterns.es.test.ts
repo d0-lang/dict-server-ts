@@ -25,6 +25,28 @@ describe("Spanish constructions", () => {
     assert.deepStrictEqual(labels("va", "Hoy va a comer."), ["construction"]);
   });
 
+  it("cover the negation before their verb, and say so", () => {
+    const [first] = lookupWord(
+      spanishCards,
+      languageOf("es_en"),
+      "voy",
+      "No voy a comer.",
+    ).entries;
+    assert.strictEqual(first?.lemma, "ir a + verb");
+    assert.deepStrictEqual(first?.labels, [
+      "construction",
+      "negative",
+      "who: I",
+    ]);
+    assert.deepStrictEqual(first?.match, ["No voy a comer"]);
+    // a pause: "No, I'm going to eat."
+    assert.deepStrictEqual(
+      lookupWord(spanishCards, languageOf("es_en"), "voy", "No, voy a comer.")
+        .entries[0]?.labels,
+      ["construction", "who: I"],
+    );
+  });
+
   it("stand after the verb inside a verb and pronoun in one word", () => {
     const { entries, segments } = lookupWord(
       spanishCards,

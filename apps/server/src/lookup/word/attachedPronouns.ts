@@ -135,7 +135,22 @@ const withReflexive = (
                 : { ...entry, formGrammar: plain[0]!.formGrammar },
             );
         });
-  return sure ? [...reflexives, ...plain] : [...plain, ...reflexives];
+  // Nothing else says who does it: `meterme` is meterse, by "I".
+  const who = own.find(
+    (label) =>
+      label !== "*" && !settled && !labels.has(label) && label.includes(": "),
+  );
+  const labelled =
+    who === undefined
+      ? reflexives
+      : reflexives.map((entry) => ({
+          ...entry,
+          formGrammar: [
+            `=${who}`,
+            ...(entry.formGrammar === undefined ? [] : [entry.formGrammar]),
+          ].join(", "),
+        }));
+  return sure ? [...labelled, ...plain] : [...plain, ...labelled];
 };
 
 /**

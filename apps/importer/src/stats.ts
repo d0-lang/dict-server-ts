@@ -55,6 +55,8 @@ export type ImportStats = {
   readonly grammarUnmatched: number;
   /** Wiktionary grammar-word `forms` rows those entries replaced. */
   readonly grammarReplaced: number;
+  /** Lines of `languages/<lang>/firstSenses.tsv` whose sense the dump doesn't have. */
+  readonly firstSensesUnmatched: number;
   /** Reflexive verbs spelled from a verb's table (`reflexiveSuffix`: `sākties`). */
   readonly suffixReflexives: number;
   /** Words spelled from another by a rule (`derivedWords`: `runāšana`, `zupiņa`). */

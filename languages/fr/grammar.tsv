@@ -126,7 +126,7 @@ de	DET	any, some, after a negation: no bread (pas de pain)
 à	ADP	to, at, in: in Paris (à Paris) | to, before a verb: to start to (commencer à), something to read (quelque chose à lire) | with, a feature or a flavour: the girl with blue eyes (la fille aux yeux bleus) | for, what it's for: a washing machine (une machine à laver) | by, how: on foot (à pied) | away, how far: two hours away (à deux heures d'ici)
 à la	ADP	à and la: to the, at the, in the: at the beach (à la plage) → à | with, a feature or a flavour: a cream sauce (une sauce à la crème) | in the style of: Greek-style (à la grecque)
 être à	VERB+	to belong to: it's mine (c'est à moi) | to be at, in, or some way away: it's two hours from here (c'est à deux heures d'ici)
-en	ADP	in, into: in France (en France), in 2020 (en 2020) | by, a way of travelling: by car (en voiture) | made of: wooden (en bois) | while, by doing it: while walking (en marchant)
+en	ADP	in, to: in France, to France (en France), in 2020 (en 2020) | by, a way of travelling: by car (en voiture) | made of: wooden (en bois) | while, by doing it: while walking (en marchant)
 en	PRON	of it, of them, some: I have two of them (j'en ai deux) | from there: I come from there (j'en viens)
 dès	ADP	from, as early as: from 1990 on (dès 1990) | dès que: as soon as
 pour	ADP	for: a present for you (un cadeau pour toi) | to, in order to: to see better (pour mieux voir) | for, how long it's planned to last: for a year (pour un an) | in favour: for or against (pour ou contre) | as: to have as a goal (avoir pour but) | because of: known for (connu pour)
@@ -412,3 +412,17 @@ n'est-ce pas	X	isn't it?, right?, at the end of a question: it's pretty, isn't i
 un petit peu	ADV	a little bit: I speak a little bit of French (je parle un petit peu français)
 il faut	VERB	one must, you have to: we have to leave (il faut partir) | it takes, you need: it takes time (il faut du temps)
 se dire	VERB+	to think, to tell oneself: I thought, why not (je me suis dit, pourquoi pas)
+
+## What readers without the language misread (2026-12-23).
+tirer la chasse	VERB	to flush the toilet
+à la place de	ADP	instead of: instead of meat (à la place de la viande) | at the square of: at the village square (à la place du village)
+mème/meme	NOUN	meme: a funny picture or joke passed around online
+to-do list	NOUN	to-do list: things to do, written down
+courses	NOUN	shopping, groceries: she does the shopping (elle fait les courses) | form of course: races → course
+devoirs	NOUN	homework | form of devoir: duties → devoir
+fonds	NOUN	fund, funds: money set aside | form of fond: bottoms, backs → fond
+environs	NOUN	surroundings, the area around
+urgences	NOUN	emergency room: at the hospital (aux urgences) | form of urgence: emergencies → urgence
+lessive	NOUN+	washing powder, laundry detergent | the washing, laundry: to do the washing (faire la lessive)
+gâteau	NOUN+	cake: a birthday cake (un gâteau d'anniversaire)
+fantastique	ADJ+	fantastic, wonderful

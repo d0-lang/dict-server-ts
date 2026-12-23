@@ -1,0 +1,147 @@
+# The sense a word opens on where Wiktionary's first one, often the oldest or
+# the rarest, isn't what a reader of French meets. One line per word: word <TAB>
+# part of speech <TAB> how the sense starts on Wiktionary. The others keep
+# their order after it. From the 4000 commonest words with several senses
+# (2026-12-23). A word with a `+` line in grammar.tsv has no line here.
+# See apps/importer/src/firstSenses.ts.
+abruti	ADJ	moronic, idiotic
+accord	NOUN	agreement
+affreux	ADJ	terrible, rubbish, awful
+aise	NOUN	ease, facility, absence of effort
+amant	NOUN	lover (participant in an extramarital or
+amoureux	ADJ	in love
+arrière	ADV	rear, behind, hinter-
+arrêté	NOUN	order (ruling by an official imposing certain
+atteindre	VERB	to reach
+attraper	VERB	to catch (e.g. a ball)
+baise	NOUN	fuck, fucking (sexual intercourse)
+balle	NOUN	ball
+billet	NOUN	ticket
+blague	NOUN	joke
+boisson	NOUN	drink (consumable liquid)
+bonheur	NOUN	happiness
+bordel	NOUN	bloody mess (UK), goddamn mess (US)
+carrière	NOUN	career
+carrément	ADV	really, completely
+cassette	NOUN	cassette tape
+caution	NOUN	deposit
+cependant	ADV	however, nevertheless, yet, notwithstanding
+certes	ADV	admittedly, granted, fair enough
+changer	VERB	to change
+chauffeur	NOUN	driver
+chimique	ADJ	chemical (obtained by means of chemistry;
+client	NOUN	customer (one who purchases or receives a
+coin	NOUN	corner
+collège	NOUN	junior high school
+commissariat	NOUN	police station
+commission	NOUN	errand, especially to buy usual supplies
+con	NOUN	arsehole, asshole, fucktard, cunt, retard
+copie	NOUN	copy
+costume	NOUN	a suit worn by a man
+couché	ADJ	lying
+crétin	NOUN	cretin (moron; idiot etc.)
+discuter	VERB	to discuss
+disparu	NOUN	dead
+donne	NOUN	predicament; situation which one is dealt
+dose	NOUN	dose
+dossier	NOUN	folder
+droite	NOUN	right, right-hand side
+délire	NOUN	crazy stuff, absurdity, nonsense
+désolé	ADJ	sorry; apologetic
+emmener	VERB	to take (someone) along somewhere, to take
+erreur	NOUN	mistake (an action taken in such condition
+escalier	NOUN	staircase
+esprit	NOUN	mind (in the wide sense)
+essence	NOUN	petrol, gasoline
+excité	ADJ	excited
+ferme	NOUN	farm
+filer	VERB	to leave, to get going, to scram, to slip
+forme	NOUN	shape (physical appearance)
+formidable	ADJ	fantastic, tremendous
+foutre	VERB	to put on/in (quickly), to shove, to stick,
+foyer	NOUN	home, domicile
+fête	NOUN	party
+gamin	NOUN	kid
+grenade	NOUN	grenade
+gueule	NOUN	mouth
+génial	ADJ	great, fantastic, awesome
+humeur	NOUN	mental state, either temperamental or as
+hôtel	NOUN	hotel (modern sense)
+impliquer	VERB	to involve
+industrie	NOUN	an industry, productive enterprise(s)
+informatique	NOUN	ICT (information and communications technology)
+instrument	NOUN	ellipsis of instrument de musique (“musical
+lame	NOUN	blade
+lot	NOUN	batch (of goods for sale)
+légal	ADJ	legal, lawful, licit: in accordance with the law
+légiste	NOUN	coroner
+mac	NOUN	clipping of Macintosh: Macintosh
+major	NOUN	major (field officer rank)
+mal	NOUN	pain
+marque	NOUN	brand (of a company)
+maîtresse	NOUN	female teacher (in a primary school)
+menu	NOUN	menu; a set meal on a menu
+merci	NOUN	thanks, an expression of gratitude, the word
+merde	NOUN	shit (something undesirable or unwanted)
+mieux	ADV	comparative degree of bien; better
+militaire	NOUN	a soldier
+mortel	ADJ	deadly
+moyen	ADJ	average
+méchant	ADJ	mean, unkind
+navette	NOUN	shuttle (land vehicle)
+navré	ADJ	deeply or very sorry; distressed
+nerveux	ADJ	nervous, anxious
+noir	NOUN	dark; darkness
+normalement	ADV	normally
+opportunité	NOUN	a favourable occasion, an opportunity
+panne	NOUN	breakdown (state of no longer functioning)
+pareil	ADJ	like, alike, same
+parier	VERB	to bet (make a guess about the outcome of
+passion	NOUN	passion, enthusiasm
+pathétique	ADJ	pathetic, contemptible
+pire	ADJ	comparative degree of mauvais: worse
+plat	NOUN	dish or course (e.g. served in a restaurant)
+plein	ADV	a lot, lots of, many
+pose	NOUN	pose (posture, way of presenting oneself)
+pratiquement	ADV	practically, almost
+procureur	NOUN	attorney, prosecutor
+propos	NOUN	remark
+question	NOUN	question (sentence, phrase or word which
+rapport	NOUN	relationship
+remarquer	VERB	to notice
+rendez-vous	NOUN	appointment
+retrait	NOUN	withdrawal
+revenu	NOUN	income
+réfléchi	ADJ	thoughtful
+réfléchir	VERB	to ponder, to reflect
+réveil	NOUN	alarm clock
+révolution	NOUN	revolution (political event)
+salle	NOUN	room (in a house)
+salope	ADJ	mean, unkind
+salope	NOUN	bitch (mean woman)
+saloperie	NOUN	trash
+secteur	NOUN	area, vicinity
+site	NOUN	website
+société	NOUN	society
+sou	NOUN	money; cash
+stade	NOUN	stadium (sports arena)
+suite	NOUN	next step, next steps, that which follows,
+suivi	NOUN	follow-up
+taille	NOUN	size
+talent	NOUN	a talent, a gift, a knack
+terriblement	ADV	much; a lot
+test	NOUN	a test, a tryout, a review
+tireur	NOUN	shooter
+trafic	NOUN	traffic (people, vehicles)
+trahison	NOUN	betrayal
+traité	NOUN	treaty (between states); an agreement (between
+truc	NOUN	thingamajig, thingy, thing
+uniquement	ADV	only; exclusively; solely
+vide	NOUN	emptiness
+voiture	NOUN	car (motorized vehicle)
+voyou	NOUN	thug, yob, hooligan
+vœu	NOUN	wish
+également	ADV	too; also
+élève	NOUN	schoolchild, pupil, student
+émission	NOUN	programme, show
+époque	NOUN	time (time period)

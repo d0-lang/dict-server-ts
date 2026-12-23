@@ -280,6 +280,28 @@ export const Context = doc(
         'With `partOfSpeech`: the auxiliary of the perfect (French `avoir`). A participle after a form of it is the verb (`j\'ai travaillé`); elsewhere an adjective the word also is stays first (`la porte est ouverte`: "open").',
       ),
     ),
+    constructionNegation: orDefault(
+      doc(
+        strings,
+        "Negations that stand right before a construction card's verb: the card covers one too and is labelled `negative` (`no voy a comer`: `ir a + verb`). Not French `ne`, which has cards of its own (`ne … que`).",
+      ),
+      [],
+    ),
+    openingVerb: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          label: doc(
+            Schema.String,
+            "The label of a form by the speaker (`who: I`), from `formGrammar.tagged`.",
+          ),
+          notBefore: doc(
+            strings,
+            "Words that keep it a noun: the preposition of what a thing is of (`Juego de mesa`).",
+          ),
+        }),
+        "With `partOfSpeech`, in a language that leaves the subject unsaid: a sentence may open with its verb, which the tagger, learned from newspapers, often takes for a noun (`Trabajo en casa`, `Gioco a calcio`). A clause with no other verb that opens with a word that can be either, before an article or a pronoun, or in the speaker's form before a preposition or an adverb, opens on the verb.",
+      ),
+    ),
     phrasesAfterWord: orDefault(
       doc(
         strings,

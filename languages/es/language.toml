@@ -97,6 +97,9 @@ alsoReplacing = [["sθ", "s"], ["θ", "s"]]
 # The tagger (partOfSpeech.model) reads what the lists below can't.
 partOfSpeech = true
 perfectAuxiliary = "haber"
+# A sentence may open with its verb, the subject unsaid.
+constructionNegation = ["no"]
+openingVerb = { label = "who: I", notBefore = ["de", "del", "que"] }
 # Idioms opening on an object pronoun: in a sentence it mostly means what it
 # says. And nouns and sentences that mean what they say before their slang
 # sense: milk, "and that".

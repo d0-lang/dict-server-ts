@@ -1,0 +1,131 @@
+# The sense a word opens on where Wiktionary's first one, often the oldest or
+# the rarest, isn't what a reader of Italian meets. One line per word: word <TAB>
+# part of speech <TAB> how the sense starts on Wiktionary. The others keep
+# their order after it. From the 4000 commonest words with several senses
+# (2026-12-23). A word with a `+` line in grammar.tsv has no line here.
+# See apps/importer/src/firstSenses.ts.
+accento	NOUN	accent (way of speaking)
+affamato	ADJ	hungry
+arrabbiato	ADJ	mad, angry (of a person)
+aspetto	NOUN	appearance, look
+assassino	NOUN	murderer
+assegno	NOUN	cheque/check, draft
+assicurazione	NOUN	insurance
+assunto	ADJ	employed, engaged
+avere	NOUN	belongings
+banda	NOUN	band (in all senses)
+base	NOUN	basis
+cambiare	VERB	to change
+capace	ADJ	able, capable, clever
+casino	NOUN	mess
+cassetta	NOUN	box, (small) case
+cavaliere	NOUN	a knight
+cazzone	NOUN	stupid person
+cervello	NOUN	brain
+civile	NOUN	civilian
+clinica	NOUN	clinic
+coglione	NOUN	idiot, fool, dipshit, dumbfuck
+complimento	NOUN	compliment
+comune	NOUN	comune, municipality
+concorso	NOUN	competition, contest
+continuo	NOUN	a prolonged series
+convinto	ADJ	convinced, persuaded
+costa	NOUN	coast, shoreline
+cucciolo	NOUN	pup, puppy
+custodia	NOUN	case (box)
+destro	ADJ	right, right-hand
+dire	VERB	to say, tell, utter; to talk about, discuss
+diritto	NOUN	right (legal or moral entitlement)
+dispiacere	VERB	to regret
+divertire	VERB	to amuse, to entertain
+dolce	NOUN	dessert
+droga	NOUN	drug
+dunque	ADV	hence, therefore, thus
+fallito	ADJ	unsuccessful
+fallito	NOUN	failure (person)
+fantastico	ADJ	fantastic, wonderful, great, terrific
+fico	NOUN	fig (fresh fruit and tree)
+fidare	VERB	to have faith (in something or someone)
+fiero	ADJ	proud
+forte	NOUN	a strength or talent
+geniale	ADJ	brilliant, inspired
+gentile	ADJ	kind, courteous
+giovane	NOUN	a young man or woman
+grato	ADJ	grateful
+imbarazzo	NOUN	embarrassment, awkwardness
+impegnato	ADJ	busy, occupied
+impianto	NOUN	installation, works, system, equipment, fixture
+impiegato	NOUN	employee, (plural) staff, personnel
+influenza	NOUN	influenza, flu
+insalata	NOUN	salad
+insieme	NOUN	whole, ensemble, group
+introduzione	NOUN	introduction
+killer	NOUN	murderer, assassin
+legato	ADJ	linked, connected, tied
+lettere	NOUN	letters, literature
+magari	ADV	maybe, perhaps
+miglio	NOUN	the international mile and other "mile" unit
+mister	NOUN	coach (trainer)
+mortale	ADJ	mortal, fatal, lethal, deadly, deathly (causing
+niente	ADV	nothing, anything
+obiettivo	NOUN	goal
+opportunità	NOUN	opportunity, chance, occasion, scope
+ospite	ADJ	visiting
+ospite	NOUN	guest
+ottimo	NOUN	excellent, top marks
+padrona	NOUN	owner
+palazzo	NOUN	a palatial urban building, a palazzo
+palco	NOUN	stage
+pallottola	NOUN	bullet, lead
+parcheggio	NOUN	car park, parking lot, parking space
+particolare	ADJ	singular, unusual, particular, special, distinctive
+passo	NOUN	step
+pasta	NOUN	pasta, noodles
+patatina	NOUN	crisp
+pazzesco	ADJ	great, fantastic, terrific, fabulous
+piano	ADJ	flat, level
+piano	NOUN	floor, storey
+porca	NOUN	sow
+porta	NOUN	door
+portato	ADJ	prone, given, inclined, that has a bent (to)
+possibile	NOUN	everything possible
+presente	NOUN	present (the current moment)
+preso	ADJ	taken, occupied (of thing)
+presto	ADJ	fast; quick; nimble
+proiettile	NOUN	bullet
+protocollo	NOUN	protocol
+quarto	NOUN	quarter, fourth
+radio	NOUN	radio
+riuscito	ADJ	successful
+serva	NOUN	servant, maid
+signora	NOUN	a title of address for women; madam (ladies
+signore	NOUN	used to address a man: sir
+sinistro	NOUN	left, left-hander
+sola	NOUN	the only one, the only woman
+soldo	NOUN	money
+sopra	ADV	on top
+sospeso	ADJ	suspended, discontinued, postponed, deferred,
+spaziale	ADJ	space
+spazzatura	NOUN	rubbish
+squadra	NOUN	team, squad, group, side
+stazione	NOUN	station (stopping place for ground transportation)
+stronza	NOUN	bitch, spiteful woman
+stronzo	NOUN	asshole, shit, son of a bitch, a generally
+succedere	VERB	to happen, to occur, to take place
+superato	ADJ	outmoded
+supporto	NOUN	support
+talento	NOUN	talent (marked natural ability or skill)
+targa	NOUN	number plate/license plate
+telecamera	NOUN	camera (for taking moving pictures)
+telefilm	NOUN	television series; television serial
+tentato	ADJ	tempted
+tipa	NOUN	girlfriend, girl
+troia	NOUN	slut
+tè	NOUN	tea (drink made from infused tea leaves)
+ufficio	NOUN	office
+uguale	NOUN	same thing
+umore	NOUN	mood, humour/humor
+università	NOUN	university
+usato	ADJ	used, worn
+vasca	NOUN	bath, bathtub, tub
+voto	NOUN	vote, ballot

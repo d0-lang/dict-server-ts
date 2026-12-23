@@ -30,7 +30,7 @@ i	DET	the, for masculine plural nouns: the books (i libri)
 gli	DET	the, for masculine plural nouns starting with a vowel or the lo sounds: the friends (gli amici)
 gli	PRON	to him, to it: I told him (gli ho detto) | to them, in speech	lui: dat
 glie	PRON	to him, to her, to you politely: gli or le, written onto lo, la, ne: I give it to him (glielo do) → gli
-le	DET	the, for feminine plural nouns
+le	DET	the, before a feminine plural noun: the houses (le case)
 le	PRON	to her, to you politely: I told her (le ho detto) | them, for women or feminine nouns: I see them (le vedo)	lei: dat
 l'	DET	the: il, lo or la, shortened before a vowel: the year (l'anno), the water (l'acqua) → il, lo, la
 l'	PRON	him, her, it: lo or la, shortened before a vowel: I saw him (l'ho visto) → lo, la
@@ -271,3 +271,20 @@ su tutto	ADV	above all, overall
 # `tratta` is also the feminine participle of trarre, which comes first among
 # the verbs after `si`.
 si tratta di	VERB	it's about, it's a matter of, it is: it's a mistake (si tratta di un errore)
+
+## What readers without the language misread (2026-12-23).
+in direzione di	ADP	towards: towards the sea (in direzione del mare)
+questi	PRON	form of questo: these, these ones: these are new (questi sono nuovi) → questo
+quelli	PRON	form of quello: those, those ones: those are old (quelli sono vecchi) → quello
+serve	VERB	form of servire: is for, is used to: it is for cutting (serve a tagliare) → servire | is needed: I need a pen (mi serve una penna)
+servono	VERB	form of servire: are for, are used to → servire | are needed: I need two eggs (mi servono due uova)
+eccoci	ADV	here we are
+eccomi	ADV	here I am
+eccoti	ADV	here you are
+eccolo	ADV	here he is, here it is, there he is
+eccola	ADV	here she is, here it is, there she is
+eccoli	ADV	here they are, there they are
+eccole	ADV	here they are, there they are, for feminine nouns
+feta	NOUN	feta, the Greek cheese
+il sole/al sole/del sole/dal sole/col sole	NOUN	the sun: in the sun (al sole)
+mani	NOUN	form of mano: hands → mano

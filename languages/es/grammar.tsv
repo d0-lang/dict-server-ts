@@ -24,9 +24,9 @@
 el	DET	the, for a masculine noun; also before a feminine noun starting with a stressed a: the water (el agua)
 la	DET	the, for a feminine noun
 la	PRON	her, it: I see her (la veo)
-los	DET	the, for masculine or mixed plural nouns
+los	DET	the, before a masculine or mixed plural noun: the books (los libros)
 los	PRON	them: I see them (los veo)
-las	DET	the, for feminine plural nouns
+las	DET	the, before a feminine plural noun: the tables (las mesas)
 las	PRON	them, for women or feminine nouns: I see them (las veo)
 lo	DET	the, turning an adjective into a thing: the good thing (lo bueno), what, the thing that (lo que)
 lo	PRON	him, it: I see him (lo veo) | it, so: stands for what was just said: I know (lo sé)
@@ -278,3 +278,14 @@ cm	SYM	centimetre, centimetres
 mm	SYM	millimetre, millimetres
 nm	SYM	nanometre, nanometres
 ml	SYM	millilitre, millilitres
+
+## What readers without the language misread (2026-12-23).
+ponerse	VERB+	to put on, to wear: put on your coat (ponte el abrigo) | to become, to get: he gets nervous (se pone nervioso)
+meterse	VERB+	to get into, to put oneself: to get into bed (meterse en la cama)
+puesto	NOUN+	stall, stand, at a market: a fruit stall (un puesto de fruta) | job, position: a permanent job (un puesto fijo)
+flores	NOUN	form of flor: flowers → flor
+medios	NOUN	means, ways to do something | the media, the press | form of medio: halves → medio
+bienes	NOUN	goods, possessions, property
+papás	NOUN	parents, mum and dad | form of papá: dads → papá
+medias	NOUN	tights, stockings; in Latin America, socks
+huevos pericos	NOUN	scrambled eggs with tomato and onion

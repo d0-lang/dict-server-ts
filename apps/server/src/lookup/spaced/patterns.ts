@@ -1,4 +1,5 @@
 import {
+  NEGATIVE_LABEL,
   MAX_GAP,
   parsePattern,
   type PatternPart,
@@ -98,13 +99,28 @@ const matchFrom = (
   return at;
 };
 
+/** The negation right before the verb at `from`, or before its object pronouns: `no te voy a llamar`. */
+const negationBefore = (
+  s: Sentence,
+  pieces: ReadonlyArray<TaggedPiece>,
+  from: number,
+): number | undefined => {
+  let i = from - 1;
+  while (pieces[i]?.tag === "PRON") i--;
+  const key = pieces[i]?.key;
+  return key !== undefined &&
+    s.language.context.constructionNegation.includes(key)
+    ? i
+    : undefined;
+};
+
 type Found = {
   readonly key: string;
   /** The pieces of its words, and those with its verb. */
   readonly words: ReadonlyArray<number>;
   readonly covered: ReadonlyArray<number>;
-  /** What its own verb says of who does it (`voy a`: `=who: I`). */
-  readonly grammar: string | undefined;
+  /** What its own verb says of who does it (`voy a`: `=who: I`), after `=negative` with a negation before it; or empty. */
+  readonly grammar: string;
   /** How many parts it has, and how far apart the outer ones are. */
   readonly parts: number;
   readonly length: number;
@@ -120,7 +136,8 @@ const isBetter = (a: Found, b: Found): boolean =>
 
 /**
  * The card of the clicked word's construction; the best one when it is in
- * several (`ne … plus que`, not `ne … plus`). The verb a construction takes
+ * several (`ne … plus que`, not `ne … plus`). One whose verb is negated covers
+ * the negation and says so (`no voy a comer`). The verb a construction takes
  * (`está durmiendo`) and one with a word of it written onto it (`n'oublie
  * pas`) were clicked for themselves: the card comes after their entries, and
  * says what they do there. Their own card still comes first (`n'ai` of `je
@@ -154,18 +171,24 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
         at.filter((_, k) => parts[k]!.role === role);
       const words = of("word");
       const covered = [...words, ...of("verb")].sort((a, b) => a - b);
-      if (!covered.some((i) => clicked.has(i))) continue;
       const verb = parts.findIndex((part) => part.lemmas.size > 0);
+      const not = verb === 0 ? negationBefore(s, pieces, from) : undefined;
+      if (not !== undefined) covered.unshift(not);
+      if (!covered.some((i) => clicked.has(i))) continue;
       const found = {
         key,
         words,
         covered,
-        grammar:
+        grammar: [
+          not === undefined ? undefined : `=${NEGATIVE_LABEL}`,
           verb < 0
             ? undefined
             : whoOf(s.db, s.language, pieces[at[verb]!]!.key, (lemma) =>
                 parts[verb]!.lemmas.has(lemma),
               ),
+        ]
+          .filter((one) => one !== undefined)
+          .join(", "),
         parts: parts.length,
         length: at.at(-1)! - at[0]!,
       };
@@ -204,7 +227,7 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
             pieces[i]!.start + pieces[i]!.length,
           ]),
           construction: tokensOf(found.words),
-          ...(found.grammar === undefined ? {} : { grammar: found.grammar }),
+          ...(found.grammar === "" ? {} : { grammar: found.grammar }),
           ...(after ? { after } : {}),
         }));
   return [...hitsOf(best, false), ...hitsOf(beside, true)];

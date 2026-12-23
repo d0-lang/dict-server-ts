@@ -28,6 +28,7 @@ import {
   resolveFormOf,
   resolveRedirectedLinks,
 } from "./passes/links.ts";
+import { putFirstSenses } from "./passes/firstSenses.ts";
 import { replaceNumerals } from "./passes/numerals.ts";
 import {
   restoreHistoricalEntries,
@@ -115,7 +116,12 @@ export const makeWriter = (
   // plain one. (A chain instead takes the weaker value of each flag.) Two as
   // strong that spell the lemma differently (`ihrer` -> `sie`, `Ihrer` ->
   // `Sie`) keep no spelling, so the link reaches every entry of the lemma,
-  // and two that say it is different forms (`sono`: I, they) no grammar.
+  // and two that say it is different forms no grammar, but for two labels of
+  // one set (`who: I` and `who: they` of `sono`), which are joined.
+  const labelStart = (label: string) =>
+    `substr(${label}, 1, nullif(instr(${label}, ': '), 0))`;
+  const labelRest = (label: string) =>
+    `substr(${label}, instr(${label}, ': ') + 2)`;
   const insertPending = sqlite.prepare(
     `INSERT INTO form_of_pending (form, lemma, written, source_pos, pointer, marked, grammar) VALUES (?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT DO UPDATE SET
@@ -129,7 +135,14 @@ export const makeWriter = (
        grammar = CASE WHEN excluded.pointer + excluded.marked < pointer + marked
          THEN excluded.grammar
          WHEN grammar IS NULL THEN excluded.grammar
-         WHEN excluded.grammar IS NULL OR grammar = excluded.grammar THEN grammar END
+         WHEN excluded.grammar IS NULL OR grammar = excluded.grammar THEN grammar
+         WHEN ${labelStart("grammar")} = ${labelStart("excluded.grammar")}
+           AND instr(grammar || excluded.grammar, ', ') = 0
+         THEN CASE
+           WHEN instr('/' || ${labelRest("grammar")} || '/', '/' || ${labelRest("excluded.grammar")} || '/') > 0
+           THEN grammar
+           ELSE grammar || '/' || ${labelRest("excluded.grammar")} END
+         END
      WHERE excluded.pointer + excluded.marked < pointer + marked
        OR (excluded.pointer + excluded.marked = pointer + marked
          AND ((written IS NOT NULL AND written IS NOT excluded.written)
@@ -337,6 +350,8 @@ export const makeWriter = (
     if (rules.wordCompounds === true) {
       writeOldSenses(store, later.outOfUseEntries);
     }
+    // Every other pass is done with the entries' ids.
+    sqlite.transaction(() => putFirstSenses(ctx, files.firstSenses ?? []))();
     sqlite.run("DROP TABLE form_of_pending");
     sqlite.run("DROP TABLE form_of_sounds");
     sqlite.run("DROP VIEW lemma_rows");

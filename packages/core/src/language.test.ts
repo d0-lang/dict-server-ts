@@ -83,6 +83,7 @@ describe("language records", () => {
       causatives: [],
       imperativeReflexives: [],
       preverbalNegation: [],
+      constructionNegation: [],
       maxGap: 1,
       phrasePlaceholders: [],
       possessivePlaceholders: [],

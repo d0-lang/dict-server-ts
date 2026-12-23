@@ -1,0 +1,115 @@
+# The sense a word opens on where Wiktionary's first one, often the oldest or
+# the rarest, isn't what a reader of Spanish meets. One line per word: word <TAB>
+# part of speech <TAB> how the sense starts on Wiktionary. The others keep
+# their order after it. From the 4000 commonest words with several senses
+# (2026-12-23). A word with a `+` line in grammar.tsv has no line here.
+# See apps/importer/src/firstSenses.ts.
+acaso	ADV	perhaps
+actitud	NOUN	attitude, disposition, policy
+adecuado	ADJ	appropriate, suitable
+agencia	NOUN	agency (an establishment engaged in doing
+alarma	NOUN	alarm (a sound intended to give notice of
+alteza	NOUN	Highness
+amo	NOUN	owner, master, keeper
+asesinato	NOUN	murder
+baja	NOUN	drop, fall, reduction
+bloque	NOUN	block (street block or a piece of something)
+caballero	NOUN	gentleman
+cabrón	NOUN	bastard, motherfucker (compare English jackass)
+callar	VERB	to keep silent
+campamento	NOUN	camp
+caro	ADJ	expensive
+carro	NOUN	car, automobile (used especially in Central
+casar	VERB	to marry, wed someone to (unite two others
+centavo	NOUN	cent (subunit of currency in US and other
+cifra	NOUN	number
+cinta	NOUN	tape
+clase	NOUN	class (lesson)
+como	ADV	like, about (approximately)
+concurso	NOUN	competition
+condado	NOUN	county (administrative subdivision used in
+confiar	VERB	to trust
+contento	ADJ	happy, glad
+cuadro	NOUN	picture, painting or other work of art, especially
+cámara	NOUN	camera
+debilidad	NOUN	weakness
+decidido	ADJ	determined
+derecho	ADV	straight (directly; without pause, delay
+desconocido	NOUN	stranger (unknown person)
+desgracia	NOUN	misfortune, bad luck
+desgraciado	NOUN	jerk, idiot, moron
+despacho	NOUN	office
+despejado	ADJ	clear (free of clouds)
+detener	VERB	to stop, halt, to pause
+discurso	NOUN	speech
+doctor	NOUN	physician
+efectivo	ADJ	effective
+encantado	ADJ	pleased, delighted
+encantar	VERB	to please, to delight
+encontrar	VERB	to find, encounter, come across
+espacial	ADJ	spatial (pertaining to outer space)
+especialmente	ADV	especially
+especie	NOUN	type, sort, kind
+estado	NOUN	state, status (a condition)
+estupendo	ADJ	fantastic
+fabuloso	ADJ	fabulous (marvelous, extraordinary, incredible)
+fantástico	ADJ	fantastic (excellent)
+fianza	NOUN	deposit (on a rental item)
+gana	NOUN	urge, uses a "tengo ganas de" or "me dan
+guardia	NOUN	guard, guardsman
+haz	NOUN	beam
+horrible	ADJ	horrible (very bad)
+ilusión	NOUN	hope, expectation
+industria	NOUN	industry (businesses that produce goods)
+infantil	ADJ	of, relating, or for children.
+interno	NOUN	prisoner
+interés	NOUN	interest (attention that is given to something
+jodidamente	ADV	an intensifier to a phrase
+jodido	ADJ	difficult
+ley	NOUN	law (body of rules issued by a legislative body)
+lío	NOUN	trouble, hassle, problem, mess, pickle
+malo	NOUN	bad guy; baddie; bad boy; bad person
+materia	NOUN	subject (topic; particular area of study)
+matrimonio	NOUN	marriage
+mayor	ADJ	comparative degree of grande: bigger
+medio	ADV	half, kind of (particularly used to partially
+menor	ADJ	comparative degree of pequeño: smaller
+mierda	NOUN	shit (in expressions)
+miss	NOUN	Miss, beauty queen (winner in a female beauty
+nervioso	ADJ	nervous, on edge
+noticia	NOUN	news, piece of news
+nuevamente	ADV	again
+oración	NOUN	sentence
+orgullo	NOUN	pride (sense of self-worth)
+patrón	NOUN	boss, master
+pecho	NOUN	chest; the front of the thorax
+pelo	NOUN	hair (all hair on the head)
+película	NOUN	movie (US, Canada), film
+pena	NOUN	pity (sympathy); used in dar pena
+perro	ADJ	wicked; mean
+pie	NOUN	foot (a part of the body)
+piedad	NOUN	pity, mercy
+piso	NOUN	flat, apartment
+plano	NOUN	plan (of a building)
+policía	NOUN	police, police department, police force,
+precioso	ADJ	gorgeous
+preocupación	NOUN	anxiety, worry
+principio	NOUN	beginning, start, outset, get-go
+profesor	NOUN	teacher
+propiedad	NOUN	property, belongings, estate (something that
+próximo	ADJ	next
+puto	NOUN	asshole, fucker, motherfucker
+quedarse	VERB	to stay; to remain, to stick with
+recurso	NOUN	resource, means
+residencia	NOUN	residence, home (the place where one lives)
+ruta	NOUN	route
+sabio	ADJ	prudent; wise
+sacar	VERB	to take out (e.g. the trash)
+sexual	ADJ	sexual (pertaining to having sex)
+señoría	NOUN	lordship, Your Honour (UK), Your Honor (US)
+tienda	NOUN	shop, store
+tina	NOUN	tub, bathtub
+tirar	VERB	to throw, to toss
+tiro	NOUN	shot; gunshot (the result of launching a
+toma	NOUN	dose, serving
+viaje	NOUN	journey, trip
