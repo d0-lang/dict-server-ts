@@ -4,7 +4,6 @@ import { capitalisedInside } from "../common/tokenize.ts";
 import { ownEntries } from "../word/ownEntries.ts";
 import { untypedResult } from "../word/untypedEndings.ts";
 import { collectHits } from "./hits.ts";
-import { orderSenses } from "./firstSenses.ts";
 import { orderByNeighbours } from "./neighbours.ts";
 import { orderByPartOfSpeech } from "./partOfSpeech.ts";
 import { placeHits } from "./place.ts";
@@ -46,10 +45,9 @@ const ownOrPhrase = (...args: Parameters<typeof ownEntries>): LookupResult => {
  * The reader of a language written with spaces. In a sentence: the word's
  * own entries (`word/`), as its capitals there say (`sentence.ts`), ordered
  * and narrowed by the words around it (`OWN_STEPS`); then what the sentence
- * adds, found by the features in `hits.ts` (cards, phrases, abbreviations,
+ * adds, found by the features in `hits.ts` (cards, constructions, phrases, abbreviations,
  * hyphen-joined words, separable verbs), placed around them (`place.ts`).
- * Then the words around it say which sense of an entry comes first
- * (`firstSenses.ts`). A hyphen-joined word written onto an elided word is split as a whole
+ * A hyphen-joined word written onto an elided word is split as a whole
  * (`hyphenSplit.ts`). A word nothing finds may be a form of one without a
  * part of speech (`untypedEndings.ts`), unless its capital says it is a name.
  */
@@ -66,10 +64,7 @@ export const spacedReader: Reader = {
       (result, step) => step(s, result),
       ownOrPhrase(s.db, s.language, s.word, capitalsOf(s)),
     );
-    const found = orderSenses(
-      s,
-      hyphenWordSplit(s, placeHits(s, own, collectHits(s))),
-    );
+    const found = hyphenWordSplit(s, placeHits(s, own, collectHits(s)));
     if (
       found.entries.length > 0 ||
       capitalisedInside(s.context, s.tokens, s.clicked)

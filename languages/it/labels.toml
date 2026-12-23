@@ -17,7 +17,7 @@ text = "The noun is used in the plural only, or only in the plural in this sense
 
 [construction]
 name = "construction"
-text = "A set pattern that Italian builds differently from English; its words are underlined in the sentence. The person in it changes: mi piace is I like, ti piace you like."
+text = "What the word means together with other words of the sentence; all of them are underlined, and they needn't stand together. In non fuma più, non and più say that he no longer smokes. In some the person changes: mi piace is I like, ti piace you like."
 
 ["form:dat"]
 text = "To or for whom: mi, ti, gli, le, ci, vi. Also the one who likes something: mi piace, ti piacerebbe."

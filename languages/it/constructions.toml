@@ -43,3 +43,304 @@ examples = [
   { text = "Mi piacerebbe vivere al mare.", translation = "I'd like to live by the sea." },
   { text = "Ti piacerebbe venire con noi?", translation = "Would you like to come with us?" },
 ]
+
+# What follows is words that mean something only together, often with others
+# between them: a course's list up to B1, by topic. See
+# packages/core/src/constructions.ts for how a pattern is written.
+
+[sets]
+avere = ["avere*", "ho", "ha"]
+neg = ["più", "mai", "niente", "nulla", "nessuno", "nessun", "nessuna", "ancora", "mica", "affatto", "neanche", "nemmeno", "neppure", "né", "che"]
+si = ["mi", "ti", "si", "ci", "vi", "m'", "t'", "s'"]
+move = ["andato", "andata", "andati", "andate", "venuto", "venuta", "venuti", "venute", "partito", "partita", "partiti", "partite", "arrivato", "arrivata", "arrivati", "arrivate", "restato", "restata", "restati", "restate", "rimasto", "rimasta", "rimasti", "rimaste", "uscito", "uscita", "usciti", "uscite", "entrato", "entrata", "entrati", "entrate", "tornato", "tornata", "tornati", "tornate", "ritornato", "ritornata", "ritornati", "ritornate", "diventato", "diventata", "diventati", "diventate", "caduto", "caduta", "caduti", "cadute", "salito", "salita", "saliti", "salite", "sceso", "scesa", "scesi", "scese", "nato", "nata", "nati", "nate", "morto", "morta", "morti", "morte", "stato", "stata", "stati", "state", "riuscito", "riuscita", "riusciti", "riuscite", "successo", "successa", "successi", "successe", "scappato", "scappata", "scappati", "scappate", "cresciuto", "cresciuta", "cresciuti", "cresciute", "piaciuto", "piaciuta", "piaciuti", "piaciute"]
+time = ["anno", "anni", "mese", "mesi", "settimana", "settimane", "giorno", "giorni", "ora", "ore", "minuto", "minuti", "secondo", "secondi", "secolo", "secoli", "tempo", "po'", "momento", "attimo"]
+di = ["di", "d'", "del", "dello", "della", "dei", "degli", "delle", "dell'"]
+
+## Verbs with another verb
+
+[[pattern]]
+headword = "stare + -ndo"
+pattern = ["stare* [VERB:Ger|AUX:Ger]"]
+glosses = ["be doing it right now: she is eating (sta mangiando)"]
+
+[[pattern]]
+headword = "stare per + verb"
+pattern = ["stare* per [VERB:Inf|AUX:Inf]"]
+glosses = ["be about to: the train is about to leave (il treno sta per partire)"]
+
+[[pattern]]
+headword = "avere + past participle"
+pattern = ["$avere [VERB:Part|AUX:Part]"]
+glosses = ["makes the past: he ate, he has eaten (ha mangiato); with aveva, had done: he had eaten (aveva mangiato)"]
+
+[[pattern]]
+headword = "essere + past participle"
+pattern = ["essere* [$move]", "($si) essere* [VERB:Part|AUX:Part]"]
+glosses = ["makes the past of verbs of moving, and of verbs with si: she came (è venuta), he got up (si è alzato)"]
+
+[[pattern]]
+headword = "essere + participle, passive"
+pattern = ["essere* [VERB:Part]"]
+glosses = ["is done, by someone or something: it is sold everywhere (è venduto ovunque)"]
+
+[[pattern]]
+headword = "venire + past participle"
+pattern = ["venire* [VERB:Part]"]
+glosses = ["is done by someone: it is sold everywhere (viene venduto ovunque)"]
+
+[[pattern]]
+headword = "avere da + verb"
+pattern = ["$avere da [VERB:Inf|AUX:Inf]"]
+glosses = ["have to, have something to do: I have to work (ho da lavorare)"]
+
+[[pattern]]
+headword = "andare a + verb"
+pattern = ["andare* a [VERB:Inf|AUX:Inf]"]
+glosses = ["go and: go and see (va' a vedere)"]
+
+[[pattern]]
+headword = "fare + verb"
+pattern = ["fare* [VERB:Inf|AUX:Inf]"]
+glosses = ["make or have someone do it, get it done: she makes me laugh (mi fa ridere)"]
+
+[[pattern]]
+headword = "lasciare + verb"
+pattern = ["lasciare* [VERB:Inf|AUX:Inf]"]
+glosses = ["let: let me sleep (lasciami dormire)"]
+
+[[pattern]]
+headword = "mettersi a + verb"
+pattern = ["$si mettere* a [VERB:Inf|AUX:Inf]", "$si essere* messo|messa|messi|messe a [VERB:Inf|AUX:Inf]"]
+glosses = ["start doing: she started to cry (si è messa a piangere)"]
+
+[[pattern]]
+headword = "finire per + verb"
+pattern = ["finire* per|col|con [VERB:Inf|AUX:Inf]"]
+glosses = ["end up doing: he ended up accepting (ha finito per accettare)"]
+
+[[pattern]]
+headword = "riuscire a + verb"
+pattern = ["riuscire* a [VERB:Inf|AUX:Inf]"]
+glosses = ["manage to, be able to: I can't sleep (non riesco a dormire)"]
+
+[[pattern]]
+headword = "tornare a + verb"
+pattern = ["tornare* a [VERB:Inf|AUX:Inf]"]
+glosses = ["do it again, or go back to do it: he started smoking again (è tornato a fumare)"]
+
+[[pattern]]
+headword = "sapere + verb"
+pattern = ["sapere* [VERB:Inf|AUX:Inf]"]
+glosses = ["know how to, can: she can swim (sa nuotare)"]
+
+[[pattern]]
+headword = "bisogna + verb"
+pattern = ["bisogna|bisognava|bisognerà|bisognerebbe [VERB:Inf|AUX:Inf]", "bisogna|bisognava|bisognerà|bisognerebbe che"]
+glosses = ["one must, you have to: you have to wait (bisogna aspettare)"]
+
+[[pattern]]
+headword = "andarsene"
+pattern = ["me|te|se|ce|ve ne|n' andare*", "me|te|se|ce|ve ne|n' essere* andato|andata|andati|andate"]
+glosses = ["leave, go away: I'm leaving (me ne vado)"]
+
+## There is, it takes
+
+[[pattern]]
+headword = "c'è"
+pattern = ["ci|c' essere* (DET|NUM|NOUN|ADV|un|una|un'|PRON|ADP|ADJ)", "ci|c' essere* [stato|stata|stati|state]"]
+glosses = ["there is, there are: there's a problem (c'è un problema)"]
+
+[[pattern]]
+headword = "ce n'è"
+pattern = ["ce|c' ne|n' essere*"]
+glosses = ["there is some, there are … of them: there are two (ce ne sono due)"]
+
+[[pattern]]
+headword = "ci vuole"
+pattern = ["ci vuole|vogliono|voleva|volevano|vorrà|vorranno|vorrebbe|vorrebbero|voluto|voluta|voluti|volute|vuol"]
+glosses = ["it takes, you need: it takes time (ci vuole tempo), it takes two hours (ci vogliono due ore)"]
+
+[[pattern]]
+headword = "metterci"
+pattern = ["ci mettere* … ($time)", "ci mettere* molto|tanto|poco|troppo"]
+glosses = ["take time, of a person: I take an hour (ci metto un'ora)"]
+
+## Negation: non and its second half
+
+[[pattern]]
+headword = "non … più"
+pattern = ["non …!$neg più"]
+glosses = ["not anymore, no longer: he no longer smokes (non fuma più)"]
+
+[[pattern]]
+headword = "non … mai"
+pattern = ["non …!$neg mai"]
+glosses = ["never: she never drinks coffee (non beve mai caffè)"]
+
+[[pattern]]
+headword = "non … niente"
+pattern = ["non …!$neg niente|nulla"]
+glosses = ["nothing, not anything: I see nothing (non vedo niente)"]
+
+[[pattern]]
+headword = "non … nessuno"
+pattern = ["non …!$neg nessuno|nessun|nessuna"]
+glosses = ["nobody, not anyone: I know nobody (non conosco nessuno)", "before a noun, no, not any: there's no problem (non c'è nessun problema)"]
+
+[[pattern]]
+headword = "non … ancora"
+pattern = ["non …!$neg ancora", "non ancora"]
+glosses = ["not yet: he hasn't arrived yet (non è ancora arrivato)"]
+
+[[pattern]]
+headword = "non … che"
+pattern = ["non $avere|fare* che (DET|NUM|un|una|ADV|VERB:Inf)"]
+glosses = ["only: I only have one (non ho che uno)"]
+
+[[pattern]]
+headword = "non è che"
+pattern = ["non essere* che"]
+glosses = ["it's not that: it's not that I don't want to (non è che non voglio)"]
+
+[[pattern]]
+headword = "non … mica"
+pattern = ["non …!$neg mica"]
+glosses = ["not at all, not … you know: I'm not crazy, you know (non sono mica matto)"]
+
+[[pattern]]
+headword = "non … affatto"
+pattern = ["non …!$neg affatto"]
+glosses = ["not at all: I don't like it at all (non mi piace affatto)"]
+
+[[pattern]]
+headword = "non … neanche"
+pattern = ["non …!$neg neanche|nemmeno|neppure"]
+glosses = ["not even, not … either: he didn't even call (non ha neanche chiamato)"]
+
+[[pattern]]
+headword = "né … né"
+pattern = ["né … né"]
+glosses = ["neither … nor: neither hot nor cold (né caldo né freddo)"]
+
+[[pattern]]
+headword = "non solo … ma"
+pattern = ["non solo … ma"]
+glosses = ["not only … but: not only pretty but useful (non solo bello, ma utile)"]
+
+## Time
+
+[[pattern]]
+headword = "fa freddo"
+pattern = ["fare* [freddo|caldo|fresco]", "fare* (molto|troppo|un|tanto|così|più) [freddo|caldo|fresco]", "fare* bello|brutto (tempo)", "fare* bel|brutto [tempo]"]
+glosses = ["it is, of the weather: it's cold (fa freddo), it's hot (fa caldo), the weather is nice (fa bel tempo)"]
+
+[[pattern]]
+headword = "time + fa"
+pattern = ["($time) fa"]
+glosses = ["ago: two years ago (due anni fa)"]
+
+[[pattern]]
+headword = "da + time"
+pattern = ["da (NUM|DET|un|una|un'|qualche|molto|tanto|poco|ADV) ($time)", "da (molto|tanto|poco|sempre|allora|quando)", "da ($time)"]
+glosses = ["for, since, up to now: I've been waiting for an hour (aspetto da un'ora)"]
+
+[[pattern]]
+headword = "prima di + verb"
+pattern = ["prima di|d' [VERB:Inf|AUX:Inf]"]
+glosses = ["before doing: before leaving (prima di partire)"]
+
+[[pattern]]
+headword = "dopo aver + past participle"
+pattern = ["dopo aver|avere|esser|essere|essersi|averlo|averla [VERB:Part]"]
+glosses = ["after doing: after eating (dopo aver mangiato)"]
+
+## What for, without, instead of
+
+[[pattern]]
+headword = "da + verb"
+pattern = ["da [VERB:Inf]"]
+glosses = ["to do, that needs doing: something to eat (qualcosa da mangiare)"]
+
+[[pattern]]
+headword = "per + verb"
+pattern = ["per [VERB:Inf|AUX:Inf]"]
+glosses = ["to, in order to: to eat (per mangiare)"]
+
+[[pattern]]
+headword = "senza + verb"
+pattern = ["senza [VERB:Inf|AUX:Inf]"]
+glosses = ["without doing: without speaking (senza parlare)"]
+
+[[pattern]]
+headword = "invece di + verb"
+pattern = ["invece di|d' [VERB:Inf|AUX:Inf]"]
+glosses = ["instead of doing: instead of sleeping (invece di dormire)"]
+
+## Comparing
+
+[[pattern]]
+headword = "più … di"
+pattern = ["più (ADJ|ADV) $di"]
+glosses = ["more … than, -er than: bigger than me (più grande di me)", "of a group, the most … of: the biggest in Italy (il più grande d'Italia)"]
+
+[[pattern]]
+headword = "più … che"
+pattern = ["più (ADJ|ADV|NOUN) che"]
+glosses = ["more … than, rather than: more useful than pretty (più utile che bello)"]
+
+[[pattern]]
+headword = "meno … di"
+pattern = ["meno (ADJ|ADV) $di"]
+glosses = ["less … than, not as … as: less expensive than that (meno caro di quello)"]
+
+[[pattern]]
+headword = "così … come"
+pattern = ["così (ADJ|ADV) come", "tanto (ADJ|ADV) quanto"]
+glosses = ["as … as: as big as you (così grande come te)"]
+
+[[pattern]]
+headword = "così … che"
+pattern = ["così (ADJ|ADV|VERB:Part) che|da", "talmente … che|da", "tanto (ADJ|ADV|VERB:Part) che|da"]
+glosses = ["so … that: so tired that he fell asleep (così stanco che si è addormentato)"]
+
+[[pattern]]
+headword = "il più + adjective"
+pattern = ["il|la|i|gli|le più|meno (ADJ|ADV)", "il|la|i|gli|le|l' (NOUN) più|meno (ADJ)"]
+glosses = ["the most, the -est; with meno, the least: the tallest (il più alto), the longest street (la strada più lunga)"]
+
+[[pattern]]
+headword = "il più … possibile"
+pattern = ["il più|meno (ADJ|ADV) possibile", "il più|meno possibile"]
+glosses = ["as … as possible: as soon as possible (il più presto possibile)"]
+
+[[pattern]]
+headword = "sempre più"
+pattern = ["sempre più|meno"]
+glosses = ["more and more; with meno, less and less: more and more expensive (sempre più caro)"]
+
+## Pointing at things, joining
+
+[[pattern]]
+headword = "quello che"
+pattern = ["quello|quel|ciò che"]
+glosses = ["what, the thing that: what I want (quello che voglio)"]
+
+[[pattern]]
+headword = "è … che"
+pattern = ["essere* (PRON|PROPN|ADV|io|tu|lui|lei|noi|voi|loro) che"]
+glosses = ["stresses what stands between: it's you who said it (sei tu che l'hai detto)"]
+
+[[pattern]]
+headword = "qualcosa di + adjective"
+pattern = ["qualcosa|niente|nulla di (ADJ|VERB:Part|meglio)"]
+glosses = ["something or nothing …, di isn't translated: something good (qualcosa di buono)"]
+
+[[pattern]]
+headword = "sia … sia"
+pattern = ["sia … sia|che"]
+glosses = ["both … and: both he and she (sia lui sia lei, sia lui che lei)"]
+
+[[pattern]]
+headword = "o … o"
+pattern = ["o … o"]
+glosses = ["either … or: either today or tomorrow (o oggi o domani)"]

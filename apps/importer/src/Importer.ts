@@ -14,6 +14,7 @@ import {
   constructionEntries,
   pronounForms,
   readConstructions,
+  patternEntries,
   verbFormEntries,
 } from "@dict/core/constructions";
 import {
@@ -447,6 +448,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
               ),
             ),
             ...verbFormEntries(file),
+            ...patternEntries(file),
           ];
     },
     catch: importFailure("cannot read the constructions file"),

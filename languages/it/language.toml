@@ -63,7 +63,6 @@ participleDeclension = { tags = ["participle", "past"], ending = "o", endings = 
 # word first.
 supplements = ["frequencywords"]
 
-
 # Reflexive verbs are words of their own to a learner: alzare "to lift",
 # alzarsi "to get up". Wiktionary mostly has a page for them, whose table
 # writes the pronoun before the verb (mi àlzo): those rows are its forms, and
@@ -96,8 +95,9 @@ compound = { tags = ["participle", "past"], before = [
 # The tagger (partOfSpeech.model) reads what the lists below can't.
 partOfSpeech = true
 perfectAuxiliary = "avere"
-# Phrases whose words mostly mean what they say: `a casa mia`, `cinque minuti`.
-phrasesAfterWord = ["lo ", "la ", "li ", "le ", "a casa mia", "cinque minuti", "come si chiama", "dall'altro lato", "fare proprio"]
+# Idioms opening on an object pronoun: in a sentence it mostly means what it
+# says.
+phrasesAfterWord = ["lo ", "la ", "li ", "le "]
 # After these verbs a pronoun may be the infinitive's (mi posso alzare, si
 # può fare, ti vado a prendere), so a reflexive's form with it is no match
 # where the infinitive follows. Other verbs keep theirs: mi alzo a mangiare is
@@ -153,154 +153,6 @@ noVerbAfter = ["il", "i", "un", "uno", "una", "un'", "del", "dello", "della", "d
 # end present participles and verb forms (`sono presenti` opened on
 # `presentare`).
 participleEndings = ["ato", "ata", "ati", "ate", "ito", "ita", "iti", "ite", "uto", "uta", "uti", "ute", "tto", "tta", "tti", "tte", "sto", "sta", "sti", "ste", "rto", "rta", "rti", "rte", "lto", "lta", "lti", "lte", "nto", "nta", "so", "sa", "si", "se"]
-
-# Which sense comes first by the words around it. `sense` is how the sense
-# begins in grammar.tsv, or in Wiktionary for a word that has no line there.
-[[context.firstSenses]]
-words = ["ho", "hai", "ha", "abbiamo", "avete", "hanno"]
-next = ["VERB:Part|AUX:Part"]
-sense = "makes the past"
-
-[[context.firstSenses]]
-words = ["aveva", "avevano"]
-next = ["VERB:Part|AUX:Part"]
-sense = "had done"
-
-[[context.firstSenses]]
-words = ["avrebbe"]
-next = ["VERB:Part|AUX:Part"]
-sense = "would have done"
-
-[[context.firstSenses]]
-words = ["è", "sono"]
-next = ["andato|andata|andati|andate|arrivato|arrivata|arrivati|arrivate|venuto|venuta|venuti|venute|partito|partita|partiti|partite|tornato|tornata|tornati|tornate|uscito|uscita|usciti|uscite|entrato|entrata|entrati|entrate|diventato|diventata|diventati|diventate|nato|nata|nati|nate|rimasto|rimasta|rimasti|rimaste|successo|successa"]
-sense = "with verbs of moving"
-
-[[context.firstSenses]]
-words = ["era", "erano"]
-next = ["andato|andata|andati|andate|arrivato|arrivata|arrivati|arrivate|venuto|venuta|venuti|venute|partito|partita|partiti|partite|tornato|tornata|tornati|tornate|uscito|uscita|usciti|uscite|entrato|entrata|entrati|entrate|diventato|diventata|diventati|diventate|nato|nata|nati|nate|rimasto|rimasta|rimasti|rimaste|successo|successa"]
-sense = "had"
-
-[[context.firstSenses]]
-words = ["sarebbe", "sarebbero"]
-next = ["andato|andata|andati|andate|arrivato|arrivata|arrivati|arrivate|venuto|venuta|venuti|venute|partito|partita|partiti|partite|tornato|tornata|tornati|tornate|uscito|uscita|usciti|uscite|entrato|entrata|entrati|entrate|diventato|diventata|diventati|diventate|nato|nata|nati|nate|rimasto|rimasta|rimasti|rimaste|successo|successa"]
-sense = "would have"
-
-[[context.firstSenses]]
-words = ["sta"]
-next = ["VERB:Ger|AUX:Ger"]
-sense = "is doing it now"
-
-[[context.firstSenses]]
-words = ["sto"]
-next = ["VERB:Ger|AUX:Ger"]
-sense = "I'm doing it now"
-
-[[context.firstSenses]]
-words = ["stai"]
-next = ["VERB:Ger|AUX:Ger"]
-sense = "you're doing it now"
-
-[[context.firstSenses]]
-words = ["stanno"]
-next = ["VERB:Ger|AUX:Ger"]
-sense = "are doing it now"
-
-[[context.firstSenses]]
-words = ["viene"]
-next = ["VERB:Part|AUX:Part"]
-sense = "is done, with"
-
-[[context.firstSenses]]
-words = ["vengono"]
-next = ["VERB:Part|AUX:Part"]
-sense = "are done, with"
-
-[[context.firstSenses]]
-words = ["alle"]
-next = ["NUM"]
-sense = "at, with a time"
-
-[[context.firstSenses]]
-words = ["dalle"]
-next = ["NUM"]
-sense = "from, with a time"
-
-[[context.firstSenses]]
-words = ["nel"]
-next = ["NUM"]
-sense = "in, with a year"
-
-[[context.firstSenses]]
-words = ["negli"]
-next = ["anni"]
-sense = "in, with a decade"
-
-[[context.firstSenses]]
-words = ["più"]
-previous = ["il|la|i|gli|le|quello|quella|quelli|quelle|l'"]
-sense = "the most"
-
-[[context.firstSenses]]
-words = ["molto"]
-next = ["ADJ|ADV"]
-sense = "very, really"
-
-[[context.firstSenses]]
-words = ["abbastanza"]
-next = ["ADJ|ADV"]
-sense = "quite, fairly"
-
-[[context.firstSenses]]
-words = ["come"]
-previous = ["proprio|così|anche|bello|grande"]
-sense = "as, like"
-
-[[context.firstSenses]]
-words = ["come"]
-next = ["DET|me|te|lui|lei|noi|voi|loro|questo|questa|quello|quella"]
-sense = "as, like"
-
-[[context.firstSenses]]
-words = ["fa"]
-previous = ["anni|anno|mesi|mese|giorni|giorno|ore|ora|minuti|minuto|settimane|settimana|tempo|poco"]
-sense = "ago"
-
-[[context.firstSenses]]
-words = ["fa"]
-next = ["caldo|freddo|bello|brutto|fresco"]
-sense = "is, of the weather"
-
-[[context.firstSenses]]
-words = ["fa"]
-next = ["molto|troppo|più|tanto|così", "caldo|freddo|bello|brutto|fresco"]
-sense = "is, of the weather"
-
-[[context.firstSenses]]
-words = ["dei", "degli", "delle", "del", "della"]
-previous = ["sono|è|ho|hai|ha|abbiamo|avete|hanno|fare|anche|comprato|vorrei|voglio|mangio|bevo"]
-sense = "some"
-
-[[context.firstSenses]]
-words = ["va"]
-next = ["bene"]
-sense = "va bene"
-
-[[context.firstSenses]]
-words = ["sa"]
-next = ["VERB:Inf|AUX:Inf"]
-sense = "can, knows how to"
-
-[[context.firstSenses]]
-words = ["cui"]
-previous = ["il|la|i|le"]
-sense = "whose"
-
-[[context.firstSenses]]
-words = ["che"]
-previous = ["NOUN|PROPN|quello|quella|quelli|quelle"]
-sense = "who, whom, which, that"
-
 
 [formGrammar]
 # Only the dative, and only on the person pronouns the grammar file tags

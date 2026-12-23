@@ -17,7 +17,7 @@ text = "The noun is used in the plural only, or only in the plural in this sense
 
 [construction]
 name = "construction"
-text = "A set pattern that Spanish builds differently from English; its words are underlined in the sentence. The person in it changes: me gusta is I like, te gusta you like."
+text = "What the word means together with other words of the sentence; all of them are underlined, and they needn't stand together. In ya no vive aquí, ya and no say that someone no longer lives here. In some the person changes: me gusta is I like, te gusta you like."
 
 ["form:dat"]
 text = "To or for whom: me, te, le, nos, os, les. Also the one who likes or feels something: me gusta, nos encanta."

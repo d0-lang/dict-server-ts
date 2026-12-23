@@ -23,7 +23,8 @@ Corpus: `../corpus/it`, videos (two from learner channels), Wikipedia and INPS g
 
 - **`elision`:** a name with an apostrophe (`Dell'Acqua`) keeps the word whole only when the text writes its capitals.
 - **`context.contractions`:** articulated prepositions end phrases (`a causa della`).
-- **The sentence's part of speech** (`partOfSpeech`, a tagger learned from the treebanks `trainTagger.ts` names) and **`firstSenses`**, the words that call for one sense: `la prima volta` opens on `primo`, `le posso dare` on the pronoun `le`; `sta mangiando` on "is doing it now", `due anni fa` on "ago". `phrasesAfterWord` lists phrases that mostly mean what their words say.
+- **The sentence's part of speech** (`partOfSpeech`, a tagger learned from the treebanks `trainTagger.ts` names): `la prima volta` opens on `primo`, `le posso dare` on the pronoun `le`. `phrasesAfterWord` lists phrases that mostly mean what their words say.
+- **Constructions** (`constructions.toml`, cards of kind `pattern`), a course's list up to B1: `sta mangiando`, `non fuma più`, `due anni fa` open on the whole construction from any of its words.
 - **Neighbour hints:**
   - `verbAfter`: `mi ti si ci vi ne li io tu`. Left out: `lo la le gli l'` (also articles), `non` (`non solo`), and pronouns that follow prepositions.
   - `noVerbAfter`: articles, articulated prepositions, possessives.

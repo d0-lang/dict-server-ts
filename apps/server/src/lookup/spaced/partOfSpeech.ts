@@ -38,6 +38,7 @@ export const warmTagger = (language: Language): Model | undefined => {
 export type TaggedPiece = Tagged & {
   readonly key: string;
   readonly start: number;
+  readonly length: number;
 };
 
 /** Punctuation: the end of a clause. */
@@ -85,6 +86,7 @@ export const taggedPieces = ({
   const tagged = pieces.map(({ text, start }, i) => ({
     key: lookupKey(text),
     start,
+    length: text.length,
     ...tags[i]!,
   }));
   if (sentences.size >= KEPT_SENTENCES) {

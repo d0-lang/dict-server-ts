@@ -1,3 +1,4 @@
+import { lookupKey } from "@dict/core/lookupKey";
 import {
   dropLiteralPointers,
   isArchaic,
@@ -6,6 +7,7 @@ import {
   type LookupResult,
   type Segment,
 } from "../common/entries.ts";
+import { formRows } from "../common/forms.ts";
 import { matchStrings } from "../common/tokenize.ts";
 import type { Hit, Hits } from "./hits.ts";
 import { impersonalLabel } from "./impersonal.ts";
@@ -18,6 +20,56 @@ const entryId = (entry: LookupEntry) =>
     entry.pos,
     entry.senses,
   ]);
+
+/** An elided word and the word it is written onto (`n'` + `ai`). */
+const ELIDED = /^(\p{L}+['’])(?=\p{L})/u;
+
+/**
+ * What a hit covers, as offsets in the context. The clicked word is always
+ * covered whole, as the client asked for it (protocol, `match`). Of another
+ * word, an elided word written onto it that is no part of the entry is left
+ * out: `faim` of `je n'ai plus faim` underlines `ai` and `faim`.
+ */
+const spansOf = (
+  s: Sentence,
+  hit: Hit,
+  entry: LookupEntry,
+): ReadonlyArray<readonly [number, number]> => {
+  const clicked = s.clicked.map((i) => s.tokens[i]!);
+  if (hit.spans !== undefined) {
+    return hit.spans.map(([start, end]) => {
+      const word = clicked.find((one) => one.start < end && start < one.end);
+      return word === undefined ? [start, end] : [word.start, word.end];
+    });
+  }
+  const words = new Set(
+    entry.lemma.split(/\s+|(?<=['’])/u).map((word) => lookupKey(word)),
+  );
+  const reflexive = words.has("se") || words.has("s'");
+  return hit.tokens.map((i) => {
+    const { start, end } = s.tokens[i]!;
+    const elided = ELIDED.exec(s.context.slice(start, end))?.[1];
+    // A piece of a hyphen-joined word (`l'après-midi`) stays whole.
+    const joined = /^[-\u2010\u2011]/u.test(s.context.slice(end));
+    if (
+      !s.language.elision ||
+      elided === undefined ||
+      joined ||
+      s.clicked.includes(i)
+    ) {
+      return [start, end];
+    }
+    const rows = formRows(s.db, lookupKey(elided));
+    const partOfIt =
+      rows.length === 0 ||
+      words.has(lookupKey(elided)) ||
+      rows.some(
+        ({ lemma, pos }) =>
+          words.has(lookupKey(lemma)) || (reflexive && pos === "PRON"),
+      );
+    return [partOfIt ? start : start + elided.length, end];
+  });
+};
 
 /** The hits' entries, each as its hit shows it, with what it covers in the sentence (`match`), without literal pointers. */
 const entriesOf = (
@@ -32,7 +84,7 @@ const entriesOf = (
       const hit = hits[i]!;
       return {
         ...(hit.mark?.(entry) ?? entry),
-        match: matchStrings(s.context, s.tokens, hit.tokens),
+        match: matchStrings(s.context, spansOf(s, hit, entry)),
       };
     }),
   );
@@ -76,6 +128,25 @@ const reindexed = (
       ? { text: segment.text }
       : { text: segment.text, entries };
   });
+
+/**
+ * `segments` with the construction shown last in the elided word's (`n'` of
+ * `n'oublie pas`), which is its part in the click: outside them a client shows
+ * it before the verb.
+ */
+const withConstruction = (
+  segments: ReadonlyArray<Segment>,
+  at: ReadonlyArray<number>,
+): ReadonlyArray<Segment> => {
+  const elided = segments.findIndex(({ text }) => /['’]$/u.test(text));
+  return at.length === 0 || elided < 0
+    ? segments
+    : segments.map((segment, i) =>
+        i === elided
+          ? { text: segment.text, entries: [...at, ...(segment.entries ?? [])] }
+          : segment,
+      );
+};
 
 /**
  * The word's own entries (`own`) with what the sentence adds around them:
@@ -131,6 +202,12 @@ export const placeHits = (
     firstIds.add(id);
     return true;
   });
+  const besides = new Set(
+    entriesOf(
+      s,
+      hits.last.filter((hit) => hit.construction !== undefined),
+    ).map(entryId),
+  );
   const label = impersonalLabel(
     s.db,
     s.language,
@@ -168,7 +245,16 @@ export const placeHits = (
       ...archaic.map(({ entry }) => finish(entry)),
     ],
     ...(own.segments !== undefined
-      ? { segments: reindexed(own.segments, moved) }
+      ? {
+          segments: withConstruction(
+            reindexed(own.segments, moved),
+            last.flatMap((entry, k) =>
+              besides.has(entryId(entry))
+                ? [first.length + living.length + k]
+                : [],
+            ),
+          ),
+        }
       : {}),
   };
 };

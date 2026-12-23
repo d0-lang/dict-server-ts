@@ -99,7 +99,6 @@ describe("language records", () => {
       noVerbAfterAdjectiveEndings: [],
       participleEndings: [],
       partOfSpeech: false,
-      firstSenses: [],
       phrasesAfterWord: [],
       abbreviationLeads: [],
       phrasalParticles: [],

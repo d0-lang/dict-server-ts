@@ -270,7 +270,7 @@ export const Context = doc(
     partOfSpeech: orDefault(
       doc(
         Schema.Boolean,
-        "The language has a tagger (`partOfSpeech.model` next to this file, from `bun run train:tagger`), which reads the clicked word's part of speech from its sentence: the word's entries of that part of speech come first (`une belle maison` opens on `beau`, not `la belle`), after the hints above. `firstSenses` may ask for the neighbours' tags.",
+        "The language has a tagger (`partOfSpeech.model` next to this file, from `bun run train:tagger`), which reads the clicked word's part of speech from its sentence: the word's entries of that part of speech come first (`une belle maison` opens on `beau`, not `la belle`), after the hints above.",
       ),
       false,
     ),
@@ -279,39 +279,6 @@ export const Context = doc(
         Schema.String,
         'With `partOfSpeech`: the auxiliary of the perfect (French `avoir`). A participle after a form of it is the verb (`j\'ai travaillé`); elsewhere an adjective the word also is stays first (`la porte est ouverte`: "open").',
       ),
-    ),
-    firstSenses: orDefault(
-      doc(
-        Schema.Array(
-          Schema.Struct({
-            words: doc(strings, "The clicked words the rule is for."),
-            previous: orDefault(
-              doc(
-                strings,
-                "What stands right before the word, in order. Each is a word, a tag (`VERB`, `VERB:Inf`), or several joined by `|`. An elided word is a word (`n'`). Pronouns and adverbs before a verb asked for by its tag are passed over (`je vais le faire`).",
-              ),
-              [],
-            ),
-            next: orDefault(
-              doc(strings, "What stands right after it, like `previous`."),
-              [],
-            ),
-            clause: orDefault(
-              doc(
-                strings,
-                "Words of which one stands before it in its clause (`ne` for `plus`).",
-              ),
-              [],
-            ),
-            sense: doc(
-              Schema.String,
-              "How the sense begins that comes first then, in whichever entry has it.",
-            ),
-          }),
-        ),
-        'Which sense of an entry comes first by the words around it: `vais` before an infinitive is "going to", `plus` after `ne` "no longer". The first rule that fits counts. Only the order changes.',
-      ),
-      [],
     ),
     phrasesAfterWord: orDefault(
       doc(

@@ -21,6 +21,10 @@ import type { SenseExample } from "./schema.ts";
  * A second kind, `verbForm`, is a grammar word and a form of any verb after it
  * (English `is sleeping`): what the word means only there, shown on the word
  * when the sentence has the verb.
+ *
+ * A third kind, `pattern`, is words that mean something only together, with
+ * anything between them (`ne … plus`, `n'avoir plus qu'à`, `venir de` and an
+ * infinitive): shown first on each of its words, all of them underlined.
  */
 
 /** `source_pos` of a construction card's entries. */
@@ -162,7 +166,33 @@ const VerbFormCard = Schema.Struct({
 });
 export type VerbFormCard = typeof VerbFormCard.Type;
 
+const PatternCard = Schema.Struct({
+  /** What the card shows (`ne … plus`). */
+  headword: Text,
+  /**
+   * The words, each way they are put together. Of what stands between spaces:
+   *
+   * - `plus`, `pas|point`: the word, or one of them, and `$ne` one of the
+   *   file's `sets`. An elided word is a word (`n'`, `qu'`).
+   * - `venir*`: any form of the verb.
+   * - `…`: up to `MAX_GAP` words of the same clause, or none; `…!pas|$que` none of these.
+   * - `(x)`: has to stand there, but is no part of the construction.
+   * - `[x]`: is part of it, but a click on it shows the word itself first: the
+   *   verb of `il va pleuvoir`.
+   *
+   * `x` is a word, a set, a verb or a part of speech the tagger gives
+   * (`context.partOfSpeech`: `VERB:Inf`, `NOUN|PRON`). Pronouns and adverbs may stand
+   * before a verb (`il vient de se lever`).
+   */
+  pattern: Words,
+  /** Its senses. */
+  glosses: Words,
+});
+export type PatternCard = typeof PatternCard.Type;
+
 const File = Schema.Struct({
+  /** Words `pattern` names together (`ne = ["ne", "n'"]` for `$ne`). */
+  sets: orDefault(Schema.Record(Text, Words), {}),
   /**
    * The person pronouns that fill a slot, in order (`я`, `ты`, ...); the
    * glosses follow it. The grammar file gives their forms (`я: dat` on `мне`).
@@ -177,8 +207,72 @@ const File = Schema.Struct({
   ),
   card: orDefault(Schema.Array(Card), []),
   verbForm: orDefault(Schema.Array(VerbFormCard), []),
+  pattern: orDefault(Schema.Array(PatternCard), []),
 });
 export type Constructions = typeof File.Type;
+
+/** One thing a `pattern` asks for; a gap is `undefined`. */
+export type PatternPart = {
+  /** `word` is what the card underlines and opens on, `verb` what it only underlines, `around` neither. */
+  readonly role: "word" | "verb" | "around";
+  /** Any of these: words as keys, verbs whose form it is, tags. */
+  readonly words: ReadonlySet<string>;
+  readonly lemmas: ReadonlySet<string>;
+  readonly tags: ReadonlyArray<string>;
+  /** Words that may stand before it: any but `not`, up to `MAX_GAP`; undefined when it follows at once. */
+  readonly gap?: {
+    readonly not: ReadonlySet<string>;
+  };
+};
+
+/** Most words a `…` stands for. */
+export const MAX_GAP = 5;
+
+/** A `pattern` as the matcher reads it. Throws when it is not one. */
+export const parsePattern = (
+  pattern: string,
+  sets: Readonly<Record<string, ReadonlyArray<string>>>,
+): ReadonlyArray<PatternPart> => {
+  const expand = (text: string): ReadonlyArray<string> =>
+    text.split("|").flatMap((one) => {
+      if (!one.startsWith("$")) return [one];
+      const set = sets[one.slice(1)];
+      if (set === undefined) throw new Error(`there is no set ${one}`);
+      return set;
+    });
+  const parts: Array<PatternPart> = [];
+  let gap: PatternPart["gap"];
+  for (const text of pattern.trim().split(/\s+/u)) {
+    if (text.startsWith("…")) {
+      const not = text.slice(1).replace(/^!/u, "");
+      gap = { not: new Set(not === "" ? [] : expand(not).map(lookupKey)) };
+      continue;
+    }
+    const role = text.startsWith("(")
+      ? "around"
+      : text.startsWith("[")
+        ? "verb"
+        : "word";
+    const all = expand(role === "word" ? text : text.slice(1, -1));
+    const isTag = (one: string) => /^\p{Lu}{3,}(?::\p{L}+)?$/u.test(one);
+    parts.push({
+      role,
+      words: new Set(
+        all.filter((one) => !isTag(one) && !one.endsWith("*")).map(lookupKey),
+      ),
+      lemmas: new Set(
+        all.filter((one) => one.endsWith("*")).map((one) => one.slice(0, -1)),
+      ),
+      tags: all.filter(isTag),
+      ...(gap === undefined ? {} : { gap }),
+    });
+    gap = undefined;
+  }
+  if (!parts.some((part) => part.role === "word") || gap !== undefined) {
+    throw new Error(`${pattern} needs a word, and no … at its end`);
+  }
+  return parts;
+};
 
 /** How many words `{others}` names. */
 const OTHERS = 3;
@@ -217,6 +311,17 @@ export const readConstructions = (
     fail("the cards' slots need persons");
   }
   const ids = new Set<string>();
+  for (const { headword, pattern } of parsed.pattern) {
+    if (ids.has(headword)) fail(`pattern ${headword} is listed twice`);
+    ids.add(headword);
+    for (const one of pattern) {
+      try {
+        parsePattern(one, parsed.sets);
+      } catch (cause) {
+        fail(`pattern ${headword}: ${(cause as Error).message}`);
+      }
+    }
+  }
   for (const card of parsed.verbForm) {
     if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
     ids.add(card.id);
@@ -469,6 +574,20 @@ export const verbFormEntries = (
       senses: [{ glosses: [gloss] }],
     })),
   );
+
+/** What the entry of a `pattern` card is found by. */
+export const patternKey = (card: Pick<PatternCard, "headword">): string =>
+  `pattern: ${card.headword}`;
+
+/** One entry per `pattern` card. */
+export const patternEntries = (
+  file: Constructions,
+): ReadonlyArray<ConstructionEntry> =>
+  file.pattern.map((card) => ({
+    lemma: card.headword,
+    key: patternKey(card),
+    senses: card.glosses.map((gloss) => ({ glosses: [gloss] })),
+  }));
 
 /** One entry per card and person, and per word of a card with `meanings`. */
 export const constructionEntries = (

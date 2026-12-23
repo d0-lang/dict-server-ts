@@ -1195,57 +1195,11 @@
         },
         "partOfSpeech": {
           "type": "boolean",
-          "description": "The language has a tagger (`partOfSpeech.model` next to this file, from `bun run train:tagger`), which reads the clicked word's part of speech from its sentence: the word's entries of that part of speech come first (`une belle maison` opens on `beau`, not `la belle`), after the hints above. `firstSenses` may ask for the neighbours' tags."
+          "description": "The language has a tagger (`partOfSpeech.model` next to this file, from `bun run train:tagger`), which reads the clicked word's part of speech from its sentence: the word's entries of that part of speech come first (`une belle maison` opens on `beau`, not `la belle`), after the hints above."
         },
         "perfectAuxiliary": {
           "type": "string",
           "description": "With `partOfSpeech`: the auxiliary of the perfect (French `avoir`). A participle after a form of it is the verb (`j'ai travaillé`); elsewhere an adjective the word also is stays first (`la porte est ouverte`: \"open\")."
-        },
-        "firstSenses": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "words": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "The clicked words the rule is for."
-              },
-              "previous": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "What stands right before the word, in order. Each is a word, a tag (`VERB`, `VERB:Inf`), or several joined by `|`. An elided word is a word (`n'`). Pronouns and adverbs before a verb asked for by its tag are passed over (`je vais le faire`)."
-              },
-              "next": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "What stands right after it, like `previous`."
-              },
-              "clause": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "Words of which one stands before it in its clause (`ne` for `plus`)."
-              },
-              "sense": {
-                "type": "string",
-                "description": "How the sense begins that comes first then, in whichever entry has it."
-              }
-            },
-            "required": [
-              "words",
-              "sense"
-            ],
-            "additionalProperties": false
-          },
-          "description": "Which sense of an entry comes first by the words around it: `vais` before an infinitive is \"going to\", `plus` after `ne` \"no longer\". The first rule that fits counts. Only the order changes."
         },
         "phrasesAfterWord": {
           "type": "array",
