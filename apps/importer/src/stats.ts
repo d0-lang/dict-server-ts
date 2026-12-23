@@ -51,6 +51,8 @@ export type ImportStats = {
   readonly seeLinks: number;
   /** Entries from `languages/<lang>/grammar.tsv`. */
   readonly grammarEntries: number;
+  /** `+` grammar lines with no entry to add to, which replace like plain ones: a wrong part of speech, or a word Wiktionary lacks. */
+  readonly grammarUnmatched: number;
   /** Wiktionary grammar-word `forms` rows those entries replaced. */
   readonly grammarReplaced: number;
   /** Reflexive verbs spelled from a verb's table (`reflexiveSuffix`: `sākties`). */
