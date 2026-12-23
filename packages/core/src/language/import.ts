@@ -10,6 +10,7 @@ const SUPPLEMENTS = [
   "frequencywords",
   "tezaurs",
   "simplewiktionary",
+  "camelmorph",
 ] as const;
 
 export const Import = doc(
@@ -595,4 +596,6 @@ export const supplementFile = (name: Supplement, lang: string): string =>
         ? "tezaurs_wordforms_tei.xml.zip"
         : name === "simplewiktionary"
           ? "simplewiktionary.jsonl.gz"
-          : `FrequencyWords-${lang}.txt.gz`;
+          : name === "camelmorph"
+            ? "camel_morph_msa_v1.0.db.gz"
+            : `FrequencyWords-${lang}.txt.gz`;

@@ -1,4 +1,6 @@
 import type { CompoundModifier } from "../transform/compounds.ts";
+import { addCamelMorph, type CamelShares } from "./passes/camelMorph.ts";
+import type { CamelWord } from "../source/camelMorph.ts";
 import { writeModifiers } from "./passes/modifiers.ts";
 import { writeOldSenses } from "./passes/oldSenses.ts";
 import { keepShortForGlosses } from "./passes/shortFor.ts";
@@ -236,7 +238,8 @@ export const makeWriter = (
   const finish = (
     formOfFallback: boolean,
     supplement: ReadonlyArray<SupplementEntry> = [],
-  ): FormOfResult => {
+    camelMorph: ReadonlyArray<CamelWord> = [],
+  ): FormOfResult & { readonly shares: CamelShares } => {
     // The passes find and move forms by entry; the shipped file has no use for
     // that index, so it is dropped again before the file is compacted.
     sqlite.run("CREATE INDEX forms_entry_tmp ON forms(entry_id)");
@@ -299,6 +302,7 @@ export const makeWriter = (
         writeSupplement(store, senses.rest);
       } else writeSupplement(store, supplement);
     }
+    const shares = addCamelMorph(store, camelMorph);
     yieldToOtherEntries(store, rules.analyzed ?? false);
     spelled.markTakenForms();
     // Then the steps that need every form in place (and `replaceGrammarWords`
@@ -333,7 +337,7 @@ export const makeWriter = (
     sqlite.run("DROP VIEW lemma_rows");
     sqlite.run("DROP TABLE out_of_use");
     sqlite.run("DROP INDEX forms_entry_tmp");
-    return { added, unresolved };
+    return { added, unresolved, shares };
   };
 
   return {

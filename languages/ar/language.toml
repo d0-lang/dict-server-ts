@@ -79,7 +79,7 @@ stressedLemmas = true
 readingTags = ["romanization"]
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first. Without vowels, most words are spelled like several others.
-supplements = ["frequencywords"]
+supplements = ["frequencywords", "camelmorph"]
 
 [pairs.en]
 # The word spelled as the text writes it is no better guess here than one it

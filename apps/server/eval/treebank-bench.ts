@@ -44,7 +44,9 @@ const letters = (word: string) =>
   lookupKey(word)
     .replace(/[أإآ]/gu, "ا")
     .replace(/`/gu, "")
-    .replace(/ى/gu, "ي");
+    .replace(/ى/gu, "ي")
+    // ماض is ماضي
+    .replace(/(?<=..)ي$/u, "");
 /** With its vowels, less those a spelling convention adds or drops. */
 const voweled = (word: string) =>
   word
@@ -56,6 +58,7 @@ const voweled = (word: string) =>
     .replace(/([\u064B-\u0650])\u0651/gu, "\u0651$1")
     .replace(/\u064E(?=[اة])/gu, "")
     .replace(/[\u064B-\u0651]+$/u, "")
+    .replace(/(?<=..)\u0650?ي$/u, "")
     .replace(/^ا[\u064E\u064F\u0650]/u, "ا");
 
 type Token = {
@@ -64,11 +67,17 @@ type Token = {
   readonly pos: string;
 };
 const CONTENT = new Set(["NOUN", "PROPN", "ADJ", "VERB", "ADV", "NUM"]);
-/** The word its clitics are written onto: its first content word. */
-const hostOf = (parts: ReadonlyArray<ReadonlyArray<string>>) =>
-  parts.find((p) => CONTENT.has(p[3]!)) ??
-  parts.find((p) => p[3] === "AUX") ??
-  parts[0]!;
+/**
+ * The word its clitics are written onto: its first content word, or of a
+ * grammar word what is left without a first `و` and a last pronoun.
+ */
+const hostOf = (parts: ReadonlyArray<ReadonlyArray<string>>) => {
+  const content =
+    parts.find((p) => CONTENT.has(p[3]!)) ?? parts.find((p) => p[3] === "AUX");
+  if (content !== undefined) return content;
+  const own = parts.filter((p) => letters(p[1]!).length > 1);
+  return own.find((p) => p[3] !== "PRON") ?? own[0] ?? parts[0]!;
+};
 
 const sentences: Array<{ text: string; words: Array<Token & { at: number }> }> =
   [];
