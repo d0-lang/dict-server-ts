@@ -719,6 +719,11 @@ describe("transformEntry", () => {
       pron(["/ketˈθal/", "[ket̪ˈθal]", "/keˈtsal/", "[keˈt̪sal]"]),
       ["/ketˈθal/", "/keˈtsal/"],
     );
+    // Both forms in one value (`gracias`).
+    assert.deepStrictEqual(
+      pron(["/ˈɡɾaθjas/ [ˈɡɾa.θjas]", "/ˈɡɾasjas/ [ˈɡɾa.sjas]"]),
+      ["/ˈɡɾaθjas/", "/ˈɡɾasjas/"],
+    );
     // The stress mark on either side of the change.
     assert.deepStrictEqual(
       pron(["/etˈθeteɾa/", "[et̪ˈθe.t̪e.ɾa]", "/etˈseteɾa/"]),

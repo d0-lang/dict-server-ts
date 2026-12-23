@@ -4,7 +4,8 @@
 # particle and auxiliary entries for every word listed here; nouns, verbs,
 # adverbs and other content words stay (ir "is" the verb, tā "so").
 # A line with a content part of speech (protams ADV) replaces Wiktionary's
-# entry of that part of speech for the word; X lines only add.
+# entry of that part of speech for the word; X lines only add. NOUN+ adds the
+# line's senses to Wiktionary's entry, before its own (spēle NOUN+ game).
 # Other spellings after a "/" find the line too: the forms of a word Wiktionary
 # lacks (nosaukums/nosaukuma/nosaukumu), since the protocol has no inflection
 # tables.
@@ -87,7 +88,7 @@ pats/pati/paša/pašas/pašam/pašai/pašu/pašā/paši/pašiem/pašām/pašus/p
 tāds pats	DET	the same, just like: the same car (tāda pati mašīna)
 tas pats	PRON	the same, the same one: the same thing again (tas pats atkal)
 kāds/kāda/kādu/kādā/kādam/kādai/kādi/kādas/kādiem/kādām/kādus/kādos/kādās	DET	some, a certain: some time (kādu laiku), in a certain position (kādā pozīcijā) | what, what kind of: what weather is it? (kāds ir laiks?) | with tāds, as: such flowers as grow here (tādas puķes, kādas aug šeit) | about, before a number: about ten (kādi desmit)
-kāds	PRON	someone, somebody: someone called (kāds zvanīja)
+kāds/kāda/kādu/kādā/kādam/kādai/kādi/kādas/kādiem/kādām/kādus/kādos/kādās	PRON	someone, somebody: someone called (kāds zvanīja)
 šāds/šāda/šādu/šādā/šādam/šādai/šādi/šādas/šādiem/šādām/šādus/šādos/šādās	DET	such, like this: such a case (šāds gadījums) | the following, before a list: the following parts (šādas daļas)
 
 ## Relatives and question words in their cases
@@ -231,7 +232,7 @@ drīzāk	ADV	rather, more likely | sooner
 pakāpeniski	ADV	gradually, step by step
 vidēji	ADV	on average, averagely
 lauku	ADJ	country, rural, farm: country life (lauku dzīve), farm milk (lauku piens)
-spēle/spēles/spēlei/spēli/spēlē/spēļu/spēlēm/spēlēs	NOUN	game, play, match
+spēle	NOUN+	game
 tādējādi	ADV	thus, in this way, so
 daļēji	ADV	partly, partially
 speciāli	ADV	specially, on purpose | specifically
@@ -307,7 +308,6 @@ pārējais/pārējā/pārējajam/pārējo/pārējajā/pārējie/pārējajiem/pā
 pirmais/pirmā/pirmajam/pirmo/pirmajā/pirmie/pirmajiem/pirmos/pirmajos/pirmās/pirmajai/pirmajām/pirmajās	ADJ	first
 otrais/otrā/otrajam/otro/otrajā/otrie/otrajiem/otros/otrajos/otrās/otrajai/otrajām/otrajās	ADJ	second
 trešais/trešā/trešajam/trešo/trešajā/trešie/trešajiem/trešos/trešajos/trešās/trešajai/trešajām/trešajās	ADJ	third
-ceturtais/ceturtā/ceturtajam/ceturto/ceturtajā/ceturtie/ceturtajiem/ceturtos/ceturtajos/ceturtās/ceturtajai/ceturtajām/ceturtajās	ADJ	fourth
 piektais/piektā/piektajam/piekto/piektajā/piektie/piektajiem/piektos/piektajos/piektās/piektajai/piektajām/piektajās	ADJ	fifth
 pēdējais/pēdējā/pēdējajam/pēdējo/pēdējajā/pēdējie/pēdējajiem/pēdējos/pēdējajos/pēdējās/pēdējajai/pēdējajām/pēdējajās	ADJ	last, latest: last time (pēdējo reizi), in recent years (pēdējos gados)
 vidējais/vidējā/vidējajam/vidējo/vidējajā/vidējie/vidējajiem/vidējos/vidējajos/vidējās/vidējajai/vidējajām/vidējajās	ADJ	average, middle: the average salary (vidējā alga), the middle lane (vidējā josla) | vidējā izglītība: secondary education
@@ -395,7 +395,6 @@ piekraste/piekrastes/piekrastei/piekrasti/piekrastē/piekrastu/piekrastēm/piekr
 piemiņa/piemiņas/piemiņai/piemiņu/piemiņā/piemiņām/piemiņās	NOUN	memory, remembrance: in memory of (par piemiņu)
 satversme/satversmes/satversmei/satversmi/satversmē/satversmju/satversmēm/satversmēs/Satversme/Satversmes	NOUN	constitution: Satversme, the Constitution of Latvia
 tīmeklis/tīmekļa/tīmeklim/tīmekli/tīmeklī/tīmekļi/tīmekļu/tīmekļiem/tīmekļus/tīmekļos	NOUN	web, the World Wide Web
-tradīcija/tradīcijas/tradīcijai/tradīciju/tradīcijā/tradīcijām/tradīcijās	NOUN	tradition
 pārdošana/pārdošanas/pārdošanai/pārdošanu/pārdošanā/pārdošanām/pārdošanās	NOUN	sale, selling
 pankūka/pankūkas/pankūkai/pankūku/pankūkā/pankūkām/pankūkās	NOUN	pancake
 ievārījums/ievārījuma/ievārījumam/ievārījumu/ievārījumā/ievārījumi/ievārījumiem/ievārījumus/ievārījumos	NOUN	jam

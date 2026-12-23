@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES_DIR } from "@dict/core/language";
 import type { Reading } from "@dict/core/formGrammar";
-import { cleanWord } from "@dict/core/lookupKey";
+import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { UD_POS, type UdPos } from "@dict/core/schema";
 
 /**
@@ -24,6 +24,16 @@ import { UD_POS, type UdPos } from "@dict/core/schema";
  * A word may have other spellings after a `/`, which find its line
  * (`ようとする/うとする`: `行こうとする` has no `よう`).
  *
+ * A `+` after the part of speech adds the line's senses to Wiktionary's entry
+ * of the word instead of replacing it, before the senses it has:
+ *
+ *     spēle	NOUN+	game
+ *
+ * The entry keeps its forms, pronunciations and labels. Where Wiktionary has
+ * no such entry, the line is an entry of its own, as without the `+`.
+ * A grammar word can't have both a `+` line and a plain one (`un PRON+`, `un
+ * DET`): the plain line replaces all its grammar-word entries.
+ *
  * In a language with `formGrammar`, a fourth column may say what the word is
  * in the grammar, by the case labels of `formGrammar.cases`: a pronoun's
  * cases, after the person pronoun it is a form of (`я: dat, prep` for `мне`;
@@ -39,6 +49,8 @@ export type GrammarEntry = {
   readonly lemma: string;
   readonly pos: UdPos;
   readonly senses: ReadonlyArray<string>;
+  /** The senses go on Wiktionary's entry of the word (`NOUN+`). */
+  readonly adds?: true;
   /** Other spellings that find the line (`うとする` for `ようとする`). */
   readonly forms?: ReadonlyArray<string>;
   /** Each sense's `see` words, by the sense's index, when any has some. */
@@ -104,7 +116,7 @@ export const parseGrammarFile = (
     if (columns.length < 3 || columns.length > 5) {
       throw new Error(`${where}: expected 3 to 5 tab-separated columns`);
     }
-    const [word, pos, meanings, grammar = "", tags = ""] = columns as [
+    const [word, posColumn, meanings, grammar = "", tags = ""] = columns as [
       string,
       string,
       string,
@@ -119,6 +131,11 @@ export const parseGrammarFile = (
     const [lemma = "", ...forms] = word.split("/").map(cleanWord);
     if (lemma === "" || forms.includes("")) {
       throw new Error(`${where}: empty word`);
+    }
+    const adds = posColumn.endsWith("+");
+    const pos = adds ? posColumn.slice(0, -1) : posColumn;
+    if (adds && readings.length > 0) {
+      throw new Error(`${where}: a + line takes no grammar`);
     }
     if (!POS.has(pos))
       throw new Error(`${where}: unknown part of speech ${pos}`);
@@ -146,12 +163,32 @@ export const parseGrammarFile = (
         lemma,
         pos: pos as UdPos,
         senses,
+        ...(adds ? { adds } : {}),
         ...(forms.length > 0 ? { forms } : {}),
         ...(see.some((words) => words.length > 0) ? { see } : {}),
         ...(readings.length > 0 ? { readings } : {}),
       },
     ];
   });
+  const spellings = ({ lemma, forms = [] }: GrammarEntry) =>
+    [lemma, ...forms].map(lookupKey);
+  // Each spelling a plain line replaces, alone and with its part of speech.
+  const replaced = new Set(
+    entries
+      .filter(({ adds, pos }) => adds === undefined && pos !== "X")
+      .flatMap((entry) =>
+        spellings(entry).flatMap((word) => [word, `${word}\t${entry.pos}`]),
+      ),
+  );
+  for (const entry of entries) {
+    if (entry.adds === undefined) continue;
+    const taken = GRAMMAR_POS.has(entry.pos) ? "" : `\t${entry.pos}`;
+    if (spellings(entry).some((word) => replaced.has(word + taken))) {
+      throw new Error(
+        `${file}: ${entry.lemma} ${entry.pos}+ adds to an entry the word's other line replaces`,
+      );
+    }
+  }
   return entries;
 };
 

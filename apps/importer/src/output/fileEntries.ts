@@ -27,16 +27,18 @@ export type LanguageFiles = {
  * The entries of the language's own files, written before the dump so they
  * come first in import order, and never merged with Wiktionary's lines.
  * `otherScript`: the language is written in two scripts, so a grammar line's
- * other spelling is a lemma.
+ * other spelling is a lemma. Gives the entries of the `+` lines, for
+ * `addGrammarSenses`.
  */
 export const writeFileEntries = (
   store: EntryStore,
   files: LanguageFiles,
   otherScript: boolean,
-) => {
+): ReadonlyArray<number> => {
   const { sqlite, counts, insertEntry, insertSense, insertPron, insertForm } =
     store;
   const { grammar, numerals, constructions } = files;
+  const adding: Array<number> = [];
   /** Grammar-file entries are not merged with Wiktionary lines. */
   sqlite.transaction(() => {
     for (const entry of grammar) {
@@ -51,6 +53,7 @@ export const writeFileEntries = (
         null,
         null,
       );
+      if (entry.adds === true) adding.push(id);
       insertForm.run(lookupKey(entry.lemma), id, FormSource.Lemma);
       const reading = formatReadings(entry.readings ?? []);
       store.addReadings(
@@ -145,4 +148,5 @@ export const writeFileEntries = (
       counts.entries++;
     }
   })();
+  return adding;
 };

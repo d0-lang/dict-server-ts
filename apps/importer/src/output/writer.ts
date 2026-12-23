@@ -16,6 +16,7 @@ import type { Later, Redirect, WriterContext } from "./passes/context.ts";
 import { addDegreeForms, settleDegreeEntries } from "./passes/degrees.ts";
 import { copyDerivedMeanings } from "./passes/derived.ts";
 import {
+  addGrammarSenses,
   copyGrammarPrincipalParts,
   copyGrammarPronunciations,
   dropUnreachedEntries,
@@ -127,7 +128,7 @@ export const makeWriter = (
          AND written IS NOT NULL AND written IS NOT excluded.written)`,
   );
 
-  writeFileEntries(store, files, otherScript);
+  const addingLines = writeFileEntries(store, files, otherScript);
 
   const later: Later = {
     historicalEntries: [],
@@ -303,6 +304,8 @@ export const makeWriter = (
     // Then the steps that need every form in place (and `replaceGrammarWords`
     // the links, to tell which rows only the fallback added).
     sqlite.transaction(() => {
+      // First: a line added to an entry is no line any more.
+      addGrammarSenses(ctx, addingLines);
       // Before Wiktionary's entries the lines replace are dropped.
       copyGrammarPronunciations(ctx);
       copyGrammarPrincipalParts(ctx);
