@@ -104,6 +104,11 @@ pattern = ["fare* [VERB:Inf|AUX:Inf]"]
 glosses = ["make or have someone do it, get it done: she makes me laugh (mi fa ridere)"]
 
 [[pattern]]
+headword = "far sapere"
+pattern = ["fare* sapere"]
+glosses = ["let someone know, tell them: let me know how it goes (fammi sapere come va)"]
+
+[[pattern]]
 headword = "lasciare + verb"
 pattern = ["lasciare* [VERB:Inf|AUX:Inf]"]
 glosses = ["let: let me sleep (lasciami dormire)"]
