@@ -97,10 +97,11 @@ splits = ["ADP", "SCONJ", "CCONJ", "PART"]
 rarelyWhole = ["two"]
 
 # Without vowels a noun is mostly spelled like a verb (شعر is "hair" and "he
-# felt"). These words come before one only; من is left out, being "who" too.
+# felt"). These words come before one only; هذا is left out (هذا يزيد, "this
+# increases").
 [context]
 verbAfter = ["لم", "ولم", "فلم", "لن", "ولن", "فلن", "سوف", "وسوف", "فسوف", "قد", "وقد", "فقد", "لقد", "ولقد", "كي", "لكي", "الذي", "التي", "الذين"]
-noVerbAfter = ["في", "وفي", "على", "وعلى", "إلى", "وإلى", "عن", "وعن", "بين", "وبين", "مع", "ومع", "عند", "بدون", "دون", "خلال", "ضد", "حول", "تحت", "فوق", "منذ", "هذا", "هذه", "تلك", "كل", "وكل", "بعض", "أي", "غير"]
+noVerbAfter = ["في", "وفي", "على", "وعلى", "إلى", "وإلى", "عن", "وعن", "بين", "وبين", "مع", "ومع", "عند", "بدون", "دون", "خلال", "ضد", "حول", "تحت", "فوق", "منذ", "تلك", "كل", "وكل", "بعض", "أي", "غير"]
 
 # Words the vowels would tell apart, by the word after them. Checked on the
 # treebanks and on Tatoeba's translations (profile.md).
