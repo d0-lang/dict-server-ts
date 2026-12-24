@@ -161,7 +161,7 @@ glosses = ["do it in vain, however much one does it: try as he may, he can't sle
 [[pattern]]
 headword = "avoir + past participle"
 pattern = ["avoir* [VERB:Part|AUX:Part]"]
-glosses = ["makes the past: he ate, he has eaten (il a mangé); with avait, had done: he had eaten (il avait mangé)"]
+glosses = ["makes the past: he ate, he has eaten (il a mangé)", "with avait, had done: he had eaten (il avait mangé)"]
 
 [[pattern]]
 headword = "être + past participle"
@@ -233,7 +233,7 @@ glosses = ["there is only … left: there's only one left (il n'en reste plus qu
 [[pattern]]
 headword = "il manque"
 pattern = ["$il manquer*", "$il … manquer*"]
-glosses = ["… is missing: a page is missing (il manque une page); with me, te, lui: I'm short of (il me manque)"]
+glosses = ["… is missing: a page is missing (il manque une page)", "with me, te, lui, to be short of: I'm ten euros short (il me manque dix euros)"]
 
 [[pattern]]
 headword = "avoir à + verb"
