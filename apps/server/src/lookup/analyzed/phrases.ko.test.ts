@@ -7,6 +7,15 @@ import { korean } from "../testing/korean.ts";
 const lookup = (word: string, context: string) =>
   lookupWord(korean, languageOf("ko_en"), word, context, 1);
 
+/** The parts, the one the popover opens on starred when it is not the first. */
+const parts = (word: string, context: string) => {
+  const { entries, segments } = lookup(word, context);
+  return segments?.map(
+    ({ text, entries: ids = [] }) =>
+      `${text}: ${ids.map((i) => entries[i]!.lemma).join(", ")}`,
+  );
+};
+
 const first = (word: string, context: string) =>
   lookup(word, context).entries[0]?.lemma;
 
@@ -69,11 +78,12 @@ describe("Korean constructions the dictionaries write from an ending", () => {
 
   it("keeps what comes between the stem and that ending", () => {
     // 해주고 is 하 + -어 + 주 + -고: 주다 is no part of -고 있다.
-    const lemmas = lookup("해주고", "숙제를 해주고 있어요.").entries.map(
-      (e) => e.lemma,
-    );
-    assert.deepStrictEqual(lemmas.slice(0, 2), ["하다", "-고 있다"]);
-    assert.include(lemmas, "주다");
+    assert.deepStrictEqual(parts("해주고", "숙제를 해주고 있어요."), [
+      "해: 하다",
+      "주: 주다",
+      "고 있: -고 있다",
+      "어요: -어요",
+    ]);
   });
 
   it("starts none where nothing follows the noun", () => {

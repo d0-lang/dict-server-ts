@@ -1,4 +1,4 @@
-import { GRAMMAR_SOURCE_POS } from "@dict/core/schema";
+import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { Morpheme } from "../analyzer/morpheme.ts";
 import type { FormRow } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
@@ -104,6 +104,29 @@ export const posRank = (
 
 /** Parts of speech that take endings, so a word with endings keeps only these entries. */
 export const INFLECTING = new Set(["VERB", "ADJ", "AUX"]);
+
+/**
+ * With spaces, the rows of a word the analyzer reads as no verb or adjective
+ * without those it is only a form of (`봄` "spring" is no form of `보다`
+ * "see", nor `돈` "money" of `돌다`), when an entry of its own part of speech
+ * is among them.
+ */
+export const notForms = <Row extends FormRow>(
+  c: Click,
+  upos: ReadonlySet<string>,
+  rows: ReadonlyArray<Row>,
+): ReadonlyArray<Row> =>
+  c.settings.spacedWords &&
+  upos.size > 0 &&
+  ![...upos].some((tag) => INFLECTING.has(tag)) &&
+  rows.some((row) => row.source === FormSource.Lemma && upos.has(row.pos))
+    ? rows.filter(
+        (row) =>
+          row.source === FormSource.Lemma ||
+          !(INFLECTING.has(row.pos) || upos.has("NOUN")) ||
+          upos.has(row.pos),
+      )
+    : rows;
 
 /**
  * A part's grammar-file lines, by the analyzer's reading of it

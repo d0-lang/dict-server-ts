@@ -1,3 +1,4 @@
+import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import { grammarIds } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
@@ -23,6 +24,21 @@ export const wordParts = (
   shown: ReadonlySet<number>,
   main: boolean,
 ): ReadonlyArray<Part> => {
+  // Endings the grammar file lists together as written are one part, with
+  // that line alone: `인가요` "is it ...?", not `-이다` and `-ㄴ가요`.
+  if (
+    c.settings.spacedWords &&
+    w.every((m) => m.bases.every((base) => base.startsWith("-")))
+  ) {
+    const lines =
+      w.length > 1 || w[0]!.bases.length > 1
+        ? grammarIds(c.db, `-${lookupKey(c.textOf(w))}`)
+        : [];
+    if (lines.length > 0) {
+      const ids = lines.filter((id) => !shown.has(id));
+      return [{ text: c.textOf(w), ids, ...(main ? { main } : {}) }];
+    }
+  }
   const whole = wholeIds(c, w, c.textOf(w)).filter((id) => !shown.has(id));
   // A verb or adjective in it (`し` of `接続|し|て`, the head a noun).
   const inflected = w.some((m) =>

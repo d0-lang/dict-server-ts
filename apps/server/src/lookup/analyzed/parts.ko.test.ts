@@ -73,10 +73,10 @@ describe("Korean endings shown as parts", () => {
 
   it("shows what an ending adds to the copula fused into it", () => {
     // 라는 is the copula with no letters + -라는 "called" (a form of
-    // -이라는): the grammar line first, then "to be".
+    // -이라는): the grammar line says all of it, "to be" too.
     assert.deepStrictEqual(parts("수도라는", "한국의 수도라는 서울."), [
       "수도: 수도",
-      "라는: -라는, -이다",
+      "라는: -라는",
     ]);
   });
 
@@ -85,7 +85,7 @@ describe("Korean endings shown as parts", () => {
     assert.strictEqual(first("라는", "'벵골리' 라는 호랑이."), "-라는");
   });
 
-  it("puts the line that holds the copula before the copula's own line", () => {
+  it("shows the line that holds the copula alone", () => {
     const db = dictionary([
       ["수도", "NOUN", [], ["capital"]],
       ["-이다", "PART", ["이다"], ["is, am, are"], "grammar"],
@@ -101,7 +101,7 @@ describe("Korean endings shown as parts", () => {
     );
     assert.deepStrictEqual(
       segments?.at(-1)?.entries?.map((i) => entries[i]!.lemma),
-      ["-라는", "-이다"],
+      ["-라는"],
     );
   });
 });

@@ -200,6 +200,24 @@ export const supplementSenses = (
     );
     store.counts.senses += entry.senses.length;
   };
+  /**
+   * `entry` without the senses whose every meaning an earlier sense has
+   * (`가다`: "go; travel", …, "go"): they tell the reader nothing, and a verb
+   * has thirty. A sense that alone has an example keeps its place.
+   */
+  const withoutEchoes = (entry: ImportEntry): ImportEntry => {
+    const said = new Set<string>();
+    const senses = entry.senses.filter((sense) => {
+      const meanings = sense.glosses
+        .flatMap((gloss) => gloss.split(/;\s*/u))
+        .map((meaning) => meaning.trim().toLowerCase());
+      const echo =
+        sense.examples === undefined && meanings.every((m) => said.has(m));
+      for (const meaning of meanings) said.add(meaning);
+      return !echo;
+    });
+    return senses.length === entry.senses.length ? entry : { ...entry, senses };
+  };
   const glossesOf = (entry: ImportEntry) =>
     entry.senses.flatMap((sense) => sense.glosses);
 
@@ -211,7 +229,7 @@ export const supplementSenses = (
       writeSenses(row.id, entry);
       moveSenses.run(entry.senses.length - MOVED, row.id, MOVED);
     } else {
-      const kept = withExamples(row.id, entry);
+      const kept = withoutEchoes(withExamples(row.id, entry));
       store.counts.senses -= deleteSenses.run(row.id).changes;
       writeSenses(row.id, kept);
     }

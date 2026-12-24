@@ -34,6 +34,11 @@ supplements = ["krdict"]
 # credited to both pages.
 supplementSenses = true
 
+[headword]
+# KRDict's words and every line of grammar.tsv have no romanization: 36,000
+# of 75,700 entries. The rules give Wiktionary's own for 98% of those it has.
+romanized = true
+
 [pairs.en]
 # A short example with its English shows a learner how a word is used:
 # Wiktionary has one for 6,050 senses. On a word whose senses are KRDict's,

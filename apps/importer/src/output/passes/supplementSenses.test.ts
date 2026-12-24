@@ -145,6 +145,20 @@ describe("supplementSenses", () => {
     );
   });
 
+  it("drops a sense whose every meaning an earlier one has", () => {
+    const store = storeOf([entry("가다", "VERB", ["to go"])]);
+    supplementSenses(store, [
+      item(
+        entry("가다", "VERB", ["go; travel", "head for", "go", "go; leave"]),
+      ),
+    ]);
+    assert.deepStrictEqual(shown(store)[0]?.glosses, [
+      "go; travel",
+      "head for",
+      "go; leave",
+    ]);
+  });
+
   it("leaves an entry out of use alone, and writes the word as its own", () => {
     // The old entry is dropped later, KRDict's senses with it; nor may the
     // word go to writeSupplement, which keeps out a headword Wiktionary has.

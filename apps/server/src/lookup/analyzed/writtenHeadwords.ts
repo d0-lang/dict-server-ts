@@ -74,10 +74,12 @@ const writtenLemma = (c: Click, entry: LookupEntry, text: string): string => {
       ends.find(lists) ?? (merged === undefined ? lemma : `-${merged}${close}`)
     );
   }
-  if (written.length <= others.length) return lemma;
-  const ends = endsOf(c, written[0]!).map((end) => `-${end}`);
+  // Its first word, after which the rest of it stands (`가지` of `가지 않`, `않을` of `가지 않을 거야`).
+  const from = written.length - 1 - others.length;
+  if (from < 0) return lemma;
+  const ends = endsOf(c, written[from]!).map((end) => `-${end}`);
   // The whole construction as written, when the entry lists it: `-ㄹ 거예요`.
-  const asWritten = written.slice(1).join(" ");
+  const asWritten = written.slice(from + 1).join(" ");
   const whole = ends
     .map((end) => `${end} ${asWritten}`)
     .find((spelling) => lists(spelling));
@@ -87,9 +89,10 @@ const writtenLemma = (c: Click, entry: LookupEntry, text: string): string => {
     .map((word, i) =>
       c.settings.phraseParticles.some(
         (rule) =>
-          rule.spelled.includes(word) && rule.surface.includes(written[i + 1]!),
+          rule.spelled.includes(word) &&
+          rule.surface.includes(written[from + i + 1]!),
       )
-        ? written[i + 1]!
+        ? written[from + i + 1]!
         : word,
     )
     .join(" ");
@@ -98,7 +101,7 @@ const writtenLemma = (c: Click, entry: LookupEntry, text: string): string => {
     (end) => same.has(end) || lists([end, ...others].join(" ")),
   );
   if (start !== undefined) return `${start} ${rest}`;
-  const merged = mergedEnding(c, lead!, written[0]!);
+  const merged = mergedEnding(c, lead!, written[from]!);
   return merged === undefined ? `${lead} ${rest}` : `-${merged} ${rest}`;
 };
 

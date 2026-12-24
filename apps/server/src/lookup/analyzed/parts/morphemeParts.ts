@@ -1,5 +1,6 @@
 import { hasKanji, hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
+import { FormSource } from "@dict/core/schema";
 import { type FormRow, grammarIds } from "../../common/forms.ts";
 import type { Morpheme } from "../analyzer/morpheme.ts";
 import type { Click } from "../click.ts";
@@ -12,6 +13,7 @@ import {
   counterRank,
   fitsParticle,
   linesOfPos,
+  notForms,
   posRank,
 } from "./pos.ts";
 import { type Part, formRead } from "./part.ts";
@@ -240,7 +242,7 @@ export const morphemeParts = (
     // particle `-는`, before the ending).
     const fits = (row: FormRow) => posRank(c, upos, row.pos);
     const counts = counterRank(c, morpheme);
-    const ranked = [...own].sort(
+    const ranked = [...notForms(c, upos, own)].sort(
       (a, b) =>
         (head >= 0 && i < head ? rank(a) - rank(b) : 0) ||
         counts(a.id) - counts(b.id) ||
@@ -351,5 +353,51 @@ export const morphemeParts = (
     );
     i++;
   }
-  return withFormEndings(c, w, head, parts, shown);
+  return withFormEndings(c, w, head, withSuffixVerb(c, w, head, parts), shown);
+};
+
+/**
+ * With spaces, a noun and the verb that makes a verb of it are one part when
+ * the dictionary has that verb (`생각해` of `생각해|요`: `생각하다`): the
+ * verb by itself (`하다` "do", in thirty senses) says nothing of the word.
+ */
+const withSuffixVerb = <P extends Part & { from: number; to: number }>(
+  c: Click,
+  w: Word,
+  head: number,
+  parts: ReadonlyArray<P>,
+): ReadonlyArray<P> => {
+  const suffix = w[head + 1];
+  const at = parts.findIndex((part) => part.from <= head && head < part.to);
+  const [noun, verb] = [parts[at], parts[at + 1]];
+  if (
+    !c.settings.spacedWords ||
+    suffix === undefined ||
+    noun === undefined ||
+    verb === undefined ||
+    verb.from !== head + 1 ||
+    !hasPos(suffix.pos, c.settings.stemSuffixes) ||
+    !suffix.bases.some((base) =>
+      c
+        .rows(w[head]!.surface + base)
+        .some(
+          (row) => row.source === FormSource.Lemma && INFLECTING.has(row.pos),
+        ),
+    )
+  ) {
+    return parts;
+  }
+  const alone = new Set(
+    suffix.bases
+      .filter((base) => !base.startsWith("-"))
+      .flatMap((base) => c.rows(base).map((row) => row.id)),
+  );
+  return parts.toSpliced(at, 2, {
+    ...noun,
+    text: noun.text + verb.text,
+    ids: [
+      ...new Set([...noun.ids, ...verb.ids.filter((id) => !alone.has(id))]),
+    ],
+    to: verb.to,
+  });
 };

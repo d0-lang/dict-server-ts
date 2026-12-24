@@ -95,8 +95,7 @@ describe("Korean endings headed as the sentence writes them", () => {
   it("leaves the copula whole, and an ending that nothing is left of", () => {
     assert.deepStrictEqual(parts("책이에요", "이건 책이에요."), [
       "책: 책",
-      "이: -이다",
-      "에요: -이에요",
+      "이에요: -이에요",
     ]);
     assert.include(headwords("가", "빨리 가."), "-어");
   });
@@ -121,7 +120,7 @@ describe("Korean endings headed as the sentence writes them", () => {
     ]);
     assert.deepStrictEqual(
       parts("얼마예요", "얼마예요?")?.at(-1),
-      "예요: -예요, -이다",
+      "예요: -예요",
     );
   });
 });

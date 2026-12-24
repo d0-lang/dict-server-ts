@@ -1,4 +1,5 @@
 import { parseReadings, readingLabels } from "@dict/core/formGrammar";
+import { romanizeHangul } from "@dict/core/hangul";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { hiragana } from "@dict/core/kana";
 import {
@@ -367,10 +368,13 @@ export const presentResult = (
         entry.formGrammar.length > 0 ? entry.formGrammar.join(", ") : undefined,
       ),
     ]);
+    const reading =
+      entry.reading ??
+      (language.headword.romanized ? romanized(entry.lemma) : undefined);
     const pron = {
       ...(entry.ipa.length > 0 ? { ipa: entry.ipa } : {}),
       ...(entry.audio.length > 0 ? { audio: firstRecording(entry.audio) } : {}),
-      ...(entry.reading !== undefined ? { reading: entry.reading } : {}),
+      ...(reading !== undefined ? { reading } : {}),
     };
     return {
       lemma: entry.lemma,
@@ -438,4 +442,10 @@ const articleLookup = (
   const rest = clean.slice(space + 1).trim();
   const known = lead.split("/").every((article) => articles.includes(article));
   return known && rest !== "" ? { word: rest, headword: clean } : undefined;
+};
+
+/** A Hangul headword's reading in Latin letters (`headword.romanized`); none for one with no Hangul. */
+const romanized = (lemma: string): string | undefined => {
+  const reading = romanizeHangul(lemma);
+  return reading === lemma ? undefined : reading;
 };

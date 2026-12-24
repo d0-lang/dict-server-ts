@@ -2208,6 +2208,10 @@
           },
           "description": "Labels a word already tells, which don't show: an entry with every value of `features`, whose lemma ends in one of `endings`, shows none of the values in `hides`. Latvian shows a declension only where the lemma doesn't tell it, and a gender only where the declension doesn't (`galds` none, `sirds` `6th decl`, `puika` `m`): `{ features = { NounClass = \"Decl4\" }, hides = [\"Decl4\", \"Fem\"] }`."
         },
+        "romanized": {
+          "type": "boolean",
+          "description": "A headword in Hangul that the dictionary gives no reading of is shown with its Revised Romanization, as Wiktionary writes it (`-ㄹ 거예요`: -l geoyeyo): the grammar file's lines, and the words only a supplement has."
+        },
         "otherSpellings": {
           "type": "boolean",
           "description": "Show the lemma's other spelling beside it (`import.otherScriptTags`): the spelling the text uses first, the other in brackets (`学习 (學習)` in simplified text, `學習 (学习)` in traditional)."

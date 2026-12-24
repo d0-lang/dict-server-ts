@@ -42,6 +42,13 @@ export const Headword = doc(
       ),
       [],
     ),
+    romanized: orDefault(
+      doc(
+        Schema.Boolean,
+        "A headword in Hangul that the dictionary gives no reading of is shown with its Revised Romanization, as Wiktionary writes it (`-ㄹ 거예요`: -l geoyeyo): the grammar file's lines, and the words only a supplement has.",
+      ),
+      false,
+    ),
     otherSpellings: orDefault(
       doc(
         Schema.Boolean,

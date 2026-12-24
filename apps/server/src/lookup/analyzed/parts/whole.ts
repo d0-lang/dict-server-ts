@@ -14,6 +14,7 @@ import {
   becameWord,
   counterRank,
   LEXICALIZED,
+  notForms,
   posRank,
   INFLECTING,
   SET_PHRASE_SOURCE_POS,
@@ -214,7 +215,12 @@ export const wholeIds = (
       (row) =>
         (formWord ? row.pos === "ADJ" : INFLECTING.has(row.pos)) || own(row),
     );
-    const kept = inflected && inflecting.length > 0 ? inflecting : read;
+    const kept =
+      inflected && inflecting.length > 0
+        ? inflecting
+        : w.length === 1
+          ? notForms(c, headPos, read)
+          : read;
     // The base forms' own entries first, the last named first: it is the
     // most specific (UniDic's lemma `要る` against the written `いる`, which
     // is also `居る`). Entries that only name the form follow (`行った`
@@ -264,10 +270,7 @@ export const wholeIds = (
     const line = (row: FormRow) =>
       headPos.has(row.pos) && c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS;
     const particle =
-      c.settings.spacedWords &&
-      w.length === 1 &&
-      headPos.has("PART") &&
-      ranked.some(line);
+      c.settings.spacedWords && headPos.has("PART") && ranked.some(line);
     return [
       ...new Set(
         (particle
