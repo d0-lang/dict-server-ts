@@ -375,15 +375,26 @@ const readJmdict = (
  */
 /**
  * The grammar file's lines, after checking that what they say a word is uses
- * the language's case labels (`formGrammar.cases`).
+ * the language's labels: its cases (`formGrammar.cases`), or for one with no
+ * case (`=plural`), its numbers and what `formGrammar.tagged` gives.
  */
 const checkReadings = (
   grammar: ReadonlyArray<GrammarEntry>,
   formGrammar: LanguageRules["formGrammar"],
 ): ReadonlyArray<GrammarEntry> => {
   const cases = new Set(Object.values(formGrammar?.cases ?? {}));
+  const labels = new Set([
+    ...Object.values(formGrammar?.numbers ?? {}),
+    ...(formGrammar?.tagged ?? []).flatMap((set) => Object.values(set.tags)),
+  ]);
   for (const entry of grammar) {
     for (const reading of entry.readings ?? []) {
+      if (reading.label !== undefined) {
+        if (labels.has(reading.label)) continue;
+        throw new Error(
+          `grammar.tsv: ${entry.lemma} ${entry.pos}: "=${reading.label}" is no label of formGrammar in language.toml`,
+        );
+      }
       const kase = reading.case ?? reading.takes;
       if (kase === undefined || !cases.has(kase)) {
         throw new Error(

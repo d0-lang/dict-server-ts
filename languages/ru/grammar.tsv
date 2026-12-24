@@ -27,7 +27,8 @@
 # (мне: "я: dat, prep"; им: "он: ins; оно: ins; они: dat"), a preposition's
 # with + (у: "+gen"), which narrows the next word's. A fifth column tags the
 # н-forms "after-prep": they stand only after a preposition (у него), and
-# the forms without н only elsewhere (у его брата is "his").
+# the forms without н only elsewhere (у его брата is "his"). "=plural" is
+# a label of its own, for a word that says the noun after it is plural.
 
 ## Personal pronouns
 я	PRON	I	я: nom
@@ -83,63 +84,63 @@
 мой	DET	my, mine
 моя́	DET	my, mine
 моё	DET	my, mine
-мои́	DET	my, mine: my friends (мои друзья)
+мои́	DET	my, mine: my friends (мои друзья)	=plural
 моего́	DET	my, mine
 мое́й	DET	my, mine
 моему́	DET	my, to my
 мои́м	DET	my
 моём	DET	my: in my house (в моём доме)
 мою́	DET	my
-мои́х	DET	my, mine
-мои́ми	DET	my
+мои́х	DET	my, mine	=plural
+мои́ми	DET	my	=plural
 твой	DET	your, yours, to one person you know well
 твоя́	DET	your, yours
 твоё	DET	your, yours
-твои́	DET	your, yours: your friends (твои друзья)
+твои́	DET	your, yours: your friends (твои друзья)	=plural
 твоего́	DET	your, yours
 твое́й	DET	your, yours
 твоему́	DET	your, to your
 твои́м	DET	your
 твоём	DET	your
 твою́	DET	your
-твои́х	DET	your, yours
-твои́ми	DET	your
+твои́х	DET	your, yours	=plural
+твои́ми	DET	your	=plural
 свой	DET	my, your, his, her, our, their own, whoever the subject is; Russian uses it where English repeats "his" or "my"
 своя́	DET	my, your, his, her, our, their own, whoever the subject is
 своё	DET	my, your, his, her, our, their own, whoever the subject is
-свои́	DET	my, your, his, her, our, their own, whoever the subject is | свои: our people, one's own people
+свои́	DET	my, your, his, her, our, their own, whoever the subject is | свои: our people, one's own people	=plural
 своего́	DET	my, your, his, her, our, their own, whoever the subject is
 свое́й	DET	my, your, his, her, our, their own, whoever the subject is
 своему́	DET	my, your, his, her, our, their own, whoever the subject is, to one's own
 свои́м	DET	my, your, his, her, our, their own, whoever the subject is
 своём	DET	my, your, his, her, our, their own, whoever the subject is
 свою́	DET	my, your, his, her, our, their own, whoever the subject is
-свои́х	DET	my, your, his, her, our, their own, whoever the subject is
-свои́ми	DET	my, your, his, her, our, their own, whoever the subject is
+свои́х	DET	my, your, his, her, our, their own, whoever the subject is	=plural
+свои́ми	DET	my, your, his, her, our, their own, whoever the subject is	=plural
 наш	DET	our, ours
 на́ша	DET	our, ours
 на́ше	DET	our, ours
-на́ши	DET	our, ours: our friends (наши друзья) | наши: our people, our side
+на́ши	DET	our, ours: our friends (наши друзья) | наши: our people, our side	=plural
 на́шего	DET	our, ours
 на́шей	DET	our, ours
 на́шему	DET	our, to our
 на́шим	DET	our
 на́шем	DET	our
 на́шу	DET	our
-на́ших	DET	our, ours
-на́шими	DET	our
+на́ших	DET	our, ours	=plural
+на́шими	DET	our	=plural
 ваш	DET	your, yours, to several people, or politely to one
 ва́ша	DET	your, yours
 ва́ше	DET	your, yours
-ва́ши	DET	your, yours: your friends (ваши друзья)
+ва́ши	DET	your, yours: your friends (ваши друзья)	=plural
 ва́шего	DET	your, yours
 ва́шей	DET	your, yours
 ва́шему	DET	your, to your
 ва́шим	DET	your
 ва́шем	DET	your
 ва́шу	DET	your
-ва́ших	DET	your, yours
-ва́шими	DET	your
+ва́ших	DET	your, yours	=plural
+ва́шими	DET	your	=plural
 
 ## Demonstratives
 э́тот	DET	this, that
@@ -147,30 +148,30 @@
 э́то	DET	this, that
 э́то	PRON	this, that, it: this is my house (это мой дом), what is it? (что это?) | stands where English says "is", since Russian has no "is" in the present: Moscow is the capital (Москва — это столица)
 э́то	PART	is, are: Moscow is the capital (Москва — это столица) | puts weight on who or what: it was he who said it (это он сказал) | adds surprise to a question: where have you been? (где это ты был?)
-э́ти	DET	these, those
+э́ти	DET	these, those	=plural
 э́того	DET	this, that | of this: for this (для этого)
 э́той	DET	this, that
 э́тому	DET	this, to this: to this (к этому)
 э́тим	DET	this | by this, with this: by this he meant (этим он хотел сказать)
 э́том	DET	this: this year (в этом году), about this (об этом)
 э́ту	DET	this, that
-э́тих	DET	these, those
-э́тими	DET	these, those
+э́тих	DET	these, those	=plural
+э́тими	DET	these, those	=plural
 тот	DET	that, the one: the one who (тот, кто) | the same, the right one: the wrong one (не тот)
 та	DET	that, the one
 то	DET	that, the one
 то	PRON	that: what, the thing that (то, что), before that (до того)
 то	PART	-то after a word, picks it out: as for, at least: I at least know (я-то знаю)
 то	CCONJ	then, after если: if ..., then ... | то ..., то ...: now ..., now ...; sometimes ..., sometimes ...
-те	DET	those, the ones: those who (те, кто)
+те	DET	those, the ones: those who (те, кто)	=plural
 того́	DET	that
 той	DET	that
 тому́	DET	that, to that
 тем	DET	that | чем ..., тем ...: the more ..., the more ...
 том	DET	that: about the fact that (о том, что)
 ту	DET	that
-тех	DET	those
-те́ми	DET	those
+тех	DET	those	=plural
+те́ми	DET	those	=plural
 
 ## Interrogatives and relatives
 кто	PRON	who | whoever, anyone who: whoever wants (кто хочет) | someone, in speech: if someone comes (если кто придёт)	nom
@@ -204,15 +205,15 @@
 всё	PRON	everything, all: everything is fine (всё хорошо)
 всё	DET	all, the whole
 все	PRON	everyone, all: everyone knows (все знают)
-все	DET	all: all people (все люди)
+все	DET	all: all people (все люди)	=plural
 всего́	DET	all, the whole | of everything
 всей	DET	all, the whole
 всему́	DET	all, to everything: all over the world (по всему миру)
 всем	DET	to everyone: hi everyone (всем привет) | all, the whole
 всём	DET	all, everything: in everything (во всём)
 всю	DET	all, the whole: all night (всю ночь)
-всех	DET	all, everyone: for everyone (для всех)
-все́ми	DET	all, everyone
+всех	DET	all, everyone: for everyone (для всех)	=plural
+все́ми	DET	all, everyone	=plural
 сам	PRON	himself, oneself: stresses that it's that very person, or that no one helped: did it himself (сделал сам)
 сама́	PRON	herself: stresses that it's that very person: she decided it herself (она сама решила)
 само́	PRON	itself, by itself: the window opened by itself (окно открылось само)
@@ -371,7 +372,7 @@
 ху́дший	ADJ+	the worst; worse: the worst day (худший день)
 
 ## Comparatives, which Wiktionary explains as “comparative degree of”
-лу́чше	ADV	better: better than nothing (лучше, чем ничего) | had better, rather: you'd better go (лучше иди); a form of хоро́ший → хоро́ший
+лу́чше	ADV	better: better than nothing (лучше, чем ничего) | had better, would rather: you'd better go (лучше иди), I'd rather stay home (я лучше останусь дома); a form of хоро́ший → хоро́ший
 да́льше	ADV	further, on, next: further from here (дальше отсюда), what next? (что дальше?); a form of далеко́ → далеко́
 скоре́е	ADV	hurry up, quick; sooner, faster | rather, more likely: more likely yes than no (скорее да, чем нет); a form of ско́ро → ско́ро
 скоре́й	ADV	hurry up, quick; sooner, faster; a form of ско́ро → ско́ро
@@ -508,7 +509,7 @@
 боле́ть	VERB+	to hurt; to be ill: my head hurts (голова болит), the child is ill (ребёнок болеет)
 умере́ть	VERB+	to die
 предложе́ние	NOUN+	offer, suggestion; sentence: accept an offer (принять предложение), a long sentence (длинное предложение)
-бро́сить	VERB+	to throw; to quit, to leave: throw a ball (бросить мяч), quit smoking (бросить курить)
+бро́сить	VERB+	to throw, to drop; to quit, to leave: throw a ball (бросить мяч), drop the knife! (брось нож!), quit smoking (бросить курить)
 сдать	VERB+	to hand in, to give back; to pass: pass an exam (сдать экзамен)
 нога́	NOUN+	leg, foot
 рука́	NOUN+	hand, arm
@@ -542,6 +543,13 @@
 до́рого	ADJ	expensive: it's too expensive (это слишком дорого); a form of дорого́й → дорого́й
 
 ## Adverbs with a sense Wiktionary lacks
+опа́сно	ADV	dangerous, dangerously: it's dangerous to swim here (здесь опасно плавать)
+глу́по	ADV	stupid, stupidly: it's stupid to argue (глупо спорить)
+непра́вильно	ADV	wrong, wrongly: it's wrong to think so (неправильно так думать), he answered wrongly (он ответил неправильно)
+пра́вильно	ADV	right, correctly: that's right (правильно), he writes correctly (он пишет правильно)
+бесполе́зно	ADV	useless, no use: it's no use arguing (спорить бесполезно)
+смешно́	ADJ	funny: it's funny (это смешно), I find it funny (мне смешно)
+вперёд	ADV	forward, ahead: go ahead of us (иди вперёд) | in advance: pay in advance (заплатить вперёд)
 здесь	ADV	here | in this case, in this respect: what matters here is something else (здесь важно другое)
 давно́	ADV	long ago | for a long time, and still going on: has lived here for a long time (давно живёт здесь)
 во́все	ADV	not at all, with не: not at all (вовсе не) | even, outright (и вовсе)
@@ -569,6 +577,11 @@
 кто тако́й	PRON	who is: who is he? (кто он такой?)
 кто така́я	PRON	who is: who is she? (кто она такая?)
 кто таки́е	PRON	who are: who are they? (кто они такие?)
+должно́ быть	ADV	must be, probably: he must be tired (он, должно быть, устал)
+не ду́маю	X	I don't think: I don't think he'll come (не думаю, что он придёт); on its own, I don't think so
+так и	CCONJ	and also, after как ...: both children and adults (как дети, так и взрослые)
+всё вре́мя	ADV	all the time, the whole time: he's always late (он всё время опаздывает)
+вести́ дневни́к	VERB	to keep a diary
 не всё равно́	ADV	it matters, to care: he does care (ему не всё равно)
 всё равно́	ADV	anyway, all the same: I'll come anyway (я всё равно приду) | it doesn't matter
 бо́льше не	ADV	no longer, not any more: I don't smoke any more (я больше не курю)

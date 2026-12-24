@@ -37,9 +37,33 @@ maxBetween = 2
 id = "have"
 slot = "gen"
 before = "у"
-words = ["есть", "был", "была", "было", "были", "будет", "будут"]
+words = ["есть"]
 slotAfter = true
 glosses = ["I have", "you have", "he has", "she has", "we have", "you have", "they have"]
+explanation = "Someone has something, literally “by someone there is something”: Russian has no everyday verb for “to have”. In the past: у меня была собака, I had a dog."
+examples = [
+  { text = "У меня есть сегодня вечером время.", translation = "I have some time tonight." },
+]
+
+[[card]]
+id = "had"
+slot = "gen"
+before = "у"
+words = ["был", "была", "было", "были"]
+slotAfter = true
+glosses = ["I had", "you had", "he had", "she had", "we had", "you had", "they had"]
+explanation = "Someone has something, literally “by someone there is something”: Russian has no everyday verb for “to have”. In the past: у меня была собака, I had a dog."
+examples = [
+  { text = "В детстве у нас была собака.", translation = "We had a dog when we were kids." },
+]
+
+[[card]]
+id = "willhave"
+slot = "gen"
+before = "у"
+words = ["будет", "будут"]
+slotAfter = true
+glosses = ["I will have", "you will have", "he will have", "she will have", "we will have", "you will have", "they will have"]
 explanation = "Someone has something, literally “by someone there is something”: Russian has no everyday verb for “to have”. In the past: у меня была собака, I had a dog."
 examples = [
   { text = "У меня есть сегодня вечером время.", translation = "I have some time tonight." },
@@ -50,9 +74,21 @@ examples = [
 id = "havenot"
 slot = "gen"
 before = "у"
-words = ["нет", "не было", "не будет"]
+words = ["нет"]
 slotAfter = true
 glosses = ["I don't have", "you don't have", "he doesn't have", "she doesn't have", "we don't have", "you don't have", "they don't have"]
+explanation = "Someone doesn't have something, literally “by someone there is none”. When negating, the ending changes: у меня есть машина → у меня нет машины. Past: не было, future: не будет."
+examples = [
+  { text = "Извини, у меня сейчас нет наличных.", translation = "Sorry, I don't have any cash on me." },
+]
+
+[[card]]
+id = "hadnot"
+slot = "gen"
+before = "у"
+words = ["не было"]
+slotAfter = true
+glosses = ["I didn't have", "you didn't have", "he didn't have", "she didn't have", "we didn't have", "you didn't have", "they didn't have"]
 explanation = "Someone doesn't have something, literally “by someone there is none”. When negating, the ending changes: у меня есть машина → у меня нет машины. Past: не было, future: не будет."
 examples = [
   { text = "Извини, у меня сейчас нет наличных.", translation = "Sorry, I don't have any cash on me." },
@@ -60,26 +96,65 @@ examples = [
 ]
 
 [[card]]
+id = "willnothave"
+slot = "gen"
+before = "у"
+words = ["не будет"]
+slotAfter = true
+glosses = ["I won't have", "you won't have", "he won't have", "she won't have", "we won't have", "you won't have", "they won't have"]
+explanation = "Someone doesn't have something, literally “by someone there is none”. When negating, the ending changes: у меня есть машина → у меня нет машины. Past: не было, future: не будет."
+examples = [
+  { text = "Завтра у них не будет уроков.", translation = "They won't have any classes tomorrow." },
+]
+
+[[card]]
 id = "name"
 slot = "acc"
-words = ["зовут", "звали"]
+words = ["зовут"]
 glosses = ["my name is", "your name is", "his name is", "her name is", "our names are", "your name is", "their names are"]
 explanation = "Someone's name is …, literally “they call someone …”. It really is just “they call”: меня зовут на ужин is they're calling me to dinner. Past: его звали Саша, his name was Sasha."
 examples = [
   { text = "Как тебя зовут? — Меня зовут Аня.", translation = "What's your name? — My name is Anya." },
+]
+
+[[card]]
+id = "wasnamed"
+slot = "acc"
+words = ["звали"]
+glosses = ["my name was", "your name was", "his name was", "her name was", "our names were", "your name was", "their names were"]
+explanation = "Someone's name is …, literally “they call someone …”. It really is just “they call”: меня зовут на ужин is they're calling me to dinner. Past: его звали Саша, his name was Sasha."
+examples = [
   { text = "Нашу первую кошку звали Мурка.", translation = "Our first cat was called Murka." },
 ]
 
 [[card]]
 id = "like"
 slot = "dat"
-words = [
-  "нравится", "нравятся", "нравился", "нравилась", "нравилось", "нравились",
-  "понравится", "понравятся", "понравился", "понравилась", "понравилось",
-  "понравились",
-]
+words = ["нравится", "нравятся"]
 slotAfter = true
 glosses = ["I like", "you like", "he likes", "she likes", "we like", "you like", "they like"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb follows the thing: мне нравятся кошки, I like cats."
+examples = [
+  { text = "Тебе нравится эта песня?", translation = "Do you like this song?" },
+]
+
+[[card]]
+id = "liked"
+slot = "dat"
+words = ["понравился", "понравилась", "понравилось", "понравились", "нравился", "нравилась", "нравилось", "нравились"]
+slotAfter = true
+glosses = ["I liked", "you liked", "he liked", "she liked", "we liked", "you liked", "they liked"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb follows the thing: мне нравятся кошки, I like cats."
+examples = [
+  { text = "Детям очень понравился зоопарк.", translation = "The kids really liked the zoo." },
+]
+
+[[card]]
+id = "willlike"
+slot = "dat"
+words = ["понравится", "понравятся"]
+slotAfter = true
+glosses = ["I will like", "you will like", "he will like", "she will like", "we will like", "you will like", "they will like"]
 explanation = "Someone likes something, literally “something pleases someone”. So the verb follows the thing: мне нравятся кошки, I like cats."
 examples = [
   { text = "Тебе нравится эта песня?", translation = "Do you like this song?" },
@@ -142,8 +217,30 @@ examples = [
 id = "hurt"
 slot = "gen"
 before = "у"
-words = ["болит", "болят", "болело", "болела", "болел", "болели", "заболит", "заболят", "заболело"]
+words = ["болит", "болят"]
 glosses = ["my … hurts", "your … hurts", "his … hurts", "her … hurts", "our … hurts", "your … hurts", "their … hurts"]
+explanation = "Something hurts someone, literally “by someone the head hurts”. For more than one: у меня болят ноги, my legs hurt."
+examples = [
+  { text = "У тебя ещё болит горло?", translation = "Does your throat still hurt?" },
+]
+
+[[card]]
+id = "hurtpast"
+slot = "gen"
+before = "у"
+words = ["болело", "болела", "болел", "болели", "заболело"]
+glosses = ["my … hurt", "your … hurt", "his … hurt", "her … hurt", "our … hurt", "your … hurt", "their … hurt"]
+explanation = "Something hurts someone, literally “by someone the head hurts”. For more than one: у меня болят ноги, my legs hurt."
+examples = [
+  { text = "После прогулки у нас болели ноги.", translation = "Our legs hurt after the walk." },
+]
+
+[[card]]
+id = "willhurt"
+slot = "gen"
+before = "у"
+words = ["заболит", "заболят"]
+glosses = ["my … will hurt", "your … will hurt", "his … will hurt", "her … will hurt", "our … will hurt", "your … will hurt", "their … will hurt"]
 explanation = "Something hurts someone, literally “by someone the head hurts”. For more than one: у меня болят ноги, my legs hurt."
 examples = [
   { text = "У тебя ещё болит горло?", translation = "Does your throat still hurt?" },
@@ -203,8 +300,28 @@ examples = [
 [[card]]
 id = "want"
 slot = "dat"
-words = ["хочется", "хотелось", "захочется", "захотелось"]
+words = ["хочется"]
 glosses = ["I feel like", "you feel like", "he feels like", "she feels like", "we feel like", "you feel like", "they feel like"]
+explanation = "Someone feels like doing something. Softer than я хочу, I want."
+examples = [
+  { text = "После обеда мне всегда хочется спать.", translation = "I always feel sleepy after lunch." },
+]
+
+[[card]]
+id = "wanted"
+slot = "dat"
+words = ["хотелось", "захотелось"]
+glosses = ["I felt like", "you felt like", "he felt like", "she felt like", "we felt like", "you felt like", "they felt like"]
+explanation = "Someone feels like doing something. Softer than я хочу, I want."
+examples = [
+  { text = "Ей вдруг захотелось на море.", translation = "She suddenly felt like going to the seaside." },
+]
+
+[[card]]
+id = "willwant"
+slot = "dat"
+words = ["захочется"]
+glosses = ["I will feel like", "you will feel like", "he will feel like", "she will feel like", "we will feel like", "you will feel like", "they will feel like"]
 explanation = "Someone feels like doing something. Softer than я хочу, I want."
 examples = [
   { text = "После обеда мне всегда хочется спать.", translation = "I always feel sleepy after lunch." },
@@ -238,9 +355,31 @@ examples = [
 [[card]]
 id = "seem"
 slot = "dat"
-words = ["кажется", "казалось", "покажется", "показалось"]
+words = ["кажется"]
 slotAfter = true
 glosses = ["I think", "you think", "he thinks", "she thinks", "we think", "you think", "they think"]
+explanation = "Someone thinks so, literally “it seems to someone”: a soft way to give an opinion."
+examples = [
+  { text = "Мне кажется, мы заблудились.", translation = "I think we're lost." },
+]
+
+[[card]]
+id = "seemed"
+slot = "dat"
+words = ["казалось", "показалось"]
+slotAfter = true
+glosses = ["it seemed to me", "it seemed to you", "it seemed to him", "it seemed to her", "it seemed to us", "it seemed to you", "it seemed to them"]
+explanation = "Someone thinks so, literally “it seems to someone”: a soft way to give an opinion."
+examples = [
+  { text = "Ему показалось, что кто-то постучал.", translation = "He thought someone knocked." },
+]
+
+[[card]]
+id = "willseem"
+slot = "dat"
+words = ["покажется"]
+slotAfter = true
+glosses = ["it will seem to me", "it will seem to you", "it will seem to him", "it will seem to her", "it will seem to us", "it will seem to you", "it will seem to them"]
 explanation = "Someone thinks so, literally “it seems to someone”: a soft way to give an opinion."
 examples = [
   { text = "Мне кажется, мы заблудились.", translation = "I think we're lost." },
@@ -270,8 +409,28 @@ examples = [
 [[card]]
 id = "managed"
 slot = "dat"
-words = ["удалось", "удаётся", "удастся", "удавалось"]
+words = ["удалось", "удавалось"]
 glosses = ["I managed to", "you managed to", "he managed to", "she managed to", "we managed to", "you managed to", "they managed to"]
+explanation = "Someone managed to, literally “it succeeded for someone”."
+examples = [
+  { text = "Нам наконец удалось найти квартиру.", translation = "We finally managed to find a flat." },
+]
+
+[[card]]
+id = "manages"
+slot = "dat"
+words = ["удаётся"]
+glosses = ["I manage to", "you manage to", "he manages to", "she manages to", "we manage to", "you manage to", "they manage to"]
+explanation = "Someone managed to, literally “it succeeded for someone”."
+examples = [
+  { text = "Ей редко удаётся уйти с работы вовремя.", translation = "She rarely manages to leave work on time." },
+]
+
+[[card]]
+id = "willmanage"
+slot = "dat"
+words = ["удастся"]
+glosses = ["I will manage to", "you will manage to", "he will manage to", "she will manage to", "we will manage to", "you will manage to", "they will manage to"]
 explanation = "Someone managed to, literally “it succeeded for someone”."
 examples = [
   { text = "Нам наконец удалось найти квартиру.", translation = "We finally managed to find a flat." },
@@ -281,8 +440,18 @@ examples = [
 [[card]]
 id = "hadto"
 slot = "dat"
-words = ["пришлось", "придётся", "приходится", "приходилось"]
+words = ["пришлось", "приходилось"]
 glosses = ["I had to", "you had to", "he had to", "she had to", "we had to", "you had to", "they had to"]
+explanation = "Someone had to, with no choice, literally “it fell to someone”. Future: придётся, will have to."
+examples = [
+  { text = "Пошёл дождь, и нам пришлось вернуться.", translation = "It started raining and we had to turn back." },
+]
+
+[[card]]
+id = "hasto"
+slot = "dat"
+words = ["приходится"]
+glosses = ["I have to", "you have to", "he has to", "she has to", "we have to", "you have to", "they have to"]
 explanation = "Someone had to, with no choice, literally “it fell to someone”. Future: придётся, will have to."
 examples = [
   { text = "Пошёл дождь, и нам пришлось вернуться.", translation = "It started raining and we had to turn back." },
@@ -290,10 +459,40 @@ examples = [
 ]
 
 [[card]]
+id = "willhaveto"
+slot = "dat"
+words = ["придётся"]
+glosses = ["I will have to", "you will have to", "he will have to", "she will have to", "we will have to", "you will have to", "they will have to"]
+explanation = "Someone had to, with no choice, literally “it fell to someone”. Future: придётся, will have to."
+examples = [
+  { text = "Завтра тебе придётся встать пораньше.", translation = "You'll have to get up early tomorrow." },
+]
+
+[[card]]
 id = "luck"
 slot = "dat"
-words = ["повезло", "везёт", "повезёт", "везло"]
+words = ["повезло", "везло"]
 glosses = ["I was lucky", "you were lucky", "he was lucky", "she was lucky", "we were lucky", "you were lucky", "they were lucky"]
+explanation = "Someone was lucky. In the present: тебе везёт! you're lucky!"
+examples = [
+  { text = "Тебе повезло, что ты успел на автобус.", translation = "You were lucky to catch the bus." },
+]
+
+[[card]]
+id = "lucky"
+slot = "dat"
+words = ["везёт"]
+glosses = ["I'm lucky", "you're lucky", "he's lucky", "she's lucky", "we're lucky", "you're lucky", "they're lucky"]
+explanation = "Someone was lucky. In the present: тебе везёт! you're lucky!"
+examples = [
+  { text = "Ему вечно везёт в картах.", translation = "He's always lucky at cards." },
+]
+
+[[card]]
+id = "willbelucky"
+slot = "dat"
+words = ["повезёт"]
+glosses = ["I will be lucky", "you will be lucky", "he will be lucky", "she will be lucky", "we will be lucky", "you will be lucky", "they will be lucky"]
 explanation = "Someone was lucky. In the present: тебе везёт! you're lucky!"
 examples = [
   { text = "Тебе повезло, что ты успел на автобус.", translation = "You were lucky to catch the bus." },
@@ -304,14 +503,33 @@ examples = [
 id = "works"
 slot = "gen"
 before = "у"
-words = [
-  "получается", "получаются", "получилось", "получился", "получилась",
-  "получились", "получится", "получатся", "получалось",
-]
+words = ["получается", "получаются"]
 glosses = ["it's working out for me", "it's working out for you", "it's working out for him", "it's working out for her", "it's working out for us", "it's working out for you", "it's working out for them"]
 explanation = "Something is working out for someone, literally “it's coming out for someone”. у меня получилось! I did it!; не получается, I can't get it to work."
 examples = [
   { text = "Смотри, у меня получилось!", translation = "Look, I did it!" },
+  { text = "Не переживай, у тебя всё получится.", translation = "Don't worry, it'll all work out for you." },
+]
+
+[[card]]
+id = "worked"
+slot = "gen"
+before = "у"
+words = ["получилось", "получился", "получилась", "получились", "получалось"]
+glosses = ["it worked out for me", "it worked out for you", "it worked out for him", "it worked out for her", "it worked out for us", "it worked out for you", "it worked out for them"]
+explanation = "Something is working out for someone, literally “it's coming out for someone”. у меня получилось! I did it!; не получается, I can't get it to work."
+examples = [
+  { text = "Смотри, у меня получилось!", translation = "Look, I did it!" },
+]
+
+[[card]]
+id = "willwork"
+slot = "gen"
+before = "у"
+words = ["получится", "получатся"]
+glosses = ["it will work out for me", "it will work out for you", "it will work out for him", "it will work out for her", "it will work out for us", "it will work out for you", "it will work out for them"]
+explanation = "Something is working out for someone, literally “it's coming out for someone”. у меня получилось! I did it!; не получается, I can't get it to work."
+examples = [
   { text = "Не переживай, у тебя всё получится.", translation = "Don't worry, it'll all work out for you." },
 ]
 
@@ -355,12 +573,28 @@ examples = [
 [[card]]
 id = "dream"
 slot = "dat"
-words = [
-  "снится", "снятся", "снился", "снилась", "снилось", "снились",
-  "приснится", "приснятся", "приснился", "приснилась", "приснилось",
-  "приснились",
-]
+words = ["снится", "снятся"]
 glosses = ["I dream of", "you dream of", "he dreams of", "she dreams of", "we dream of", "you dream of", "they dream of"]
+explanation = "Someone dreams of something, literally “it appears to someone in a dream”. мне приснился сон, I had a dream."
+examples = [
+  { text = "Ему часто снится родной город.", translation = "He often dreams of his hometown." },
+]
+
+[[card]]
+id = "dreamt"
+slot = "dat"
+words = ["приснился", "приснилась", "приснилось", "приснились", "снился", "снилась", "снилось", "снились"]
+glosses = ["I dreamed of", "you dreamed of", "he dreamed of", "she dreamed of", "we dreamed of", "you dreamed of", "they dreamed of"]
+explanation = "Someone dreams of something, literally “it appears to someone in a dream”. мне приснился сон, I had a dream."
+examples = [
+  { text = "Мне сегодня приснился странный сон.", translation = "I had a strange dream last night." },
+]
+
+[[card]]
+id = "willdream"
+slot = "dat"
+words = ["приснится", "приснятся"]
+glosses = ["I will dream of", "you will dream of", "he will dream of", "she will dream of", "we will dream of", "you will dream of", "they will dream of"]
 explanation = "Someone dreams of something, literally “it appears to someone in a dream”. мне приснился сон, I had a dream."
 examples = [
   { text = "Мне сегодня приснился странный сон.", translation = "I had a strange dream last night." },
@@ -406,6 +640,12 @@ glosses = ["each other, one another: they love each other (они любят д�
 headword = "пока … не"
 pattern = ["пока …!ещё не [VERB]", "пока не поздно"]
 glosses = ["until, before: wait until he comes (подожди, пока он не придёт), before it's too late (пока не поздно)"]
+
+# Not как дети, так и взрослые, "as well as", nor он так и не пришёл, "never".
+[[pattern]]
+headword = "так и + verb"
+pattern = ["так и [VERB|AUX]"]
+glosses = ["just so, exactly that: that's just what I thought (я так и думал), that's what it's called (это так и называется)"]
 
 [[pattern]]
 headword = "стать + verb"

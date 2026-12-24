@@ -160,6 +160,13 @@ const formLabelsOf = (
       ...labelsOf(readings),
       ...readings.flatMap((r) => labelsOf([r])),
       ...taken.flatMap((set) => labelsOf(narrowReadings(readings, set))),
+      // Only the plural ones (`agreement.ts`), then what a preposition takes.
+      ...[readings.filter((r) => r.number === settings.numbers["plural"])]
+        .filter((some) => some.length > 0)
+        .flatMap((some) => [
+          ...labelsOf(some),
+          ...taken.flatMap((set) => labelsOf(narrowReadings(some, set))),
+        ]),
     ]),
   );
 };

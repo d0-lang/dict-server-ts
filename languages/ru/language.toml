@@ -117,6 +117,12 @@ pos = ["verb"]
 tags = { passive = "passive" }
 skip = ["participle"]
 
+# Said of several: a noun after it is plural too, though its form may be a
+# genitive as well (`новые книги`; `agreement.ts`).
+[[formGrammar.tagged]]
+pos = ["adj"]
+tags = { plural = "plural" }
+
 [pairs.en]
 # A short example with its English: easier than a definition for a reader whose
 # own language isn't English.

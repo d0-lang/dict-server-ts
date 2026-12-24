@@ -134,6 +134,15 @@ describe("parseGrammarFile", () => {
     );
   });
 
+  it("reads a label with no case after =", () => {
+    const [line] = parseGrammarFile("мои\tDET\tmy\t=plural", "t.tsv");
+    assert.deepStrictEqual(line?.readings, [{ label: "plural", tags: [] }]);
+    assert.throws(
+      () => parseGrammarFile("мои\tDET\tmy\t=", "t.tsv"),
+      /empty grammar/,
+    );
+  });
+
   it("rejects bad lines with their position", () => {
     assert.throws(() => parseGrammarFile("im ADP in the", "t.tsv"), /t\.tsv:1/);
     assert.throws(() => parseGrammarFile("im\tPREP\tin", "t.tsv"), /PREP/);

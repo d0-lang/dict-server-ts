@@ -49,6 +49,11 @@ import { UD_POS, type UdPos } from "@dict/core/schema";
  *
  *     в	ADP	in, at: in the house (в доме)	+prep
  *     в	ADP	to, into: to Moscow (в Москву)	+acc
+ *
+ * After `=`, a label with no case: what `formGrammar.tagged` gives other
+ * words' forms.
+ *
+ *     мои	DET	my: my friends (мои друзья)	=plural
  */
 
 export type GrammarEntry = {
@@ -65,7 +70,7 @@ export type GrammarEntry = {
   readonly readings?: ReadonlyArray<Reading>;
 };
 
-/** The fourth and fifth columns as readings: `я: dat, prep`, `+gen`. */
+/** The fourth and fifth columns as readings: `я: dat, prep`, `+gen`, `=plural`. */
 const parseReadingColumns = (
   grammar: string,
   tags: string,
@@ -78,14 +83,17 @@ const parseReadingColumns = (
     const cases = (colon < 0 ? group : group.slice(colon + 1))
       .split(",")
       .map((part) => part.trim());
-    if (of === "" || cases.some((part) => part === "" || part === "+")) {
+    if (of === "" || cases.some((part) => /^[+=]?$/u.test(part))) {
       throw new Error(`${where}: empty grammar`);
     }
-    return cases.map((part) => ({
-      ...(of === undefined ? {} : { of: cleanWord(of) }),
-      ...(part.startsWith("+") ? { takes: part.slice(1) } : { case: part }),
-      tags: extra,
-    }));
+    return cases.map((part) => {
+      if (part.startsWith("=")) return { label: part.slice(1), tags: [] };
+      return {
+        ...(of === undefined ? {} : { of: cleanWord(of) }),
+        ...(part.startsWith("+") ? { takes: part.slice(1) } : { case: part }),
+        tags: extra,
+      };
+    });
   });
 };
 
