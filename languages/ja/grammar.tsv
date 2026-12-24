@@ -43,7 +43,7 @@
 られる	AUX	passive: something is done to the subject: be eaten (食べられる) | とされる: is said to be, is considered | can do it: can eat (食べられる) | respect: says politely what someone else does: comes (来られる)
 せる	AUX	makes or lets someone do it; the context tells which: make him go, let him go (行かせる)
 させる	AUX	makes or lets someone do it: make them eat, let them eat (食べさせる)
-よう	AUX	your will, or an invitation: let's eat, I'll eat (食べよう); ようとする: try to, be about to (しようとする) | 様: how something seems, like, as if: it's like a dream (夢のようだ)
+よう	AUX	your will, or an invitation: let's eat, I'll eat (食べよう) | ようとする: try to, be about to: try to do it (しようとする) | 様: how something seems, like, as if: it's like a dream (夢のようだ)
 
 ## Forms of endings, shown as one segment (言え|なかった, 食べ|てい|ます)
 # A run of endings whose spelling, or whose last ending in its base form,
@@ -126,17 +126,17 @@
 ではなく	CCONJ	not this, but that: not red but blue (赤ではなく青)
 じゃなくて	CCONJ	(casual form of ではなく) not this, but that: not red but blue (赤じゃなくて青) → ではなく
 じゃないですか	PART	you know, isn't it?: politely expects the listener to agree: it's important, isn't it? (大事じゃないですか)
-んです	AUX	explains, gives the background: the thing is, you see (行くんです) | んですか: asks for an explanation: what happened? (どうしたんですか)
-のです	AUX	explains, or gives the background, more formally than んです: the thing is, you see (行くのです) → んです | のですか: asks for an explanation
-なんです	AUX	んです after a noun: the thing is, you see (学生なんです) → んです
+んです	AUX	explains, gives the background: the thing is, I'm going (行くんです) | んですか: asks for an explanation: what happened? (どうしたんですか)
+のです	AUX	explains, or gives the background, more formally than んです: the thing is, I'm going (行くのです) → んです | のですか: asks for an explanation
+なんです	AUX	んです after a noun: the thing is, I'm a student (学生なんです) → んです
 んだ	AUX	(casual form of んです) explains, or gives the background: I'm going, you see (行くんだ) → んです | んだって: passes on what you heard
-ように	SCONJ	as, the way: as I said before (前に言ったように) | so that: aiming at a result: so as to be in time (間に合うように) | ようにする: make a habit of, make sure to (早く寝るようにする) → ようにする | ようになる: come to, a change that happened little by little (話せるようになった) → ようになる
+ように	SCONJ	as, the way: as I said before (前に言ったように) | so that: aiming at a result: so as to be in time (間に合うように) | ようにする: make a habit of, make sure to: make sure to go to bed early (早く寝るようにする) → ようにする | ようになる: come to, a change that happened little by little: became able to speak (話せるようになった) → ようになる
 そのため	CCONJ	therefore, for that reason: what follows is the result of what came before
 それに	CCONJ	besides, on top of that: adds one more point: and besides, it's cheap (それに安い) | to that, on that: answer that (それに答える)
 それまで	ADV	until then: wait until then (それまで待つ) | that's all, the end of it
 それより	ADV	turns to what matters more: never mind that, more importantly (それより、どうする?) | than that: bigger than that (それより大きい)
 そこで	CCONJ	so, at that point: what was done because of what just happened: so I thought about it (そこで考えた) | there, at that place: meet there (そこで会う)
-そういう	DET	that kind of, such: about what was just said, or near the listener (そういう人)
+そういう	DET	that kind of, such: about what was just said, or near the listener: a person like that (そういう人)
 こういう	DET	this kind of, like this: about something near you, or about to be said: at times like this (こういう時)
 ああいう	DET	that kind of: about something away from both of you, or known to both: a person like that (ああいう人)
 どういう	DET	what kind of, how: what does it mean? (どういう意味)
@@ -185,7 +185,7 @@
 にする	AUX	choose, decide on: I'll have coffee (コーヒーにする) | make it so, turn it into: be quiet (静かにする) | treat as, use as: treat with care (大切にする)
 くする	AUX	make it more so: make it cheaper (安くする)
 がする	AUX	there is a sound, smell or taste that you notice: there's a sound (音がする) | 気がする: have a feeling that | がされる: something is done: an explanation is given (説明がされる)
-とする	AUX	suppose, if we assume: supposing we go (行くとすると) | treat as, regard as; とされる: is regarded as (名作とされる) | state, hold that: they say that (としている) | after a word for how something looks or feels, be like that: solid (しっかりとした)
+とする	AUX	suppose, if we assume: supposing we go (行くとすると) | treat as, regard as; とされる, is regarded as: it is regarded as a masterpiece (名作とされる) | state, hold that: they say that (としている) | after a word for how something looks or feels, be like that: solid (しっかりとした)
 
 ## Adverbs and fillers
 意外と	ADV	surprisingly: more or less than you expected: surprisingly easy (意外と簡単)

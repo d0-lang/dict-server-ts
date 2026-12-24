@@ -296,3 +296,7 @@ after = ["名詞-数詞"]
 # Suffixes after the word: 国際|的, 田中|さん.
 [[context.analyzer.join]]
 pos = ["接尾辞"]
+
+[pairs.en]
+# Examples of the grammar file's lines stand beside the meaning, not in it.
+grammarExamples = true
