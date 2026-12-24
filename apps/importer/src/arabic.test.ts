@@ -136,8 +136,8 @@ describe("Arabic import", () => {
           forms("اِشْتَرَى").map(({ form, grammar }) => [form, grammar]),
         );
         // Its command is spelled اشتري, which texts may write اشترى.
-        assert.strictEqual(labels.get("اشترى"), "=past, =who: he");
-        assert.strictEqual(labels.get("يشتري"), "=who: he");
+        assert.strictEqual(labels.get("اشترى"), "=past, =3rd person m");
+        assert.strictEqual(labels.get("يشتري"), "=3rd person m");
         assert.strictEqual(labels.get("اشتري"), "=command");
       }).pipe(Effect.scoped),
   );

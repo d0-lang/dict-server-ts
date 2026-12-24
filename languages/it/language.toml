@@ -23,14 +23,14 @@ restored = [["r", "re"], ["r", "rre"]]
 [attachedPronouns.reflexive]
 si = ["*"]
 se = ["*"]
-ti = ["command", "who: you"]
-te = ["command", "who: you"]
-vi = ["command", "who: you all"]
-ve = ["command", "who: you all"]
-mi = ["who: I", "who: I/he/she", "who: I/you/he/she"]
-me = ["who: I", "who: I/he/she", "who: I/you/he/she"]
-ci = ["who: we"]
-ce = ["who: we"]
+ti = ["command", "2nd person"]
+te = ["command", "2nd person"]
+vi = ["command", "2nd person plural"]
+ve = ["command", "2nd person plural"]
+mi = ["1st person", "1st person/3rd person", "1st person/2nd person/3rd person"]
+me = ["1st person", "1st person/3rd person", "1st person/2nd person/3rd person"]
+ci = ["1st person plural"]
+ce = ["1st person plural"]
 
 [import]
 # A letter's own line and the noun naming it: beginners read them as meanings
@@ -136,8 +136,11 @@ compound = { tags = ["participle", "past"], before = [
 partOfSpeech = true
 perfectAuxiliary = "avere"
 # A sentence may open with its verb, the subject unsaid.
-constructionNegation = ["non"]
-openingVerb = { label = "who: I", notBefore = ["di", "d'", "del", "dello", "della", "dell'", "dei", "degli", "delle", "che"] }
+# Entries whose words nearly always mean just themselves (`i suoi gusti`).
+literalPhrases = ["i suoi", "le sue"]
+# A sentence of its own, "how are you": `Come sta tua madre?` is not.
+clausePhrases = ["come sta"]
+openingVerb = { label = "1st person", notBefore = ["di", "d'", "del", "dello", "della", "dell'", "dei", "degli", "delle", "che"] }
 # Idioms opening on an object pronoun: in a sentence it mostly means what it
 # says. And phrases that mean what they say before their set sense: the second
 # floor, "that there is", "what is it called".
@@ -209,20 +212,17 @@ cases = { dative = "dat" }
 pos = []
 
 # Who does it is in the verb's ending, and the pronoun is mostly left out
-# (`usiamo` is `who: we`), so every person form says it, before its tense. A form
-# that is several says all (`sono`: `who: I/they`). A subjunctive counts only for a
-# form that is nothing else (`parli` is `who: you`). `who: ` because a learner
-# without it read `we` as no person at all: of 98 sentences where only the
-# verb says who does it, 72 were read right with it, 55 with `we`, 45 with no
-# label.
+# (`usiamo` is `1st person plural`), so every person form says it, before its tense. A form
+# that is several says all (`sono`: `1st person/3rd person plural`). A subjunctive counts only for a
+# form that is nothing else (`parli` is `2nd person`). Named as grammars do:
+# `who: I`, tried first, read oddly to a learner.
 [[formGrammar.tagged]]
 pos = ["verb"]
 joined = true
-prefix = "who: "
-onCards = ["I", "you", "we", "you all", "I/they"]
+onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural", "1st person/3rd person plural"]
 rather = ["subjunctive"]
 skip = ["imperative"]
-tags = { "first-person singular" = "I", "second-person singular" = "you", "third-person singular" = "he/she", "first-person plural" = "we", "second-person plural" = "you all", "third-person plural" = "they" }
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
 
 # An imperative, which is mostly spelled like another form too (`guarda`, he looks).
 # One spelled like a subjunctive counts only for a form that is nothing else.
@@ -250,3 +250,8 @@ tags = { "historic past" = "past", "imperfect indicative" = "past", "future indi
 [[formGrammar.tagged]]
 pos = ["noun"]
 tags = { plural = "plural" }
+
+[pairs.en]
+# A short example with its English: easier than a definition ("strike (cessation
+# of work)") for a reader whose own language isn't English.
+examples = true

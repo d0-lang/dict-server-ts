@@ -21,7 +21,7 @@ Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,
 - Texts leave the vowels out, so `lookupKey` drops them on both sides, and the headword shows them (`stressedLemmas`): a reader can't say the word without them. The reading in Latin letters comes with it (`readingTags`).
 - Hamza left off an alef and a final ya without dots are letter variants (`optionalLetters`), not dropped marks: `أن` and `إن` stay apart where the text writes them.
 - Labels: gender, `plural`, `two` and `past`, since the vowels that tell `كُتُب` "books" from `كَتَبَ` "he wrote" are gone. No cases, which texts don't show. A passive is mostly spelled as its active, so it can't be labelled.
-- A verb says who does it (`who: I`), since the pronoun is mostly left out. One spelling is several persons: `كتبت` is `who: I/you/she`. The headword is one too (`lemma = true`): `كتب` is `who: he`.
+- A verb says who does it (`1st person`), since the pronoun is mostly left out. One spelling is several persons: `كتبت` is `1st person/2nd person/3rd person f`. The headword is one too (`lemma = true`): `كتب` is `3rd person m`.
 - `misspellings`: a word nothing finds is tried with a common mistake put right (`إنتظر`, `المكتبه`). On 14,000 Tatoeba sentences it finds a fifth of the words that had no entry.
 
 ## Which word it is

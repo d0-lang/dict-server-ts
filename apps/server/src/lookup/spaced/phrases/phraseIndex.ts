@@ -33,6 +33,8 @@ export type Phrase = {
   readonly verbEntry: boolean;
   /** Every entry is an interjection, which only means that as a clause of its own. */
   readonly interjection: boolean;
+  /** It is a sentence of its own, which only means that where the clause ends after it (`context.clausePhrases`). */
+  readonly clause: boolean;
   /** Every entry is a noun, whose words may stand in any of their forms (`moyens de transports`). */
   readonly noun: boolean;
   /** Every entry is a name of an article and a capitalised word (`The Valley`, `context.nameArticles`). */
@@ -73,6 +75,7 @@ const VERB_ENTRY = 2;
 const INTERJECTION = 4;
 const NOUN = 8;
 const ARTICLE_NAME = 16;
+const CLAUSE = 32;
 
 /**
  * Every phrase in a few flat arrays, words as numbers, and only the phrases
@@ -133,6 +136,7 @@ const indexOf = (packed: Packed): PhraseIndex => {
       verb: has(VERB),
       verbEntry: has(VERB_ENTRY),
       interjection: has(INTERJECTION),
+      clause: has(CLAUSE),
       noun: has(NOUN),
       articleName: has(ARTICLE_NAME),
       order: i,
@@ -271,6 +275,7 @@ const packPhrases = (db: DictionaryDb, language: Language): Packed => {
     )
     .iterate();
   const literal = new Set(language.context.literalPhrases.map(lookupKey));
+  const clauses = new Set(language.context.clausePhrases.map(lookupKey));
   const articles = new Set(language.context.nameArticles.map(lookupKey));
   const isArticleName = (lemma: string): boolean => {
     const [article, name, ...more] = lemma.split(" ");
@@ -303,6 +308,7 @@ const packPhrases = (db: DictionaryDb, language: Language): Packed => {
     ) {
       flag |= VERB;
     }
+    if (clauses.has(lookupKey(row.lemma))) flag |= CLAUSE;
     if (row.pos !== "INTJ") flag &= ~INTERJECTION;
     if (row.pos !== "NOUN") flag &= ~NOUN;
     if (!isArticleName(row.lemma)) flag &= ~ARTICLE_NAME;

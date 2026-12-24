@@ -99,12 +99,12 @@ describe("importWiktextract", () => {
           },
           ["dicevo", "direi", "direbbe", "diceste"],
         );
-        assert.deepStrictEqual(dicevo, ["=who: I, =past"]);
-        assert.deepStrictEqual(direi, ["=who: I, =conditional"]);
+        assert.deepStrictEqual(dicevo, ["=1st person, =past"]);
+        assert.deepStrictEqual(direi, ["=1st person, =conditional"]);
         // Two marks, one spelling.
-        assert.deepStrictEqual(direbbe, ["=who: he/she, =conditional"]);
+        assert.deepStrictEqual(direbbe, ["=3rd person, =conditional"]);
         // Past historic and imperfect subjunctive alike: no tense.
-        assert.deepStrictEqual(diceste, ["=who: you all"]);
+        assert.deepStrictEqual(diceste, ["=2nd person plural"]);
       }),
   );
 
@@ -155,9 +155,9 @@ describe("importWiktextract", () => {
           },
           ["parli", "parlino", "guarda"],
         );
-        assert.deepStrictEqual(parli, ["=who: you"]);
-        assert.deepStrictEqual(parlino, ["=who: they"]);
-        assert.deepStrictEqual(guarda, ["=who: he/she, =or command"]);
+        assert.deepStrictEqual(parli, ["=2nd person"]);
+        assert.deepStrictEqual(parlino, ["=3rd person plural"]);
+        assert.deepStrictEqual(guarda, ["=3rd person, =or command"]);
       }),
   );
 

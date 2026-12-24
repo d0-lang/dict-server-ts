@@ -69,7 +69,7 @@
               "type": "string"
             }
           },
-          "description": "The pronouns that may be the verb's own, of its subject, each with the labels of the forms where it is nothing else (`*` for all): Spanish `{ se = [\"*\"], te = [\"command\"], me = [] }`. The reflexive verb comes first in those (`quédate` is `quedarse`), last where the pronoun may be another's (`verme`), and not at all in other commands (`dime`). Labels that say who (`who: I`) are of the verb before it in the sentence: the reflexive comes first where it is done by the same person (`voy a sentarme`)."
+          "description": "The pronouns that may be the verb's own, of its subject, each with the labels of the forms where it is nothing else (`*` for all): Spanish `{ se = [\"*\"], te = [\"command\"], me = [] }`. The reflexive verb comes first in those (`quédate` is `quedarse`), last where the pronoun may be another's (`verme`), and not at all in other commands (`dime`). Labels that say who (`1st person`) are of the verb before it in the sentence: the reflexive comes first where it is done by the same person (`voy a sentarme`)."
         },
         "restored": {
           "type": "array",
@@ -1367,6 +1367,13 @@
           },
           "description": "Headwords of several words that a sentence nearly always writes literally: `to the` is an entry (\"to the power of\"), and `went to the shop` has nothing of it. A word of the sentence doesn't show them; looked up themselves, they answer as any entry."
         },
+        "clausePhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Headwords that are a sentence of their own, and mean something else before more words: Spanish `ya está` \"that's it\" (`ya está en casa`), `dónde está` \"where are you?\" (`¿dónde está el baño?`). In a sentence they show only where the clause ends after them."
+        },
         "nameArticles": {
           "type": "array",
           "items": {
@@ -1474,19 +1481,12 @@
           "type": "string",
           "description": "With `partOfSpeech`: the auxiliary of the perfect (French `avoir`). A participle after a form of it is the verb (`j'ai travaillé`); elsewhere an adjective the word also is stays first (`la porte est ouverte`: \"open\")."
         },
-        "constructionNegation": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Negations that stand right before a construction card's verb: the card covers one too and is labelled `negative` (`no voy a comer`: `ir a + verb`). Not French `ne`, which has cards of its own (`ne … que`)."
-        },
         "openingVerb": {
           "type": "object",
           "properties": {
             "label": {
               "type": "string",
-              "description": "The label of a form by the speaker (`who: I`), from `formGrammar.tagged`."
+              "description": "The label of a form by the speaker (`1st person`), from `formGrammar.tagged`."
             },
             "notBefore": {
               "type": "array",
@@ -2516,15 +2516,11 @@
               },
               "joined": {
                 "type": "boolean",
-                "description": "A form's labels are one, joined by `/` in the order of `tags`: Spanish `hablaba` is `who: I/he/she`. Its parts are explained each (`[\"form:I\"]`)."
+                "description": "A form's labels are one, joined by `/` in the order of `tags`: Spanish `hablaba` is `1st person/3rd person`. Its parts are explained each (`[\"form:I\"]`)."
               },
               "lemma": {
                 "type": "boolean",
-                "description": "The headword gets the labels of its own rows too, for a language whose headword is an inflected form: Arabic `كتب` is \"he wrote\", `who: he`."
-              },
-              "prefix": {
-                "type": "string",
-                "description": "Written before the labels (`who: `, for `who: we`)."
+                "description": "The headword gets the labels of its own rows too, for a language whose headword is an inflected form: Arabic `كتب` is \"he wrote\", `3rd person m`."
               },
               "partly": {
                 "type": "string",
@@ -2535,7 +2531,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "The labels (of `tags`) that a construction card shows too when its verb has only them (`voy a viajar`: `who: I`). Not \"he\" or \"they\", which its verb is in where nobody does it (`c'è`, \"there is\")."
+                "description": "The labels (of `tags`) that a construction card shows too when its verb has only them (`voy a viajar`: `1st person`). Not \"he\" or \"they\", which its verb is in where nobody does it (`c'è`, \"there is\")."
               }
             },
             "required": [
@@ -2572,7 +2568,7 @@
           },
           "examples": {
             "type": "boolean",
-            "description": "Senses keep the source's examples, at most three each, without their citation. Quotations from books and other works (Wiktionary's `quotation`) are left out."
+            "description": "Senses keep the source's examples, without their citation: at most three each in a pair in its own language, and one short one with its translation in any other. Quotations from books and other works (Wiktionary's `quotation`) are left out."
           },
           "definitions": {
             "type": "boolean",

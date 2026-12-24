@@ -25,7 +25,7 @@ id = "like"
 slot = "dat"
 words = ["gusta", "gustan", "gustó", "gustaron", "gustaba", "gustaban", "gustará", "gustado"]
 glosses = ["I like", "you like", "he or she likes", "we like", "you all like", "they like"]
-explanation = "Someone likes something, literally “something pleases someone”. So the verb follows the thing: me gustan los gatos, I like cats. a mí or a ti before it adds stress: a mí me gusta, I do like it."
+explanation = "Literally “something pleases someone”. The verb goes with the thing, and me, te, le … say who likes it: me gustan los gatos is I like cats, “cats please me”. a mí or a ti before it adds stress: a mí me gusta, I do like it."
 examples = [
   { text = "¿Te gusta esta canción?", translation = "Do you like this song?" },
   { text = "A los niños les gustó mucho el zoo.", translation = "The kids really liked the zoo." },
@@ -202,8 +202,13 @@ glosses = ["not anymore, no longer: he no longer lives here (ya no vive aquí)"]
 
 [[pattern]]
 headword = "todavía no"
-pattern = ["todavía|aún no"]
+pattern = ["todavía no"]
 glosses = ["not yet: it hasn't arrived yet (todavía no ha llegado)"]
+
+[[pattern]]
+headword = "aún no"
+pattern = ["aún no"]
+glosses = ["not yet: it hasn't arrived yet (aún no ha llegado)"]
 
 [[pattern]]
 headword = "ni … ni"
@@ -224,8 +229,38 @@ glosses = ["not only … but also: not only pretty but useful (no solo bonito, s
 
 [[pattern]]
 headword = "hace frío"
-pattern = ["hacer* [frío|calor|sol|viento|fresco]", "hacer* (mucho|mucha|bastante|demasiado|un|tanto|poco) [frío|calor|sol|viento|fresco]", "hacer* (muy) buen|mal|buena|mala [tiempo|día|noche]"]
-glosses = ["it is, of the weather: it's cold (hace frío), it's sunny (hace sol), the weather is nice (hace buen tiempo)"]
+pattern = ["hacer* [frío]", "hacer* (mucho|mucha|bastante|demasiado|un|tanto|poco) [frío]"]
+glosses = ["it's cold, of the weather or a room"]
+
+[[pattern]]
+headword = "hace calor"
+pattern = ["hacer* [calor]", "hacer* (mucho|mucha|bastante|demasiado|un|tanto|poco) [calor]"]
+glosses = ["it's hot, of the weather or a room"]
+
+[[pattern]]
+headword = "hace sol"
+pattern = ["hacer* [sol]", "hacer* (mucho|mucha|bastante|demasiado|un|tanto|poco) [sol]"]
+glosses = ["it's sunny"]
+
+[[pattern]]
+headword = "hace viento"
+pattern = ["hacer* [viento]", "hacer* (mucho|mucha|bastante|demasiado|un|tanto|poco) [viento]"]
+glosses = ["it's windy"]
+
+[[pattern]]
+headword = "hace fresco"
+pattern = ["hacer* [fresco]", "hacer* (mucho|mucha|bastante|demasiado|un|tanto|poco) [fresco]"]
+glosses = ["it's cool, a bit cold"]
+
+[[pattern]]
+headword = "hace buen tiempo"
+pattern = ["hacer* buen|buena [tiempo|día|noche]", "hacer* (muy) buen|buena [tiempo|día|noche]"]
+glosses = ["the weather is nice; with día or noche, it's a nice day or night"]
+
+[[pattern]]
+headword = "hace mal tiempo"
+pattern = ["hacer* mal|mala [tiempo|día|noche]", "hacer* (muy) mal|mala [tiempo|día|noche]"]
+glosses = ["the weather is bad; with día or noche, it's a bad day or night"]
 
 [[pattern]]
 headword = "hace + time"
@@ -323,8 +358,13 @@ glosses = ["as … as possible: as soon as possible (lo más pronto posible)"]
 
 [[pattern]]
 headword = "cada vez más"
-pattern = ["cada vez más|menos"]
-glosses = ["more and more; with menos, less and less: more and more expensive (cada vez más caro)"]
+pattern = ["cada vez más"]
+glosses = ["more and more: more and more expensive (cada vez más caro)"]
+
+[[pattern]]
+headword = "cada vez menos"
+pattern = ["cada vez menos"]
+glosses = ["less and less, fewer and fewer: less and less time (cada vez menos tiempo)"]
 
 [[pattern]]
 headword = "cuanto más … más"
@@ -352,3 +392,8 @@ glosses = ["what a …!: what a pretty house! (¡qué casa más bonita!)"]
 headword = "es que"
 pattern = ["es que"]
 glosses = ["it's just that, the thing is, gives a reason: it's just that I'm tired (es que estoy cansado)"]
+
+[[pattern]]
+headword = "se me + verb"
+pattern = ["se me|te|le|nos|os|les [olvidar*|caer*|perder*|romper*|ocurrir*|escapar*|acabar*|quemar*|morir*|quedar*|pasar*|estropear*|cerrar*]", "se me|te|le|nos|os|les haber* [olvidado|caído|perdido|roto|ocurrido|escapado|acabado|quemado|muerto|quedado|pasado|estropeado|cerrado]"]
+glosses = ["it happens to someone by accident; me, te, le … say to whom, and the verb goes with the thing: I dropped the keys, literally “the keys fell on me” (se me cayeron las llaves)"]

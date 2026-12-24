@@ -64,23 +64,16 @@ export const FormGrammar = doc(
             joined: orDefault(
               doc(
                 Schema.Boolean,
-                'A form\'s labels are one, joined by `/` in the order of `tags`: Spanish `hablaba` is `who: I/he/she`. Its parts are explained each (`["form:I"]`).',
+                'A form\'s labels are one, joined by `/` in the order of `tags`: Spanish `hablaba` is `1st person/3rd person`. Its parts are explained each (`["form:I"]`).',
               ),
               false,
             ),
             lemma: orDefault(
               doc(
                 Schema.Boolean,
-                'The headword gets the labels of its own rows too, for a language whose headword is an inflected form: Arabic `كتب` is "he wrote", `who: he`.',
+                'The headword gets the labels of its own rows too, for a language whose headword is an inflected form: Arabic `كتب` is "he wrote", `3rd person m`.',
               ),
               false,
-            ),
-            prefix: orDefault(
-              doc(
-                Schema.String,
-                "Written before the labels (`who: `, for `who: we`).",
-              ),
-              "",
             ),
             partly: Schema.optionalKey(
               doc(
@@ -91,7 +84,7 @@ export const FormGrammar = doc(
             onCards: orDefault(
               doc(
                 strings,
-                'The labels (of `tags`) that a construction card shows too when its verb has only them (`voy a viajar`: `who: I`). Not "he" or "they", which its verb is in where nobody does it (`c\'è`, "there is").',
+                'The labels (of `tags`) that a construction card shows too when its verb has only them (`voy a viajar`: `1st person`). Not "he" or "they", which its verb is in where nobody does it (`c\'è`, "there is").',
               ),
               [],
             ),

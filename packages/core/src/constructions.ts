@@ -33,9 +33,6 @@ export const CONSTRUCTION_SOURCE_POS = "construction";
 /** The label a lookup puts on a card's entry, explained in the language's `labels.toml`. */
 export const CONSTRUCTION_LABEL = "construction";
 
-/** The label of a card whose verb is negated in the sentence. */
-export const NEGATIVE_LABEL = "negative";
-
 const Text = Schema.String.check(Schema.isMinLength(1));
 const Words = Schema.Array(Text).check(Schema.isMinLength(1));
 
@@ -179,6 +176,7 @@ const PatternCard = Schema.Struct({
    *   file's `sets`. An elided word is a word (`n'`, `qu'`).
    * - `venir*`: any form of the verb.
    * - `…`: up to `MAX_GAP` words of the same clause, or none; `…!pas|$que` none of these.
+   * - `VERB!venir*|parler*`: any verb but these.
    * - `(x)`: has to stand there, but is no part of the construction.
    * - `[x]`: is part of it, but a click on it shows the word itself first: the
    *   verb of `il va pleuvoir`.
@@ -222,6 +220,8 @@ export type PatternPart = {
   readonly words: ReadonlySet<string>;
   readonly lemmas: ReadonlySet<string>;
   readonly tags: ReadonlyArray<string>;
+  /** Verbs none of whose forms it is. */
+  readonly not: ReadonlySet<string>;
   /** Words that may stand before it: any but `not`, up to `MAX_GAP`; undefined when it follows at once. */
   readonly gap?: {
     readonly not: ReadonlySet<string>;
@@ -256,7 +256,14 @@ export const parsePattern = (
       : text.startsWith("[")
         ? "verb"
         : "word";
-    const all = expand(role === "word" ? text : text.slice(1, -1));
+    const [some = "", but = ""] = (
+      role === "word" ? text : text.slice(1, -1)
+    ).split("!");
+    const all = expand(some);
+    const none = but === "" ? [] : expand(but);
+    if (none.some((one) => !one.endsWith("*"))) {
+      throw new Error(`${text}: only verbs (venir*) can follow !`);
+    }
     const isTag = (one: string) => /^\p{Lu}{3,}(?::\p{L}+)?$/u.test(one);
     parts.push({
       role,
@@ -267,6 +274,7 @@ export const parsePattern = (
         all.filter((one) => one.endsWith("*")).map((one) => one.slice(0, -1)),
       ),
       tags: all.filter(isTag),
+      not: new Set(none.map((one) => one.slice(0, -1))),
       ...(gap === undefined ? {} : { gap }),
     });
     gap = undefined;

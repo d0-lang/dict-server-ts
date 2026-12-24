@@ -19,6 +19,10 @@ only = ["DET", "NUM", "ADV", "ADP", "NOUN", "ADJ", "PROPN", "VERB:Inf", "un", "u
 neg = ["pas", "plus", "jamais", "rien", "personne", "aucun", "aucune", "guère", "point", "que", "qu'", "ni"]
 move = ["allé", "allée", "allés", "allées", "venu", "venue", "venus", "venues", "parti", "partie", "partis", "parties", "arrivé", "arrivée", "arrivés", "arrivées", "resté", "restée", "restés", "restées", "sorti", "sortie", "sortis", "sorties", "entré", "entrée", "entrés", "entrées", "rentré", "rentrée", "rentrés", "rentrées", "revenu", "revenue", "revenus", "revenues", "devenu", "devenue", "devenus", "devenues", "tombé", "tombée", "tombés", "tombées", "monté", "montée", "montés", "montées", "descendu", "descendue", "descendus", "descendues", "retourné", "retournée", "retournés", "retournées", "passé", "passée", "passés", "passées", "né", "née", "nés", "nées", "mort", "morte", "morts", "mortes"]
 time = ["an", "ans", "année", "années", "mois", "semaine", "semaines", "jour", "jours", "heure", "heures", "minute", "minutes", "seconde", "secondes", "siècle", "siècles", "temps", "moment", "instant"]
+# Verbs whose own de is "of, from" (venir de la gare), not "some".
+ofVerbs = ["être*", "venir*", "revenir*", "provenir*", "parvenir*", "sortir*", "partir*", "arriver*", "rentrer*", "descendre*", "tomber*", "sauter*", "approcher*", "éloigner*", "échapper*", "séparer*", "retirer*", "sauver*", "libérer*", "débarrasser*", "dater*", "parler*", "débattre*", "discuter*", "décider*", "rapprocher*", "emparer*", "enfuir*", "soucier*", "lasser*", "rêver*", "profiter*", "bénéficier*", "dépendre*", "occuper*", "jouer*", "souvenir*", "moquer*", "servir*", "rire*", "changer*", "souffrir*", "mourir*", "vivre*", "traiter*", "agir*", "témoigner*", "douter*", "abuser*", "méfier*", "manquer*", "hériter*", "remplir*", "couvrir*", "entourer*", "accuser*", "inspirer*", "émaner*", "découler*", "surgir*", "raffoler*", "juger*", "penser*", "informer*", "convenir*"]
+weather = ["pleuvoir*", "neiger*", "grêler*", "geler*", "dégeler*", "tonner*", "bruiner*", "venter*"]
+skyIs = ["froid", "chaud", "beau", "mauvais", "bon", "frais", "doux", "nuit", "jour", "gris", "sombre", "noir", "humide"]
 
 ## Negation: ne and its second half
 
@@ -347,8 +351,13 @@ glosses = ["as much as, as many as: as much as you (autant que toi)"]
 
 [[pattern]]
 headword = "d'autant plus que"
-pattern = ["d' autant plus|moins … $que"]
-glosses = ["all the more because; with moins, all the less: all the more useful because it's free (d'autant plus utile que c'est gratuit)"]
+pattern = ["d' autant plus … $que"]
+glosses = ["all the more because: all the more useful because it's free (d'autant plus utile que c'est gratuit)"]
+
+[[pattern]]
+headword = "d'autant moins que"
+pattern = ["d' autant moins … $que"]
+glosses = ["all the less because: all the less useful because it's old (d'autant moins utile que c'est vieux)"]
 
 [[pattern]]
 headword = "le plus + adjective"
@@ -357,8 +366,13 @@ glosses = ["the most, the -est; with moins, the least: the biggest (le plus gran
 
 [[pattern]]
 headword = "de plus en plus"
-pattern = ["de plus en plus", "de moins en moins"]
-glosses = ["more and more; with moins, less and less: bigger and bigger (de plus en plus grand)"]
+pattern = ["de plus en plus"]
+glosses = ["more and more: bigger and bigger (de plus en plus grand)"]
+
+[[pattern]]
+headword = "de moins en moins"
+pattern = ["de moins en moins"]
+glosses = ["less and less, fewer and fewer: less and less time (de moins en moins de temps)"]
 
 [[pattern]]
 headword = "plus … plus"
@@ -446,3 +460,18 @@ glosses = ["not only … but: not only beautiful but useful (non seulement beau 
 headword = "soit … soit"
 pattern = ["soit … soit"]
 glosses = ["either … or: either today or tomorrow (soit aujourd'hui, soit demain)"]
+
+[[pattern]]
+headword = "de la + noun"
+pattern = ["(VERB|AUX!$ofVerbs) de la|l'", "(VERB|AUX!$ofVerbs) (pas|plus|jamais|aussi|encore|toujours|souvent|déjà|juste|bien) de la|l'", "(avec) de la|l'"]
+glosses = ["some, an amount of something, often not translated: we eat soup (on mange de la soupe)"]
+
+[[pattern]]
+headword = "il + weather"
+pattern = ["$il …!$se|lui|leur|$que|qui [$weather]", "$il …!$se|lui|leur|$que|qui faire* [$skyIs]", "$il …!$se|lui|leur|$que|qui faire* (ADV) [$skyIs]"]
+glosses = ["it, for the weather: it's raining (il pleut), it's cold (il fait froid)"]
+
+[[pattern]]
+headword = "il n'y a … que"
+pattern = ["$il $ne y avoir* …!$neg $que", "$il $ne y en avoir* …!$neg $que"]
+glosses = ["there is only, there are only: there's only one (il n'y en a qu'un)"]

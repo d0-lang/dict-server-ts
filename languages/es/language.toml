@@ -13,10 +13,10 @@ hostLabels = ["command", "or command", "-ing"]
 # The who labels are of the verb before it: voy a sentarme.
 [attachedPronouns.reflexive]
 se = ["*"]
-te = ["command", "who: you"]
-os = ["command", "who: you all"]
-me = ["who: I", "who: I/he/she"]
-nos = ["who: we"]
+te = ["command", "2nd person"]
+os = ["command", "2nd person plural"]
+me = ["1st person", "1st person/3rd person"]
+nos = ["1st person plural"]
 
 [import]
 # A letter's own line and the noun naming it: beginners read them as meanings
@@ -98,8 +98,14 @@ alsoReplacing = [["sθ", "s"], ["θ", "s"]]
 partOfSpeech = true
 perfectAuxiliary = "haber"
 # A sentence may open with its verb, the subject unsaid.
-constructionNegation = ["no"]
-openingVerb = { label = "who: I", notBefore = ["de", "del", "que"] }
+# Entries whose words nearly always mean just themselves: `de la` "of the",
+# `a la` "in the style of", `la vida` "the game". The commonest entries of
+# several words in the corpus, read in their sentences.
+literalPhrases = ["de la", "a la", "a lo", "de una", "una de", "de esta", "ser de", "que si", "más que", "del mismo", "de forma", "la vida", "primera vez"]
+# Sentences of their own, which mean something else before more words:
+# `¿Dónde está el baño?` is no "where are you?".
+clausePhrases = ["ya está", "dónde está", "cómo está", "cómo estás", "cuánto es", "así es", "qué fue"]
+openingVerb = { label = "1st person", notBefore = ["de", "del", "que"] }
 # Idioms opening on an object pronoun: in a sentence it mostly means what it
 # says. And nouns and sentences that mean what they say before their slang
 # sense: milk, "and that".
@@ -161,20 +167,17 @@ cases = { dative = "dat" }
 pos = []
 
 # Who does it is in the verb's ending, and the pronoun is mostly left out
-# (`tenemos` is `who: we`), so every person form says it, before its tense. A form
-# that is several says all (`hablaba`: `who: I/he/she`). A subjunctive counts only for a
-# form that is nothing else (`hable`). `who: ` because a learner
-# without it read `we` as no person at all: of 98 sentences where only the
-# verb says who does it, 72 were read right with it, 55 with `we`, 45 with no
-# label.
+# (`tenemos` is `1st person plural`), so every person form says it, before its tense. A form
+# that is several says all (`hablaba`: `1st person/3rd person`). A subjunctive counts only for a
+# form that is nothing else (`hable`). Named as grammars do:
+# `who: I`, tried first, read oddly to a learner.
 [[formGrammar.tagged]]
 pos = ["verb"]
 joined = true
-prefix = "who: "
-onCards = ["I", "you", "we", "you all"]
+onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
 rather = ["subjunctive"]
 skip = ["imperative"]
-tags = { "first-person singular" = "I", "second-person singular" = "you", "third-person singular" = "he/she", "first-person plural" = "we", "second-person plural" = "you all", "third-person plural" = "they" }
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
 
 # An imperative, which is mostly spelled like another form too (`manda`, he sends).
 # One spelled like a subjunctive counts only for a form that is nothing else.
@@ -202,3 +205,8 @@ tags = { preterite = "past", "imperfect indicative" = "past", "future indicative
 [[formGrammar.tagged]]
 pos = ["noun"]
 tags = { plural = "plural" }
+
+[pairs.en]
+# A short example with its English: easier than a definition ("strike (cessation
+# of work)") for a reader whose own language isn't English.
+examples = true

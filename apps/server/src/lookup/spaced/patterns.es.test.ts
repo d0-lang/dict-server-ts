@@ -19,13 +19,13 @@ describe("Spanish constructions", () => {
         ?.labels;
     assert.deepStrictEqual(labels("voy", "Hoy voy a comer."), [
       "construction",
-      "who: I",
+      "1st person",
     ]);
     // "it's going to rain" has no "he"
     assert.deepStrictEqual(labels("va", "Hoy va a comer."), ["construction"]);
   });
 
-  it("cover the negation before their verb, and say so", () => {
+  it("leave out the negation before their verb", () => {
     const [first] = lookupWord(
       spanishCards,
       languageOf("es_en"),
@@ -33,18 +33,8 @@ describe("Spanish constructions", () => {
       "No voy a comer.",
     ).entries;
     assert.strictEqual(first?.lemma, "ir a + verb");
-    assert.deepStrictEqual(first?.labels, [
-      "construction",
-      "negative",
-      "who: I",
-    ]);
-    assert.deepStrictEqual(first?.match, ["No voy a comer"]);
-    // a pause: "No, I'm going to eat."
-    assert.deepStrictEqual(
-      lookupWord(spanishCards, languageOf("es_en"), "voy", "No, voy a comer.")
-        .entries[0]?.labels,
-      ["construction", "who: I"],
-    );
+    assert.deepStrictEqual(first?.labels, ["construction", "1st person"]);
+    assert.deepStrictEqual(first?.match, ["voy a comer"]);
   });
 
   it("stand after the verb inside a verb and pronoun in one word", () => {
@@ -84,6 +74,6 @@ describe("a reflexive found with its pronoun", () => {
       "Nos vamos a casa.",
     ).entries;
     assert.strictEqual(first?.lemma, "irse");
-    assert.deepStrictEqual(first?.labels, ["who: we"]);
+    assert.deepStrictEqual(first?.labels, ["1st person plural"]);
   });
 });

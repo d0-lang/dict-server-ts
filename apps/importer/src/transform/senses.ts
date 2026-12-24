@@ -23,7 +23,7 @@ import type {
 import type { SenseExample } from "@dict/core/schema";
 import type { ImportSense } from "./types.ts";
 import { isHistorical, isLaterVariety } from "./languages.ts";
-import { isKeptWhenAlone, seeTargets } from "./rules.ts";
+import { isHeadingGloss, isKeptWhenAlone, seeTargets } from "./rules.ts";
 import {
   hasReflexiveParticle,
   parentParticles,
@@ -86,7 +86,7 @@ const pointerParentTargets = (
     return target === undefined ? [] : [target];
   });
 
-/** A sense's gloss path without placeholders or grammar parents, parents tidied. */
+/** A sense's gloss path without placeholders, headings or grammar parents, parents tidied. */
 const glossPath = (
   rules: LanguageRules,
   sense: WiktextractSense,
@@ -97,7 +97,8 @@ const glossPath = (
     if (text === "" || isPlaceholderGloss(text)) return [];
     if (i === glosses.length - 1) return [text];
     const parent = stripParentColon(text);
-    return grammarPointerTarget(rules, parent, sense.links ?? []) === undefined
+    return !isHeadingGloss(parent) &&
+      grammarPointerTarget(rules, parent, sense.links ?? []) === undefined
       ? [parent]
       : [];
   });
@@ -189,26 +190,43 @@ const MAX_EXAMPLES = 3;
 /** The longest example a sense shows, as the protocol allows. */
 const MAX_EXAMPLE_LENGTH = 300;
 
+/** The longest translated example a sense shows: one line or two of a popover. */
+const MAX_TRANSLATED_LENGTH = 100;
+
 /**
  * A sense's examples, where the pair keeps them (`Pair.examples`): sentences
  * written to show the word in use, not quotations from books, which are other
- * people's text and long.
+ * people's text and long. In a pair with another target language, the first
+ * short one with a translation: a learner can't read one without.
  */
 const senseExamples = (
   rules: LanguageRules,
   sense: WiktextractSense,
-): ReadonlyArray<SenseExample> =>
-  rules.examples
-    ? (sense.examples ?? []).flatMap((example) =>
-        example.text === undefined ||
-        example.text.trim() === "" ||
-        example.text.length > MAX_EXAMPLE_LENGTH ||
-        example.type === "quotation" ||
-        example.ref !== undefined
-          ? []
-          : [{ text: example.text.trim() }],
-      )
-    : [];
+): ReadonlyArray<SenseExample> => {
+  if (!rules.examples) return [];
+  const own = (sense.examples ?? []).flatMap((example): Array<SenseExample> => {
+    const text = example.text?.trim() ?? "";
+    const translation = example.translation?.trim() ?? "";
+    return text === "" ||
+      example.type === "quotation" ||
+      example.ref !== undefined
+      ? []
+      : [{ text, ...(translation === "" ? {} : { translation }) }];
+  });
+  if (rules.target === rules.code) {
+    return own
+      .filter(({ text }) => text.length <= MAX_EXAMPLE_LENGTH)
+      .map(({ text }) => ({ text }));
+  }
+  return own
+    .filter(
+      ({ text, translation }) =>
+        translation !== undefined &&
+        text.length <= MAX_TRANSLATED_LENGTH &&
+        translation.length <= MAX_EXAMPLE_LENGTH,
+    )
+    .slice(0, 1);
+};
 
 /**
  * What remains of a skipped sense: its parents, down to the first one labelled

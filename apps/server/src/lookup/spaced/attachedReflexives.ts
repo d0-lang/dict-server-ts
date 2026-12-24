@@ -1,4 +1,5 @@
 import { parseReadings } from "@dict/core/formGrammar";
+import { joinedLabels } from "@dict/core/labels";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { LookupResult } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
@@ -39,16 +40,16 @@ export const orderAttachedReflexive = (
   if (at === undefined) return own;
 
   // The verb before it that says who does it, in the same clause.
-  const prefixes = (s.language.formGrammar?.tagged ?? []).flatMap((set) =>
-    set.onCards.length === 0 ? [] : [set.prefix],
-  );
+  const whoLabels = joinedLabels(s.language);
   const whoOf = (i: number): ReadonlyArray<string> =>
     /^(?:VERB|AUX)/u.test(pieces[i]!.tag)
       ? formRows(s.db, pieces[i]!.key)
           .flatMap((row) => parseReadings(row.grammar, new Set()))
           .flatMap(({ label }) =>
             label !== undefined &&
-            prefixes.some((prefix) => label.startsWith(prefix))
+            whoLabels.some((all) =>
+              label.split("/").every((one) => all.has(one)),
+            )
               ? [label]
               : [],
           )

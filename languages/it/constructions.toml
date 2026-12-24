@@ -246,8 +246,28 @@ glosses = ["not only … but: not only pretty but useful (non solo bello, ma uti
 
 [[pattern]]
 headword = "fa freddo"
-pattern = ["fare* [freddo|caldo|fresco]", "fare* (molto|troppo|un|tanto|così|più) [freddo|caldo|fresco]", "fare* bello|brutto (tempo)", "fare* bel|brutto [tempo]"]
-glosses = ["it is, of the weather: it's cold (fa freddo), it's hot (fa caldo), the weather is nice (fa bel tempo)"]
+pattern = ["fa|fare* [freddo]", "fa|fare* (molto|troppo|un|tanto|così|più) [freddo]"]
+glosses = ["it's cold, of the weather or a room"]
+
+[[pattern]]
+headword = "fa caldo"
+pattern = ["fa|fare* [caldo]", "fa|fare* (molto|troppo|un|tanto|così|più) [caldo]"]
+glosses = ["it's hot, of the weather or a room"]
+
+[[pattern]]
+headword = "fa fresco"
+pattern = ["fa|fare* [fresco]", "fa|fare* (molto|troppo|un|tanto|così|più) [fresco]"]
+glosses = ["it's cool, a bit cold"]
+
+[[pattern]]
+headword = "fa bel tempo"
+pattern = ["fa|fare* bello (tempo)", "fa|fare* bel [tempo]"]
+glosses = ["the weather is nice"]
+
+[[pattern]]
+headword = "fa brutto tempo"
+pattern = ["fa|fare* brutto (tempo)", "fa|fare* brutto [tempo]"]
+glosses = ["the weather is bad"]
 
 [[pattern]]
 headword = "time + fa"
@@ -330,8 +350,13 @@ glosses = ["as … as possible: as soon as possible (il più presto possibile)"]
 
 [[pattern]]
 headword = "sempre più"
-pattern = ["sempre più|meno"]
-glosses = ["more and more; with meno, less and less: more and more expensive (sempre più caro)"]
+pattern = ["sempre più"]
+glosses = ["more and more: more and more expensive (sempre più caro)"]
+
+[[pattern]]
+headword = "sempre meno"
+pattern = ["sempre meno"]
+glosses = ["less and less, fewer and fewer: less and less time (sempre meno tempo)"]
 
 ## Pointing at things, joining
 

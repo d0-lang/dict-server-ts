@@ -31,7 +31,7 @@ describe("a verb that opens its clause", () => {
       "",
       undefined,
       undefined,
-      who("trabajo", "who: I"),
+      who("trabajo", "1st person"),
     ],
     ["baño", "NOUN", [], ["bath"]],
     [
@@ -42,7 +42,7 @@ describe("a verb that opens its clause", () => {
       "",
       undefined,
       undefined,
-      who("baño", "who: I"),
+      who("baño", "1st person"),
     ],
     ["en", "ADP", [], ["in"]],
     ["al", "ADP", [], ["to the"]],

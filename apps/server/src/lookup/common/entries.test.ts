@@ -750,7 +750,7 @@ describe("a rare entry of the word's own", () => {
 
   it("goes after the common verb it is a form of", () => {
     assert.deepStrictEqual(
-      order("VERB", "escucho", [100, []], "escuchar", "=who: I"),
+      order("VERB", "escucho", [100, []], "escuchar", "=1st person"),
       ["escuchar", "escucho"],
     );
   });
@@ -763,7 +763,7 @@ describe("a rare entry of the word's own", () => {
         "pourrait",
         [100, []],
         "pouvoir",
-        "=who: he/she",
+        "=3rd person",
         "form of pouvoir: could, might",
         GRAMMAR_SOURCE_POS,
       ),

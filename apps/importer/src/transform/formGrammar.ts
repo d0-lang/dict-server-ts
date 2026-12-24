@@ -106,7 +106,7 @@ export const tableReadings = (
 /**
  * The labels with no case a part of speech's forms get (`formGrammar.tagged`),
  * each set's own: German `Kinder` is `=plural` of `Kind`, Spanish `hablaba`
- * `=who: I/he/she` and `=past` of `hablar`. A form gets a set's only where every
+ * `=1st person/3rd person` and `=past` of `hablar`. A form gets a set's only where every
  * row spelling it has one of its tags (but with `partly`), so `Lehrer`, singular too, gets none,
  * and neither does `Menschen`, the only genitive singular of `Mensch`. A row
  * that is one of its cell's spellings (rows with the same tags) doesn't count
@@ -210,7 +210,7 @@ const setReadings = (
     const shown = set.joined
       ? [order.filter((label) => list.includes(label)).join("/")]
       : list;
-    const before = `${all ? "" : set.partly}${set.prefix}`;
+    const before = all ? "" : set.partly;
     return shown.map((label) => ({
       form,
       reading: formatReading({ label: before + label, tags: [] }),

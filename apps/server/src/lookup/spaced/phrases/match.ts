@@ -696,6 +696,10 @@ const placeWords = (
     ) {
       continue;
     }
+    // `Ya está.` is "that's it"; `ya está en casa` is literal.
+    if (phrase.clause && !endsClause(m.tokens, start + n - 1, m.conjunctions)) {
+      continue;
+    }
     const last = phrase.tokens[n - 1]!;
     if (
       m.bracket &&

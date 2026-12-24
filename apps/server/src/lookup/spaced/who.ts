@@ -19,9 +19,7 @@ export const whoOf = (
   isVerb: (lemma: string) => boolean,
 ): string | undefined => {
   const shown = new Set(
-    (language.formGrammar?.tagged ?? []).flatMap((set) =>
-      set.onCards.map((label) => set.prefix + label),
-    ),
+    (language.formGrammar?.tagged ?? []).flatMap((set) => set.onCards),
   );
   if (shown.size === 0) return undefined;
   const reading = formRows(db, key)

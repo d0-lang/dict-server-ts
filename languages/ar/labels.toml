@@ -25,40 +25,40 @@ text = "The word you clicked says there are two: كتابان or كتابين is
 ["form:past"]
 text = "The word you clicked is a past form: كتبت is \"I wrote\", \"you wrote\" or \"she wrote\", وصلوا \"they arrived\". The ending says who. Arabic has no infinitive, so the headword is a past form too: كتب is \"he wrote\", explained as \"to write\". After لم the verb looks like the present but means the past: لم يكتب, he didn't write."
 
-["form:I"]
-name = "I"
+["form:1st person"]
+name = "1st person: I"
 text = "Said of \"I\": أكتب \"I write\", كتبت \"I wrote\". In the past, texts without vowels spell I, you and she alike (كتبت); the sentence says which. The verb says who does it, so the word for them is mostly left out."
 
-["form:you"]
-name = "you"
+["form:2nd person"]
+name = "2nd person: you"
 text = "Said to one person: تكتب \"you write\" (to a woman تكتبين), كتبت \"you wrote\". تكتب is also \"she writes\"; the sentence says which. The verb says who does it, so the word for them is mostly left out."
 
-["form:he"]
-name = "he"
+["form:3rd person m"]
+name = "3rd person m: he"
 text = "Said of he, or of it for a masculine thing: يكتب \"he writes\", كتب \"he wrote\". If the one who does it is named, the name comes after or before the verb: كتب الولد, the boy wrote. A verb before its subject stays singular even when several people do it: كتب الأولاد, the children wrote."
 
-["form:she"]
-name = "she"
+["form:3rd person f"]
+name = "3rd person f: she"
 text = "Said of she, or of it for a feminine thing, and of several things together: تكتب \"she writes\", كتبت \"she wrote\", وصلت الرسائل \"the letters arrived\". تكتب is also \"you write\"; the sentence says which."
 
-["form:we"]
-name = "we"
+["form:1st person plural"]
+name = "1st person plural: we"
 text = "Said of \"we\": نكتب \"we write\", كتبنا \"we wrote\". The verb says who does it, so the word for them is mostly left out."
 
-["form:you two"]
-name = "you two"
+["form:2nd person two"]
+name = "2nd person two: you two"
 text = "Said to two people: تكتبان \"you two write\", كتبتما \"you two wrote\". Arabic has forms of its own for two."
 
-["form:you all"]
-name = "you all"
+["form:2nd person plural"]
+name = "2nd person plural: you all"
 text = "Said to several people: تكتبون \"you all write\", كتبتم \"you all wrote\". The verb says who does it, so the word for them is mostly left out."
 
-["form:they two"]
-name = "they two"
+["form:3rd person two"]
+name = "3rd person two: they two"
 text = "Said of two people or things: يكتبان \"the two of them write\", كتبا \"the two of them wrote\". Arabic has forms of its own for two."
 
-["form:they"]
-name = "they"
+["form:3rd person plural"]
+name = "3rd person plural: they"
 text = "Said of several people: يكتبون \"they write\", كتبوا \"they wrote\". The verb says who does it, so the word for them is mostly left out."
 
 ["form:command"]

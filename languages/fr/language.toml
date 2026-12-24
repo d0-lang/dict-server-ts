@@ -87,6 +87,11 @@ compound = { tags = ["participle", "past"], before = [
 ], endings = ["", "e", "s", "es"] }
 
 [context]
+# `de la` is "some" only after a verb, where a card says so
+# (constructions.toml), and else `de` and `la`: `à cause de la grève`.
+# The others nearly always mean just their words: `pas de pain`, `et des
+# tasses` (not "and a bit over").
+literalPhrases = ["de la", "de l'", "pas de", "et des", "dire que", "pas que", "nombre de", "première fois"]
 # A reflexive's form with `se` (`s'`) labels the plain verb: se may mean that
 # something is done, by no one named (ça se vend bien). No word reorders the
 # two, as `que` does in Spanish and Italian: `il se trouve que` and `il se
@@ -180,3 +185,8 @@ tags = { "historic past" = "past", "imperfect indicative" = "past", "future indi
 [[formGrammar.tagged]]
 pos = ["noun"]
 tags = { plural = "plural" }
+
+[pairs.en]
+# A short example with its English: easier than a definition ("strike (cessation
+# of work)") for a reader whose own language isn't English.
+examples = true

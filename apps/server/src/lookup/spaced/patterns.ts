@@ -1,5 +1,4 @@
 import {
-  NEGATIVE_LABEL,
   MAX_GAP,
   parsePattern,
   type PatternPart,
@@ -63,14 +62,17 @@ const matchFrom = (
   parts: ReadonlyArray<PatternPart>,
   from: number,
 ): ReadonlyArray<number> | undefined => {
+  const isFormOf = (lemmas: ReadonlySet<string>, i: number): boolean =>
+    lemmas.size > 0 &&
+    isVerb(pieces[i]!.tag) &&
+    formRows(s.db, pieces[i]!.key).some((row) => lemmas.has(row.lemma));
   const fits = (part: PatternPart, i: number): boolean => {
     const { key, tag } = pieces[i]!;
+    if (isFormOf(part.not, i)) return false;
     return (
       part.words.has(key) ||
       part.tags.some((one) => tag === one || tag.startsWith(`${one}:`)) ||
-      (part.lemmas.size > 0 &&
-        isVerb(tag) &&
-        formRows(s.db, key).some((row) => part.lemmas.has(row.lemma)))
+      isFormOf(part.lemmas, i)
     );
   };
   if (!fits(parts[0]!, from)) return undefined;
@@ -99,27 +101,12 @@ const matchFrom = (
   return at;
 };
 
-/** The negation right before the verb at `from`, or before its object pronouns: `no te voy a llamar`. */
-const negationBefore = (
-  s: Sentence,
-  pieces: ReadonlyArray<TaggedPiece>,
-  from: number,
-): number | undefined => {
-  let i = from - 1;
-  while (pieces[i]?.tag === "PRON") i--;
-  const key = pieces[i]?.key;
-  return key !== undefined &&
-    s.language.context.constructionNegation.includes(key)
-    ? i
-    : undefined;
-};
-
 type Found = {
   readonly key: string;
   /** The pieces of its words, and those with its verb. */
   readonly words: ReadonlyArray<number>;
   readonly covered: ReadonlyArray<number>;
-  /** What its own verb says of who does it (`voy a`: `=who: I`), after `=negative` with a negation before it; or empty. */
+  /** What its own verb says of who does it (`voy a`: `=1st person`); or empty. */
   readonly grammar: string;
   /** How many parts it has, and how far apart the outer ones are. */
   readonly parts: number;
@@ -136,10 +123,9 @@ const isBetter = (a: Found, b: Found): boolean =>
 
 /**
  * The card of the clicked word's construction; the best one when it is in
- * several (`ne … plus que`, not `ne … plus`). One whose verb is negated covers
- * the negation and says so (`no voy a comer`). The verb a construction takes
+ * several (`ne … plus que`, not `ne … plus`). The verb a construction takes
  * (`está durmiendo`) and one with a word of it written onto it (`n'oublie
- * pas`) were clicked for themselves: the card comes after their entries, and
+ * pas`, `de l'eau`) were clicked for themselves: the card comes after their entries, and
  * says what they do there. Their own card still comes first (`n'ai` of `je
  * n'ai jamais vu`).
  */
@@ -159,7 +145,8 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
     ),
   );
   const host = Math.max(...clicked);
-  const hostIsVerb = clicked.size > 0 && isVerb(pieces[host]!.tag);
+  const hostIsContent =
+    clicked.size > 0 && /^(?:VERB|AUX|NOUN|ADJ|PROPN)/u.test(pieces[host]!.tag);
   let best: Found | undefined;
   /** The best of those the clicked word was not clicked for. */
   let beside: Found | undefined;
@@ -172,29 +159,23 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
       const words = of("word");
       const covered = [...words, ...of("verb")].sort((a, b) => a - b);
       const verb = parts.findIndex((part) => part.lemmas.size > 0);
-      const not = verb === 0 ? negationBefore(s, pieces, from) : undefined;
-      if (not !== undefined) covered.unshift(not);
       if (!covered.some((i) => clicked.has(i))) continue;
       const found = {
         key,
         words,
         covered,
-        grammar: [
-          not === undefined ? undefined : `=${NEGATIVE_LABEL}`,
+        grammar:
           verb < 0
-            ? undefined
-            : whoOf(s.db, s.language, pieces[at[verb]!]!.key, (lemma) =>
+            ? ""
+            : (whoOf(s.db, s.language, pieces[at[verb]!]!.key, (lemma) =>
                 parts[verb]!.lemmas.has(lemma),
-              ),
-        ]
-          .filter((one) => one !== undefined)
-          .join(", "),
+              ) ?? ""),
         parts: parts.length,
         length: at.at(-1)! - at[0]!,
       };
       const clickedForItself =
         !words.includes(host) &&
-        (hostIsVerb || !words.some((i) => clicked.has(i)));
+        (hostIsContent || !words.some((i) => clicked.has(i)));
       if (clickedForItself) {
         if (beside === undefined || isBetter(found, beside)) beside = found;
       } else if (best === undefined || isBetter(found, best)) {

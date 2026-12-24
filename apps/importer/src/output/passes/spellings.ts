@@ -48,7 +48,16 @@ export const addLetterVariants = ({
   sqlite,
   counts,
   optionalLetters,
+  joinedLabels,
 }: WriterContext) => {
+  /** Whether a row's own grammar says who does it. */
+  const saysWho = (grammar: string | null) =>
+    grammar?.split(", ").some((one) =>
+      one
+        .replace(/^=/u, "")
+        .split("/")
+        .every((part) => joinedLabels.has(part)),
+    ) === true;
   for (const [letter, plain] of optionalLetters) {
     counts.letterVariants += sqlite.run(
       `INSERT OR IGNORE INTO forms (form, entry_id, source, grammar)
@@ -69,8 +78,7 @@ export const addLetterVariants = ({
          FROM forms AS o JOIN forms AS f
            ON f.form = replace(o.form, ?1, ?2) AND f.entry_id = o.entry_id
          WHERE instr(o.form, ?1) > 0 AND o.grammar IS NOT NULL
-           AND (f.grammar IS NULL OR f.grammar <> o.grammar)
-           AND instr(coalesce(f.grammar, ''), ': ') = 0`,
+           AND (f.grammar IS NULL OR f.grammar <> o.grammar)`,
       )
       .all(letter, plain);
     const update = sqlite.prepare(
@@ -83,6 +91,7 @@ export const addLetterVariants = ({
       { form: string; id: number; readings: Set<string> }
     >();
     for (const row of rows) {
+      if (saysWho(row.own)) continue;
       const key = `${row.id}\u0000${row.form}`;
       let target = merged.get(key);
       if (target === undefined) {

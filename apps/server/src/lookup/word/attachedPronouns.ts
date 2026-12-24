@@ -15,7 +15,7 @@ type Settings = NonNullable<Language["attachedPronouns"]>;
 const VERBS: ReadonlySet<string> = new Set(["VERB", "AUX"]);
 const NO_NUMBERS: ReadonlySet<string> = new Set();
 
-/** What a form is labelled in its entry (`who: he/she`, `or command`). */
+/** What a form is labelled in its entry (`3rd person`, `or command`). */
 const labelsOf = (grammar: string | null | undefined): ReadonlyArray<string> =>
   parseReadings(grammar, NO_NUMBERS).flatMap(({ label }) => label ?? []);
 

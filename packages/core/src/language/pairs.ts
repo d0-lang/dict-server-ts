@@ -38,7 +38,7 @@ export const Pair = doc(
     examples: orDefault(
       doc(
         Schema.Boolean,
-        "Senses keep the source's examples, at most three each, without their citation. Quotations from books and other works (Wiktionary's `quotation`) are left out.",
+        "Senses keep the source's examples, without their citation: at most three each in a pair in its own language, and one short one with its translation in any other. Quotations from books and other works (Wiktionary's `quotation`) are left out.",
       ),
       false,
     ),

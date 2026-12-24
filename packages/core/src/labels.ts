@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Schema } from "effect";
-import { LANGUAGES_DIR, type Language } from "./language.ts";
+import {
+  LANGUAGES_DIR,
+  type Language,
+  languageFile,
+  readLanguage,
+} from "./language.ts";
 
 /**
  * What the labels next to a headword mean (`pf` "perfective"), for the
@@ -81,6 +86,12 @@ const readToml = <S extends Schema.Top & { readonly DecodingServices: never }>(
   }
 };
 
+/** The pair is the record's own (`es` to `en`), not another of `pairs` (`lv_lv`), whatever settings it has there. */
+const isRecordTarget = (language: Language, dir: string): boolean =>
+  !(language.target in language.pairs) ||
+  (existsSync(languageFile(language.code, dir)) &&
+    readLanguage(language.code, dir).target === language.target);
+
 /**
  * The explanations a language's labels have: the target language's names,
  * with the language's own file over them. Throws when a file is invalid, or
@@ -91,13 +102,11 @@ export const readLabels = (language: Language, dir = LANGUAGES_DIR): Labels => {
     DefaultsFile,
     defaultLabelsFile(language.target, dir),
   );
-  // `pairs` may also have settings of the record's own pair (`[pairs.en]` of
-  // Arabic), whose texts are in `labels.toml`.
-  const pairFile = languageLabelsFile(language.code, dir, language.target);
-  const ownFile =
-    language.target in language.pairs && existsSync(pairFile)
-      ? pairFile
-      : languageLabelsFile(language.code, dir);
+  const ownFile = languageLabelsFile(
+    language.code,
+    dir,
+    isRecordTarget(language, dir) ? undefined : language.target,
+  );
   const own = readToml(LanguageFile, ownFile);
   const labels: Record<string, LabelExplanation> = { ...defaults };
   for (const [label, entry] of Object.entries(own ?? {})) {
@@ -133,24 +142,14 @@ export const explainLabel = (
   return name.length <= 60 ? { name } : undefined;
 };
 
-/** The labels a set joins into one (`formGrammar.tagged`): what stands before them, and each. */
-export type JoinedLabels = {
-  readonly prefix: string;
-  readonly parts: ReadonlySet<string>;
-};
+/** The labels a set joins into one (`formGrammar.tagged`), each. */
+export type JoinedLabels = ReadonlySet<string>;
 
 /** The language's joined labels. */
 export const joinedLabels = (language: Language): ReadonlyArray<JoinedLabels> =>
   (language.formGrammar?.tagged ?? []).flatMap((set) =>
     set.joined
-      ? [
-          {
-            prefix: set.prefix,
-            parts: new Set(
-              Object.values(set.tags).flatMap((label) => label.split("/")),
-            ),
-          },
-        ]
+      ? [new Set(Object.values(set.tags).flatMap((label) => label.split("/")))]
       : [],
   );
 
@@ -161,7 +160,7 @@ export const joinedLabels = (language: Language): ReadonlyArray<JoinedLabels> =>
  * (`gen/dat sg`: "genitive or dative singular"), or, past 60 characters,
  * counted, with their names as the text; a label with no case (`past
  * participle`, `indeclinable`) is `form:` and the label, and one of a
- * set of `joined` labels (`who: I/he/she`, `formGrammar.tagged`) is named and
+ * set of `joined` labels (`1st person/3rd person`, `formGrammar.tagged`) is named and
  * explained by its parts. Undefined when a part has no name.
  */
 export const explainFormLabel = (
@@ -172,20 +171,18 @@ export const explainFormLabel = (
   // A label with no case is named whole (`past participle`).
   const whole = labels[`form:${label}`];
   if (whole !== undefined) return whole;
-  for (const set of joined) {
-    if (!label.startsWith(set.prefix)) continue;
-    const parts = label.slice(set.prefix.length).split("/");
-    if (!parts.every((part) => set.parts.has(part))) continue;
+  for (const all of joined) {
+    const parts = label.split("/");
+    if (!parts.every((part) => all.has(part))) continue;
     const known = parts.flatMap((part) => labels[`form:${part}`] ?? []);
     if (known.length < parts.length) return undefined;
     const names = known.map((part) => part.name);
     const text = [...new Set(known.flatMap((part) => part.text ?? []))].join(
       " ",
     );
-    const all = [names.slice(0, -1).join(", "), names.at(-1)]
+    const name = [names.slice(0, -1).join(", "), names.at(-1)]
       .filter((part) => part !== "")
       .join(" or ");
-    const name = `${set.prefix}${all}`;
     return {
       name: name.length <= MAX_NAME ? name : label,
       ...(text !== "" && text.length <= MAX_TEXT ? { text } : {}),

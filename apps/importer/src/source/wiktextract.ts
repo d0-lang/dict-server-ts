@@ -40,6 +40,7 @@ export const WiktextractSense = Schema.Struct({
     Schema.Array(
       Schema.Struct({
         text: Schema.optionalKey(Schema.String),
+        translation: Schema.optionalKey(Schema.String),
         /** `quotation` from a book, or an `example` written for the entry. */
         type: Schema.optionalKey(Schema.String),
         /** The work a quotation is from. */

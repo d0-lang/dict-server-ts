@@ -37,6 +37,15 @@ export const isPlaceholderGloss = (gloss: string): boolean =>
   gloss.startsWith(PLACEHOLDER_GLOSS);
 
 /**
+ * A parent gloss that only names the group under it (Spanish `venir` "Senses
+ * relating to literal movement."): its children are the senses.
+ */
+export const isHeadingGloss = (gloss: string): boolean =>
+  /^(?:senses relat(?:ing|ed) to .+|(?:figurative|literal|other) senses|specific uses)\.?$/iu.test(
+    gloss,
+  );
+
+/**
  * Whether a level's own `raw_glosses` text is labelled as out of use. `tags`
  * covers the whole path, so only this tells a dead parent from a dead child.
  */

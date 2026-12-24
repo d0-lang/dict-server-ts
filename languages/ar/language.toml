@@ -135,16 +135,15 @@ skip = ["participle", "noun-from-verb"]
 
 # Who does it is in the verb's ending or first letter, and the pronoun is
 # mostly left out. Without vowels one spelling is several persons (`كتبت`:
-# `who: I/you/she`), and the headword is one too (`كتب`: `who: he`). Active and
+# `1st person/2nd person/3rd person f`), and the headword is one too (`كتب`: `3rd person m`). Active and
 # passive, and all the moods, are the same persons.
 [[formGrammar.tagged]]
 pos = ["verb"]
 lemma = true
 joined = true
-prefix = "who: "
-onCards = ["I", "you", "we", "you all"]
+onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
 skip = ["imperative", "participle", "noun-from-verb"]
-tags = { "first-person singular" = "I", "second-person singular" = "you", "masculine singular third-person" = "he", "feminine singular third-person" = "she", "first-person plural" = "we", "dual second-person" = "you two", "plural second-person" = "you all", "dual third-person" = "they two", "plural third-person" = "they" }
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "masculine singular third-person" = "3rd person m", "feminine singular third-person" = "3rd person f", "first-person plural" = "1st person plural", "dual second-person" = "2nd person two", "plural second-person" = "2nd person plural", "dual third-person" = "3rd person two", "plural third-person" = "3rd person plural" }
 
 # Many commands are spelled like the past (`ساعد`, "he helped" and "help!").
 [[formGrammar.tagged]]
@@ -158,3 +157,5 @@ tags = { imperative = "command" }
 # The word spelled as the text writes it is no better guess here than one it
 # is a form of: كبيرة is "big" (feminine) more often than "major sin".
 mostCommonFirst = true
+# A short example with its English; 2,054 of 51,162 entries have one.
+examples = true
