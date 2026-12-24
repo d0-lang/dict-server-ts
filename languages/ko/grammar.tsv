@@ -139,7 +139,7 @@
 -으러/-러	X	to, in order to, with going or coming: go to play (놀러 가다)
 -으려고/-려고	X	in order to, meaning to: saved up to buy it (사려고 모았다)
 -거나	X	or: read or sleep (읽거나 자다)
--자	X	let's: let's go (가자)
+-자	X	let's: let's go (가자) | when, as soon as, in the middle of a sentence: when he left (그가 떠나자)
 -자마자	X	as soon as: as soon as he saw it (보자마자)
 -기	X	doing it, makes a noun of it: reading (읽기)
 -음/-ㅁ	X	doing it, being it, makes a noun of it: laughter (웃음)
@@ -181,6 +181,7 @@
 -으면서/-면서	X	while, doing two things at once: I study while listening to music (음악을 들으면서 공부해요) | even though: pretends not to know though he knows (알면서 모른 척한다)
 -으며/-며	X	and, linking actions or descriptions, mostly in writing: is tall and strong (키가 크며 힘이 세다) | while: said with a smile (웃으며 말했다)
 -다고/-ㄴ다고/-는다고	X	that, quoting what someone said: he said he would go (간다고 했다) | ..., they say: passes on what you heard: it's going to rain, they say (비가 온다고) | saying that, giving someone's reason: didn't come, saying he was busy (바쁘다고 안 왔다)
+-단 말이다/-ㄴ단 말이다/-는단 말이다	X	I'm telling you, you see: stresses what you say: I'm telling you I'm busy (바쁘단 말이야)
 -게	X	-ly, making an adverb: quickly (빠르게), loudly (크게) | so that: so that it can be seen well (잘 보이게) | with 되다, come to, end up: to come to know (알게 되다) | with 하다, make or let someone: to make someone laugh (웃게 하다) | in speech, I will ...: I'll do it (내가 하게)
 -구먼/-구먼요/-구만	X	so ...!, something just realized: so you're here already (벌써 왔구먼)
 -자면	X	if one is to, to do it: so to speak (말하자면)
@@ -290,6 +291,7 @@
 -고 나서	X	after doing it, and then: after eating (먹고 나서)
 -고 싶다	X	want to: I want to go (가고 싶다)
 -지 않다	X	not: doesn't go (가지 않다), isn't big (크지 않다)
+-지 않고	X	without doing it: without resting (쉬지 않고) | not ..., and: it's not big, and it's light (크지 않고 가볍다)
 -지 못하다	X	can't, fail to, though you tried or wanted: couldn't sleep (자지 못했다)
 -게 되다	X	come to, end up, how things turned out: to come to know (알게 되다)
 -게 하다	X	make or let someone do it: to make someone laugh (웃게 하다)
@@ -308,11 +310,12 @@
 -에 대해/-에 대해서	PART	about, regarding: about that problem (그 문제에 대해)
 -에 대한	PART	about, before a noun: a book about history (역사에 대한 책)
 -을 통해/-를 통해/-을 통해서/-를 통해서	PART	through, by way of: through the internet (인터넷을 통해)
+-을 통한/-를 통한	PART	through, by way of, before a noun: learning through play (놀이를 통한 학습)
 -을 중심으로/-를 중심으로/-을 중심으로 하다/-를 중심으로 하다	PART	centred on, around: with that at the centre: a region centred on Seoul (서울을 중심으로 한 지역)
 -에 의해/-에 의해서/-에 의한	PART	by, naming who did it: was made by people (사람에 의해 만들어졌다) | owing to, due to
 -에 있어서	PART	in, regarding: the area a statement applies to: in education (교육에 있어서)
 -뿐만 아니라/뿐만 아니라	PART	not only ... but also: not only Korea but also Japan (한국뿐만 아니라 일본도)
-예를 들어/예를 들면	ADV	for example
+예를 들어/예를 들어서/예를 들면	ADV	for example
 이 밖에/이 밖에도/그 밖에/그 밖에도	ADV	besides this, in addition, apart from that
 어떻게 보면	ADV	in a way, from one point of view
 알고 보니	ADV	as it turned out, it turned out that
@@ -332,6 +335,8 @@
 -씩	X	each, at a time: one at a time (하나씩)
 -쯤	X	about, around: around three o'clock (세 시쯤)
 -적	X	-ic, -al: makes a describing word of a noun, with 인 or 으로: chemical (화학적), natural (자연적인), efficiently (효율적으로)
+-적으로	X	-ly, says how: relatively (상대적으로)
+-적인	X	makes a describing word before a noun: natural (자연적인)
 -님	X	a respectful ending for people: teacher (선생님), dear customer (고객님)
 -형	X	type, model, form: the latest model (최신형)
 -율/-률	X	rate, ratio: growth rate (성장률)
@@ -393,6 +398,7 @@
 것	NOUN+	thing: this one (이런 것) | what, that, doing it: makes a noun of what comes before: what I saw (본 것)
 사람	NOUN+	person, people
 전	NOUN+	before, ago: two days ago (이틀 전) | the time before: before that (그 전)
+전	DET	all, the whole: the whole world (전 세계) | former: the former president (전 대통령)
 후	NOUN+	after, later: two days later (이틀 후)
 중	NOUN+	among, of: one of them (그중 하나) | in the middle of, during: during a meeting (회의 중)
 적	NOUN+	time, experience: with 있다, have done it; with 없다, have never done it
@@ -436,7 +442,7 @@
 집	NOUN	house: a big house (큰 집) | home: go home (집에 가다)
 영상	NOUN	video: a YouTube video (유튜브 영상) | image, picture on a screen
 가량	X	about, approximately: about two hours (두 시간 가량)
-이상	NOUN	or more, over: 18 and over (18세 이상) | the above, that's all: ends a talk or report (이상입니다)
+이상	NOUN	or more, over: 18 and over (18세 이상) | the above, that's all: ends a talk or report (이상입니다) | something wrong: nothing is wrong (이상이 없다)
 대로	NOUN	as, the way something is done: the way one does (하는 대로), as I saw (본 대로)
 
 ## Spoken words
@@ -487,6 +493,15 @@
 빨갛다	ADJ+	red
 싫다	ADJ+	dislike, hate, not want: what you dislike takes -이 or -가: I hate this song (이 노래가 싫어요)
 드리다	VERB+	give, to a person you respect: give it to the teacher (선생님께 드리다)
+첫 번째/첫번째	NUM	first: the first day (첫 번째 날)
+두 번째/두번째	NUM	second: the second day (두 번째 날)
+세 번째/세번째	NUM	third: the third day (세 번째 날)
+사이	NOUN+	between, among: between the houses (집 사이에) | gap, distance
+덕분	NOUN+	thanks to: thanks to a friend (친구 덕분에)
+다음과 같다	ADJ	be as follows: the reasons are as follows (이유는 다음과 같다)
+이에 반해	ADV	in contrast
+뜨다	VERB+	rise, come up, of the sun or moon: the moon rises (달이 뜨다) | float: float on water (물에 뜨다) | open, of eyes: open your eyes (눈을 뜨다)
+얼마든지	ADV	as much as you like, any time: ask any time (얼마든지 물어보세요)
 안되다	VERB+	not be allowed, not work: you can't (안돼요), it isn't working (잘 안돼요)
 잘하다	VERB+	be good at, do well: speaks Korean well (한국어를 잘한다) | treat well: be good to her (그녀에게 잘해 주다)
 바	NOUN+	what, the thing that, in formal language: what I know (내가 아는 바)
@@ -497,7 +512,7 @@
 애	NOUN+	child, kid
 나다	VERB+	come out, come up, happen: an accident happened (사고가 났다), smell (냄새가 나다), have a fever (열이 나다)
 지내다	VERB+	be, get along, spend one's days: how have you been? (잘 지냈어요?)
-찍다	VERB+	take, of a photo: take a photo (사진을 찍다) | scan, stamp: scan the card (카드를 찍다)
+찍다	VERB+	take a photo, shoot a video: take a photo (사진을 찍다) | scan, stamp: scan the card (카드를 찍다)
 일어나다	VERB+	get up, wake up: get up early (일찍 일어나다) | happen: what happened? (무슨 일이 일어났어?)
 담다	VERB+	put in, into something: put it in the cart (카트에 담다)
 해가 지다	VERB+	the sun sets

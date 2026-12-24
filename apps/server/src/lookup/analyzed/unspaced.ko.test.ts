@@ -34,6 +34,9 @@ const db = dictionary([
   ["쓰다", "VERB", [], ["write"]],
   ["신용 카드", "NOUN", [], ["credit card"]],
   ["신용", "NOUN", [], ["trust"]],
+  ["상대적", "NOUN", [], ["being relative"]],
+  ["-으로", "PART", [], ["to, with"], "grammar"],
+  ["-적으로", "X", [], ["-ly"], "grammar"],
   ["카드", "NOUN", [], ["card"]],
   ["사람", "NOUN", ["사람들"], ["person"]],
   ["두", "DET", [], ["two"]],
@@ -80,6 +83,13 @@ describe("Korean words written without their space", () => {
     assert.strictEqual(
       glosses("신용카드를", "신용카드를 받아.")[0],
       "credit card",
+    );
+  });
+
+  it("shows a suffix and its particle by the line for the two", () => {
+    assert.deepStrictEqual(
+      glosses("상대적으로", "상대적으로 줄었다.").slice(0, 2),
+      ["being relative", "-ly"],
     );
   });
 
