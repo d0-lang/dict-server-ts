@@ -146,8 +146,11 @@ type RankedRow = {
    */
   readonly splitFrom: string | null;
   /** Steps 1 to 5, joined: rows with the same tier tie. */
-  readonly tier: string; /** `forms.grammar`: what the form is in the entry's grammar. */
+  readonly tier: string;
+  /** `forms.grammar`: what the form is in the entry's grammar. */
   readonly grammar: string | null;
+  /** 1 for a line of the grammar file, else 0. */
+  readonly grammarLine: number;
 };
 
 /**
@@ -210,11 +213,12 @@ const rankedRows = (
 ): ReadonlyArray<RankedRow> =>
   db.$client
     .query<RankedRow, [string, number, number, number, number, number]>(
-      `SELECT id, lemma, pos, frequency, formCount, caseClass, grammar,
+      `SELECT id, lemma, pos, frequency, formCount, caseClass, grammar, grammarLine,
          CASE WHEN pos = 'VERB' AND json_array_length(pages) = 1
            AND pages ->> 0 <> lemma THEN pages ->> 0 END AS splitFrom,
          caseRank || ',' || t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 AS tier
        FROM (SELECT f.entry_id AS id, e.lemma, f.grammar AS grammar,
+         e.source_pos = '${GRAMMAR_SOURCE_POS}' AS grammarLine,
          e.pos, e.pages,
          e.frequency, e.form_count AS formCount,
          e.case_class AS caseClass,
@@ -451,10 +455,11 @@ const glossesOf = (db: DictionaryDb, id: number): string =>
  * count may be a guess here: a noun whose plural has an entry too has no form
  * to itself (`flor`, `flores`). A noun with a plural of its own (`sole` "sun",
  * beside `sola`) gives way only to a `FAR_MORE_COMMON` one (`vite` "screw" to
- * `vita`). Where the plural's own meaning is the usual
- * one (`bienes` "goods", French `courses` "shopping"), the grammar file says
- * so. A word the rare entry itself is a form of comes after the others:
- * Italian `amo`, "Rome form of abbiamo … of avere", is `amare` "to love" first.
+ * `vita`). A line of the grammar file stays first: it says more than the word
+ * it is a form of (French `pourrait` "could, might" before `pouvoir` "can",
+ * `courses` "shopping" before `course` "race"). A word the rare entry itself
+ * is a form of comes after the others: Italian `amo`, "Rome form of abbiamo …
+ * of avere", is `amare` "to love" first.
  */
 const usualWordFirst = (
   db: DictionaryDb,
@@ -467,6 +472,7 @@ const usualWordFirst = (
   for (const own of rows) {
     if (
       (own.pos !== "NOUN" && own.pos !== "VERB") ||
+      own.grammarLine === 1 ||
       own.formCount !== null ||
       own.frequency === null ||
       lookupKey(own.lemma) !== key

@@ -5,6 +5,7 @@ import { findEntriesByForm } from "./entries.ts";
 import {
   CaseClass,
   FormSource,
+  GRAMMAR_SOURCE_POS,
   MORE_COMMON_THAN_SPELLED_KEY,
 } from "@dict/core/schema";
 
@@ -678,6 +679,7 @@ describe("a rare entry of the word's own", () => {
     usual: string,
     grammar: string | null,
     gloss = "rare",
+    sourcePos = pos.toLowerCase(),
   ) => {
     const db = createDictionaryFile(":memory:");
     const entry = (id: number, lemma: string, frequency: number) =>
@@ -687,7 +689,7 @@ describe("a rare entry of the word's own", () => {
           id,
           lemma,
           pos,
-          pos.toLowerCase(),
+          id === 1 ? sourcePos : pos.toLowerCase(),
           caseClass(lemma),
           JSON.stringify([lemma]),
           frequency,
@@ -750,6 +752,22 @@ describe("a rare entry of the word's own", () => {
     assert.deepStrictEqual(
       order("VERB", "escucho", [100, []], "escuchar", "=who: I"),
       ["escuchar", "escucho"],
+    );
+  });
+
+  it("stays first when it is a line of the grammar file", () => {
+    // French `pourrait` "could, might" says more than `pouvoir` "can".
+    assert.deepStrictEqual(
+      order(
+        "VERB",
+        "pourrait",
+        [100, []],
+        "pouvoir",
+        "=who: he/she",
+        "form of pouvoir: could, might",
+        GRAMMAR_SOURCE_POS,
+      ),
+      ["pourrait", "pouvoir"],
     );
   });
 });
