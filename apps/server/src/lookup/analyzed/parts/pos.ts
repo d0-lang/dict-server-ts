@@ -1,4 +1,7 @@
+import { GRAMMAR_SOURCE_POS } from "@dict/core/schema";
+import type { Morpheme } from "../analyzer/morpheme.ts";
 import type { Click } from "../click.ts";
+import { hasPos } from "../words.ts";
 
 /** What kind of word an entry or a morpheme is, by its part of speech: what a part may show. */
 
@@ -72,3 +75,60 @@ export const posRank = (
 
 /** Parts of speech that take endings, so a word with endings keeps only these entries. */
 export const INFLECTING = new Set(["VERB", "ADJ", "AUX"]);
+
+/**
+ * A part's grammar-file lines, by the analyzer's reading of it
+ * (`ranksByPos`): of two spelled alike, the ones of its part of speech
+ * (`-은` the particle after a noun, `-은` the ending of `좋은`); all of them
+ * when none is.
+ */
+export const linesOfPos = (
+  c: Click,
+  upos: ReadonlySet<string>,
+  ids: ReadonlyArray<number>,
+): ReadonlyArray<number> => {
+  if (!c.settings.ranksByPos) return ids;
+  const own = ids.filter((id) => upos.has(c.infoOf(id).pos));
+  return own.length > 0 ? own : ids;
+};
+
+/**
+ * Whether a number stands right before the morpheme, a space allowed: digits
+ * (`4일`), or a word for one (`numberWords`: `두 개`).
+ */
+const afterNumber = (c: Click, m: Morpheme): boolean => {
+  const before = c.words.flat().findLast((other) => other.end <= m.start);
+  return (
+    before !== undefined &&
+    /^ ?$/u.test(c.context.slice(before.end, m.start)) &&
+    (hasPos(before.pos, c.settings.numbers) ||
+      c.settings.numberWords.includes(before.surface))
+  );
+};
+
+/** A grammar-file line that is no word of its own (`개` "counts things"). */
+export const isCountingLine = (c: Click, id: number): boolean => {
+  const { pos, sourcePos } = c.infoOf(id);
+  return sourcePos === GRAMMAR_SOURCE_POS && pos === "X";
+};
+
+/**
+ * What an entry of the morpheme ranks by before its part of speech: after a
+ * number, the entries that count come first (`counters`, or a grammar-file
+ * line that is no word of its own: `개` of `두 개` counts things, before
+ * `개` "dog").
+ */
+export const counterRank = (
+  c: Click,
+  m: Morpheme,
+): ((id: number) => number) => {
+  if (c.settings.numberWords.length === 0 || !afterNumber(c, m)) {
+    return () => 0;
+  }
+  return (id) =>
+    isCountingLine(c, id)
+      ? 0
+      : c.settings.counters.includes(c.infoOf(id).sourcePos)
+        ? 1
+        : 2;
+};

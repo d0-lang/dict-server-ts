@@ -1,10 +1,11 @@
 import { hasKanji, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
-import { FormSource } from "@dict/core/schema";
+import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
+import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
-import { LEXICALIZED, posRank } from "./parts/pos.ts";
+import { counterRank, LEXICALIZED, posRank } from "./parts/pos.ts";
 import { wholeIds } from "./parts/whole.ts";
 
 /**
@@ -35,18 +36,25 @@ export const singleWord = (c: Click): Answer => {
       : wholeIds(c, found, text);
     const written = c.rows(word).map((row) => row.id);
     const verbal = ["VERB", "ADJ"].some((tag) => c.uposOf(found[0]!).has(tag));
-    const own =
-      c.settings.spacedWords && verbal
-        ? c
-            .rows(word)
-            .filter(
-              (row) =>
-                row.source === FormSource.Lemma &&
-                LEXICALIZED.has(row.pos) &&
-                lookupKey(row.lemma) === lookupKey(word),
-            )
-            .map((row) => row.id)
-        : [];
+    // Of a pronoun and its particle in one (`내`: `나` + `-의`), a
+    // grammar-file line for the two ("my").
+    const itself = (row: FormRow) =>
+      verbal
+        ? LEXICALIZED.has(row.pos)
+        : row.pos === "PRON" &&
+          c.uposOf(m).has("PRON") &&
+          c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS;
+    const own = c.settings.spacedWords
+      ? c
+          .rows(word)
+          .filter(
+            (row) =>
+              row.source === FormSource.Lemma &&
+              itself(row) &&
+              lookupKey(row.lemma) === lookupKey(word),
+          )
+          .map((row) => row.id)
+      : [];
     const first = [...own, ...ids];
     if (first.length === 0 || first[0] === written[0]) return PLAIN;
     const upos = c.uposOf(found[0]!);
@@ -143,10 +151,15 @@ const byPos = (c: Click, upos: ReadonlySet<string>): Answer => {
   if (!c.settings.ranksByPos) return stemNounLast(c, upos);
   if (upos.size === 0) return PLAIN;
   const ids = [...new Set(c.rows(c.word).map((row) => row.id))];
-  const rank = (id: number) => posRank(c, upos, c.infoOf(id).pos);
+  const counts = counterRank(c, c.found[0]!);
   const ranked = ids
-    .map((id, i) => ({ id, i, rank: rank(id) }))
-    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map((id, i) => ({
+      id,
+      i,
+      counts: counts(id),
+      rank: posRank(c, upos, c.infoOf(id).pos),
+    }))
+    .sort((a, b) => a.counts - b.counts || a.rank - b.rank || a.i - b.i)
     .map(({ id }) => id);
   if (ranked[0] === ids[0]) return PLAIN;
   return { entries: loadEntries(c.db, ranked) };

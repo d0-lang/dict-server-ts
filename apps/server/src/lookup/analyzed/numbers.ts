@@ -16,6 +16,7 @@ import { numberSense } from "./glossNumbers.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
+import { isCountingLine } from "./parts/pos.ts";
 import { endOf, hasPos, type Settings, startOf, type Word } from "./words.ts";
 
 /**
@@ -229,17 +230,20 @@ export const numberLookup = (c: Click): Answer => {
         ? c.byReading(
             found.filter((id) => !["PROPN", "SYM"].includes(c.infoOf(id).pos)),
             latin ? [] : [p[0]!.reading],
-            // Counter entries, then suffixes (`目` "-th"), then the word,
-            // and what the character means last (`円` "yen" before
-            // "circular").
+            // Grammar-file lines that count, where the language ranks them
+            // (`numberWords`), counter entries, then suffixes (`目` "-th"),
+            // then the word, and what the character means last (`円` "yen"
+            // before "circular").
             (id) =>
-              settings.counters.includes(c.infoOf(id).sourcePos)
-                ? 2
-                : CHARACTER_MEANING.has(c.infoOf(id).sourcePos)
-                  ? -1
-                  : c.infoOf(id).pos === "X"
-                    ? 1
-                    : 0,
+              settings.numberWords.length > 0 && isCountingLine(c, id)
+                ? 3
+                : settings.counters.includes(c.infoOf(id).sourcePos)
+                  ? 2
+                  : CHARACTER_MEANING.has(c.infoOf(id).sourcePos)
+                    ? -1
+                    : c.infoOf(id).pos === "X"
+                      ? 1
+                      : 0,
           )
         : // A word that stands for a number is read as the analyzer reads
           // it (`何` as なん "how many" in `何|億`, not なに "what").

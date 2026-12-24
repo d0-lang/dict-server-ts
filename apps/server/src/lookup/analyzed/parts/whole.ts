@@ -11,6 +11,7 @@ import {
   type Word,
 } from "../words.ts";
 import {
+  counterRank,
   LEXICALIZED,
   posRank,
   INFLECTING,
@@ -192,9 +193,11 @@ export const wholeIds = (
     // Entries of the analyzer's part of speech first (`ranksByPos`: the
     // particle `-는`, before the ending `-는`).
     const fits = (row: FormRow) => posRank(c, headPos, row.pos);
+    const counts = counterRank(c, head);
     const ranked = [...kept].sort(
       (a, b) =>
         misread(a) - misread(b) ||
+        counts(a.id) - counts(b.id) ||
         Number(own(b)) - Number(own(a)) ||
         fits(a) - fits(b) ||
         priority(a) - priority(b),

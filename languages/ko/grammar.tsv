@@ -19,12 +19,80 @@
 ## Pronouns
 # Wiktionary lists 저 "that" before 저 "I", and 제 and 내 only as allomorphs:
 # 저는 and 제가 opened on "that, that thing".
+제	PRON	my, said politely: my name (제 이름) | I: 저 before -가 → 저
+내	PRON	my: my friend (내 친구) | I: 나 before -가 → 나
+제가	PRON	I, said politely: 저 + -가: I'll do it (제가 할게요) → 저
+내가	PRON	I: 나 + -가: I'll do it (내가 할게) → 나
+네가/니가	PRON	you: 너 + -가: did you do it? (네가 했어?) → 너
+저는	PRON	I, said politely: 저 + -는 → 저
+나는	PRON	I: 나 + -는 → 나
+너는	PRON	you: 너 + -는 → 너
+전	PRON	I, said politely: 저 + -는 → 저
+난	PRON	I: 나 + -는 → 나
+넌	PRON	you: 너 + -는 → 너
+날	PRON	me: 나 + -를: look at me (날 봐) → 나
+널	PRON	you: 너 + -를: I like you (널 좋아해) → 너
+나	PRON	I, me
+너	PRON	you, to a friend or a child
+네	PRON	your: your turn (네 차례) | you: 너 before -가 → 너
+네	DET	four, before what is counted: four people (네 명)
+니	PRON	you, your: how 네 is said in speech → 너
+그	PRON	he, him: I met him (그를 만났다)
+그	DET	that, the: that person (그 사람)
+그의	DET	his: his name (그의 이름)
+그녀의	DET	her: her name (그녀의 이름)
+이거	PRON	this, this thing: what's this? (이거 뭐예요?)
+이것	PRON	this, this thing: this is a book (이것은 책이다)
+그거	PRON	it, that: I like that (그거 좋아)
+그것	PRON	it, that: I don't know that (그것은 모른다)
+저거	PRON	that, that thing over there
+저것	PRON	that, that thing over there
+누구	PRON	who, whom: who is it? (누구세요?) | anyone, with -나 or -도
+아무도	PRON	nobody, no one, with a negative: nobody came (아무도 안 왔다)
+자기	PRON	oneself, one's own: himself, herself: one's own room (자기 방) | honey, darling
+몇	DET	how many, what number: how old? (몇 살?), what time? (몇 시?) | a few, some: a few people (몇 사람)
+어떤	DET	what kind of, which: what kind of music? (어떤 음악?) | some, a certain: some people (어떤 사람들)
+이런	DET	this kind of, such: a day like this (이런 날)
+그런	DET	that kind of, such: such a thing (그런 일)
+저런	DET	that kind of, like that one over there
 저	PRON	I, me, lowering yourself politely: I'm a student (저는 학생이에요) | that, far from both of you: what's that? (저게 뭐예요?)
 저	DET	that, far from both of you: that person (저 사람)
-제	PRON	I: 저 before -가: I'll do it (제가 할게요) → 저 | my, said politely: my name (제 이름)
-내	PRON	I: 나 before -가: I'll do it (내가 할게) → 나 | my: my friend (내 친구)
 
 ## Particles
+-은	PART	marks what the sentence is about: my friend is a doctor (친구는 의사예요) | sets it against something else: meat, I don't eat (고기는 안 먹어요)
+-는	PART	marks what the sentence is about: my friend is a doctor (친구는 의사예요) | sets it against something else: meat, I don't eat (고기는 안 먹어요)
+-ㄴ	PART	-는 written onto the word before it: marks what the sentence is about: this is (이건) → -는
+-이	PART	marks who or what does it, or is so: the bag is heavy (가방이 무거워요) | before 아니다 or 되다: is not, becomes: I'm not a student (학생이 아니에요)
+-가	PART	marks who or what does it, or is so: the shoes are small (구두가 작아요) | before 아니다 or 되다: is not, becomes: she became a doctor (의사가 됐어요)
+-을	PART	marks what it is done to: read a book (책을 읽다)
+-를	PART	marks what it is done to: drink milk (우유를 마시다)
+-ㄹ	PART	-를 written onto the word before it: marks what it is done to → -를
+-의	PART	's, of: a friend's house (친구의 집)
+-에	PART	to a place: go to school (학교에 가다) | at, in, on: at home (집에), on Monday (월요일에) | for each, per: once a day (하루에 한 번)
+-에서	PART	at, in, where it happens: study in the library (도서관에서 공부하다) | from: came from Seoul (서울에서 왔다)
+-에게	PART	to a person: give it to a friend (친구에게 주다) | from, by a person: hear it from a friend (친구에게 듣다)
+-한테	PART	to a person, in speech: give it to a friend (친구한테 주다) | from, by a person: hear it from a friend (친구한테 듣다)
+-께	PART	to a person you respect: give it to the teacher (선생님께 드리다)
+-께서	PART	marks who does it, a person you respect: the teacher came (선생님께서 오셨다)
+-도	PART	too, also: me too (나도) | not ... either, with a negative: I don't either (나도 안 가) | even: not even one (하나도)
+-으로	PART	to, towards: to the right (오른쪽으로) | with, by, in, how it is done: with a pen (펜으로), in Korean (한국말로) | as, into: as a present (선물로)
+-로	PART	to, towards: to the school (학교로) | with, by, in, how it is done: by bus (버스로), in Korean (한국말로) | as, into: as a present (선물로)
+-과	PART	and: bread and milk (빵과 우유) | with: with the teacher (선생님과)
+-와	PART	and: milk and bread (우유와 빵) | with: with a friend (친구와)
+-이랑/-랑	PART	and, in speech: bread and milk (빵이랑 우유) | with: with a friend (친구랑)
+-하고	PART	and, in speech: bread and milk (빵하고 우유) | with: with a friend (친구하고)
+-만	PART	only, just: only water (물만)
+-까지	PART	until, up to, as far as: until tomorrow (내일까지) | even, too
+-부터	PART	from, since, starting at: from tomorrow (내일부터)
+-보다	PART	than the word before it: taller than my brother (형보다 커요)
+-처럼	PART	like, as: like a child (아이처럼)
+-마다	PART	every, each: every day (날마다)
+-밖에	PART	only, nothing but, with a negative: there's only one (하나밖에 없어요)
+-조차	PART	even: can't even walk (걷기조차 못한다)
+-요	PART	makes it polite, adds no meaning: me? (저요?)
+-이다	PART	is, am, are: it's a book (책이다)
+-야/-아	PART	calls someone by name: Minsu! (민수야)
+-고	PART	that, after what was said: said to come (오라고 했다)
 -이나/-나	PART	or: photos or videos (사진이나 영상) | ... or something, offering loosely: shall we have coffee or something? (커피나 마실까요?) | as many as, more than expected: a whole three hours (세 시간이나) | just, for lack of anything better
 -이라/-라	PART	called, as: names what comes before, with 하다 or 부르다: this is called kimchi (이것을 김치라 한다) | because it is: I'm busy because I'm a student (학생이라 바빠요)
 -이라고/-라고	PART	called, said to be: quotes what a noun is: can be called an advantage (장점이라고 할 수 있다), he said it was a friend (친구라고 했다) | closes a direct quote: he said "let's go" ("가자"라고 했다) | that: what someone thinks, believes or considers: I believe it's true (사실이라고 믿어요)
@@ -37,13 +105,63 @@
 -대로	PART	as, following: as you said (말대로), as one pleases (마음대로), in order (순서대로)
 
 ## Endings
+-은	X	links what comes before to the noun it describes: a small room (작은 방) | after an action, already done: the book I read (읽은 책)
+-ㄴ	X	links what comes before to the noun it describes: a fast car (빠른 차) | after an action, already done: the person who came (온 사람)
+-는	X	links what comes before to the noun it describes, "who", "that": the person who sings (노래하는 사람)
+-을	X	links what comes before to the noun it describes, not done yet: a book to read (읽을 책)
+-ㄹ	X	links what comes before to the noun it describes, not done yet: work to do (할 일)
+-던	X	links what comes before to the noun it describes, used to or was: the house I lived in (살던 집)
+-었-/-았-/-였-	X	past, did or was: I read it (읽었어요)
+-겠-	X	will, going to: I'll do it (하겠어요) | must be, a guess: that must hurt (아프겠다) | only softens 알다 and 모르다: I don't know (모르겠어요)
+-으시-/-시-	X	shows respect for the person who does it, adds no meaning
+-어요/-아요/-여요	X	polite ending, adds no meaning: I drink (마셔요)
+-어/-아/-여	X	casual ending, adds no meaning: I know (알아) | joins it to the word after it, "and": catch it and eat it (잡아 먹다)
+-다	X	plain ending of a statement, adds no meaning: is big (크다)
+-는다/-ㄴ다	X	plain ending of a statement, does it: reads (읽는다)
+-습니다/-ㅂ니다	X	formal polite ending, adds no meaning: I go (갑니다)
+-습니까/-ㅂ니까	X	formal polite question, adds no meaning: do you go? (갑니까?)
+-에요/-예요/-이에요	X	is, am, are, said politely: it's water (물이에요)
+-야	X	is, am, are, said casually: it's water (물이야) | after 하다 or 되다 forms, must: only if → -어야
+-으세요/-세요	X	please, politely asks someone to do it: please sit down (앉으세요) | politely says what someone does or is, adds no meaning: where are you going? (어디 가세요?)
+-십시오/-으십시오	X	please, formally asks someone to do it: please come in (들어오십시오)
+-지	X	before 않다, 못하다 or 말다, which make it "not": I don't go (가지 않아요) | right?, isn't it?: it's cold, right? (춥지?)
+-지요/-죠	X	right?, isn't it?: it's cold, right? (춥지요?) | of course, politely
+-고	X	and, and then: wash and sleep (씻고 자다)
+-아야/-어야/-여야	X	with 하다 or 되다, must, have to: I have to go (가야 해요) | only if: you only know if you go (가야 알 수 있다)
+-어서/-아서/-여서/-서	X	so, because: I'm tired, so (피곤해서) | and then, there: go home and rest (집에 가서 쉬다)
+-으니까/-니까	X	because, so: it's cold, so (추우니까) | when, and then I found
+-으니	X	because, so, since: as it's late (늦었으니)
+-니	X	casual question: where are you going? (어디 가니?) | because, so, since: as I'm busy (바쁘니)
+-냐/-느냐/-으냐	X	casual question: are you busy? (바쁘냐?)
+-으러/-러	X	to, in order to, with going or coming: go to play (놀러 가다)
+-으려고/-려고	X	in order to, meaning to: saved up to buy it (사려고 모았다)
+-거나	X	or: read or sleep (읽거나 자다)
+-자	X	let's: let's go (가자)
+-자마자	X	as soon as: as soon as he saw it (보자마자)
+-기	X	doing it, makes a noun of it: reading (읽기)
+-음/-ㅁ	X	doing it, being it, makes a noun of it: laughter (웃음)
+-네	X	oh, ...!, says what you just noticed: it's cold! (춥네)
+-구나/-는구나/-군/-군요/-는군/-는군요	X	oh, so ...!, says what you just realized: so it was you (너였구나)
+-는지/-ㄴ지/-은지	X	whether, who, what, how: the question inside a sentence: I don't know who came (누가 왔는지 모른다)
+-을지/-ㄹ지	X	whether, who, what, how, of what will be: I don't know what to do (뭘 할지 모른다)
+-도록	X	so that, until: so that you can hear (들리도록)
+-어도/-아도/-여도	X	even if, even though: even if it rains (비가 와도)
+-어라/-아라/-여라	X	do it!, an order: eat! (먹어라)
+-을게/-ㄹ게	X	I'll do it, I promise: I'll help (도와줄게)
+-을게요/-ㄹ게요	X	I'll do it, I promise, said politely: I'll help (도와줄게요)
+-을래/-ㄹ래	X	want to: do you want to go? (갈래?)
+-을래요/-ㄹ래요	X	want to, said politely: do you want to go? (갈래요?)
+-을까/-ㄹ까	X	shall we ...?: shall we go? (갈까?) | I wonder if: will he come? (올까?)
+-다가	X	while doing it, and then something else: fell asleep reading (읽다가 잠들었다)
+-잖아	X	..., you know: reminds someone of what they know: it's cold, isn't it (춥잖아)
+-거든	X	..., you see: gives the reason: I was busy, you see (바빴거든)
+-나	X	...?, a casual question, or asking yourself: is it cold? (춥나?)
+-라	X	do it, an order, in writing or a quote: said to go (가라고 했다)
 # -면 alone is also KRDict's rare particle "connecting objects"; Kiwi gives
 # the "if" ending as -면, so this line replaces it.
 -으면/-면	X	if: a condition: if it rains (비가 오면) | when, whenever: when spring comes (봄이 되면)
 -는데/-ㄴ데/-은데	X	and, so: sets the scene for what follows: it's raining and I have no umbrella (비가 오는데 우산이 없어요) | but, whereas: it's small but heavy (작은데 무거워요)
 -는데요/-ㄴ데요/-은데요	X	..., though; well, ...: politely sets out a situation and waits for a reply, or softens it: it's good, actually (좋은데요)
--아야/-어야/-여야	X	only if: you only know if you go (가야 알 수 있다) | with 하다 or 되다, must, have to: I have to go (가야 해요)
--야	X	-아야 after a verb ending in 아: only if; with 하다, must: I have to go (가야 해요) → -아야 | calls someone by a name ending in a vowel: Minsu! (민수야)
 -아야겠다/-어야겠다/-야겠다	X	I should, I'll have to, deciding it for yourself: I'll have to see (봐야겠어요)
 -으려면/-려면	X	if you want to, to do it: the aim a condition is for: if you want to go (가려면)
 -고자	X	(formal) in order to, intending to: I would like to tell you (말씀드리고자 합니다)
@@ -59,11 +177,6 @@
 -다시피	X	as, as you can see or know: as you know (아시다시피)
 -으면서/-면서	X	while, doing two things at once: I study while listening to music (음악을 들으면서 공부해요) | even though: pretends not to know though he knows (알면서 모른 척한다)
 -으며/-며	X	and, linking actions or descriptions, mostly in writing: is tall and strong (키가 크며 힘이 세다) | while: said with a smile (웃으며 말했다)
-# Wiktionary explains -ㄴ and -ㄹ only as forms of -은 and -을, the spelling
-# the analyzer gives them after a vowel (빠른, 일어날). Lines spelled -은 or -을
-# would replace the particles spelled so ("as for", the object marker).
--ㄴ	X	makes the word describe the noun after it: a fast car (빠른 차) | after a verb, done: the person who came (온 사람)
--ㄹ	X	makes the word describe the noun after it, as something to come or that may be: a thing that will happen (일어날 일)
 -다고/-ㄴ다고/-는다고	X	that, quoting what someone said: he said he would go (간다고 했다) | ..., they say: passes on what you heard: it's going to rain, they say (비가 온다고) | saying that, giving someone's reason: didn't come, saying he was busy (바쁘다고 안 왔다)
 -게	X	-ly, making an adverb: quickly (빠르게), loudly (크게) | so that: so that it can be seen well (잘 보이게) | with 되다, come to, end up: to come to know (알게 되다) | with 하다, make or let someone: to make someone laugh (웃게 하다) | in speech, I will ...: I'll do it (내가 하게)
 -구먼/-구먼요/-구만	X	so ...!, something just realized: so you're here already (벌써 왔구먼)
@@ -73,7 +186,93 @@
 -고서	X	and then, after doing it: he went out after eating (밥을 먹고서 나갔다)
 
 ## Constructions over several words, a space apart
--을 수 있다/-ㄹ 수 있다/-을 수가 있다/-ㄹ 수가 있다/-을 수도 있다/-ㄹ 수도 있다	X	can, be able to: I can go (갈 수 있다) | may, might: it may rain (비가 올 수 있다)
+-을 수 있다/-ㄹ 수 있다/-을 수가 있다/-ㄹ 수가 있다	X	can, be able to: I can go (갈 수 있다) | may, might: it may rain (비가 올 수 있다)
+-을 수도 있다/-ㄹ 수도 있다	X	may, might: it may rain (비가 올 수도 있다)
+-는 것 같다	X	seems, I think: I think it's raining (비가 오는 것 같다)
+-ㄴ 것 같다/-은 것 같다	X	seems, I think: I think it's small (작은 것 같다) | seems to have done it: I think he left (떠난 것 같다)
+-ㄹ 것 같다/-을 것 같다	X	I think it will, looks like it will: I think it will rain (비가 올 것 같다)
+-는 것/-ㄴ 것/-은 것	X	what, the thing that: what I bought (산 것) | doing it: getting up early (일찍 일어나는 것)
+-ㄹ 것/-을 것	X	something to: something to eat (먹을 것) | that it will: I think it will rain (비가 올 것이라고 생각한다)
+-는 것이 좋다/-는 게 좋다	X	had better, should: you should go (가는 게 좋다)
+-어야 하다/-아야 하다/-여야 하다	X	must, have to: I have to go (가야 해요)
+-어야 되다/-아야 되다/-여야 되다	X	must, have to: I have to go (가야 돼요)
+-어도 되다/-아도 되다/-여도 되다	X	may, it's all right to: may I go? (가도 돼요?)
+-으면 되다/-면 되다	X	just have to, that's enough: you just press it (누르면 돼요)
+-으면 안 되다/-면 안 되다	X	must not, may not: you mustn't touch it (만지면 안 돼요)
+-어서는 안 되다/-아서는 안 되다/-여서는 안 되다	X	must not: you mustn't lie (거짓말해서는 안 된다)
+-지 말다	X	don't: don't cry (울지 마세요)
+-어 주다/-아 주다/-여 주다	X	do it for someone: help me, please (도와주세요) → 주다
+-어 보다/-아 보다/-여 보다	X	try doing it: try it on (입어 보세요) | in the past, have done it before: have you been there? (가 봤어요?)
+-어 보이다/-아 보이다/-여 보이다	X	looks, seems: looks tired (피곤해 보여요)
+-어 있다/-아 있다/-여 있다	X	is, stays so after doing it: is sitting (앉아 있다)
+-어 오다/-아 오다/-여 오다	X	do it and come, come back with it: I'll go and buy it (사 올게요) | have been ...ing, up to now: has lived here for ten years (10년 동안 살아 왔다)
+-어 가다/-아 가다/-여 가다	X	do it and go, take it along: buy it on the way (사 가다) | go on, more and more: is getting done (다 되어 가다)
+-어 두다/-아 두다/-여 두다/-어 놓다/-아 놓다/-여 놓다	X	do it and leave it so: leave the window open (창문을 열어 두다)
+-어 버리다/-아 버리다/-여 버리다	X	do it completely, it's done and gone: ate it all up (다 먹어 버렸다)
+-어 달다/-아 달다/-여 달다	X	ask someone to do it for you: asked me to help (도와 달라고 했다)
+-어 죽다/-아 죽다/-여 죽다	X	so ... I could die, extremely: I'm starving (배고파 죽겠다)
+-고 싶어 하다/-고 싶어하다	X	wants to, of someone else: she wants to go (가고 싶어 해요)
+-고 계시다	X	is doing it, of a person you respect: is reading (읽고 계시다)
+-곤 하다/-고는 하다	X	often does it, used to do it: we used to play here (여기서 놀곤 했다)
+-고 보다	X	did it, and then saw how things were
+-려고 하다/-으려고 하다/-려 하다/-으려 하다	X	be going to, be trying to: I was going to leave (떠나려고 했다)
+-기로 하다	X	decide to: decided to leave (떠나기로 했다)
+-기만 하다	X	only, do nothing but: only laughs (웃기만 한다)
+-기 전에	X	before doing it: before sleeping (자기 전에)
+-은 후에/-ㄴ 후에/-은 다음에/-ㄴ 다음에/-은 뒤에/-ㄴ 뒤에	X	after doing it: after reading (읽은 후에)
+-기 때문이다	X	it is because: it's because it's cold (춥기 때문이다)
+-기 위해서/-기 위해/-기 위하여	X	in order to: in order to live (살기 위해서)
+-기 위한	X	for doing it, in order to, before a noun: money to live on (살기 위한 돈)
+-을 때/-ㄹ 때	X	when, while: when I was young (어렸을 때)
+-는 동안	X	while: while I slept (자는 동안)
+-는 중이다	X	is in the middle of doing it: I'm on my way (가는 중이다)
+-는 길에	X	on the way: on the way home (집에 가는 길에)
+-은 지/-ㄴ 지	X	since, how long ago: it's been a year since I came (온 지 일 년 됐다)
+-은 적이 있다/-ㄴ 적이 있다/-은 적 있다/-ㄴ 적 있다	X	have done it before: I have lived there (거기에 산 적이 있다)
+-은 적이 없다/-ㄴ 적이 없다/-은 적 없다/-ㄴ 적 없다	X	have never done it: I've never lived there (거기에 산 적이 없다)
+-을 줄 알다/-ㄹ 줄 알다	X	know how to, can: can swim (수영할 줄 알다) | thought it would: I thought you'd come (올 줄 알았다)
+-을 줄 모르다/-ㄹ 줄 모르다	X	not know how to, can't: can't swim (수영할 줄 모르다) | didn't think it would: I didn't think you'd come (올 줄 몰랐다)
+-은 줄 알다/-ㄴ 줄 알다/-는 줄 알다/-인 줄 알다	X	thought that, wrongly: I thought you had left (떠난 줄 알았다)
+-은 줄 모르다/-ㄴ 줄 모르다/-는 줄 모르다/-인 줄 모르다	X	didn't know that: I didn't know you had left (떠난 줄 몰랐다)
+-나 보다/-ㄴ가 보다/-은가 보다/-는가 보다	X	I guess, it seems: I guess he's busy (바쁜가 봐요)
+-는 편이다/-은 편이다/-ㄴ 편이다	X	rather, quite, tends to: is rather big (큰 편이다)
+-을 뿐이다/-ㄹ 뿐이다	X	just, only: I'm just tired (피곤할 뿐이다)
+-을 뻔하다/-ㄹ 뻔하다	X	nearly did: I nearly fell (넘어질 뻔했다)
+-게 만들다	X	make someone or something so: makes me laugh (웃게 만든다)
+-도록 하다	X	make sure to, have someone do it: make sure to rest (쉬도록 하세요)
+가지고 있다/를 가지고 있다/을 가지고 있다/갖고 있다/를 갖고 있다/을 갖고 있다	VERB	have: has a car (차를 가지고 있다)
+를 가지고/을 가지고	PART	with, using: play with a ball (공을 가지고 놀다) | taking it along, having it: came with an umbrella (우산을 가지고 왔다)
+-을 위해/-를 위해/-을 위해서/-를 위해서/을 위해/를 위해/을 위해서/를 위해서	PART	for, for the good of: for the family (가족을 위해)
+-을 위한/-를 위한/을 위한/를 위한	PART	for, before a noun: a book for children (아이들을 위한 책)
+에 관한/-에 관한	PART	about, before a noun: a book about birds (새에 관한 책)
+에 관해/에 관해서/-에 관해/-에 관해서	PART	about, regarding: about birds (새에 관해)
+으로 인하다/로 인하다/으로 인해/로 인해	PART	because of: because of the rain (비로 인해)
+감기에 걸리다/감기 걸리다	VERB	catch a cold, have a cold
+시간이 걸리다/시간 걸리다	VERB	take time: it takes a long time (시간이 오래 걸리다)
+전화를 걸다	VERB	make a phone call, call someone
+꿈을 꾸다	VERB	have a dream
+화가 나다/화나다	VERB	get angry, be angry
+기억이 나다	VERB	remember, it comes to mind
+담배를 피우다	VERB	smoke, have a cigarette
+나이가 들다	VERB	get old, grow older
+마음에 들다	VERB	like it, be to your taste: I like this room (이 방이 마음에 들어요)
+말을 걸다	VERB+	speak to someone, start talking to them
+말을 듣다	VERB+	listen to what someone says; do as you're told
+문을 열다	VERB+	open the door | open, of a shop
+문을 닫다	VERB+	close the door | close, of a shop
+안경을 쓰다	VERB+	wear glasses, put on glasses
+뚜껑을 열다	VERB+	take off the lid
+떡국을 먹다	VERB+	eat tteokguk, rice cake soup
+배가 부르다	VERB+	be full, have eaten enough
+냄새가 나다	VERB+	smell, there is a smell
+말이 있다	VERB+	there is a saying; have something to say
+말이 없다	VERB+	say nothing, be quiet
+사람이 되다	VERB+	become a person: become a good person (좋은 사람이 되다)
+자리를 잡다	VERB+	find a place, take a seat | settle down
+신경을 쓰다/신경 쓰다	VERB+	care, worry about, pay attention to: don't worry about it (신경 쓰지 마)
+고개를 끄덕이다	VERB+	nod
+피를 토하다	X+	cough up blood
+앉아서 기다리다	VERB+	sit and wait
 -을 수 없다/-ㄹ 수 없다/-을 수가 없다/-ㄹ 수가 없다	X	cannot: I can't believe it (믿을 수 없다)
 -을 수밖에 없다/-ㄹ 수밖에 없다	X	have no choice but to: we have no choice but to wait (기다릴 수밖에 없다)
 -을 텐데/-ㄹ 텐데	X	it will probably ..., so or but: an expectation: it'll probably rain, so ... (비가 올 텐데)
@@ -90,12 +289,10 @@
 -는 것으로/-ㄴ 것으로/-은 것으로/-을 것으로/-ㄹ 것으로	X	that, to be: states a finding or view in writing: it is known to help (도움이 되는 것으로 알려져 있다)
 -다고 하나/-ㄴ다고 하나/-는다고 하나/-이라고 하나/-라고 하나	X	it is said ..., but: reports a claim before a contrast: it is said to be old, but (오래되었다고 하나)
 -ㄴ 것은 아니다/-은 것은 아니다/-는 것은 아니다/-ㄴ 건 아니다/-은 건 아니다/-는 건 아니다	X	it's not that ...: denies a likely conclusion: it's not that I don't like it (싫은 건 아니에요)
--어 오다/-아 오다/-여 오다	X	have been ...ing, up to now: an action that has gone on until now: has lived here for ten years (10년 동안 살아 왔다)
 -기도 하다	X	also, sometimes: adds that this happens too: it sometimes snows in April (4월에 눈이 오기도 한다)
 -으면 좋겠다/-면 좋겠다/-으면 좋겠/-면 좋겠	X	I hope, I wish: hopes for something: I hope you get well soon (빨리 나았으면 좋겠어요)
 -어야겠다/-아야겠다/-여야겠다	X	should, had better: deciding what needs to be done: I'd better go now (이제 가야겠다)
 -을지도 모르다/-ㄹ지도 모르다/-을지 모르다/-ㄹ지 모르다	X	might, may: a possibility: it might rain (비가 올지도 몰라요) | whether: don't know whether: I don't know if he'll come (올지 모르겠어요)
--은 적이 있다/-ㄴ 적이 있다	X	have done it before: I have been there (가 본 적이 있다)
 -어 가지고/-아 가지고/-어 갖고/-아 갖고	X	(spoken) and then, having done it: bought it and came (사 가지고 왔다) | so, because: because I was late (늦어 가지고)
 -에 따라/-에 따라서	PART	according to, depending on: according to the rules (규칙에 따라), depending on the person (사람에 따라)
 -에 따르면	PART	according to a source: according to the news (뉴스에 따르면)
@@ -122,6 +319,9 @@
 이만저만이 아니다	ADJ	enormous, no small matter: the damage is huge (피해가 이만저만이 아니다)
 
 ## Suffixes
+-들	X	more than one: friends (친구들)
+-씩	X	each, at a time: one at a time (하나씩)
+-쯤	X	about, around: around three o'clock (세 시쯤)
 -적	X	-ic, -al: makes a describing word of a noun, with 인 or 으로: chemical (화학적), natural (자연적인), efficiently (효율적으로)
 -님	X	a respectful ending for people: teacher (선생님), dear customer (고객님)
 -형	X	type, model, form: the latest model (최신형)
@@ -139,6 +339,73 @@
 -경	X	around, about a time: around three o'clock (3시경)
 
 ## Words whose common use the dictionaries lack (KRDict and Wiktionary)
+# After a number. A line of part of speech X comes first there and nowhere
+# else (`counters`, `numberWords` in language.toml).
+년	X	year, after a number: the year 2024 (2024년), two years (2년)
+월	X	month, after a number: January (1월)
+일	X	day, after a number: the third (3일), three days (3일)
+시	X	o'clock: three o'clock (세 시)
+분	X	minutes: thirty minutes (30분) | people, said politely: two people (두 분)
+초	X	seconds: ten seconds (10초)
+시간	X	hours: two hours (두 시간)
+주	X	weeks: two weeks (2주)
+달	X	months: two months (두 달)
+살	X	years old: ten years old (열 살)
+세	X	years old, formal: 19 years old (19세) | the first, the second, of a king: Henry the Eighth (헨리 8세)
+개	X	counts things: two apples (사과 두 개)
+명	X	counts people: three friends (친구 세 명)
+사람	X	people: two people (두 사람)
+마리	X	counts animals: two cats (고양이 두 마리)
+권	X	counts books: two books (책 두 권)
+장	X	counts sheets, tickets, photos: two photos (사진 두 장)
+잔	X	cups, glasses: a cup of tea (차 한 잔)
+병	X	bottles: a bottle of water (물 한 병)
+대	X	counts cars and machines: two cars (차 두 대)
+층	X	floor: the second floor (2층)
+번	X	times: three times (세 번) | number: bus number 502 (502번 버스)
+호	X	number, of a room or an issue: room 101 (101호)
+관	X	hall, screen, of a cinema: screen 1 (1관)
+인분	X	servings, enough for that many people: for two people (2인분)
+가지	X	kinds, sorts: three kinds (세 가지)
+원	X	won, Korean money: a thousand won (1,000원)
+부	X	copies: two copies (2부) | part: part one (1부)
+번	NOUN	time, number: this time (이번)
+있다	VERB+	there is, be there: there is a cat (고양이가 있다) | have: I have time (시간이 있다)
+있다	ADJ+	there is, be there: there is a cat (고양이가 있다) | have: I have time (시간이 있다)
+없다	ADJ+	there isn't, not be there: nobody is there (아무도 없다) | not have: I have no money (돈이 없다)
+않다	VERB	not, after -지: don't go (가지 않다)
+않다	ADJ	not, after -지: isn't big (크지 않다)
+싶다	ADJ+	want to, after -고: want to go (가고 싶다)
+되다	VERB+	become: become a doctor (의사가 되다) | be all right, work: is that all right? (돼요?), no, it's not allowed (안 돼요)
+타다	VERB+	ride, get on, take: take a bus (버스를 타다)
+걸리다	VERB+	take, of time: it takes an hour (한 시간 걸리다) | catch, an illness: catch a cold (감기에 걸리다) | be caught; hang
+쓰다	VERB+	write: write a letter (편지를 쓰다) | use: use a computer (컴퓨터를 쓰다) | wear, on the head or face: wear a hat (모자를 쓰다)
+그만두다	VERB+	quit, stop: quit the job (일을 그만두다)
+것	NOUN+	thing: this one (이런 것) | what, that, doing it: makes a noun of what comes before: what I saw (본 것)
+사람	NOUN+	person, people
+전	NOUN+	before, ago: two days ago (이틀 전) | the time before: before that (그 전)
+후	NOUN+	after, later: two days later (이틀 후)
+중	NOUN+	among, of: one of them (그중 하나) | in the middle of, during: during a meeting (회의 중)
+적	NOUN+	time, experience: with 있다, have done it; with 없다, have never done it
+때	NOUN+	time, when: at that time (그때)
+동안	NOUN+	for, during: for an hour (한 시간 동안)
+때문	NOUN+	because of: because of the rain (비 때문에)
+말	NOUN+	words, what someone says: what you say (네 말) | language: Korean (한국말)
+마음	NOUN+	heart, mind, feelings: a warm heart (따뜻한 마음)
+일	NOUN+	work: a lot of work (많은 일) | thing, something that happens: what happened? (무슨 일이야?)
+커피	NOUN+	coffee
+동생	NOUN+	younger brother or sister
+내일	NOUN+	tomorrow
+못	ADV+	can't, didn't manage to: can't sleep (못 자다)
+그냥	ADV+	just, simply: I just came (그냥 왔어요)
+바로	ADV+	right away: go right away (바로 가다) | exactly, right: right here (바로 여기)
+거의	ADV+	almost, nearly: almost done (거의 다 했다)
+너무	ADV+	too, so, very: so pretty (너무 예쁘다)
+아직	ADV+	still; not yet, with a negative: he hasn't come yet (아직 안 왔다)
+절대	ADV+	never, with a negative: I'll never go (절대 안 가)
+그만	ADV+	stop it, no more: stop crying (그만 울어)
+계속	ADV+	keep on, continuously: keep walking (계속 걷다)
+전에	ADV	before, ago, earlier: two days ago (이틀 전에), I saw it before (전에 봤다)
 데	NOUN	place | situation, case | for, in doing it: it takes an hour to get there (가는 데 한 시간 걸려요) | thing, what: turns what comes before it into a noun
 같이	ADV	together | like, as: like this (이와 같이), white as snow (눈같이 희다)
 또	ADV	also | again | 또 다른: another: another problem (또 다른 문제)
@@ -168,7 +435,6 @@
 아	INTJ	ah, oh | uh, um: hesitating
 이제	ADV	now, from now on | so, well, and then: a filler (이제 뭐)
 막	ADV	just, just now: I just arrived (막 도착했어요) | carelessly, any old way: eat anything (막 먹다) | like, you know: a filler
-번	NOUN	number, after a figure: bus number 502 (502번 버스), what number (몇 번) | times, counting how often: three times (세 번)
 걸로	NOUN	spoken 것으로: as that, with that one: I'll go with this one (이걸로 할게요)
 거	NOUN	thing, the casual form of 것: this one (이거) → 것 | -ㄹ 거예요: will, going to: I'll go (갈 거예요) | -ㄴ 거예요: it's that, explaining: I was just tired (피곤했던 거예요)
 좀	ADV	a little: short for 조금 → 조금 | please: softens a request: please help me (좀 도와주세요) | quite, rather: strengthens, in speech: quite a lot (좀 많이)

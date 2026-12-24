@@ -134,6 +134,22 @@ const endingLeads = (c: Click, w: Word): ReadonlyArray<Lead> => {
   });
 };
 
+/** Where the run of text between spaces that holds `at` starts. */
+const spacedStart = (context: string, at: number): number =>
+  at - (/\S+$/u.exec(context.slice(0, at))?.[0].length ?? 0);
+
+/**
+ * Whether `lead` is an ending of the word `w` with a stem before it, or
+ * fused onto one (`갈`: `가다` + `-ㄹ`), not a particle or ending alone.
+ */
+const startsAtOwnEnding = (w: Word, lead: Lead): boolean =>
+  w.some(
+    (m, i) =>
+      m.start === lead.start &&
+      m.end === lead.end &&
+      (i > 0 || m.bases[0]?.startsWith("-") !== true),
+  );
+
 /**
  * The phrase over `span` from `start` on, if the dictionary has one; a start
  * past the first word's own grammar-file phrases only, as is one from a
@@ -300,8 +316,9 @@ const phraseAt = (
     // `-에`, in `-기 때문에`). Not when the phrase starts at its ending:
     // it is then a stem and its endings (`하면` of `-면 되다` is no
     // `하면` "bottom surface").
+    const ending = lead !== undefined && startsAtOwnEnding(found, lead);
     const clicked =
-      c.settings.spacedWords && start <= startOf(found)
+      c.settings.spacedWords && start <= startOf(found) && !ending
         ? c
             .rows(word)
             .filter(
@@ -316,18 +333,27 @@ const phraseAt = (
     // word: the phrase (`手に入る` for `入る`), and the word around the
     // piece (`しれないです` for `れ`). The clicked word's own entries
     // (`入る`) underline nothing.
-    const phraseMatch = c.matchOf(start, start + written.length);
+    // In a language with spaces, the run starts where the text between them
+    // does (`가고 싶어요` for `-고 싶다`): whole words are underlined.
+    const phraseMatch = c.matchOf(
+      c.settings.spacedWords ? spacedStart(context, start) : start,
+      start + written.length,
+    );
     const ownMatch = c.matchOf(startOf(found), endOf(found));
-    const entries = [
-      ...loadEntries(c.db, phraseIds).map((entry) => ({
-        ...entry,
-        ...phraseMatch,
-      })),
-      ...loadEntries(
-        c.db,
-        own.filter((id) => !phraseIds.includes(id)),
-      ).map((entry) => ({ ...entry, ...ownMatch })),
-    ];
+    const phraseEntries = loadEntries(c.db, phraseIds).map((entry) => ({
+      ...entry,
+      ...phraseMatch,
+    }));
+    const ownEntries = loadEntries(
+      c.db,
+      own.filter((id) => !phraseIds.includes(id)),
+    ).map((entry) => ({ ...entry, ...ownMatch }));
+    // The construction starts at the ending of the clicked word itself
+    // (`먹고` in `먹고 싶어요`): what the word means comes first, then what
+    // its ending builds. A click on `싶어요` shows the construction first.
+    const entries = ending
+      ? [...ownEntries.slice(0, 1), ...phraseEntries, ...ownEntries.slice(1)]
+      : [...phraseEntries, ...ownEntries];
     // A phrase keeps the clicked word's own pieces, as the word alone would,
     // when it ends where that word ends: a construction (`に|し|たい|です`
     // for `にする`: たい "want to" is there too), or a dictionary phrase

@@ -74,6 +74,13 @@ export const Analyzer = doc(
       ),
       [],
     ),
+    numberWords: orDefault(
+      doc(
+        strings,
+        'Words for a number before a counter, as written (Korean `두` in `두 개`). After one of them, or after a numeral (`numbers`), what counts comes first among the entries of a word (`개` counting things, before `개` "dog"): grammar-file lines of part of speech `X`, then entries of `counters`. Empty leaves their order alone.',
+      ),
+      [],
+    ),
     numerals: Schema.optionalKey(
       doc(
         Schema.Struct({

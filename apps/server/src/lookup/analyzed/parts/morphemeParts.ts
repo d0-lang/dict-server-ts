@@ -9,7 +9,9 @@ import {
   CONTENT_UPOS,
   FUNCTION_UPOS,
   INFLECTING,
+  counterRank,
   fitsParticle,
+  linesOfPos,
   posRank,
 } from "./pos.ts";
 import { type Part, formRead } from "./part.ts";
@@ -160,7 +162,7 @@ export const morphemeParts = (
         : morpheme.bases.flatMap((base) =>
             grammarIds(c.db, `-${lookupKey(base)}`, lineFits),
           );
-    const grammar = joined.length > 0 ? joined : byWord;
+    const grammar = linesOfPos(c, upos, joined.length > 0 ? joined : byWord);
     const isHead = i === head;
     // One morpheme fused of a stem and its endings (`한`: `하다` + `-ㄴ`).
     const stemFused =
@@ -236,9 +238,12 @@ export const morphemeParts = (
     // Entries of the analyzer's part of speech first (`ranksByPos`: the
     // particle `-는`, before the ending).
     const fits = (row: FormRow) => posRank(c, upos, row.pos);
+    const counts = counterRank(c, morpheme);
     const ranked = [...own].sort(
       (a, b) =>
-        (head >= 0 && i < head ? rank(a) - rank(b) : 0) || fits(a) - fits(b),
+        (head >= 0 && i < head ? rank(a) - rank(b) : 0) ||
+        counts(a.id) - counts(b.id) ||
+        fits(a) - fits(b),
     );
     // The stem carries the word's meaning, so its entries rank first, even
     // with a prefix written before it (`お|送り`, `お|名前`): the client

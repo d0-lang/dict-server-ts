@@ -75,6 +75,9 @@ auxiliaries = ["VX"]
 # insult).
 numbers = ["SN"]
 counters = ["counter"]
+# Korean's own numbers, before a counter a space apart: 개 of 두 개 counts
+# things, and is not 개 "dog".
+numberWords = ["한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두", "스무", "몇", "여러", "첫", "반", "서너", "두세", "수십", "백", "천", "만"]
 # A space ends each word with its particles and endings: an eojeol written
 # like an adverb or conjunction is that word (하지만 "but", 하 + 지만 to
 # the analyzer), and a verb with endings is no noun spelled alike (하지 "do
@@ -148,6 +151,14 @@ JKQ = ["PART"]
 JX = ["PART"]
 JC = ["PART"]
 VCP = ["PART"]
+# Endings, and suffixes: a line spelled like a particle's is another line
+# (-은 of 좋은 "good", not the -은 of 톰은).
+EP = ["X"]
+EF = ["X"]
+EC = ["X"]
+ETN = ["X"]
+ETM = ["X"]
+XSN = ["X"]
 
 # The analyzer's words: a stem with its endings is one word; a particle, and
 # the copula, are words of their own, as a grammar teaches them.

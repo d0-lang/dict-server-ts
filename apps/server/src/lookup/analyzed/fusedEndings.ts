@@ -2,6 +2,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { grammarIds } from "../common/forms.ts";
 import { type LookupResult, loadEntries } from "../common/entries.ts";
 import type { Click } from "./click.ts";
+import { linesOfPos } from "./parts/pos.ts";
 
 /**
  * In a language with spaces (`spacedWords`), a word the analyzer reads as one
@@ -30,9 +31,12 @@ export const withFusedEndings = (
     return result;
   }
   const shown = new Set(result.entries.map((entry) => lookupKey(entry.lemma)));
+  // What the endings are, without the stem: a particle's line for `난` (`나`
+  // + `-ㄴ`), an ending's for `빠른`.
+  const upos = c.uposOf({ ...m!, pos: m!.pos.split("+").slice(1).join("+") });
   const ids = bases.slice(1).flatMap((base) => {
     if (!base.startsWith("-")) return [];
-    const lines = grammarIds(c.db, base);
+    const lines = linesOfPos(c, upos, grammarIds(c.db, base));
     if (lines.length > 0) return lines;
     return [
       ...new Set(

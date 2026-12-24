@@ -427,6 +427,50 @@ export const romanizes = (en: string, word: string): boolean => {
 
 const withoutStop = (text: string) => text.replace(/\.$/, "");
 
+/** What the definitions of grammar words say first, for the popover. */
+const PLAINER: ReadonlyArray<readonly [RegExp, string]> = [
+  [
+    /^An? (?:bound )?noun that serves as a unit for counting (?:the number of )?/i,
+    "counter for ",
+  ],
+  [
+    /^An? (?:bound )?noun that serves as a unit (for|of|indicating|to)\b/i,
+    "unit $1",
+  ],
+  [
+    /\b(act|action|state|statement|word|verb|adjective)s? mentioned in the (?:preceding|present) (?:statement|word)\b/gi,
+    "$1 before it",
+  ],
+  [/\bthe preceding (statement|word|noun)\b/gi, "the $1 before it"],
+];
+
+/** A definition of the kind `An expression used to indicate that …`, with its verb. */
+const USED_TO =
+  /^(?:An?|The) (?:[a-z-]+ )*?(?:expression|particle|ending|suffix|prefix|pronoun|noun|verb|adjective|determiner)s? (?:that is )?used (?:to ([a-z]+)|when|for|as|in)\b/i;
+
+/**
+ * A grammar word's definition without what a reader sees already: `An
+ * expression used to indicate that the statement is a guess.` is `indicates
+ * that the statement is a guess`, `A bound noun that serves as a unit for
+ * counting the number of years.` is `counter for years`.
+ */
+export const plainDefinition = (definition: string): string => {
+  const text = PLAINER.reduce(
+    (said, [pattern, plain]) => said.replace(pattern, plain),
+    definition,
+  );
+  const found = USED_TO.exec(text);
+  if (found === null) return text;
+  const verb = found[1];
+  if (verb === undefined) return text.slice(text.search(/\bused\b/));
+  const third = /(?:s|sh|ch|x)$/.test(verb)
+    ? `${verb}es`
+    : /[^aeiou]y$/.test(verb)
+      ? `${verb.slice(0, -1)}ies`
+      : `${verb}s`;
+  return third + text.slice(found[0].length);
+};
+
 /** A definition that only says what a word shortens (`An abbreviated word for "college graduation."`). */
 const SHORTENED = /^(an abbreviated|a shortened|a contraction)\b/i;
 
@@ -456,15 +500,20 @@ export const krdictGloss = (
     sourcePos === "suffix" ||
     sourcePos === "particle"
   ) {
-    return definition ?? en;
+    return definition === undefined ? en : plainDefinition(definition);
   }
   if (en === undefined) return definition;
   if (definition === undefined || !romanizes(en, entry.written)) return en;
   // A contraction's romanization says nothing its definition does not
   // (`An abbreviated word for '그 아이' (that child).`).
-  return sourcePos === "contraction" || SHORTENED.test(definition)
-    ? definition
-    : `${en} (${withoutStop(definition)})`;
+  if (sourcePos === "contraction" || SHORTENED.test(definition)) {
+    return definition;
+  }
+  // Nor does a grammar word's (`hada (An auxiliary verb used to …)`).
+  const plain = plainDefinition(definition);
+  return plain === definition
+    ? `${en} (${withoutStop(definition)})`
+    : withoutStop(plain);
 };
 
 /**

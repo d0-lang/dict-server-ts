@@ -140,7 +140,8 @@ export const knownPiece = (c: Click): Answer => {
  * a form-of entry (`そうして`, of `そして`), or as a spelling of the lemma
  * (`なるほど`, of `成程`). Not a noun (`すか` "nonsense" in `なんすか?`), an
  * inflected form (`かって` of `買う`) or a redirect (`いるか` to `海豚`
- * "dolphin").
+ * "dolphin"). With spaces, not a numeral either: `일이` is `일` "work" and
+ * its particle, not "one or two".
  */
 const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
   const { word, context, piece, touched } = c;
@@ -169,6 +170,7 @@ const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
         .filter(
           (row) =>
             !NAMING.has(row.pos) &&
+            !(c.settings.spacedWords && row.pos === "NUM") &&
             followsRule(c, row, piece.start) &&
             ((row.source === FormSource.Lemma && c.ownLemma(row, key)) ||
               row.source === FormSource.FormOf ||
