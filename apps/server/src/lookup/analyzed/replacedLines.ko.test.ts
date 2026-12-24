@@ -17,6 +17,10 @@ const db = dictionary([
   ["-에게", "PART", ["-게"], ["to a person"], "grammar"],
   ["-어요", "X", ["-요"], ["polite"], "grammar"],
   ["커피", "NOUN", [], ["coffee"]],
+  ["누구", "PRON", [], ["who"], "grammar"],
+  ["누군가", "PRON", [], ["somebody"], "grammar"],
+  ["-가", "PART", [], ["subject"], "grammar"],
+  ["오다", "VERB", ["왔다"], ["come"]],
 ]);
 
 // As the importer leaves the entries the lines replace: off the word itself,
@@ -61,6 +65,11 @@ describe("forms of an entry a grammar line replaced", () => {
     assert.strictEqual(glosses("제게", "제게 주세요.")[0], "I, politely");
     assert.strictEqual(glosses("어때요", "커피 어때요?")[0], "how");
     assert.notInclude(glosses("어때요", "커피 어때요?"), "such");
+  });
+
+  it("shows the line for a pronoun with its ending in one, a particle after it", () => {
+    assert.strictEqual(glosses("누군가", "누군가 왔다.")[0], "somebody");
+    assert.strictEqual(glosses("누군가가", "누군가가 왔다.")[0], "somebody");
   });
 
   it("keeps the entry on a spelling the analyzer reads as another word", () => {

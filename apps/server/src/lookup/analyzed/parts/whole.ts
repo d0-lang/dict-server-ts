@@ -93,8 +93,21 @@ export const wholeIds = (
   );
   // A lone morpheme the dictionary spells otherwise is another word as
   // written (`에서` "Esau", for the particle `-에서`): its base forms first.
+  // Unless the grammar file has a line for the pronoun and its ending in one
+  // (`누군가` "somebody" of `누군가|가`: `누구` + `-이다` + `-ㄴ가`).
+  const ownLine =
+    c.settings.spacedWords &&
+    c.uposOf(head).has("PRON") &&
+    c
+      .rows(written)
+      .some(
+        (row) =>
+          row.pos === "PRON" &&
+          row.sourcePos === GRAMMAR_SOURCE_POS &&
+          lookupKey(row.lemma) === lookupKey(written),
+      );
   const candidates =
-    w.length === 1 && head.respelled === true
+    w.length === 1 && head.respelled === true && !ownLine
       ? [...bases, written]
       : [written, ...derived, ...bases];
   // The dictionary's own words don't inflect: `好|事` is no verb's form.
