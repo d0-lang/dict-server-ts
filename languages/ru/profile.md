@@ -4,6 +4,8 @@ Tier: **Reviewed**. The user reads Russian: they reviewed the profile and gramma
 
 Gates (tier 1, 2026-11-05): grammar 99.3%, content 97.0%, random 90.1%.
 
+Latest judge run (2026-12-24, fresh sample of 1,200): grammar 95.5% (gate 97.5%), content 94.5%, random 91.9%; the right meaning comes first in 84%. The version before it scored 94.4, 96.4 and 91.5 on the same words, 77% first.
+
 Context benchmark (run `i7-xverb`): recall 94.2%, false positives 11.9%. By type: hyphenated 97.7%, verb-idiom 83.9%, abbreviation 100%, clause 90.6%, fixed 97.8%, nominal 96.4%. Segments benchmark: precision 91.9%, 493 of 808 compounds split.
 
 Corpus: `../corpus/ru`, mostly openly licensed or official written texts, few videos.
