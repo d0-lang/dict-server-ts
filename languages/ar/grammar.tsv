@@ -22,7 +22,7 @@
 وَـ	CCONJ	joins words and sentences: and. Arabic often starts a sentence with it, where English says nothing | with what is going on at the same time: while, as (وهو يضحك, while laughing)
 وَـ	ADP	swears by something: by (والله, by God)
 فَـ	CCONJ	what comes next or follows from it: so, then | links the main part to what came before, often not translated (أما أنا فلا أعرف, as for me, I don't know)
-بِـ	ADP	the means: with, by (بالسيارة, by car) | place or time: in, at (بالليل, at night) | many verbs need it before their object (شعر بالبرد, he felt cold)
+بِـ	ADP	the means: with, by (بالسيارة, by car) | place or time: in, at (بالليل, at night); of a language: in (بالعربية, in Arabic) | many verbs need it before their object (شعر بالبرد, he felt cold)
 لِـ	ADP	who it is for or goes to: for, to (هدية لأمي, a gift for my mother) | belonging to: of; X has (لأخي سيارة, my brother has a car) | before a verb, the purpose: to, in order to (جاء ليساعد, he came to help) | before a verb, a suggestion: let's, let (لنذهب, let's go)
 كَـ	ADP	comparison: like, as (كالأسد, like a lion) | role: as (كطبيب, as a doctor)
 سَـ	PART	puts the verb in the future: will (سيأتي, he will come)
@@ -90,7 +90,7 @@
 نَحْنُ	PRON	we
 هُوَ	PRON	he; it, for a masculine noun | between two words, says one is the other: is (الحل هو الصبر, the solution is patience)
 هِيَ	PRON	she; it, for a feminine noun; they, for things | between two words, says one is the other: is, are (المشكلة هي الوقت, the problem is time)
-هُمَا	PRON	the two of them, they
+هُمَا	PRON	the two of them, they | between two words, says one is the other: are
 هُمْ	PRON	they | between two words, says one is the other: are
 هُنَّ	PRON	they, of women
 إِيَّاهُ	PRON	him, it, where it can't be written onto the verb (أعطاني إياه, he gave it to me)
@@ -304,7 +304,7 @@
 كَذٰلِكَ	ADV	in the same way: also, likewise
 لِذٰلِكَ	ADV	for that reason: so, therefore
 لِذَا	ADV	for that reason: so, therefore
-لِهٰذَا	ADV	for this reason, so | belonging to this one: this … has (لهذا البيت حديقة, this house has a garden)
+لِهٰذَا	ADV	for this reason, so | before a noun: for this, to this | belonging to this one: this … has (لهذا البيت حديقة, this house has a garden)
 
 ## Set phrases and further forms
 لَدَيَّ	ADP	I have (لدي سؤال, I have a question)
@@ -591,7 +591,7 @@
 يَتِمُّ/تَتِمُّ	AUX	before a noun of action, says it is done: is …ed (يتم بناء البيت, the house is being built)
 يُوجَدُ/تُوجَدُ	VERB	says that something exists: there is, there are (يوجد مطعم هنا, there is a restaurant here)
 لَا يُوجَدُ/لَا تُوجَدُ	VERB	there is no, there are no (لا يوجد وقت, there is no time)
-عِشْرُونَ/عِشْرِينَ	NUM	twenty; in a list or a date: twentieth (القرن العشرين, the twentieth century)
+عِشْرُونَ/عِشْرِينَ	NUM	twenty; in a list or a date: twentieth (القرن العشرين, the twentieth century); after a smaller number: twenty-… (الحادي والعشرون, the twenty-first)
 آلَاف	NUM	form of أَلْف, more than one: thousands → أَلْف
 مِئَات	NUM	form of مِئَة, more than one: hundreds → مِئَة
 مَلَايِين	NUM	form of مِلْيُون, more than one: millions → مِلْيُون
@@ -1126,3 +1126,18 @@
 عَائِد	NOUN+	coming back: returning | what money or work brings in: return
 أَلَّفَ	VERB+	to write, to compose (ألف كتابا, he wrote a book)
 نَجْمَة	NOUN+	a star
+عَلَى اخْتِلَافِ	ADP	whatever the kind: of all sorts, regardless of (على اختلاف أعمارهم, whatever their age)
+إِلَى الْآنَ/لِحَدِّ الْآنَ	ADV	until now, so far
+فِي بَادِئِ الْأَمْرِ/بَادِئَ الْأَمْرِ/فِي بِدَايَةِ الْأَمْرِ	ADV	at first, in the beginning
+فِي نِهَايَةِ الْأَمْرِ/فِي آخِرِ الْأَمْرِ	ADV	in the end, finally
+حِينَ إِذَنْ/حِينَئِذٍ/عِنْدَئِذٍ	ADV	at that time, or in that case: then
+رَدُّ فِعْلٍ/رَدُّ الْفِعْلِ/رُدُودُ فِعْلٍ/رُدُودُ الْفِعْلِ/رُدُودُ الْأَفْعَالِ	NOUN	reaction, reactions
+بِطَرِيقَةٍ مَا/بِشَكْلٍ مَا	ADV	somehow, in some way
+فِيمَا يُعْرَفُ/مَا يُعْرَفُ/مَا يُسَمَّى	ADV	what is called, so-called
+خَاصٌّ بِهِ/خَاصٌّ بِهَا/خَاصٌّ بِهِمْ/خَاصَّةٌ بِهِ/خَاصَّةٌ بِهَا/خَاصَّةٌ بِهِمْ	ADJ	after a noun: his own, its own, their own (قلم خاص بهم, a script of their own)
+جَعَلَ مِنْ/جَعَلَتْ مِنْ/يَجْعَلُ مِنْ/تَجْعَلُ مِنْ	VERB	to make something into something else (جعل من البيت مدرسة, he made the house into a school)
+جَعَلَ مِنَ السَّهْلِ/جَعَلَتْ مِنَ السَّهْلِ/يَجْعَلُ مِنَ السَّهْلِ/تَجْعَلُ مِنَ السَّهْلِ	VERB	to make it easy
+جَعَلَ مِنَ الصَّعْبِ/جَعَلَتْ مِنَ الصَّعْبِ/يَجْعَلُ مِنَ الصَّعْبِ/تَجْعَلُ مِنَ الصَّعْبِ	VERB	to make it hard
+جَعَلَ مِنَ الْمُمْكِنِ/جَعَلَتْ مِنَ الْمُمْكِنِ/يَجْعَلُ مِنَ الْمُمْكِنِ/تَجْعَلُ مِنَ الْمُمْكِنِ	VERB	to make it possible
+جَعَلَ مِنَ الْمُسْتَحِيلِ/جَعَلَتْ مِنَ الْمُسْتَحِيلِ/يَجْعَلُ مِنَ الْمُسْتَحِيلِ/تَجْعَلُ مِنَ الْمُسْتَحِيلِ	VERB	to make it impossible
+عُلَمَاء	NOUN	plural of عَالِم: scientists, scholars
