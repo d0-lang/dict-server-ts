@@ -107,6 +107,8 @@ literalPhrases = [
 # The glosses are definitions in the word's own language.
 definitions = true
 examples = true
+# Examples of the grammar file's lines and of the cards stand beside the meaning, not in it.
+grammarExamples = true
 # A form of a word five times as common goes before the word spelled so
 # (`felt`, `left`, `saw`).
 moreCommonThanSpelled = 5
