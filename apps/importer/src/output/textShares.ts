@@ -22,8 +22,8 @@ const NAME_FIRST = 40;
 
 /**
  * What an everyday word (`everydayWords.tsv`) counts for at least, as a share
- * of all words: more than the news words spelled like it. Of 5e-5 to 25e-5,
- * the best on 14,000 translated sentences, with the treebanks level.
+ * of all words: more than the news words spelled like it. 23e-5 did worse on
+ * 14,000 translated sentences and on the treebanks.
  */
 const EVERYDAY = 9e-5;
 
