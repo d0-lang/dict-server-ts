@@ -43,6 +43,22 @@ describe("a phrase that is a sentence of its own", () => {
   });
 });
 
+describe("an entry whose words nearly always mean just themselves", () => {
+  const db = dictionary([
+    ["a la", "ADP", [], ["in the style of"]],
+    ["a", "ADP", [], ["to"]],
+    ["el", "DET", ["la"], ["the"]],
+    ["oficina", "NOUN", [], ["office"]],
+  ]);
+
+  it("answers only when it is looked up itself", () => {
+    assert.deepStrictEqual(lemmas(db, "es_en", "a", "Voy a la oficina."), [
+      "a",
+    ]);
+    assert.strictEqual(lemmas(db, "es_en", "a la")[0], "a la");
+  });
+});
+
 describe("reflexive verbs", () => {
   it("finds a reflexive verb by its forms with the pronoun", () => {
     for (const [word, context] of [

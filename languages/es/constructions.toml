@@ -352,3 +352,8 @@ glosses = ["what a …!: what a pretty house! (¡qué casa más bonita!)"]
 headword = "es que"
 pattern = ["es que"]
 glosses = ["it's just that, the thing is, gives a reason: it's just that I'm tired (es que estoy cansado)"]
+
+[[pattern]]
+headword = "se me + verb"
+pattern = ["se me|te|le|nos|os|les [olvidar*|caer*|perder*|romper*|ocurrir*|escapar*|acabar*|quemar*|morir*|quedar*|pasar*|estropear*|cerrar*]", "se me|te|le|nos|os|les haber* [olvidado|caído|perdido|roto|ocurrido|escapado|acabado|quemado|muerto|quedado|pasado|estropeado|cerrado]"]
+glosses = ["it happens to me, you, him …, not on purpose: I forgot it (se me olvidó), I dropped it (se me cayó)"]

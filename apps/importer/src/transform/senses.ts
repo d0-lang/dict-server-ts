@@ -22,7 +22,7 @@ import type {
 import type { SenseExample } from "@dict/core/schema";
 import type { ImportSense } from "./types.ts";
 import { isHistorical, isLaterVariety } from "./languages.ts";
-import { isKeptWhenAlone, seeTargets } from "./rules.ts";
+import { isHeadingGloss, isKeptWhenAlone, seeTargets } from "./rules.ts";
 import {
   hasReflexiveParticle,
   parentParticles,
@@ -85,7 +85,7 @@ const pointerParentTargets = (
     return target === undefined ? [] : [target];
   });
 
-/** A sense's gloss path without placeholders or grammar parents, parents tidied. */
+/** A sense's gloss path without placeholders, headings or grammar parents, parents tidied. */
 const glossPath = (
   rules: LanguageRules,
   sense: WiktextractSense,
@@ -96,7 +96,8 @@ const glossPath = (
     if (text === "" || isPlaceholderGloss(text)) return [];
     if (i === glosses.length - 1) return [text];
     const parent = stripParentColon(text);
-    return grammarPointerTarget(rules, parent, sense.links ?? []) === undefined
+    return !isHeadingGloss(parent) &&
+      grammarPointerTarget(rules, parent, sense.links ?? []) === undefined
       ? [parent]
       : [];
   });

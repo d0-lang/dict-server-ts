@@ -98,6 +98,10 @@ alsoReplacing = [["sθ", "s"], ["θ", "s"]]
 partOfSpeech = true
 perfectAuxiliary = "haber"
 # A sentence may open with its verb, the subject unsaid.
+# Entries whose words nearly always mean just themselves: `de la` "of the",
+# `a la` "in the style of", `la vida` "the game". The commonest entries of
+# several words in the corpus, read in their sentences.
+literalPhrases = ["de la", "a la", "a lo", "de una", "una de", "de esta", "ser de", "que si", "más que", "del mismo", "de forma", "la vida", "primera vez"]
 # Sentences of their own, which mean something else before more words:
 # `¿Dónde está el baño?` is no "where are you?".
 clausePhrases = ["ya está", "dónde está", "cómo está", "cómo estás", "cuánto es", "así es", "qué fue"]

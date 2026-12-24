@@ -136,6 +136,8 @@ compound = { tags = ["participle", "past"], before = [
 partOfSpeech = true
 perfectAuxiliary = "avere"
 # A sentence may open with its verb, the subject unsaid.
+# Entries whose words nearly always mean just themselves (`i suoi gusti`).
+literalPhrases = ["i suoi", "le sue"]
 # A sentence of its own, "how are you": `Come sta tua madre?` is not.
 clausePhrases = ["come sta"]
 openingVerb = { label = "1st person", notBefore = ["di", "d'", "del", "dello", "della", "dell'", "dei", "degli", "delle", "che"] }
