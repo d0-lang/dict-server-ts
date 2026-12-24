@@ -214,8 +214,8 @@
 всю	DET	all, the whole: all night (всю ночь)
 всех	DET	all, everyone: for everyone (для всех)	=plural
 все́ми	DET	all, everyone	=plural
-сам	PRON	himself, oneself: stresses that it's that very person, or that no one helped: did it himself (сделал сам)
-сама́	PRON	herself: stresses that it's that very person: she decided it herself (она сама решила)
+сам	PRON	himself, itself, oneself: stresses that it's that very person or thing, or that no one helped: did it himself (сделал сам)
+сама́	PRON	herself, itself: stresses that it's that very person or thing, or that no one helped: she decided it herself (она сама решила), the door opened by itself (дверь открылась сама)
 само́	PRON	itself, by itself: the window opened by itself (окно открылось само)
 са́ми	PRON	themselves, ourselves, yourselves: stresses the people: we ourselves (мы сами)
 самого́	PRON	himself, itself | the very: since early morning (с самого утра)
@@ -254,18 +254,18 @@
 об	ADP	about: about this (об этом); о before a vowel → о	+prep
 об	ADP	against, hitting: against the floor (об пол); a form of о → о	+acc
 обо	ADP	about: about me (обо мне); о before some groups of consonants → о	+prep, +acc
-у	ADP	having: Russian says "by me there is" for "I have": I have (у меня есть), Anna has a red car (у Анны красная машина) | at someone's place: at a friend's (у друга) | by, next to: by the window (у окна)	+gen
+у	ADP	having: Russian says "by me there is" for "I have": I have (у меня есть), Anna has a red car (у Анны красная машина) | at someone's place: at a friend's (у друга) | from someone, with a verb of taking or asking: he took a book from a friend (взял книгу у друга) | by, next to: by the window (у окна)	+gen
 из	ADP	from, out of: from Russia (из России), out of the house (из дома) | of, what something is part of or made of: one of us (один из нас), of wood (из дерева)	+gen
 от	ADP	from: a letter from a friend (письмо от друга), far from here (далеко от нас) | from, what causes something: cry from pain (плакать от боли) | against, to protect or cure: cough medicine (лекарство от кашля) | from a point: to the right of (справа от)	+gen
 до	ADP	until, to, before: until morning (до утра), to the centre (до центра), before the war (до войны)	+gen
-по	ADP	along, around, by, on: along the street (по улице), around the city (по городу), on the phone (по телефону) | by, according to: according to the plan (по плану) | on, days that repeat: on Mondays (по понедельникам) | in, about, a field: a history specialist (специалист по истории) | with numbers, what each one gets: two each (по два)	+dat
+по	ADP	along, around, by, on: along the street (по улице), around the city (по городу), on the phone (по телефону) | by, according to: according to the plan (по плану) | on, days that repeat: on Mondays (по понедельникам) | in, about, a field: a history specialist (специалист по истории) | with numbers, what each one gets: two each (по два) | through, up to a date: from May to July (с мая по июль)	+dat
 за	ADP	behind, beyond: behind the house (за домом) | at a table or a wheel: at the table (за столом) | after, to get: went for bread (пошёл за хлебом), run after him (бежать за ним)	+ins
 за	ADP	for, what you thank, pay or answer for: thanks for the help (спасибо за помощь), for a hundred roubles (за сто рублей) | in, how long something took: in an hour (за час) | behind, where something goes: behind the house (за дом)	+acc
-под	ADP	under, below: under the table (под столом) | near a city: near Moscow (под Москвой)	+ins
+под	ADP	under, below: under the table (под столом) | near a city: near Moscow (под Москвой) | under, in a state: under threat (под угрозой), under control (под контролем)	+ins
 под	ADP	under, where something goes: under the table (под стол) | toward a time: toward morning (под утро) | to a sound: dance to music (танцевать под музыку)	+acc
 над	ADP	over, above: over the city (над городом) | working on something: work on a project (работать над проектом)	+ins
 пе́ред	ADP	before, in front of: before lunch (перед обедом), in front of the house (перед домом) | to, when you apologise: apologise to her (извиниться перед ней)	+ins
-при	ADP	with someone there: in front of everyone (при всех) | in someone's time: under Peter the Great (при Петре) | given, if there is: if you want (при желании)	+prep
+при	ADP	when, during, with: when cooking (при готовке), with his help (при его помощи) | with someone there: in front of everyone (при всех) | in someone's time: under Peter the Great (при Петре) | given, if there is: if you want (при желании)	+prep
 без	ADP	without: without sugar (без сахара) | less, in amounts: five years less a month (пять лет без месяца) | to, telling the time: five to three (без пяти три)	+gen
 для	ADP	for, meant for: for you (для тебя), for work (для работы)	+gen
 че́рез	ADP	in, after a time: in an hour (через час); through, across a place: through the forest (через лес) | by way of, via	+acc
@@ -576,7 +576,7 @@
 вперёд	ADV	forward, ahead: go ahead of us (иди вперёд) | in advance: pay in advance (заплатить вперёд)
 здесь	ADV	here | in this case, in this respect: what matters here is something else (здесь важно другое)
 давно́	ADV	long ago | for a long time, and still going on: has lived here for a long time (давно живёт здесь)
-во́все	ADV	not at all, with не: not at all (вовсе не) | even, outright (и вовсе)
+во́все	ADV	not at all, with не: not at all (вовсе не) | completely, altogether: it vanished completely (вовсе исчез)
 
 ## Abbreviations
 млн.	NUM	million: short for миллион: 5 million (5 млн)
@@ -652,6 +652,16 @@
 хрен его́ зна́ет	INTJ	(vulgar) who knows, no idea
 представля́ть собо́й	VERB	to be, to make up: this is ... (это представляет собой ...)
 включа́ть в себя́	VERB	to include, to comprise
+при всех	ADV	in front of everyone: he said it in front of everyone (он сказал это при всех)
+во мно́гом	ADV	largely, in many ways: largely because of her (во многом благодаря ей)
+во вся́ком слу́чае	ADV	in any case, at least: at least I think so (во всяком случае, я так думаю)
+по ме́ре	ADP	as something goes on: as prices grow (по мере роста цен)
+по ме́ре того́ как	SCONJ	as, while: as it got darker (по мере того как темнело)
+по́сле того́, когда́	SCONJ	after: after he left (после того, когда он ушёл)
+ни оди́н	DET	not a single, no: no one came, not a single person (ни один человек не пришёл)
+так вот	PART	so, well then, going back to a story: so, listen (так вот, слушай)
+ещё и	PART	also, on top of that: he sings too (он ещё и поёт)
+всё ника́к	ADV	still not, though someone tries: I still can't fall asleep (всё никак не усну)
 получи́ть распростране́ние	VERB	to become widespread, to spread
 вы́йти в фина́л	VERB	to reach the final
 попа́сть под маши́ну	VERB	to be hit by a car

@@ -703,6 +703,13 @@ headword = "… бы … ни"
 pattern = ["кто|что|кого|чего|чем|как|где|куда|когда|сколько|какой|какая|какое|какие бы … ни [VERB|AUX]"]
 glosses = ["whatever, whoever, however, no matter what: whatever happens (что бы ни случилось), however hard I try (как бы я ни старался)"]
 
+# Verbs with the stress, as Wiktionary spells them. With other verbs it is
+# "having" or "at someone's place" (у меня есть, живёт у друга).
+[[pattern]]
+headword = "взять … у"
+pattern = ["(взять*|брать*|забра́ть*|забира́ть*|купи́ть*|покупа́ть*|арендова́ть*|заня́ть*|занима́ть*|одолжи́ть*|спроси́ть*|спра́шивать*|узна́ть*|проси́ть*|попроси́ть*|укра́сть*|отня́ть*|отобра́ть*|учи́ться*|научи́ться*) …!и|а|но|чтобы у"]
+glosses = ["from someone, after a verb of taking or asking: he took a book from a friend (взял книгу у друга), ask your mum (спроси у мамы)"]
+
 [[pattern]]
 headword = "похож на"
 pattern = ["похож|похожа|похоже|похожи … на"]

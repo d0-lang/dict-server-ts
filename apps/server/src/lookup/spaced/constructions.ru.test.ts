@@ -85,10 +85,7 @@ describe("construction cards", () => {
       gloss: "I didn't have",
       match: ["У меня не было"],
     });
-    assert.strictEqual(
-      lemma("было", "У меня было много денег."),
-      "у меня был",
-    );
+    assert.strictEqual(lemma("было", "У меня было много денег."), "у меня был");
   });
 
   it("matches only the forms the card lists", () => {
