@@ -351,8 +351,13 @@ glosses = ["as much as, as many as: as much as you (autant que toi)"]
 
 [[pattern]]
 headword = "d'autant plus que"
-pattern = ["d' autant plus|moins … $que"]
-glosses = ["all the more because; with moins, all the less: all the more useful because it's free (d'autant plus utile que c'est gratuit)"]
+pattern = ["d' autant plus … $que"]
+glosses = ["all the more because: all the more useful because it's free (d'autant plus utile que c'est gratuit)"]
+
+[[pattern]]
+headword = "d'autant moins que"
+pattern = ["d' autant moins … $que"]
+glosses = ["all the less because: all the less useful because it's old (d'autant moins utile que c'est vieux)"]
 
 [[pattern]]
 headword = "le plus + adjective"
@@ -361,8 +366,13 @@ glosses = ["the most, the -est; with moins, the least: the biggest (le plus gran
 
 [[pattern]]
 headword = "de plus en plus"
-pattern = ["de plus en plus", "de moins en moins"]
-glosses = ["more and more; with moins, less and less: bigger and bigger (de plus en plus grand)"]
+pattern = ["de plus en plus"]
+glosses = ["more and more: bigger and bigger (de plus en plus grand)"]
+
+[[pattern]]
+headword = "de moins en moins"
+pattern = ["de moins en moins"]
+glosses = ["less and less, fewer and fewer: less and less time (de moins en moins de temps)"]
 
 [[pattern]]
 headword = "plus … plus"
@@ -460,3 +470,8 @@ glosses = ["some, an amount of something, often not translated: we eat soup (on 
 headword = "il + weather"
 pattern = ["$il …!$se|lui|leur|$que|qui [$weather]", "$il …!$se|lui|leur|$que|qui faire* [$skyIs]", "$il …!$se|lui|leur|$que|qui faire* (ADV) [$skyIs]"]
 glosses = ["it, for the weather: it's raining (il pleut), it's cold (il fait froid)"]
+
+[[pattern]]
+headword = "il n'y a … que"
+pattern = ["$il $ne y avoir* …!$neg $que", "$il $ne y en avoir* …!$neg $que"]
+glosses = ["there is only, there are only: there's only one (il n'y en a qu'un)"]

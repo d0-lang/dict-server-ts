@@ -17,6 +17,7 @@ const db = withConstructions(
     ["de", "ADP", ["d'"], ["of"]],
     ["en", "PRON", [], ["of it"]],
     ["il", "PRON", [], ["he"]],
+    ["y", "PRON", [], ["there"]],
     ["je", "PRON", ["j'"], ["I"]],
     ["le", "PRON", ["l'"], ["him"]],
     ["se", "PRON", ["s'"], ["himself"]],
@@ -100,6 +101,17 @@ describe("a construction whose words stand apart", () => {
     // The noun was clicked for itself.
     assert.strictEqual(lemmas("l'eau", "Il boit de l'eau.")[0], "eau");
     assert.strictEqual(lemmas("de la", "Il vient de la gare.")[0], "de la");
+  });
+
+  it("is only … with que, and not with pas", () => {
+    const only = "Il n'y a que de la soupe.";
+    for (const word of ["Il", "a", "que"]) {
+      assert.strictEqual(card(word, only)?.lemma, "il n'y a … que", word);
+    }
+    assert.notStrictEqual(
+      card("a", "Il n'y a pas de soupe.")?.lemma,
+      "il n'y a … que",
+    );
   });
 
   it("is il before the weather, where the verb shows itself first", () => {
