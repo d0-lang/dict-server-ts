@@ -25,19 +25,36 @@ export const withWrittenHeadwords = (
     for (const i of segment.entries ?? []) upTo.set(i, read);
   }
   const alone = c.text.includes(c.word) ? c.text : c.word;
+  const texts = result.entries.map(
+    (entry, i) => upTo.get(i) ?? entry.match?.at(-1) ?? alone,
+  );
+  const lemmas = result.entries.map((entry, i) =>
+    entry.lemma.startsWith("-")
+      ? writtenLemma(c, entry, texts[i]!)
+      : entry.lemma,
+  );
   return {
     ...result,
     entries: result.entries.map((entry, i) => {
-      const text = upTo.get(i) ?? entry.match?.at(-1) ?? alone;
-      const lemma = entry.lemma.startsWith("-")
-        ? writtenLemma(c, entry, text)
-        : entry.lemma;
-      if (lemma === entry.lemma) return entry;
+      const lemma = lemmas[i]!;
+      // The end of another ending written there is not this one: `입니다` is
+      // `-이다` and `-ㅂ니다`, not `-다`.
+      const inside = lemmas.some(
+        (other, k) =>
+          k !== i && texts[k] === texts[i] && endsInside(lemma, other),
+      );
+      if (lemma === entry.lemma || inside) return entry;
       const { pron: _, ...rest } = entry;
       return { ...rest, lemma };
     }),
   };
 };
+
+/** Whether the ending `lemma` is only the last of the longer ending `other`: `-다` of `-ㅂ니다`. */
+const endsInside = (lemma: string, other: string): boolean =>
+  other.startsWith("-") &&
+  other.length > lemma.length &&
+  other.endsWith(lemma.slice(1));
 
 /** The entry's lemma as `text` ends with it, or, of several words, as the first word of `text` ends with its first. */
 const writtenLemma = (c: Click, entry: LookupEntry, text: string): string => {

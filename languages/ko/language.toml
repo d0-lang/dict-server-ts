@@ -225,6 +225,12 @@ pos = ["EP", "EF", "EC", "ETN", "ETM"]
 after = ["VV", "VA", "VX", "VCP", "VCN", "XSV", "XSA", "EP"]
 
 [[context.analyzer.join]]
+# An ending written onto an ending that closes a word elsewhere:
+# 봐|야|겠|어요, 된|다|라는.
+pos = ["EP", "EF", "EC", "ETM"]
+after = ["EC", "EF"]
+
+[[context.analyzer.join]]
 # An auxiliary verb written onto the verb before it: 먹어|보다, 해|주세요.
 pos = ["VX"]
 after = ["EC"]

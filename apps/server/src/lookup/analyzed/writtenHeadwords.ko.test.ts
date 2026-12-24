@@ -13,8 +13,11 @@ const db = dictionary([
   ["-어요", "X", ["-아요", "-여요"], ["polite"], "grammar"],
   ["-어", "X", ["-아"], ["casual"], "grammar"],
   ["-었-", "X", ["-았-"], ["past"], "grammar"],
-  ["-이다", "PART", ["이다"], ["is"], "grammar"],
-  ["-에요", "X", ["-예요", "-이에요"], ["is, politely"], "grammar"],
+  ["-이다", "PART", ["이다", "-다"], ["is"], "grammar"],
+  ["-에요", "X", ["-예요", "-이에요", "-이예요"], ["is, politely"], "grammar"],
+  ["-어 보다", "X", [], ["try doing it"], "grammar"],
+  ["-어야겠다", "X", ["-어야겠어요", "-야겠어요"], ["should"], "grammar"],
+  ["보다", "VERB", [], ["see"]],
   ["만나다", "VERB", [], ["meet"]],
   ["하다", "VERB", ["했다"], ["do"]],
   ["가다", "VERB", [], ["go"]],
@@ -96,5 +99,29 @@ describe("Korean endings headed as the sentence writes them", () => {
       "에요: -이에요",
     ]);
     assert.include(headwords("가", "빨리 가."), "-어");
+  });
+
+  it("keeps the construction when several endings follow the cut", () => {
+    // 봐|야|겠|어요 is one word, so 먹어 봐 is still `-어 보다`.
+    assert.strictEqual(
+      lookup("봐야겠어요", "한번 먹어 봐야겠어요.").entries[0]?.senses[0]
+        ?.glosses[0],
+      "try doing it",
+    );
+    assert.deepStrictEqual(parts("봐야겠어요", "직접 봐야겠어요."), [
+      "봐: 보다",
+      "야겠어요: -야겠어요",
+    ]);
+  });
+
+  it("heads the copula as written only where its own letters are", () => {
+    assert.deepStrictEqual(parts("책입니다", "이건 책입니다."), [
+      "책: 책",
+      "입니다: -이다, -ㅂ니다",
+    ]);
+    assert.deepStrictEqual(
+      parts("얼마예요", "얼마예요?")?.at(-1),
+      "예요: -예요, -이다",
+    );
   });
 });
