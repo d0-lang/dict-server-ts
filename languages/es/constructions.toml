@@ -86,7 +86,7 @@ glosses = ["little by little, gradually: things are getting better (va mejorando
 [[pattern]]
 headword = "haber + past participle"
 pattern = ["haber* [VERB:Part|AUX:Part]"]
-glosses = ["have done, makes the past: I have eaten (he comido); with había, had done: I had eaten (había comido)"]
+glosses = ["have done, makes the past: I have eaten (he comido)", "with había, had done: I had eaten (había comido)"]
 
 [[pattern]]
 headword = "ser + participle, passive"
