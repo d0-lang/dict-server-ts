@@ -5,7 +5,7 @@ import {
   parseReadings,
 } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
-import type { UdPos } from "@dict/core/schema";
+import { CaseClass, type UdPos } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
 import type { Token } from "../common/tokenize.ts";
@@ -137,21 +137,50 @@ export const narrowedByPreposition = (
   return {
     ...result,
     entries:
-      result.segments === undefined
-        ? nounsThatFitFirst(entries, numbers, taken)
+      result.segments === undefined && governs(db, tokens, at, clicked[0]!)
+        ? nounsThatFitFirst(
+            entries,
+            numbers,
+            taken,
+            tokens[clicked[0]!]!.caseClass === CaseClass.Capitalised,
+          )
         : entries,
   };
 };
 
 /**
+ * Whether the preposition at `at` is sure to be the noun's, enough to choose
+ * the noun by: not with an adverb made of it between them (Polish `po prostu
+ * tata`, "simply dad"), nor a year, which needs no noun (`w 2006 Amerykanie
+ * …`).
+ */
+const governs = (
+  db: DictionaryDb,
+  tokens: ReadonlyArray<Token>,
+  at: number,
+  noun: number,
+): boolean => {
+  const keys = tokens.slice(at, noun).map((token) => token.key);
+  return (
+    !keys.some((key) => DIGITS.test(key) && key.length === 4) &&
+    !keys.some(
+      (_, i) =>
+        i > 0 && formRows(db, keys.slice(0, i + 1).join(" ")).length > 0,
+    )
+  );
+};
+
+/**
  * Of two nouns, the one that can be in a case the preposition takes comes
  * first: `из пластика` is `пластик`, "plastic", not `пластика`, whose
- * nominative it is. Only when the first noun can't.
+ * nominative it is. Only when the first noun can't, and a name written as one
+ * stays it (`w Stanach`, "the States", not "states").
  */
 const nounsThatFitFirst = (
   entries: ReadonlyArray<LookupEntry>,
   numbers: ReadonlySet<string>,
   taken: ReadonlySet<string>,
+  capitalised: boolean,
 ): ReadonlyArray<LookupEntry> => {
   const cases = entries.map((entry) =>
     entry.pos === "NOUN" || entry.pos === "PROPN"
@@ -165,6 +194,8 @@ const nounsThatFitFirst = (
   if (first < 0 || fits(cases[first]!)) return entries;
   const better = cases.findIndex(fits);
   if (better < 0) return entries;
+  const isName = (i: number) => /^\p{Lu}/u.test(entries[i]!.lemma);
+  if (capitalised && isName(first) && !isName(better)) return entries;
   return [
     ...entries.slice(0, first),
     entries[better]!,

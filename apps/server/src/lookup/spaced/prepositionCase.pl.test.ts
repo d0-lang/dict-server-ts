@@ -51,3 +51,23 @@ describe("case labels", () => {
     ]);
   });
 });
+
+describe("of two nouns, the one a preposition can take first", () => {
+  const first = (word: string, context: string) =>
+    lookupWord(polish, languageOf("pl_en"), word, context).entries[0]?.lemma;
+
+  it("goes by the preposition", () => {
+    assert.strictEqual(first("tata", "To dla tata."), "tato");
+    assert.strictEqual(first("tata", "To mój tata."), "tata");
+  });
+
+  it("not by one that is part of an adverb, nor past a year", () => {
+    assert.strictEqual(first("tata", "To po prostu tata."), "tata");
+    assert.strictEqual(first("tata", "W 2006 tata był tu."), "tata");
+  });
+
+  it("keeps a name written as one", () => {
+    assert.strictEqual(first("Stanach", "Jestem w Stanach."), "Stanach");
+    assert.strictEqual(first("stanach", "Jestem w stanach."), "stan");
+  });
+});
