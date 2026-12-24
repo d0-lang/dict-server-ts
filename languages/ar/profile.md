@@ -6,6 +6,8 @@ Gates (tier 1, 2026-12-24), on 2,200 items nobody had read, all judged: 98.5% of
 
 Treebanks (`apps/server/eval/treebank-bench.ts`, the entry a lookup opens on is the annotated lemma): PUD 92.0% of content words and 99.4% of grammar words, PADT test 94.7% and 99.5%. PUD is the honest figure: Camel Morph's shares probably come from news text that PADT shares. About a third of the content misses are not misses: the treebank files `بالنسبة` and `الآن` under a noun and China under `صين`, the grammar file under what they mean.
 
+Learners' sentences: on 14,000 Tatoeba pairs held out from the tuning, the first meaning shown is in the human translation for 79.0% of the words that can be checked so (70.7% before `firstSenses.tsv` and `everydayWords.tsv`), the first entry for 89.5% (88.3%).
+
 Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,000 words, short of the 30,000 target) is videos with subtitles people wrote: most Arabic video is in a dialect, and those were left out.
 
 ## What it covers
@@ -16,14 +18,18 @@ Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,
 
 - Texts leave the vowels out, so `lookupKey` drops them on both sides, and the headword shows them (`stressedLemmas`): a reader can't say the word without them. The reading in Latin letters comes with it (`readingTags`).
 - Hamza left off an alef and a final ya without dots are letter variants (`optionalLetters`), not dropped marks: `أن` and `إن` stay apart where the text writes them.
-- Labels: gender, `plural`, `two of them` and `past`, since the vowels that tell `كُتُب` "books" from `كَتَبَ` "he wrote" are gone. No cases, which texts don't show. A passive is mostly spelled as its active, so it can't be labelled.
+- Labels: gender, `plural`, `two` and `past`, since the vowels that tell `كُتُب` "books" from `كَتَبَ` "he wrote" are gone. No cases, which texts don't show. A passive is mostly spelled as its active, so it can't be labelled.
+- A verb says who does it (`who: I`), since the pronoun is mostly left out. One spelling is several persons: `كتبت` is `who: I/you/she`. The headword is one too (`lemma = true`): `كتب` is `who: he`.
+- `misspellings`: a word nothing finds is tried with a common mistake put right (`إنتظر`, `المكتبه`). On 14,000 Tatoeba sentences it finds a fifth of the words that had no entry.
 
 ## Which word it is
 
 - **Order by how common each word is** (`mostCommonFirst`). Every spelling is several words; "the headword spelled so comes first", the rule elsewhere, opened 83% of PUD's content words right, this 92%.
 - **Camel Morph's shares, not subtitle counts.** Counts are of spellings and can't tell `عِلْم` "knowledge" from `عَلِمَ` "to know"; Camel Morph's say how often each word was meant. It also adds words and forms Wiktionary lacks. Its data built from the GPL analysers (calima, MLE) isn't used.
 - **Marks the text writes decide first** (`مَن` "who", `قدّم` "to present"): a tenth of the corpus's words have some. Before, 128 of 2,058 comparable words opened on a word the marks rule out; now 12, most of them passives spelled as another word. Not used: the last vowel, and a doubling mark left out, which writers often do.
-- **Hardly any sentence context yet.** The words around it would settle most of what is left (verb or noun, `من` as `مِنْ` or `مَنْ`). Tier 2.
+- **Everyday words news hardly has** (`everydayWords.tsv`): `مِلْح` "salt", `نَامَ` "to sleep". Read by the developer from the words whose first entry human translations contradict. A blanket boost for every such word cost the treebanks half a point; the list doesn't.
+- **The usual meaning first** (`firstSenses.tsv`), found the same way: Wiktionary puts the oldest one first (`سَكَنَ` "to be still" before "to live").
+- **Little sentence context.** After a word that only comes before verbs (`لم`, `أن`) the verb opens, after a preposition the noun (`verbAfter`, `noVerbAfter`). `من` as `مِنْ` or `مَنْ` is open. A tagger would need a treebank whose licence allows it: PADT is non-commercial, PUD is the test set.
 
 ## Written-on words
 
@@ -47,4 +53,4 @@ Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,
 - A passive reads as its active, `يعرف` "is known" as "to know", though the vowels tell them apart where written.
 - A participle with an entry can open on its verb (`قائلا` "saying" on "to say"); not after `ال`.
 - A dual or plural Camel Morph adds has no label.
-- Wiktionary's oldest meanings can come first (`مِثَال` "resemblance").
+- Wiktionary's oldest meanings can still come first in words `firstSenses.tsv` doesn't list.

@@ -1,6 +1,7 @@
 import type { LookupResult } from "../common/entries.ts";
 import type { Reader } from "../common/reader.ts";
 import { capitalisedInside } from "../common/tokenize.ts";
+import { misspelledResult } from "../word/misspellings.ts";
 import { ownEntries } from "../word/ownEntries.ts";
 import { untypedResult } from "../word/untypedEndings.ts";
 import { orderAttachedReflexive } from "./attachedReflexives.ts";
@@ -46,6 +47,17 @@ const ownOrPhrase = (...args: Parameters<typeof ownEntries>): LookupResult => {
   return phraseFormResult(args[0], args[2], own) ?? own;
 };
 
+/** What a word nothing finds may be. */
+const lastResort = (
+  db: Sentence["db"],
+  language: Sentence["language"],
+  word: string,
+): LookupResult | undefined =>
+  untypedResult(db, language.untypedEndings, word) ??
+  misspelledResult(language.misspellings, word, (spelling) =>
+    ownEntries(db, language, spelling),
+  );
+
 /**
  * The reader of a language written with spaces. In a sentence: the word's
  * own entries (`word/`), as its capitals there say (`sentence.ts`), ordered
@@ -54,14 +66,15 @@ const ownOrPhrase = (...args: Parameters<typeof ownEntries>): LookupResult => {
  * hyphen-joined words, separable verbs), placed around them (`place.ts`).
  * A hyphen-joined word written onto an elided word is split as a whole
  * (`hyphenSplit.ts`). A word nothing finds may be a form of one without a
- * part of speech (`untypedEndings.ts`), unless its capital says it is a name.
+ * part of speech (`untypedEndings.ts`), or written with a common mistake
+ * (`misspellings.ts`), unless its capital says it is a name.
  */
 export const spacedReader: Reader = {
   alone: ({ db, language, word }) => {
     const own = ownOrPhrase(db, language, word);
     return own.entries.length > 0
       ? own
-      : (untypedResult(db, language.untypedEndings, word) ?? own);
+      : (lastResort(db, language, word) ?? own);
   },
   inSentence: (query) => {
     const s = sentenceOf(query);
@@ -76,6 +89,6 @@ export const spacedReader: Reader = {
     ) {
       return found;
     }
-    return untypedResult(s.db, s.language.untypedEndings, s.word) ?? found;
+    return lastResort(s.db, s.language, s.word) ?? found;
   },
 };

@@ -1,0 +1,52 @@
+import type { Language } from "@dict/core/language";
+import { lookupKey } from "@dict/core/lookupKey";
+import type { LookupResult } from "../common/entries.ts";
+
+/**
+ * A word written with a common mistake (`misspellings`): Arabic `إنتظر` finds
+ * `انتظر`, the letter being right in other words (`إلى`). A reader asks it
+ * last, for a word nothing else finds. `find` looks a spelling up. The parts
+ * of a split word are given as the text spells them.
+ *
+ * Undefined when no rule finds a word.
+ */
+export const misspelledResult = (
+  rules: Language["misspellings"],
+  word: string,
+  find: (spelling: string) => LookupResult,
+): LookupResult | undefined => {
+  if (rules.length === 0) return undefined;
+  const key = lookupKey(word);
+  for (const { written, meant, atEnd } of rules) {
+    const at = atEnd ? key.length - written.length : key.indexOf(written);
+    if (at < 0 || !key.startsWith(written, at)) continue;
+    const spelling = key.slice(0, at) + meant + key.slice(at + written.length);
+    const found = find(spelling);
+    if (found.entries.length === 0) continue;
+    return found.segments === undefined
+      ? found
+      : { ...found, segments: respelled(found.segments, key, at, spelling) };
+  }
+  return undefined;
+};
+
+/** `segments` of `spelling`, with the letters of `key`, which differs from it at `at`. */
+const respelled = (
+  segments: NonNullable<LookupResult["segments"]>,
+  key: string,
+  at: number,
+  spelling: string,
+): NonNullable<LookupResult["segments"]> => {
+  // Parts that don't add up to the word (`لل` is ل and ال) can't be placed.
+  if (segments.map(({ text }) => text).join("") !== spelling) return segments;
+  const longer = key.length - spelling.length;
+  let end = 0;
+  let from = 0;
+  return segments.map((segment, i) => {
+    end += segment.text.length;
+    const to = i === segments.length - 1 || end > at ? end + longer : end;
+    const text = key.slice(from, to);
+    from = to;
+    return { ...segment, text };
+  });
+};

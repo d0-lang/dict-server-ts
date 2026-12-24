@@ -9,6 +9,22 @@ target = "en"
 # Texts often leave the hamza off an alef (`انا` for `أنا`, `الى` for `إلى`),
 # and Egyptian ones write a final ya without its dots (`فى` for `في`).
 optionalLetters = [["أ", "ا"], ["إ", "ا"], ["آ", "ا"], ["ي", "ى"]]
+# Mistakes even careful texts make. A hamza where the word has none (`إنتظر`
+# for `انتظر`), or the wrong one; the ة without its dots; Persian's ya, which
+# looks the same; the alef of an indefinite object on a word that takes none
+# (`رسائلا`).
+misspellings = [
+  { written = "إ", meant = "ا" },
+  { written = "أ", meant = "إ" },
+  { written = "أ", meant = "ا" },
+  { written = "آ", meant = "أ" },
+  { written = "ه", meant = "ة", atEnd = true },
+  { written = "ی", meant = "ى", atEnd = true },
+  { written = "ی", meant = "ي" },
+  { written = "ى", meant = "ي" },
+  { written = "ئ", meant = "يء", atEnd = true },
+  { written = "ا", meant = "", atEnd = true },
+]
 
 # Short words are written onto the next or the last: وبكتابه is "and", "with",
 # "book", "his". The shares are how often each occurs per word it can stand
@@ -77,7 +93,13 @@ noneAfter = ["ال"]
 # Wiktionary lists فيه and لكنه as forms of في and لكنّ, without "it".
 splits = ["ADP", "SCONJ", "CCONJ", "PART"]
 # صديقي is "my friend", not "the two friends of".
-rarelyWhole = ["dual"]
+rarelyWhole = ["two"]
+
+# Without vowels a noun is mostly spelled like a verb (شعر is "hair" and "he
+# felt"). These words come before one only; من is left out, being "who" too.
+[context]
+verbAfter = ["لم", "ولم", "فلم", "لن", "ولن", "فلن", "سوف", "وسوف", "فسوف", "قد", "وقد", "فقد", "لقد", "ولقد", "أن", "كي", "لكي", "الذي", "التي", "الذين"]
+noVerbAfter = ["في", "وفي", "على", "وعلى", "إلى", "وإلى", "عن", "وعن", "بين", "وبين", "مع", "ومع", "عند", "بدون", "دون", "خلال", "ضد", "حول", "تحت", "فوق", "منذ", "هذا", "هذه", "تلك", "كل", "وكل", "بعض", "أي", "غير"]
 
 [import]
 # A letter's own line: readers take it for a meaning of the word (`و` "and").
@@ -104,11 +126,33 @@ cases = {}
 pos = []
 [[formGrammar.tagged]]
 pos = ["noun", "adj"]
-tags = { plural = "plural", dual = "dual" }
+tags = { plural = "plural", dual = "two" }
 [[formGrammar.tagged]]
 pos = ["verb"]
+lemma = true
 tags = { past = "past" }
-skip = ["participle"]
+skip = ["participle", "noun-from-verb"]
+
+# Who does it is in the verb's ending or first letter, and the pronoun is
+# mostly left out. Without vowels one spelling is several persons (`كتبت`:
+# `who: I/you/she`), and the headword is one too (`كتب`: `who: he`). Active and
+# passive, and all the moods, are the same persons.
+[[formGrammar.tagged]]
+pos = ["verb"]
+lemma = true
+joined = true
+prefix = "who: "
+onCards = ["I", "you", "we", "you all"]
+skip = ["imperative", "participle", "noun-from-verb"]
+tags = { "first-person singular" = "I", "second-person singular" = "you", "masculine singular third-person" = "he", "feminine singular third-person" = "she", "first-person plural" = "we", "dual second-person" = "you two", "plural second-person" = "you all", "dual third-person" = "they two", "plural third-person" = "they" }
+
+# Many commands are spelled like the past (`ساعد`, "he helped" and "help!").
+[[formGrammar.tagged]]
+pos = ["verb"]
+lemma = true
+partly = "or "
+skip = ["participle", "noun-from-verb"]
+tags = { imperative = "command" }
 
 [pairs.en]
 # The word spelled as the text writes it is no better guess here than one it

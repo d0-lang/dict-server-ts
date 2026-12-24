@@ -47,6 +47,17 @@ const LINES = [
     forms: [canonical("تَعْلِيم")],
     senses: [verbalNounOf("عَلَّمَ", "(ʕallama) (form II)")],
   },
+  {
+    word: "اشترى",
+    pos: "verb",
+    forms: [
+      canonical("اِشْتَرَى"),
+      row("اِشْتَرَى", "past", "masculine", "singular", "third-person"),
+      row("يَشْتَرِي", "present", "masculine", "singular", "third-person"),
+      row("اِشْتَرِي", "imperative", "feminine", "singular", "second-person"),
+    ],
+    senses: [{ glosses: ["to buy"] }],
+  },
 ].map((line) => JSON.stringify({ lang_code: "ar", ...line }));
 
 const imported = Effect.acquireRelease(
@@ -114,5 +125,20 @@ describe("Arabic import", () => {
           /^verbal noun of عَلَّمَ .*: to teach$/,
         );
       }),
+  );
+
+  it.effect(
+    "says who does a verb, of its headword too, and of its own row",
+    () =>
+      Effect.gen(function* () {
+        const { forms } = yield* imported;
+        const labels = new Map(
+          forms("اِشْتَرَى").map(({ form, grammar }) => [form, grammar]),
+        );
+        // Its command is spelled اشتري, which texts may write اشترى.
+        assert.strictEqual(labels.get("اشترى"), "=past, =who: he");
+        assert.strictEqual(labels.get("يشتري"), "=who: he");
+        assert.strictEqual(labels.get("اشتري"), "=command");
+      }).pipe(Effect.scoped),
   );
 });

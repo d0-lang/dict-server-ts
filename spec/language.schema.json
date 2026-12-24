@@ -347,6 +347,32 @@
       },
       "description": "How words the dictionary gives no part of speech decline, which it therefore mostly has no forms of (Tēzaurs: 41,000 in -s and -š, terms and participles used as adjectives). A word nothing else finds, not even in its sentence, that ends in one of a rule's `endings` answers as such a word spelled with the rule's `lemma` in its place: `droniem` is `drons`, `traucēti` is `traucēts` and its verb `traucēt`. A word capitalised inside a sentence is a name and finds none (`Japānā` is not `japāns`)."
     },
+    "misspellings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "written": {
+            "type": "string",
+            "description": "The letters as the text has them."
+          },
+          "meant": {
+            "type": "string",
+            "description": "The letters they stand for; empty for none."
+          },
+          "atEnd": {
+            "type": "boolean",
+            "description": "Only at the end of the word."
+          }
+        },
+        "required": [
+          "written",
+          "meant"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Letters people often write in place of others by mistake. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`), unless its capital says it is a name."
+    },
     "katakanaWords": {
       "type": "boolean",
       "description": "A word of two or more letters written in katakana alone, with no entry of its own, finds the entries of its hiragana spelling (Japanese `タマ`: `たま`'s `玉`, `球`, `魂`): a native word written in katakana for slang or emphasis, which the dictionary lists in kanji and hiragana only."
@@ -2492,6 +2518,10 @@
                 "type": "boolean",
                 "description": "A form's labels are one, joined by `/` in the order of `tags`: Spanish `hablaba` is `who: I/he/she`. Its parts are explained each (`[\"form:I\"]`)."
               },
+              "lemma": {
+                "type": "boolean",
+                "description": "The headword gets the labels of its own rows too, for a language whose headword is an inflected form: Arabic `كتب` is \"he wrote\", `who: he`."
+              },
               "prefix": {
                 "type": "string",
                 "description": "Written before the labels (`who: `, for `who: we`)."
@@ -2514,7 +2544,7 @@
             ],
             "additionalProperties": false
           },
-          "description": "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none."
+          "description": "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none but with `lemma`."
         }
       },
       "required": [

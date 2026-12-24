@@ -18,9 +18,53 @@ text = "The noun has no singular, or none in this meaning. If it means things, i
 ["form:plural"]
 text = "The word you clicked is the plural: كتب is \"books\", of كتاب (book). Many Arabic plurals change the word inside instead of adding an ending: ولد, أولاد (boy, boys); مدينة, مدن (city, cities)."
 
-["form:dual"]
+["form:two"]
 name = "two of them"
 text = "The word you clicked says there are two: كتابان or كتابين is \"two books\", of كتاب (book). The ending ان or ين does it, with no word for two. Before an owner the ن drops: كتابا الطالب (the student's two books)."
 
 ["form:past"]
-text = "The word you clicked is a past form: كتبت is \"I wrote\", \"you wrote\" or \"she wrote\", وصلوا \"they arrived\". The ending says who. The headword is a past form too, its shortest: كتب is \"he wrote\"."
+text = "The word you clicked is a past form: كتبت is \"I wrote\", \"you wrote\" or \"she wrote\", وصلوا \"they arrived\". The ending says who. Arabic has no infinitive, so the headword is a past form too: كتب is \"he wrote\", explained as \"to write\". After لم the verb looks like the present but means the past: لم يكتب, he didn't write."
+
+["form:I"]
+name = "I"
+text = "Said of \"I\": أكتب \"I write\", كتبت \"I wrote\". In the past, texts without vowels spell I, you and she alike (كتبت); the sentence says which. The verb says who does it, so the word for them is mostly left out."
+
+["form:you"]
+name = "you"
+text = "Said to one person: تكتب \"you write\" (to a woman تكتبين), كتبت \"you wrote\". تكتب is also \"she writes\"; the sentence says which. The verb says who does it, so the word for them is mostly left out."
+
+["form:he"]
+name = "he"
+text = "Said of he, or of it for a masculine thing: يكتب \"he writes\", كتب \"he wrote\". If the one who does it is named, the name comes after or before the verb: كتب الولد, the boy wrote. A verb before its subject stays singular even when several people do it: كتب الأولاد, the children wrote."
+
+["form:she"]
+name = "she"
+text = "Said of she, or of it for a feminine thing, and of several things together: تكتب \"she writes\", كتبت \"she wrote\", وصلت الرسائل \"the letters arrived\". تكتب is also \"you write\"; the sentence says which."
+
+["form:we"]
+name = "we"
+text = "Said of \"we\": نكتب \"we write\", كتبنا \"we wrote\". The verb says who does it, so the word for them is mostly left out."
+
+["form:you two"]
+name = "you two"
+text = "Said to two people: تكتبان \"you two write\", كتبتما \"you two wrote\". Arabic has forms of its own for two."
+
+["form:you all"]
+name = "you all"
+text = "Said to several people: تكتبون \"you all write\", كتبتم \"you all wrote\". The verb says who does it, so the word for them is mostly left out."
+
+["form:they two"]
+name = "they two"
+text = "Said of two people or things: يكتبان \"the two of them write\", كتبا \"the two of them wrote\". Arabic has forms of its own for two."
+
+["form:they"]
+name = "they"
+text = "Said of several people: يكتبون \"they write\", كتبوا \"they wrote\". The verb says who does it, so the word for them is mostly left out."
+
+["form:command"]
+name = "a command"
+text = "Tells someone to do it: اكتب \"write!\", اذهبوا \"go!\" to several people. For \"don't\", لا stands before a present form: لا تكتب, don't write."
+
+["form:or command"]
+name = "also a command"
+text = "The form also tells someone to do it: ساعد is \"he helped\" and \"help!\". A verb that opens the sentence and has no one named after it is often the command."

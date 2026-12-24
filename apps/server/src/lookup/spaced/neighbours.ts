@@ -105,7 +105,7 @@ export type Ordered = {
 /**
  * A word's entries ordered by its neighbours, for languages that set the
  * `[context]` hints `verbAfter`, `verbBeforeJoined`, `noVerbAfter`,
- * `noVerbAfterAdjectiveEndings` and `participleEndings` (French, Latvian). Without them a word's entries take no notice
+ * `noVerbAfterAdjectiveEndings` and `participleEndings` (French, Latvian, Arabic). Without them a word's entries take no notice
  * of the sentence, and the rare noun whose lemma the word is beats the common
  * verb whose form it is: `passe` "pass" before `passer`.
  *
@@ -168,14 +168,27 @@ export const orderByNeighbours = (
 
   // The word whose entries move, and the word before it inside the clicked
   // token: the host and the elided word of `n'oublie`.
-  const host = result.segments?.at(-1);
+  // An ending written onto it (`لم أرك`: `أر` and `ك`) leaves it next to the
+  // word before; `و` "and" written before it doesn't.
+  const host =
+    language.attached === undefined
+      ? result.segments?.at(-1)
+      : result.segments?.[0]?.entries?.includes(0)
+        ? result.segments[0]
+        : result.segments?.at(-1);
   const elided = result.segments?.at(-2)?.text;
   const inside =
     elided !== undefined && elision && lookupKey(elided).endsWith("'")
       ? lookupKey(elided)
       : undefined;
   // Parts of a compound: none of them is the word the sentence speaks of.
-  if (host !== undefined && inside === undefined) return { own: result };
+  if (
+    host !== undefined &&
+    inside === undefined &&
+    (language.attached === undefined || host !== result.segments?.[0])
+  ) {
+    return { own: result };
+  }
   const subject =
     host === undefined
       ? result.entries.map((_, i) => i)

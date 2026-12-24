@@ -172,4 +172,36 @@ describe("addCamelMorph", () => {
       [500, 20000, 0],
     );
   });
+
+  it("counts an everyday word for more than the news words spelled like it", () => {
+    const store = storeOf([
+      entry("مُلِحّ", "ADJ", "insistent", ["ملح"]),
+      entry("مِلْح", "NOUN", "salt"),
+      entry("مَلِك", "NOUN", "king"),
+    ]);
+    store.sqlite.run("UPDATE entries SET frequency = 100");
+    addTextShares(
+      store.sqlite,
+      new Map([
+        [1, 26e-6],
+        [2, 2e-6],
+        [3, 0.001],
+      ]),
+      { counts: new Map(), tokens: 1_000_000 },
+      new Set(),
+      [
+        { lemma: "مِلْح", pos: "NOUN" },
+        { lemma: "مَلِك", pos: "NOUN" },
+      ],
+    );
+    assert.deepStrictEqual(
+      store.sqlite
+        .query<{ frequency: number }, []>(
+          "SELECT frequency FROM entries ORDER BY id",
+        )
+        .all()
+        .map(({ frequency }) => frequency),
+      [26, 90, 1000],
+    );
+  });
 });

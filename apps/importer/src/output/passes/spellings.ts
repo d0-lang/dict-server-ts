@@ -58,7 +58,8 @@ export const addLetterVariants = ({
     ).changes;
     // A row the plain spelling already had takes the grammar too: `нее`, a
     // form-of row of `неё`, and `жены` (`gen sg`), which is also what `жёны`
-    // is (`nom pl`).
+    // is (`nom pl`). Not where its own says who does it: Arabic `اشترى` is "he
+    // bought", which `أشتري` "I buy", its hamza and dots left out, doesn't change.
     const rows = sqlite
       .query<
         { form: string; id: number; own: string | null; other: string },
@@ -68,7 +69,8 @@ export const addLetterVariants = ({
          FROM forms AS o JOIN forms AS f
            ON f.form = replace(o.form, ?1, ?2) AND f.entry_id = o.entry_id
          WHERE instr(o.form, ?1) > 0 AND o.grammar IS NOT NULL
-           AND (f.grammar IS NULL OR f.grammar <> o.grammar)`,
+           AND (f.grammar IS NULL OR f.grammar <> o.grammar)
+           AND instr(coalesce(f.grammar, ''), ': ') = 0`,
       )
       .all(letter, plain);
     const update = sqlite.prepare(

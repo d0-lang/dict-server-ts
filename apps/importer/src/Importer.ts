@@ -9,6 +9,7 @@ import {
 import { supplementFile } from "./dumps.ts";
 import { ImportError, importFailure } from "./errors.ts";
 import { loadGrammar, type GrammarEntry } from "./grammar.ts";
+import { loadEverydayWords } from "./everydayWords.ts";
 import { loadFirstSenses } from "./firstSenses.ts";
 import { loadNumerals } from "./numerals.ts";
 import {
@@ -440,6 +441,10 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     try: () => (rules.grammarFiles ? loadFirstSenses(rules.code) : []),
     catch: importFailure("cannot read the first senses file"),
   });
+  const everydayWords = yield* Effect.try({
+    try: () => (rules.grammarFiles ? loadEverydayWords(rules.code) : []),
+    catch: importFailure("cannot read the everyday words file"),
+  });
   const constructions = yield* Effect.try({
     try: () => {
       if (options.constructions !== undefined) return options.constructions;
@@ -658,6 +663,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
       new Set(
         grammar.filter(({ adds }) => adds !== true).map(({ lemma }) => lemma),
       ),
+      everydayWords,
     );
   }
   // Without word counts, JMdict's own say how common a word is.

@@ -1,6 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { lookupKey } from "@dict/core/lookupKey";
 import { GRAMMAR_SOURCE_POS } from "@dict/core/schema";
+import type { EverydayWord } from "../everydayWords.ts";
 import type { WordCounts } from "../source/frequencyWords.ts";
 import type { CamelShares } from "./passes/camelMorph.ts";
 
@@ -18,6 +19,13 @@ const CONTENT: ReadonlySet<string> = new Set(["NOUN", "ADJ", "VERB", "PROPN"]);
  */
 const LINE_FIRST = 2;
 const NAME_FIRST = 40;
+
+/**
+ * What an everyday word (`everydayWords.tsv`) counts for at least, as a share
+ * of all words: more than the news words spelled like it. Of 5e-5 to 25e-5,
+ * the best on 14,000 translated sentences, with the treebanks level.
+ */
+const EVERYDAY = 9e-5;
 
 type Row = {
   id: number;
@@ -42,12 +50,15 @@ type Row = {
  * name: each is there because the spelling is mostly that word (`أَقَلّ`
  * "less", not `أَقُلْ` "I say"; `الْمَغْرِب` "Morocco", not "the sunset"), so
  * it counts for more than any other word spelled so.
+ *
+ * `everyday` are words the annotated text, news, hardly has.
  */
 export const addTextShares = (
   sqlite: Database,
   shares: CamelShares,
   { counts, tokens }: WordCounts,
   first: ReadonlySet<string> = new Set(),
+  everyday: ReadonlyArray<EverydayWord> = [],
 ): void => {
   const update = sqlite.prepare<void, [number, number]>(
     "UPDATE entries SET frequency = ? WHERE id = ?",
@@ -80,6 +91,11 @@ export const addTextShares = (
     if (share === 0) return row.frequency * UNSEEN;
     return kept(row) ? row.frequency : row.frequency * ABSENT;
   };
+  const daily = new Set(everyday.map(({ lemma, pos }) => `${lemma}\t${pos}`));
+  const atLeast = (row: Row) =>
+    !isLine(row) && daily.has(`${row.lemma}\t${row.pos}`)
+      ? EVERYDAY * tokens
+      : 0;
   const isFirst = (row: Row) =>
     isLine(row) && CONTENT.has(row.pos) && first.has(row.lemma);
   const commonest = sqlite.query<{ most: number | null }, [string, number]>(
@@ -87,7 +103,10 @@ export const addTextShares = (
      WHERE f.form = ? AND e.id <> ?`,
   );
   sqlite.transaction(() => {
-    for (const row of rows) update.run(Math.round(frequencyOf(row)), row.id);
+    for (const row of rows) {
+      const frequency = Math.max(frequencyOf(row), atLeast(row));
+      update.run(Math.round(frequency), row.id);
+    }
     for (const row of rows.filter(isFirst)) {
       const most = commonest.get(lookupKey(row.lemma), row.id)?.most ?? 0;
       update.run(

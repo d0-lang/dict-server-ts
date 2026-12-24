@@ -287,7 +287,7 @@
 سَوْفَ	PART	puts the verb in the future: will (سوف يأتي, he will come)
 هَلْ	PART	makes a yes-or-no question: is it, did it…? (هل تعرف؟, do you know?)
 يَا	PART	calls someone, before their name: hey, oh (يا أحمد, Ahmed!)
-أَيُّهَا	PART	calls someone, before a word with the (أيها الناس, people!)
+أَيُّهَا	PART	calls someone, before a word with the (أيها الناس, people!) | before a verb: which of them (أيها تفضل؟, which one do you prefer?)
 أَيَّتُهَا	PART	calls a woman, before a word with the (أيتها السيدة, madam!)
 إِلَّا	PART	leaves something out: except | after a "not": only (ليس إلا حلما, it is only a dream) | إلا أن: but, however | in telling the time: minus (الثالثة إلا ربعا, a quarter to three)
 إِنَّمَا	PART	only this, not something else: only, just; but rather
@@ -307,7 +307,7 @@
 لِهٰذَا	ADV	for this reason; for this
 
 ## Set phrases and further forms
-لَدَيَّ	PRON	I have (لدي سؤال, I have a question)
+لَدَيَّ	ADP	I have (لدي سؤال, I have a question)
 عَلَيَّ	PRON	I must (علي أن أذهب, I must go) | on me, over me
 إِلَيَّ	PRON	to me (جاء إلي, he came to me)
 إِذًا	ADV	what follows: so, then (إذا لنذهب, so let's go)
@@ -340,7 +340,8 @@
 أَحَد	PRON	after a "not": anyone, no one (لا أحد, no one) | before a noun or pronoun: one of (أحد الرجال, one of the men)
 ذَات	DET	of a feminine noun, what it has: with, of (ذات أهمية, of importance) | before a time: one (ذات يوم, one day)
 وَحْدَ	ADV	with a pronoun: alone, by oneself; only (وحده, he alone)
-لَا بُدَّ/لَابُدَّ	ADV	there is no way around it: must, certainly (لا بد أن نذهب, we must go)
+لَا بُدَّ	ADV	there is no way around it: must, certainly (لا بد أن نذهب, we must go)
+لَابُدَّ	ADV	there is no way around it: must, certainly (لا بد أن نذهب, we must go)
 عِنْدَهَا	ADV	at that moment: then
 مَا الَّذِي/مَالَّذِي	PRON	asks about a thing: what? (ما الذي حدث؟, what happened?)
 دَعْ	VERB	tells someone to allow or leave it: let, leave (دعنا نذهب, let's go)
@@ -524,7 +525,7 @@
 اِنْطِلَاقًا مِنْ	ADP	what it is based on: starting from, on the basis of
 مِنَ الْجَدِيرِ بِالذِّكْرِ/الْجَدِيرُ بِالذِّكْرِ/جَدِيرٌ بِالذِّكْرِ	ADJ	it is worth mentioning
 فِي الِاعْتِبَارِ/بِعَيْنِ الِاعْتِبَارِ/فِي الْحُسْبَانِ	ADV	with a verb of taking or putting: into account (أخذه في الاعتبار, he took it into account)
-يَا لَهُ مِنْ/يَا لَهَا مِنْ	INTJ	shows strong feeling: what a …! (يا له من يوم, what a day!)
+يَا لَهُ مِنْ/يَا لَهَا مِنْ/يَا لَكَ مِنْ/يَا لَكُمْ مِنْ/يَا لَهُمْ مِنْ	INTJ	shows strong feeling: what a …! (يا له من يوم, what a day!)
 هَيَّا بِنَا	INTJ	let's go, come on
 لَا عَلَيْكَ	INTJ	never mind, don't worry
 لَا دَاعِيَ	PART	there is no need (لا داعي للقلق, no need to worry)
@@ -607,6 +608,129 @@
 لِصَالِحِ	ADP	in favour of, for the benefit of
 بِصُورَةٍ	ADP	how it is done, with the next word: in a … way, …ly (بصورة أفضل, better)
 
+## A word that opens a clause, with who it is about written onto it
+إِنَّنِي	PART	opens a sentence: I am; before a verb only I | after قال: that I
+إِنِّي	PART	opens a sentence: I am; before a verb only I | after قال: that I
+أَنَّنِي	SCONJ	that I
+أَنِّي	SCONJ	that I
+لِأَنَّنِي	SCONJ	because I
+لِأَنِّي	SCONJ	because I
+لٰكِنَّنِي	CCONJ	but I
+لٰكِنِّي	CCONJ	but I
+كَأَنَّنِي	SCONJ	as if I
+كَأَنِّي	SCONJ	as if I
+لَعَلِّي	PART	maybe I
+لَعَلَّنِي	PART	maybe I
+لَيْتَنِي	PART	a wish: if only I; I wish I
+إِنَّكَ	PART	opens a sentence: you are; before a verb only you | after قال: that you
+أَنَّكَ	SCONJ	that you
+لِأَنَّكَ	SCONJ	because you
+لٰكِنَّكَ	CCONJ	but you
+كَأَنَّكَ	SCONJ	as if you
+لَعَلَّكَ	PART	maybe you
+لَيْتَكَ	PART	a wish: if only you; I wish you
+إِنَّهُ	PART	opens a sentence: he is, it is; before a verb only he or it | after قال: that he or it
+أَنَّهُ	SCONJ	that he or it
+لِأَنَّهُ	SCONJ	because he or it
+لٰكِنَّهُ	CCONJ	but he or it
+كَأَنَّهُ	SCONJ	as if he or it
+لَعَلَّهُ	PART	maybe he or it
+لَيْتَهُ	PART	a wish: if only he or it; I wish he or it
+إِنَّهَا	PART	opens a sentence: she is, it is; before a verb only she or it; they, for things | after قال: that she or it
+أَنَّهَا	SCONJ	that she or it; they, for things
+لِأَنَّهَا	SCONJ	because she or it; they, for things
+لٰكِنَّهَا	CCONJ	but she or it; they, for things
+كَأَنَّهَا	SCONJ	as if she or it; they, for things
+لَعَلَّهَا	PART	maybe she or it; they, for things
+لَيْتَهَا	PART	a wish: if only she or it; I wish she or it
+إِنَّنَا	PART	opens a sentence: we are; before a verb only we | after قال: that we
+إِنَّا	PART	opens a sentence: we are; before a verb only we | after قال: that we
+أَنَّنَا	SCONJ	that we
+لِأَنَّنَا	SCONJ	because we
+لِأَنَّا	SCONJ	because we
+لٰكِنَّنَا	CCONJ	but we
+كَأَنَّنَا	SCONJ	as if we
+كَأَنَّا	SCONJ	as if we
+لَعَلَّنَا	PART	maybe we
+لَيْتَنَا	PART	a wish: if only we; I wish we
+إِنَّكُمْ	PART	opens a sentence: you all are; before a verb only you all | after قال: that you all
+أَنَّكُمْ	SCONJ	that you all
+لِأَنَّكُمْ	SCONJ	because you all
+لٰكِنَّكُمْ	CCONJ	but you all
+كَأَنَّكُمْ	SCONJ	as if you all
+لَعَلَّكُمْ	PART	maybe you all
+لَيْتَكُمْ	PART	a wish: if only you all; I wish you all
+إِنَّهُمْ	PART	opens a sentence: they are; before a verb only they | after قال: that they
+أَنَّهُمْ	SCONJ	that they
+لِأَنَّهُمْ	SCONJ	because they
+لٰكِنَّهُمْ	CCONJ	but they
+كَأَنَّهُمْ	SCONJ	as if they
+لَعَلَّهُمْ	PART	maybe they
+لَيْتَهُمْ	PART	a wish: if only they; I wish they
+إِنَّهُمَا	PART	opens a sentence: the two of them are; before a verb only the two of them | after قال: that the two of them
+أَنَّهُمَا	SCONJ	that the two of them
+لِأَنَّهُمَا	SCONJ	because the two of them
+لٰكِنَّهُمَا	CCONJ	but the two of them
+كَأَنَّهُمَا	SCONJ	as if the two of them
+لَعَلَّهُمَا	PART	maybe the two of them
+لَيْتَهُمَا	PART	a wish: if only the two of them; I wish the two of them
+
+## What someone can do, a noun in Arabic
+بِإِمْكَانِي	AUX	what someone is able to do: I can, I could
+بِاسْتِطَاعَتِي	AUX	what someone is able to do: I can, I could
+بِوُسْعِي	AUX	what someone is able to do: I can, I could
+بِإِمْكَانِكَ	AUX	what someone is able to do: you can, you could
+بِاسْتِطَاعَتِكَ	AUX	what someone is able to do: you can, you could
+بِوُسْعِكَ	AUX	what someone is able to do: you can, you could
+بِإِمْكَانِهِ	AUX	what someone is able to do: he, it can, he could
+بِاسْتِطَاعَتِهِ	AUX	what someone is able to do: he, it can, he could
+بِوُسْعِهِ	AUX	what someone is able to do: he, it can, he could
+بِإِمْكَانِهَا	AUX	what someone is able to do: she, it can, she could
+بِاسْتِطَاعَتِهَا	AUX	what someone is able to do: she, it can, she could
+بِوُسْعِهَا	AUX	what someone is able to do: she, it can, she could
+بِإِمْكَانِنَا	AUX	what someone is able to do: we can, we could
+بِاسْتِطَاعَتِنَا	AUX	what someone is able to do: we can, we could
+بِوُسْعِنَا	AUX	what someone is able to do: we can, we could
+بِإِمْكَانِكُمْ	AUX	what someone is able to do: you all can, you all could
+بِاسْتِطَاعَتِكُمْ	AUX	what someone is able to do: you all can, you all could
+بِوُسْعِكُمْ	AUX	what someone is able to do: you all can, you all could
+بِإِمْكَانِهِمْ	AUX	what someone is able to do: they can, they could
+بِاسْتِطَاعَتِهِمْ	AUX	what someone is able to do: they can, they could
+بِوُسْعِهِمْ	AUX	what someone is able to do: they can, they could
+
+## Phrases a learner reads word by word
+بِصِفَتِي	ADP	the role someone has: as (بصفتي معلما, as a teacher)
+بِصِفَتِكَ	ADP	the role someone has: as (بصفتي معلما, as a teacher)
+بِصِفَتِهِ	ADP	the role someone has: as (بصفتي معلما, as a teacher)
+بِصِفَتِهَا	ADP	the role someone has: as (بصفتي معلما, as a teacher)
+بِصِفَتِنَا	ADP	the role someone has: as (بصفتي معلما, as a teacher)
+بِصِفَتِكُمْ	ADP	the role someone has: as (بصفتي معلما, as a teacher)
+بِصِفَتِهِمْ	ADP	the role someone has: as (بصفتي معلما, as a teacher)
+سَبَقَ أَنْ/سَبَقَ وَأَنْ/سَبَقَ وَ أَنْ	AUX	it was done some time before: already, before (سبق أن زرت مصر, I have been to Egypt before)
+لَمْ يَسْبِقْ أَنْ/لَمْ يَسْبِقْ لِي أَنْ/لَمْ يَسْبِقْ لَهُ أَنْ/لَمْ يَسْبِقْ لَهَا أَنْ/لَمْ يَسْبِقْ لَنَا أَنْ	AUX	it was not done before: never (لم يسبق لي أن زرت مصر, I have never been to Egypt)
+يُفْتَرَضُ أَنْ/يُفْتَرَضُ بِي أَنْ/يُفْتَرَضُ بِكَ أَنْ/يُفْتَرَضُ بِهِ أَنْ/يُفْتَرَضُ بِهَا أَنْ/يُفْتَرَضُ بِنَا أَنْ/يُفْتَرَضُ بِكُمْ أَنْ/يُفْتَرَضُ بِهِمْ أَنْ/مِنَ الْمُفْتَرَضِ أَنْ	AUX	what is expected of someone: is supposed to, should (يفترض بك أن تصل باكرا, you are supposed to arrive early)
+لِمَ لَمْ	ADV	asks why it didn't happen: why didn't …? (لم لم تتصل؟, why didn't you call?)
+لِمَ لَا	ADV	why not?; why don't …?
+دَعْنَا	AUX	let's (دعونا نأكل, let's eat) | tells someone to let us, or leave us
+دَعُونَا	AUX	let's (دعونا نأكل, let's eat) | tells someone to let us, or leave us
+دَعِينَا	AUX	let's (دعونا نأكل, let's eat) | tells someone to let us, or leave us
+بِكَمْ	ADV	asks the price: how much? (بكم هذا القميص؟, how much is this shirt?) | read بِكُمْ: with you all, by you all
+أَحَدًا	PRON	after a "not": anyone, no one (لم أقابل أحدا, I didn't meet anyone) | in a question: anyone, someone
+مَرَّتَيْنِ	ADV	twice, two times
+أَخِيرًا	ADV	finally, at last
+مُبَاشَرَةً	ADV	directly, straight; right away
+أَبَدًا	ADV	after a "not": never, not at all (لا أدخن أبدا, I never smoke) | forever, always
+عَرَفَ	VERB+	to know (أعرف الجواب, I know the answer) | in the past, often: found out
+يَدَعُ	VERB	form of وَدَعَ: he lets, he leaves (لن يدعك وحدك, he won't leave you alone) → وَدَعَ
+تَدَعُ	VERB	form of وَدَعَ: you let, you leave; she lets, she leaves (لا تدعه يذهب, don't let him go) → وَدَعَ
+أَدَعُ	VERB	form of وَدَعَ: I let, I leave (لن أدعك تذهب, I won't let you go) → وَدَعَ
+نَدَعُ	VERB	form of وَدَعَ: we let, we leave → وَدَعَ
+أَعْجَبَ	VERB+	to please someone: what pleases me is what I like (تعجبني هذه الأغنية, I like this song)
+مُرَتَّب	ADJ+	in order: tidy, neat (غرفة مرتبة, a tidy room)
+بَقَاء	NOUN+	not leaving: staying, remaining (البقاء في البيت, staying at home)
+عَلَى الْعُمُومِ/عُمُومًا	ADV	generally, in general
+وَدَّ	VERB+	to want; أود: I would like
+
 ## Names spelled like another word, or missing
 الْمَغْرِب	PROPN	Morocco
 الْجَزَائِر	PROPN	Algeria; its capital, Algiers
@@ -639,3 +763,5 @@
 فَيْسْبُوك	PROPN	Facebook
 يُوتْيُوب	PROPN	YouTube
 جُوجِل/غُوغِل	PROPN	Google
+أُسْتُرَالِيَا	PROPN	Australia
+أُوكْرَانِيَا	PROPN	Ukraine

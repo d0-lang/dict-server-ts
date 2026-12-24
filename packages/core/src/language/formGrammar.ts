@@ -68,6 +68,13 @@ export const FormGrammar = doc(
               ),
               false,
             ),
+            lemma: orDefault(
+              doc(
+                Schema.Boolean,
+                'The headword gets the labels of its own rows too, for a language whose headword is an inflected form: Arabic `كتب` is "he wrote", `who: he`.',
+              ),
+              false,
+            ),
             prefix: orDefault(
               doc(
                 Schema.String,
@@ -90,7 +97,7 @@ export const FormGrammar = doc(
             ),
           }),
         ),
-        "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none.",
+        "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none but with `lemma`.",
       ),
       [],
     ),

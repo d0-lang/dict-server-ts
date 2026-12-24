@@ -152,6 +152,25 @@ export const Language = doc(
       ),
       [],
     ),
+    misspellings: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            written: doc(Schema.String, "The letters as the text has them."),
+            meant: doc(
+              Schema.String,
+              "The letters they stand for; empty for none.",
+            ),
+            atEnd: orDefault(
+              doc(Schema.Boolean, "Only at the end of the word."),
+              false,
+            ),
+          }),
+        ),
+        "Letters people often write in place of others by mistake. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`), unless its capital says it is a name.",
+      ),
+      [],
+    ),
     katakanaWords: orDefault(
       doc(
         Schema.Boolean,

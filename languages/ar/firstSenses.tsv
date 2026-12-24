@@ -1,0 +1,295 @@
+# The sense a word opens on where Wiktionary's first one, which often orders
+# them by age, isn't what a reader of Modern Standard Arabic meets. One line per
+# word: word with its vowels <TAB> part of speech <TAB> how the sense starts on
+# Wiktionary. The others keep their order after it. Found by which sense's
+# words people's translations of Arabic sentences use, then read one by one
+# (2026-12-24). A word with a `+` line in grammar.tsv has no line here.
+# See apps/importer/src/firstSenses.ts.
+آلَة	NOUN	device
+آيَة	NOUN	verse
+أَخْطَأَ	VERB	to be mistaken
+أَدَب	NOUN	literature
+أَدَّى	VERB	to lead
+أَزْمَة	NOUN	crisis
+أَصَابَ	VERB	to injure
+أَطْلَقَ	VERB	to throw
+أَعَادَ	VERB	to return
+أَعْجَبَ	VERB	to please
+أَعْرَبَ	VERB	to make clear
+أَقَامَ	VERB	to stay
+أَقْنَعَ	VERB	to convince
+أَكَّدَ	VERB	to confirm
+أَمْر	NOUN	matter
+أَمْكَنَ	VERB	to be possible for
+أَهَمَّ	VERB	to concern
+أَوْقَفَ	VERB	to bring to a stop
+إِثْبَات	NOUN	proof
+إِجَازَة	NOUN	vacation
+إِشَاعَة	NOUN	rumor
+إِفْطَار	NOUN	iftar
+إِمَام	NOUN	imam
+اِتَّصَلَ	VERB	to make contact with
+اِجْتِمَاعِيّ	ADJ	social
+اِحْتَفَظَ	VERB	to keep up
+اِخْتَطَفَ	VERB	to kidnap
+اِسْتَثْمَرَ	VERB	to invest
+اِسْتَرَاحَ	VERB	to rest
+اِسْتَلَمَ	VERB	to receive
+اِشْتَغَلَ	VERB	to work
+اِعْتَبَرَ	VERB	to consider
+اِعْتَذَرَ	VERB	to apologise to
+اِعْتَقَدَ	VERB	to believe, to think
+اِعْتَمَدَ	VERB	to rely
+اِعْتَنَقَ	VERB	to adopt
+اِقْتَرَحَ	VERB	to suggest
+اِقْتِرَاح	NOUN	proposal
+اِمْتِيَاز	NOUN	privilege
+اِنْتَخَبَ	VERB	to elect
+اِنْدَلَعَ	VERB	to flare up
+اِنْضَمَّ	VERB	to be joined
+اِنْفَجَرَ	VERB	to explode
+اِنْقَرَضَ	VERB	to go extinct
+اِهْتَمَّ	VERB	to be interested in
+بَحَثَ	VERB	to look for
+بَدَّلَ	VERB	to change
+بَرْنَامَج	NOUN	program
+بَقِيَ	VERB	to stay
+بِطَالَة	NOUN	unemployment
+تَأَخَّرَ	VERB	to be late
+تَأَكَّدَ	VERB	to be or become convinced or certain or sure
+تَأْمِين	NOUN	insurance
+تَارِيخ	NOUN	history
+تَحَرَّكَ	VERB	to be in motion
+تَحَكَّمَ	VERB	to control
+تَحْقِيق	NOUN	investigation
+تَرَدَّدَ	VERB	to hesitate
+تَسَاءَلَ	VERB	to ask oneself
+تَشَاجَرَ	VERB	to fight
+تَصْرِيف	NOUN	inflection
+تَصْوِير	NOUN	photography
+تَظَاهَرَ	VERB	to feign
+تَظَاهُر	NOUN	pretending
+تَعَالَى	VERB	to come
+تَعَرَّقَ	VERB	to sweat
+تَعَطَّلَ	VERB	to break down
+تَفْصِيل	NOUN	detail
+تَقْرِير	NOUN	report
+تَقْلِيد	NOUN	tradition
+تَمَكَّنَ	VERB	to be able to
+تَنَاوَلَ	VERB	to take, to eat
+تَوَحُّد	NOUN	autism
+تَوَفَّى	VERB	to take the soul of
+ثَرْوَة	NOUN	wealth
+جَحِيم	NOUN	hell
+جَذَبَ	VERB	to attract
+جَرِيدَة	NOUN	newspaper
+جَنَّة	NOUN	paradise
+جَوّ	NOUN	weather
+جُزْء	NOUN	part
+جُمْلَة	NOUN	sentence
+جُمْهُورِيَّة	NOUN	republic
+حَادِث	NOUN	accident
+حَادِثَة	NOUN	accident
+حَجَزَ	VERB	to book
+حَدَث	NOUN	event
+حَدِيث	NOUN	talk
+حَرَّمَ	VERB	to declare unlawful
+حَرْف	NOUN	letter
+حَسَّ	VERB	to feel
+حَظّ	NOUN	luck
+حَفِظَ	VERB	to memorize
+حَفْلَة	NOUN	party
+حَقَّقَ	VERB	to attain
+حَقّ	NOUN	right
+حَمْل	NOUN	pregnancy
+حَمْلَة	NOUN	campaign
+حُجَّة	NOUN	pretense
+حِجَاب	NOUN	headscarf
+حِصَّة	NOUN	lesson
+خَانَ	VERB	to betray
+خَبَر	NOUN	news
+خَطَّطَ	VERB	to stake out
+خَطِير	ADJ	dangerous
+خَيَّبَ	VERB	to disappoint
+خِيَار	NOUN	choice
+دَائِرَة	NOUN	circle
+دَاخِل	NOUN	inside
+دَرَجَة	NOUN	degree
+دَرَسَ	VERB	to study
+دَرْس	NOUN	lesson
+دَعَا	VERB	to invite
+دَهَنَ	VERB	to smear
+دُمْيَة	NOUN	a dummy
+ذَكَرَ	VERB	to remember
+ذَيْل	NOUN	tail
+رَاقَ	VERB	to delight
+رَاقَبَ	VERB	to observe
+رَبَّى	VERB	to raise
+رَبّ	NOUN	Lord
+رَجَاء	NOUN	request
+رَحَلَ	VERB	to leave
+رَدَّ	VERB	to reply
+رَدّ	NOUN	reply
+رَصَاص	NOUN	bullets
+رَنَّ	VERB	to ring
+رَوْضَة	NOUN	kindergarten
+زَارَ	VERB	to visit
+زَوْج	NOUN	spouse
+زُجَاجَة	NOUN	glass vessel
+سَاءَ	VERB	to be bad
+سَائِق	NOUN	driver
+سَامَحَ	VERB	to forgive
+سَبَب	NOUN	cause
+سَجَّلَ	VERB	to note down
+سَدَّدَ	VERB	to pay
+سَرَطَان	NOUN	cancer
+سَقَى	VERB	to give water to
+سَلَامَة	NOUN	safety
+سَيِّد	NOUN	sir
+سَيِّدَة	NOUN	madam
+سُلُوك	NOUN	way of living
+سِلْك	NOUN	wire
+سِيَاسَة	NOUN	politics
+شَارِب	NOUN	moustache
+شَبَكَة	NOUN	network, grid
+شَعَرَ	VERB	to perceive
+شَعْب	NOUN	a people
+شَهَادَة	NOUN	certificate
+شَوْكَة	NOUN	fork
+شِعْر	NOUN	poetry
+صَارِم	ADJ	harsh
+صَحِيح	ADJ	true
+صَفَّرَ	VERB	to whistle
+صَوَّتَ	VERB	to vote
+صُورَة	NOUN	image
+صِنَاعَة	NOUN	industry
+طَابِع	NOUN	stamp
+طَاقَة	NOUN	energy
+طَالِب	NOUN	student
+طَبَّقَ	VERB	to apply
+طَرَحَ	VERB	to pose
+طَرِيقَة	NOUN	way
+طَرِيّ	ADJ	tender
+طَلَب	NOUN	wish
+طَلَبَ	VERB	to ask
+ظَهَرَ	VERB	to come to light
+عَامَلَ	VERB	to treat
+عَامِل	NOUN	worker
+عَاهِرَة	NOUN	whore
+عَثَرَ	VERB	to stumble upon
+عَرَبَة	NOUN	carriage
+عَرَبِيّ	ADJ	Arabic
+عَرْض	NOUN	offer
+عَزَفَ	VERB	to play: followed by عَلَى
+عَظِيم	ADJ	great
+عَقْل	NOUN	mind
+عَمَل	NOUN	work
+عَمَلِيَّة	NOUN	surgery
+عُضْو	NOUN	member
+عُنْوَان	NOUN	address
+عِصَابَة	NOUN	gang
+عِيَادَة	NOUN	clinic
+غَرَسَ	VERB	to plant
+غَسَّالَة	NOUN	washing machine
+غَشَّ	VERB	to cheat
+غُرُوب	NOUN	sunset
+فَرَضَ	VERB	to impose
+فَظِيع	ADJ	awful
+فَكَّرَ	VERB	to think
+فَنّ	NOUN	art
+فِرْقَة	NOUN	party
+فِكْرَة	NOUN	idea
+قَابَلَ	VERB	to meet
+قَادَ	VERB	to drive
+قَادِر	ADJ	capable
+قَاعِدَة	NOUN	precept
+قَانُون	NOUN	law
+قَدَّمَ	VERB	to offer
+قَرَّرَ	VERB	to decide
+قَرِيبًا	ADV	soon
+قَضَى	VERB	to spend
+قُبَّعَة	NOUN	hat
+قُدْرَة	NOUN	ability
+قُرْص	NOUN	tablet
+قِطَار	NOUN	train
+كَرَّسَ	VERB	to focus
+كَفَالَة	NOUN	bail
+كَلَّفَ	VERB	to cost
+كَلِمَة	NOUN	word
+كَوْكَب	NOUN	planet
+لَطِيف	ADJ	amiable
+لَعْب	NOUN	game, playing
+لَمْبَة	NOUN	light bulb
+لُعْبَة	NOUN	game
+مَاضٍ	ADJ	past
+مَال	NOUN	money
+مَجْمُوعَة	NOUN	group
+مَحَلّ	NOUN	store
+مَرْكَز	NOUN	center
+مَسْأَلَة	NOUN	issue
+مَصْدَر	NOUN	origin
+مَعْرِض	NOUN	exhibition
+مَفْرُوض	ADJ	assumed
+مَفْقُود	ADJ	missing
+مَقْصِد	NOUN	purpose
+مَكْتَب	NOUN	office
+مَلَكَ	VERB	to possess
+مَلَّ	VERB	to be bored by
+مَوْعِد	NOUN	appointment
+مُجْتَمَع	NOUN	society
+مُحَرِّك	NOUN	engine
+مُرُور	NOUN	traffic
+مُشْتَرَك	ADJ	common
+مُعَقَّد	ADJ	complicated
+مُعْتَدِل	ADJ	temperate
+مُلْحِد	NOUN	atheist
+مِرْحَاض	NOUN	toilet
+مِنْطَقَة	NOUN	vicinity
+نَادَى	VERB	to call
+نَافِذَة	NOUN	window
+نَجْم	NOUN	celestial body
+نَزَفَ	VERB	to bleed
+نَشَأَ	VERB	to grow
+نَشَرَ	VERB	to publish
+نَظَر	NOUN	look
+نَوَى	VERB	to intend
+نُكْتَة	NOUN	joke
+هَاتِف	NOUN	telephone
+هَدَف	NOUN	goal
+هَنَّأَ	VERB	to congratulate
+وَاجِب	NOUN	homework
+وَاصَلَ	VERB	to continue doing uninterruptedly
+وَافَقَ	VERB	to agree with
+وَجْه	NOUN	face
+وَحِيد	ADJ	only
+وَحْش	NOUN	monster
+وَدَعَ	VERB	to let
+وَرَق	NOUN	paper
+وَصَلَ	VERB	to arrive at
+وَضْع	NOUN	situation
+وِلَايَة	NOUN	state
+يَد	NOUN	the part of the upper limb between the wrist and the fingertips
+سَكَنَ	VERB	to live
+وَلَد	NOUN	boy
+أَفْضَل	ADJ	elative degree
+أَكْبَر	ADJ	elative degree
+أَصْغَر	ADJ	elative degree
+أَعْلَى	ADJ	elative degree
+أَسْرَعَ	VERB	to hurry
+مَلْبَس	NOUN	clothes
+سَبَحَ	VERB	to swim
+وَقَفَ	VERB	to stand
+تَذْكِرَة	NOUN	ticket
+مُعْجَب	ADJ	admiring
+فَصْل	NOUN	class
+صَوَّرَ	VERB	to photograph
+قَبَضَ	VERB	to catch
+رَئِيس	NOUN	president
+كَشَفَ	VERB	to reveal
+حَاسِب	NOUN	computer
+مُهَنْدِس	NOUN	engineer
+فِكْر	NOUN	thought
+أَحْمَق	ADJ	stupid
+نِسْبَة	NOUN	percentage
+تَعَامَلَ	VERB	to deal with
+بَشَر	NOUN	humans

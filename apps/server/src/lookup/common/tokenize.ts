@@ -200,7 +200,8 @@ const SENTENCE_START = /[.!?:…„“"«»‹›]/u;
  * The clicked word is capitalised, and the context shows it inside a
  * sentence rather than at the start of one (or of a quote), so the capital is
  * the word's own. Every occurrence must be, when the click is ambiguous. A
- * single letter (`Vitamin A`) says nothing.
+ * single letter (`Vitamin A`) says nothing, nor does one of a script without
+ * capitals (Arabic), which counts as capitalised.
  */
 export const capitalisedInside = (
   context: string,
@@ -213,6 +214,7 @@ export const capitalisedInside = (
       i > 0 &&
       tokens[i]!.caseClass === CaseClass.Capitalised &&
       [...tokens[i]!.key].length > 1 &&
+      /^\P{L}*[\p{Ll}\p{Lu}\p{Lt}]/u.test(tokens[i]!.key) &&
       !SENTENCE_START.test(context.slice(tokens[i - 1]!.end, tokens[i]!.start)),
   );
 
