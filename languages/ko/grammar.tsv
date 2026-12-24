@@ -175,13 +175,14 @@
 -ㄴ가요/-은가요/-는가요/-가요	X	...?: a gentle polite question: is it far? (먼가요?), is it good? (좋은가요?)
 -ㄴ가/-은가/-는가	X	...?: asks, often oneself or in writing: what is love? (사랑이란 무엇인가?), is it so? (그런가?)
 -어야죠/-아야죠/-여야죠/-야죠	X	must, should, of course: I have to go, of course (가야죠), you should eat (먹어야죠)
+-을 정도로/-ㄹ 정도로	X	so much that, to the point that: so cold that it hurts (아플 정도로 추워요)
 -기 직전	X	right before doing it: right before leaving (떠나기 직전)
 -을까요/-ㄹ까요/-까요	X	shall I, shall we ...?: shall we go? (갈까요?) | do you think ...?, wondering: would there be? (있을까요?)
 -다시피	X	as, as you can see or know: as you know (아시다시피)
 -으면서/-면서	X	while, doing two things at once: I study while listening to music (음악을 들으면서 공부해요) | even though: pretends not to know though he knows (알면서 모른 척한다)
 -으며/-며	X	and, linking actions or descriptions, mostly in writing: is tall and strong (키가 크며 힘이 세다) | while: said with a smile (웃으며 말했다)
 -다고/-ㄴ다고/-는다고	X	that, quoting what someone said: he said he would go (간다고 했다) | ..., they say: passes on what you heard: it's going to rain, they say (비가 온다고) | saying that, giving someone's reason: didn't come, saying he was busy (바쁘다고 안 왔다)
--단 말이다/-ㄴ단 말이다/-는단 말이다	X	I'm telling you, you see: stresses what you say: I'm telling you I'm busy (바쁘단 말이야)
+-단 말이다/-ㄴ단 말이다/-는단 말이다/-단 말이에요/-ㄴ단 말이에요/-는단 말이에요/-단 말이야/-ㄴ단 말이야/-는단 말이야/-단 말입니다/-ㄴ단 말입니다/-는단 말입니다	X	I'm telling you, you see: stresses what you say: I'm telling you I'm busy (바쁘단 말이야)
 -게	X	-ly, making an adverb: quickly (빠르게), loudly (크게) | so that: so that it can be seen well (잘 보이게) | with 되다, come to, end up: to come to know (알게 되다) | with 하다, make or let someone: to make someone laugh (웃게 하다) | in speech, I will ...: I'll do it (내가 하게)
 -구먼/-구먼요/-구만	X	so ...!, something just realized: so you're here already (벌써 왔구먼)
 -자면	X	if one is to, to do it: so to speak (말하자면)
@@ -456,9 +457,11 @@
 이제	ADV	now, from now on | so, well, and then: a filler (이제 뭐)
 막	ADV	just, just now: I just arrived (막 도착했어요) | carelessly, any old way: eat anything (막 먹다) | like, you know: a filler
 걸로	NOUN	spoken 것으로: as that, with that one: I'll go with this one (이걸로 할게요)
-거	NOUN	thing, the casual form of 것: this one (이거) | -ㄹ 거예요: will, going to: I'll go (갈 거예요) | -ㄴ 거예요: it's that, explaining: I was just tired (피곤했던 거예요)
+거	NOUN	thing, the casual form of 것: this one (이거) | that, doing it: makes a noun of what comes before, as 것 does: I know that he's busy (바쁘다는 거 알아요) | -ㄹ 거예요: will, going to: I'll go (갈 거예요) | -ㄴ 거예요: it's that, explaining: I was just tired (피곤했던 거예요)
 좀	ADV	a little, a short 조금: it's a little cold (좀 추워요) | please: softens a request: please help me (좀 도와주세요) | quite, rather: strengthens, in speech: quite a lot (좀 많이)
 되게	ADV	(casual) very, really: it's really good (되게 좋아요)
+최초로	ADV	for the first time ever: the first ever in the world (세계 최초로)
+아니	INTJ	no: no, I don't want to (아니, 싫어) | what?!, oh: surprise: oh, when did you come? (아니, 언제 왔어?) | or rather, I mean: corrects what you just said: tomorrow, I mean the day after (내일, 아니 모레)
 그러니까/그니까	ADV	so, that's why | I mean, that is: what I mean is (그러니까 제 말은)
 그러면/그럼	ADV	then, in that case | (그럼) of course, sure
 그래도	ADV	still, even so, nevertheless
