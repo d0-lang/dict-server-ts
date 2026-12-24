@@ -33,6 +33,17 @@ Corpus: `../corpus/ru`, mostly openly licensed or official written texts, few vi
 - **A preposition narrows the label** (`у брата`: `gen sg`), past up to two adjectives or determiners. When it takes none of the form's cases (`по колено`) the labels keep them all. `по` is `+dat` only: its accusative and prepositional uses are rare, and they keep every label.
 - **A noun fills a card's slot** (`брату нравится` "брат likes", `у моей сестры есть`), said with the `он`/`они` gloss, the noun in its dictionary form.
 
+## For a reader who knows none of it
+
+Checked with a reader that can't know Russian: every word ciphered, only the popovers to go by (`../corpus/eval/hidden`). Three things misled it: a verb with no hint of who or when, a word opening on a rarer meaning, and a phrase that means something only as a whole.
+
+- **Verb forms say who and when** (`возьму`: `1st person`, `future`), the infinitive too: beside labelled forms a bare `лгать` read as "they lie". Cards say it in their gloss, so each has one card per tense (`мне придётся` "I will have to", `мне пришлось` "I had to").
+- **Part of speech by a tagger** (`partOfSpeech.model`, learned from the treebanks UD Russian GSD and Taiga): `это трудно` is "it's hard", `я смог` is `смочь`, not "smog".
+- **A preposition has a line per case**, and the noun after it picks the line (`в школу` "to", `в школе` "in"). Of two nouns spelled alike, the one that can be in that case comes first (`из пластика`: "plastic").
+- **A noun after a plural adjective or determiner is plural** (`ваши сумки`, not a genitive singular).
+- **`firstSenses.tsv`** names the usual meaning of common words whose first one in Wiktionary is rarer. It covers the 4,000 commonest words with several senses. A word no sense of Wiktionary's fits gets a line in `grammar.tsv` instead.
+- **Set phrases as patterns** (`в пять часов`, `на неделю`, `чем …, тем …`, `так и` + verb): their words alone mislead.
+
 ## With the sentence
 
 - **Hyphenated words.** The segmenter splits `что-то` and `по-русски`, so the parts are joined back (`hyphenWords`). Affixes count only if they start or end at least 3 hyphenated forms.
