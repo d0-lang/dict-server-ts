@@ -202,7 +202,7 @@ const openingVerbLead = (
     return 0;
   }
   const verbs = entries.filter((entry) => kindOf(entry.pos) === "VERB");
-  // a form with a person (`who: I`), not `partido`
+  // a form with a person (`1st person`), not `partido`
   const person = opening.label.slice(0, opening.label.indexOf(":") + 1);
   const by = (start: string) =>
     verbs.some((entry) =>

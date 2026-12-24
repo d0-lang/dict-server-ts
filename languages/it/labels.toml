@@ -37,32 +37,28 @@ text = "The word you clicked is a conditional form, \"would\": direi is \"I woul
 ["form:past participle"]
 text = "The word you clicked is the verb's past participle: visto is \"seen\" (vedere). With avere or essere it makes the past: ho visto \"I saw, I have seen\", sono arrivata \"I arrived\"."
 
-["form:I"]
-name = "I"
+["form:1st person"]
+name = "1st person (I)"
 text = "Said of \"I\": prendo is \"I take\" (prendere). The verb's ending says who does it, so io is mostly left out."
 
-["form:you"]
-name = "you"
+["form:2nd person"]
+name = "2nd person (you)"
 text = "Said to one person you call tu: prendi is \"you take\" (prendere). The verb's ending says who does it, so tu is mostly left out."
 
-["form:he"]
-name = "he"
+["form:3rd person"]
+name = "3rd person (he, she, it)"
 text = "Said of he, she or it, and to someone you call Lei: prende is \"he, she or it takes, you take\" (prendere). The verb's ending says who does it, so the word for them is mostly left out."
 
-["form:she"]
-name = "she"
-text = "Said of he, she or it, and to someone you call Lei: prende is \"he, she or it takes, you take\" (prendere). The verb's ending says who does it, so the word for them is mostly left out."
-
-["form:we"]
-name = "we"
+["form:1st person plural"]
+name = "1st person plural (we)"
 text = "Said of \"we\": prendiamo is \"we take\" (prendere), and also \"let's take\". The verb's ending says who does it, so noi is mostly left out."
 
-["form:you all"]
-name = "you all"
+["form:2nd person plural"]
+name = "2nd person plural (you all)"
 text = "Said to several people: prendete is \"you all take\" (prendere). The verb's ending says who does it, so voi is mostly left out."
 
-["form:they"]
-name = "they"
+["form:3rd person plural"]
+name = "3rd person plural (they)"
 text = "Said of \"they\": prendono is \"they take\" (prendere). The verb's ending says who does it, so loro is mostly left out."
 
 ["form:command"]
@@ -80,7 +76,3 @@ text = "The word you clicked is the verb's -ing form: mangiando is \"eating\" (m
 ["impersonal si"]
 name = "si meaning people in general"
 text = "With si, a verb can mean that something is done without saying who does it: si dice che, people say that; si vive bene qui, one lives well here; si vendono case, houses for sale. The verb then keeps its plain meaning, not its meaning with si (si dice is not he says to himself). Which one is meant depends on the sentence: si alza presto is he gets up early."
-
-[negative]
-name = "negative"
-text = "The word for not stands before it, so it says the opposite: non sto dormendo, I'm not sleeping."

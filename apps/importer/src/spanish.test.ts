@@ -96,6 +96,62 @@ const importLines = (lines: ReadonlyArray<string>) =>
 
 const imported = importLines(LINES);
 
+/** What a learner can read of a sense's examples: short, translated, not from a book. */
+const EXAMPLES = [
+  {
+    word: "huelga",
+    pos: "noun",
+    senses: [
+      {
+        glosses: ["strike"],
+        examples: [
+          { text: "La huelga sigue.", type: "example" },
+          {
+            text: "Una huelga de novela.",
+            translation: "A strike in a novel.",
+            type: "quotation",
+          },
+          { text: `Hay huelga ${"hoy ".repeat(30)}`, translation: "Too long." },
+          {
+            text: "Mañana hay huelga.",
+            english: "There is a strike tomorrow.",
+            translation: "There is a strike tomorrow.",
+            type: "example",
+          },
+          { text: "Otra huelga.", translation: "Another strike." },
+        ],
+      },
+      { glosses: ["rest"], examples: [{ text: "Sin traducción." }] },
+    ],
+  },
+].map((line) => JSON.stringify({ lang_code: "es", ...line }));
+
+describe("a sense's examples", () => {
+  it.live("are one short one with its translation", () =>
+    Effect.gen(function* () {
+      const db = yield* importLines(EXAMPLES);
+      assert.deepStrictEqual(
+        db
+          .query<{ examples: string | null }, []>(
+            `SELECT s.examples FROM senses s JOIN entries e ON e.id = s.entry_id
+             WHERE e.lemma = 'huelga' ORDER BY s.idx`,
+          )
+          .all()
+          .map(({ examples }) => JSON.parse(examples ?? "null")),
+        [
+          [
+            {
+              text: "Mañana hay huelga.",
+              translation: "There is a strike tomorrow.",
+            },
+          ],
+          null,
+        ],
+      );
+    }).pipe(Effect.scoped),
+  );
+});
+
 const LEVANTAR_FORMS = [
   {
     form: "levanto",
@@ -285,7 +341,7 @@ describe("Spanish import of a verb with reflexive senses", () => {
             )
             .all(form)
             .map((row) => row.grammar);
-        assert.deepStrictEqual(grammarOf("muevo"), ["=who: I"]);
+        assert.deepStrictEqual(grammarOf("muevo"), ["=1st person"]);
         assert.deepStrictEqual(grammarOf("meso"), [null]);
       }).pipe(Effect.scoped),
   );

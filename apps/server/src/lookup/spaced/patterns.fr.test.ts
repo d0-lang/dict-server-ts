@@ -38,6 +38,19 @@ const db = withConstructions(
     ["ce", "PRON", ["c'"], ["it"]],
     ["servir", "VERB", ["sert"], ["to serve"]],
     ["rien", "PRON", [], ["nothing"]],
+    ["la", "DET", ["l'"], ["the"]],
+    ["de la", "ADP", [], ["of the"]],
+    ["manger", "VERB", ["mange"], ["to eat"]],
+    ["soupe", "NOUN", [], ["soup"]],
+    ["eau", "NOUN", [], ["water"]],
+    ["boire", "VERB", ["boit"], ["to drink"]],
+    ["gare", "NOUN", [], ["station"]],
+    ["porte", "NOUN", [], ["door"]],
+    ["maison", "NOUN", [], ["house"]],
+    ["aller", "VERB", ["va"], ["to go"]],
+    ["pleuvoir", "VERB", ["pleut"], ["to rain"]],
+    ["faire", "VERB", ["fait"], ["to do"]],
+    ["froid", "ADJ", [], ["cold"]],
   ]),
   "fr",
 );
@@ -66,6 +79,41 @@ describe("a construction whose words stand apart", () => {
     assert.strictEqual(
       card("plus", "Je ne l'oublie plus.")?.lemma,
       "ne … plus",
+    );
+  });
+
+  it("is de la after a verb whose own de it isn't, and else its two words", () => {
+    for (const word of ["de", "la"]) {
+      assert.strictEqual(
+        card(word, "Il mange de la soupe.")?.lemma,
+        "de la + noun",
+        word,
+      );
+      for (const context of [
+        "Il vient de la gare.",
+        "La porte de la maison est là.",
+      ]) {
+        assert.isUndefined(card(word, context), context);
+        assert.notInclude(lemmas(word, context), "de la", context);
+      }
+    }
+    // The noun was clicked for itself.
+    assert.strictEqual(lemmas("l'eau", "Il boit de l'eau.")[0], "eau");
+    assert.strictEqual(lemmas("de la", "Il vient de la gare.")[0], "de la");
+  });
+
+  it("is il before the weather, where the verb shows itself first", () => {
+    for (const context of [
+      "Il pleut.",
+      "Il va pleuvoir demain.",
+      "Il fait froid.",
+    ]) {
+      assert.strictEqual(card("Il", context)?.lemma, "il + weather", context);
+    }
+    assert.isUndefined(card("Il", "Il mange froid."));
+    assert.strictEqual(
+      lemmas("pleuvoir", "Il va pleuvoir demain.")[0],
+      "pleuvoir",
     );
   });
 

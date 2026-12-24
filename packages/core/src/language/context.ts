@@ -162,6 +162,13 @@ export const Context = doc(
       ),
       [],
     ),
+    clausePhrases: orDefault(
+      doc(
+        strings,
+        'Headwords that are a sentence of their own, and mean something else before more words: Spanish `ya está` "that\'s it" (`ya está en casa`), `dónde está` "where are you?" (`¿dónde está el baño?`). In a sentence they show only where the clause ends after them.',
+      ),
+      [],
+    ),
     nameArticles: orDefault(
       doc(
         strings,
@@ -280,19 +287,12 @@ export const Context = doc(
         'With `partOfSpeech`: the auxiliary of the perfect (French `avoir`). A participle after a form of it is the verb (`j\'ai travaillé`); elsewhere an adjective the word also is stays first (`la porte est ouverte`: "open").',
       ),
     ),
-    constructionNegation: orDefault(
-      doc(
-        strings,
-        "Negations that stand right before a construction card's verb: the card covers one too and is labelled `negative` (`no voy a comer`: `ir a + verb`). Not French `ne`, which has cards of its own (`ne … que`).",
-      ),
-      [],
-    ),
     openingVerb: Schema.optionalKey(
       doc(
         Schema.Struct({
           label: doc(
             Schema.String,
-            "The label of a form by the speaker (`who: I`), from `formGrammar.tagged`.",
+            "The label of a form by the speaker (`1st person`), from `formGrammar.tagged`.",
           ),
           notBefore: doc(
             strings,

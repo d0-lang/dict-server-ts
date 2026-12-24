@@ -117,7 +117,7 @@ export const makeWriter = (
   // strong that spell the lemma differently (`ihrer` -> `sie`, `Ihrer` ->
   // `Sie`) keep no spelling, so the link reaches every entry of the lemma,
   // and two that say it is different forms no grammar, but for two labels of
-  // one set (`who: I` and `who: they` of `sono`), which are joined.
+  // one set (`1st person` and `3rd person plural` of `sono`), which are joined.
   const labelStart = (label: string) =>
     `substr(${label}, 1, nullif(instr(${label}, ': '), 0))`;
   const labelRest = (label: string) =>

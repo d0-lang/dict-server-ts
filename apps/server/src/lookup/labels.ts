@@ -1,6 +1,5 @@
 import {
   CONSTRUCTION_LABEL,
-  NEGATIVE_LABEL,
   CONSTRUCTION_SOURCE_POS,
 } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
@@ -89,9 +88,6 @@ export const pairLabels = (
       .get() !== null
   ) {
     shown.add(CONSTRUCTION_LABEL);
-    if (language.context.constructionNegation.length > 0) {
-      shown.add(NEGATIVE_LABEL);
-    }
   }
   const forms = formLabelsOf(db, language);
   const joined = joinedLabels(language);

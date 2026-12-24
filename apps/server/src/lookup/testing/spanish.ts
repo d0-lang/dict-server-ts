@@ -108,7 +108,7 @@ export const spanishCards = withConstructions(
       "verb",
       undefined,
       undefined,
-      { voy: "=who: I", va: "=who: he/she", vamos: "=who: we" },
+      { voy: "=1st person", va: "=3rd person", vamos: "=1st person plural" },
     ],
     ["irse", "VERB", ["ir", "vamos", "nos vamos"], ["to leave"]],
     ["lo", "PRON", [], ["him, it"]],

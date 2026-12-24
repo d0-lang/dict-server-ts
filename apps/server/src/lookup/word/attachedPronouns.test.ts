@@ -27,19 +27,19 @@ const pronouns = (...words: ReadonlyArray<string>): ReadonlyArray<Word> =>
 
 const spanish = dictionary([
   verb("ver", { verlo: "", viendo: "=-ing" }),
-  verb("darse", { da: "=who: he/she, =or command", dame: "=command" }),
+  verb("darse", { da: "=3rd person, =or command", dame: "=command" }),
   verb("dar", {
-    da: "=who: he/she, =or command",
+    da: "=3rd person, =or command",
     dame: "=command",
     dámelo: "=command",
     dale: "=command",
   }),
-  verb("comer", { come: "=who: he/she, =or command", cómeme: "=command" }),
-  verb("quedar", { queda: "=who: he/she, =or command", quédate: "=command" }),
-  verb("quedarse", { queda: "=who: he/she, =or command", quédate: "=command" }),
+  verb("comer", { come: "=3rd person, =or command", cómeme: "=command" }),
+  verb("quedar", { queda: "=3rd person, =or command", quédate: "=command" }),
+  verb("quedarse", { queda: "=3rd person, =or command", quédate: "=command" }),
   verb("hablar", {
-    habla: "=who: he/she, =or command",
-    hablase: "=who: I/he/she",
+    habla: "=3rd person, =or command",
+    hablase: "=1st person/3rd person",
   }),
   verb("irse", { vámonos: "" }),
   ["dale", "INTJ", [], ["OK"]],
@@ -51,8 +51,8 @@ const italian = dictionary([
   verb("usare", { usarlo: "", usando: "=-ing" }),
   verb("dire", { dimmi: "=command", di: "" }),
   verb("fare", {
-    fa: "=who: he/she, =or command",
-    fate: "=who: you all, =or command",
+    fa: "=3rd person, =or command",
+    fate: "=2nd person plural, =or command",
     fatelo: "=command",
   }),
   verb("dare", { da: "", dammelo: "=command" }),

@@ -74,7 +74,7 @@ export const Language = doc(
           reflexive: orDefault(
             doc(
               Schema.Record(Schema.String, strings),
-              'The pronouns that may be the verb\'s own, of its subject, each with the labels of the forms where it is nothing else (`*` for all): Spanish `{ se = ["*"], te = ["command"], me = [] }`. The reflexive verb comes first in those (`quédate` is `quedarse`), last where the pronoun may be another\'s (`verme`), and not at all in other commands (`dime`). Labels that say who (`who: I`) are of the verb before it in the sentence: the reflexive comes first where it is done by the same person (`voy a sentarme`).',
+              'The pronouns that may be the verb\'s own, of its subject, each with the labels of the forms where it is nothing else (`*` for all): Spanish `{ se = ["*"], te = ["command"], me = [] }`. The reflexive verb comes first in those (`quédate` is `quedarse`), last where the pronoun may be another\'s (`verme`), and not at all in other commands (`dime`). Labels that say who (`1st person`) are of the verb before it in the sentence: the reflexive comes first where it is done by the same person (`voy a sentarme`).',
             ),
             {},
           ),

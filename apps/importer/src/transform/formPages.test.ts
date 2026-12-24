@@ -33,7 +33,7 @@ describe("a page that says what form it is", () => {
           ...["first-person", "indicative", "present", "singular"],
         ],
       ]),
-      ["=who: I"],
+      ["=1st person"],
     );
     // A subjunctive that is another form too says nothing, as in a table.
     assert.deepStrictEqual(
@@ -47,7 +47,7 @@ describe("a page that says what form it is", () => {
           ...["third-person", "subjunctive", "present", "singular"],
         ],
       ]),
-      ["=who: you"],
+      ["=2nd person"],
     );
   });
 
@@ -71,6 +71,6 @@ describe("a page that says what form it is", () => {
       ],
     ]);
     assert.strictEqual(ho?.lemma, "avere");
-    assert.strictEqual(ho?.reading, "=who: I");
+    assert.strictEqual(ho?.reading, "=1st person");
   });
 });
