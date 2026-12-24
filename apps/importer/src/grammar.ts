@@ -43,6 +43,12 @@ import { UD_POS, type UdPos } from "@dict/core/schema";
  *
  *     мне	PRON	me, to me: give me (дай мне)	я: dat, prep
  *     него	PRON	him: его after a preposition	он: gen, acc	after-prep
+ *
+ * A preposition that means something else with another case has a line for
+ * each, and a sentence shows the one its noun's case says first:
+ *
+ *     в	ADP	in, at: in the house (в доме)	+prep
+ *     в	ADP	to, into: to Moscow (в Москву)	+acc
  */
 
 export type GrammarEntry = {
@@ -107,7 +113,8 @@ export const parseGrammarFile = (
   text: string,
   file: string,
 ): ReadonlyArray<GrammarEntry> => {
-  const seen = new Set<string>();
+  /** The words listed so far, each with the cases its lines take (`+acc`). */
+  const seen = new Map<string, ReadonlyArray<string>>();
   const entries = text.split("\n").flatMap((raw, i) => {
     const line = raw.trimEnd();
     if (line.trim() === "" || line.trimStart().startsWith("#")) return [];
@@ -140,9 +147,19 @@ export const parseGrammarFile = (
     if (!POS.has(pos))
       throw new Error(`${where}: unknown part of speech ${pos}`);
     const key = `${lemma}\u0000${pos}`;
-    if (seen.has(key))
+    const takes = readings.flatMap((r) =>
+      r.takes === undefined ? [] : r.takes,
+    );
+    const before = seen.get(key);
+    const otherCase =
+      before !== undefined &&
+      before.length > 0 &&
+      takes.length > 0 &&
+      !takes.some((kase) => before.includes(kase));
+    if (before !== undefined && !otherCase) {
       throw new Error(`${where}: ${lemma} ${pos} is listed twice`);
-    seen.add(key);
+    }
+    seen.set(key, [...(before ?? []), ...takes]);
     const parts = meanings.split(" | ").map((s) => {
       const [sense = "", targets] = s.split("→");
       return {

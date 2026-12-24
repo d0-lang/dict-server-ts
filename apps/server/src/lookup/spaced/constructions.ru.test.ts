@@ -132,6 +132,8 @@ describe("construction cards", () => {
       undefined,
     );
     assert.strictEqual(lemma("равно", "Мне всё равно."), "мне всё равно");
+    // The card's `notBetween`: "I do care".
+    assert.strictEqual(lemma("равно", "Мне не всё равно."), undefined);
   });
 
   it("stops at the card's exceptions", () => {

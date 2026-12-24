@@ -10,7 +10,10 @@ import { orderByPartOfSpeech } from "./partOfSpeech.ts";
 import { placeHits } from "./place.ts";
 import { hyphenWordSplit } from "./hyphenSplit.ts";
 import { phraseFormResult } from "./phraseForms.ts";
-import { narrowedByPreposition } from "./prepositionCase.ts";
+import {
+  narrowedByPreposition,
+  orderedByCaseAfter,
+} from "./prepositionCase.ts";
 import { capitalsOf, type Sentence, sentenceOf } from "./sentence.ts";
 
 /**
@@ -34,6 +37,9 @@ const OWN_STEPS: ReadonlyArray<
   orderAttachedReflexive,
   // A preposition before it narrows its case (`у брата`: genitive).
   (s, own) => narrowedByPreposition(s.db, s.language, s.tokens, s.clicked, own),
+  // The case after a preposition says what it means (`в школе` "in", `в
+  // школу` "to").
+  (s, own) => orderedByCaseAfter(s.db, s.language, s.tokens, s.clicked, own),
 ];
 
 /**

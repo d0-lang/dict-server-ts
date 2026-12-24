@@ -29,7 +29,14 @@ import {
 const RELEASE = "r2.16";
 const TREEBANKS: Record<
   string,
-  ReadonlyArray<readonly [repo: string, file: string]>
+  ReadonlyArray<
+    readonly [
+      repo: string,
+      file: string,
+      /** The training files, where there are several. */
+      training?: ReadonlyArray<string>,
+    ]
+  >
 > = {
   fr: [
     ["UD_French-GSD", "fr_gsd"],
@@ -44,6 +51,11 @@ const TREEBANKS: Record<
     ["UD_Italian-MarkIT", "it_markit"],
     ["UD_Italian-ParlaMint", "it_parlamint"],
     ["UD_Italian-TWITTIRO", "it_twittiro"],
+  ],
+  // Not SynTagRus, the largest: non-commercial.
+  ru: [
+    ["UD_Russian-GSD", "ru_gsd"],
+    ["UD_Russian-Taiga", "ru_taiga", ["train-a", "train-d", "train-e"]],
   ],
 };
 const EPOCHS = 5;
@@ -131,12 +143,14 @@ const dictionaryTags = (word: string): string => {
   return tags;
 };
 
-const parts = async (part: string) =>
+const parts = async (part: "train" | "test") =>
   Promise.all(
-    TREEBANKS[lang]!.map(async ([repo, file]) => ({
-      file,
-      sentences: sentencesOf(await treebankFile(repo, file, part)),
-    })),
+    TREEBANKS[lang]!.flatMap(([repo, file, training = ["train"]]) =>
+      (part === "train" ? training : [part]).map(async (name) => ({
+        file,
+        sentences: sentencesOf(await treebankFile(repo, file, name)),
+      })),
+    ),
   );
 
 const training = (await parts("train")).flatMap(({ sentences }) => sentences);

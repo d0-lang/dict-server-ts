@@ -2,6 +2,7 @@ import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { parseReadings } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
+import { GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import {
   type Model,
   modelFile,
@@ -18,7 +19,7 @@ import {
   type LookupResult,
 } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
-import { segmenterFor } from "../common/tokenize.ts";
+import { capitalisedInside, segmenterFor } from "../common/tokenize.ts";
 import type { Ordered } from "./neighbours.ts";
 import type { Sentence } from "./sentence.ts";
 
@@ -107,6 +108,19 @@ const ALIKE: ReadonlyArray<ReadonlySet<string>> = [
   new Set(["ADV", "INTJ", "PART"]),
 ];
 
+/**
+ * The grammar file has a line for both, so they mean different things: Russian
+ * `пока`, "while" (`SCONJ`) and "for now" (`ADV`).
+ */
+const toldApart = (s: Sentence, key: string, a: string, b: string): boolean => {
+  const lines = new Set(
+    formRows(s.db, key)
+      .filter((row) => row.sourcePos === GRAMMAR_SOURCE_POS)
+      .map((row) => kindOf(row.pos)),
+  );
+  return lines.has(a) && lines.has(b);
+};
+
 /** The tags' coarse part of speech: an auxiliary is a verb, and conjunctions are one. */
 const kindOf = (tag: string): string => {
   const pos = tag.split(":")[0]!;
@@ -166,6 +180,39 @@ const standsAlone = (
     (before === undefined || isBreak(before)) &&
     (after === undefined || isBreak(after) || after.tag === "CCONJ")
   );
+};
+
+const INFINITIVE = "VERB:Inf";
+
+/**
+ * A word that is both a verb's infinitive and a form the grammar file has a
+ * line for (Russian `есть`, "to eat" and "there is") opens on the one its tag
+ * says: `я хочу есть`, `здесь есть кафе`. Both are verbs, so the part of
+ * speech alone doesn't tell them apart.
+ */
+const infinitiveFirst = (
+  pieces: ReadonlyArray<TaggedPiece>,
+  at: ReadonlyArray<number>,
+  key: string,
+  positions: ReadonlyArray<number>,
+  own: LookupResult,
+): LookupResult => {
+  const first = positions[0]!;
+  const verb = positions.find((i) => {
+    const { pos, lemma } = own.entries[i]!;
+    return pos === "VERB" && lookupKey(lemma) === key;
+  });
+  if (
+    own.entries[first]!.pos !== "AUX" ||
+    lookupKey(own.entries[first]!.lemma) !== key ||
+    verb === undefined ||
+    !at.every((i) => pieces[i]!.tag === INFINITIVE)
+  ) {
+    return own;
+  }
+  const entries = own.entries.filter((_, i) => i !== verb);
+  entries.splice(first, 0, own.entries[verb]!);
+  return { ...own, entries };
 };
 
 /** How far ahead a part of speech must be of the first entry's to pass it. */
@@ -303,15 +350,23 @@ export const orderByPartOfSpeech = (
       ) + (kind === "VERB" ? lead : 0);
     const best = kinds.reduce((a, b) => (score(b) > score(a) ? b : a));
     return best === "PROPN" ||
+      // A name written as one stays it: `проводить Рождество`, "Christmas"
+      // and not the "birth" it is made of.
+      (first === "PROPN" &&
+        capitalisedInside(s.context, s.tokens, s.clicked)) ||
       // `Un grand merci`: the interjection says it better than "mercy".
       (first === "INTJ" && (best === "NOUN" || standsAlone(pieces, i))) ||
-      ALIKE.some((kinds) => kinds.has(best) && kinds.has(first)) ||
+      (ALIKE.some((kinds) => kinds.has(best) && kinds.has(first)) &&
+        !toldApart(s, piece.key, best, first)) ||
       score(best) - score(first) < LEAD
       ? first
       : best;
   };
   // Every occurrence must agree, when the click is ambiguous.
   const kind = winner(at[0]!);
+  if (kind === first && host === undefined) {
+    return infinitiveFirst(pieces, at, lookupKey(s.word), sorted, own);
+  }
   if (kind === first || at.some((i) => winner(i) !== kind)) return own;
 
   const isKind = (i: number) => kindOf(own.entries[i]!.pos) === kind;

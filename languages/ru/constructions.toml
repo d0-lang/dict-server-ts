@@ -330,6 +330,8 @@ examples = [
 id = "care"
 slot = "dat"
 words = ["всё равно"]
+# ему не всё равно: "he does care".
+notBetween = ["не"]
 # я тебе всё равно позвоню: "I'll call you anyway".
 notBeforeVerb = true
 glosses = ["I don't care", "you don't care", "he doesn't care", "she doesn't care", "we don't care", "you don't care", "they don't care"]
@@ -391,3 +393,119 @@ examples = [
   { text = "Нам ничего не оставалось, как согласиться.", translation = "We had no choice but to agree." },
   { text = "Ему ничего не оставалось, кроме как ждать.", translation = "He had no choice but to wait." },
 ]
+
+# Patterns: words that mean something only together, wherever they stand in the
+# clause. The tagger says which word is a verb.
+
+[[pattern]]
+headword = "друг друга"
+pattern = ["друг друга|другу|другом|друге", "друг (ADP) друга|другу|другом|друге"]
+glosses = ["each other, one another: they love each other (они любят друг друга), with each other (друг с другом)"]
+
+[[pattern]]
+headword = "пока … не"
+pattern = ["пока …!ещё не [VERB]", "пока не поздно"]
+glosses = ["until, before: wait until he comes (подожди, пока он не придёт), before it's too late (пока не поздно)"]
+
+[[pattern]]
+headword = "стать + verb"
+pattern = ["стал|стала|стало|стали|станет|стану|станешь|станем|станете|станут [VERB:Inf|AUX:Inf]"]
+glosses = ["start doing: she started to cry (она стала плакать)", "with не, won't: I won't argue (я не стану спорить)"]
+
+[[pattern]]
+headword = "хотел бы"
+pattern = ["хотел|хотела|хотело|хотели|хотелось бы", "бы … хотел|хотела|хотело|хотели|хотелось"]
+glosses = ["would like: I'd like to ask (я хотел бы спросить)"]
+
+[[pattern]]
+headword = "мог бы"
+pattern = ["мог|могла|могло|могли бы", "бы … мог|могла|могло|могли"]
+glosses = ["could: could you help? (не могли бы вы помочь?), it could be worse (могло бы быть хуже)"]
+
+[[pattern]]
+headword = "должен был + verb"
+pattern = ["должен|должна|должно|должны был|была|было|были … [VERB:Inf|AUX:Inf]"]
+glosses = ["had to, was supposed to: he was supposed to call (он должен был позвонить)"]
+
+[[pattern]]
+headword = "надо было + verb"
+pattern = ["надо|нужно было … [VERB:Inf|AUX:Inf]"]
+glosses = ["should have, needed to: I should have called (надо было позвонить)"]
+
+[[pattern]]
+headword = "следует + verb"
+pattern = ["следует|следовало … [VERB:Inf|AUX:Inf]"]
+glosses = ["should, ought to: you should rest (вам следует отдохнуть), you shouldn't go there (не следует туда ходить)"]
+
+[[pattern]]
+headword = "сколько стоит"
+pattern = ["[сколько] … стоит|стоят|стоил|стоила|стоило|стоили", "стоит|стоят|стоил|стоила|стоило|стоили [NUM]"]
+glosses = ["cost: how much is the ticket? (сколько стоит билет?), it costs five roubles (стоит пять рублей)"]
+
+[[pattern]]
+headword = "не стоит + verb"
+pattern = ["не стоит|стоило … [VERB:Inf|AUX:Inf]"]
+glosses = ["shouldn't, it isn't worth it: don't worry about it (не стоит волноваться)"]
+
+[[pattern]]
+headword = "стоит + verb"
+pattern = ["стоит|стоило … [VERB:Inf|AUX:Inf]"]
+glosses = ["should, it's worth doing: it's worth a try (стоит попробовать)"]
+
+[[pattern]]
+headword = "… бы … ни"
+pattern = ["кто|что|кого|чего|чем|как|где|куда|когда|сколько|какой|какая|какое|какие бы … ни [VERB|AUX]"]
+glosses = ["whatever, whoever, however, no matter what: whatever happens (что бы ни случилось), however hard I try (как бы я ни старался)"]
+
+[[pattern]]
+headword = "похож на"
+pattern = ["похож|похожа|похоже|похожи … на"]
+glosses = ["look like, be like: she looks like her mother (она похожа на маму)"]
+
+[[pattern]]
+headword = "чтобы + verb"
+pattern = ["чтобы … [VERB:Inf|AUX:Inf]"]
+glosses = ["to, in order to: I came to help (я пришёл, чтобы помочь), so as not to be late (чтобы не опоздать)"]
+
+[[pattern]]
+headword = "всего + amount"
+pattern = ["всего [NUM]", "всего один|одна|одно|одну|пара|пару|несколько|полчаса|час|около", "всего в|на|за|через … [NUM]", "всего в миле|километре|метре|шаге|часе|минуте|нескольких|паре"]
+glosses = ["only, just: only five minutes (всего пять минут)"]
+
+[[pattern]]
+headword = "быстрее всего"
+pattern = ["быстрее|легче|проще|труднее|сложнее|удобнее|важнее|интереснее|сильнее|хуже|ближе|дешевле|выгоднее|реже|раньше|дольше всего"]
+glosses = ["-est, most … of all: it's fastest by train (быстрее всего на поезде)"]
+
+[[pattern]]
+headword = "в + day or time"
+pattern = [
+  "в [понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье|полдень|полночь|час]",
+  "во [вторник]",
+  "в … [NUM] … [час|часа|часов]",
+  "в [этот|тот] [день|вечер|раз|момент|час]",
+  "в [следующий|прошлый|первый|последний] [день|вечер|раз|понедельник|вторник|четверг]",
+  "в [следующую|прошлую] [среду|пятницу|субботу]",
+]
+glosses = ["on, at, said of time: on Friday (в пятницу), at five o'clock (в пять часов)"]
+
+[[pattern]]
+headword = "на + length of time"
+pattern = [
+  "на [час|часок|минуту|минутку|минуточку|секунду|секундочку|неделю|месяц|год|ночь]",
+  "на [NUM] [час|часа|часов|минуты|минут|дня|дней|недели|недель|месяца|месяцев|года|лет]",
+]
+glosses = ["for, by, a length of time: for a week (на неделю), a year older (на год старше)"]
+
+[[pattern]]
+headword = "за + length of time"
+pattern = [
+  "за [час|минуту|неделю|месяц|год|ночь|секунду]",
+  "за [NUM] [час|часа|часов|минуты|минут|дня|дней|недели|недель|месяца|месяцев|года|лет]",
+]
+glosses = ["in, how long it takes: he read it in an hour (он прочитал её за час)"]
+
+[[pattern]]
+headword = "чем …, тем …"
+pattern = ["тем больше|меньше|лучше|хуже|быстрее|скорее|раньше|позже|дольше|сильнее|выше|ниже|ближе|дальше|легче|проще|труднее|сложнее|тяжелее|интереснее|дороже|дешевле|чаще|реже|вероятнее|приятнее"]
+glosses = ["the more …, the more …: the more, the better (чем больше, тем лучше)"]

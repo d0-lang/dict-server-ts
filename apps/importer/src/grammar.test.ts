@@ -118,6 +118,22 @@ describe("parseGrammarFile", () => {
     );
   });
 
+  it("takes a preposition twice where each line has other cases", () => {
+    const lines = parseGrammarFile(
+      "в\tADP\tin\t+prep\nв\tADP\tto\t+acc",
+      "t.tsv",
+    );
+    assert.deepStrictEqual(
+      lines.map(({ senses }) => senses),
+      [["in"], ["to"]],
+    );
+    assert.throws(
+      () =>
+        parseGrammarFile("в\tADP\tin\t+prep, +acc\nв\tADP\tto\t+acc", "t.tsv"),
+      /listed twice/,
+    );
+  });
+
   it("rejects bad lines with their position", () => {
     assert.throws(() => parseGrammarFile("im ADP in the", "t.tsv"), /t\.tsv:1/);
     assert.throws(() => parseGrammarFile("im\tPREP\tin", "t.tsv"), /PREP/);

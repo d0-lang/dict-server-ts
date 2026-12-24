@@ -38,6 +38,20 @@ maxGap = 2
 # A word that may stand before an abbreviation as part of it (`и т. д.`,
 # `и т. п.`).
 abbreviationLeads = ["и"]
+# In a sentence these mostly mean what their words say (`я не думаю, что ...`,
+# `всё это не так`), and Wiktionary has them for something else ("I don't
+# think so", "wrong"), so they show only where the clause ends after them.
+clausePhrases = [
+  "что́ э́то", "что это", "ка́к э̀то", "не дума́ю", "не та́к", "и та́к", "ну что ж",
+  "бу́дет дождь", "ты жена́т", "вы жена́ты", "что тако́е", "как мо́жно",
+  "что с тобо́й", "что с ва́ми", "что с ним", "что с ней",
+]
+# Mostly what the words say, with a rarer meaning: `удар в лицо`, not "by sight".
+phrasesAfterWord = ["в лицо", "не кури́ть", "ма́ло ли"]
+# The word's part of speech in its sentence, by a tagger (`bun run
+# train:tagger --lang ru`): `это трудно` is "it's hard", not "with
+# difficulty", and `я смог` is `смочь`, not "smog".
+partOfSpeech = true
 
 [compounds]
 # Not `и`: it joins only numbers (`пяти|этажный`, a plain join of the
@@ -54,20 +68,56 @@ adjectiveEndings = [
 ]
 
 [formGrammar]
-# Case and number on a noun's forms, shown as labels (`dat sg`), and the case
+# Case and number on a noun's forms, shown as labels (`dat sg`, `gen plural`; `pl`
+# is a noun with no singular), and the case
 # a card's slot takes. Pronouns and prepositions get theirs from grammar.tsv.
 # Locative and partitive are the second forms some nouns have (`в лесу́`,
 # `ча́ю`).
 cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "acc", instrumental = "ins", prepositional = "prep", locative = "loc", partitive = "part" }
-numbers = { singular = "sg", plural = "pl" }
+numbers = { singular = "sg", plural = "plural" }
 # Without a preposition before it, `Анне` (dat sg, prep sg) is a dative.
 onlyAfterPreposition = ["prepositional", "locative"]
 
-# A past-tense verb form is labelled (`сде́лал` is `past` of `сде́лать`).
-# Present and future aren't labelled: a perfective verb's present forms
-# speak of the future (`сде́лаю` "I will do"), which its `pf` label explains.
-# Participles are tagged past too, and have their own entries.
+# A verb's form says who does it and when, and Russian often leaves the
+# pronoun out (`возьму`, "I will take"): a reader who doesn't know the endings
+# takes a bare "to take" for a past or a command. Named as grammars do. The past
+# has no person: its ending shows the gender.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { past = "past" }
+joined = true
+onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
+skip = ["imperative", "participle"]
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
+
+# A few imperatives are spelled as another form (`пошли`, "they went").
+[[formGrammar.tagged]]
+pos = ["verb"]
+partly = "or "
+tags = { imperative = "command" }
+
+# A perfective verb's present forms speak of the future (`сде́лаю` "I will
+# do"), and its table says so. Participles are tagged past too, and have their
+# own entries. The infinitive is labelled as well: beside forms that say who
+# does it, a bare `лгать` read as "they lie".
+[[formGrammar.tagged]]
+pos = ["verb"]
+lemma = "infinitive"
+tags = { past = "past", future = "future" }
 skip = ["participle"]
+
+# `построен` "built", `читая` "while reading": a bare "to build" doesn't say so.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { "adverbial participle" = "gerund", "participle passive" = "passive participle", "active participle" = "active participle" }
+
+# A verb in -ся whose page only says "passive of" its verb: `предлагается`,
+# "is offered".
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { passive = "passive" }
+skip = ["participle"]
+
+[pairs.en]
+# A short example with its English: easier than a definition for a reader whose
+# own language isn't English.
+examples = true

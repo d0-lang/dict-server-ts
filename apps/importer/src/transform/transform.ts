@@ -10,7 +10,7 @@ import { lineReading, pickPronunciations } from "./readings.ts";
 import { pronounForms } from "./reflexive.ts";
 import { noSkips, sortSenses } from "./senses.ts";
 import { spelledWords } from "./spelled.ts";
-import type { ImportEntry, TransformResult } from "./types.ts";
+import type { FormOfLink, ImportEntry, TransformResult } from "./types.ts";
 
 /**
  * Nothing from this line but, for a soft redirect, its targets: a page about
@@ -139,10 +139,23 @@ const transformWord = (
   ) {
     // No entry here, so this word's table belongs to the word it points at.
     const targets = new Map(dedupeLinks(formOf).map((l) => [l.lemma, l]));
+    // A form is what the word is, and what the table says of it: Russian
+    // `предлагается` is `passive` and `3rd person` of `предлагать`.
+    const withTable = (link: FormOfLink, form: string): FormOfLink => {
+      const readings = [
+        ...read.tagged.flatMap((one) =>
+          one.form === form ? [one.reading] : [],
+        ),
+        ...(link.reading === undefined ? [] : [link.reading]),
+      ];
+      return readings.length === 0
+        ? { ...link, form }
+        : { ...link, form, reading: [...new Set(readings)].join(", ") };
+    };
     const tableLinks = read.forms.flatMap((form) =>
       [...targets.values()]
         .filter((link) => link.lemma !== form)
-        .map((link) => ({ ...link, form })),
+        .map((link) => withTable(link, form)),
     );
     const sounds = pickPronunciations(
       rules,
@@ -165,7 +178,12 @@ const transformWord = (
         ? { historicalEntry }
         : {}),
       ...withOutOfUse,
-      formOf: dedupeLinks([...formOf, ...tableLinks]),
+      formOf: dedupeLinks([
+        ...formOf.map((link) =>
+          link.form === lemmaKey ? withTable(link, lemmaKey) : link,
+        ),
+        ...tableLinks,
+      ]),
       ...common,
       // A page of no meaning that points elsewhere, as a soft redirect does,
       // though its line has a part of speech (Chinese `说`, a `character`

@@ -122,13 +122,19 @@ const formLabelsOf = (
     .all()
     .map(({ grammar }) => parseReadings(grammar, numbers));
   // What prepositions take, and with the genitive too where they take the
-  // accusative (after a number, `на 5 людей`). Per row: `takes` in
-  // `prepositionCase.ts` joins every row of the word, which is the same while
-  // no preposition has two rows that take cases (none in ru, uk, pl).
+  // accusative (after a number, `на 5 людей`). All rows of a word together,
+  // as in `prepositionCase.ts`: Russian `в` has a line for each case.
   const { genitive, accusative } = settings.cases;
+  const prepositions = db.$client
+    .query<{ grammar: string }, []>(
+      `SELECT DISTINCT group_concat(grammar, ', ') AS grammar
+       FROM forms WHERE grammar LIKE '%+%' GROUP BY form`,
+    )
+    .all()
+    .map(({ grammar }) => parseReadings(grammar, numbers));
   const taken = [
     ...new Map(
-      grammars.flatMap((readings) => {
+      prepositions.flatMap((readings) => {
         const set = [
           ...new Set(
             readings.flatMap((r) => (r.takes === undefined ? [] : [r.takes])),

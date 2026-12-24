@@ -137,3 +137,86 @@ export const narrowedByPreposition = (
     ),
   };
 };
+
+/** Most words looked at for the noun after a preposition. */
+const MAX_AFTER = MAX_BETWEEN + 2;
+
+/**
+ * The cases the noun after the preposition at `at` can be in: the first word
+ * after it that has a case, past adjectives, determiners and numbers (`в
+ * большом старом доме`: prepositional). After a number that decides the
+ * noun's case (`в 5 часов`), the preposition takes the accusative. Undefined
+ * where the words say none (`в Бостоне`, a name the dictionary lacks).
+ */
+const casesAfter = (
+  db: DictionaryDb,
+  language: Language,
+  numbers: ReadonlySet<string>,
+  tokens: ReadonlyArray<Token>,
+  at: number,
+): ReadonlySet<string> | undefined => {
+  const { genitive, accusative } = language.formGrammar!.cases;
+  let counted = false;
+  for (let i = at + 1; i <= at + MAX_AFTER && i < tokens.length; i++) {
+    if (tokens[i]!.breakBefore) return undefined;
+    const { key } = tokens[i]!;
+    if (DIGITS.test(key)) {
+      counted ||= decidesCase(key);
+      continue;
+    }
+    const rows = formRows(db, key);
+    const cases = new Set(
+      rows.flatMap((row) =>
+        parseReadings(row.grammar, numbers).flatMap((r) =>
+          r.case === undefined ? [] : [r.case],
+        ),
+      ),
+    );
+    const between = rows[0] !== undefined && BETWEEN.has(rows[0].pos);
+    if (cases.size > 0 && !between) {
+      return counted && accusative !== undefined && cases.has(genitive ?? "")
+        ? new Set([accusative])
+        : cases;
+    }
+    if (!between) return undefined;
+    counted ||= rows[0]!.pos === "NUM";
+  }
+  return undefined;
+};
+
+/**
+ * A preposition with a line for each case it takes (`в` + prepositional "in",
+ * + accusative "to") opens on the one its noun is in: `в школе`, `в школу`.
+ * The noun may be in a case of both (`в степь`, spelled as the nominative
+ * too): then, and where nothing says the case, the lines keep their order.
+ */
+export const orderedByCaseAfter = (
+  db: DictionaryDb,
+  language: Language,
+  tokens: ReadonlyArray<Token>,
+  clicked: ReadonlyArray<number>,
+  result: LookupResult,
+): LookupResult => {
+  if (language.formGrammar === undefined || clicked.length !== 1) {
+    return result;
+  }
+  const numbers = new Set(Object.values(language.formGrammar.numbers));
+  const taken = result.entries.map((entry) =>
+    entry.pos === "ADP"
+      ? parseReadings(entry.formGrammar, numbers).flatMap((r) =>
+          r.takes === undefined ? [] : [r.takes],
+        )
+      : [],
+  );
+  const lines = taken.flatMap((cases, i) => (cases.length > 0 ? [i] : []));
+  if (lines.length < 2 || result.segments !== undefined) return result;
+  const cases = casesAfter(db, language, numbers, tokens, clicked[0]!);
+  if (cases === undefined) return result;
+  const fits = (i: number) => taken[i]!.some((kase) => cases.has(kase));
+  const order = [...lines.filter(fits), ...lines.filter((i) => !fits(i))];
+  const entries = [...result.entries];
+  lines.forEach((position, k) => {
+    entries[position] = result.entries[order[k]!]!;
+  });
+  return { ...result, entries };
+};

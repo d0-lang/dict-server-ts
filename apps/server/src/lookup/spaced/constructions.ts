@@ -601,6 +601,7 @@ const after = (
       continue;
     }
     if (!between.has(keys[at]!) || ++gap > file.maxBetween) return undefined;
+    if (card.notBetween?.includes(keys[at]!)) return undefined;
   }
   return undefined;
 };

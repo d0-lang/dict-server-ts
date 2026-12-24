@@ -1,0 +1,724 @@
+# The sense a word opens on where Wiktionary's first one, often the oldest or
+# the literal one, isn't what a reader of Russian meets. One line per word: word <TAB>
+# part of speech <TAB> how the sense starts on Wiktionary. The others keep
+# their order after it. From the 4000 commonest words with several senses
+# (2026-12-24). A word with a `+` line in grammar.tsv has no line here.
+# See apps/importer/src/firstSenses.ts.
+ава́рия	NOUN	accident, crash, wreck, emergency (situation cau
+автома́т	NOUN	submachine gun, assault rifle
+аккура́тно	ADV	carefully, cautiously, prudently
+аккура́тный	ADJ	tidy, neat
+активи́ровать	VERB	to activate (to put a device, mechanism or syste
+а́кция	NOUN	promotion, campaign; special offer
+амби́ция	NOUN	ambition
+апельси́н	NOUN	orange (fruit)
+а́томный	ADJ	nuclear
+аудито́рия	NOUN	audience
+бак	NOUN	tank, cistern, can, bin (a large vessel for stor
+балл	NOUN	mark, grade, score
+барда́к	NOUN	disorder, jumble, clutter, mess
+безу́мно	ADV	terribly, dreadfully, extremely
+бе́шенство	NOUN	madness, fury, rage
+блестя́щий	ADJ	brilliant
+блю́до	NOUN	dish, course
+бое́ц	NOUN	fighter, soldier
+бой	NOUN	battle, combat, engagement
+боксёр	NOUN	boxer (boxing-ring fighter)
+болта́ть	VERB	to babble, to talk needlessly or endlessly
+бред	NOUN	nonsense, baloney
+бу́дка	NOUN	booth, cabin, kiosk, box (very small building)
+бу́рный	ADJ	intensive, strong, loud, vivid
+в поря́дке	ADV	all right
+валя́ться	VERB	to lie about (idly or as a result of being sick;
+вариа́нт	NOUN	option
+везти́	VERB	to be lucky, to have luck, to work out for, to s
+вели́кий	ADJ	great, outstanding
+ве́риться	VERB	to believe
+ве́рный	ADJ	true, right, correct
+взбеси́ться	VERB	to rage, to be furious, to get/fly into a rage,
+взя́ться	VERB	to set about; to undertake
+ви́нный	ADJ	wine
+вклад	NOUN	contribution (something given or offered that ad
+вкла́дывать	VERB	to invest, to deposit
+вли́пнуть	VERB	to get caught (in), to get (into)
+вложи́ть	VERB	to invest, to deposit
+вля́паться	VERB	to get into trouble
+внести́	VERB	to enter, to include, to insert
+вноси́ть	VERB	to pay in, to deposit
+водитель	NOUN	driver, operator (of an automobile or other land
+вождь	NOUN	leader (inspiring or commanding a movement)
+возмо́жность	NOUN	possibility
+волне́ние	NOUN	excitement, tizzy
+во́льный	ADJ	free, available, at liberty
+вон	ADV	off, out (away), outside, away
+восхища́ться	VERB	to admire
+впасть	VERB	to fall (into), to lapse (into), to sink (into)
+вре́зать	VERB	to hit, to paste it, to give a smack
+вскры́тие	NOUN	autopsy, dissection (a dissection performed on a
+всплыть	VERB	to appear, to pop up, to emerge
+встреча́ться	VERB	to see each other, to meet, to date
+вступа́ть	VERB	to join (to become a member of)
+вступи́ть	VERB	to join, to enlist
+втяну́ть	VERB	to draw (into), to get involved (in)
+въе́хать	VERB	to move into (e.g. a new house)
+вы́вод	NOUN	conclusion, takeaway, inference, deduction
+вы́даться	VERB	to stand out
+выдвига́ть	VERB	to put forward, to advance
+вы́двинуть	VERB	to put forward, to advance
+вызыва́ть	VERB	to arouse, to cause, to stimulate, to evoke, to
+вы́купить	VERB	to ransom, to buy out
+выпива́ть	VERB	to drink, to hit the bottle
+вы́писать	VERB	to write, to write out, to write down
+выпускно́й	ADJ	graduation
+выраже́ние	NOUN	phrase, sentence
+вы́резать	VERB	to cut out, to excise
+выреза́ть	VERB	to cut out, to excise
+вы́следить	VERB	to track down
+вы́спаться	VERB	to get some sleep, to get a good night's sleep,
+вы́ставка	NOUN	exposition, display
+выступа́ть	VERB	to speak in public, to perform on stage
+вы́ход	NOUN	exit, way out
+выходно́й	ADJ	holiday, day off; festive
+выходно́й	NOUN	weekend
+выходны́е	NOUN	weekend (break in the working week)
+вы́явить	VERB	to discover, to uncover, to bring to light, to i
+гад	NOUN	creep, repulsive person, vile creature, scoundre
+гада́ть	VERB	to conjecture, to guess, to surmise, to figure o
+газиро́вка	NOUN	sparkling water, soda water, carbonated water
+глазо́к	NOUN	eyehole, peephole, spyhole, or optical device fo
+глу́пость	NOUN	something stupid
+гоня́ть	VERB	to chase, to pursue
+господи́н	NOUN	mister, Mr., sir (polite, formal term of address
+госпожа́	NOUN	madam, ma'am, Mrs., Miss (polite, formal term of
+госуда́рственный	ADJ	national
+грань	NOUN	border, verge, brink, edge
+гра́фик	NOUN	schedule, time-table, program (a list of planned
+гриб	NOUN	mushroom
+грош	NOUN	penny, cent, farthing, small amount of money, pe
+гу́бка	NOUN	sponge
+дава́ться	VERB	to come easily
+дели́ться	VERB	to share (perfective: подели́ться (podelítʹsja))
+демонстра́ция	NOUN	demonstration (march, protest)
+детекти́в	NOUN	detective story (book or film), whodunit
+деть	VERB	to leave, to mislay
+де́ться	VERB	to hide, to escape, to get away
+дешёвый	ADJ	cheap, inexpensive, low (of a price)
+джерси́	NOUN	jersey (type of fabric)
+до́брый	ADJ	benevolent, kind, kindly, good-hearted, kindhear
+добы́ча	NOUN	booty, spoil, plunder (plunder taken from an ene
+дово́льно	ADV	quite, rather, pretty, fairly
+допуска́ть	VERB	to accept, to permit, to allow, to tolerate
+допусти́ть	VERB	to permit, to allow, to tolerate
+доро́жка	NOUN	alley, walkway, footpath, lane, track, trail
+доска́	NOUN	blackboard, chalkboard, whiteboard
+достава́ть	VERB	to get, to procure, to obtain; especially about
+доста́ть	VERB	to get, to procure, to obtain; especially about
+досто́инство	NOUN	dignity, self-respect
+дурно́й	ADJ	bad
+душе́вный	ADJ	sincere, heartful
+дья́вольский	ADJ	diabolical, fiendish, devilish
+ебучий	ADJ	fucking (used as an emphasiser)
+едини́ца	NOUN	unit
+жа́лкий	ADJ	miserable, pitiful, wretched
+жва́чка	NOUN	chewing-gum
+же́ртва	NOUN	victim
+же́ртвовать	VERB	to sacrifice, to give, to offer
+жесто́кость	NOUN	cruelty
+жи́дкость	NOUN	liquid, fluid (substance)
+забива́ть	VERB	to score (a goal)
+забро́сить	VERB	to give up, to drop
+завести́сь	VERB	to be wound up (of a mechanism or clock); to sta
+заводи́ться	VERB	to get worked up, to be turned on
+загрузи́ть	VERB	to boot, to load, to download
+зад	NOUN	bottom, buttocks, nates, posterior, seat
+задава́ть	VERB	to ask (a question)
+зада́ть	VERB	to ask (a question)
+зада́ча	NOUN	task, problem
+заде́йствовать	VERB	to bring into play, to set in motion
+заде́рживаться	VERB	to be late, to be delayed
+заде́ржка	NOUN	delay, retardation
+задолжа́ть	VERB	to become indebted to, to owe
+заключа́ться	VERB	to consist, to be, to lie
+закры́ть	VERB	to close, to shut
+залеза́ть	VERB	to get into, to scramble
+зали́в	NOUN	bay
+зали́ть	VERB	to fill up (with liquid)
+зало́г	NOUN	pledge, deposit, security, bail
+замести́тель	NOUN	deputy, assistant, vice-
+замеча́тельно	ADJ	it is wonderful
+занима́ть	VERB	to occupy, to take up
+занима́ться	VERB	to be occupied with, to engage in
+заня́ть	VERB	to occupy, to take up
+заня́ться	VERB	to be occupied with, to engage in
+заодно́	ADV	simultaneously, at the same time, on one's way,
+запо́лнить	VERB	to fill in, to fill out (a form or a document)
+запра́вка	NOUN	gas station, petrol station
+заправля́ть	VERB	to fill
+запро́с	NOUN	request, demand
+запуска́ть	VERB	to launch; to start (operation or manufacturing
+запусти́ть	VERB	to launch; to start (operation or manufacturing
+запу́тать	VERB	to tangle, to confuse, to complicate, to muddle
+запу́таться	VERB	to be misled, to get confused, to get mixed up
+заряди́ть	VERB	to charge (a battery, accumulator, etc.)
+засе́чь	VERB	to spot, to trace, to nail, to catch in the act
+заскочи́ть	VERB	to drop in, to stop by
+засту́кать	VERB	to catch someone doing something illegal or disa
+засыпа́ть	VERB	to fall asleep, to drop off to sleep
+заткну́ться	VERB	to shut up (stop talking)
+затяну́ть	VERB	to procrastinate, to delay, to drag out
+захвати́ть	VERB	to seize, to capture, to occupy, to usurp
+захва́тывать	VERB	to seize, to capture, to occupy, to usurp
+зацепи́ть	VERB	to catch (accidentally)
+злой	ADJ	angry, enraged, "mad"
+знамени́тость	NOUN	celebrity, star (person)
+зна́чить	VERB	to mean, to be of importance, to matter
+значо́к	NOUN	badge (distinctive mark)
+золото́й	ADJ	gold, golden (color)
+и́з-за	ADP	because of
+изве́стный	ADJ	well-known, renowned, famous
+ина́че	ADV	otherwise, else, or else
+исключи́тельно	ADV	solely, only
+исключи́ть	VERB	to expel
+испари́ться	VERB	to disappear, to vanish into thin air
+исполни́тель	NOUN	doer, performer
+испо́лнить	VERB	to perform, to play
+испыта́ть	VERB	to experience, to undergo, to feel
+испы́тывать	VERB	to experience, to undergo, to feel
+истека́ть	VERB	to elapse, to run out, to expire, to fall due
+исте́чь	VERB	to elapse, to run out, to expire, to fall due
+истори́ческий	ADJ	historical
+исто́рия	NOUN	story
+исто́чник	NOUN	source
+кадр	NOUN	scene, shot (from a movie)
+каса́ться	VERB	to concern, to have to do with
+кати́ть	VERB	to drive (quickly)
+кварта́л	NOUN	city block
+кише́ть	VERB	to swarm, to pullulate
+кла́ссный	ADJ	awesome, super, top-class, cool, neat, nifty
+кли́чка	NOUN	nickname, alias
+клуб	NOUN	club (association of members)
+колеба́ться	VERB	to hesitate, to waver
+коло́ния	NOUN	corrective colony, penal colony, detention centr
+кома́нда	NOUN	team, crew, party
+кома́ндный	ADJ	team
+кома́ндовать	VERB	to command, to give orders to
+коми́ссия	NOUN	commission, committee
+кон	NOUN	game, round
+ко́нченый	ADJ	finished, done, done for, gone, hopeless, washed
+ко́рпус	NOUN	building (in a group of similar buildings belong
+косну́ться	VERB	to concern, to have to do with
+кошма́рный	ADJ	dreadful
+кран	NOUN	faucet, tap, spigot
+кра́ткий	ADJ	short
+кре́пость	NOUN	stronghold, fortress, citadel, bastion, presidio
+крестья́нин	NOUN	peasant
+кро́на	NOUN	crown, koruna, krona, krone, kroon, króna
+кружо́к	NOUN	circle, study group, interest group
+кру́пный	ADJ	big, massive; numerous; large-scale
+кру́то	ADV	cool, smart, awesome
+круто́й	ADJ	cool, excellent
+круше́ние	NOUN	accident, crash, wreck
+кры́са	NOUN	rat
+ку́бик	NOUN	cube
+куда́-нибудь	ADV	anywhere to
+купа́ться	VERB	to swim (to immerse oneself, or part of the body
+ку́рица	NOUN	chicken (flesh of a chicken used as food)
+куро́к	NOUN	trigger (a finger-operated lever used to fire a
+ку́ча	NOUN	a lot (a large amount)
+ла́мпочка	NOUN	light bulb
+легко́	ADV	easily, slightly
+ле́нта	NOUN	tape (adhesive, recording, measuring, etc.)
+ли́чность	NOUN	person, individual
+ли́шний	ADJ	excess, unnecessary, superfluous, redundant, too
+лёгкий	ADJ	easy, facile, slight
+ма́лость	NOUN	tiny bit, a little bit; somewhat (also used as a
+манипули́ровать	VERB	to manipulate, to control psychologically
+марионе́тка	NOUN	dummy, puppet, stooge
+ма́рка	NOUN	brand, make
+масшта́б	NOUN	scope
+мат	NOUN	foul language; language that includes obscene wo
+мате́рия	NOUN	fabric, material, cloth
+ма́тка	NOUN	uterus, womb
+ме́лкий	ADJ	small, tiny, little, minute
+меня́ть	VERB	to modify, to change, to transform, to alter (to
+ме́ра	NOUN	measure, step, action
+ме́рзость	NOUN	abomination, nasty thing
+мероприя́тие	NOUN	event
+мечта́	NOUN	dream (act or habit of imagining something, usua
+меша́ть	VERB	to hinder, to impede, to prevent, to interfere w
+ми́лость	NOUN	(good) favour/favor (acceptance or trust by some
+ми́лый	NOUN	dear, darling
+ми́нус	NOUN	disadvantage, defect, shortcoming
+ми́рный	ADJ	peaceful
+мно́гий	ADJ	many
+моли́ть	VERB	to pray, to beg
+мо́стик	NOUN	(captain's) bridge
+моти́в	NOUN	motive, cause, reason (that which incites to act
+мра́чный	ADJ	gloomy, somber, grim
+му́жественный	ADJ	courageous, brave, gutsy
+набира́ть	VERB	to gather; to pick; to collect; to assemble; to
+набра́ть	VERB	to gather; to pick; to collect; to assemble; to
+наво́дка	NOUN	tipping off, tip-off
+надоеда́ть	VERB	to bother, to pester, to molest, to worry, to an
+надое́сть	VERB	to bother, to pester, to molest, to worry, to an
+наду́ть	VERB	to dupe, to swindle
+называ́ться	VERB	to be called, to be named
+накача́ть	VERB	to inflate
+нанести́	VERB	to inflict (on); to cause (to); to bring
+наноси́ть	VERB	to apply (cream, ointment, make-up, etc.)
+наоборо́т	ADV	vice versa, the other way round, conversely
+напива́ться	VERB	to get drunk
+напи́ток	NOUN	beverage
+напи́ться	VERB	to get drunk
+наплева́ть	VERB	to spit (upon), to not give a damn (about)
+напра́вить	VERB	to refer, to send, to assign, to detach
+напро́тив	ADV	opposite (on the opposite side of something, opp
+напряга́ть	VERB	to stress out
+напряже́ние	NOUN	tension, strain, stress (force)
+напряму́ю	ADV	directly, straight
+напря́чь	VERB	to stress out
+нарко́тик	NOUN	drug, dope
+наро́дный	ADJ	popular, folk, vernacular
+наси́ловать	VERB	to rape, to violate
+настоя́щий	ADJ	true, real, genuine
+наступа́ть	VERB	to come, to begin, to set in
+наступи́ть	VERB	to come, to begin, to set in
+наткну́ться	VERB	to stumble upon, to come across, to encounter by
+находи́ться	VERB	to be located, to be situated (no perfective for
+нача́льство	NOUN	chief, head, boss
+недосто́йный	ADJ	unworthy, disreputable, dishonourable/dishonorab
+незави́симо	ADV	regardless
+ненорма́льный	ADJ	not in one's right mind, crazy
+необходи́мый	ADJ	necessary, required
+непра́вый	ADJ	wrong
+неприя́тность	NOUN	trouble
+не́рвный	ADJ	nervous, easily excitable or provoked
+но́вость	NOUN	news
+но́мер	NOUN	number (various senses)
+норма́льно	ADV	OK, it’s all right
+носи́ть	VERB	to wear (clothes, shoes or makeup)
+ня́ня	NOUN	nanny
+оберну́ться	VERB	to turn one's head, to turn around
+обеспе́чивать	VERB	to assure, to secure, to guarantee, to ensure (t
+обзо́р	NOUN	review, overview, roundup, survey
+обло́мок	NOUN	debris, wreckage, flotsam
+обнажи́ть	VERB	to uncover, to expose
+обнару́жить	VERB	to discover, to find out, to detect, to reveal,
+обнови́ть	VERB	to renew, to update
+оборо́т	NOUN	use, usage, circulation
+о́браз	NOUN	appearance, look, style, image
+образе́ц	NOUN	sample
+образова́ние	NOUN	education
+обрати́ться	VERB	to speak (to); to address; to go to
+обраща́ться	VERB	to address, to apply, to appeal
+обраще́ние	NOUN	address, salutation
+обстано́вка	NOUN	situation, conditions, environment, set-up
+общи́на	NOUN	community
+объяви́ть	VERB	to announce, to proclaim, to declare
+объявле́ние	NOUN	announcement, notice (item placed somewhere for
+объявля́ть	VERB	to announce, to proclaim, to declare
+о́гненный	ADJ	fiery
+одино́кий	NOUN	lonely person
+озабо́ченный	ADJ	anxious, worried (in general)
+окружи́ть	VERB	to surround, to lavish
+оправда́ть	VERB	to acquit, to discharge; to exonerate
+определи́ться	VERB	to make a decision, to find / determine one's po
+опро́с	NOUN	survey, poll, inquiry
+опроси́ть	VERB	to poll, to interrogate
+организа́ция	NOUN	organization
+осмотре́ться	VERB	to look round, to get one's bearings, to see how
+основа́ние	NOUN	grounds, reason, argument
+осо́бо	ADV	especially, particularly
+остано́вка	NOUN	bus stop, stopping place
+осуди́ть	VERB	to convict
+осуществи́ть	VERB	to carry out, to implement
+отвали́ть	VERB	to go away, to piss off; to leave someone alone
+отдава́ть	VERB	to give (away), to hand over, to give up, to giv
+отказа́ться	VERB	to refuse
+отка́зываться	VERB	to refuse
+откла́дывать	VERB	to put off, to delay, to adjourn, to postpone
+отклони́ть	VERB	to decline, to turn down
+открове́нный	ADJ	frank, candid, straightforward
+откры́тие	NOUN	discovery
+откры́тка	NOUN	greeting card, birthday card, etc.
+отли́чный	ADJ	excellent, perfect, first-class, first-rate, pri
+отложи́ть	VERB	to put off, to delay, to adjourn, to postpone
+отмени́ть	VERB	to cancel, to countermand, to disaffirm, to reve
+отменя́ть	VERB	to cancel, to countermand, to disaffirm, to reve
+отме́тить	VERB	to celebrate, to mark by celebration, to commemo
+отме́тка	NOUN	mark, grade
+отмеча́ть	VERB	to celebrate, to mark by celebration, to commemo
+относи́тельно	ADV	concerning, regarding, with respect to, as regar
+отноше́ние	NOUN	relation, regard, respect, consideration
+отобра́ть	VERB	to take away, to strip (of)
+отозва́ть	VERB	to recall, to withdraw, to call back
+отплати́ть	VERB	to pay back, to exact revenge
+отража́ть	VERB	to reflect, to mirror
+офо́рмить	VERB	to register, to legalize, to formalize, to put (
+охвати́ть	VERB	to include, to take in
+оце́нивать	VERB	to evaluate, to estimate
+оцени́ть	VERB	to appreciate (to value highly)
+оце́нка	NOUN	mark, grade (where 5 = A, 1 = F)
+очну́ться	VERB	to come to, to gain consciousness
+па́пка	NOUN	folder (directory or virtual container in a file
+па́риться	VERB	to sweat (an issue), to languish (over), to fuss
+па́рка	NOUN	parka (long jacket)
+парши́вый	ADJ	nasty, rotten, lousy
+переверну́ть	VERB	to overturn, to turn over
+перевести́	VERB	to translate, to interpret
+перево́д	NOUN	translation
+переводи́ть	VERB	to translate, to interpret
+переда́тчик	NOUN	transmitter
+переда́ча	NOUN	broadcast, broadcasting, relaying, telecast, tra
+перее́зд	NOUN	resettlement, removal, moving, leaving (for)
+пережива́ть	VERB	to be upset, to worry
+перезвони́ть	VERB	to call back, to ring back, to call again (on th
+перекры́ть	VERB	to stop up, to block
+перепу́тать	VERB	to confuse, to mix up, to muddle, to reverse
+перере́зать	VERB	to cut
+перереза́ть	VERB	to cut off
+переры́ть	VERB	to rummage
+переса́дка	NOUN	change (of trains, planes), transfer, connection
+переспа́ть	VERB	to sleep (with), to go to bed (with)
+перспекти́ва	NOUN	prospect, outlook, look-out, aspects (expected f
+печа́тать	VERB	to type (to use a typewriter or to enter text or
+пече́нье	NOUN	biscuit; (US): cookie
+пи	NOUN	pi
+пласти́нка	NOUN	record, disc
+плюс	NOUN	plus
+повезти́	VERB	to be lucky, to have luck, to work out for, to s
+пове́рить	VERB	to believe, to trust
+поверну́ть	VERB	to turn (to change direction of one's motion)
+пове́стка	NOUN	subpoena, summons, writ
+по́вод	NOUN	cause, ground, occasion
+повора́чивать	VERB	to turn (to change direction of one's motion)
+пога́ный	ADJ	lousy, nasty, rotten
+погаси́ть	VERB	to turn off (light)
+погрузи́ть	VERB	to immerse, to plunge, to absorb
+погрузи́ться	VERB	to be immersed, to plunged, to absorbed (into a
+подбро́сить	VERB	to give (someone) a lift (in a vehicle)
+подвезти́	VERB	to give a lift (in a vehicle)
+подводи́ть	VERB	to let down, to do a bad turn
+подели́ться	VERB	to share
+подмени́ть	VERB	to step in (for), to stand in (for)
+подобра́ться	VERB	to steal up (to), to approach stealthily
+подорва́ть	VERB	to undermine, to sap
+подписа́ться	VERB	to follow on social media
+подразделе́ние	NOUN	division, subdivision, unit, department
+подста́вить	VERB	to frame, to conspire to incriminate falsely a p
+подстро́ить	VERB	to bring about by secret plotting, to contrive,
+подходи́ть	VERB	to do (for); to suit
+поеди́нок	NOUN	combat, fight, battle
+пойдёмте	VERB	let's go
+показа́ться	VERB	to seem
+поко́йный	ADJ	late, deceased
+поку́пка	NOUN	purchase, package (something bought)
+полага́ть	VERB	to infer, to suppose, to guess, to believe, to t
+полномо́чие	NOUN	authority, power
+положе́ние	NOUN	situation
+попада́ть	VERB	to get (to), to come (upon), to fall (into), to
+попада́ться	VERB	to come across, to chance upon, to meet
+попа́сть	VERB	to get (to), to come (upon), to fall (into), to
+поража́ть	VERB	to amaze, to strike, to stagger, to startle
+порази́ть	VERB	to amaze, to strike, to stagger, to startle
+поря́дочный	ADJ	decent, sizable, considerable
+поса́дка	NOUN	landing
+послужи́ть	VERB	to serve, to act, to work (as), to be
+пост	NOUN	post, office, appointment, position, job
+посчита́ть	VERB	to count
+посы́лка	NOUN	package, parcel
+потерпе́ть	VERB	to suffer, to stand, to tolerate
+потрясти́	VERB	to amaze, to astound, to shock, to astonish
+похо́д	NOUN	trip, walking tour, hike
+пра́здничный	ADJ	festive, festal (having the atmosphere, decorati
+практи́чески	ADV	practically, virtually
+предло́г	NOUN	preposition
+предложи́ть	VERB	to propose, to suggest, to proposition
+предоста́вить	VERB	to give (to), to render (to), to grant (to)
+предоставля́ть	VERB	to give (to), to render (to), to grant (to)
+предста́виться	VERB	to introduce oneself
+представле́ние	NOUN	performance, show
+предстоя́ть	VERB	to have to do something in the future
+прекра́сный	ADJ	fine, splendid, excellent, nice
+препара́т	NOUN	medicine, drug, preparation (a prepared medicina
+препода́ть	VERB	to teach
+прерва́ть	VERB	to interrupt (a conversation, act, etc.)
+прерыва́ть	VERB	to interrupt (a conversation, act, etc.)
+престу́пность	NOUN	crime (general crime)
+при́быль	NOUN	profit, gain, benefit, increment, return, earnin
+приводи́ть	VERB	to result, to lead, to bring
+призва́ть	VERB	to draft, to call out, to call up
+признава́ть	VERB	to acknowledge, to see, to admit, to own
+призна́ние	NOUN	confession, admission, concession
+призна́ть	VERB	to acknowledge, to see, to admit, to own
+призыва́ть	VERB	to call upon (to), to urge (to)
+прикры́ть	VERB	to cover up, to conceal
+приложе́ние	NOUN	application, app
+прислу́шаться	VERB	to listen to, to heed, to pay attention to
+пристава́ть	VERB	to bother, to pester
+приста́ть	VERB	to bother, to pester
+при́ступ	NOUN	fit, attack
+притвори́ться	VERB	to pretend, to feign, to dissemble, to simulate,
+притворя́ться	VERB	to pretend, to feign, to dissemble, to simulate,
+причи́на	NOUN	reason
+прише́лец	NOUN	space alien, extraterrestrial
+про́бка	NOUN	traffic jam
+прова́л	NOUN	failure, flop
+прова́ливать	VERB	to fail
+провали́ть	VERB	to fail
+провали́ться	VERB	to fail, to flunk (on an exam)
+проведе́ние	NOUN	organization, holding (of a meeting, event, acti
+проверну́ть	VERB	to quickly do or arrange
+прогна́ть	VERB	to chase away
+продвиже́ние	NOUN	advance, progress
+проде́лать	VERB	to carry out (a task; work)
+прозвуча́ть	VERB	to be heard (of sound, voice)
+произведе́ние	NOUN	work of art, work (a literary, artistic, or inte
+произвести́	VERB	to produce
+произнести́	VERB	to deliver, to utter
+прокля́тие	NOUN	curse, imprecation, malediction
+прокля́тый	ADJ	damned, damn (used as an expletive)
+пропада́ть	VERB	to disappear, to vanish
+пропа́сть	VERB	to disappear, to vanish
+пропуска́ть	VERB	to miss, to fail to attend, to let slip
+пропусти́ть	VERB	to miss, to skip, to fail to attend, to let slip
+прорва́ться	VERB	to force one's way through, to break through
+проры́в	NOUN	breakthrough, breach
+просвети́ть	VERB	to enlighten, to educate, to illuminate
+прослу́шать	VERB	to listen to from start
+просмотре́ть	VERB	to view, to watch
+просты́ть	VERB	to catch a cold
+проти́вник	NOUN	opponent, antagonist
+протоко́л	NOUN	protocol
+проходи́ть	VERB	to pass, to go by, to elapse, to slip by
+проясни́ть	VERB	to clear up, to clarify (by expressing ideas int
+прямико́м	ADV	directly, straight
+пульт	NOUN	remote control
+пуска́ть	VERB	to let in
+пу́тать	VERB	to mix up (with), to confuse (with)
+разбира́ть	VERB	to analyse, to parse
+разбира́ться	VERB	to understand, to see into, to work with
+раздража́ть	VERB	to annoy, to vex, to get on the nerves of
+размести́ть	VERB	to accommodate, to put up, to house, to quarter,
+разнести́	VERB	(news, rumor etc) to spread around
+разоблачи́ть	VERB	to disclose, to expose, to unmask, to lay bare,
+разобра́ться	VERB	to figure out, to work out
+разойти́сь	VERB	to part, to separate, to break up (of two or thr
+разори́ть	VERB	to ruin, to bring to ruin
+разры́в	NOUN	break, gap
+разу́мный	ADJ	reasonable, sensible
+разыгра́ть	VERB	to play a trick, to play a practical joke, to pu
+разы́грывать	VERB	to play a trick, to play a practical joke, to pu
+рак	NOUN	cancer (disease of uncontrolled cellular prolife
+ра́ма	NOUN	frame (of a photo, picture, etc.)
+раскрыва́ть	VERB	to disclose, to reveal, to discover
+раскры́ть	VERB	to disclose, to reveal, to discover
+расположе́ние	NOUN	situation, location, disposition
+распоряже́ние	NOUN	order, instruction, direction
+расстра́ивать	VERB	to upset, to disrupt, to derange
+расстро́ить	VERB	to upset, to disrupt, to derange
+рассу́док	NOUN	judgment, mind
+рассчи́тывать	VERB	to count / reckon (on); to calculate (on, upon),
+расходи́ться	VERB	to part, to separate, to break up (of two or thr
+рва́ться	VERB	to strive, to long, to be dying to (to do someth
+реда́кция	NOUN	editorial office
+ре́зкий	ADJ	sharp, abrupt (offensive, critical, or acrimonio
+резюме́	NOUN	curriculum vitae, CV, resume
+рекла́ма	NOUN	advertisement, ad, commercial (advertisement in
+реме́нь	NOUN	belt, waist-belt
+ре́плика	NOUN	retort, rejoinder
+реша́ть	VERB	to decide, to resolve, to make up one's mind, to
+реши́ть	VERB	to decide, to resolve, to make up one's mind, to
+решётка	NOUN	bars, grating (of cage, prison etc.)
+род	NOUN	sort, kind, genre, style, branch
+рок	NOUN	rock music
+ро́лик	NOUN	video clip
+роль	NOUN	role, part
+руково́дство	NOUN	leadership (a group of leaders)
+руль	NOUN	steering wheel
+ру́сский	NOUN	a Russian (a citizen or resident of Russia)
+ру́чка	NOUN	pen (writing instrument)
+ры́жий	ADJ	red-haired, red-headed, ginger
+ры́ться	VERB	to rummage (in), to ransack
+ры́царь	NOUN	knight, cavalier, gallant (a brave and chivalrou
+рядово́й	ADJ	ordinary, common, average, routine
+сбега́ть	VERB	to run away, to make off, to flee, to break out
+сбежа́ть	VERB	to run away, to make off, to flee, to break out
+сбли́зиться	VERB	to become good/close friends (with)
+сва́ливать	VERB	to go away, to scram, to beat it, to bolt; to em
+сверну́ть	VERB	to turn, to make a turn
+сво́дный	ADJ	step-
+свя́занный	ADJ	connected
+связа́ть	VERB	to connect, to join
+свя́зывать	VERB	to connect, to join
+сда́ча	NOUN	change (money given back when a customer hands o
+сдержа́ть	VERB	to keep (promise, word)
+сексуа́льный	ADJ	sexy
+се́льский	ADJ	rural, country (relating to less-populated, non-
+серьёзный	ADJ	serious, grave, important
+сет	NOUN	set, combination, collection (for example, of ph
+сеть	NOUN	network, system
+сиде́ние	NOUN	seat
+си́льно	ADV	to a significant degree, very much, hard, badly
+сире́на	NOUN	siren (device)
+ска́зочный	ADJ	fabulous, fantastical, unbelievable
+скака́ть	VERB	to hop, to jump (about)
+скла́дываться	VERB	to consist, to (be) form(ed), to develop, to tur
+сконцентри́роваться	VERB	to concentrate (on), to focus (on)
+скоти́на	NOUN	dolt, boor (m or f)
+сла́дость	NOUN	sweets, sweetmeats, candies
+сле́дующий	ADJ	next
+сложи́ться	VERB	to (be) form(ed), to develop, to turn out, to ta
+сло́жный	ADJ	complicated, intricate
+слома́ться	VERB	to break down (of a device, etc.)
+слух	NOUN	rumor, hearsay, diminutive: слушо́к (slušók)
+сме́на	NOUN	shift
+смотре́ть	VERB	to see, to watch
+смотре́ться	VERB	to be acceptable to the eye, to look (well or ba
+СМС	NOUN	SMS, message, text (a text message sent on a cel
+снима́ться	VERB	to act in a film
+сно́ва	ADV	again
+собира́ться	VERB	to be about to (do something), to be going to (d
+соверше́нно	ADV	absolutely, quite, totally, utterly
+согла́сие	NOUN	agreement
+содержа́ние	NOUN	content, substance
+соединя́ть	VERB	to connect, to put through
+сожале́ть	VERB	to regret, to deplore, to be sorry (that)
+сожра́ть	VERB	to gorge, to scarf down (overeat or eat greedily
+сократи́ть	VERB	to reduce, to cut, to curtail, to retrench
+сокраще́ние	NOUN	reduction, curtailment
+со́лнечный	ADJ	sunny
+сон	NOUN	dream (imaginary events seen in the mind while s
+сообража́ть	VERB	to understand, to grasp, to guess, to figure out
+сорва́ться	VERB	to lose one's temper
+со́товый	ADJ	cell; cellular
+сотру́дник	NOUN	employee, associate
+сою́з	NOUN	alliance
+спеть	VERB	to sing
+специа́льно	ADV	intentionally, on purpose
+сплошно́й	ADJ	sheer, complete, nothing but
+спрос	NOUN	demand (for something)
+сраба́тывать	VERB	to succeed, to work (of an attempt)
+срабо́тать	VERB	to succeed, to work (of an attempt)
+срази́ть	VERB	to strike down, to defeat, to crush
+сра́зу	ADV	at once, right away, straight away
+сра́ный	ADJ	fucking, goddamn
+сре́дний	ADJ	average
+срыв	NOUN	breakdown
+срыва́ть	VERB	to ruin, to destroy, to frustrate, to derange (e
+станови́ться	VERB	to get, to become, to grow
+старина́	NOUN	old man, old boy, old chap, old fellow
+старомо́дный	ADJ	old-fashioned, antiquated
+ста́рший	NOUN	chief, man in charge
+стать	NOUN	trait, character, type
+стать	VERB	to become, to get, to grow
+стащи́ть	VERB	to steal, to filch, to pinch, to swipe
+стесня́ться	VERB	to feel embarrassed
+стира́ть	VERB	to clean, to wash cloth or clothes
+сто́йка	NOUN	counter
+столо́вая	NOUN	canteen, cafeteria, restaurant
+стоя́нка	NOUN	car park, parking, parking lot (for cars)
+сту́дия	NOUN	studio (television or radio studio)
+су́щность	NOUN	essence
+схе́ма	NOUN	diagram, chart, map, schematic, blueprint (gener
+сходи́ть	VERB	to go and come back
+сцена́рий	NOUN	script (text of the dialogue and action for a dr
+счесть	VERB	to consider, to think (to be), to believe
+счита́ть	VERB	to think, to opine, to consider
+счита́ться	VERB	to be considered / reputed (someone), to be, to
+счёт	NOUN	invoice, bill
+съе́хать	VERB	to move (from a place of residence)
+съёмка	NOUN	photo or video shoot, instance of filming
+сыро́й	ADJ	raw, uncooked, unbaked
+сы́тый	ADJ	satisfied, full, sated
+сюже́т	NOUN	plot
+та́йна	NOUN	secret
+та́чка	NOUN	car
+творе́ние	NOUN	creation, work
+теле́жка	NOUN	hand truck, dolly
+тепло́	NOUN	warmth
+те́хника	NOUN	technology, tech
+техни́ческий	ADJ	technical
+то́лстый	ADJ	stout, fat
+торже́ственный	ADJ	ceremonial, solemn
+торча́ть	VERB	to loiter, to stick around, to hang around
+то́чка	NOUN	point
+травми́ровать	VERB	to traumatize (physically or psychologically)
+тра́хать	VERB	to fuck, to bonk, to screw
+тра́хнуть	VERB	to lay, to bang, to screw
+трево́га	NOUN	trouble; anxiety; uneasiness; fluster; discompos
+трево́жить	VERB	to worry, to trouble, to harass
+трево́жный	ADJ	anxious
+тро́нуть	VERB	to move (emotionally)
+трясти́сь	VERB	to tremble, to shiver
+ту́житься	VERB	to exert oneself; to make an effort
+тупо́й	ADJ	dull, stupid
+тур	NOUN	tour
+тя́жесть	NOUN	weight; load; burden
+тяжёлый	ADJ	difficult, hard, tough
+убеди́ться	VERB	to make sure, to make certain
+ублю́док	NOUN	bastard
+убо́рка	NOUN	cleaning, tidying up, doing up
+убо́рная	NOUN	restroom, lavatory
+убра́ть	VERB	to clean up, to tidy, to tidy up
+уве́ренность	NOUN	confidence
+увлече́ние	NOUN	hobby, interest
+увле́чься	VERB	to get carried away (by/with)
+угово́р	NOUN	agreement, compact, understanding
+удава́ться	VERB	to succeed
+уда́ться	VERB	to succeed
+удиви́тельно	ADV	astonishingly, surprisingly
+ужа́сно	ADV	very, awfully, frightfully
+узна́ть	VERB	to learn, to find out, to hear
+уко́л	NOUN	injection, shot
+укры́тие	NOUN	cover, shelter
+у́мница	NOUN	clever boy, good boy, clever girl, good girl
+упако́вка	NOUN	wrapping, wrapper, packing, packaging
+управля́ть	VERB	to control, to manage
+упуска́ть	VERB	to miss, to lose
+упусти́ть	VERB	to miss, to lose
+уро́дливый	ADJ	ugly, hideous (displeasing to the eye; not aesth
+успе́ть	VERB	to manage (to do something), to succeed
+уста́виться	VERB	to stare, to fix one's eyes on, to gaze
+установи́ть	VERB	to establish, to set
+устано́вка	NOUN	plant, installation, device or apparatus
+устоя́ть	VERB	to resist, to withstand, to stand up (against)
+устро́иться	VERB	to get a job somewhere
+устро́йство	NOUN	mechanism, device
+уступи́ть	VERB	to yield
+утверди́ть	VERB	to approve
+утвержде́ние	NOUN	assertion, affirmation, statement (declaration o
+учи́ть	VERB	to learn, to study
+учрежде́ние	NOUN	institution, establishment, office
+физи́ческий	ADJ	physical, bodily
+фи́шка	NOUN	feature, peculiarity
+хвата́ть	VERB	to suffice, to be enough, to be sufficient, to a
+хвати́ть	VERB	to suffice, to be sufficient / enough; to last o
+хране́ние	NOUN	storage, storing
+хрен	NOUN	prick (penis); used as a general curse and inten
+хрено́вый	ADJ	worthless, bad, rotten, lousy, crappy
+хуйня́	NOUN	shit (nonsense, bullshit)
+цепля́ться	VERB	to pick on, to find fault
+части́ца	NOUN	particle
+ча́стый	ADJ	frequent (spaced a short distance apart)
+ча́шка	NOUN	cup
+чек	NOUN	receipt, bill
+черепа́ха	NOUN	turtle
+черта́	NOUN	trait, streak, feature
+черто́вски	ADV	as hell (intensifier)
+чертовщи́на	NOUN	weirdness, craziness, strange thing(s) (somethin
+чи́сто	ADV	purely, merely
+член	NOUN	member, penis
+чу́вство	NOUN	feeling, emotion
+чуде́сно	ADV	wonderfully, wonderful
+чу́ять	VERB	to feel, to sense
+чёртов	ADJ	damn, bloody, fucking
+шерсть	NOUN	wool (hair of an animal used to make clothing)
+шкаф	NOUN	wardrobe, closet
+шту́чка	NOUN	doodah, doodad; widget
+э́кстренный	ADJ	urgent, emergency
+эфи́р	NOUN	air, broadcast
+ю́ноша	NOUN	young man
+явля́ться	VERB	to be [with instrumental ‘something’] (often use
+язы́к	NOUN	language
+ёлка	NOUN	Christmas tree; New Year's tree (in Russia)
