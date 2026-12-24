@@ -184,13 +184,13 @@ const names = (sense: string, target: string): boolean => {
 
 describe("grammar-file links", () => {
   // The extension links a `see` word where the sense names it; a word the
-  // sense doesn't name turns the whole sense into one link.
+  // sense doesn't name, once its examples are out, turns it all into one link.
   it("name every word a sense links to", () => {
     const languages = readdirSync(LANGUAGES_DIR).filter((lang) =>
       existsSync(join(LANGUAGES_DIR, lang, "grammar.tsv")),
     );
     const unnamed = languages.flatMap((lang) =>
-      loadGrammar(lang).flatMap((line) =>
+      withLineExamples(loadGrammar(lang), lang === "en").flatMap((line) =>
         line.senses.flatMap((sense, i) =>
           (line.see?.[i] ?? [])
             .filter((target) => !names(sense, target))
@@ -199,6 +199,28 @@ describe("grammar-file links", () => {
       ),
     );
     assert.deepStrictEqual(unnamed, []);
+  });
+});
+
+describe("grammar-file examples", () => {
+  // Each stands beside the meaning, or the popover shows it in the meaning.
+  it("come out of every sense that ends with one", () => {
+    const languages = readdirSync(LANGUAGES_DIR).filter(
+      (lang) =>
+        lang !== "en" && existsSync(join(LANGUAGES_DIR, lang, "grammar.tsv")),
+    );
+    const left = languages.flatMap((lang) =>
+      withLineExamples(loadGrammar(lang)).flatMap((line) =>
+        line.senses
+          .filter(
+            (sense, i) =>
+              (line.examples?.[i] ?? []).length === 0 &&
+              /: [^()]+ \([^()]+\)/u.test(sense),
+          )
+          .map((sense) => `${lang} ${line.lemma}: ${sense}`),
+      ),
+    );
+    assert.deepStrictEqual(left, []);
   });
 });
 
