@@ -186,6 +186,13 @@ export const isMadeFromGloss = (gloss: string): boolean =>
     gloss,
   );
 
+/**
+ * What another word it is made from, before what it means (`elative degree of
+ * فَضِيل`, then "better; best"): with `meaningsFirst` a sense says it after.
+ */
+export const isDerivationNote = (gloss: string): boolean =>
+  /^(?:elative degree|female equivalent|singulative) of\b/i.test(gloss);
+
 /** Senses that only refer to another word: not copied onto derived words. */
 export const isPointerGloss = (gloss: string): boolean =>
   /^synonym of\b/i.test(gloss);

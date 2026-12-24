@@ -22,15 +22,58 @@ const includes = (words: ReadonlyArray<string>, key: string): boolean =>
 /** What ends a sentence, Arabic too. */
 const SENTENCE_END = /[.!?؟\n]/u;
 
-/** The word at `i` opens a sentence that ends in a question mark. */
-const opensQuestion = (s: Sentence, i: number): boolean => {
-  const token = s.tokens[i]!;
-  if (i > 0 && !token.breakBefore) return false;
-  const end = SENTENCE_END.exec(s.context.slice(token.end))?.[0];
+/** The word at `i` is the first of its sentence. */
+export const opensSentence = (s: Sentence, i: number): boolean => {
+  const before = s.tokens[i - 1];
+  return (
+    before === undefined ||
+    SENTENCE_END.test(s.context.slice(before.end, s.tokens[i]!.start))
+  );
+};
+
+/** The sentence of the word at `i` ends in a question mark. */
+const inQuestion = (s: Sentence, i: number): boolean => {
+  const end = SENTENCE_END.exec(s.context.slice(s.tokens[i]!.end))?.[0];
   return end === "?" || end === "؟";
 };
 
+/** The word at `i` opens a clause, in a sentence that ends in a question mark. */
+const opensQuestion = (s: Sentence, i: number): boolean =>
+  (i === 0 || s.tokens[i]!.breakBefore) && inQuestion(s, i);
+
+/** The word at `i` stands where the rule asks (`stands`). */
+const standsAt = (
+  s: Sentence,
+  stands: NonNullable<Rule["stands"]>,
+  i: number,
+): boolean => {
+  const token = s.tokens[i]!;
+  const next = s.tokens[i + 1];
+  if (stands.opensStatement && opensSentence(s, i) && !inQuestion(s, i)) {
+    return true;
+  }
+  if (stands.endsClause && (next === undefined || next.breakBefore)) {
+    return true;
+  }
+  if (
+    i > 0 &&
+    !token.breakBefore &&
+    includes(stands.after, s.tokens[i - 1]!.key)
+  ) {
+    return true;
+  }
+  if (stands.earlier.length === 0) return false;
+  for (let j = i; !opensSentence(s, j); j--) {
+    if (includes(stands.earlier, s.tokens[j - 1]!.key)) return true;
+  }
+  return false;
+};
+
 const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
+  if (rule.stands !== undefined) {
+    if (!standsAt(s, rule.stands, i)) return false;
+    if (rule.next === undefined && rule.nextWords.length === 0) return true;
+  }
   let at = i + 1;
   const next = () => {
     const token = s.tokens[at];
@@ -70,8 +113,17 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
 };
 
 /**
- * The word's own entries with the one the next word asks for first
- * (`context.nextWord`): `من يعمل` opens on `مَنْ` "who", `من البيت` on `مِنْ`
+ * The headword a rule reads the word at `i` as (`مَنْ` "who"), if one holds:
+ * then it isn't the other word spelled so, which `noVerbAfter` may list.
+ */
+export const readByNextWord = (s: Sentence, i: number): string | undefined =>
+  s.language.context.nextWord.find(
+    (rule) => includes(rule.words, s.tokens[i]!.key) && holdsAt(s, rule, i),
+  )?.opens;
+
+/**
+ * The word's own entries with the one the next word, or where it stands, asks
+ * for first (`context.nextWord`): `من يعمل` opens on `مَنْ` "who", `من البيت` on `مِنْ`
  * "from". The rule's word is the clicked one, or what is left of it without
  * the short words written onto it (`ومن`: `و` and `من`). The next word is
  * looked up alone, so a sentence is read once and in no circle. Every
@@ -92,7 +144,11 @@ export const orderByNextWord = (
       s.clicked.every((i) => holdsAt(s, one, i)),
   );
   if (rule === undefined) return own;
-  const chosen = entries.findIndex((entry) => entry.lemma === rule.opens);
+  const chosen = entries.findIndex(
+    (entry) =>
+      entry.lemma === rule.opens &&
+      (rule.pos === undefined || entry.pos === rule.pos),
+  );
   // Only within its own segment, so that every segment keeps its positions.
   const part = main?.entries ?? entries.map((_, i) => i);
   if (chosen <= 0 || !part.includes(chosen)) return own;

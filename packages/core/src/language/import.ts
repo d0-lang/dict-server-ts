@@ -541,6 +541,23 @@ export const Import = doc(
       ),
       false,
     ),
+    singleItems: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          ending: doc(Schema.String, "What makes one item of the noun: `َة`."),
+          before: doc(
+            strings,
+            "What the ending becomes before others, and in the plural: `ت` (`زجاجتان`), `ات`.",
+          ),
+          article: doc(Schema.String, "The article written on a form."),
+          plural: doc(
+            Schema.String,
+            'The label of a plural: such a form stays with the other noun too (`قردة` "monkeys", and "a female monkey").',
+          ),
+        }),
+        'The noun for one item, made of the noun for many or for the material: Arabic `تُفَّاحَة` "an apple" of `تُفَّاح` "apples". Their tables hold each other\'s forms; where both have an entry, each keeps its own (`زجاجة` is "a bottle", `الزجاج` "the glass").',
+      ),
+    ),
     supplements: orDefault(
       doc(
         Schema.Array(Schema.Literals(SUPPLEMENTS)),

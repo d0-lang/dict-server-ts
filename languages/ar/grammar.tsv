@@ -328,7 +328,7 @@
 مِنْ ثَمَّ	ADV	what follows from it: hence, and so
 عَنْ طَرِيقِ	ADP	the means: by, through (عن طريق البريد, by mail)
 إِلَى جَانِبِ	ADP	next to: beside | in addition to: besides (إلى جانب عمله, besides his work)
-مَا زَالَ/مَا زَالَتْ/مَا زِلْتُ/مَا زَالُوا/مَازَالَ	VERB	it hasn't stopped: still (ما زال نائما, he is still asleep)
+مَا زَالَ/مَا زَالَتْ/مَا زِلْتُ/مَا زِلْنَا/مَا زَالُوا/مَازَالَ/مَازَالَتْ/مَازِلْتُ/مَازِلْنَا/مَازَالُوا	VERB	it hasn't stopped: still (ما زال نائما, he is still asleep)
 لَا يَزَالُ/لَا تَزَالُ/لَا أَزَالُ/لَا يَزَالُونَ	VERB	it hasn't stopped: still (لا يزال نائما, he is still asleep)
 أَصْبَحَ	VERB+	to become (أصبح طبيبا, he became a doctor)
 ظَلَّ	VERB+	it went on: stayed, kept (ظل صامتا, he stayed silent)
@@ -1052,7 +1052,7 @@
 تَقْرِيبًا	ADV	not exactly: almost, about
 حَقًّا	ADV	it is true: really
 قِسْم	NOUN+	a part, a department; at school: a class
-جَدّ	NOUN	a grandfather; an ancestor
+جَدّ	NOUN+	a grandfather; an ancestor
 الْجُمَل	NOUN	sentences
 سَيِّء	ADJ	bad
 مُكَلِّف	ADJ+	it costs a lot: expensive
@@ -1064,3 +1064,65 @@
 اِسْتَهْلَكَ	VERB+	to consume, to use up (يستهلك الكهرباء, it uses electricity)
 شَرَعَ	VERB+	with في or before a verb: to start, to begin (شرع في العمل, he started working)
 اِنْتِقَال	NOUN+	going to live or be somewhere else: moving, move; transfer
+
+## What beginners' own sentences showed (2026-12-24)
+إِنْ شَاءَ اللهُ	INTJ	said of plans and hopes: God willing, hopefully (سأراك غدا إن شاء الله, I'll see you tomorrow, God willing)
+الْأَنَ	ADV	a common spelling of الْآنَ: now
+الْوَرَاء	NOUN	the back; with إلى, backwards (نظر إلى الوراء, he looked back)
+كُلُّنَا	PRON	all of us, we all (كلنا هنا, we are all here)
+كُلُّكُمْ	PRON	all of you
+كُلُّهُمْ	PRON	all of them, they all
+كُلُّهَا	PRON	all of it, all of them; after a noun, the whole (حياتي كلها, my whole life)
+كُلُّهُ	PRON	all of it; after a noun, the whole (البيت كله, the whole house)
+عِنْدِي	ADP	I have (عندي سيارة, I have a car) | at my place, with me
+عِنْدَكَ	ADP	you have (هل عندك وقت؟, do you have time?) | at your place, with you
+عِنْدَهُ	ADP	he has (عنده سيارة, he has a car) | at his place, with him
+عِنْدَنَا	ADP	we have (عندنا وقت, we have time) | at our place, with us
+عِنْدَكُمْ	ADP	you all have | at your place, with you
+عِنْدَهُمْ	ADP	they have (عندهم بيت, they have a house) | at their place, with them
+يُقَالُ	VERB	form of قَالَ: it is said, people say (يقال إن المدينة جميلة, they say the city is beautiful)
+قِيلَ	VERB	form of قَالَ: it was said, people said (قيل لي, I was told)
+عَشَرَة/عَشْر	NUM	ten
+عَشَرَ	NUM	ten | after another number, 11 to 19: -teen (خمسة عشر, fifteen)
+تَنَامُ	VERB	form of نَامَ: you sleep; she sleeps
+قَمِيص	NOUN+	shirt
+فَرَاوْلَة/فَرَوْلَة	NOUN	strawberry
+الْإِسْبِرَانْتُو	PROPN	Esperanto, a language made to be easy to learn
+عَلَى مَدَارِ السَّاعَةِ	ADV	all day and night: around the clock
+أَحَدُهُمْ	PRON	someone; one of them (سرق أحدهم دراجتي, someone stole my bike)
+إِحْدَاهُنَّ	PRON	one of them, of women
+أَيُّهُمَا	PRON	asks which of two: which one? (أيهما أفضل؟, which one is better?)
+أَيُّهُمْ	PRON	asks which of several: which of them?
+مَبْرُوك	INTJ	said when something good happens to someone: congratulations!
+تَشَرَّفْنَا/تَشَرَّفْتُ بِمَعْرِفَتِكَ	INTJ	said when meeting someone: nice to meet you
+أَعِدْ	VERB	form of أَعَادَ, a command: give back, repeat, do it again | read أَعُدْ, after لم: I didn't come back; I no longer | read أَعَدَّ: he prepared (أعد الطعام, he prepared the food)
+أُغَيِّرُ	VERB	form of غَيَّرَ: I change
+حَدِّثْنِي	VERB	form of حَدَّثَ, a command: tell me, talk to me
+يَمِينًا	ADV	to the right (انعطف يمينا, turn right)
+يَسَارًا	ADV	to the left (انعطف يسارا, turn left)
+قَادِم	ADJ+	the one after this: next, coming (الأسبوع القادم, next week)
+جَيِّد	ADJ+	good
+أَبْعَد	ADJ	farther; farthest (أبعد من ذلك, farther than that)
+بِسْمِ/بِاسْمِ	ADP	in the name of; on behalf of (بسم الله, in the name of God)
+بِمُجَرَّدِ	ADP	one thing right after another: as soon as (بمجرد أن وصل, as soon as he arrived) | before a noun: merely by, just by
+مَارْك	PROPN	a man's name: Mark
+فَضَّلَ	VERB+	to prefer, to like better (أفضل الشاي, I prefer tea)
+مُشْكِل	NOUN	problem, difficulty
+ظَهْرِي/ظَهْرُهُ/ظَهْرُهَا/ظَهْرُكَ	NOUN	my, his, her, your back (ظهري يؤلمني, my back hurts)
+تَفَضَّلْ/تَفَضَّلِي/تَفَضَّلُوا	INTJ	offers something or lets someone in: here you are, please, go ahead (تفضل بالجلوس, please sit down)
+خَصْم	NOUN	a cut in the price: discount | someone on the other side: opponent, adversary
+فَاتِح	ADJ+	of a colour: light (أزرق فاتح, light blue)
+شُورْبَة	NOUN+	soup
+جُبْن	NOUN	cheese | being a coward: cowardice
+فَجْر	NOUN+	dawn, first light
+قَرْيَة	NOUN+	village
+عَفْوًا	INTJ	excuse me, sorry (عفوا، أين المحطة؟, excuse me, where is the station?) | answers thanks: you're welcome
+رَفّ	NOUN	shelf
+أَعِدُكَ/أَعِدُكُمْ	VERB	form of وَعَدَ: I promise you
+مَفْعُول	NOUN+	what something does: effect (مفعول الدواء, the effect of the medicine)
+سَالِب	ADJ+	below zero, or not positive: negative, minus
+مَحْصُول	NOUN+	what a field gives: crop, harvest
+تَنَاوُل	NOUN+	having food or drink: eating, taking
+عَائِد	NOUN+	coming back: returning | what money or work brings in: return
+أَلَّفَ	VERB+	to write, to compose (ألف كتابا, he wrote a book)
+نَجْمَة	NOUN+	a star

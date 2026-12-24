@@ -4,6 +4,7 @@ import { lookupKey, withoutStress } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import {
   isDegreeGloss,
+  isDerivationNote,
   isMadeFromGloss,
   isPointerGloss,
 } from "../../transform/rules.ts";
@@ -514,6 +515,56 @@ export const copyDerivedMeanings = ({
         );
         counts.senses++;
       });
+    }
+  })();
+};
+
+/** A note and the meaning after it in one gloss: `singulative of تُفَّاح (tuffāḥ): apple`. */
+const NOTE_AND_MEANING = /^(.+? of [^():]+ \([^()]*\)): (.+)$/u;
+
+/** A note with the meaning of the word it is made from, which has the same: not `elative`, whose word is "good" for "better". */
+const NOTE_QUOTING =
+  /^(?:female equivalent|singulative) of [^()]+ \([^()“”]*“([^“”]+)”\)$/iu;
+
+/**
+ * A sense that starts by saying what the word is made from says it after what
+ * the word means (`import.meaningsFirst`): Arabic `أَفْضَل` is "better; best",
+ * then "elative degree of فَضِيل". One with nothing else says what the
+ * other word means first (`بُرْتُقَالَة`: "orange", then "singulative of
+ * بُرْتُقَال"), and keeps its note where that isn't said.
+ */
+export const noteLast = (
+  glosses: ReadonlyArray<string>,
+): ReadonlyArray<string> => {
+  const [note, ...meanings] = glosses;
+  if (note === undefined || !isDerivationNote(note)) return glosses;
+  if (meanings.length > 0) return [...meanings, note];
+  const quoted = NOTE_QUOTING.exec(note)?.[1];
+  if (quoted !== undefined) {
+    // `female equivalent of سَارِق (sāriq, “male thief”)`: "thief".
+    return [quoted.replace(/^male /iu, ""), note];
+  }
+  const [, only, meaning] = NOTE_AND_MEANING.exec(note) ?? [];
+  return only === undefined || meaning === undefined
+    ? glosses
+    : [meaning, only];
+};
+
+/** `noteLast` on every sense. */
+export const putNotesLast = ({ sqlite }: WriterContext) => {
+  const update = sqlite.prepare<void, [string, number, number]>(
+    "UPDATE senses SET glosses = ? WHERE entry_id = ? AND idx = ?",
+  );
+  const rows = sqlite
+    .query<{ id: number; idx: number; glosses: string }, []>(
+      "SELECT entry_id AS id, idx, glosses FROM senses WHERE glosses LIKE '% of %'",
+    )
+    .all();
+  sqlite.transaction(() => {
+    for (const { id, idx, glosses } of rows) {
+      const before = JSON.parse(glosses) as ReadonlyArray<string>;
+      const after = noteLast(before);
+      if (after !== before) update.run(JSON.stringify(after), id, idx);
     }
   })();
 };

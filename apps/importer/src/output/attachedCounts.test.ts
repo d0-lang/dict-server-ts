@@ -173,6 +173,38 @@ describe("addCamelMorph", () => {
     );
   });
 
+  it("counts a word that comes before an everyday one for more than that counts for", () => {
+    const store = storeOf([
+      entry("عُنْصُر", "NOUN", "element"),
+      entry("عُنْصُرِيّ", "ADJ", "racist"),
+      entry("عُنْصُرِيَّة", "NOUN", "racism"),
+    ]);
+    store.sqlite.run("UPDATE entries SET frequency = 100");
+    addTextShares(
+      store.sqlite,
+      new Map([
+        [1, 0.001],
+        [2, 0.0001],
+        [3, 0.0001],
+      ]),
+      { counts: new Map(), tokens: 1_000_000 },
+      new Set(),
+      [
+        { lemma: "عُنْصُرِيّ", pos: "ADJ", before: "عُنْصُر" },
+        { lemma: "عُنْصُرِيَّة", pos: "NOUN", before: "عُنْصُرِيّ" },
+      ],
+    );
+    assert.deepStrictEqual(
+      store.sqlite
+        .query<{ frequency: number }, []>(
+          "SELECT frequency FROM entries ORDER BY id",
+        )
+        .all()
+        .map(({ frequency }) => frequency),
+      [1000, 2000, 4000],
+    );
+  });
+
   it("counts an everyday word for more than the news words spelled like it", () => {
     const store = storeOf([
       entry("مُلِحّ", "ADJ", "insistent", ["ملح"]),

@@ -68,3 +68,11 @@ text = "Tells someone to do it: اكتب \"write!\", اذهبوا \"go!\" to sev
 ["form:or command"]
 name = "also a command"
 text = "The form also tells someone to do it: ساعد is \"he helped\" and \"help!\". A verb that opens the sentence and has no one named after it is often the command."
+
+["form:active participle"]
+name = "active participle: doing it"
+text = "Says that someone or something is doing it, like -ing: جالس is \"sitting\", of جلس (to sit); نائم is \"sleeping, asleep\". It has no \"I\" or \"he\" in it, so the word for them stands beside it: أنا جالس, I'm sitting. It takes the endings of an adjective: جالسة of a woman, جالسون of several people."
+
+["form:passive participle"]
+name = "passive participle: done"
+text = "Says what has been done to something, like English \"broken\" or \"written\": مكسور is \"broken\", of كسر (to break); مكتوب is \"written\", of كتب (to write). It takes the endings of an adjective: نافذة مكسورة, a broken window."

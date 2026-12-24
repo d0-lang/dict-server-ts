@@ -32,4 +32,20 @@ describe("words spelled alike, by the word after", () => {
   it("reads a word with another written before it", () => {
     assert.strictEqual(first("ومن", "كتاب ومن يكتب"), "مَنْ");
   });
+
+  it('opens on "yet" where nothing follows it', () => {
+    assert.strictEqual(first("بعد", "لم يكتب بعد."), "بَعْدُ");
+    assert.strictEqual(first("بعد", "بعد المدرسة"), "بَعْدَ");
+  });
+
+  it("reads لما by where it stands", () => {
+    assert.strictEqual(first("لما", "لو وجد هذا لما كتب"), "لَمَا");
+    assert.strictEqual(first("لما", "لما كتبوا هذا"), "لَمَّا");
+    assert.strictEqual(first("لما", "ينتظر لما كتبوا"), "لِمَا");
+  });
+
+  it("tells a cup of from Cuba", () => {
+    assert.strictEqual(first("كوبا", "يطلب كوبا من هذا"), "كُوب");
+    assert.strictEqual(first("كوبا", "يعيش في كوبا"), "كُوبَا");
+  });
 });

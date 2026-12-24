@@ -180,3 +180,20 @@ describe("the most common word first", () => {
     assert.strictEqual(read("كَبِيرَةٌ").entries[0], "كَبِير ADJ");
   });
 });
+
+describe("what a verb's form can be", () => {
+  const labels = (word: string) =>
+    lookupWord(arabic, languageOf("ar_en"), word).entries[0]?.labels;
+
+  it("is no you before you written onto it (notWith)", () => {
+    assert.deepStrictEqual(labels("رأيت"), ["1st person", "2nd person"]);
+    assert.deepStrictEqual(labels("رأيتك"), ["1st person"]);
+  });
+
+  it("gives way to its participle's own entry (participles)", () => {
+    assert.deepStrictEqual(read("مشغول").entries.slice(0, 2), [
+      "مَشْغُول ADJ",
+      "شَغَلَ VERB",
+    ]);
+  });
+});

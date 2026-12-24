@@ -3,6 +3,7 @@ import {
   briefMeanings,
   leadingDefinitions,
   nameBase,
+  noteLast,
   pickLink,
 } from "./derived.ts";
 
@@ -164,5 +165,34 @@ describe("nameBase", () => {
     expect(
       nameBase("female equivalent of maniaco", link("maníaco")),
     ).toBeUndefined();
+  });
+});
+
+describe("noteLast", () => {
+  it("says what a word is made from after what it means", () => {
+    expect(
+      noteLast(["elative degree of فَضِيل (faḍīl)", "better; best"]),
+    ).toEqual(["better; best", "elative degree of فَضِيل (faḍīl)"]);
+    expect(noteLast(["singulative of تُفَّاح (tuffāḥ): apple"])).toEqual([
+      "apple",
+      "singulative of تُفَّاح (tuffāḥ)",
+    ]);
+  });
+
+  it("says first what the other word means, where the note alone says it", () => {
+    const note = "singulative of بُرْتُقَال (burtuqāl, “orange”)";
+    expect(noteLast([note])).toEqual(["orange", note]);
+    const thief = "female equivalent of سَارِق (sāriq, “male thief”)";
+    expect(noteLast([thief])).toEqual(["thief", thief]);
+    const better = "elative degree of جَيِّد (jayyid, “good”)";
+    expect(noteLast([better])).toEqual([better]);
+  });
+
+  it("keeps a sense with nothing else, and any other", () => {
+    for (const glosses of [
+      ["female equivalent of مُدَرِّس (mudarris)"],
+      ["to do", "to act"],
+    ])
+      expect(noteLast(glosses)).toBe(glosses);
   });
 });

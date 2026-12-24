@@ -92,6 +92,8 @@ describe("language records", () => {
       possessiveEndings: [],
       literalPhrases: [],
       clausePhrases: [],
+      interjectionsInside: false,
+      headwordAfter: [],
       nameArticles: [],
       separableVerbs: false,
       infinitiveMarkers: [],

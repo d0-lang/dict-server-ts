@@ -7,7 +7,7 @@ import { untypedResult } from "../word/untypedEndings.ts";
 import { orderAttachedReflexive } from "./attachedReflexives.ts";
 import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
-import { orderByNextWord } from "./nextWord.ts";
+import { orderByNextWord, readByNextWord } from "./nextWord.ts";
 import { nounNext } from "./nounNext.ts";
 import { orderByPartOfSpeech } from "./partOfSpeech.ts";
 import { placeHits } from "./place.ts";
@@ -15,6 +15,7 @@ import { hyphenWordSplit } from "./hyphenSplit.ts";
 import { phraseFormResult } from "./phraseForms.ts";
 import { narrowedByPreposition } from "./prepositionCase.ts";
 import { capitalsOf, type Sentence, sentenceOf } from "./sentence.ts";
+import { orderVerbFirst } from "./verbFirst.ts";
 
 /**
  * Steps that order or narrow the word's own entries by the words around it,
@@ -30,10 +31,20 @@ const OWN_STEPS: ReadonlyArray<
   (s, own) =>
     orderByPartOfSpeech(
       s,
-      orderByNeighbours(s.db, s.language, s.word, s.tokens, s.clicked, own),
+      orderByNeighbours(
+        s.db,
+        s.language,
+        s.word,
+        s.tokens,
+        s.clicked,
+        own,
+        (i) => readByNextWord(s, i),
+      ),
     ),
-  // The word after it tells it from another spelled alike (`من يعمل`: "who",
-  // not "from").
+  // It opens the sentence, where the verb stands first (`طلب المدير`: "asked").
+  orderVerbFirst,
+  // The word after it, or where it stands, tells it from another spelled
+  // alike (`من يعمل`: "who", not "from").
   orderByNextWord,
   // The verb before it says whose the pronoun written onto it is (`voy a
   // sentarme`).

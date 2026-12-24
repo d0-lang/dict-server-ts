@@ -142,6 +142,8 @@ export type LanguageRules = {
   readonly moreCommonThanSpelled?: number;
   /** "verbal noun of X" after the word's meanings (`import.meaningsFirst`). */
   readonly meaningsFirst?: boolean;
+  /** Nouns for one item keep apart from the noun for many (`import.singleItems`). */
+  readonly singleItems?: Language["import"]["singleItems"];
   /** Lookups order a form's words by how common they are (`mostCommonFirst`). */
   readonly mostCommonFirst?: boolean;
   /** Words written onto others (`attached`): the word counts are split by it. */

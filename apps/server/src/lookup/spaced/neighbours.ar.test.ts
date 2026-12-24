@@ -16,4 +16,18 @@ describe("a verb or a noun spelled alike, by the word before", () => {
     assert.strictEqual(first("شعره", "لم شعره"), "شَعَرَ");
     assert.strictEqual(first("وشعر", "لم وشعر"), "شَعْر");
   });
+
+  it("takes a verb spelled as its headword for the finite form it is, where a past can follow", () => {
+    assert.strictEqual(first("عاش", "عندما عاش"), "عَاشَ");
+    assert.strictEqual(first("عاش", "لم عاش"), "عَشَّ");
+  });
+
+  it("opens on no verb after من, except where it asks who", () => {
+    assert.strictEqual(first("طلب", "هذا من طلب"), "طَلَب");
+    assert.strictEqual(first("طلب", "من طلب؟"), "طَلَبَ");
+  });
+
+  it("keeps a grammar word first after a word a past can follow", () => {
+    assert.strictEqual(first("هو", "كما هو"), "هُوَ");
+  });
 });

@@ -3,6 +3,13 @@ import { doc, orDefault, strings } from "./fields.ts";
 
 /** One word written onto another, before or after it. */
 const Affix = Schema.Struct({
+  notWith: orDefault(
+    doc(
+      strings,
+      'Labels (`formGrammar.tagged`) the word it is written onto never has: with "me" on it a verb isn\'t "I" (Arabic `أعطني` is "give me!", its form `أعط` also "I give").',
+    ),
+    [],
+  ),
   text: doc(Schema.String, "As the text writes it, without vowels (`و`)."),
   shows: doc(
     Schema.String,
@@ -77,6 +84,13 @@ export const Attached = doc(
       doc(
         strings,
         'Parts of speech, as UD tags, whose entries give way to a split though the word is one of their forms: Wiktionary lists `فيه` as a form of `في`, which leaves out "it".',
+      ),
+      [],
+    ),
+    participles: orDefault(
+      doc(
+        strings,
+        'Labels (`formGrammar.tagged`) of a verb\'s participles: a verb whose participle has an entry of its own comes after it, however common it is (`مشغول` is "busy", then "to occupy").',
       ),
       [],
     ),

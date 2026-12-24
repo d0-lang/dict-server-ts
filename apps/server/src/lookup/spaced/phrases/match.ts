@@ -79,6 +79,8 @@ type Matcher = {
   readonly contracted: (key: string) => string | undefined;
   /** Elided words are written onto the next word (`elision`). */
   readonly elision: boolean;
+  /** Interjections show inside a clause too (`context.interjectionsInside`). */
+  readonly interjectionsInside: boolean;
   /** Short words are written onto the next or the last (`attached`). */
   readonly attached: Attached | undefined;
   /** Every context word and its lemmas: a phrase with a word outside it can't match. */
@@ -691,6 +693,7 @@ const placeWords = (
     // `Może być.` is "OK, that will do"; `nie może być gorzki` is literal.
     if (
       phrase.interjection &&
+      !m.interjectionsInside &&
       ((start > 0 && !m.tokens[start]!.breakBefore) ||
         !endsClause(m.tokens, start + n - 1, NO_CONJUNCTIONS))
     ) {
@@ -925,6 +928,7 @@ export const phraseEntryIds = (
     tokens,
     info,
     ...rules,
+    interjectionsInside: language.context.interjectionsInside,
     negated: false,
     available,
   };

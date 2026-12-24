@@ -169,6 +169,20 @@ export const Context = doc(
       ),
       [],
     ),
+    interjectionsInside: orDefault(
+      doc(
+        Schema.Boolean,
+        'Interjections of several words show inside a sentence too: Arabic `أراك غدا إن شاء الله` ("God willing"), `صباح الخير يا أمي`. Elsewhere they show only as a clause of their own, since Polish `Może być.` is "that will do" and `nie może być gorzki` is literal.',
+      ),
+      false,
+    ),
+    headwordAfter: orDefault(
+      doc(
+        strings,
+        'Of `verbAfter`, the words a verb spelled as its headword can follow, where that is a finite form: Arabic `عندما عاش` ("when he lived"), not `لم`, which no past follows (`لم تحقق` is `حَقَّقَ`, not `تَحَقَّقَ`). After the others such a verb goes behind those the word is a form of, as an infinitive does.',
+      ),
+      [],
+    ),
     nameArticles: orDefault(
       doc(
         strings,
@@ -307,11 +321,64 @@ export const Context = doc(
               doc(strings, "Next words the rule never holds before."),
               [],
             ),
+            pos: Schema.optionalKey(
+              doc(
+                Schema.String,
+                'The part of speech of the entry `opens` names, as a UD tag, where several share the headword (Arabic `حَتَّى`: "until" and "even").',
+              ),
+            ),
+            stands: Schema.optionalKey(
+              doc(
+                Schema.Struct({
+                  opensStatement: orDefault(
+                    doc(
+                      Schema.Boolean,
+                      "It opens a sentence that doesn't end in a question mark.",
+                    ),
+                    false,
+                  ),
+                  endsClause: orDefault(
+                    doc(Schema.Boolean, "No word of its clause follows it."),
+                    false,
+                  ),
+                  after: orDefault(
+                    doc(strings, "It comes right after one of these."),
+                    [],
+                  ),
+                  earlier: orDefault(
+                    doc(
+                      strings,
+                      "One of these is earlier in its sentence, a comma or not between.",
+                    ),
+                    [],
+                  ),
+                }),
+                'Where the word has to stand for the rule to hold, any one of these; without `next` and `nextWords`, that is all it asks (Arabic `بعد` ending a clause is "yet", elsewhere "after").',
+              ),
+            ),
           }),
         ),
         'Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is "who" before a verb and "from" before a noun. The first rule that holds moves its entry first (`nextWord.ts`).',
       ),
       [],
+    ),
+    verbFirst: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          share: doc(
+            Schema.Finite,
+            "How common the verb has to be, as a share of the word that would come first.",
+          ),
+          after: orDefault(
+            doc(
+              strings,
+              "Words the verb follows as if it opened the sentence: question words.",
+            ),
+            [],
+          ),
+        }),
+        'The verb stands before its subject (Arabic): where a sentence opens with a word whose first entry is a noun or an adjective, the verb whose headword is spelled the same comes first if it is common enough (`طلب المدير`, "the director asked", not "a request"). Needs `mostCommonFirst`.',
+      ),
     ),
     noVerbAfterAdjectiveEndings: orDefault(
       doc(

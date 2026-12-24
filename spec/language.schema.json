@@ -110,6 +110,13 @@
             "items": {
               "type": "object",
               "properties": {
+                "notWith": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Labels (`formGrammar.tagged`) the word it is written onto never has: with \"me\" on it a verb isn't \"I\" (Arabic `أعطني` is \"give me!\", its form `أعط` also \"I give\")."
+                },
                 "text": {
                   "type": "string",
                   "description": "As the text writes it, without vowels (`و`)."
@@ -153,6 +160,13 @@
           "items": {
             "type": "object",
             "properties": {
+              "notWith": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Labels (`formGrammar.tagged`) the word it is written onto never has: with \"me\" on it a verb isn't \"I\" (Arabic `أعطني` is \"give me!\", its form `أعط` also \"I give\")."
+              },
               "text": {
                 "type": "string",
                 "description": "As the text writes it, without vowels (`و`)."
@@ -249,6 +263,13 @@
             "type": "string"
           },
           "description": "Parts of speech, as UD tags, whose entries give way to a split though the word is one of their forms: Wiktionary lists `فيه` as a form of `في`, which leaves out \"it\"."
+        },
+        "participles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels (`formGrammar.tagged`) of a verb's participles: a verb whose participle has an entry of its own comes after it, however common it is (`مشغول` is \"busy\", then \"to occupy\")."
         },
         "rarelyWhole": {
           "type": "array",
@@ -1068,6 +1089,38 @@
           "type": "boolean",
           "description": "Whether a sense that says how the word is made (\"verbal noun of كَاتَبَ\") goes after the word's meanings (\"book\"), as a comparative's does. The dump puts it first, since a table of the word's derivation opens the page."
         },
+        "singleItems": {
+          "type": "object",
+          "properties": {
+            "ending": {
+              "type": "string",
+              "description": "What makes one item of the noun: `َة`."
+            },
+            "before": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "What the ending becomes before others, and in the plural: `ت` (`زجاجتان`), `ات`."
+            },
+            "article": {
+              "type": "string",
+              "description": "The article written on a form."
+            },
+            "plural": {
+              "type": "string",
+              "description": "The label of a plural: such a form stays with the other noun too (`قردة` \"monkeys\", and \"a female monkey\")."
+            }
+          },
+          "required": [
+            "ending",
+            "before",
+            "article",
+            "plural"
+          ],
+          "additionalProperties": false,
+          "description": "The noun for one item, made of the noun for many or for the material: Arabic `تُفَّاحَة` \"an apple\" of `تُفَّاح` \"apples\". Their tables hold each other's forms; where both have an entry, each keeps its own (`زجاجة` is \"a bottle\", `الزجاج` \"the glass\")."
+        },
         "supplements": {
           "type": "array",
           "items": {
@@ -1374,6 +1427,17 @@
           },
           "description": "Headwords that are a sentence of their own, and mean something else before more words: Spanish `ya está` \"that's it\" (`ya está en casa`), `dónde está` \"where are you?\" (`¿dónde está el baño?`). In a sentence they show only where the clause ends after them."
         },
+        "interjectionsInside": {
+          "type": "boolean",
+          "description": "Interjections of several words show inside a sentence too: Arabic `أراك غدا إن شاء الله` (\"God willing\"), `صباح الخير يا أمي`. Elsewhere they show only as a clause of their own, since Polish `Może być.` is \"that will do\" and `nie może być gorzki` is literal."
+        },
+        "headwordAfter": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Of `verbAfter`, the words a verb spelled as its headword can follow, where that is a finite form: Arabic `عندما عاش` (\"when he lived\"), not `لم`, which no past follows (`لم تحقق` is `حَقَّقَ`, not `تَحَقَّقَ`). After the others such a verb goes behind those the word is a form of, as an infinitive does."
+        },
         "nameArticles": {
           "type": "array",
           "items": {
@@ -1515,6 +1579,39 @@
                   "type": "string"
                 },
                 "description": "Next words the rule never holds before."
+              },
+              "pos": {
+                "type": "string",
+                "description": "The part of speech of the entry `opens` names, as a UD tag, where several share the headword (Arabic `حَتَّى`: \"until\" and \"even\")."
+              },
+              "stands": {
+                "type": "object",
+                "properties": {
+                  "opensStatement": {
+                    "type": "boolean",
+                    "description": "It opens a sentence that doesn't end in a question mark."
+                  },
+                  "endsClause": {
+                    "type": "boolean",
+                    "description": "No word of its clause follows it."
+                  },
+                  "after": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "It comes right after one of these."
+                  },
+                  "earlier": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "One of these is earlier in its sentence, a comma or not between."
+                  }
+                },
+                "additionalProperties": false,
+                "description": "Where the word has to stand for the rule to hold, any one of these; without `next` and `nextWords`, that is all it asks (Arabic `بعد` ending a clause is \"yet\", elsewhere \"after\")."
               }
             },
             "required": [
@@ -1524,6 +1621,27 @@
             "additionalProperties": false
           },
           "description": "Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is \"who\" before a verb and \"from\" before a noun. The first rule that holds moves its entry first (`nextWord.ts`)."
+        },
+        "verbFirst": {
+          "type": "object",
+          "properties": {
+            "share": {
+              "type": "number",
+              "description": "How common the verb has to be, as a share of the word that would come first."
+            },
+            "after": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Words the verb follows as if it opened the sentence: question words."
+            }
+          },
+          "required": [
+            "share"
+          ],
+          "additionalProperties": false,
+          "description": "The verb stands before its subject (Arabic): where a sentence opens with a word whose first entry is a noun or an adjective, the verb whose headword is spelled the same comes first if it is common enough (`طلب المدير`, \"the director asked\", not \"a request\"). Needs `mostCommonFirst`."
         },
         "noVerbAfterAdjectiveEndings": {
           "type": "array",

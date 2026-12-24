@@ -1,6 +1,10 @@
 import { attachedSplits, type Split, splitAllows } from "@dict/core/attached";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import { formatReading } from "@dict/core/formGrammar";
+import {
+  formatReading,
+  formatReadings,
+  parseReadings,
+} from "@dict/core/formGrammar";
 import type { Affix, Attached } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import {
@@ -10,6 +14,7 @@ import {
   type Segment,
   weighedEntries,
 } from "../common/entries.ts";
+import { formRows } from "../common/forms.ts";
 import { afterArticle, firstVowel } from "../common/vowelMarks.ts";
 import { surfaceSlices } from "./compounds/lookup.ts";
 
@@ -48,6 +53,42 @@ const affixEntries = (
   );
   const own = spelled.filter((entry) => entry.pos === affix.pos);
   return own.length > 0 ? own : spelled;
+};
+
+/** What a label with this in front says too, not only (`formGrammar.tagged`'s `partly`). */
+const PARTLY = /^or /u;
+
+/**
+ * The entry without the labels the word written onto it rules out
+ * (`notWith`): `أعطني` is "give me!", not also "I give me", so `1st person, or
+ * command` is `command`. An entry with no other label keeps its own.
+ */
+const withoutLabels = (
+  entry: LookupEntry,
+  notWith: ReadonlyArray<string>,
+): LookupEntry => {
+  if (entry.formGrammar === undefined || notWith.length === 0) return entry;
+  const readings = parseReadings(entry.formGrammar, new Set());
+  let changed = false;
+  let emptied = false;
+  const kept = readings.flatMap((reading) => {
+    const labels = reading.label?.split("/") ?? [];
+    const left = labels.filter((label) => !notWith.includes(label));
+    if (left.length === labels.length) return [reading];
+    changed = true;
+    emptied ||= left.length === 0;
+    return left.length === 0 ? [] : [{ ...reading, label: left.join("/") }];
+  });
+  if (!changed) return entry;
+  const said = kept.map((reading) =>
+    emptied && reading.label !== undefined
+      ? { ...reading, label: reading.label.replace(PARTLY, "") }
+      : reading,
+  );
+  return said.length === 0 ||
+    (emptied && said.every(({ label }) => label === "past"))
+    ? entry
+    : { ...entry, formGrammar: formatReadings(said) };
 };
 
 const readingOf = (
@@ -108,8 +149,8 @@ const settleListed = (readings: Array<Reading>): void => {
  * first has no segments; one the grammar file lists is read whole.
  *
  * `nounNext` says whether the sentence goes on with a noun, and is asked only
- * where that decides. Undefined when the word splits no way, so its own
- * lookup (`whole`) stands.
+ * where that decides. A word that splits no way is `whole`, with a verb after
+ * its participle's own entry; undefined where `whole` stands as it is.
  */
 export const attachedResult = (
   db: DictionaryDb,
@@ -138,7 +179,10 @@ export const attachedResult = (
     split,
     words: weighedEntries(db, split.host, writtenOf(split), (pos, lemma) =>
       splitAllows(split, pos, lemma),
-    ),
+    ).map((word) => ({
+      ...word,
+      entry: withoutLabels(word.entry, split.after?.affix.notWith ?? []),
+    })),
   }));
   const rare = new Set(
     attached.rarelyWhole.map((label) => formatReading({ label, tags: [] })),
@@ -186,20 +230,72 @@ export const attachedResult = (
         : [];
     }),
   );
-  /** A verb has no article: the word is its participle, which has an entry (`خَارِج`, not "to go out"). */
+  const participles = new Set(attached.participles);
+  /** Only participle labels, or none, as a declined one has (`جالسين`). */
+  const maybeParticiple = (grammar: string | null | undefined): boolean =>
+    parseReadings(grammar, new Set()).every(
+      ({ label }) =>
+        label?.split("/").every((one) => participles.has(one)) === true,
+    );
+  /** The verbs one of `words` is the participle of: `شَغَلَ` for `مَشْغُول` "busy". */
+  const verbsOf = (words: ReadonlyArray<Weighed>): ReadonlySet<string> =>
+    new Set(
+      participles.size === 0
+        ? []
+        : words.flatMap(({ entry }) =>
+            entry.pos === "NOUN" || entry.pos === "ADJ"
+              ? formRows(db, lookupKey(entry.lemma)).flatMap((row) =>
+                  row.pos === "VERB" &&
+                  row.grammar !== null &&
+                  maybeParticiple(row.grammar)
+                    ? [row.lemma]
+                    : [],
+                )
+              : [],
+          ),
+    );
+  /**
+   * A verb has no article: the word is its participle, which has an entry
+   * (`خَارِج`, not "to go out"). One without the article is it too where the
+   * form says nothing else of the verb (`مشغول`: `مَشْغُول` "busy", not "to
+   * occupy").
+   */
   const withoutVerbs = (
     words: ReadonlyArray<Weighed>,
     host: string,
-  ): ReadonlyArray<Weighed> =>
-    articled.has(host)
-      ? words
-          .map((word) =>
-            word.entry.pos === "VERB"
-              ? { ...word, weight: word.weight * RARELY_WHOLE }
-              : word,
-          )
-          .sort((a, b) => b.weight - a.weight)
-      : words;
+  ): ReadonlyArray<Weighed> => {
+    const verbs = verbsOf(words);
+    if (!articled.has(host) && verbs.size === 0) return words;
+    return words
+      .map((word) =>
+        word.entry.pos === "VERB" &&
+        !word.line &&
+        (articled.has(host) ||
+          (verbs.has(word.entry.lemma) &&
+            maybeParticiple(word.entry.formGrammar)))
+          ? { ...word, weight: word.weight * RARELY_WHOLE }
+          : word,
+      )
+      .sort((a, b) => b.weight - a.weight);
+  };
+  /** `whole` so ordered, for a word that splits no way; undefined where it already is. */
+  const participleFirst = (): LookupResult | undefined => {
+    if (participles.size === 0 || whole.segments !== undefined)
+      return undefined;
+    const words = weighedEntries(db, word, word);
+    const order = withoutVerbs(words, key).map(({ entry }) => idOf(entry));
+    if (order.every((id, i) => id === idOf(words[i]!.entry))) return undefined;
+    // What the word's own lookup finds besides (archaic words) stays in place.
+    const known = whole.entries
+      .filter((entry) => order.includes(idOf(entry)))
+      .sort((a, b) => order.indexOf(idOf(a)) - order.indexOf(idOf(b)));
+    let next = 0;
+    return {
+      entries: whole.entries.map((entry) =>
+        order.includes(idOf(entry)) ? known[next++]! : entry,
+      ),
+    };
+  };
   /**
    * A form with "my" written on, or spelled like one with it, has no article:
    * `المنزلي` is "the domestic", not "the two houses of".
@@ -246,7 +342,7 @@ export const attachedResult = (
     );
     return reading === undefined ? [] : [reading];
   });
-  if (readings.length === 0) return undefined;
+  if (readings.length === 0) return participleFirst();
   const own = readingOf(
     withoutVerbs(
       withoutAfter(

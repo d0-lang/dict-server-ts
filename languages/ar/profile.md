@@ -31,7 +31,11 @@ Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,
 - **Marks the text writes decide first** (`مَن` "who", `قدّم` "to present"): a tenth of the corpus's words have some. Before, 128 of 2,058 comparable words opened on a word the marks rule out; now 12, most of them passives spelled as another word. Not used: the last vowel, and a doubling mark left out, which writers often do.
 - **Everyday words news hardly has** (`everydayWords.tsv`): `مِلْح` "salt", `نَامَ` "to sleep". Read by the developer from the words whose first entry human translations contradict. A blanket boost for every such word cost the treebanks half a point; the list doesn't. A third column names one word it comes before, for two words both common.
 - **The usual meaning first** (`firstSenses.tsv`), found the same way: Wiktionary puts the oldest one first (`سَكَنَ` "to be still" before "to live").
-- **The next word decides a few** (`context.nextWord`): `من` is "who" before a verb and "from" elsewhere, `لم` opening a question is "why", `إن` before a verb "if", `أن` before a verb "to". Each rule was counted on translated sentences first (`لم`: right in 64 of about 65). After a word that only comes before verbs (`لم`) the verb opens, after a preposition the noun (`verbAfter`, `noVerbAfter`). `أن` isn't in `verbAfter`: unmarked, it is as often `أَنَّ` before a noun. A tagger would need a treebank whose licence allows it: PADT is non-commercial, PUD is the test set.
+- **The verb first in a sentence** (`context.verbFirst`): Arabic puts it before its subject, and a past is mostly spelled like a noun (`طلب`, "he asked" and "a request"). In the treebanks a word that opens the sentence and is both, its verb not rare, is the verb 86 times of 88 after `و` and 33 of 48 without. Verbs at least 0.09 times as common as the noun count: `طلب` and `وضع` do, `عام` "year" and `عدد` "number" don't. Not over an adjective (`سهل جدا`), nor with an ending written on (`طلبه`, "his request").
+- **A participle's own entry before its verb** (`attached.participles`): `مشغول` is "busy", then "to occupy". One without an entry is labelled `active participle` or `passive participle`.
+- **One and many** (`import.singleItems`): `تفاحة` "an apple" and `تفاح` "apples" have each other's forms in Wiktionary's tables, so `زجاجة` "a bottle" could open on "glass". 173 pairs; each now has its own.
+- **Polite phrases inside a sentence** (`context.interjectionsInside`): `صباح الخير يا أمي` has no comma. Elsewhere an interjection only shows as a clause of its own.
+- **The next word decides a few** (`context.nextWord`), or where the word stands: `بعد` ending a clause is "yet", `لما` after `لو` "would not have". `من` is "who" before a verb and "from" elsewhere, `لم` opening a question is "why", `إن` before a verb "if", `أن` before a verb "to". Each rule was counted on translated sentences first (`لم`: right in 64 of about 65). After a word that only comes before verbs (`لم`) the verb opens, after a preposition the noun (`verbAfter`, `noVerbAfter`). `أن` isn't in `verbAfter`: unmarked, it is as often `أَنَّ` before a noun. A tagger would need a treebank whose licence allows it: PADT is non-commercial, PUD is the test set.
 
 ## Written-on words
 
@@ -48,11 +52,16 @@ Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,
 - Two words of a phrase spelled alike share a line: `إلى أن` is "that" and "until". Say both, or the wrong one opens first.
 - `لٰكِنَّ` is PART, not CCONJ, because it takes endings and the CCONJ words don't.
 
+- A plain line for a verb's form drops every other verb spelled so: say them in the line (`أَعِدْ`: "repeat", and "he prepared").
+
 ## Known limits
+
+- **I, you or she** (`كتبت`): the popover names all three. Of 4,970 such forms in translated sentences no neighbour told them apart safely; even in a question "you" is wrong one time in ten.
 
 - The second reading is often the right one where two words are equally common.
 - Names: few have entries, and those that are also words open on the word.
 - A passive reads as its active, `يعرف` "is known" as "to know", though the vowels tell them apart where written.
-- A participle with an entry can open on its verb (`قائلا` "saying" on "to say"); not after `ال`.
+- A participle's entry can be the wrong one of two: `مسجل` "recorded" opens on "registrar".
+- A sentence that opens with a noun spelled like a common verb opens on the verb (`خطط طموحة`, "ambitious plans").
 - A dual or plural Camel Morph adds has no label.
 - Wiktionary's oldest meanings can still come first in words `firstSenses.tsv` doesn't list.

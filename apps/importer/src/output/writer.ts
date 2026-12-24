@@ -16,7 +16,11 @@ import type {
 import { type LanguageFiles, writeFileEntries } from "./fileEntries.ts";
 import type { Later, Redirect, WriterContext } from "./passes/context.ts";
 import { addDegreeForms, settleDegreeEntries } from "./passes/degrees.ts";
-import { copyDerivedMeanings, putMeaningsFirst } from "./passes/derived.ts";
+import {
+  copyDerivedMeanings,
+  putMeaningsFirst,
+  putNotesLast,
+} from "./passes/derived.ts";
 import {
   addGrammarSenses,
   copyGrammarPrincipalParts,
@@ -30,6 +34,7 @@ import {
   resolveFormOf,
   resolveRedirectedLinks,
 } from "./passes/links.ts";
+import { separateSingleItems } from "./passes/singleItems.ts";
 import { putFirstSenses } from "./passes/firstSenses.ts";
 import { replaceNumerals } from "./passes/numerals.ts";
 import {
@@ -347,6 +352,10 @@ export const makeWriter = (
       addUnspacedAbbreviations(ctx);
       addAbbreviations(ctx);
       store.writeFormGrammar();
+      // Before the variants, which are made of the forms.
+      if (rules.singleItems !== undefined) {
+        separateSingleItems(ctx, rules.singleItems);
+      }
       addLetterVariants(ctx);
       takeSharedSpellings(store, rules.analyzed ?? false);
       dropUnreachedEntries(ctx);
@@ -362,6 +371,8 @@ export const makeWriter = (
     }
     // Every other pass is done with the entries' ids.
     sqlite.transaction(() => putFirstSenses(ctx, files.firstSenses ?? []))();
+    // After it, as its lines name a sense by how Wiktionary starts it.
+    if (rules.meaningsFirst === true) putNotesLast(ctx);
     sqlite.run("DROP TABLE form_of_pending");
     sqlite.run("DROP TABLE form_of_sounds");
     sqlite.run("DROP VIEW lemma_rows");

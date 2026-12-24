@@ -52,7 +52,8 @@ type Row = {
  * it counts for more than any other word spelled so.
  *
  * `everyday` are words the annotated text, news, hardly has. One with a
- * `before` counts for twice as much as that word.
+ * `before` counts for twice as much as that word, once that word's own line has
+ * raised it.
  */
 export const addTextShares = (
   sqlite: Database,
@@ -98,15 +99,22 @@ export const addTextShares = (
       before === undefined ? [] : [[`${lemma}\t${pos}`, before] as const],
     ),
   );
-  const atLeast = (row: Row): number => {
+  const atLeast = (
+    row: Row,
+    passed: ReadonlySet<string> = new Set(),
+  ): number => {
     const word = `${row.lemma}\t${row.pos}`;
-    if (isLine(row) || !daily.has(word)) return 0;
+    if (isLine(row) || !daily.has(word) || passed.has(word)) return 0;
     const before = commoner.get(word);
+    const path = new Set([...passed, word]);
     return Math.max(
       EVERYDAY * tokens,
       ...rows
         .filter((other) => other.lemma === before && !isLine(other))
-        .map((other) => frequencyOf(other) * LINE_FIRST),
+        .map(
+          (other) =>
+            Math.max(frequencyOf(other), atLeast(other, path)) * LINE_FIRST,
+        ),
     );
   };
   const isFirst = (row: Row) =>

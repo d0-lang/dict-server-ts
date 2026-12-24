@@ -34,3 +34,14 @@ describe("phrases with a short word written onto them (attached)", () => {
     );
   });
 });
+
+describe("interjections inside a sentence (context.interjectionsInside)", () => {
+  it("finds one no comma sets apart", () => {
+    for (const word of ["إن", "شاء", "الله"]) {
+      assert.strictEqual(
+        lemmas(arabic, "ar_en", word, "يكتب إن شاء الله هذا")[0],
+        "إِنْ شَاءَ اللهُ",
+      );
+    }
+  });
+});
