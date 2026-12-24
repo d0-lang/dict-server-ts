@@ -43,6 +43,9 @@
 그녀의	DET	her: her name (그녀의 이름)
 이거	PRON	this, this thing: what's this? (이거 뭐예요?)
 이것	PRON	this, this thing: this is a book (이것은 책이다)
+이건	PRON	this: 이것 + -은: this is a book (이건 책이야)
+그건	PRON	it, that: 그것 + -은: I don't know that (그건 몰라)
+저건	PRON	that over there: 저것 + -은: what's that? (저건 뭐예요?)
 그거	PRON	it, that: I like that (그거 좋아)
 그것	PRON	it, that: I don't know that (그것은 모른다)
 저거	PRON	that, that thing over there
@@ -61,7 +64,7 @@
 ## Particles
 -은	PART	marks what the sentence is about: my friend is a doctor (친구는 의사예요) | sets it against something else: meat, I don't eat (고기는 안 먹어요)
 -는	PART	marks what the sentence is about: my friend is a doctor (친구는 의사예요) | sets it against something else: meat, I don't eat (고기는 안 먹어요)
--ㄴ	PART	-는 written onto the word before it: marks what the sentence is about: this is (이건) → -는
+-ㄴ	PART	-는 written onto the word before it: marks what the sentence is about: as for that (그건) → -는
 -이	PART	marks who or what does it, or is so: the bag is heavy (가방이 무거워요) | before 아니다 or 되다: is not, becomes: I'm not a student (학생이 아니에요)
 -가	PART	marks who or what does it, or is so: the shoes are small (구두가 작아요) | before 아니다 or 되다: is not, becomes: she became a doctor (의사가 됐어요)
 -을	PART	marks what it is done to: read a book (책을 읽다)
@@ -140,7 +143,7 @@
 -자마자	X	as soon as: as soon as he saw it (보자마자)
 -기	X	doing it, makes a noun of it: reading (읽기)
 -음/-ㅁ	X	doing it, being it, makes a noun of it: laughter (웃음)
--네	X	oh, ...!, says what you just noticed: it's cold! (춥네)
+-네	X	oh, ...!, says what you just noticed: it's cold! (춥네) | after a person: their home, family or group: at my friend's place (친구네)
 -구나/-는구나/-군/-군요/-는군/-는군요	X	oh, so ...!, says what you just realized: so it was you (너였구나)
 -는지/-ㄴ지/-은지	X	whether, who, what, how: the question inside a sentence: I don't know who came (누가 왔는지 모른다)
 -을지/-ㄹ지	X	whether, who, what, how, of what will be: I don't know what to do (뭘 할지 모른다)
@@ -191,14 +194,15 @@
 -는 것 같다	X	seems, I think: I think it's raining (비가 오는 것 같다)
 -ㄴ 것 같다/-은 것 같다	X	seems, I think: I think it's small (작은 것 같다) | seems to have done it: I think he left (떠난 것 같다)
 -ㄹ 것 같다/-을 것 같다	X	I think it will, looks like it will: I think it will rain (비가 올 것 같다)
--는 것/-ㄴ 것/-은 것	X	what, the thing that: what I bought (산 것) | doing it: getting up early (일찍 일어나는 것)
+-는 것/-는 거	X	doing it, that it happens: getting up early (일찍 일어나는 것) | what, the thing that: what I like (좋아하는 것)
+-ㄴ 것/-은 것/-ㄴ 거/-은 거	X	what, the thing that: what I bought (산 것) | that it happened: that he left (떠난 것)
 -ㄹ 것/-을 것	X	something to: something to eat (먹을 것) | that it will: I think it will rain (비가 올 것이라고 생각한다)
 -는 것이 좋다/-는 게 좋다	X	had better, should: you should go (가는 게 좋다)
 -어야 하다/-아야 하다/-여야 하다	X	must, have to: I have to go (가야 해요)
 -어야 되다/-아야 되다/-여야 되다	X	must, have to: I have to go (가야 돼요)
 -어도 되다/-아도 되다/-여도 되다	X	may, it's all right to: may I go? (가도 돼요?)
 -으면 되다/-면 되다	X	just have to, that's enough: you just press it (누르면 돼요)
--으면 안 되다/-면 안 되다	X	must not, may not: you mustn't touch it (만지면 안 돼요)
+-으면 안 되다/-면 안 되다/-으면 안되다/-면 안되다	X	must not, may not: you mustn't touch it (만지면 안 돼요)
 -어서는 안 되다/-아서는 안 되다/-여서는 안 되다	X	must not: you mustn't lie (거짓말해서는 안 된다)
 -지 말다	X	don't: don't cry (울지 마세요)
 -어 주다/-아 주다/-여 주다	X	do it for someone: help me, please (도와주세요)
@@ -219,7 +223,7 @@
 -기로 하다	X	decide to: decided to leave (떠나기로 했다)
 -기만 하다	X	only, do nothing but: only laughs (웃기만 한다)
 -기 전에	X	before doing it: before sleeping (자기 전에)
--은 후에/-ㄴ 후에/-은 다음에/-ㄴ 다음에/-은 뒤에/-ㄴ 뒤에	X	after doing it: after reading (읽은 후에)
+-은 후에/-ㄴ 후에/-은 다음에/-ㄴ 다음에/-은 뒤에/-ㄴ 뒤에/-은 후/-ㄴ 후/-은 뒤/-ㄴ 뒤	X	after doing it: after reading (읽은 후에)
 -기 때문이다	X	it is because: it's because it's cold (춥기 때문이다)
 -기 위해서/-기 위해/-기 위하여	X	in order to: in order to live (살기 위해서)
 -기 위한	X	for doing it, in order to, before a noun: money to live on (살기 위한 돈)
@@ -238,6 +242,8 @@
 -는 편이다/-은 편이다/-ㄴ 편이다	X	rather, quite, tends to: is rather big (큰 편이다)
 -을 뿐이다/-ㄹ 뿐이다	X	just, only: I'm just tired (피곤할 뿐이다)
 -을 뻔하다/-ㄹ 뻔하다	X	nearly did: I nearly fell (넘어질 뻔했다)
+-기까지 하다	X	even: adds something stronger: it's even cheap (싸기까지 하다)
+-에 달려 있다/-에 달리다/-에 달렸다	X	depends on: it depends on you (너에게 달려 있다)
 -게 만들다	X	make someone or something so: makes me laugh (웃게 만든다)
 -도록 하다	X	make sure to, have someone do it: make sure to rest (쉬도록 하세요)
 가지고 있다/를 가지고 있다/을 가지고 있다/갖고 있다/를 갖고 있다/을 갖고 있다	VERB+	have: has a car (차를 가지고 있다)
@@ -270,6 +276,9 @@
 사람이 되다	VERB+	become a person: become a good person (좋은 사람이 되다)
 자리를 잡다	VERB+	find a place, take a seat | settle down
 신경을 쓰다/신경 쓰다	VERB+	care, worry about, pay attention to: don't worry about it (신경 쓰지 마)
+고장이 나다/고장 나다	VERB+	break down, stop working: the car broke down (차가 고장 났다)
+고장을 내다/고장 내다	VERB+	break, make it stop working: broke the computer (컴퓨터를 고장 냈다)
+어떻게 되다	VERB+	what is, politely asks a name, age or number: what is your name? (성함이 어떻게 되세요?) | what happens to it: what will happen now? (이제 어떻게 되는 거야?)
 고개를 끄덕이다	VERB+	nod
 피를 토하다	X+	cough up blood
 앉아서 기다리다	VERB+	sit and wait
@@ -285,7 +294,7 @@
 -게 되다	X	come to, end up, how things turned out: to come to know (알게 되다)
 -게 하다	X	make or let someone do it: to make someone laugh (웃게 하다)
 -기 때문에	X	because: because it rains (비가 오기 때문에)
--을 것이다/-ㄹ 것이다/-을 거다/-ㄹ 거다/-을 겁니다/-ㄹ 겁니다/-을 거예요/-ㄹ 거예요	X	will: says what is going to happen: it will rain (비가 올 것이다) | probably, must: a guess, even about the past: he must have left (벌써 떠났을 거예요)
+-을 것이다/-ㄹ 것이다/-을 거다/-ㄹ 거다/-을 겁니다/-ㄹ 겁니다/-을 거예요/-ㄹ 거예요/-을 거야/-ㄹ 거야/-을 거니까/-ㄹ 거니까/-을 거라고/-ㄹ 거라고	X	will: says what is going to happen: it will rain (비가 올 것이다) | probably, must: a guess, even about the past: he must have left (벌써 떠났을 거예요)
 -는 것으로/-ㄴ 것으로/-은 것으로/-을 것으로/-ㄹ 것으로	X	that, to be: states a finding or view in writing: it is known to help (도움이 되는 것으로 알려져 있다)
 -다고 하나/-ㄴ다고 하나/-는다고 하나/-이라고 하나/-라고 하나	X	it is said ..., but: reports a claim before a contrast: it is said to be old, but (오래되었다고 하나)
 -ㄴ 것은 아니다/-은 것은 아니다/-는 것은 아니다/-ㄴ 건 아니다/-은 건 아니다/-는 건 아니다	X	it's not that ...: denies a likely conclusion: it's not that I don't like it (싫은 건 아니에요)
@@ -415,6 +424,8 @@
 총	DET	in all, in total: twelve people in all (총 12명)
 가장	ADV	most: makes the superlative: the most important thing (가장 중요한 것)
 다시	ADV	again, once more: let's try again (다시 해 보자) | in turn, then: the next step of a process: is in turn changed into heat (다시 열로 바뀐다)
+다시는	ADV	never again, with a negative: I won't do it again (다시는 안 할게요)
+제시간에/제 시간에	ADV	on time: finish on time (제시간에 끝나다)
 더없이/더 없이	ADV	extremely, as ... as can be: extremely happy (더없이 행복한)
 얼마나	ADV	how much, how long, how many: asks an amount: how long does it take? (얼마나 걸려요?) | how ...!, so very: exclaims: how glad I was (얼마나 기뻤는지)
 누가	PRON	who: 누구 before -가: who's coming? (누가 와요?) → 누구 | someone: someone called (누가 전화했어요)
@@ -474,7 +485,12 @@
 실례하다	VERB+	be rude, disturb: excuse me (실례합니다)
 조심하다	VERB+	be careful: be careful! (조심하세요)
 빨갛다	ADJ+	red
-싫다	ADJ+	not like, not want: I don't want to (싫어요)
+싫다	ADJ+	dislike, hate, not want: what you dislike takes -이 or -가: I hate this song (이 노래가 싫어요)
+드리다	VERB+	give, to a person you respect: give it to the teacher (선생님께 드리다)
+안되다	VERB+	not be allowed, not work: you can't (안돼요), it isn't working (잘 안돼요)
+잘하다	VERB+	be good at, do well: speaks Korean well (한국어를 잘한다) | treat well: be good to her (그녀에게 잘해 주다)
+바	NOUN+	what, the thing that, in formal language: what I know (내가 아는 바)
+너네	PRON	you, your, to more than one friend: your house (너네 집)
 벌써	ADV+	already
 여전히	ADV+	still, as before
 결국	NOUN+	in the end, finally

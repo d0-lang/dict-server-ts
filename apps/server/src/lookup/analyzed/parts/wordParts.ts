@@ -1,4 +1,5 @@
 import { FormSource } from "@dict/core/schema";
+import { grammarIds } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
 import { hasPos, headOf, type Word } from "../words.ts";
 import { INFLECTING } from "./pos.ts";
@@ -50,8 +51,18 @@ export const wordParts = (
     const [part] = morphemeParts(c, w, shown);
     return [{ text: part!.text, ids: part!.ids, ...(main ? { main } : {}) }];
   }
+  // A suffix the grammar file has a line for, of a word the dictionary has
+  // only as a form of the word before it: `사람|들`, `-들` "more than one".
+  const suffixed =
+    !c.rows(c.textOf(w)).some((row) => row.source === FormSource.Lemma) &&
+    w.some(
+      (m, i) =>
+        i > headAt &&
+        hasPos(m.pos, c.settings.suffixes) &&
+        m.bases.some((base) => grammarIds(c.db, base).length > 0),
+    );
   const split = c.settings.spacedWords
-    ? ending
+    ? ending || suffixed
     : inflected &&
       !c.rows(c.textOf(w)).some((row) => row.source === FormSource.Lemma);
   if (w.length === 1 || !split) {

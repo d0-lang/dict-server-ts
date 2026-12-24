@@ -18,6 +18,7 @@ import {
 import { type Part, formRead } from "./part.ts";
 import { endingGroup, NONE, knownRuns } from "./runs.ts";
 import { withFormEndings } from "./formEndings.ts";
+import { builtOnto } from "./unspaced.ts";
 
 /** `entries.source_pos` of entries for a suffix (`的` "-ic", `人` じん "person from"). */
 const SUFFIX_SOURCE_POS = new Set(["suffix"]);
@@ -291,27 +292,51 @@ export const morphemeParts = (
         ...fusedParts.filter((b) => !b.line).flatMap((b) => b.ids),
       ]),
     ];
+    // An auxiliary written onto the verb's ending: the construction they
+    // make first (`-어 주다` "do it for someone" of `알려|줘`).
+    const built =
+      head >= 0 && i > head
+        ? builtOnto(c, w[i - 1]!, [
+            { text: morpheme.surface, bases: morpheme.bases },
+          ])
+        : [];
+    // An ending fused onto its stem, by its line where it has one, not the
+    // dictionary's entry of the same ending (`-었-` of `했`).
+    const lineLemmas = new Set(
+      stemFused && c.settings.spacedWords
+        ? morpheme.bases.filter(
+            (base) => grammarIds(c.db, base, lineFits).length > 0,
+          )
+        : [],
+    );
+    const withLines = [
+      ...ranked.filter((row) => !lineLemmas.has(row.lemma)),
+      ...grammar.map((id) => ({ id })),
+      ...ranked.filter((row) => lineLemmas.has(row.lemma)),
+    ].map((row) => row.id);
     add(
       i,
       i + 1,
-      fusedIds.length > 0
-        ? fusedIds
-        : dictionaryWords(c.settings)
-          ? letterIds(
-              ranked.map((row) => row.id),
-              grammar,
-            )
-          : // An ending after the head by its line; a prefix keeps its
-            // entries as a prefix first (`저|출산` is 저 "low", not 저 "I").
-            // A stem fused with its ending keeps its word too (`한` of
-            // `경험|한`: `하다`, then `-ㄴ`), and a joined verb its own.
-            head >= 0 && i > head && grammar.length > 0
-            ? stemFused
-              ? [...new Set([...ranked.map((row) => row.id), ...grammar])]
-              : joined.length > 0
-                ? [...new Set([...grammar, ...ranked.map((row) => row.id)])]
-                : grammar
-            : ranked.map((row) => row.id),
+      built.length > 0
+        ? [...built, ...withLines]
+        : fusedIds.length > 0
+          ? fusedIds
+          : dictionaryWords(c.settings)
+            ? letterIds(
+                ranked.map((row) => row.id),
+                grammar,
+              )
+            : // An ending after the head by its line; a prefix keeps its
+              // entries as a prefix first (`저|출산` is 저 "low", not 저 "I").
+              // A stem fused with its ending keeps its word too (`한` of
+              // `경험|한`: `하다`, then `-ㄴ`), and a joined verb its own.
+              head >= 0 && i > head && grammar.length > 0
+              ? stemFused
+                ? withLines
+                : joined.length > 0
+                  ? [...new Set([...grammar, ...ranked.map((row) => row.id)])]
+                  : grammar
+              : withLines,
       isHead,
     );
     i++;

@@ -1,7 +1,7 @@
 import { hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
-import { loadEntries } from "../common/entries.ts";
+import { type LookupEntry, loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { followsRule } from "./grammarAfter.ts";
@@ -57,11 +57,54 @@ export const phraseLookup = (c: Click): Answer => {
       }
       for (const lead of endingLeads(c, span[0]!)) {
         const answer = phraseAt(c, span, lead.start, lead);
-        if (answer !== undefined) return answer;
+        if (answer === undefined) continue;
+        // From the clicked word's own ending, it says nothing of the word:
+        // one that ends in the word comes first (`-지 않다` "not", then
+        // `-을 것이다` "will", of `않을` in `가지 않을 거야`).
+        const before =
+          first === index && startsAtOwnEnding(c.found, lead)
+            ? phraseInto(c)
+            : [];
+        if (before.length === 0 || answer === PLAIN) return answer;
+        const same = (entry: LookupEntry) =>
+          before.some(
+            (one) =>
+              one.lemma === entry.lemma &&
+              one.pos === entry.pos &&
+              one.senses[0]?.glosses[0] === entry.senses[0]?.glosses[0],
+          );
+        return {
+          ...answer,
+          entries: [
+            ...before,
+            ...answer.entries.filter((entry) => !same(entry)),
+          ],
+        };
       }
     }
   }
   return undefined;
+};
+
+/** The entries of the longest construction that ends in the clicked word, from an ending of a word before it. */
+const phraseInto = (c: Click): ReadonlyArray<LookupEntry> => {
+  const { words, index } = c;
+  for (let size = Math.min(MAX_PHRASE_WORDS, index + 1); size >= 2; size--) {
+    const span = words.slice(index - size + 1, index + 1);
+    const spaced = span.every(
+      (w, i) =>
+        i === 0 ||
+        /^ *$/.test(c.context.slice(endOf(span[i - 1]!), startOf(w))),
+    );
+    if (!spaced) continue;
+    for (const lead of endingLeads(c, span[0]!)) {
+      const answer = phraseAt(c, span, lead.start, lead);
+      if (answer !== undefined && answer !== PLAIN) {
+        return answer.entries.slice(0, 1);
+      }
+    }
+  }
+  return [];
 };
 
 /**
@@ -312,10 +355,26 @@ const phraseAt = (
   // (`-ㄴ 것 같다`, `-나 보다`): its lemma says it follows any word.
   const construction = (row: FormRow) =>
     lead !== undefined && row.lemma.startsWith("-");
+  // One that follows a verb's ending starts at no particle spelled as that
+  // ending: `그는 한` holds no `-는 한` "as long as". The grammar file has a
+  // line for each of the two.
+  const leading = morphemes.find((m) => m.start === lead?.start);
+  const particle =
+    lead !== undefined &&
+    leading !== undefined &&
+    c.uposOf(leading).has("PART") &&
+    // Not the copula and its ending in one (`인` of `학생인 것 같다`).
+    !c.uposOf(leading).has("X") &&
+    c
+      .rows(lead.text)
+      .some(
+        (row) => row.lemma === lead.text && row.pos === "X" && grammar(row),
+      );
   const fits = (row: FormRow) =>
     (c.severalWords(row) || grammar(row)) &&
     !otherName(row) &&
     (!grammarOnly || grammar(row) || construction(row)) &&
+    !(particle && row.pos === "X") &&
     followsRule(c, row, start);
   for (const { form, written, base } of forms) {
     const phrase = c.rows(form).filter(fits);

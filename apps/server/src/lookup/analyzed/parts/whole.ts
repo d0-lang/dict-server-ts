@@ -208,7 +208,23 @@ export const wholeIds = (
         fits(a) - fits(b) ||
         priority(a) - priority(b),
     );
-    return [...new Set(ranked.map((row) => row.id))];
+    // A particle is none of the endings spelled as it is: `-은` after a noun
+    // is not the `-은` of `좋은`. Only where the grammar file has its line.
+    const line = (row: FormRow) =>
+      headPos.has(row.pos) && c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS;
+    const particle =
+      c.settings.spacedWords &&
+      w.length === 1 &&
+      headPos.has("PART") &&
+      ranked.some(line);
+    return [
+      ...new Set(
+        (particle
+          ? ranked.filter((row) => !row.lemma.startsWith("-") || line(row))
+          : ranked
+        ).map((row) => row.id),
+      ),
+    ];
   }
   return [];
 };

@@ -9,6 +9,7 @@ import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
 import { INFLECTING, SET_PHRASE_SOURCE_POS } from "./parts/pos.ts";
 import { wholeIds } from "./parts/whole.ts";
+import { builtOnto, writtenTogether } from "./parts/unspaced.ts";
 import { wordParts } from "./parts/wordParts.ts";
 import { endOf, startOf, type Word } from "./words.ts";
 
@@ -41,14 +42,33 @@ export const acrossWords = (c: Click): Answer => {
   const { word, piece, found, touched } = c;
   const known = !derivedWord(c, found) && wholeIds(c, found, c.text).length > 0;
   if (!known && c.rows(word).length > 0) return PLAIN;
-  const own = clauseEdgeIds(c);
+  // Words written without the space the dictionary puts between them
+  // (`신경쓰다`), as one, then each.
+  const own = [
+    ...new Set([...writtenTogether(c, touched), ...clauseEdgeIds(c)]),
+  ];
   const shown = new Set(own);
-  const parts = touched.flatMap((w): ReadonlyArray<Part> => {
+  const parts = touched.flatMap((w, at): ReadonlyArray<Part> => {
     if (!derivedWord(c, w)) {
       // Each word by its own parts (`接続|して|しまった`), a grammar
       // phrase that starts with it first (`わけです` for `わけ`).
       const [first, ...rest] = wordParts(c, w, shown, w === found);
-      const phrase = grammarAfter(c, w).filter((id) => !shown.has(id));
+      // So is a construction from the ending of the word before (`떠나야|돼`).
+      const before = touched[at - 1]?.at(-1);
+      const built =
+        before === undefined
+          ? []
+          : builtOnto(
+              c,
+              before,
+              touched.slice(at).map((next) => ({
+                text: c.textOf(next),
+                bases: next[0]!.bases,
+              })),
+            );
+      const phrase = [...built, ...grammarAfter(c, w)].filter(
+        (id) => !shown.has(id),
+      );
       return first === undefined
         ? []
         : [{ ...first, ids: [...new Set([...phrase, ...first.ids])] }, ...rest];
