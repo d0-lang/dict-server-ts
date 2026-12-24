@@ -93,3 +93,7 @@ onlyUnlikeNominative = ["vocative"]
 pos = ["verb"]
 tags = { past = "past" }
 skip = ["participle", "active", "passive", "adverbial"]
+
+[pairs.en]
+# Examples of the grammar file's lines stand beside the meaning, not in it.
+grammarExamples = true
