@@ -84,4 +84,24 @@ describe("Korean endings shown as parts", () => {
     // After a quote the segmenter gives 라는 alone.
     assert.strictEqual(first("라는", "'벵골리' 라는 호랑이."), "-이라는");
   });
+
+  it("puts the line that holds the copula before the copula's own line", () => {
+    const db = dictionary([
+      ["수도", "NOUN", [], ["capital"]],
+      ["-이다", "PART", ["이다"], ["is, am, are"], "grammar"],
+      ["-이라는", "PART", ["-라는"], ["called"], "grammar"],
+      ["-었-", "PART", ["-였-"], ["past"], "grammar"],
+    ]);
+    const { entries, segments } = lookupWord(
+      db,
+      languageOf("ko_en"),
+      "수도라는",
+      "한국의 수도라는 서울.",
+      1,
+    );
+    assert.deepStrictEqual(
+      segments?.at(-1)?.entries?.map((i) => entries[i]!.lemma),
+      ["-이라는", "-이다"],
+    );
+  });
 });

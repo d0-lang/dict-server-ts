@@ -3,6 +3,7 @@ import {
   krdictGloss,
   krdictSpellings,
   krdictSupplements,
+  plainDefinition,
   readKrdictJson,
   readKrdictZip,
   romanizes,
@@ -95,8 +96,29 @@ describe("krdictGloss", () => {
         definition:
           "A connective ending used to talk in advance about a situation to follow.",
       }),
-      "A connective ending used to talk in advance about a situation to follow.",
+      "talks in advance about a situation to follow.",
     );
+  });
+
+  it("drops what a grammar word's definition only says about itself", () => {
+    const cases = [
+      [
+        "An expression used to indicate that the preceding statement is a guess.",
+        "indicates that the statement before it is a guess.",
+      ],
+      [
+        "A bound noun that serves as a unit for counting the number of years.",
+        "counter for years.",
+      ],
+      ["A particle used when asking.", "used when asking."],
+      [
+        "A room rented for a fixed period.",
+        "A room rented for a fixed period.",
+      ],
+    ] as const;
+    for (const [definition, plain] of cases) {
+      assert.strictEqual(plainDefinition(definition), plain);
+    }
   });
 
   it("gives an idiom its meaning, then its words' own sense", () => {

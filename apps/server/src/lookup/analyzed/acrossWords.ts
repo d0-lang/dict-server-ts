@@ -2,11 +2,12 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import { loadEntries } from "../common/entries.ts";
+import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { followsRule } from "./grammarAfter.ts";
 import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
-import { INFLECTING } from "./parts/pos.ts";
+import { INFLECTING, SET_PHRASE_SOURCE_POS } from "./parts/pos.ts";
 import { wholeIds } from "./parts/whole.ts";
 import { wordParts } from "./parts/wordParts.ts";
 import { endOf, startOf, type Word } from "./words.ts";
@@ -100,6 +101,7 @@ export const knownPiece = (c: Click): Answer => {
       .some(
         (row) =>
           row.source !== FormSource.Redirect &&
+          !nounAlone(c, row) &&
           c.severalWords(row) &&
           followsRule(c, row, piece.start),
       )
@@ -126,6 +128,18 @@ export const knownPiece = (c: Click): Answer => {
     ? PLAIN
     : undefined;
 };
+
+/**
+ * With spaces, whether `row` is a set phrase and the piece only a noun and its
+ * particle, so another word spelled alike: `아이가` is `아이` "child", not the
+ * tag question.
+ */
+const nounAlone = (c: Click, row: FormRow): boolean =>
+  c.settings.spacedWords &&
+  SET_PHRASE_SOURCE_POS.has(c.infoOf(row.id).sourcePos) &&
+  !c.touched
+    .flat()
+    .some((m) => ["VERB", "ADJ", "INTJ"].some((tag) => c.uposOf(m).has(tag)));
 
 /**
  * A piece of whole words that starts a clause or ends a sentence (`そう|して`
@@ -170,6 +184,7 @@ const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
         .filter(
           (row) =>
             !NAMING.has(row.pos) &&
+            !nounAlone(c, row) &&
             !(c.settings.spacedWords && row.pos === "NUM") &&
             followsRule(c, row, piece.start) &&
             ((row.source === FormSource.Lemma && c.ownLemma(row, key)) ||

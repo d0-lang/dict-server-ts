@@ -61,8 +61,8 @@ describe("Korean constructions the dictionaries write from an ending", () => {
     const lemmas = lookup("하면", "숙제를 하면 돼요.").entries.map(
       (e) => e.lemma,
     );
-    assert.strictEqual(lemmas[0], "-면 되다");
-    assert.include(lemmas, "하다");
+    // The word first, then what its ending builds.
+    assert.deepStrictEqual(lemmas.slice(0, 2), ["하다", "-면 되다"]);
     // 하면 is 하 + -면 here, not 하면 "bottom surface".
     assert.notInclude(lemmas, "하면");
   });
@@ -72,8 +72,7 @@ describe("Korean constructions the dictionaries write from an ending", () => {
     const lemmas = lookup("해주고", "숙제를 해주고 있어요.").entries.map(
       (e) => e.lemma,
     );
-    assert.strictEqual(lemmas[0], "-고 있다");
-    assert.include(lemmas, "하다");
+    assert.deepStrictEqual(lemmas.slice(0, 2), ["하다", "-고 있다"]);
     assert.include(lemmas, "주다");
   });
 

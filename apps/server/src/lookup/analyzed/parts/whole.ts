@@ -11,6 +11,7 @@ import {
   type Word,
 } from "../words.ts";
 import {
+  becameWord,
   counterRank,
   LEXICALIZED,
   posRank,
@@ -111,7 +112,9 @@ export const wholeIds = (
       ((c.settings.spacedWords && verbal) || formWord) &&
       form === written &&
       row.source === FormSource.Lemma &&
-      (LEXICALIZED.has(row.pos) ||
+      ((c.settings.spacedWords
+        ? becameWord(c, row)
+        : LEXICALIZED.has(row.pos)) ||
         (c.settings.spacedWords && setPhrase(c, row))) &&
       lookupKey(row.lemma) === lookupKey(written);
     // In a language with spaces, rows of the word as written that fit
@@ -121,10 +124,13 @@ export const wholeIds = (
     // fit, the others go (`이다` "to carry on the head" for the copula
     // `이` + `-다`).
     const fitting = found.filter((row) => headPos.has(row.pos) || own(row));
+    // Nor is a verb made with a suffix, clicked in its dictionary form
+    // (`필요하다`), another word than itself.
     const spelledAlike =
       c.settings.spacedWords &&
       inflected &&
       form === written &&
+      !derived.includes(written) &&
       headPos.size > 0;
     if (spelledAlike && fitting.length === 0) continue;
     // Without spaces, a verb's stem cut short (`あ` of `あんだ`, ある with

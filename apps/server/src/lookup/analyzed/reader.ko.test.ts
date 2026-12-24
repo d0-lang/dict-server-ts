@@ -161,3 +161,62 @@ describe("Korean words, cut by Kiwi", () => {
     );
   });
 });
+
+describe("Korean words spelled like something else", () => {
+  const top = (word: string, context: string) => {
+    const entry = lookup(word, context).entries[0]!;
+    return `${entry.lemma} ${entry.pos}`;
+  };
+
+  it("reads a verb that closes the sentence as the verb", () => {
+    assert.strictEqual(top("좋아", "날씨가 좋아."), "좋다 ADJ");
+    assert.strictEqual(top("와", "집에 와."), "오다 VERB");
+  });
+
+  it("reads an interjection where the word is a clause of its own", () => {
+    assert.strictEqual(top("좋아", "좋아, 가자."), "좋아 INTJ");
+  });
+
+  it("counts after a number, a word or digits, and nowhere else", () => {
+    assert.strictEqual(top("개", "가방 두 개 주세요."), "개 X");
+    assert.strictEqual(top("개", "개 있어요."), "개 NOUN");
+  });
+
+  it("reads 네 before a noun as your, elsewhere as yes", () => {
+    assert.strictEqual(top("네", "네 책은 어디 있어?"), "네 PRON");
+    assert.strictEqual(top("네", "네, 알겠어요."), "네 INTJ");
+    assert.strictEqual(top("네", "네 감사합니다."), "네 INTJ");
+  });
+
+  it("shows an ending's line for an ending, a particle's for a particle", () => {
+    const lines = (word: string, context: string) =>
+      lookup(word, context)
+        .entries.filter((e) => e.lemma === "-은")
+        .map((e) => e.pos);
+    assert.deepStrictEqual(lines("좋은", "좋은 생각이에요."), ["X"]);
+    assert.strictEqual(lines("사람은", "사람은 많다.")[0], "PART");
+  });
+
+  it("shows our line of a construction before the dictionary's", () => {
+    const entry = lookup("돼", "이제 가야 돼.").entries[0]!;
+    assert.deepStrictEqual(entry.senses[0]!.glosses, ["must"]);
+  });
+
+  it("finds a 하다 verb clicked in its dictionary form", () => {
+    assert.strictEqual(top("필요하다", "물이 필요하다."), "필요하다 ADJ");
+  });
+
+  it("reads a verb's form as the verb, not as a determiner", () => {
+    assert.strictEqual(top("온", "집에 온 사람."), "오다 VERB");
+    // Unless the grammar file lists it.
+    assert.strictEqual(top("지난", "지난 수업."), "지난 DET");
+  });
+
+  it("takes no noun with its particle for a set phrase", () => {
+    assert.strictEqual(top("아이가", "아이가 듣고 있어요."), "아이 NOUN");
+  });
+
+  it("keeps the space inside a phrase (이 다 is not 이다)", () => {
+    assert.strictEqual(top("다", "사람이 다 왔다."), "다 ADV");
+  });
+});

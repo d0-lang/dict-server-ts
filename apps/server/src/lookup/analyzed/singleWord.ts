@@ -5,7 +5,7 @@ import { loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
-import { counterRank, LEXICALIZED, posRank } from "./parts/pos.ts";
+import { becameWord, counterRank, posRank } from "./parts/pos.ts";
 import { wholeIds } from "./parts/whole.ts";
 
 /**
@@ -40,7 +40,7 @@ export const singleWord = (c: Click): Answer => {
     // grammar-file line for the two ("my").
     const itself = (row: FormRow) =>
       verbal
-        ? LEXICALIZED.has(row.pos)
+        ? becameWord(c, row)
         : row.pos === "PRON" &&
           c.uposOf(m).has("PRON") &&
           c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS;

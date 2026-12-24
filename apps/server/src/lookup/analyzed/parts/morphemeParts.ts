@@ -1,5 +1,6 @@
 import { hasKanji, hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
+import { loadEntries } from "../../common/entries.ts";
 import { type FormRow, grammarIds } from "../../common/forms.ts";
 import type { Morpheme } from "../analyzer/morpheme.ts";
 import type { Click } from "../click.ts";
@@ -274,10 +275,22 @@ export const morphemeParts = (
         : [];
     // Grammar-file lines first: they say what the ending adds (`라는`:
     // `-이라는` "called", before the copula's "to be").
+    // Of those, one that holds the copula it follows (`-이라는`, with the
+    // `이` of `-이다`) says it all, and comes before the copula's own line.
+    const copula = morpheme.bases[0]?.slice(0, -1) ?? "";
+    const holdsCopula = (id: number) =>
+      copula.length > 1 && loadEntries(c.db, [id])[0]!.lemma.startsWith(copula);
+    const lines = fusedParts.filter((b) => b.line).flatMap((b) => b.ids);
+    const whole = fusedParts
+      .slice(1)
+      .flatMap((b) => (b.line ? b.ids.filter(holdsCopula) : []));
     const fusedIds = [
-      ...fusedParts.filter((b) => b.line),
-      ...fusedParts.filter((b) => !b.line),
-    ].flatMap((b) => b.ids);
+      ...new Set([
+        ...whole,
+        ...lines,
+        ...fusedParts.filter((b) => !b.line).flatMap((b) => b.ids),
+      ]),
+    ];
     add(
       i,
       i + 1,

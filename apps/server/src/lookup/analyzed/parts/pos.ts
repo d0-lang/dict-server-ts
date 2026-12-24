@@ -1,7 +1,8 @@
 import { GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { Morpheme } from "../analyzer/morpheme.ts";
+import type { FormRow } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
-import { hasPos } from "../words.ts";
+import { hasPos, startOf } from "../words.ts";
 
 /** What kind of word an entry or a morpheme is, by its part of speech: what a part may show. */
 
@@ -49,6 +50,34 @@ export const LEXICALIZED = new Set([
   "PRON",
   "INTJ",
 ]);
+
+/** Whether the clicked word is a clause of its own: `좋아` of `좋아, 가자.` */
+const isClause = (c: Click): boolean => {
+  const start = startOf(c.found);
+  const end = c.found.at(-1)!.end;
+  return (
+    !/[\p{L}\p{N}]\s*$/u.test(c.context.slice(0, start)) &&
+    !/^\s*[\p{L}\p{N}]/u.test(c.context.slice(end))
+  );
+};
+
+/**
+ * Whether a verb's or adjective's form in the sentence may be the word of
+ * `row` it has become (`LEXICALIZED`). A determiner is made of an adjective
+ * (`다른` "other"): one spelled like a verb's form is another word (`온`
+ * "all" for `오다` + `-ㄴ`), unless the grammar file lists it (`지난` "last"). An interjection is a
+ * clause of its own: `좋아` "okay" of `좋아, 가자.`, not of `날씨가 좋아.` With
+ * an ending that closes the sentence (`finalEndings`) it is no other word:
+ * `와` of `집에 와.` is `오다` "come", not `와` "stampedingly".
+ */
+export const becameWord = (c: Click, row: FormRow): boolean =>
+  LEXICALIZED.has(row.pos) &&
+  (row.pos !== "DET" ||
+    c.found.some((m) => c.uposOf(m).has("ADJ")) ||
+    c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS) &&
+  (row.pos === "INTJ"
+    ? isClause(c)
+    : !hasPos(c.found.at(-1)!.pos.split("+").at(-1)!, c.settings.finalEndings));
 
 /**
  * A set phrase written as one word, a verb's form with its ending

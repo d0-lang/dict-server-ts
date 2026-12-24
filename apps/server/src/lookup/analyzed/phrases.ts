@@ -223,6 +223,14 @@ const phraseAt = (
       if (head.start < start || (lead !== undefined && head.start < lead.end)) {
         continue;
       }
+      // The space before it stays too: `이 다` "all" is not `이다` "is".
+      const spaceBefore =
+        before > 0
+          ? context.slice(
+              Math.max(start, morphemes[before - 1]!.end),
+              head.start,
+            )
+          : "";
       for (const base of head.bases) {
         const ledBase = fromLead(head.start);
         if (ledBase !== undefined)
@@ -235,7 +243,12 @@ const phraseAt = (
               shift,
               base: true,
             },
-            { form: respelled(before) + base, written, shift, base: true },
+            {
+              form: respelled(before) + spaceBefore + base,
+              written,
+              shift,
+              base: true,
+            },
           );
         }
       }
@@ -310,7 +323,16 @@ const phraseAt = (
     // The phrase is just the clicked piece (`日本語`, `日本|語` to the
     // analyzer): the plain lookup answers, if it has the piece.
     if (written === word && c.rows(word).length > 0) return PLAIN;
-    const phraseIds = [...new Set(phrase.map((row) => row.id))];
+    // In a language with spaces, a grammar-file line before a dictionary's
+    // own entry of the same construction (`-어야 되다`, "synonym of …").
+    const phraseIds = [
+      ...new Set(
+        (c.settings.spacedWords
+          ? [...phrase].sort((a, b) => Number(grammar(b)) - Number(grammar(a)))
+          : phrase
+        ).map((row) => row.id),
+      ),
+    ];
     // In a language with spaces, the clicked word's own headword too, when
     // it is more than the analyzer's word (`때문에` "because of", `때문` +
     // `-에`, in `-기 때문에`). Not when the phrase starts at its ending:

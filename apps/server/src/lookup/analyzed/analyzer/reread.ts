@@ -22,7 +22,8 @@ export const reread = (
         (r.after === undefined ||
           (before !== undefined && hasPos(before.pos, r.after))) &&
         (r.before === undefined ||
-          (next !== undefined && hasPos(next.pos, r.before))),
+          (next !== undefined && hasPos(next.pos, r.before))) &&
+        !(next !== undefined && r.notBefore?.includes(next.surface) === true),
     );
     if (rule === undefined) {
       out.push(morpheme);

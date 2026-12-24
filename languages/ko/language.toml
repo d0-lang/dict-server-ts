@@ -18,7 +18,7 @@ readingTags = ["romanization"]
 # word in: "Yang-vowel form of -어서", "Post-vowel and post-liquid
 # allomorphic form of -으면", "topic-marked form of 나". The reader gets the
 # word's meaning instead of the form's name (about 120 senses).
-pointerWords = ["yang-vowel", "post-vowel", "post-vocalic", "post-liquid", "post-ㄹ", "(l)", "and", "or", "liquid", "colloquial", "allomorphic", "allomorph", "form", "topic-marked"]
+pointerWords = ["yang-vowel", "post-vowel", "post-vocalic", "post-liquid", "post-ㄹ", "(l)", "and", "or", "liquid", "colloquial", "allomorphic", "allomorph", "form", "topic-marked", "a", "an", "suspective", "infinitive", "sequential", "realis", "irrealis", "adnominal", "verbal", "noun", "conjunctive", "connective", "hortative", "exclamatory", "present", "negative", "formal", "informal", "polite", "non-polite", "cause/reason"]
 
 # The National Institute of Korean Language's Basic Korean Dictionary
 # (한국어기초사전) fills Wiktionary's gaps: of its 56,555 entries, Wiktionary
@@ -86,6 +86,9 @@ spacedWords = true
 # A word's entries of the part of speech Kiwi reads it as come first (우리
 # "we" the pronoun, before 우리 "cage"; the particle -는 before the ending).
 ranksByPos = true
+# An ending that closes the sentence: 와 of 집에 와 is 오다 "come", not the
+# adverb 와 "stampedingly".
+finalEndings = ["EF"]
 # A prefix joins the word after it (신|제품).
 prefixes = ["XPN"]
 # A suffix makes a new word (학생|들, 국제|적): one without an entry is shown
@@ -122,6 +125,49 @@ pos = ["JKS", "JKC", "JKG", "JKO", "JKB", "JKV", "JKQ", "JX", "JC", "EF", "EC", 
 spellings = ["-*"]
 # In a fused morpheme the stem comes first: 걸 is 거 (것) + -ㄹ.
 affix = true
+
+# 네 before a noun is "your", 너 + -의 (네 책), which Kiwi reads as "yes" at
+# the start of a sentence: 17 of 17 in the learner texts are "your". Speech
+# written without a comma has "yes" before thanks and people addressed.
+[[context.analyzer.reread]]
+pos = ["IC"]
+surface = ["네"]
+before = ["NNG", "NNP", "MM"]
+notBefore = ["감사", "물론", "선생", "선생님", "사장", "사장님", "고객", "안녕", "오늘", "지금", "이제"]
+as = { pos = "NP", base = "너" }
+
+# 알다 "know" loses its ㄹ before -는, and Kiwi reads the rest as the letter 아
+# and a particle (그를 아는 사람).
+[[context.analyzer.reread]]
+pos = ["NNG"]
+surface = ["아"]
+before = ["JX"]
+as = { pos = "VV", base = "알다" }
+
+[[context.analyzer.reread]]
+pos = ["JX"]
+surface = ["는"]
+after = ["VV"]
+as = { pos = "ETM", base = "-는" }
+
+# The polite verbs 드시다 "eat" and 계시다 "be" with -세요, which Kiwi reads
+# as 드세다 "tough" and as nouns (맛있게 드세요, 안녕히 계세요).
+[[context.analyzer.reread]]
+pos = ["VA"]
+surface = ["드세요"]
+as = { pos = "VV", base = "드시다" }
+
+[[context.analyzer.reread]]
+pos = ["NNG"]
+surface = ["계", "계세"]
+before = ["VCP", "JX"]
+as = { pos = "VV", base = "계시다" }
+
+[[context.analyzer.reread]]
+pos = ["VCP", "JX"]
+surface = ["세요", "요"]
+after = ["VV"]
+as = { pos = "EF", base = "-세요" }
 
 [context.analyzer.upos]
 # Kiwi's tags (Sejong's) as UD tags, to tell which entries fit its reading

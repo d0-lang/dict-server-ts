@@ -36,7 +36,7 @@
 너	PRON	you, to a friend or a child
 네	PRON	your: your turn (네 차례) | you: 너 before -가 → 너
 네	DET	four, before what is counted: four people (네 명)
-니	PRON	you, your: how 네 is said in speech → 너
+니	PRON	you, your, in speech: 네, of 너 → 너
 그	PRON	he, him: I met him (그를 만났다)
 그	DET	that, the: that person (그 사람)
 그의	DET	his: his name (그의 이름)
@@ -90,7 +90,7 @@
 -밖에	PART	only, nothing but, with a negative: there's only one (하나밖에 없어요)
 -조차	PART	even: can't even walk (걷기조차 못한다)
 -요	PART	makes it polite, adds no meaning: me? (저요?)
--이다	PART	is, am, are: it's a book (책이다)
+-이다/이다	PART	is, am, are: it's a book (책이다)
 -야/-아	PART	calls someone by name: Minsu! (민수야)
 -고	PART	that, after what was said: said to come (오라고 했다)
 -이나/-나	PART	or: photos or videos (사진이나 영상) | ... or something, offering loosely: shall we have coffee or something? (커피나 마실까요?) | as many as, more than expected: a whole three hours (세 시간이나) | just, for lack of anything better
@@ -121,7 +121,7 @@
 -습니다/-ㅂ니다	X	formal polite ending, adds no meaning: I go (갑니다)
 -습니까/-ㅂ니까	X	formal polite question, adds no meaning: do you go? (갑니까?)
 -에요/-예요/-이에요	X	is, am, are, said politely: it's water (물이에요)
--야	X	is, am, are, said casually: it's water (물이야) | after 하다 or 되다 forms, must: only if → -어야
+-야	X	is, am, are, said casually: it's water (물이야) | in 해야, 가야, must: I have to go (가야 해요) | only if: -어야 written onto a verb → -어야
 -으세요/-세요	X	please, politely asks someone to do it: please sit down (앉으세요) | politely says what someone does or is, adds no meaning: where are you going? (어디 가세요?)
 -십시오/-으십시오	X	please, formally asks someone to do it: please come in (들어오십시오)
 -지	X	before 않다, 못하다 or 말다, which make it "not": I don't go (가지 않아요) | right?, isn't it?: it's cold, right? (춥지?)
@@ -201,7 +201,7 @@
 -으면 안 되다/-면 안 되다	X	must not, may not: you mustn't touch it (만지면 안 돼요)
 -어서는 안 되다/-아서는 안 되다/-여서는 안 되다	X	must not: you mustn't lie (거짓말해서는 안 된다)
 -지 말다	X	don't: don't cry (울지 마세요)
--어 주다/-아 주다/-여 주다	X	do it for someone: help me, please (도와주세요) → 주다
+-어 주다/-아 주다/-여 주다	X	do it for someone: help me, please (도와주세요)
 -어 보다/-아 보다/-여 보다	X	try doing it: try it on (입어 보세요) | in the past, have done it before: have you been there? (가 봤어요?)
 -어 보이다/-아 보이다/-여 보이다	X	looks, seems: looks tired (피곤해 보여요)
 -어 있다/-아 있다/-여 있다	X	is, stays so after doing it: is sitting (앉아 있다)
@@ -240,22 +240,22 @@
 -을 뻔하다/-ㄹ 뻔하다	X	nearly did: I nearly fell (넘어질 뻔했다)
 -게 만들다	X	make someone or something so: makes me laugh (웃게 만든다)
 -도록 하다	X	make sure to, have someone do it: make sure to rest (쉬도록 하세요)
-가지고 있다/를 가지고 있다/을 가지고 있다/갖고 있다/를 갖고 있다/을 갖고 있다	VERB	have: has a car (차를 가지고 있다)
+가지고 있다/를 가지고 있다/을 가지고 있다/갖고 있다/를 갖고 있다/을 갖고 있다	VERB+	have: has a car (차를 가지고 있다)
 를 가지고/을 가지고	PART	with, using: play with a ball (공을 가지고 놀다) | taking it along, having it: came with an umbrella (우산을 가지고 왔다)
 -을 위해/-를 위해/-을 위해서/-를 위해서/을 위해/를 위해/을 위해서/를 위해서	PART	for, for the good of: for the family (가족을 위해)
 -을 위한/-를 위한/을 위한/를 위한	PART	for, before a noun: a book for children (아이들을 위한 책)
 에 관한/-에 관한	PART	about, before a noun: a book about birds (새에 관한 책)
 에 관해/에 관해서/-에 관해/-에 관해서	PART	about, regarding: about birds (새에 관해)
 으로 인하다/로 인하다/으로 인해/로 인해	PART	because of: because of the rain (비로 인해)
-감기에 걸리다/감기 걸리다	VERB	catch a cold, have a cold
-시간이 걸리다/시간 걸리다	VERB	take time: it takes a long time (시간이 오래 걸리다)
-전화를 걸다	VERB	make a phone call, call someone
-꿈을 꾸다	VERB	have a dream
-화가 나다/화나다	VERB	get angry, be angry
-기억이 나다	VERB	remember, it comes to mind
-담배를 피우다	VERB	smoke, have a cigarette
-나이가 들다	VERB	get old, grow older
-마음에 들다	VERB	like it, be to your taste: I like this room (이 방이 마음에 들어요)
+감기에 걸리다/감기 걸리다	VERB+	catch a cold, have a cold
+시간이 걸리다/시간 걸리다	VERB+	take time: it takes a long time (시간이 오래 걸리다)
+전화를 걸다	VERB+	make a phone call, call someone
+꿈을 꾸다	VERB+	have a dream
+화가 나다/화나다	VERB+	get angry, be angry
+기억이 나다	VERB+	remember, it comes to mind
+담배를 피우다	VERB+	smoke, have a cigarette
+나이가 들다	VERB+	get old, grow older
+마음에 들다	VERB+	like it, be to your taste: I like this room (이 방이 마음에 들어요)
 말을 걸다	VERB+	speak to someone, start talking to them
 말을 듣다	VERB+	listen to what someone says; do as you're told
 문을 열다	VERB+	open the door | open, of a shop
@@ -301,21 +301,21 @@
 -을 통해/-를 통해/-을 통해서/-를 통해서	PART	through, by way of: through the internet (인터넷을 통해)
 -을 중심으로/-를 중심으로/-을 중심으로 하다/-를 중심으로 하다	PART	centred on, around: with that at the centre: a region centred on Seoul (서울을 중심으로 한 지역)
 -에 의해/-에 의해서/-에 의한	PART	by, naming who did it: was made by people (사람에 의해 만들어졌다) | owing to, due to
--에 있어서/-에 있어	PART	in, regarding: the area a statement applies to: in education (교육에 있어서)
+-에 있어서	PART	in, regarding: the area a statement applies to: in education (교육에 있어서)
 -뿐만 아니라/뿐만 아니라	PART	not only ... but also: not only Korea but also Japan (한국뿐만 아니라 일본도)
 예를 들어/예를 들면	ADV	for example
 이 밖에/이 밖에도/그 밖에/그 밖에도	ADV	besides this, in addition, apart from that
 어떻게 보면	ADV	in a way, from one point of view
 알고 보니	ADV	as it turned out, it turned out that
 그런 다음/그 다음/그다음	ADV	after that, then, next
-생각이 나다	VERB	to come to mind, to remember: I remembered that person (그 사람이 생각이 났다)
-영향을 주다/영향을 미치다	VERB	to influence, to affect: to affect one's health (건강에 영향을 주다)
+생각이 나다	VERB+	to come to mind, to remember: I remembered that person (그 사람이 생각이 났다)
+영향을 주다/영향을 미치다	VERB+	to influence, to affect: to affect one's health (건강에 영향을 주다)
 둘 다	PRON	both: both are good (둘 다 좋아요)
 그럼에도/그럼에도 불구하고	ADV	nevertheless, even so: it was hard, but even so he went (힘들었지만 그럼에도 갔다)
 그렇다고/그렇다고 해서	ADV	but that doesn't mean: denies what might follow: but that doesn't make it easy (그렇다고 쉬운 건 아니다)
 여러 가지로	ADV	in many ways: useful in many ways (여러 가지로 편리하다)
-기가 막히다	VERB	be stunned, speechless, at something bad: I'm speechless (기가 막혀서 말이 안 나와요) | be amazing, superb, as praise in speech: it tastes amazing (맛이 기가 막혀요)
-정점을 찍다	VERB	reach a peak: sales peaked (매출이 정점을 찍었다)
+기가 막히다	VERB+	be stunned, speechless, at something bad: I'm speechless (기가 막혀서 말이 안 나와요) | be amazing, superb, as praise in speech: it tastes amazing (맛이 기가 막혀요)
+정점을 찍다	VERB+	reach a peak: sales peaked (매출이 정점을 찍었다)
 이만저만이 아니다	ADJ	enormous, no small matter: the damage is huge (피해가 이만저만이 아니다)
 
 ## Suffixes
@@ -409,7 +409,7 @@
 데	NOUN	place | situation, case | for, in doing it: it takes an hour to get there (가는 데 한 시간 걸려요) | thing, what: turns what comes before it into a noun
 같이	ADV	together | like, as: like this (이와 같이), white as snow (눈같이 희다)
 또	ADV	also | again | 또 다른: another: another problem (또 다른 문제)
-한번	ADV	once, one time | just try it, with a verb: give it a try (한번 해 보세요) | sometime, when there's a chance
+한번/한 번	ADV	once, one time | just try it, with a verb: give it a try (한번 해 보세요) | sometime, when there's a chance
 별로	ADV	not very, not much, with a negative: it's not that good (별로 안 좋아요)
 덜	ADV	less | not fully, not yet: not fully ripe (덜 익은)
 총	DET	in all, in total: twelve people in all (총 12명)
@@ -458,3 +458,33 @@
 억제	NOUN	holding back, suppression: to suppress (억제하다)
 불순물	NOUN	impurity
 줄기세포	NOUN	stem cell
+때문에	ADV	because of: because of the rain (비 때문에) | because of this
+더 이상/더이상	ADV	any more, no longer, with a negative: I can't go any more (더 이상 못 가요)
+지난	DET	last, the one before: last week (지난 주)
+내버려 두다/내버려두다	VERB+	leave alone: leave me alone (날 내버려 둬)
+아냐	INTJ	no, it isn't: 아니야 said fast → 아니야
+그분	PRON	that person, he or she, said politely
+저희	PRON	we, our, us, lowering yourselves politely: our house (저희 집)
+계시다	VERB+	be, stay, of a person you respect: Father is at home (아버지가 집에 계세요)
+드시다	VERB+	eat, drink, of a person you respect: enjoy your meal (맛있게 드세요)
+씨	NOUN+	Mr., Ms., after a name: Mr. Kim (김민수 씨) | seed
+뿐	NOUN+	only, just, nothing more: only this (이것뿐)
+문장	NOUN+	sentence
+오랜만	NOUN+	a long time since the last time: long time no see (오랜만이에요)
+실례하다	VERB+	be rude, disturb: excuse me (실례합니다)
+조심하다	VERB+	be careful: be careful! (조심하세요)
+빨갛다	ADJ+	red
+싫다	ADJ+	not like, not want: I don't want to (싫어요)
+벌써	ADV+	already
+여전히	ADV+	still, as before
+결국	NOUN+	in the end, finally
+애	NOUN+	child, kid
+나다	VERB+	come out, come up, happen: an accident happened (사고가 났다), smell (냄새가 나다), have a fever (열이 나다)
+지내다	VERB+	be, get along, spend one's days: how have you been? (잘 지냈어요?)
+찍다	VERB+	take, of a photo: take a photo (사진을 찍다) | scan, stamp: scan the card (카드를 찍다)
+일어나다	VERB+	get up, wake up: get up early (일찍 일어나다) | happen: what happened? (무슨 일이 일어났어?)
+담다	VERB+	put in, into something: put it in the cart (카트에 담다)
+해가 지다	VERB+	the sun sets
+사진을 찍다	VERB+	take a photo
+노래를 부르다/노래 부르다	VERB+	sing, sing a song
+사랑에 빠지다	VERB+	fall in love

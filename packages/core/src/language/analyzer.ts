@@ -294,6 +294,12 @@ export const Analyzer = doc(
                 "Only before a morpheme of these parts of speech; left out, before anything.",
               ),
             ),
+            notBefore: Schema.optionalKey(
+              doc(
+                strings,
+                'Not before a morpheme spelled so (`감사` after `네` "yes").',
+              ),
+            ),
             as: doc(
               Schema.Struct({
                 pos: doc(
@@ -498,6 +504,13 @@ export const Analyzer = doc(
         'The language writes a space after each word with its particles and endings (Korean eojeols), so the piece the segmenter gives is a whole word. A headword spelled as it is written, other than a noun, verb or adjective, is that word, even where the analyzer cuts it into a stem and endings: it comes first (`하지만` "but", cut `하` + `-지만`). A word the analyzer reads as a verb with endings is no noun spelled alike (`하지` "summer solstice", for `하` + `-지`). Off for Japanese, written without spaces, where `だったら` after a noun is the copula, not the conjunction.',
       ),
       false,
+    ),
+    finalEndings: orDefault(
+      doc(
+        strings,
+        'Parts of speech of an ending that closes a sentence, as in `join` (Kiwi\'s `EF`), in a language with `spacedWords`: a verb or adjective with one is what the sentence says, not an adverb or determiner spelled alike (`와` of `집에 와` is `오다`, not `와` "stampedingly").',
+      ),
+      [],
     ),
     ranksByPos: orDefault(
       doc(

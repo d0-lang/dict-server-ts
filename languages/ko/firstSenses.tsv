@@ -1,0 +1,22 @@
+# The sense a word opens on where the first one of Wiktionary and KRDict isn't
+# what a reader of Korean meets. One line per word: word <TAB> part of speech
+# <TAB> how the sense starts. The others keep their order after it. From the
+# 1,300 commonest words of the learner texts.
+곧	ADV	soon; shortly
+금방	ADV	immediately; soon
+다니다	VERB	attend; commute
+담배	NOUN	cigarette
+당장	NOUN	right now
+돌아가다	VERB	go back; return
+딱	ADV	precisely
+멈추다	VERB	stop; halt
+무섭다	ADJ	afraid; scared
+부르다	VERB	call; name; refer to; address
+빠지다	VERB	fall into; get into
+성	NOUN	surname; family name
+안녕하세요	X	Hello
+운	NOUN	luck
+음료수	NOUN	soda; soft drink
+지구	NOUN	Earth
+지다	VERB	lose
+힘들다	ADJ	hard; difficult; tough
