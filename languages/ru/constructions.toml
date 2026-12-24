@@ -641,6 +641,12 @@ headword = "пока … не"
 pattern = ["пока …!ещё не [VERB]", "пока не поздно"]
 glosses = ["until, before: wait until he comes (подожди, пока он не придёт), before it's too late (пока не поздно)"]
 
+# есть is "there is" too, and a tagger mixes them up.
+[[pattern]]
+headword = "хотеть есть"
+pattern = ["(хочу|хочешь|хочет|хотим|хотите|хотят|хотел|хотела|хотели|хочется|хотелось|могу|можешь|может|можем|можете|могут|мог|могла|могли|буду|будешь|будет|будем|будете|будут|нельзя|нечего) …!что|чтобы|если|ли есть"]
+glosses = ["to eat: I'm hungry (я хочу есть)"]
+
 # Not как дети, так и взрослые, "as well as", nor он так и не пришёл, "never".
 [[pattern]]
 headword = "так и + verb"

@@ -4,6 +4,7 @@
 # their order after it. From the 4000 commonest words with several senses
 # (2026-12-24). A word with a `+` line in grammar.tsv has no line here.
 # See apps/importer/src/firstSenses.ts.
+СМС	NOUN	SMS, message, text (a text message sent on a cel
 ава́рия	NOUN	accident, crash, wreck, emergency (situation cau
 автома́т	NOUN	submachine gun, assault rifle
 аккура́тно	ADV	carefully, cautiously, prudently
@@ -119,6 +120,7 @@
 дья́вольский	ADJ	diabolical, fiendish, devilish
 ебучий	ADJ	fucking (used as an emphasiser)
 едини́ца	NOUN	unit
+ёлка	NOUN	Christmas tree; New Year's tree (in Russia)
 жа́лкий	ADJ	miserable, pitiful, wretched
 жва́чка	NOUN	chewing-gum
 же́ртва	NOUN	victim
@@ -226,11 +228,11 @@
 куро́к	NOUN	trigger (a finger-operated lever used to fire a
 ку́ча	NOUN	a lot (a large amount)
 ла́мпочка	NOUN	light bulb
+лёгкий	ADJ	easy, facile, slight
 легко́	ADV	easily, slightly
 ле́нта	NOUN	tape (adhesive, recording, measuring, etc.)
 ли́чность	NOUN	person, individual
 ли́шний	ADJ	excess, unnecessary, superfluous, redundant, too
-лёгкий	ADJ	easy, facile, slight
 ма́лость	NOUN	tiny bit, a little bit; somewhat (also used as a
 манипули́ровать	VERB	to manipulate, to control psychologically
 марионе́тка	NOUN	dummy, puppet, stooge
@@ -521,6 +523,7 @@
 рассчи́тывать	VERB	to count / reckon (on); to calculate (on, upon),
 расходи́ться	VERB	to part, to separate, to break up (of two or thr
 рва́ться	VERB	to strive, to long, to be dying to (to do someth
+реанима́ция	NOUN	resuscitation department
 реда́кция	NOUN	editorial office
 ре́зкий	ADJ	sharp, abrupt (offensive, critical, or acrimonio
 резюме́	NOUN	curriculum vitae, CV, resume
@@ -528,8 +531,8 @@
 реме́нь	NOUN	belt, waist-belt
 ре́плика	NOUN	retort, rejoinder
 реша́ть	VERB	to decide, to resolve, to make up one's mind, to
-реши́ть	VERB	to decide, to resolve, to make up one's mind, to
 решётка	NOUN	bars, grating (of cage, prison etc.)
+реши́ть	VERB	to decide, to resolve, to make up one's mind, to
 род	NOUN	sort, kind, genre, style, branch
 рок	NOUN	rock music
 ро́лик	NOUN	video clip
@@ -575,7 +578,6 @@
 сме́на	NOUN	shift
 смотре́ть	VERB	to see, to watch
 смотре́ться	VERB	to be acceptable to the eye, to look (well or ba
-СМС	NOUN	SMS, message, text (a text message sent on a cel
 снима́ться	VERB	to act in a film
 сно́ва	ADV	again
 собира́ться	VERB	to be about to (do something), to be going to (d
@@ -624,11 +626,11 @@
 сходи́ть	VERB	to go and come back
 сцена́рий	NOUN	script (text of the dialogue and action for a dr
 счесть	VERB	to consider, to think (to be), to believe
+счёт	NOUN	invoice, bill
 счита́ть	VERB	to think, to opine, to consider
 счита́ться	VERB	to be considered / reputed (someone), to be, to
-счёт	NOUN	invoice, bill
-съе́хать	VERB	to move (from a place of residence)
 съёмка	NOUN	photo or video shoot, instance of filming
+съе́хать	VERB	to move (from a place of residence)
 сыро́й	ADJ	raw, uncooked, unbaked
 сы́тый	ADJ	satisfied, full, sated
 сюже́т	NOUN	plot
@@ -654,8 +656,9 @@
 ту́житься	VERB	to exert oneself; to make an effort
 тупо́й	ADJ	dull, stupid
 тур	NOUN	tour
-тя́жесть	NOUN	weight; load; burden
+тушь	NOUN	mascara
 тяжёлый	ADJ	difficult, hard, tough
+тя́жесть	NOUN	weight; load; burden
 убеди́ться	VERB	to make sure, to make certain
 ублю́док	NOUN	bastard
 убо́рка	NOUN	cleaning, tidying up, doing up
@@ -688,7 +691,6 @@
 уступи́ть	VERB	to yield
 утверди́ть	VERB	to approve
 утвержде́ние	NOUN	assertion, affirmation, statement (declaration o
-учи́ть	VERB	to learn, to study
 учрежде́ние	NOUN	institution, establishment, office
 физи́ческий	ADJ	physical, bodily
 фи́шка	NOUN	feature, peculiarity
@@ -705,6 +707,7 @@
 чек	NOUN	receipt, bill
 черепа́ха	NOUN	turtle
 черта́	NOUN	trait, streak, feature
+чёртов	ADJ	damn, bloody, fucking
 черто́вски	ADV	as hell (intensifier)
 чертовщи́на	NOUN	weirdness, craziness, strange thing(s) (somethin
 чи́сто	ADV	purely, merely
@@ -712,7 +715,6 @@
 чу́вство	NOUN	feeling, emotion
 чуде́сно	ADV	wonderfully, wonderful
 чу́ять	VERB	to feel, to sense
-чёртов	ADJ	damn, bloody, fucking
 шерсть	NOUN	wool (hair of an animal used to make clothing)
 шкаф	NOUN	wardrobe, closet
 шту́чка	NOUN	doodah, doodad; widget
@@ -721,4 +723,3 @@
 ю́ноша	NOUN	young man
 явля́ться	VERB	to be [with instrumental ‘something’] (often use
 язы́к	NOUN	language
-ёлка	NOUN	Christmas tree; New Year's tree (in Russia)

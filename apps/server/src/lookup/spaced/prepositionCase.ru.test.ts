@@ -113,6 +113,29 @@ describe("a preposition with a line for each case", () => {
     noun("час", { часов: "gen plural" }),
     ["старый", "ADJ", ["старую", "старой"]],
     ["пять", "NUM"],
+    [
+      "её",
+      "PRON",
+      [],
+      ["her"],
+      "grammar",
+      undefined,
+      undefined,
+      { её: "она:gen, она:acc" },
+    ],
+    ["её", "DET", [], ["her"], "grammar"],
+    noun("пластика", { пластика: "nom sg" }),
+    noun("пластик", { пластика: "gen sg" }),
+    [
+      "из",
+      "ADP",
+      [],
+      ["from"],
+      "grammar",
+      undefined,
+      undefined,
+      { из: "+gen" },
+    ],
   ]);
   const first = (context: string) =>
     lookupWord(db, languageOf("ru_en"), "в", context).entries.find(
@@ -128,6 +151,19 @@ describe("a preposition with a line for each case", () => {
   it("takes the accusative before a number that decides the noun's case", () => {
     assert.strictEqual(first("Он пришёл в пять часов."), "to");
     assert.strictEqual(first("Он пришёл в 5 часов."), "to");
+  });
+
+  it("looks past a possessive that is a pronoun elsewhere", () => {
+    assert.strictEqual(first("Он в её школе."), "in");
+    assert.strictEqual(first("Он идёт в её школу."), "to");
+  });
+
+  it("puts the noun that can be in its case first", () => {
+    const lemma = (context: string) =>
+      lookupWord(db, languageOf("ru_en"), "пластика", context).entries[0]
+        ?.lemma;
+    assert.strictEqual(lemma("Это из пластика."), "пластик");
+    assert.strictEqual(lemma("Это пластика."), "пластика");
   });
 
   it("keeps the lines' order where nothing says the case", () => {

@@ -6,7 +6,7 @@ import {
 } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
 import type { UdPos } from "@dict/core/schema";
-import type { LookupResult } from "../common/entries.ts";
+import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
 import type { Token } from "../common/tokenize.ts";
 
@@ -88,7 +88,8 @@ const takes = (
 
 /**
  * `result` with each entry's form grammar narrowed to the cases the
- * preposition before the clicked word takes.
+ * preposition before the clicked word takes, a noun that can be in one of
+ * them before one that can't (`nounsThatFitFirst`).
  */
 export const narrowedByPreposition = (
   db: DictionaryDb,
@@ -128,14 +129,48 @@ export const narrowedByPreposition = (
     const kept = narrowReadings(readings, taken);
     return kept === readings ? grammar : formatReadings(kept);
   };
+  const entries = result.entries.map((entry) =>
+    entry.formGrammar === undefined
+      ? entry
+      : { ...entry, formGrammar: narrow(entry.formGrammar) },
+  );
   return {
     ...result,
-    entries: result.entries.map((entry) =>
-      entry.formGrammar === undefined
-        ? entry
-        : { ...entry, formGrammar: narrow(entry.formGrammar) },
-    ),
+    entries:
+      result.segments === undefined
+        ? nounsThatFitFirst(entries, numbers, taken)
+        : entries,
   };
+};
+
+/**
+ * Of two nouns, the one that can be in a case the preposition takes comes
+ * first: `из пластика` is `пластик`, "plastic", not `пластика`, whose
+ * nominative it is. Only when the first noun can't.
+ */
+const nounsThatFitFirst = (
+  entries: ReadonlyArray<LookupEntry>,
+  numbers: ReadonlySet<string>,
+  taken: ReadonlySet<string>,
+): ReadonlyArray<LookupEntry> => {
+  const cases = entries.map((entry) =>
+    entry.pos === "NOUN" || entry.pos === "PROPN"
+      ? parseReadings(entry.formGrammar, numbers).flatMap((r) =>
+          r.case === undefined ? [] : [r.case],
+        )
+      : [],
+  );
+  const first = cases.findIndex((some) => some.length > 0);
+  const fits = (some: ReadonlyArray<string>) => some.some((c) => taken.has(c));
+  if (first < 0 || fits(cases[first]!)) return entries;
+  const better = cases.findIndex(fits);
+  if (better < 0) return entries;
+  return [
+    ...entries.slice(0, first),
+    entries[better]!,
+    ...entries.slice(first, better),
+    ...entries.slice(better + 1),
+  ];
 };
 
 /** Most words looked at for the noun after a preposition. */
@@ -172,8 +207,15 @@ const casesAfter = (
         ),
       ),
     );
-    const between = rows[0] !== undefined && BETWEEN.has(rows[0].pos);
-    if (cases.size > 0 && !between) {
+    // `её` is a pronoun first, but after a preposition a determiner (`о её
+    // работе`): the pronoun is `неё` there.
+    const between =
+      rows[0] !== undefined &&
+      (BETWEEN.has(rows[0].pos) ||
+        (rows[0].pos === "PRON" && rows.some((row) => row.pos === "DET")));
+    // A verb first is no noun, whatever rare one it is spelled as (`об этом
+    // жалею`).
+    if (cases.size > 0 && !between && rows[0]!.pos !== "VERB") {
       return counted && accusative !== undefined && cases.has(genitive ?? "")
         ? new Set([accusative])
         : cases;
