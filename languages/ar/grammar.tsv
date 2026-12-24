@@ -227,7 +227,7 @@
 إِذْ	SCONJ	since, as | at the moment when
 لَوْ	SCONJ	what isn't so, or is unlikely: if (لو كنت مكانك, if I were you)
 لَوْلَا	SCONJ	what stopped it from happening: if it weren't for
-لِمَا	PRON	to what, for what, of what (وفقا لما قاله, according to what he said)
+لِمَا	PRON	to what, for what, of what (وفقا لما قاله, according to what he said) | opening a question: why? (لما تضحك؟, why are you laughing?)
 لَمَّا	SCONJ	when, in the past (لما وصل, when he arrived) | before a verb, it hasn't happened so far: not yet
 لَمَا	PART	after لو, what would not have happened: would not have (لو عرفت لما جئت, if I had known, I wouldn't have come)
 عِنْدَمَا	SCONJ	when (عندما وصل, when he arrived)
@@ -1057,3 +1057,10 @@
 سَيِّء	ADJ	bad
 مُكَلِّف	ADJ+	it costs a lot: expensive
 مُكَلِّفَة	ADJ	form of مُكَلِّف: it costs a lot, expensive → مُكَلِّف
+لِمَا لَمْ	ADV	in a question: why didn't …? (لما لم تتصل؟, why didn't you call?) | in a statement: when … did not
+الْأَحَد	NOUN	the day: Sunday (يوم الأحد, Sunday)
+الْخَاصُّ بِهِمَا/الْخَاصَّةُ بِهِمَا	ADJ	after a noun, whose it is, of two: their, their own (البيت الخاص بهما, their house)
+سَبَقَ لِي أَنْ/سَبَقَ لَكَ أَنْ/سَبَقَ لَهُ أَنْ/سَبَقَ لَهَا أَنْ/سَبَقَ لَنَا أَنْ/سَبَقَ لَكُمْ أَنْ/سَبَقَ لَهُمْ أَنْ/سَبَقَ لَكَ وَأَنْ/سَبَقَ لَكَ وَ أَنْ/سَبَقَ لِي وَأَنْ	AUX	someone has done it some time before: have you ever …?, have done before (هل سبق لك أن زرت مصر؟, have you ever been to Egypt?)
+اِسْتَهْلَكَ	VERB+	to consume, to use up (يستهلك الكهرباء, it uses electricity)
+شَرَعَ	VERB+	with في or before a verb: to start, to begin (شرع في العمل, he started working)
+اِنْتِقَال	NOUN+	going to live or be somewhere else: moving, move; transfer

@@ -4,11 +4,11 @@ Tier: **Model only**. Nobody who reads Arabic has checked it: the developer (a m
 
 Gates (tier 1, 2026-12-24), on 2,200 items nobody had read, all judged: 98.5% of common grammar words, 98.1% of common content words, 92.9% of random words. Three samples whose failures were read and fixed pass too (98.1 / 99.1 / 93.2, 98.5 / 98.3 / 93.3, 98.1 / 99.1 / 91.5). The judge is a model (Haiku); a stronger one (Opus) gave the same verdict on 291 of 300 earlier items, and was no stricter. Fixing only what one sample shows misleads: the first passed with 98.3% of grammar words when an unread one gave 96.6%.
 
-After the round for learners (who does it, the usual meaning first, everyday words), on 1,500 items nobody had read: 97.8 / 98.5 / 91.9, against 97.6 / 98.8 / 92.3 before it on the same items, and the meaning that fits is the first shown for 75.3% of them, not 69.4%. A reader who can't know the language (`../corpus/eval/hidden`) got 48% of 150 unread sentences right instead of 40%, over three runs each; as many were read wrong as before (18%).
+After the round for learners (who does it, the usual meaning first, everyday words), on 1,500 items nobody had read: 97.8 / 98.5 / 91.9, against 97.6 / 98.8 / 92.3 before it on the same items, and the meaning that fits is the first shown for 75.3% of them, not 69.4%. A reader who can't know the language (`../corpus/eval/hidden`) got 57% of 150 unread sentences right instead of 45%, over three runs each, and read 16% wrong instead of 22%. Spanish gets 72% with the same kind of sentences and the same marker, so the gap is real.
 
-Treebanks (`apps/server/eval/treebank-bench.ts`, the entry a lookup opens on is the annotated lemma): PUD 91.8% of content words and 99.2% of grammar words, PADT test 94.9% and 99.2%. PUD is the honest figure: Camel Morph's shares probably come from news text that PADT shares. About a third of the content misses are not misses: the treebank files `بالنسبة` and `الآن` under a noun, `بأنه` under `أَنَّ` and China under `صين`, the grammar file under what they mean.
+Treebanks (`apps/server/eval/treebank-bench.ts`, the entry a lookup opens on is the annotated lemma): PUD 91.1% of content words and 99.4% of grammar words, PADT test 94.3% and 99.3%. PUD is the honest figure: Camel Morph's shares probably come from news text that PADT shares. About a third of the content misses are not misses: the treebank files `اليوم` "today" under "day", `نفسه` "himself" under "self", `بالنسبة` and `الآن` under a noun, `بأنه` under `أَنَّ` and China under `صين`, the grammar file under what they mean.
 
-Learners' sentences: on 14,000 Tatoeba pairs held out from the tuning, the first meaning shown is in the human translation for 79.0% of the words that can be checked so (70.7% before `firstSenses.tsv` and `everydayWords.tsv`), the first entry for 89.5% (88.3%).
+Learners' sentences: on 14,000 Tatoeba pairs held out from the tuning, the first meaning shown is in the human translation for 80.5% of the words that can be checked so (70.7% before the round for learners), the first entry for 90.6% (88.3%).
 
 Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,000 words, short of the 30,000 target) is videos with subtitles people wrote: most Arabic video is in a dialect, and those were left out.
 
@@ -29,9 +29,9 @@ Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,
 - **Order by how common each word is** (`mostCommonFirst`). Every spelling is several words; "the headword spelled so comes first", the rule elsewhere, opened 83% of PUD's content words right, this 92%.
 - **Camel Morph's shares, not subtitle counts.** Counts are of spellings and can't tell `عِلْم` "knowledge" from `عَلِمَ` "to know"; Camel Morph's say how often each word was meant. It also adds words and forms Wiktionary lacks. Its data built from the GPL analysers (calima, MLE) isn't used.
 - **Marks the text writes decide first** (`مَن` "who", `قدّم` "to present"): a tenth of the corpus's words have some. Before, 128 of 2,058 comparable words opened on a word the marks rule out; now 12, most of them passives spelled as another word. Not used: the last vowel, and a doubling mark left out, which writers often do.
-- **Everyday words news hardly has** (`everydayWords.tsv`): `مِلْح` "salt", `نَامَ` "to sleep". Read by the developer from the words whose first entry human translations contradict. A blanket boost for every such word cost the treebanks half a point; the list doesn't.
+- **Everyday words news hardly has** (`everydayWords.tsv`): `مِلْح` "salt", `نَامَ` "to sleep". Read by the developer from the words whose first entry human translations contradict. A blanket boost for every such word cost the treebanks half a point; the list doesn't. A third column names one word it comes before, for two words both common.
 - **The usual meaning first** (`firstSenses.tsv`), found the same way: Wiktionary puts the oldest one first (`سَكَنَ` "to be still" before "to live").
-- **Little sentence context.** After a word that only comes before verbs (`لم`, `أن`) the verb opens, after a preposition the noun (`verbAfter`, `noVerbAfter`). `من` as `مِنْ` or `مَنْ` is open. A tagger would need a treebank whose licence allows it: PADT is non-commercial, PUD is the test set.
+- **The next word decides a few** (`context.nextWord`): `من` is "who" before a verb and "from" elsewhere, `لم` opening a question is "why", `إن` before a verb "if", `أن` before a verb "to". Each rule was counted on translated sentences first (`لم`: right in 64 of about 65). After a word that only comes before verbs (`لم`) the verb opens, after a preposition the noun (`verbAfter`, `noVerbAfter`). `أن` isn't in `verbAfter`: unmarked, it is as often `أَنَّ` before a noun. A tagger would need a treebank whose licence allows it: PADT is non-commercial, PUD is the test set.
 
 ## Written-on words
 
@@ -44,7 +44,7 @@ Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,
 - A word listed as written is read whole: `لأن`, `كذلك`, `بالنسبة`. Don't list one that is also a common word with something written on.
 - A listed word takes endings, and the longest wins: `لأنه` is `لأن` and `ه`.
 - One letter and a pronoun (`له`, `بها`) are lines of their own: one letter is too little to find a word by.
-- A noun, verb, adjective or name line without `+` always opens first: list one only where the spelling is mostly that word (`الْمَغْرِب` "Morocco", not "sunset"). `+` lines leave the order alone.
+- A noun, verb, adjective or name line without `+` always opens first: list one only where the spelling is mostly that word (`الْمَغْرِب` "Morocco", not "sunset"). `+` lines leave the order alone. A plain line also drops the word's labels, so a verb loses who does it: for a verb use `VERB+`, and `everydayWords.tsv` for the order.
 - Two words of a phrase spelled alike share a line: `إلى أن` is "that" and "until". Say both, or the wrong one opens first.
 - `لٰكِنَّ` is PART, not CCONJ, because it takes endings and the CCONJ words don't.
 
