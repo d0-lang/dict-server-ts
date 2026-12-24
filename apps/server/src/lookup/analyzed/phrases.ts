@@ -475,10 +475,10 @@ const phraseAt = (
     // and its endings (`하면` of `-면 되다` is no `하면` "bottom surface").
     const clicked =
       start <= startOf(found) &&
-      // Nor in a phrase of whole words, where a noun and its particle are
-      // another word spelled alike (`화가` "painter" of `화가 나다`).
-      !(lead === undefined && c.wider) &&
-      !(lead !== undefined && startsAtOwnEnding(found, lead))
+      // Nor in a phrase of whole words, whose parts have the word's own
+      // entries (`두` of `두 번째`).
+      lead !== undefined &&
+      !startsAtOwnEnding(found, lead)
         ? c
             .rows(word)
             .filter(

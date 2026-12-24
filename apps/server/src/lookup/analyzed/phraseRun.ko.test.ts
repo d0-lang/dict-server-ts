@@ -29,6 +29,7 @@ const db = dictionary([
   ["-으면", "X", [], ["if"], "grammar"],
   ["-어요", "X", [], ["polite"], "grammar"],
   ["-나요", "X", [], ["asks"], "grammar"],
+  ["-는 거", "X", [], ["doing it"], "grammar"],
   ["-ㄹ 거예요", "X", [], ["will"], "grammar"],
   ["-을 거야", "X", [], ["will"], "grammar"],
   ["-지 않다", "X", [], ["not"], "grammar"],
@@ -116,6 +117,17 @@ describe("Korean constructions cut into parts", () => {
       "비: rain",
       "[에 따라: according to, follow]",
     ]);
+  });
+});
+
+describe("Korean phrases around a click that is more than they hold", () => {
+  it("keeps what the clicked word goes on with", () => {
+    const { match, parts } = shown("거예요", "내일 가는 거예요.");
+    assert.deepStrictEqual(match, ["가는 거예요"]);
+    assert.strictEqual(
+      parts?.map((part) => part.replace(/[[\]]|:.*/gu, "")).join(""),
+      "가는 거예요",
+    );
   });
 });
 

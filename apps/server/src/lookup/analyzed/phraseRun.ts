@@ -37,10 +37,15 @@ export const phraseRun = (
   c: Click,
   hits: ReadonlyArray<PhraseHit>,
 ): LookupResult => {
-  const first = startOf(hits[0]!.span[0]!);
+  // All of the clicked word too, which may run on past the construction
+  // (`거예요` of `있는 거예요`, `거` + `예요`).
+  const first = Math.min(startOf(hits[0]!.span[0]!), startOf(c.touched[0]!));
   const start =
     first - (/\S+$/u.exec(c.context.slice(0, first))?.[0].length ?? 0);
-  const end = Math.max(...hits.map((hit) => endOf(hit.span.at(-1)!)));
+  const end = Math.max(
+    endOf(c.touched.at(-1)!),
+    ...hits.map((hit) => endOf(hit.span.at(-1)!)),
+  );
   const words = c.words.filter((w) => startOf(w) >= start && endOf(w) <= end);
   const shown = new Set(hits.flatMap((hit) => hit.ids));
   const head = headOf(c.found, c.settings);
@@ -99,21 +104,14 @@ export const phraseRun = (
   const whole = hits
     .filter((hit) => hit.lead === undefined)
     .flatMap((hit) => hit.ids);
-  // Each entry is in one part, the first to have it, but the one opened on.
   const opens = parts.find((part) => holds(part, head.start)) ?? parts[0]!;
-  const taken = new Set(opens.ids);
-  const cut = parts.map((part, i): Part => {
-    const ids =
-      part === opens ? part.ids : part.ids.filter((id) => !taken.has(id));
-    for (const id of ids) taken.add(id);
-    return {
-      // The space before a word goes with it: the texts join to the run.
-      text: c.context.slice(i === 0 ? start : parts[i - 1]!.to, part.to),
-      ids,
-      ...(part.form !== undefined ? { form: part.form } : {}),
-      ...(part === opens ? { main: true } : {}),
-    };
-  });
+  const cut = parts.map((part, i): Part => ({
+    // The space before a word goes with it: the texts join to the run.
+    text: c.context.slice(i === 0 ? start : parts[i - 1]!.to, part.to),
+    ids: part.ids,
+    ...(part.form !== undefined ? { form: part.form } : {}),
+    ...(part === opens ? { main: true } : {}),
+  }));
   return splitResult(
     c.db,
     loadEntries(c.db, whole),
