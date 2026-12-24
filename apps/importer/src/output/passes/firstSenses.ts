@@ -53,11 +53,16 @@ export const putFirstSenses = (
   };
   for (const { lemma, pos, gloss } of lines) {
     const rows = senses.all(lookupKey(lemma), lemma, pos);
-    const named = rows.find((row) =>
-      (JSON.parse(row.glosses) as ReadonlyArray<string>)
-        .join("; ")
-        .startsWith(gloss),
+    const texts = rows.map((row) =>
+      (JSON.parse(row.glosses) as ReadonlyArray<string>).join("; "),
     );
+    // The whole sense before one that only starts so: `toilet`, not
+    // `toilet bowl`.
+    const whole = texts.indexOf(gloss);
+    const named =
+      rows[
+        whole >= 0 ? whole : texts.findIndex((text) => text.startsWith(gloss))
+      ];
     if (named === undefined) {
       counts.firstSensesUnmatched++;
       continue;

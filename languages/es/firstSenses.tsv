@@ -4,112 +4,343 @@
 # their order after it. From the 4000 commonest words with several senses
 # (2026-12-23). A word with a `+` line in grammar.tsv has no line here.
 # See apps/importer/src/firstSenses.ts.
+acabado	ADJ	finished
 acaso	ADV	perhaps
+acceder	VERB	to access
+acostar	VERB	to put to bed
 actitud	NOUN	attitude, disposition, policy
+activar	VERB	to activate, to enable (to put a mechanism,
 adecuado	ADJ	appropriate, suitable
+agallas	NOUN	guts, balls, stomach, gumption, stones, spine,
 agencia	NOUN	agency (an establishment engaged in doing
+aguantar	VERB	to put up with, to tolerate or bear, to endure,
 alarma	NOUN	alarm (a sound intended to give notice of
+alcaide	NOUN	warden; administrator of a prison
+aldeano	ADJ	rural
+alimentación	NOUN	food; diet; eating (the food and beverage
 alteza	NOUN	Highness
+alucinante	ADJ	amazing, awesome, brilliant
 amo	NOUN	owner, master, keeper
+amoroso	ADJ	loving
+anestesia	NOUN	anesthesia (insensitivity to pain)
+animar	VERB	to encourage
+antro	NOUN	dive, club (disreputable nightclub)
+apretón	NOUN	grip, squeeze
+apurar	VERB	to hurry, to rush
+asegurar	VERB	to ensure, to guarantee (to make a pledge
 asesinato	NOUN	murder
+avanzar	VERB	to advance (to move forwards)
+bachillerato	NOUN	eleventh and twelfth grade
 baja	NOUN	drop, fall, reduction
+banca	NOUN	financial system
+bledo	NOUN	something insignificant
 bloque	NOUN	block (street block or a piece of something)
+bloqueo	NOUN	blockage
+bombilla	NOUN	light bulb
+bono	NOUN	voucher
+borde	ADJ	rude, impertinent
+borracha	NOUN	female equivalent of borracho: drunkard
+box	NOUN	boxing (sport)
+bravo	ADJ	bold, courageous
+burrito	NOUN	burrito
+bóveda	NOUN	vault (arched roof or ceiling, or a masonry
 caballero	NOUN	gentleman
+cabreado	ADJ	pissed off, ticked off, angry, livid, hopping
 cabrón	NOUN	bastard, motherfucker (compare English jackass)
+cacharro	NOUN	piece of junk
+cachondo	ADJ	sexy, horny, randy
+caldera	NOUN	boiler
 callar	VERB	to keep silent
 campamento	NOUN	camp
+canalla	NOUN	swine, rascal
 caro	ADJ	expensive
 carro	NOUN	car, automobile (used especially in Central
 casar	VERB	to marry, wed someone to (unite two others
+casquillo	NOUN	shell (of bullet)
+casual	ADJ	coincidental, chance
 centavo	NOUN	cent (subunit of currency in US and other
+cereal	NOUN	breakfast cereal (food processed from grains
+chofer	NOUN	driver
 cifra	NOUN	number
 cinta	NOUN	tape
+ciudadano	ADJ	citizen; citizen's (of or relating to a citizen
 clase	NOUN	class (lesson)
+clásico	ADJ	classic, traditional
+coca	NOUN	Coke (Coca-Cola, a trademarked soft drink)
+colorado	ADJ	red
 como	ADV	like, about (approximately)
+comodidad	NOUN	comfort
+compadre	NOUN	friend, especially a very close and honoured
 concurso	NOUN	competition
 condado	NOUN	county (administrative subdivision used in
+confiable	ADJ	reliable, trustworthy, dependable
 confiar	VERB	to trust
 contento	ADJ	happy, glad
+conteo	NOUN	counting
+contratar	VERB	to hire
+controlador	NOUN	controller
+contundente	ADJ	overwhelming, resounding
+corto	NOUN	short (short film)
+cretino	ADJ	stupid
+cretino	NOUN	an idiot
 cuadro	NOUN	picture, painting or other work of art, especially
+cuota	NOUN	installment (portion of debt)
 cámara	NOUN	camera
+céntimo	NOUN	cent (a subunit of currency equal to one-hundredth
 debilidad	NOUN	weakness
 decidido	ADJ	determined
+delicadeza	NOUN	kindness, thoughtfulness
+delincuente	ADJ	criminal
 derecho	ADV	straight (directly; without pause, delay
+desaparecer	VERB	to go away, to fade, to wear off, to subside
+desarmado	ADJ	unarmed
+desayunar	VERB	to have (for) breakfast
 desconocido	NOUN	stranger (unknown person)
+descuidado	ADJ	careless, sloppy, slipshod
+desechable	ADJ	disposable, throwaway, single-use (being
+desesperadamente	ADV	desperately
 desgracia	NOUN	misfortune, bad luck
 desgraciado	NOUN	jerk, idiot, moron
+desierto	ADJ	empty (of people)
+desinteresado	ADJ	unselfish, selfless
 despacho	NOUN	office
 despejado	ADJ	clear (free of clouds)
 detener	VERB	to stop, halt, to pause
+determinación	NOUN	determination, resolve, resoluteness (i.e.
+determinado	ADJ	specific; particular
+difícilmente	ADV	scarcely, hardly
+digital	ADJ	digital; referring to systems or devices
+diminuto	ADJ	tiny
+discreto	ADJ	discreet, tactful
 discurso	NOUN	speech
 doctor	NOUN	physician
+domicilio	NOUN	address
+duende	NOUN	goblin, leprechaun, gnome, pixie, elf, imp,
 efectivo	ADJ	effective
+eficaz	ADJ	effective
+egoísta	ADJ	selfish
+encajar	VERB	to fit, to dovetail
 encantado	ADJ	pleased, delighted
 encantar	VERB	to please, to delight
 encontrar	VERB	to find, encounter, come across
+encuesta	NOUN	poll; survey
+entraña	NOUN	gut, essence, core
+errante	ADJ	wandering
+escaparate	NOUN	window, shop window
+escoria	NOUN	scum
+escritura	NOUN	writing
+esforzar	VERB	to strain, struggle
 espacial	ADJ	spatial (pertaining to outer space)
 especialmente	ADV	especially
 especie	NOUN	type, sort, kind
 estado	NOUN	state, status (a condition)
+estatura	NOUN	height, stature (the vertical distance from
+estelar	ADJ	stellar, extraordinary, outstanding
 estupendo	ADJ	fantastic
+experimentar	VERB	to experience
+explotar	VERB	to explode
+exposición	NOUN	exhibition (a large-scale public showing
+extensión	NOUN	extension, extent
+extremo	NOUN	end
 fabuloso	ADJ	fabulous (marvelous, extraordinary, incredible)
 fantástico	ADJ	fantastic (excellent)
+fastidiar	VERB	to annoy, to bother, to pester
 fianza	NOUN	deposit (on a rental item)
+finca	NOUN	farm
+forastero	NOUN	stranger, outsider
+formidable	ADJ	great, fantastic
+fosa	NOUN	grave
+fracaso	NOUN	failure, flop
+fósforo	NOUN	match, matchstick
 gana	NOUN	urge, uses a "tengo ganas de" or "me dan
+gatito	NOUN	kitten (young cat)
+gel	NOUN	gel (cosmetic gel, especially body wash)
+germen	NOUN	microbe, microorganism
+gestión	NOUN	management
+granero	NOUN	barn (farm building)
+grueso	NOUN	majority, bulk
 guardia	NOUN	guard, guardsman
+guarnición	NOUN	side, side-dish (especially vegetables or
 haz	NOUN	beam
+hindú	ADJ	Indian (of or relating to India or its people)
+hindú	NOUN	Indian (native or inhabitant of India)
+holandés	ADJ	of the Netherlands; Dutch
+holandés	NOUN	a Dutchman
+honorario	NOUN	fee
 horrible	ADJ	horrible (very bad)
+huerto	NOUN	fruit and vegetable garden (garden used for
 ilusión	NOUN	hope, expectation
+impotente	ADJ	impotent, powerless
+impuesto	NOUN	tax, levy (money paid to the government)
+incumbencia	NOUN	duty
+indicado	ADJ	appropriate, suitable
+individuo	ADJ	individual
 industria	NOUN	industry (businesses that produce goods)
 infantil	ADJ	of, relating, or for children.
+infernal	ADJ	infernal, hellish, hellacious, hell of (very
+infiel	NOUN	cheater, adulterer
+inmune	ADJ	immune (not vulnerable)
+inodoro	NOUN	toilet
+inscripción	NOUN	registration, signup
 interno	NOUN	prisoner
 interés	NOUN	interest (attention that is given to something
+jamón	NOUN	ham, gammon (meat from the thigh of a hog
 jodidamente	ADV	an intensifier to a phrase
 jodido	ADJ	difficult
+juerga	NOUN	party, partying, jamboree, shindig, bash
+justamente	ADV	precisely, exactly
+juvenil	ADJ	youthful
+labial	NOUN	lipstick (make-up for the lips)
+lesbiano	ADJ	lesbian (of or relating to female homosexuality)
 ley	NOUN	law (body of rules issued by a legislative body)
+lidiar	VERB	to cope, deal with, handle
+linterna	NOUN	flashlight, torch
+lira	NOUN	lira (former currency of Italy)
+lirio	NOUN	lily (flower)
+llanta	NOUN	tyre
+localización	NOUN	finding, location
+lote	NOUN	batch
+lácteo	ADJ	dairy (containing or made from milk)
 lío	NOUN	trouble, hassle, problem, mess, pickle
+madrugada	NOUN	early hours of the morning, before dawn;
+magistrado	NOUN	judge
 malo	NOUN	bad guy; baddie; bad boy; bad person
+matemática	NOUN	mathematics
 materia	NOUN	subject (topic; particular area of study)
 matrimonio	NOUN	marriage
 mayor	ADJ	comparative degree of grande: bigger
 medio	ADV	half, kind of (particularly used to partially
 menor	ADJ	comparative degree of pequeño: smaller
 mierda	NOUN	shit (in expressions)
+milicia	NOUN	militia
+millonario	ADJ	millionaire
+mirarse	VERB	to look at oneself
+misericordia	NOUN	mercy
 miss	NOUN	Miss, beauty queen (winner in a female beauty
+mocoso	ADJ	snotty
+muelle	NOUN	wharf, quay, pier, dock
+mujerzuela	NOUN	slut
+máxima	NOUN	maximum (temperature)
+natal	ADJ	native
+navaja	NOUN	pocketknife, penknife, jackknife
+negativo	NOUN	negative
 nervioso	ADJ	nervous, on edge
+norteamericano	ADJ	American (of, from or relating to the United
+norteamericano	NOUN	American (native or inhabitant of the United
+notario	NOUN	notary, lawyer, solicitor, counsel, attorney,
 noticia	NOUN	news, piece of news
+noticiero	NOUN	newscast, news, (UK) news programme, (US)
 nuevamente	ADV	again
+oculto	ADJ	hidden, secret
+ocupación	NOUN	occupation (activity or task with which one
+olímpico	ADJ	Olympic (pertaining to the Olympics)
 oración	NOUN	sentence
 orgullo	NOUN	pride (sense of self-worth)
+pajarito	NOUN	diminutive of pájaro (“birdie”)
+paleta	NOUN	ice lolly, popsicle, paleta
+palito	NOUN	twig, little wooden stick or rod
+palomita	NOUN	(piece of) popcorn; popcorn
+panza	NOUN	belly
+papelera	NOUN	wastepaper basket, wastebasket, wastebin,
+pasaje	NOUN	ticket, fare (for travel)
+patente	ADJ	blatant, obvious
 patrón	NOUN	boss, master
 pecho	NOUN	chest; the front of the thorax
 pelo	NOUN	hair (all hair on the head)
 película	NOUN	movie (US, Canada), film
 pena	NOUN	pity (sympathy); used in dar pena
+pendejo	NOUN	stupid person, idiot
+pendiente	NOUN	earring
+perezoso	NOUN	sluggard, sloth, lazybones
 perro	ADJ	wicked; mean
+peón	NOUN	laborer, worker
 pie	NOUN	foot (a part of the body)
 piedad	NOUN	pity, mercy
 piso	NOUN	flat, apartment
+pizarra	NOUN	blackboard, chalkboard
+plana	NOUN	page (of a newspaper)
 plano	NOUN	plan (of a building)
+plateado	ADJ	silver, silvery (colour)
+plazo	NOUN	deadline, term (time limit)
 policía	NOUN	police, police department, police force,
+polla	NOUN	cock
+portada	NOUN	cover (of a book, magazine or CD)
+potro	NOUN	colt, foal
+preciosidad	NOUN	prettiness, loveliness, gorgeousness, beauty
 precioso	ADJ	gorgeous
 preocupación	NOUN	anxiety, worry
+primario	ADJ	primary, main
 principio	NOUN	beginning, start, outset, get-go
 profesor	NOUN	teacher
+pronóstico	NOUN	forecast
 propiedad	NOUN	property, belongings, estate (something that
 próximo	ADJ	next
 puto	NOUN	asshole, fucker, motherfucker
+púrpura	ADJ	purple
 quedarse	VERB	to stay; to remain, to stick with
+querida	NOUN	dear, honey, darling
+quicio	NOUN	hinge
+rabioso	ADJ	enraged, furious
+racha	NOUN	streak (of luck, good or bad)
+ración	NOUN	portion
+rasgo	NOUN	characteristic, feature, trait
+reactor	NOUN	atomic reactor
+recuperación	NOUN	recovery
 recurso	NOUN	resource, means
+redada	NOUN	raid (by police, military)
+refresco	NOUN	soda, soft drink
+remera	NOUN	T-shirt
+reparación	NOUN	the act or result of repairing; repair, repairs
+reparar	VERB	to repair; to mend; to fix (undo harm)
+repartidor	NOUN	deliveryman
 residencia	NOUN	residence, home (the place where one lives)
+retener	VERB	to withhold, hold, to keep
+revisar	VERB	to review, to check
+rodear	VERB	to surround
+rotura	NOUN	breakage, breaking
 ruta	NOUN	route
 sabio	ADJ	prudent; wise
 sacar	VERB	to take out (e.g. the trash)
+salpicadura	NOUN	sprinkling, splashing
+semental	ADJ	breeding
+sensibilidad	NOUN	sensitivity
 sexual	ADJ	sexual (pertaining to having sex)
+señorito	NOUN	snob
 señoría	NOUN	lordship, Your Honour (UK), Your Honor (US)
+simpatía	NOUN	friendliness, niceness
+socorro	NOUN	help, aid
+soda	NOUN	soda (soft drink)
+sombrío	ADJ	gloomy, grim, somber, dark
+suburbio	NOUN	outskirts (particularly poorer areas)
+sujetador	NOUN	bra, brassiere
+sumamente	ADV	extremely
+sólido	NOUN	solid
+tac	NOUN	knock; clack; tock (sound)
+taco	NOUN	taco
+tara	NOUN	defect, flaw, vice
+temblor	NOUN	tremor, earthquake, quake, temblor (usually
+temporal	ADJ	temporary
 tienda	NOUN	shop, store
 tina	NOUN	tub, bathtub
+tiniebla	NOUN	darkness
+tira	NOUN	strip
 tirar	VERB	to throw, to toss
 tiro	NOUN	shot; gunshot (the result of launching a
 toma	NOUN	dose, serving
+tomate	NOUN	tomato (fruit)
+tomografía	NOUN	tomography
+torpedo	NOUN	torpedo (weapon)
+trama	NOUN	plot (the course of a story)
+traumático	ADJ	traumatic (that causes trauma)
+trol	NOUN	troll (a person who provokes others (chiefly
+trueno	NOUN	thunder
+tutor	NOUN	tutor
+vago	NOUN	slacker
+valija	NOUN	case, suitcase
+venia	NOUN	consent, permission, approval
+ventanilla	NOUN	window of a vehicle, porthole
 viaje	NOUN	journey, trip
+villano	ADJ	villainous, rude, bad-mannered
+viral	ADJ	viral (spread by word of mouth)
+vocal	ADJ	related to the voice
+ética	NOUN	ethics; morality

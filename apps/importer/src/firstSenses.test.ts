@@ -77,6 +77,13 @@ describe("firstSenses.tsv", () => {
     ]);
   });
 
+  it("takes a sense written whole before one that starts so", () => {
+    const sqlite = file([["inodoro", "NOUN", ["toilet bowl", "toilet"]]]);
+    assert.deepStrictEqual(run(sqlite, "inodoro\tNOUN\ttoilet").senses, [
+      "inodoro NOUN: toilet | toilet bowl",
+    ]);
+  });
+
   it("counts a line whose sense is gone", () => {
     const sqlite = file([["pie", "NOUN", ["pie"]]]);
     assert.deepStrictEqual(run(sqlite, "pie\tNOUN\tfoot"), {

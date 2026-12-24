@@ -124,6 +124,16 @@ pattern = ["riuscire* a [VERB:Inf|AUX:Inf]"]
 glosses = ["manage to, be able to: I can't sleep (non riesco a dormire)"]
 
 [[pattern]]
+headword = "servire a + verb"
+pattern = ["servire*|serve a|ad|per [VERB:Inf|AUX:Inf]", "servire*|serve (ADV) a|ad|per [VERB:Inf|AUX:Inf]"]
+glosses = ["be for doing something, what it is used for: this is for cutting bread (questo serve a tagliare il pane)"]
+
+[[pattern]]
+headword = "non servire a niente"
+pattern = ["servire*|serve a niente|nulla", "servire*|serve (ADV) a niente|nulla"]
+glosses = ["be no use: it's no use waiting (non serve a niente aspettare)"]
+
+[[pattern]]
 headword = "tornare a + verb"
 pattern = ["tornare* a [VERB:Inf|AUX:Inf]"]
 glosses = ["do it again, or go back to do it: he started smoking again (è tornato a fumare)"]

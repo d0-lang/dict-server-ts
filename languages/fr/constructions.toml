@@ -135,6 +135,16 @@ pattern = ["finir* par [VERB:Inf|AUX:Inf]"]
 glosses = ["end up doing, in the end: he ended up accepting (il a fini par accepter)"]
 
 [[pattern]]
+headword = "servir à + verb"
+pattern = ["servir* à [VERB:Inf|AUX:Inf]", "servir* (ADV) à [VERB:Inf|AUX:Inf]"]
+glosses = ["be for doing something, what it is used for: this is for cutting bread (ça sert à couper le pain)"]
+
+[[pattern]]
+headword = "ne servir à rien"
+pattern = ["servir* à rien", "servir* (ADV) à rien"]
+glosses = ["be no use: it's no use waiting (ça ne sert à rien d'attendre)"]
+
+[[pattern]]
 headword = "faillir + verb"
 pattern = ["faillir* [VERB:Inf|AUX:Inf]"]
 glosses = ["almost do: I almost fell (j'ai failli tomber)"]

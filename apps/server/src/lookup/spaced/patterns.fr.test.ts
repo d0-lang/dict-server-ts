@@ -36,6 +36,8 @@ const db = withConstructions(
     ["dire", "VERB", [], ["to say"]],
     ["être", "AUX", ["est"], ["to be"]],
     ["ce", "PRON", ["c'"], ["it"]],
+    ["servir", "VERB", ["sert"], ["to serve"]],
+    ["rien", "PRON", [], ["nothing"]],
   ]),
   "fr",
 );
@@ -139,5 +141,15 @@ describe("what a phrase covers", () => {
       )?.match;
     assert.deepStrictEqual(match("faim"), ["ai", "faim"]);
     assert.deepStrictEqual(match("n'ai"), ["n'ai", "faim"]);
+  });
+
+  it("tell what a thing is for from serving it", () => {
+    const lemma = (context: string) => card("sert", context)?.lemma;
+    assert.strictEqual(lemma("Ça sert à couper le pain."), "servir à + verb");
+    assert.strictEqual(
+      lemma("Ça ne sert à rien d'attendre."),
+      "ne servir à rien",
+    );
+    assert.isUndefined(lemma("Il sert le vin."));
   });
 });

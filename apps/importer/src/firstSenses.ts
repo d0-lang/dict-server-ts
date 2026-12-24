@@ -15,7 +15,8 @@ import { UD_POS, type UdPos } from "@dict/core/schema";
  *
  *     fête	NOUN	party, celebration
  *
- * `#` starts a comment line. The other senses keep their order after it. A
+ * A sense written whole goes before one that only starts so (`toilet`, not
+ * `toilet bowl`). `#` starts a comment line. The other senses keep their order after it. A
  * line whose sense the dump no longer has is counted (`firstSensesUnmatched`)
  * and does nothing.
  */

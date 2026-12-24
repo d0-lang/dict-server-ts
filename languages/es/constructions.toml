@@ -144,6 +144,16 @@ pattern = ["llegar* a [VERB:Inf|AUX:Inf]"]
 glosses = ["get as far as doing, end up doing: he became president (llegó a ser presidente)"]
 
 [[pattern]]
+headword = "servir para + verb"
+pattern = ["servir* para [VERB:Inf|AUX:Inf]", "servir* (ADV) para [VERB:Inf|AUX:Inf]"]
+glosses = ["be for doing something, what it is used for: this is for cutting bread (esto sirve para cortar el pan)"]
+
+[[pattern]]
+headword = "no servir para nada"
+pattern = ["servir* de|para nada", "servir* (ADV) de|para nada"]
+glosses = ["be no use, be good for nothing: this is no use (esto no sirve para nada)"]
+
+[[pattern]]
 headword = "hacer + verb"
 pattern = ["hacer* [VERB:Inf|AUX:Inf]"]
 glosses = ["make someone do it: it makes me laugh (me hace reír)"]
