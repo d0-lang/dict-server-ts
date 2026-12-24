@@ -203,10 +203,11 @@ describe("grammar-file links", () => {
 });
 
 describe("withLineExamples", () => {
-  const split = (sense: string) => {
-    const [line] = withLineExamples([
-      { lemma: "x", pos: "PART", senses: [sense] },
-    ]);
+  const split = (sense: string, lemma = "x", ownLanguage = false) => {
+    const [line] = withLineExamples(
+      [{ lemma, pos: "PART", senses: [sense] }],
+      ownLanguage,
+    );
     return [line!.senses[0], line!.examples?.[0]];
   };
 
@@ -248,6 +249,84 @@ describe("withLineExamples", () => {
     );
   });
 
+  it("tells an example in the English alphabet from a note by the word", () => {
+    for (const [lemma, text] of [
+      ["mit", "mit mir"],
+      ["d'", "d'une"],
+      ["bym", "zrobiłbym"],
+      ["conseiller", "je te conseille ce film"],
+      ["nach dem Weg fragen", "ich frage nach dem Weg"],
+    ] as const) {
+      assert.deepStrictEqual(split(`a: b (${text})`, lemma), [
+        "a",
+        [{ text, translation: "b" }],
+      ]);
+    }
+    // One with the word is enough: French `ce` is `c'` in the first.
+    assert.deepStrictEqual(
+      split("it, they: it is (c'est), they are (ce sont)", "ce"),
+      [
+        "it, they",
+        [
+          { text: "c'est", translation: "it is" },
+          { text: "ce sont", translation: "they are" },
+        ],
+      ],
+    );
+    for (const [lemma, sense] of [
+      ["la", "her, it: a thing (feminine)"],
+      ["de", "the: before a noun (definite)"],
+      ["vārti", "goal: a score (in football)"],
+      ["celui", "the person who (celui qui)"],
+    ] as const) {
+      assert.deepStrictEqual(split(sense, lemma), [sense, undefined]);
+    }
+  });
+
+  it("takes examples without a translation in the language itself", () => {
+    assert.deepStrictEqual(
+      split("have to: must: we have to go", "have", true),
+      ["have to: must", [{ text: "we have to go" }]],
+    );
+    // A part without the word belongs to the next, or to the one before.
+    assert.deepStrictEqual(
+      split(
+        "adds who: the man who called, my sister, who lives in Spain",
+        "who",
+        true,
+      ),
+      [
+        "adds who",
+        [
+          { text: "the man who called" },
+          { text: "my sister, who lives in Spain" },
+        ],
+      ],
+    );
+    assert.deepStrictEqual(split("if: if it rains, we stay", "if", true), [
+      "if",
+      [{ text: "if it rains, we stay" }],
+    ]);
+    assert.deepStrictEqual(
+      split(
+        "until: from two to four, ten to six (5:50, in the evening)",
+        "to",
+        true,
+      ),
+      [
+        "until",
+        [
+          { text: "from two to four" },
+          { text: "ten to six", translation: "5:50, in the evening" },
+        ],
+      ],
+    );
+    assert.deepStrictEqual(split('with "not": certainly', "of course", true), [
+      'with "not": certainly',
+      undefined,
+    ]);
+  });
+
   it("reads a card's glosses the same way", () => {
     assert.deepStrictEqual(
       withCardExamples({
@@ -260,6 +339,19 @@ describe("withLineExamples", () => {
           examples: [
             { text: "не могли бы вы?", translation: "could you help?" },
           ],
+        },
+      ],
+    );
+    // Its verb may be in another form than the headword's.
+    assert.deepStrictEqual(
+      withCardExamples({
+        lemma: "essere + past participle",
+        senses: [{ glosses: ["is done: it is sold (è venduto)"] }],
+      }).senses,
+      [
+        {
+          glosses: ["is done"],
+          examples: [{ text: "è venduto", translation: "it is sold" }],
         },
       ],
     );
