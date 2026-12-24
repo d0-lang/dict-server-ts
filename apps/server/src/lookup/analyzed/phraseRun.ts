@@ -1,5 +1,6 @@
 import { loadEntries, type LookupResult } from "../common/entries.ts";
 import type { Click } from "./click.ts";
+import { fusedEndingIds } from "./fusedEndings.ts";
 import { type Part, splitResult } from "./parts/part.ts";
 import { wordParts } from "./parts/wordParts.ts";
 import { endOf, headOf, startOf, type Word } from "./words.ts";
@@ -91,6 +92,9 @@ export const phraseRun = (
           ...inside
             .filter((part) => part.word === c.found)
             .flatMap((part) => part.ids),
+          // An ending written into its last syllable (`냈` of `해 냈다`:
+          // `-어 내다`, then `-ㅆ-`) has no part of its own.
+          ...fusedEndingIds(c, headOf(hit.span.at(-1)!, c.settings)),
         ]),
       ],
       from,

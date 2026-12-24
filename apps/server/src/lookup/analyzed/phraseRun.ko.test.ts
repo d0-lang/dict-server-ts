@@ -35,6 +35,7 @@ const db = dictionary([
   ["-지 않다", "X", [], ["not"], "grammar"],
   ["-으면 좋겠", "X", [], ["I hope"], "grammar"],
   ["-ㄹ 수 있다", "X", [], ["can"], "grammar"],
+  ["-어 내다", "X", [], ["manage to"], "grammar"],
   ["-에 따라", "PART", [], ["according to"], "grammar"],
 ]);
 
@@ -110,6 +111,13 @@ describe("Korean constructions cut into parts", () => {
       whole: ["get angry"],
       parts: ["[화: anger]", "가: subject", " 나: come out", "나요: asks"],
     });
+  });
+
+  it("shows the past written into its last syllable, whichever word is clicked", () => {
+    for (const word of ["해", "냈다"]) {
+      const { parts } = shown(word, "다 해 냈다.");
+      assert.match(parts?.[1] ?? "", /냈: manage to.*, past/u);
+    }
   });
 
   it("keeps the particle a construction starts with in it", () => {
