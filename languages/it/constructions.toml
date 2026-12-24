@@ -71,7 +71,7 @@ glosses = ["be about to: the train is about to leave (il treno sta per partire)"
 [[pattern]]
 headword = "avere + past participle"
 pattern = ["$avere [VERB:Part|AUX:Part]"]
-glosses = ["makes the past: he ate, he has eaten (ha mangiato); with aveva, had done: he had eaten (aveva mangiato)"]
+glosses = ["makes the past: he ate, he has eaten (ha mangiato)", "with aveva, had done: he had eaten (aveva mangiato)"]
 
 [[pattern]]
 headword = "essere + past participle"
