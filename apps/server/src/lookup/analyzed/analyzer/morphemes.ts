@@ -74,11 +74,19 @@ const toMorpheme = (settings: AnalyzerSettings, token: Piece): Morpheme => {
   const respelled = raw.some(({ pos }) =>
     settings.baseSpellings.some((rule) => hasPos(pos, rule.pos)),
   );
-  const { reading, labels } = token;
+  const { reading, labels, cut } = token;
   const morpheme: Morpheme = {
     ...(reading !== undefined ? { reading } : {}),
     ...(labels !== undefined ? { labels } : {}),
     ...(respelled ? { respelled } : {}),
+    ...(cut !== undefined
+      ? {
+          cut: [
+            toMorpheme(settings, cut[0]),
+            toMorpheme(settings, cut[1]),
+          ] as const,
+        }
+      : {}),
     surface: token.surface,
     start: token.start,
     end: token.end,

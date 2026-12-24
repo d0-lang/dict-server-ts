@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES_DIR } from "@dict/core/language";
-import { loadGrammar, parseGrammarFile } from "./grammar.ts";
+import { loadGrammar, parseGrammarFile, withLineExamples } from "./grammar.ts";
 
 describe("parseGrammarFile", () => {
   it("reads one entry per line, senses split by a bar", () => {
@@ -169,5 +169,35 @@ describe("grammar-file links", () => {
       ),
     );
     assert.deepStrictEqual(unnamed, []);
+  });
+});
+
+describe("withLineExamples", () => {
+  const split = (sense: string) => {
+    const [line] = withLineExamples([
+      { lemma: "x", pos: "PART", senses: [sense] },
+    ]);
+    return [line!.senses[0], line!.examples?.[0]];
+  };
+
+  it("takes the examples a line ends with out of its gloss", () => {
+    assert.deepStrictEqual(split("at, in, on: at home (집에), on Monday (월요일에)"), [
+      "at, in, on",
+      [
+        { text: "집에", translation: "at home" },
+        { text: "월요일에", translation: "on Monday" },
+      ],
+    ]);
+    // Only what follows the last colon.
+    assert.deepStrictEqual(split("if: a condition: if it rains (비가 오면)"), [
+      "if: a condition",
+      [{ text: "비가 오면", translation: "if it rains" }],
+    ]);
+  });
+
+  it("leaves a line without them as it is", () => {
+    for (const sense of ["thing: turns it into a noun", "it (neuter)", "is: it (neuter)"]) {
+      assert.deepStrictEqual(split(sense), [sense, undefined]);
+    }
   });
 });

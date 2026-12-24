@@ -20,6 +20,7 @@ import { fitsParticle, INFLECTING } from "./parts/pos.ts";
 import { phraseLookup } from "./phrases.ts";
 import { pieceInWord } from "./pieceInWord.ts";
 import { singleWord } from "./singleWord.ts";
+import { withWrittenHeadwords } from "./writtenHeadwords.ts";
 
 /**
  * Words found by a morphological analyzer (`context.analyzer`), for a script
@@ -118,7 +119,7 @@ export const analyzedLookup = (
       const plain = result ?? ownEntries(db, language, word);
       const ended = withNounUse(click, withFusedEndings(click, plain));
       if (result === undefined && ended === plain) return undefined;
-      return withFormLabels(click, ended);
+      return withWrittenHeadwords(click, withFormLabels(click, ended));
     }
   }
   return undefined;

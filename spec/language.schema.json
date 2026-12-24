@@ -2391,6 +2391,10 @@
             "type": "boolean",
             "description": "Senses keep the source's examples, without their citation: at most three each in a pair in its own language, and one short one with its translation in any other. Quotations from books and other works (Wiktionary's `quotation`) are left out."
           },
+          "grammarExamples": {
+            "type": "boolean",
+            "description": "A grammar-file line's examples are shown as the sense's examples, not in its gloss: `if: a condition: if it rains (비가 오면)` is the gloss `if: a condition` and the example `비가 오면` \"if it rains\". For a language in another script than its translations, by which the two are told apart."
+          },
           "definitions": {
             "type": "boolean",
             "description": "The glosses are definitions, sentences in the target language (\"tāds, kas pārvietojas ātri\"), not lists of short meanings. A derived word quotes its base's first definitions whole, where short parts would leave nothing (\"tāds\")."

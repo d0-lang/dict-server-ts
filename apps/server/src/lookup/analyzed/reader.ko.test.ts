@@ -157,7 +157,7 @@ describe("Korean words, cut by Kiwi", () => {
         (segment) =>
           `${segment.text}: ${(segment.entries ?? []).map((i) => entries[i]!.lemma).join(", ")}`,
       ),
-      ["허우적거리: ", "며: -으며"],
+      ["허우적거리: ", "며: -며"],
     );
   });
 });

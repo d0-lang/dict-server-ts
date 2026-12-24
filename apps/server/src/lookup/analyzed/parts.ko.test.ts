@@ -59,7 +59,7 @@ describe("Korean endings shown as parts", () => {
     assert.deepStrictEqual(parts("처음이니까", "이 삶이 처음이니까."), [
       "처음: 처음",
       "이: -이다",
-      "니까: -으니",
+      "니까: -니까",
     ]);
   });
 
@@ -76,13 +76,13 @@ describe("Korean endings shown as parts", () => {
     // -이라는): the grammar line first, then "to be".
     assert.deepStrictEqual(parts("수도라는", "한국의 수도라는 서울."), [
       "수도: 수도",
-      "라는: -이라는, -이다",
+      "라는: -라는, -이다",
     ]);
   });
 
   it("shows what a fused ending adds when it is clicked alone", () => {
     // After a quote the segmenter gives 라는 alone.
-    assert.strictEqual(first("라는", "'벵골리' 라는 호랑이."), "-이라는");
+    assert.strictEqual(first("라는", "'벵골리' 라는 호랑이."), "-라는");
   });
 
   it("puts the line that holds the copula before the copula's own line", () => {
@@ -101,7 +101,7 @@ describe("Korean endings shown as parts", () => {
     );
     assert.deepStrictEqual(
       segments?.at(-1)?.entries?.map((i) => entries[i]!.lemma),
-      ["-이라는", "-이다"],
+      ["-라는", "-이다"],
     );
   });
 });

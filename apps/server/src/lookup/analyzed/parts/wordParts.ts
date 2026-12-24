@@ -1,6 +1,7 @@
 import { FormSource } from "@dict/core/schema";
 import { grammarIds } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
+import { fusedEndingIds } from "../fusedEndings.ts";
 import { hasPos, headOf, type Word } from "../words.ts";
 import { INFLECTING } from "./pos.ts";
 import type { Part } from "./part.ts";
@@ -66,7 +67,13 @@ export const wordParts = (
     : inflected &&
       !c.rows(c.textOf(w)).some((row) => row.source === FormSource.Lemma);
   if (w.length === 1 || !split) {
-    return [{ text: c.textOf(w), ids: whole, ...(main ? { main } : {}) }];
+    // With spaces, one syllable of a stem and its ending shows both (`돼` of
+    // `떠나야|돼`: `되다`, then `-어`).
+    const ids =
+      c.settings.spacedWords && w.length === 1
+        ? [...new Set([...whole, ...fusedEndingIds(c, w[0]!)])]
+        : whole;
+    return [{ text: c.textOf(w), ids, ...(main ? { main } : {}) }];
   }
   const parts = morphemeParts(c, w, new Set([...shown, ...whole]));
   const head = parts.find((part) => part.main === true) ?? parts[0]!;

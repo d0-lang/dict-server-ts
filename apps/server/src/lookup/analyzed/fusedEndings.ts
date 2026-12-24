@@ -1,6 +1,7 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import { grammarIds } from "../common/forms.ts";
 import { type LookupResult, loadEntries } from "../common/entries.ts";
+import type { Morpheme } from "./analyzer/morpheme.ts";
 import type { Click } from "./click.ts";
 import { linesOfPos } from "./parts/pos.ts";
 
@@ -25,32 +26,35 @@ export const withFusedEndings = (
   ) {
     return result;
   }
-  const [m] = c.found;
-  const bases = m!.bases;
-  if (!m!.pos.includes("+") || bases.length < 2 || bases[0]!.startsWith("-")) {
-    return result;
-  }
   const shown = new Set(result.entries.map((entry) => lookupKey(entry.lemma)));
-  // What the endings are, without the stem: a particle's line for `난` (`나`
-  // + `-ㄴ`), an ending's for `빠른`.
-  const upos = c.uposOf({ ...m!, pos: m!.pos.split("+").slice(1).join("+") });
-  const ids = bases.slice(1).flatMap((base) => {
-    if (!base.startsWith("-")) return [];
-    const lines = linesOfPos(c, upos, grammarIds(c.db, base));
-    if (lines.length > 0) return lines;
-    return [
-      ...new Set(
-        c
-          .rows(base)
-          .filter((row) => lookupKey(row.lemma) === lookupKey(base))
-          .map((row) => row.id),
-      ),
-    ];
-  });
-  const added = loadEntries(c.db, [...new Set(ids)]).filter(
+  const added = loadEntries(c.db, fusedEndingIds(c, c.found[0]!)).filter(
     (entry) => !shown.has(lookupKey(entry.lemma)),
   );
   return added.length === 0
     ? result
     : { ...result, entries: [...result.entries, ...added] };
+};
+
+/** The entries of the endings fused into a stem (`-ㄹ` of `갈`): each by its grammar-file line, else its own. None for another morpheme. */
+export const fusedEndingIds = (
+  c: Click,
+  m: Morpheme,
+): ReadonlyArray<number> => {
+  const { bases, pos } = m;
+  if (!pos.includes("+") || bases.length < 2 || bases[0]!.startsWith("-")) {
+    return [];
+  }
+  // What the endings are, without the stem: a particle's line for `난` (`나`
+  // + `-ㄴ`), an ending's for `빠른`.
+  const upos = c.uposOf({ ...m, pos: pos.split("+").slice(1).join("+") });
+  const ids = bases.slice(1).flatMap((base) => {
+    if (!base.startsWith("-")) return [];
+    const lines = linesOfPos(c, upos, grammarIds(c.db, base));
+    if (lines.length > 0) return lines;
+    return c
+      .rows(base)
+      .filter((row) => lookupKey(row.lemma) === lookupKey(base))
+      .map((row) => row.id);
+  });
+  return [...new Set(ids)];
 };

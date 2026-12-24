@@ -22,8 +22,8 @@ describe("Korean constructions over words a space apart", () => {
 
   it("finds a construction over words a space apart, from an ending", () => {
     // 갈 is 가 + ㄹ: the construction is -ㄹ 수 있다.
-    assert.strictEqual(first("수", "내일 갈 수 있다."), "-을 수 있다");
-    assert.strictEqual(first("있다", "내일 갈 수 있다."), "-을 수 있다");
+    assert.strictEqual(first("수", "내일 갈 수 있다."), "-ㄹ 수 있다");
+    assert.strictEqual(first("있다", "내일 갈 수 있다."), "-ㄹ 수 있다");
     // From a particle, a word of its own.
     assert.strictEqual(first("따라", "급수에 따라 다르다."), "-에 따라");
     // From a word's start.
@@ -41,11 +41,11 @@ describe("Korean constructions the dictionaries write from an ending", () => {
 
   it("finds one written with the ending's other spelling", () => {
     // 될 is 되 + ㄹ; the dictionary writes -을 것이다 only.
-    assert.strictEqual(first("것이다", "기둥이 될 것이다."), "-을 것이다");
+    assert.strictEqual(first("것이다", "기둥이 될 것이다."), "-ㄹ 것이다");
   });
 
   it("finds one written with 것 where speech has 거", () => {
-    assert.strictEqual(first("거", "펀딩에서 온 거 같죠?"), "-ㄴ 것 같다");
+    assert.strictEqual(first("거", "펀딩에서 온 거 같죠?"), "-ㄴ 거 같다");
   });
 
   it("keeps the clicked word's endings after one in its base form", () => {
