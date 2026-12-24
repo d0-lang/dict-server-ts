@@ -23,6 +23,44 @@ import { formEndingOf } from "./formEndings.ts";
 const setPhrase = (c: Click, row: FormRow): boolean =>
   row.pos === "X" && SET_PHRASE_SOURCE_POS.has(c.infoOf(row.id).sourcePos);
 
+/**
+ * The rows with each entry a grammar-file line replaced given by that line.
+ * The importer takes such an entry off the word itself (`저` "that, that
+ * thing", for the line "I, me, lowering yourself politely") but leaves it on
+ * the forms the line lacks (`저는`, `제게`), which the analyzer reads as the
+ * same word. Only with spaces, and only of the head's base form: `理想` is
+ * a spelling of the replaced noun `이상` "ideal", not of the line's "or more".
+ */
+export const withLines = (
+  c: Click,
+  w: Word,
+  rows: ReadonlyArray<FormRow>,
+): ReadonlyArray<FormRow> => {
+  if (!c.settings.spacedWords) return rows;
+  const bases = new Set(headOf(w, c.settings).bases.map(lookupKey));
+  const given = new Map<number, FormRow>();
+  for (const row of rows) {
+    const lemma = lookupKey(row.lemma);
+    const own = bases.has(lemma) ? c.rows(row.lemma) : [];
+    const lines = own.some(({ id }) => id === row.id)
+      ? []
+      : own.filter(
+          (line) =>
+            line.sourcePos === GRAMMAR_SOURCE_POS &&
+            line.pos === row.pos &&
+            lookupKey(line.lemma) === lemma,
+        );
+    const kept =
+      lines.length > 0
+        ? lines.map((line) => ({ ...line, source: row.source }))
+        : [row];
+    for (const entry of kept) {
+      if (!given.has(entry.id)) given.set(entry.id, entry);
+    }
+  }
+  return [...given.values()];
+};
+
 /** The word's own entries: its form as written, else its head's base forms (`勉強` for `勉強しています`). */
 export const wholeIds = (
   c: Click,
@@ -92,7 +130,7 @@ export const wholeIds = (
           )
       : [];
   for (const form of candidates) {
-    const rows = c.rows(form);
+    const rows = withLines(c, w, c.rows(form));
     if (rows.length === 0) continue;
     const found =
       form === written

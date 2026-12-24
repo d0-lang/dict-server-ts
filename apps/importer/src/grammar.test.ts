@@ -181,13 +181,16 @@ describe("withLineExamples", () => {
   };
 
   it("takes the examples a line ends with out of its gloss", () => {
-    assert.deepStrictEqual(split("at, in, on: at home (집에), on Monday (월요일에)"), [
-      "at, in, on",
+    assert.deepStrictEqual(
+      split("at, in, on: at home (집에), on Monday (월요일에)"),
       [
-        { text: "집에", translation: "at home" },
-        { text: "월요일에", translation: "on Monday" },
+        "at, in, on",
+        [
+          { text: "집에", translation: "at home" },
+          { text: "월요일에", translation: "on Monday" },
+        ],
       ],
-    ]);
+    );
     // Only what follows the last colon.
     assert.deepStrictEqual(split("if: a condition: if it rains (비가 오면)"), [
       "if: a condition",
@@ -196,7 +199,11 @@ describe("withLineExamples", () => {
   });
 
   it("leaves a line without them as it is", () => {
-    for (const sense of ["thing: turns it into a noun", "it (neuter)", "is: it (neuter)"]) {
+    for (const sense of [
+      "thing: turns it into a noun",
+      "it (neuter)",
+      "is: it (neuter)",
+    ]) {
       assert.deepStrictEqual(split(sense), [sense, undefined]);
     }
   });

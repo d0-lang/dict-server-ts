@@ -17,6 +17,7 @@ import { withFusedEndings } from "./fusedEndings.ts";
 import { numberLookup } from "./numbers.ts";
 import { withNounUse } from "./nounUse.ts";
 import { fitsParticle, INFLECTING } from "./parts/pos.ts";
+import { withLines } from "./parts/whole.ts";
 import { phraseLookup } from "./phrases.ts";
 import { pieceInWord } from "./pieceInWord.ts";
 import { singleWord } from "./singleWord.ts";
@@ -172,7 +173,14 @@ export const analyzedReader: Reader = {
       // analyzer reads in it; only a language with spaces has them.
       if (language.context.analyzer?.spacedWords !== true) return plain;
       const click = clickOf(db, word, word, language);
-      return click === undefined ? plain : withFusedEndings(click, plain);
+      if (click === undefined) return plain;
+      // A form of an entry that a grammar-file line replaced (`저는`) is read
+      // as in a sentence, by the line.
+      const rows = click.rows(word);
+      const lines = withLines(click, click.found, rows);
+      return lines[0]?.id === rows[0]?.id
+        ? withFusedEndings(click, plain)
+        : (analyzedLookup(db, word, word, language) ?? plain);
     }
     return analyzedLookup(db, word, word, language) ?? plain;
   },

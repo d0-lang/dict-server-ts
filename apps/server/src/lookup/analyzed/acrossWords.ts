@@ -8,7 +8,7 @@ import { followsRule } from "./grammarAfter.ts";
 import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
 import { INFLECTING, SET_PHRASE_SOURCE_POS } from "./parts/pos.ts";
-import { wholeIds } from "./parts/whole.ts";
+import { wholeIds, withLines } from "./parts/whole.ts";
 import { builtOnto, writtenTogether } from "./parts/unspaced.ts";
 import { wordParts } from "./parts/wordParts.ts";
 import { endOf, startOf, type Word } from "./words.ts";
@@ -176,6 +176,8 @@ const nounAlone = (c: Click, row: FormRow): boolean =>
  * inflected form (`かって` of `買う`) or a redirect (`いるか` to `海豚`
  * "dolphin"). With spaces, not a numeral either: `일이` is `일` "work" and
  * its particle, not "one or two".
+ * Nor a form that only adds a particle to a word written in it: `저는`,
+ * "topic-marked form of 저", is `저` and `-는`, which the parts show.
  */
 const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
   const { word, context, piece, touched } = c;
@@ -197,10 +199,13 @@ const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
     return [];
   }
   const key = lookupKey(word);
+  const inside = new Set(
+    c.settings.spacedWords ? touched.map((w) => lookupKey(c.textOf(w))) : [],
+  );
   return [
     ...new Set(
-      c
-        .rows(word)
+      touched
+        .reduce((rows, w) => withLines(c, w, rows), c.rows(word))
         .filter(
           (row) =>
             !NAMING.has(row.pos) &&
@@ -208,7 +213,8 @@ const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
             !(c.settings.spacedWords && row.pos === "NUM") &&
             followsRule(c, row, piece.start) &&
             ((row.source === FormSource.Lemma && c.ownLemma(row, key)) ||
-              row.source === FormSource.FormOf ||
+              (row.source === FormSource.FormOf &&
+                !inside.has(lookupKey(row.lemma))) ||
               (row.source === FormSource.Inflection &&
                 !INFLECTING.has(row.pos))),
         )
