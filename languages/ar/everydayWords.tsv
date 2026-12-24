@@ -3,7 +3,9 @@
 # counts for at least as much as EVERYDAY in apps/importer/src/output/textShares.ts,
 # so its spelling opens on it. One word per line, with its vowels <TAB> part of
 # speech. A word that is only common next to others (تَعِبَ, a verb of تعب "tiredness")
-# has no line. See apps/importer/src/everydayWords.ts.
+# has no line. A third column names a word spelled like it in some forms that it
+# comes before (تفعل is "you do", not "you activate"), counting for twice as
+# much. See apps/importer/src/everydayWords.ts.
 أَرُزّ	NOUN
 أَكْل	NOUN
 أَلَم	NOUN
@@ -132,7 +134,6 @@
 سَبَحَ	VERB
 سَقَى	VERB
 سَكَنَ	VERB
-شَاهَدَ	VERB
 شَرِبَ	VERB
 صَدَّقَ	VERB
 صَعِدَ	VERB
@@ -146,7 +147,6 @@
 غَيَّرَ	VERB
 فَضَّلَ	VERB
 فَقَدَ	VERB
-فَهِمَ	VERB
 قَابَلَ	VERB
 قَبَّلَ	VERB
 قَفَزَ	VERB
@@ -209,7 +209,6 @@
 عَظْم	NOUN
 حُوت	NOUN
 بَعَثَ	VERB
-زَرَافَة	NOUN
 مُضْحِك	ADJ
 مُسْتَقِيم	ADJ
 مُقْرِف	ADJ
@@ -223,3 +222,9 @@
 عَصَبِيّ	ADJ
 بَوْل	NOUN
 جَنِين	NOUN
+تَأَكَّدَ	VERB
+مَنْزِلِيّ	ADJ
+فَعَلَ	VERB	فَعَّلَ
+وَقَعَ	VERB	وَقَّعَ
+شَاهَدَ	VERB	شَاهِد
+فَهِمَ	VERB	تَفَهُّم

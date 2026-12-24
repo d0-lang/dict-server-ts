@@ -200,6 +200,32 @@ export const attachedResult = (
           )
           .sort((a, b) => b.weight - a.weight)
       : words;
+  /**
+   * A form with "my" written on, or spelled like one with it, has no article:
+   * `المنزلي` is "the domestic", not "the two houses of".
+   */
+  const withoutConstruct = (
+    words: ReadonlyArray<Weighed>,
+    { before, host }: Split,
+  ): ReadonlyArray<Weighed> => {
+    if (before.at(-1)?.affix.pos !== "DET") return words;
+    const withAfter = new Set(
+      attachedSplits(attached, host).flatMap((split) =>
+        split.after === undefined || split.before.length > 0
+          ? []
+          : weighedEntries(db, split.host, split.written, (pos, lemma) =>
+              splitAllows(split, pos, lemma),
+            ).map(({ entry }) => idOf(entry)),
+      ),
+    );
+    return words
+      .map((word) =>
+        word.entry.formGrammar !== undefined && withAfter.has(idOf(word.entry))
+          ? { ...word, weight: word.weight * RARELY_WHOLE }
+          : word,
+      )
+      .sort((a, b) => b.weight - a.weight);
+  };
   const vowelsFit = (split: Split) => {
     const slices = slicesOf(split);
     return split.before.every(({ affix }, i) => {
@@ -210,7 +236,9 @@ export const attachedResult = (
   const readings = splits.flatMap(({ split, words }) => {
     const reading = readingOf(
       withoutVerbs(
-        split.after === undefined ? withoutAfter(words, split.before) : words,
+        split.after === undefined
+          ? withoutConstruct(withoutAfter(words, split.before), split)
+          : words,
         split.host,
       ),
       split,

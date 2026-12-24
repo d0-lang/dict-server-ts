@@ -204,4 +204,31 @@ describe("addCamelMorph", () => {
       [26, 90, 1000],
     );
   });
+
+  it("counts a word for twice the one it comes before", () => {
+    const store = storeOf([
+      entry("فَعَّلَ", "VERB", "to activate", ["تفعل"]),
+      entry("فَعَلَ", "VERB", "to do", ["تفعل"]),
+    ]);
+    store.sqlite.run("UPDATE entries SET frequency = 100");
+    addTextShares(
+      store.sqlite,
+      new Map([
+        [1, 0.0002],
+        [2, 0.0001],
+      ]),
+      { counts: new Map(), tokens: 1_000_000 },
+      new Set(),
+      [{ lemma: "فَعَلَ", pos: "VERB", before: "فَعَّلَ" }],
+    );
+    assert.deepStrictEqual(
+      store.sqlite
+        .query<{ frequency: number }, []>(
+          "SELECT frequency FROM entries ORDER BY id",
+        )
+        .all()
+        .map(({ frequency }) => frequency),
+      [200, 400],
+    );
+  });
 });

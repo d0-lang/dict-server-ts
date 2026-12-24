@@ -72,6 +72,21 @@ const counted: ReadonlyArray<readonly [Word, number]> = [
   [["ـهُ", "DET", [], ["his"], "grammar"], 0],
   [["ـهُ", "PRON", [], ["him"], "grammar"], 0],
   [["ـِي", "DET", [], ["my"], "grammar"], 0],
+  [
+    [
+      "مَنْزِل",
+      "NOUN",
+      ["منزلي"],
+      ["house"],
+      "noun",
+      undefined,
+      undefined,
+      { منزلي: "=two" },
+    ],
+    3000,
+  ],
+  [["مَنْزِلِيّ", "ADJ", [], ["domestic"], "adj"], 100],
+  [["رَأَى", "VERB", [], ["to see"], "verb"], 5000],
 ];
 
 export const arabic = dictionary(counted.map(([word]) => word));

@@ -13,11 +13,18 @@ describe("everydayWords.tsv", () => {
     );
   });
 
+  it("reads the word it comes before", () => {
+    assert.deepStrictEqual(
+      parseEverydayWords("فَعَلَ\tVERB\tفَعَّلَ", "test"),
+      [{ lemma: "فَعَلَ", pos: "VERB", before: "فَعَّلَ" }],
+    );
+  });
+
   it("refuses a line it can't read, and one listed twice", () => {
     const parse = (text: string) => () => parseEverydayWords(text, "test");
     assert.throws(parse("مِلْح"), /test:1: unknown part of speech/);
     assert.throws(parse("مِلْح\tSALT"), /unknown part of speech SALT/);
-    assert.throws(parse("مِلْح\tNOUN\tsalt"), /expected a word/);
+    assert.throws(parse("مِلْح\tNOUN\tمُلِحّ\tsalt"), /expected a word/);
     assert.throws(parse("مِلْح\tNOUN\nمِلْح\tNOUN"), /test:2: .*twice/);
   });
 

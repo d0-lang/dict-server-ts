@@ -12,9 +12,16 @@ import { UD_POS, type UdPos } from "@dict/core/schema";
  * as an everyday word.
  *
  * One line per word: the headword as the dictionary writes it, a tab, its
- * part of speech. `#` starts a comment line.
+ * part of speech, and, after another tab if need be, a word spelled like some of
+ * its forms that it is commoner than (`فَعَلَ` "to do", not `فَعَّلَ` "to
+ * activate"). `#` starts a comment line.
  */
-export type EverydayWord = { readonly lemma: string; readonly pos: UdPos };
+export type EverydayWord = {
+  readonly lemma: string;
+  readonly pos: UdPos;
+  /** The headword it comes before. */
+  readonly before?: string;
+};
 
 const POS: ReadonlySet<string> = new Set(UD_POS);
 
@@ -27,17 +34,23 @@ export const parseEverydayWords = (
     const line = raw.trimEnd();
     if (line.trim() === "" || line.trimStart().startsWith("#")) return [];
     const where = `${file}:${i + 1}`;
-    const [word = "", pos = "", ...rest] = line.split("\t");
+    const [word = "", pos = "", other, ...rest] = line.split("\t");
     const lemma = cleanWord(word);
-    if (lemma === "" || rest.length > 0) {
-      throw new Error(`${where}: expected a word, a tab, its part of speech`);
+    const before = other === undefined ? undefined : cleanWord(other);
+    if (lemma === "" || before === "" || rest.length > 0) {
+      throw new Error(
+        `${where}: expected a word, its part of speech and maybe a word it comes before`,
+      );
     }
     if (!POS.has(pos)) {
       throw new Error(`${where}: unknown part of speech ${pos}`);
     }
-    if (seen.has(line)) throw new Error(`${where}: ${line} is listed twice`);
-    seen.add(line);
-    return [{ lemma, pos: pos as UdPos }];
+    const key = `${lemma}\t${pos}`;
+    if (seen.has(key)) throw new Error(`${where}: ${key} is listed twice`);
+    seen.add(key);
+    return [
+      { lemma, pos: pos as UdPos, ...(before === undefined ? {} : { before }) },
+    ];
   });
 };
 

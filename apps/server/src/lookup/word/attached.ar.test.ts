@@ -40,12 +40,18 @@ describe("words written onto a word", () => {
     ]);
   });
 
+  it("reads no dual of what comes next, and no my, after an article", () => {
+    assert.strictEqual(read("المنزلي").entries[0], "مَنْزِلِيّ ADJ");
+    assert.strictEqual(read("منزلي").entries[0], "مَنْزِل NOUN");
+  });
+
   it("finds the word where the ending changes its last letter", () => {
     assert.deepStrictEqual(read("مدرسته").segments, [
       ["مدرست", [0, 1]],
       ["ه", [2]],
     ]);
     assert.strictEqual(read("مدرسته").entries[0], "مَدْرَسَة NOUN");
+    assert.strictEqual(read("رآه").entries[0], "رَأَى VERB");
     assert.strictEqual(read("كتبوه").entries[0], "كَتَبَ VERB");
   });
 

@@ -83,6 +83,7 @@ hostEnds = [
   { written = "و", spelled = "وا", hosts = ["VERB", "AUX"] },
   # مستواه is مستوى, رآه is رأى; عليه is على.
   { written = "ا", spelled = "ى" },
+  { written = "آ", spelled = "أى", hosts = ["VERB"] },
   { written = "ي", spelled = "ى", hosts = ["ADP"] },
   # أبنائه and أبناؤه are أبناء.
   { written = "ئ", spelled = "ء", hosts = ["NOUN", "ADJ"] },
@@ -182,14 +183,16 @@ skip = ["participle", "noun-from-verb"]
 
 # Who does it is in the verb's ending or first letter, and the pronoun is
 # mostly left out. Without vowels one spelling is several persons (`كتبت`:
-# `1st person/2nd person/3rd person f`), and the headword is one too (`كتب`: `3rd person m`). Active and
-# passive, and all the moods, are the same persons.
+# `1st person/2nd person/3rd person f`), and the headword is one too (`كتب`: `3rd person m`). All the
+# moods are the same persons. A passive counts only for a form with no other
+# row: أريد is "I want", not also the rare "he was wanted".
 [[formGrammar.tagged]]
 pos = ["verb"]
 lemma = true
 joined = true
 onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
 skip = ["imperative", "participle", "noun-from-verb"]
+rather = ["passive"]
 tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "masculine singular third-person" = "3rd person m", "feminine singular third-person" = "3rd person f", "first-person plural" = "1st person plural", "dual second-person" = "2nd person two", "plural second-person" = "2nd person plural", "dual third-person" = "3rd person two", "plural third-person" = "3rd person plural" }
 
 # Many commands are spelled like the past (`ساعد`, "he helped" and "help!").

@@ -330,7 +330,7 @@
 إِلَى جَانِبِ	ADP	next to: beside | in addition to: besides (إلى جانب عمله, besides his work)
 مَا زَالَ/مَا زَالَتْ/مَا زِلْتُ/مَا زَالُوا/مَازَالَ	VERB	it hasn't stopped: still (ما زال نائما, he is still asleep)
 لَا يَزَالُ/لَا تَزَالُ/لَا أَزَالُ/لَا يَزَالُونَ	VERB	it hasn't stopped: still (لا يزال نائما, he is still asleep)
-أَصْبَحَ	VERB+	became, has become (أصبح طبيبا, he became a doctor)
+أَصْبَحَ	VERB+	to become (أصبح طبيبا, he became a doctor)
 ظَلَّ	VERB+	it went on: stayed, kept (ظل صامتا, he stayed silent)
 مَا دَامَ	SCONJ	as long as (ما دام حيا, as long as he lives) | since, given that
 كُنْ	AUX	form of كَانَ, tells someone to be so: be (كن حذرا, be careful); to a woman it is said كُونِي → كَانَ
@@ -874,9 +874,9 @@
 السَّاعَةُ الثَّانِيَةَ عَشْرَةَ	NOUN	the time: twelve o'clock
 
 ## The plain English that Wiktionary's senses leave out, or say later
-فَعَلَ	VERB	to do (ماذا تفعل؟, what are you doing?)
-ظَهَرَ	VERB	to become visible: to appear, to show up | to seem
-شَاهَدَ	VERB	to watch, to see (شاهد فيلما, he watched a film)
+فَعَلَ	VERB+	to do (ماذا تفعل؟, what are you doing?)
+ظَهَرَ	VERB+	to become visible: to appear, to show up | to seem
+شَاهَدَ	VERB+	to watch, to see (شاهد فيلما, he watched a film)
 أَخْبَرَ	VERB+	to tell (أخبرني, tell me)
 تَكَلَّمَ	VERB+	to speak, to talk
 بَدَا	VERB+	to seem, to look (تبدو متعبا, you look tired)
@@ -996,10 +996,34 @@
 تَعَلَّقَ	VERB+	with بـ: to be about, to have to do with; to depend on
 تَحْقِيق	NOUN+	making it come true: achieving | looking into it: an investigation
 لَوْحَة	NOUN+	a painting; a board, a sign, a plate
-فَهِمَ	VERB	to understand
+فَهِمَ	VERB+	to understand
 سِنّ	NOUN+	a tooth | how old someone is: age (في سن العاشرة, at the age of ten)
 شُيُوع	NOUN+	being common (الأكثر شيوعا, the most common)
 بِوَصْفِ	ADP	in the role of: as
 بِوَصْفِهِ	ADP	in the role of: as, him being (بوصفه رئيسا, as president)
 بِوَصْفِهَا	ADP	in the role of: as, her or it being
 اِسْتَغْرَقَ	VERB+	of time: to take, to last (يستغرق ساعة, it takes an hour)
+خَرَجَ	VERB+	to go out, to come out, to leave (خرج من البيت, he left the house)
+كَبُرَ	VERB+	to grow, to get bigger or older
+بَنَات	NOUN	more than one girl or daughter: girls, daughters
+تَأَكَّدَ	VERB+	to make sure, to be sure
+صَفْقَة	NOUN+	an agreement in business: a deal
+يَزِيدُ	VERB	form of زَادَ: he or it increases, adds → زَادَ
+أَبْقَى	VERB+	to keep, to leave as it is
+ذُو	DET	what it has: with, having (بيت ذو طابقين, a house with two floors)
+ذَا	DET	what it has: with, having (بيتا ذا طابقين, a house with two floors)
+ذِي	DET	what it has: with, having (في بيت ذي طابقين, in a house with two floors)
+الْوَاجِبُ الْمَنْزِلِيُّ/الْوَاجِبَاتُ الْمَنْزِلِيَّةُ/وَاجِبٌ مَنْزِلِيٌّ	NOUN	work to do at home for school: homework
+سَيْر	NOUN+	going, walking; cars on the road: traffic
+صِيَانَة	NOUN+	keeping it working: maintenance, repairs
+مَجْدُول	ADJ+	at a planned time: scheduled
+وِيب	NOUN	the web, websites
+قِيَادَة	NOUN+	leading, a leadership; driving a car
+زَرَافَة	NOUN	an animal: a giraffe
+دَفَعَ	VERB+	to pay | to push; to make someone do it
+وَقَعَ	VERB+	to fall | to happen | to be in a place: is located
+مَاذَا حَدَثَ/مَاذَا حَصَلَ/مَاذَا جَرَى/مَا الَّذِي حَدَثَ/مَا الَّذِي حَصَلَ	VERB	what happened?
+مَطْلُوب	ADJ	needed or asked for: required, wanted
+مُسْتَجِدّ	ADJ+	who has just come: new (طالب مستجد, a new student)
+جُرْأَة	NOUN+	daring to do it: courage, nerve
+تَفَقَّدَ	VERB+	to check on, to inspect

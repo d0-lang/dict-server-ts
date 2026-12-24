@@ -51,7 +51,8 @@ type Row = {
  * "less", not `أَقُلْ` "I say"; `الْمَغْرِب` "Morocco", not "the sunset"), so
  * it counts for more than any other word spelled so.
  *
- * `everyday` are words the annotated text, news, hardly has.
+ * `everyday` are words the annotated text, news, hardly has. One with a
+ * `before` counts for twice as much as that word.
  */
 export const addTextShares = (
   sqlite: Database,
@@ -92,10 +93,22 @@ export const addTextShares = (
     return kept(row) ? row.frequency : row.frequency * ABSENT;
   };
   const daily = new Set(everyday.map(({ lemma, pos }) => `${lemma}\t${pos}`));
-  const atLeast = (row: Row) =>
-    !isLine(row) && daily.has(`${row.lemma}\t${row.pos}`)
-      ? EVERYDAY * tokens
-      : 0;
+  const commoner = new Map<string, string>(
+    everyday.flatMap(({ lemma, pos, before }) =>
+      before === undefined ? [] : [[`${lemma}\t${pos}`, before] as const],
+    ),
+  );
+  const atLeast = (row: Row): number => {
+    const word = `${row.lemma}\t${row.pos}`;
+    if (isLine(row) || !daily.has(word)) return 0;
+    const before = commoner.get(word);
+    return Math.max(
+      EVERYDAY * tokens,
+      ...rows
+        .filter((other) => other.lemma === before && !isLine(other))
+        .map((other) => frequencyOf(other) * LINE_FIRST),
+    );
+  };
   const isFirst = (row: Row) =>
     isLine(row) && CONTENT.has(row.pos) && first.has(row.lemma);
   const commonest = sqlite.query<{ most: number | null }, [string, number]>(
