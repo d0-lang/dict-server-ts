@@ -76,7 +76,7 @@
 
 ## Reflexive
 себя́	PRON	oneself: myself, yourself, himself, herself, ourselves, themselves: the action goes back to whoever does it | у себя: at one's own place, at home	gen, acc
-себе́	PRON	oneself, to oneself: bought it for himself (купил себе) | think about oneself (думать о себе)	dat, prep
+себе́	PRON	oneself, to oneself: bought it for himself (купил себе) | oneself, after a preposition: think about oneself (думать о себе)	dat, prep
 собо́й	PRON	oneself: take along (взять с собой), among themselves (между собой)	ins
 собо́ю	PRON	oneself: a bookish собой → собой	ins
 
@@ -149,11 +149,15 @@
 э́то	PRON	this, that, it: this is my house (это мой дом), what is it? (что это?) | stands where English says "is", since Russian has no "is" in the present: Moscow is the capital (Москва — это столица)
 э́то	PART	is, are: Moscow is the capital (Москва — это столица) | puts weight on who or what: it was he who said it (это он сказал) | adds surprise to a question: where have you been? (где это ты был?)
 э́ти	DET	these, those	=plural
-э́того	DET	this, that | of this: for this (для этого)
+э́того	DET	this, that: this year (этого года)
+э́того	PRON	this, that, it: I don't want that (я этого не хочу), because of this (из-за этого)
 э́той	DET	this, that
-э́тому	DET	this, to this: to this (к этому)
-э́тим	DET	this | by this, with this: by this he meant (этим он хотел сказать)
-э́том	DET	this: this year (в этом году), about this (об этом)
+э́тому	DET	this, that, to this: to this house (к этому дому)
+э́тому	PRON	this, that, to it: I don't believe it (я этому не верю), I'm glad of that (я этому рад)
+э́тим	DET	this, that, with this: with this man (с этим человеком)
+э́тим	PRON	this, that, with it: what do you mean by that? (что ты этим хочешь сказать?), before this (перед этим)
+э́том	DET	this, that: this year (в этом году)
+э́том	PRON	this, that, it: I know about it (я знаю об этом)
 э́ту	DET	this, that
 э́тих	DET	these, those	=plural
 э́тими	DET	these, those	=plural
@@ -268,7 +272,7 @@
 при	ADP	when, during, with: when cooking (при готовке), with his help (при его помощи) | with someone there: in front of everyone (при всех) | in someone's time: under Peter the Great (при Петре) | given, if there is: if you want (при желании)	+prep
 без	ADP	without: without sugar (без сахара) | less, in amounts: five years less a month (пять лет без месяца) | to, telling the time: five to three (без пяти три)	+gen
 для	ADP	for, meant for: for you (для тебя), for work (для работы)	+gen
-че́рез	ADP	in, after a time: in an hour (через час); through, across a place: through the forest (через лес) | by way of, via	+acc
+че́рез	ADP	in, after a time: in an hour (через час) | through, across a place: through the forest (через лес) | by way of, via	+acc
 про	ADP	about, in everyday speech: a film about the war (фильм про войну)	+acc
 ме́жду	ADP	between, among: between us (между нами)	+ins
 ра́ди	ADP	for the sake of: for the children's sake (ради детей)	+gen
@@ -312,10 +316,10 @@
 шли	VERB	were going, were walking: we were walking home (мы шли домой); a form of идти → идти | of rain, or of films and plays, were on: it was raining (шли дожди)
 пошёл	VERB	went, set off: he went home (он пошёл домой); a form of пойти → пойти | started, of rain or snow: it started raining (пошёл дождь)
 пошла́	VERB	went, set off: she went home (она пошла домой); a form of пойти → пойти
-пошли́	VERB	went, set off: they went home (они пошли домой); a form of пойти → пойти | let's go! (пошли!)
-ем	VERB	I eat, I'm eating (я ем); a form of есть → есть
+пошли́	VERB	went, set off: they went home (они пошли домой); a form of пойти → пойти | let's go: let's go home (пошли домой)
+ем	VERB	I eat, I'm eating: I don't eat meat (я не ем мясо); a form of есть → есть
 ест	VERB	eats, is eating: he eats fish (он ест рыбу); a form of есть → есть
-едя́т	VERB	they eat, they're eating (они едят); a form of есть → есть
+едя́т	VERB	they eat, they're eating: cats eat fish (кошки едят рыбу); a form of есть → есть
 ел	VERB	ate, was eating: he ate fish (он ел рыбу); a form of есть → есть
 е́ла	VERB	ate, was eating: she ate fish (она ела рыбу); a form of есть → есть
 е́ли	VERB	ate, were eating: we ate fish (мы ели рыбу); a form of есть → есть
@@ -469,7 +473,7 @@
 
 ## Common words whose first sense on Wiktionary misleads
 мир	NOUN+	world; peace: all over the world (по всему миру), peace and war (мир и война)
-вообще́	ADV	at all, with не: I don't know at all (я вообще не знаю); in general, actually: he's nice in general (вообще он хороший)
+вообще́	ADV	at all, with не: I don't know at all (я вообще не знаю) | in general, actually: he's nice in general (вообще он хороший)
 вероя́тно	ADV	probably
 звоно́к	NOUN+	(phone) call; bell: a call from Mum (звонок от мамы), a ring at the door (звонок в дверь)
 учи́ть	VERB+	to teach; to learn: he teaches children (он учит детей), I'm learning Russian (я учу русский)

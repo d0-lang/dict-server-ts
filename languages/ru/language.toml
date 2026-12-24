@@ -127,3 +127,6 @@ tags = { plural = "plural" }
 # A short example with its English: easier than a definition for a reader whose
 # own language isn't English.
 examples = true
+# The grammar file's too, and the cards' of `[[pattern]]`: beside the meaning,
+# not in it.
+grammarExamples = true

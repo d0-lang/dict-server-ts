@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { ConstructionEntry } from "@dict/core/constructions";
 import { LANGUAGES_DIR } from "@dict/core/language";
 import type { Reading } from "@dict/core/formGrammar";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
-import { UD_POS, type UdPos } from "@dict/core/schema";
+import { type SenseExample, UD_POS, type UdPos } from "@dict/core/schema";
 
 /**
  * Hand-written entries for a language's grammar words (articles, pronouns,
@@ -66,6 +67,8 @@ export type GrammarEntry = {
   readonly forms?: ReadonlyArray<string>;
   /** Each sense's `see` words, by the sense's index, when any has some. */
   readonly see?: ReadonlyArray<ReadonlyArray<string>>;
+  /** Each sense's examples, by the sense's index, where they are kept apart (`withLineExamples`). */
+  readonly examples?: ReadonlyArray<ReadonlyArray<SenseExample>>;
   /** What the word is in the grammar (the fourth and fifth columns). */
   readonly readings?: ReadonlyArray<Reading>;
 };
@@ -230,3 +233,72 @@ export const loadGrammar = (
       )
     : [];
 };
+
+/** Most examples a sense shows, as the protocol allows. */
+const MAX_EXAMPLES = 3;
+
+/** `at home (집에), on Monday (월요일에)`, whole. */
+const EXAMPLES = /^(?:[^()]+ \([^()]+\)(?:, |$))+$/u;
+const EXAMPLE = /([^()]+) \(([^()]+)\)(?:, |$)/gu;
+
+/** What a line may say after its examples: `you can: can you come? (ты можешь прийти?); a form of мочь`. */
+const AFTER_EXAMPLES = /(?<=\))(; [^():]+)$/u;
+
+/** A sense's text without the examples it ends with, and those: after its last colon, each the English and the phrase in brackets, in another script. */
+const lineExamples = (
+  line: string,
+): { readonly sense: string; readonly examples: Array<SenseExample> } => {
+  const after = AFTER_EXAMPLES.exec(line)?.[1] ?? "";
+  const sense = line.slice(0, line.length - after.length);
+  for (
+    let at = sense.lastIndexOf(": ");
+    at > 0;
+    at = sense.lastIndexOf(": ", at - 1)
+  ) {
+    const rest = sense.slice(at + 2);
+    if (!EXAMPLES.test(rest)) continue;
+    const examples = [...rest.matchAll(EXAMPLE)].map(([, english, text]) => ({
+      text: text!,
+      translation: english!,
+    }));
+    // `(neuter)` is a note: it has no letter of the language's own script.
+    if (!examples.every(({ text }) => /[^\p{Script=Latin}\P{L}]/u.test(text))) {
+      continue;
+    }
+    return {
+      sense: sense.slice(0, at) + after,
+      examples: examples.slice(0, MAX_EXAMPLES),
+    };
+  }
+  return { sense: line, examples: [] };
+};
+
+/**
+ * The entries with each sense's examples taken out of its text
+ * (`Pair.grammarExamples`): `if: a condition: if it rains (비가 오면)` is `if: a
+ * condition`, with the example `비가 오면` "if it rains".
+ */
+export const withLineExamples = (
+  entries: ReadonlyArray<GrammarEntry>,
+): ReadonlyArray<GrammarEntry> =>
+  entries.map((entry) => {
+    const split = entry.senses.map(lineExamples);
+    return split.some(({ examples }) => examples.length > 0)
+      ? {
+          ...entry,
+          senses: split.map(({ sense }) => sense),
+          examples: split.map(({ examples }) => examples),
+        }
+      : entry;
+  });
+
+/** A `[[pattern]]` card the same way: its glosses are written as grammar lines are. */
+export const withCardExamples = (
+  card: ConstructionEntry,
+): ConstructionEntry => ({
+  ...card,
+  senses: card.senses.map((given) => {
+    const { sense, examples } = lineExamples(given.glosses[0]!);
+    return examples.length === 0 ? given : { glosses: [sense], examples };
+  }),
+});

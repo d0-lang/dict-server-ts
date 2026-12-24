@@ -38,8 +38,15 @@ export const writeFileEntries = (
   files: LanguageFiles,
   otherScript: boolean,
 ): ReadonlyArray<number> => {
-  const { sqlite, counts, insertEntry, insertSense, insertPron, insertForm } =
-    store;
+  const {
+    sqlite,
+    counts,
+    insertEntry,
+    insertSense,
+    insertSourceSense,
+    insertPron,
+    insertForm,
+  } = store;
   const { grammar, numerals, constructions } = files;
   const adding: Array<number> = [];
   /** Grammar-file entries are not merged with Wiktionary lines. */
@@ -79,11 +86,14 @@ export const writeFileEntries = (
       }
       entry.senses.forEach((sense, idx) => {
         const see = entry.see?.[idx] ?? [];
-        insertSense.run(
+        const examples = entry.examples?.[idx] ?? [];
+        insertSourceSense.run(
           id,
           idx,
           JSON.stringify([sense]),
           see.length > 0 ? JSON.stringify(see) : null,
+          null,
+          examples.length > 0 ? JSON.stringify(examples) : null,
         );
         counts.senses++;
       });
