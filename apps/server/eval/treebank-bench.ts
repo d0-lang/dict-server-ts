@@ -10,7 +10,9 @@
  * For nouns, verbs, adjectives and adverbs, then for grammar words: `any` has
  * an entry at all, `has` has the annotated lemma among them, `first` opens on
  * it, `voweled` opens on it with the same vowels too, `pos` opens on it with
- * the annotated part of speech. Lemmas are compared without the marks each
+ * the annotated part of speech, a noun and an adjective, a verb and an
+ * auxiliary, and the grammar words' own (`like`) each taken as one, since the
+ * sources draw those lines differently. Lemmas are compared without the marks each
  * source writes its own way. `--misses <n>` lists the commonest words of each
  * kind of miss. A treebank may be under a non-commercial licence (PADT is):
  * it measures, nothing of it is kept here.

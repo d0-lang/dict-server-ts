@@ -957,7 +957,7 @@ export const weighedEntries = (
   db: DictionaryDb,
   word: string,
   written: string,
-  keep: (pos: UdPos) => boolean = () => true,
+  keep: (pos: UdPos, lemma: string) => boolean = () => true,
 ): ReadonlyArray<{
   readonly entry: LookupEntry;
   readonly weight: number;
@@ -973,7 +973,10 @@ export const weighedEntries = (
   );
   const weights = commonnesses(key, written, ranked);
   const rows = ranked.filter(
-    (row) => keep(row.pos as UdPos) && !isLetterRow(row) && !isAffixRow(row),
+    (row) =>
+      keep(row.pos as UdPos, row.lemma) &&
+      !isLetterRow(row) &&
+      !isAffixRow(row),
   );
   return loadWithGrammar(db, rows).map((entry, i) => ({
     entry,

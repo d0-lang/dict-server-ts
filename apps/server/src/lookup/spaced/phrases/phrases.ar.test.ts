@@ -20,6 +20,13 @@ describe("phrases with a short word written onto them (attached)", () => {
     );
   });
 
+  it("needs the short word to go with the word: the article is on no conjunction", () => {
+    assert.notInclude(
+      lemmas(arabic, "ar_en", "أنه", "الكما أنه كبير"),
+      "كَمَا أَنَّ",
+    );
+  });
+
   it("needs the phrase's other words", () => {
     assert.strictEqual(
       lemmas(arabic, "ar_en", "وعلى", "وعلى المثال كتاب")[0],

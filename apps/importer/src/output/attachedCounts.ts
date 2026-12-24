@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { attachedSplits } from "@dict/core/attached";
+import { attachedSplits, splitAllows } from "@dict/core/attached";
 import type { Attached } from "@dict/core/language";
 import { FormSource } from "@dict/core/schema";
 
@@ -16,26 +16,27 @@ export const splitCounts = (
   attached: Attached,
   counts: ReadonlyMap<string, number>,
 ): ReadonlyMap<string, number> => {
-  const posOf = new Map<string, Set<string>>();
-  for (const { form, pos } of sqlite
-    .query<{ form: string; pos: string }, []>(
-      `SELECT DISTINCT f.form AS form, e.pos AS pos
+  type Word = { readonly pos: string; readonly lemma: string };
+  const wordsOf = new Map<string, Array<Word>>();
+  for (const { form, pos, lemma } of sqlite
+    .query<Word & { form: string }, []>(
+      `SELECT DISTINCT f.form AS form, e.pos AS pos, e.lemma AS lemma
        FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.source NOT IN (${FormSource.Abbreviation}, ${FormSource.Spelled})`,
     )
     .all()) {
-    const known = posOf.get(form);
-    if (known === undefined) posOf.set(form, new Set([pos]));
-    else known.add(pos);
+    const known = wordsOf.get(form);
+    if (known === undefined) wordsOf.set(form, [{ pos, lemma }]);
+    else known.push({ pos, lemma });
   }
   const split = new Map(counts);
   for (const [word, count] of counts) {
-    if (posOf.has(word)) continue;
+    if (wordsOf.has(word)) continue;
     let best: { readonly host: string; readonly score: number } | undefined;
-    for (const { host, hosts, share } of attachedSplits(attached, word)) {
-      const known = posOf.get(host);
-      if (known === undefined) continue;
-      if (hosts !== undefined && !known.values().some((pos) => hosts.has(pos)))
+    for (const found of attachedSplits(attached, word)) {
+      const { host, share } = found;
+      const known = wordsOf.get(host);
+      if (!known?.some(({ pos, lemma }) => splitAllows(found, pos, lemma)))
         continue;
       const score = ((counts.get(host) ?? 0) + 1) * share;
       if (best === undefined || score > best.score) best = { host, score };

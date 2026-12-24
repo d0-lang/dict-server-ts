@@ -1,4 +1,5 @@
 import type { Affix, Attached } from "./language/attached.ts";
+import { lookupKey } from "./lookupKey.ts";
 
 /** One way to read a word written with others onto it. */
 export type Split = {
@@ -14,6 +15,12 @@ export type Split = {
   readonly after?: { readonly text: string; readonly affix: Affix };
   /** The parts of speech the word may have here; undefined for any. */
   readonly hosts?: ReadonlySet<string>;
+  /**
+   * What the headword must start with too: `التقط` before `ه` is the verb
+   * `اِلْتَقَطَ`, whose own letters look like the article, and `الكتاب` is not
+   * `كتاب` with one, which takes no ending (`noneAfter`).
+   */
+  readonly headwordStarts?: string;
   /** The product of the affixes' `share`. */
   readonly share: number;
 };
@@ -92,12 +99,12 @@ export const attachedSplits = (
         ...withHosts(start.hosts),
       });
     }
-    const closed = attached.noneAfter.some(
-      (text) =>
-        start.spelled.startsWith(text) ||
-        before.some(({ affix }) => affix.text === text),
+    if (before.some(({ affix }) => attached.noneAfter.includes(affix.text))) {
+      continue;
+    }
+    const headwordStarts = attached.noneAfter.find((text) =>
+      start.spelled.startsWith(text),
     );
-    if (closed) continue;
     for (const affix of attached.after) {
       if (!start.spelled.endsWith(affix.text)) continue;
       const written = start.rest.slice(0, -affix.text.length);
@@ -113,6 +120,7 @@ export const attachedSplits = (
           host,
           after: { text: affix.text, affix },
           ...withHosts(allowed),
+          ...(headwordStarts === undefined ? {} : { headwordStarts }),
         });
       };
       add(spelled, hosts);
@@ -127,6 +135,18 @@ export const attachedSplits = (
   }
   return splits.filter((split) => split.hosts?.size !== 0);
 };
+
+/** Whether an entry can be the split's word: its part of speech (`hosts`) and its headword (`headwordStarts`). */
+export const splitAllows = (
+  { hosts, headwordStarts }: Pick<Split, "hosts" | "headwordStarts">,
+  pos: string,
+  lemma: string,
+): boolean =>
+  (hosts === undefined || hosts.has(pos)) &&
+  (headwordStarts === undefined ||
+    // More than the article itself: `الكم` is no `ال` and "your".
+    (lookupKey(lemma) !== headwordStarts &&
+      lookupKey(lemma).startsWith(headwordStarts)));
 
 const withHosts = (hosts: ReadonlySet<string> | undefined) =>
   hosts === undefined ? {} : { hosts };

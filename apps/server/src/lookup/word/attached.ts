@@ -1,4 +1,4 @@
-import { attachedSplits, type Split } from "@dict/core/attached";
+import { attachedSplits, type Split, splitAllows } from "@dict/core/attached";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { formatReading } from "@dict/core/formGrammar";
 import type { Affix, Attached } from "@dict/core/language";
@@ -136,11 +136,8 @@ export const attachedResult = (
   };
   const splits = attachedSplits(attached, key).map((split) => ({
     split,
-    words: weighedEntries(
-      db,
-      split.host,
-      writtenOf(split),
-      (pos) => split.hosts === undefined || split.hosts.has(pos),
+    words: weighedEntries(db, split.host, writtenOf(split), (pos, lemma) =>
+      splitAllows(split, pos, lemma),
     ),
   }));
   const rare = new Set(

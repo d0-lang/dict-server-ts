@@ -49,6 +49,26 @@ describe("words written onto a word", () => {
     assert.strictEqual(read("كتبوه").entries[0], "كَتَبَ VERB");
   });
 
+  it("takes the first letters of a word for the article only where they are one", () => {
+    assert.deepStrictEqual(read("والتقطه").entries, [
+      "اِلْتَقَطَ VERB",
+      "وَـ CCONJ",
+      "ـهُ PRON",
+    ]);
+    assert.deepStrictEqual(read("التقطوه").segments, [
+      ["التقطو", [0]],
+      ["ه", [1]],
+    ]);
+    assert.strictEqual(read("التزامه").entries[0], "اِلْتِزَام NOUN");
+    // "the book" has no owner after it.
+    assert.deepStrictEqual(read("الكتابه").entries, []);
+    // "the amount", not the article and "your".
+    assert.deepStrictEqual(read("الكم").segments, [
+      ["ال", [1]],
+      ["كم", [0]],
+    ]);
+  });
+
   it("splits the article where the spelling merges it", () => {
     assert.deepStrictEqual(read("للكتاب").segments, [
       ["ل", [1]],

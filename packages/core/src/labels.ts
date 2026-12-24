@@ -86,11 +86,13 @@ export const readLabels = (language: Language, dir = LANGUAGES_DIR): Labels => {
     DefaultsFile,
     defaultLabelsFile(language.target, dir),
   );
-  const ownFile = languageLabelsFile(
-    language.code,
-    dir,
-    language.target in language.pairs ? language.target : undefined,
-  );
+  // `pairs` may also have settings of the record's own pair (`[pairs.en]` of
+  // Arabic), whose texts are in `labels.toml`.
+  const pairFile = languageLabelsFile(language.code, dir, language.target);
+  const ownFile =
+    language.target in language.pairs && existsSync(pairFile)
+      ? pairFile
+      : languageLabelsFile(language.code, dir);
   const own = readToml(LanguageFile, ownFile);
   const labels: Record<string, LabelExplanation> = { ...defaults };
   for (const [label, entry] of Object.entries(own ?? {})) {

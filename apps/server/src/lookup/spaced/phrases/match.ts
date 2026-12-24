@@ -1,5 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import { attachedSplits, type Split } from "@dict/core/attached";
+import { attachedSplits, type Split, splitAllows } from "@dict/core/attached";
 import type { Attached, Language } from "@dict/core/language";
 import { CaseClass } from "@dict/core/schema";
 import {
@@ -95,7 +95,7 @@ const elidedHost = (elision: boolean, key: string): string | undefined => {
   return host !== key && /\p{L}/u.test(host) ? host : undefined;
 };
 
-type Hosts = Readonly<Record<"before" | "after", ReadonlyArray<string>>>;
+type Hosts = Readonly<Record<"before" | "after", ReadonlyArray<Split>>>;
 
 /** `attachedHosts` of words met before: every phrase asks for the same ones. */
 const hostsByLanguage = new WeakMap<Attached, Map<string, Hosts>>();
@@ -104,10 +104,12 @@ const MAX_HOSTS = 10_000;
 /**
  * With `attached`, the words `key` is with short ones written onto it: before
  * it only (`وعلى` is `على`), which a phrase can start with, or after it only
- * (`أنه` is `أن`), which it can end with.
+ * (`أنه` is `أن`), which it can end with; only one with an entry the short
+ * word goes with (`splitAllows`).
  */
 const attachedHosts = (
   attached: Attached,
+  info: Matcher["info"],
   key: string,
   side: "before" | "after",
 ): ReadonlyArray<string> => {
@@ -119,16 +121,24 @@ const attachedHosts = (
   let hosts = known.get(key);
   if (hosts === undefined) {
     const splits = attachedSplits(attached, key);
-    const of = (kept: (split: Split) => boolean) => [
-      ...new Set(splits.filter(kept).map(({ host }) => host)),
-    ];
     hosts = {
-      before: of((split) => split.after === undefined),
-      after: of((split) => split.before.length === 0),
+      before: splits.filter((split) => split.after === undefined),
+      after: splits.filter((split) => split.before.length === 0),
     };
     known.set(key, hosts);
   }
-  return hosts[side];
+  return [
+    ...new Set(
+      hosts[side].flatMap((split) => {
+        const { words } = info(split.host);
+        // A word only phrases have has no entry to ask.
+        return words.length === 0 ||
+          words.some(({ pos, lemma }) => splitAllows(split, pos, lemma))
+          ? [split.host]
+          : [];
+      }),
+    ),
+  ];
 };
 
 /**
@@ -203,7 +213,7 @@ const wordMatches = (
   const { attached } = m;
   if (attached === undefined) return false;
   const hosts = (side: keyof Hosts) =>
-    attachedHosts(attached, token.key, side).some((word) =>
+    attachedHosts(attached, m.info, token.key, side).some((word) =>
       keyMatches(m, phrase, p, word, inflected),
     );
   return (
@@ -848,8 +858,8 @@ export const phraseEntryIds = (
       ...(rules.attached === undefined
         ? []
         : [
-            ...attachedHosts(rules.attached, key, "before"),
-            ...attachedHosts(rules.attached, key, "after"),
+            ...attachedHosts(rules.attached, info, key, "before"),
+            ...attachedHosts(rules.attached, info, key, "after"),
           ].flatMap((word) => [word, ...info(word).lemmas])),
     ];
   };

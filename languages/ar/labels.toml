@@ -9,6 +9,7 @@ text = "In the singular, masculine nouns take masculine adjectives, verbs and pr
 text = "Feminine nouns take feminine adjectives, verbs and pronouns: مدرسة كبيرة (a big school), هذه المدرسة (this school). Most end in ة; some, like شمس (sun) and يد (hand), don't."
 
 ["m/f"]
+name = "masculine or feminine"
 text = "The noun is used as masculine and as feminine: طريق طويل and طريق طويلة are both a long road."
 
 [pl]

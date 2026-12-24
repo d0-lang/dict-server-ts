@@ -2,9 +2,9 @@
 
 Tier: **Model only**. Nobody who reads Arabic has checked it: the developer (a model) wrote the settings and the grammar file, a second model proofread the grammar file without seeing the reasons, and two treebanks people annotated check the lookups with no model involved.
 
-Gates (tier 1, 2026-12-23), on a sample nobody had read: 98.0% of common grammar words, 99.4% of common content words, 93.0% of random words. The judge is a model (Haiku); a stronger one (Opus) gave the same verdict on 291 of 300 earlier items, and was no stricter. Fixing only what one sample shows misleads: the first passed with 98.3% of grammar words when an unread one gave 96.6%.
+Gates (tier 1, 2026-12-24), on 2,200 items nobody had read, all judged: 98.5% of common grammar words, 98.1% of common content words, 92.9% of random words. Three samples whose failures were read and fixed pass too (98.1 / 99.1 / 93.2, 98.5 / 98.3 / 93.3, 98.1 / 99.1 / 91.5). The judge is a model (Haiku); a stronger one (Opus) gave the same verdict on 291 of 300 earlier items, and was no stricter. Fixing only what one sample shows misleads: the first passed with 98.3% of grammar words when an unread one gave 96.6%.
 
-Treebanks (`apps/server/eval/treebank-bench.ts`, the entry a lookup opens on is the annotated lemma): PUD 91.9% of content words and 99.4% of grammar words, PADT test 94.7% and 99.5%. PUD is the honest figure: Camel Morph's shares probably come from news text that PADT shares. About a third of the content misses are not misses: the treebank files `بالنسبة` and `الآن` under a noun and China under `صين`, the grammar file under what they mean.
+Treebanks (`apps/server/eval/treebank-bench.ts`, the entry a lookup opens on is the annotated lemma): PUD 92.0% of content words and 99.4% of grammar words, PADT test 94.7% and 99.5%. PUD is the honest figure: Camel Morph's shares probably come from news text that PADT shares. About a third of the content misses are not misses: the treebank files `بالنسبة` and `الآن` under a noun and China under `صين`, the grammar file under what they mean.
 
 Corpus: `../corpus/ar`, 56 texts. Written is Wikipedia and Wikinews; spoken (25,000 words, short of the 30,000 target) is videos with subtitles people wrote: most Arabic video is in a dialect, and those were left out.
 

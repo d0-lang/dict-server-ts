@@ -69,7 +69,7 @@ export const Attached = doc(
     noneAfter: orDefault(
       doc(
         strings,
-        "Starts of a word that takes no `after` (the Arabic article: `الكتاب` has no possessive).",
+        'Starts of a word that takes no `after` (the Arabic article: `الكتاب` has no possessive), unless its headword starts so too (`اِلْتَقَطَ` "to pick up", `التقطه`).',
       ),
       [],
     ),

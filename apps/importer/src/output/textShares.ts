@@ -93,7 +93,8 @@ export const addTextShares = (
       update.run(
         Math.max(
           Math.round(frequencyOf(row)),
-          most * (row.pos === "PROPN" ? NAME_FIRST : LINE_FIRST),
+          // At least one: nothing is before a word nobody counted either.
+          Math.max(most, 1) * (row.pos === "PROPN" ? NAME_FIRST : LINE_FIRST),
         ),
         row.id,
       );

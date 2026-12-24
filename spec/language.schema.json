@@ -189,7 +189,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Starts of a word that takes no `after` (the Arabic article: `الكتاب` has no possessive)."
+          "description": "Starts of a word that takes no `after` (the Arabic article: `الكتاب` has no possessive), unless its headword starts so too (`اِلْتَقَطَ` \"to pick up\", `التقطه`)."
         },
         "splits": {
           "type": "array",
