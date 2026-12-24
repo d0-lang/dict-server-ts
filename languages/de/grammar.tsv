@@ -44,8 +44,8 @@ einer	DET	of a, to a, for a feminine noun
 einer	PRON	one, someone: one of us (einer von uns)
 eines	DET	of a, for a masculine or neuter noun
 eines	PRON	one
-kein	DET	no, not a: German says "no house" (kein Haus) where English says "not a house"
-keine	DET	no, not a, not any: German says "no time" (keine Zeit) where English says "not any time"
+kein	DET	no, not a; German says "no house" where English says "not a house": that's not a house (das ist kein Haus)
+keine	DET	no, not a, not any; German says "no time" where English says "not any time": I don't have any time (ich habe keine Zeit)
 keine	PRON	none, not one
 keinen	DET	no, not a, not any
 keinem	DET	no, not a, to no
@@ -74,7 +74,7 @@ ihrer	PRON	of her, of them
 Ihrer	PRON	of you, politely
 ihnen	PRON	them, to them	Sie: dat
 Ihnen	PRON	you, to you, politely	Sie: dat
-es	PRON	it | there, it: a subject that means nothing, as in there is (es gibt) or it's raining (es regnet)
+es	PRON	it | there, it: a subject that means nothing: there is (es gibt), it's raining (es regnet)
 wir	PRON	we
 uns	PRON	us, to us | ourselves, each other	wir: dat
 unser	PRON	of us
@@ -239,7 +239,7 @@ hatte	AUX	past of haben: had: I had no time (ich hatte keine Zeit) → haben | h
 hattest	AUX	past of haben: had → haben | had done
 hatten	AUX	past of haben: had → haben | had done: we had waited (wir hatten gewartet)
 hattet	AUX	past of haben: had → haben | had done
-hätte	AUX	form of haben for what is wished, imagined or said politely: I'd like a coffee (ich hätte gern einen Kaffee) → haben | in an "if" that isn't true: if I had time (wenn ich Zeit hätte) | with können, sollen, müssen: could have or should have, but didn't (er hätte kommen können)
+hätte	AUX	form of haben for what is wished, imagined or said politely: I'd like a coffee (ich hätte gern einen Kaffee) → haben | in an "if" that isn't true: if I had time (wenn ich Zeit hätte) | with können, sollen, müssen, could have or should have, but didn't: he could have come (er hätte kommen können)
 hättest	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
 hätten	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
 hättet	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
@@ -259,7 +259,7 @@ geworden	AUX	form of werden: become, got: it has got cold (es ist kalt geworden)
 kann	AUX	form of können: can, is able to: I can swim (ich kann schwimmen) → können | may be, might: that may be (das kann sein)
 kannst	AUX	form of können: can → können
 muss	AUX	form of müssen: must, has to: I have to go (ich muss gehen) → müssen | must be: a confident guess: that must be hard (das muss schwer sein)
-musst	AUX	form of müssen: must, have to; with nicht, don't have to, not "must not": you don't have to (du musst nicht) → müssen
+musst	AUX	form of müssen: must, have to; with nicht, don't have to, not "must not": you have to go (du musst gehen), you don't have to (du musst nicht) → müssen
 darf	AUX	form of dürfen: may, is allowed to: may I? (darf ich?); with nicht, must not → dürfen
 will	AUX	form of wollen: wants to, not the English "will": I want to go home (ich will nach Hause) → wollen
 willst	AUX	form of wollen: want to, not the English "will": what do you want? (was willst du?) → wollen
@@ -358,7 +358,7 @@ cm	NOUN	centimetre
 mm	NOUN	millimetre
 ml	NOUN	millilitre
 min	NOUN	minute, minutes: short for Minute
-Abs	NOUN	paragraph, subsection of a law: short for Absatz: Article 20(1) (Art. 20 Abs. 1)
+Abs	NOUN	paragraph, subsection of a law: short for Absatz: Article 20, paragraph 1 (Art. 20 Abs. 1)
 TL	NOUN	teaspoon, in recipes: short for Teelöffel
 EL	NOUN	tablespoon, in recipes: short for Esslöffel
 ca.	ADV	about, roughly: short for circa: about 20 minutes (ca. 20 Minuten)
@@ -388,7 +388,7 @@ außer Kraft treten	VERB	to stop being in force, to lapse
 daran liegen	VERB	to be because of: that's because ... (das liegt daran, dass ...)
 
 ## Words with a sense Wiktionary lacks
-nach	ADP	later in time or order: after the meal (nach dem Essen), after you (nach Ihnen) | going to a town, a country or a direction; for people and buildings German uses zu: to Berlin (nach Berlin); nach Hause: home | as someone sees or says it, often after the noun: in my opinion (meiner Meinung nach) | what something smells, tastes or sounds like: smells of smoke (riecht nach Rauch) | what you ask about or look for: ask the way (nach dem Weg fragen)
+nach	ADP	later in time or order: after the meal (nach dem Essen), after you (nach Ihnen) | going to a town, a country or a direction; for people and buildings German uses zu: to Berlin (nach Berlin) | nach Hause: home | as someone sees or says it, often after the noun: in my opinion (meiner Meinung nach) | what something smells, tastes or sounds like: smells of smoke (riecht nach Rauch) | what you ask about or look for: ask the way (nach dem Weg fragen)
 davon	ADV	away from the thing just mentioned: far from it (weit davon entfernt) | some out of a group or amount already named: two of them (zwei davon) | about the thing just mentioned: I've heard of it (ich habe davon gehört) | as a result of it: that makes you tired (davon wird man müde)
 relativ	ADV	relatively, fairly: fairly clearly (relativ deutlich)
 wesentlich	ADV	much, considerably, with a comparison: considerably fewer (wesentlich weniger) | essentially, in the main
