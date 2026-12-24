@@ -309,11 +309,19 @@ export const morphemeParts = (
           )
         : [],
     );
-    const withLines = [
-      ...ranked.filter((row) => !lineLemmas.has(row.lemma)),
-      ...grammar.map((id) => ({ id })),
-      ...ranked.filter((row) => lineLemmas.has(row.lemma)),
-    ].map((row) => row.id);
+    const rankedIds = ranked.map((row) => row.id);
+    const withLines =
+      stemFused && grammar.length > 0
+        ? [
+            ...new Set([
+              ...ranked
+                .filter((row) => !lineLemmas.has(row.lemma))
+                .map((row) => row.id),
+              ...grammar,
+              ...rankedIds,
+            ]),
+          ]
+        : rankedIds;
     add(
       i,
       i + 1,
@@ -334,9 +342,11 @@ export const morphemeParts = (
               ? stemFused
                 ? withLines
                 : joined.length > 0
-                  ? [...new Set([...grammar, ...ranked.map((row) => row.id)])]
+                  ? [...new Set([...grammar, ...rankedIds])]
                   : grammar
-              : withLines,
+              : c.settings.spacedWords
+                ? withLines
+                : rankedIds,
       isHead,
     );
     i++;
