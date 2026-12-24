@@ -38,6 +38,8 @@ export type TokenInfo = {
   readonly infinitive: boolean;
   /** The form can be a conjunction (`что`, `как`, `dass`). */
   readonly conjunction: boolean;
+  /** The form's best reading is a preposition (`nel`). */
+  readonly preposition: boolean;
   /** The form can be a verb (`будет`, `могу`). */
   readonly verb: boolean;
   /** The form's best reading, ranked as lookups rank, is a verb (`faire`, not `dość`, whose rarest reading is one). */
@@ -193,6 +195,7 @@ export const tokenInfos = (db: DictionaryDb) => {
         conjunction: rows.some(
           (row) => row.pos === "SCONJ" || row.pos === "CCONJ",
         ),
+        preposition: rows[0]?.pos === "ADP",
         verb: rows.some((row) => row.pos === "VERB" || row.pos === "AUX"),
         verbFirst: rows[0]?.pos === "VERB" || rows[0]?.pos === "AUX",
         adverbFirst: rows[0]?.pos === "ADV",

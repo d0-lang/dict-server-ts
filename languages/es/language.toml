@@ -5,6 +5,19 @@ code = "es"
 name = "Spanish"
 target = "en"
 
+# Object pronouns are written onto an infinitive, a gerund or a command:
+# verlo, dándole, quédate, dámelo.
+[attachedPronouns]
+words = ["me", "te", "se", "nos", "os", "lo", "la", "los", "las", "le", "les"]
+hostLabels = ["command", "or command", "-ing"]
+# The who labels are of the verb before it: voy a sentarme.
+[attachedPronouns.reflexive]
+se = ["*"]
+te = ["command", "who: you"]
+os = ["command", "who: you all"]
+me = ["who: I", "who: I/he/she"]
+nos = ["who: we"]
+
 [import]
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
@@ -27,7 +40,6 @@ headwordInflections = true
 # word first.
 supplements = ["frequencywords"]
 
-
 # Reflexive verbs are words of their own to a learner: levantar "to lift",
 # levantarse "to get up". Wiktionary labels such senses "(reflexive)" on the
 # verb, so they become their own entry, levantarse, with the verb's forms.
@@ -37,6 +49,20 @@ supplements = ["frequencywords"]
 # on where it is the subject's own (levántate, levantarse, not levántame).
 reflexive = "suffix"
 reflexiveParticle = "se"
+# "(reflexive, intransitive) to stay" on quedar is quedarse: 69 senses are
+# labelled so, nearly all the reflexive's (caerse, morirse,
+# encontrarse).
+reflexiveIntransitive = true
+
+# Forms with a pronoun written on that the verb's table lacks (dame, dímelo)
+# have pages that say what they are.
+[[import.formGlosses]]
+gloss = ".*?imperative(?: of (\\S+))? combined with .*"
+label = "command"
+
+[[import.formGlosses]]
+gloss = "gerund(?: of (\\S+))? combined with .*"
+label = "-ing"
 
 [import.reflexiveForms]
 rows = [
@@ -68,6 +94,16 @@ compound = { tags = ["participle", "past", "masculine", "singular"], before = [
 alsoReplacing = [["sθ", "s"], ["θ", "s"]]
 
 [context]
+# The tagger (partOfSpeech.model) reads what the lists below can't.
+partOfSpeech = true
+perfectAuxiliary = "haber"
+# A sentence may open with its verb, the subject unsaid.
+constructionNegation = ["no"]
+openingVerb = { label = "who: I", notBefore = ["de", "del", "que"] }
+# Idioms opening on an object pronoun: in a sentence it mostly means what it
+# says. And nouns and sentences that mean what they say before their slang
+# sense: milk, "and that".
+phrasesAfterWord = ["lo ", "la ", "los ", "las ", "le ", "la leche", "y eso"]
 # After these verbs a pronoun may be the infinitive's (te puedes encontrar,
 # me voy a dar una ducha, lo tengo que hacer), so a reflexive's form with it is
 # no match where the infinitive follows. Other verbs keep theirs: me levanto a
@@ -124,13 +160,45 @@ participleEndings = ["ado", "ada", "ados", "adas", "ido", "ida", "idos", "idas",
 cases = { dative = "dat" }
 pos = []
 
+# Who does it is in the verb's ending, and the pronoun is mostly left out
+# (`tenemos` is `who: we`), so every person form says it, before its tense. A form
+# that is several says all (`hablaba`: `who: I/he/she`). A subjunctive counts only for a
+# form that is nothing else (`hable`). `who: ` because a learner
+# without it read `we` as no person at all: of 98 sentences where only the
+# verb says who does it, 72 were read right with it, 55 with `we`, 45 with no
+# label.
+[[formGrammar.tagged]]
+pos = ["verb"]
+joined = true
+prefix = "who: "
+onCards = ["I", "you", "we", "you all"]
+rather = ["subjunctive"]
+skip = ["imperative"]
+tags = { "first-person singular" = "I", "second-person singular" = "you", "third-person singular" = "he/she", "first-person plural" = "we", "second-person plural" = "you all", "third-person plural" = "they" }
+
+# An imperative, which is mostly spelled like another form too (`manda`, he sends).
+# One spelled like a subjunctive counts only for a form that is nothing else.
+# "We" is one with the present or subjunctive for every verb, so it says
+# nothing.
+[[formGrammar.tagged]]
+pos = ["verb"]
+partly = "or "
+rather = ["subjunctive", "imperative third-person", "imperative negative"]
+skip = ["imperative first-person"]
+tags = { imperative = "command" }
+
 # A verb's past, future and conditional forms, and its past participle, are
 # labelled (`leí` is `past` of `leer`, `hecho` `past participle` of
-# `hacer`): a reader who doesn't know the endings would read them as the
+# `hacer`, `durmiendo` `-ing`): a reader who doesn't know the endings would read them as the
 # infinitive. Preterite and imperfect are both `past`: the difference
-# matters for writing, not for understanding. Present, person, mood and the
+# matters for writing, not for understanding. The present, the mood and the
 # subjunctive's tenses aren't labelled. A form that is also a present
 # (`hablamos`) gets none.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { preterite = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle" }
+tags = { preterite = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle", gerund = "-ing" }
+
+# A plural noun says so, where its spelling isn't its singular's too.
+[[formGrammar.tagged]]
+pos = ["noun"]
+tags = { plural = "plural" }

@@ -1,6 +1,7 @@
 import { Context, Effect, Layer } from "effect";
 import { AppConfig, DATA_DIR } from "../config.ts";
 import { compoundRules } from "./word/compounds/split.ts";
+import { warmTagger } from "./spaced/partOfSpeech.ts";
 import { hyphenAffixes } from "./spaced/hyphenWords.ts";
 import { phraseIndex } from "./spaced/phrases/phraseIndex.ts";
 import { openDictionary, type DictionaryDb } from "@dict/core/DictionaryDb";
@@ -68,6 +69,11 @@ export class Dictionaries extends Context.Service<
           if (language.headword.otherSpellings) spellingsByLemma(db);
           if (context) {
             phraseIndex(db, language);
+            yield* Effect.try({
+              try: () => warmTagger(language),
+              catch: (cause) =>
+                new Error(`tagger of ${pair}: ${String(cause)}`, { cause }),
+            });
             if (language.context.hyphenWords) hyphenAffixes(db);
             yield* Effect.try({
               try: () => preparedOf(db, language),

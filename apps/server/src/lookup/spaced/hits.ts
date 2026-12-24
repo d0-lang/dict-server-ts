@@ -5,6 +5,7 @@ import { abbreviationEntryIds } from "./abbreviations.ts";
 import { type CardHit, constructionHits } from "./constructions.ts";
 import { hyphenEntryIds } from "./hyphenWords.ts";
 import { phraseEntryIds } from "./phrases/match.ts";
+import { patternHits } from "./patterns.ts";
 import type { Sentence } from "./sentence.ts";
 import { separableEntryIds } from "./separableVerbs.ts";
 import { verbFormHits } from "./verbForms.ts";
@@ -55,6 +56,16 @@ const FEATURES: ReadonlyArray<(s: Sentence) => ReadonlyArray<Hit>> = [
       ...hit,
       mark: (entry) => cardEntry(entry, hit),
     })),
+  // The construction it is part of, its words apart or not (`ne … plus`).
+  (s) =>
+    patternHits(s).map((hit) => ({
+      ...hit,
+      mark: (entry) => ({
+        ...entry,
+        labels: [...(entry.labels ?? []), CONSTRUCTION_LABEL],
+        ...(hit.grammar === undefined ? {} : { formGrammar: hit.grammar }),
+      }),
+    })),
   // The phrases it is part of (`и так далее`).
   (s) => phraseEntryIds(s.db, s.word, s.context, s.language, s.at),
   // The abbreviation it is a piece of (`т` in `т.д.`).
@@ -76,6 +87,26 @@ export type Hits = {
   readonly last: ReadonlyArray<Hit>;
 };
 
+/**
+ * `hits` as they stand with a construction among them: a phrase of only its
+ * words says the same again (`venir de`) and is left out, one that has all of
+ * them and more says more (`laisser tomber`, `je ne sais pas`) and comes first.
+ */
+const aroundConstruction = (
+  hits: ReadonlyArray<Hit>,
+  construction: ReadonlySet<number>,
+): ReadonlyArray<Hit> => {
+  const rest = hits.filter(
+    (hit) =>
+      hit.construction !== undefined ||
+      !hit.tokens.every((i) => construction.has(i)),
+  );
+  const saysMore = (hit: Hit) =>
+    hit.construction === undefined &&
+    [...construction].every((i) => hit.tokens.includes(i));
+  return [...rest.filter(saysMore), ...rest.filter((hit) => !saysMore(hit))];
+};
+
 /** Every feature's hits, in order; an entry an earlier feature shows first is not found again. */
 export const collectHits = (s: Sentence): Hits => {
   const first: Array<Hit> = [];
@@ -83,14 +114,14 @@ export const collectHits = (s: Sentence): Hits => {
   const shown = new Set<number>();
   for (const feature of FEATURES) {
     const found = feature(s).filter((hit) => !shown.has(hit.id));
-    for (const hit of found) {
-      if (hit.after === true) {
-        last.push(hit);
-      } else {
-        first.push(hit);
-      }
-    }
+    for (const hit of found) (hit.after === true ? last : first).push(hit);
     for (const hit of found) if (hit.after !== true) shown.add(hit.id);
   }
-  return { first, last };
+  const constructions = [...first, ...last].flatMap(
+    (hit) => hit.construction ?? [],
+  );
+  return {
+    first: constructions.reduce<ReadonlyArray<Hit>>(aroundConstruction, first),
+    last,
+  };
 };

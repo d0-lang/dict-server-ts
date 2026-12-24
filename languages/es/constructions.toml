@@ -41,3 +41,314 @@ examples = [
   { text = "Me encanta cocinar los domingos.", translation = "I love cooking on Sundays." },
   { text = "Nos encantó la playa.", translation = "We loved the beach." },
 ]
+
+# What follows is words that mean something only together, often with others
+# between them: a course's list up to B1, by topic. See
+# packages/core/src/constructions.ts for how a pattern is written.
+
+[sets]
+neg = ["nada", "nadie", "nunca", "jamás", "ningún", "ninguno", "ninguna", "tampoco", "sino", "más"]
+se = ["me", "te", "se", "nos", "os"]
+time = ["año", "años", "mes", "meses", "semana", "semanas", "día", "días", "hora", "horas", "minuto", "minutos", "segundo", "segundos", "siglo", "siglos", "tiempo", "rato", "momento"]
+
+## Verbs with another verb
+
+[[pattern]]
+headword = "ir a + verb"
+pattern = ["ir* a [VERB:Inf|AUX:Inf]"]
+glosses = ["going to: it's going to rain (va a llover)", "go and: she went to see him (fue a verlo)"]
+
+[[pattern]]
+headword = "acabar de + verb"
+pattern = ["acabar* de [VERB:Inf|AUX:Inf]"]
+glosses = ["have just done: he has just left (acaba de salir)"]
+
+[[pattern]]
+headword = "estar + -ndo"
+pattern = ["estar* [VERB:Ger|AUX:Ger]"]
+glosses = ["be doing it right now: she is eating (está comiendo)"]
+
+[[pattern]]
+headword = "seguir + -ndo"
+pattern = ["seguir*|continuar* [VERB:Ger|AUX:Ger]"]
+glosses = ["still be doing, keep doing: it's still raining (sigue lloviendo)"]
+
+[[pattern]]
+headword = "llevar + time + -ndo"
+pattern = ["llevar* … ($time) [VERB:Ger|AUX:Ger]"]
+glosses = ["have been doing for: I've been waiting for an hour (llevo una hora esperando)"]
+
+[[pattern]]
+headword = "ir + -ndo"
+pattern = ["ir* [VERB:Ger|AUX:Ger]"]
+glosses = ["little by little, gradually: things are getting better (va mejorando)"]
+
+[[pattern]]
+headword = "haber + past participle"
+pattern = ["haber* [VERB:Part|AUX:Part]"]
+glosses = ["have done, makes the past: I have eaten (he comido); with había, had done: I had eaten (había comido)"]
+
+[[pattern]]
+headword = "ser + participle, passive"
+pattern = ["ser* [VERB:Part]"]
+glosses = ["is done, by someone or something: it was built in 1900 (fue construido en 1900)"]
+
+[[pattern]]
+headword = "tener que + verb"
+pattern = ["tener* que [VERB:Inf|AUX:Inf]"]
+glosses = ["have to: I have to go (tengo que irme)"]
+
+[[pattern]]
+headword = "hay que + verb"
+pattern = ["hay|había|hubo|habrá|habría|haya que [VERB:Inf|AUX:Inf]"]
+glosses = ["one has to, you have to: you have to wait (hay que esperar)"]
+
+[[pattern]]
+headword = "deber de + verb"
+pattern = ["deber* de [VERB:Inf|AUX:Inf]"]
+glosses = ["must be, probably is: it must be late (debe de ser tarde)"]
+
+[[pattern]]
+headword = "haber de + verb"
+pattern = ["haber* de [VERB:Inf|AUX:Inf]"]
+glosses = ["have to, be meant to: we have to leave (hemos de irnos)"]
+
+[[pattern]]
+headword = "volver a + verb"
+pattern = ["volver* a [VERB:Inf|AUX:Inf]"]
+glosses = ["do it again: he called again (volvió a llamar)"]
+
+[[pattern]]
+headword = "dejar de + verb"
+pattern = ["dejar* de [VERB:Inf|AUX:Inf]"]
+glosses = ["stop doing: he stopped smoking (dejó de fumar)"]
+
+[[pattern]]
+headword = "ponerse a + verb"
+pattern = ["$se poner* a [VERB:Inf|AUX:Inf]", "$se haber* puesto a [VERB:Inf|AUX:Inf]"]
+glosses = ["start doing: she started to cry (se puso a llorar)"]
+
+[[pattern]]
+headword = "soler + verb"
+pattern = ["soler* [VERB:Inf|AUX:Inf]"]
+glosses = ["usually do: I usually get up early (suelo madrugar)"]
+
+[[pattern]]
+headword = "tardar en + verb"
+pattern = ["tardar* … en [VERB:Inf|AUX:Inf]"]
+glosses = ["take time to do it: it takes a while to arrive (tarda en llegar)"]
+
+[[pattern]]
+headword = "llegar a + verb"
+pattern = ["llegar* a [VERB:Inf|AUX:Inf]"]
+glosses = ["get as far as doing, end up doing: he became president (llegó a ser presidente)"]
+
+[[pattern]]
+headword = "servir para + verb"
+pattern = ["servir* para [VERB:Inf|AUX:Inf]", "servir* (ADV) para [VERB:Inf|AUX:Inf]"]
+glosses = ["be for doing something, what it is used for: this is for cutting bread (esto sirve para cortar el pan)"]
+
+[[pattern]]
+headword = "no servir para nada"
+pattern = ["servir* de|para nada", "servir* (ADV) de|para nada"]
+glosses = ["be no use, be good for nothing: this is no use (esto no sirve para nada)"]
+
+[[pattern]]
+headword = "hacer + verb"
+pattern = ["hacer* [VERB:Inf|AUX:Inf]"]
+glosses = ["make someone do it: it makes me laugh (me hace reír)"]
+
+[[pattern]]
+headword = "dejar + verb"
+pattern = ["dejar* [VERB:Inf|AUX:Inf]"]
+glosses = ["let: let me sleep (déjame dormir)"]
+
+## Negation: no and its second half
+
+[[pattern]]
+headword = "no … nada"
+pattern = ["no|sin …!$neg nada"]
+glosses = ["nothing, not anything: I don't see anything (no veo nada)"]
+
+[[pattern]]
+headword = "no … nadie"
+pattern = ["no|sin …!$neg nadie"]
+glosses = ["nobody, not anyone: there's nobody here (no hay nadie)"]
+
+[[pattern]]
+headword = "no … nunca"
+pattern = ["no|sin …!$neg nunca|jamás"]
+glosses = ["never: I never drink coffee (no bebo nunca café)"]
+
+[[pattern]]
+headword = "no … ningún"
+pattern = ["no|sin …!$neg ningún|ninguno|ninguna"]
+glosses = ["no, not any, not one: there's no problem (no hay ningún problema)"]
+
+[[pattern]]
+headword = "no … tampoco"
+pattern = ["no …!$neg tampoco"]
+glosses = ["not … either: I don't know either (no lo sé tampoco)"]
+
+[[pattern]]
+headword = "no … más que"
+pattern = ["no …!$neg más que"]
+glosses = ["only, nothing but: I only have one (no tengo más que uno)"]
+
+[[pattern]]
+headword = "ya no"
+pattern = ["ya no"]
+glosses = ["not anymore, no longer: he no longer lives here (ya no vive aquí)"]
+
+[[pattern]]
+headword = "todavía no"
+pattern = ["todavía|aún no"]
+glosses = ["not yet: it hasn't arrived yet (todavía no ha llegado)"]
+
+[[pattern]]
+headword = "ni … ni"
+pattern = ["ni … ni"]
+glosses = ["neither … nor: neither hot nor cold (ni frío ni calor)"]
+
+[[pattern]]
+headword = "no … sino"
+pattern = ["no …!$neg sino"]
+glosses = ["not … but: it's not mine but yours (no es mío, sino tuyo)"]
+
+[[pattern]]
+headword = "no solo … sino"
+pattern = ["no solo|sólo … sino"]
+glosses = ["not only … but also: not only pretty but useful (no solo bonito, sino útil)"]
+
+## Time
+
+[[pattern]]
+headword = "hace frío"
+pattern = ["hacer* [frío|calor|sol|viento|fresco]", "hacer* (mucho|mucha|bastante|demasiado|un|tanto|poco) [frío|calor|sol|viento|fresco]", "hacer* (muy) buen|mal|buena|mala [tiempo|día|noche]"]
+glosses = ["it is, of the weather: it's cold (hace frío), it's sunny (hace sol), the weather is nice (hace buen tiempo)"]
+
+[[pattern]]
+headword = "hace + time"
+pattern = ["hace|hacía (NUM|DET|un|una|unos|unas|mucho|poco|ADV|PRON|ADJ) ($time)", "hace|hacía (mucho|poco|tanto)", "hace|hacía (unos|unas) (NUM) ($time)"]
+glosses = ["ago: two years ago (hace dos años)"]
+
+[[pattern]]
+headword = "hace … que"
+pattern = ["hace|hacía … ($time|mucho|poco|tanto) que"]
+glosses = ["for, since then: I've been living here for two years (hace dos años que vivo aquí)"]
+
+[[pattern]]
+headword = "desde hace"
+pattern = ["desde hace|hacía"]
+glosses = ["for, up to now: he has been working here for a year (trabaja aquí desde hace un año)"]
+
+[[pattern]]
+headword = "todos los + time"
+pattern = ["todos|todas los|las ($time)"]
+glosses = ["every: every day (todos los días)"]
+
+[[pattern]]
+headword = "al + verb"
+pattern = ["al [VERB:Inf|AUX:Inf]"]
+glosses = ["on doing, when: when I arrived (al llegar)"]
+
+[[pattern]]
+headword = "antes de + verb"
+pattern = ["antes de [VERB:Inf|AUX:Inf]"]
+glosses = ["before doing: before leaving (antes de salir)"]
+
+[[pattern]]
+headword = "después de + verb"
+pattern = ["después de [VERB:Inf|AUX:Inf]"]
+glosses = ["after doing: after eating (después de comer)"]
+
+[[pattern]]
+headword = "nada más + verb"
+pattern = ["nada más [VERB:Inf|AUX:Inf]"]
+glosses = ["as soon as: as soon as he arrived (nada más llegar)"]
+
+## What for, without, instead of
+
+[[pattern]]
+headword = "para + verb"
+pattern = ["para [VERB:Inf|AUX:Inf]"]
+glosses = ["to, in order to: to eat (para comer)"]
+
+[[pattern]]
+headword = "sin + verb"
+pattern = ["sin [VERB:Inf|AUX:Inf]"]
+glosses = ["without doing: without speaking (sin hablar)"]
+
+[[pattern]]
+headword = "en vez de + verb"
+pattern = ["en vez|lugar de [VERB:Inf|AUX:Inf]"]
+glosses = ["instead of doing: instead of sleeping (en vez de dormir)"]
+
+## Comparing
+
+[[pattern]]
+headword = "más … que"
+pattern = ["más (ADJ|ADV|NOUN|VERB:Part) que"]
+glosses = ["more … than, -er than: bigger than me (más grande que yo)"]
+
+[[pattern]]
+headword = "menos … que"
+pattern = ["menos (ADJ|ADV|NOUN|VERB:Part) que"]
+glosses = ["less … than, not as … as: less expensive than (menos caro que)"]
+
+[[pattern]]
+headword = "tan … como"
+pattern = ["tan (ADJ|ADV|VERB:Part) como"]
+glosses = ["as … as: as big as you (tan grande como tú)"]
+
+[[pattern]]
+headword = "tanto … como"
+pattern = ["tanto|tanta|tantos|tantas … como"]
+glosses = ["as much as, as many as: as many books as you (tantos libros como tú)", "both … and: both he and she (tanto él como ella)"]
+
+[[pattern]]
+headword = "tan … que"
+pattern = ["tan (ADJ|ADV|VERB:Part) que", "tanto|tanta|tantos|tantas … que"]
+glosses = ["so … that: so tired that he fell asleep (tan cansado que se durmió)"]
+
+[[pattern]]
+headword = "el más + adjective"
+pattern = ["el|la|los|las más (ADJ|ADV)", "el|la|los|las (NOUN) más (ADJ)"]
+glosses = ["the most, the -est: the tallest (el más alto), the longest street (la calle más larga)"]
+
+[[pattern]]
+headword = "lo más … posible"
+pattern = ["lo más|menos (ADJ|ADV) posible"]
+glosses = ["as … as possible: as soon as possible (lo más pronto posible)"]
+
+[[pattern]]
+headword = "cada vez más"
+pattern = ["cada vez más|menos"]
+glosses = ["more and more; with menos, less and less: more and more expensive (cada vez más caro)"]
+
+[[pattern]]
+headword = "cuanto más … más"
+pattern = ["cuanto|cuanta|cuantos|cuantas más|menos … más|menos"]
+glosses = ["the more … the more: the more I read, the more I learn (cuanto más leo, más aprendo)"]
+
+## Pointing at things, asking, exclaiming
+
+[[pattern]]
+headword = "lo que"
+pattern = ["lo que"]
+glosses = ["what, the thing that: what I want (lo que quiero)"]
+
+[[pattern]]
+headword = "lo + adjective"
+pattern = ["lo (ADJ|VERB:Part) (AUX|VERB|ADP)"]
+glosses = ["the … thing, what is …: the good thing is (lo bueno es)"]
+
+[[pattern]]
+headword = "qué … más"
+pattern = ["qué (NOUN) más|tan (ADJ)"]
+glosses = ["what a …!: what a pretty house! (¡qué casa más bonita!)"]
+
+[[pattern]]
+headword = "es que"
+pattern = ["es que"]
+glosses = ["it's just that, the thing is, gives a reason: it's just that I'm tired (es que estoy cansado)"]

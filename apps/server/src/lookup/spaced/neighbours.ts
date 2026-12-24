@@ -11,7 +11,7 @@ import { formRows } from "../common/forms.ts";
 import type { Token } from "../common/tokenize.ts";
 
 /** How the neighbouring words reorder the clicked word's entries. */
-type Hint =
+export type Hint =
   /** A past participle after an auxiliary: `elle est partie`. */
   | "participle"
   /** A verb after a subject or before a joined pronoun: `je passe`, `dit-il`. */
@@ -96,6 +96,12 @@ const permute = (
   return result;
 };
 
+/** The word's own entries in order, and the hint that ordered them, for the steps after. */
+export type Ordered = {
+  readonly own: LookupResult;
+  readonly hint?: Hint;
+};
+
 /**
  * A word's entries ordered by its neighbours, for languages that set the
  * `[context]` hints `verbAfter`, `verbBeforeJoined`, `noVerbAfter`,
@@ -141,7 +147,7 @@ export const orderByNeighbours = (
   tokens: ReadonlyArray<Token>,
   positions: ReadonlyArray<number>,
   result: LookupResult,
-): LookupResult => {
+): Ordered => {
   const { context, elision } = language;
   const verbAfter = keys(context.verbAfter);
   const verbBeforeJoined = keys(context.verbBeforeJoined);
@@ -155,9 +161,10 @@ export const orderByNeighbours = (
     adjectiveEndings.length === 0 &&
     endings.length === 0
   ) {
-    return result;
+    return { own: result };
   }
-  if (positions.length === 0 || result.entries.length < 2) return result;
+  if (positions.length === 0 || result.entries.length < 2)
+    return { own: result };
 
   // The word whose entries move, and the word before it inside the clicked
   // token: the host and the elided word of `n'oublie`.
@@ -168,12 +175,12 @@ export const orderByNeighbours = (
       ? lookupKey(elided)
       : undefined;
   // Parts of a compound: none of them is the word the sentence speaks of.
-  if (host !== undefined && inside === undefined) return result;
+  if (host !== undefined && inside === undefined) return { own: result };
   const subject =
     host === undefined
       ? result.entries.map((_, i) => i)
       : [...(host.entries ?? [])].sort((a, b) => a - b);
-  if (subject.length < 2) return result;
+  if (subject.length < 2) return { own: result };
   const key = lookupKey(host?.text ?? word);
   const own = subject.map((i) => result.entries[i]!);
   // One of the pronouns that stand before the verb (`lui` in `il lui dit`).
@@ -244,7 +251,7 @@ export const orderByNeighbours = (
   const hints = positions.map(hintAt);
   const hint = hints[0];
   if (hint === undefined || hints.some((other) => other !== hint)) {
-    return result;
+    return { own: result };
   }
 
   const all = own.map((_, k) => k);
@@ -252,7 +259,7 @@ export const orderByNeighbours = (
   if (hint === "participle") {
     const firstNoun = own.findIndex((entry) => entry.pos === "NOUN");
     const moving = participleVerbs().filter((k) => k > firstNoun);
-    if (firstNoun < 0 || moving.length === 0) return result;
+    if (firstNoun < 0 || moving.length === 0) return { own: result, hint };
     const stay = all.filter((k) => !moving.includes(k));
     const at = stay.indexOf(firstNoun);
     order = [...stay.slice(0, at), ...moving, ...stay.slice(at)];
@@ -274,13 +281,16 @@ export const orderByNeighbours = (
     ...order.filter((k) => !isArchaic(own[k]!)),
     ...order.filter((k) => isArchaic(own[k]!)),
   ];
-  if (order.every((k, n) => k === n)) return result;
+  if (order.every((k, n) => k === n)) return { own: result, hint };
   return {
-    ...result,
-    entries: permute(
-      result.entries,
-      subject,
-      order.map((k) => subject[k]!),
-    ),
+    own: {
+      ...result,
+      entries: permute(
+        result.entries,
+        subject,
+        order.map((k) => subject[k]!),
+      ),
+    },
+    hint,
   };
 };

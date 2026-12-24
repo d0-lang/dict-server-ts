@@ -27,6 +27,8 @@ Corpus: `../corpus/fr`, videos, Wikipedia and service-public.fr guides. No histo
 - An elided word counts as content in a verb phrase when its host does (`à l'encontre de`).
 - **`hyphenWords`** on. `-là` and `-ci` are grammar-file particles.
 - **Neighbour hints** (`verbAfter`, `verbBeforeJoined`, `noVerbAfter`, `participleEndings`) rank a verb form before the noun spelled alike.
+- **The sentence's part of speech** (`partOfSpeech`, a tagger learned from the treebanks `trainTagger.ts` names): `une belle maison` opens on `beau`, `il en parle` on the pronoun `en`. `phrasesAfterWord` lists phrases that mostly mean what their words say.
+- **Constructions** (`constructions.toml`, cards of kind `pattern`), a course's list up to B1: `il n'en reste plus`, `n'a plus qu'à attendre`, `il vient de partir` open on the whole construction from any of its words.
 - **Not relevant:** compounds, negation, verb bracket, separable particles.
 
 ## Grammar file

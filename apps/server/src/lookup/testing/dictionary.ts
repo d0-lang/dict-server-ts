@@ -9,6 +9,7 @@ import { FormSource, type UdPos } from "@dict/core/schema";
 import {
   CONSTRUCTION_SOURCE_POS,
   constructionEntries,
+  patternEntries,
   pronounForms,
   readConstructions,
   verbFormEntries,
@@ -156,6 +157,7 @@ export const withConstructions = (
   for (const entry of [
     ...constructionEntries(file, slotForm),
     ...verbFormEntries(file),
+    ...patternEntries(file),
   ]) {
     id++;
     db.$client.run(

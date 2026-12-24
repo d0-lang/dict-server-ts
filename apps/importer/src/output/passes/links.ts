@@ -85,6 +85,8 @@ export const countUnresolvedLinks = ({ sqlite }: WriterContext): number =>
  * that already reaches the lemma, so `prostu` doesn't add `prosty` the noun
  * next to the adjective. Marked links (obsolete or dialect spellings)
  * resolve last, and only for forms that reached no entry any other way.
+ * What the page says the form is (`past`) goes only to an entry of its part of
+ * speech: `чли`, a verb's, is no past of the noun `честь`.
  */
 export const resolveFormOf = ({
   sqlite,
@@ -101,8 +103,9 @@ export const resolveFormOf = ({
   // every lemma row counts it.
   const resolveLinks = (where: string, posRows = "lemma_rows f2") =>
     sqlite.run(
-      `INSERT OR IGNORE INTO forms (form, entry_id, source)
-       SELECT p.form, f.entry_id, ${FormSource.FormOf}
+      `INSERT OR IGNORE INTO forms (form, entry_id, source, grammar)
+       SELECT p.form, f.entry_id, ${FormSource.FormOf},
+         CASE WHEN e.source_pos = p.source_pos THEN p.grammar END
        FROM form_of_pending p
        JOIN lemma_rows f ON f.form = p.lemma
        JOIN entries e ON e.id = f.entry_id

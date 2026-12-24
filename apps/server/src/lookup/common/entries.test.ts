@@ -5,6 +5,7 @@ import { findEntriesByForm } from "./entries.ts";
 import {
   CaseClass,
   FormSource,
+  GRAMMAR_SOURCE_POS,
   MORE_COMMON_THAN_SPELLED_KEY,
 } from "@dict/core/schema";
 
@@ -665,6 +666,108 @@ describe("findEntriesByForm with word counts", () => {
         "pars",
       ),
       ["partir VERB", "par NOUN"],
+    );
+  });
+});
+
+describe("a rare entry of the word's own", () => {
+  /** The first glosses of `word`, whose own entry has `own`'s count, beside a more common word it is a form of. */
+  const order = (
+    pos: string,
+    word: string,
+    own: readonly [frequency: number, others: ReadonlyArray<string>],
+    usual: string,
+    grammar: string | null,
+    gloss = "rare",
+    sourcePos = pos.toLowerCase(),
+  ) => {
+    const db = createDictionaryFile(":memory:");
+    const entry = (id: number, lemma: string, frequency: number) =>
+      db.$client.run(
+        "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, ?, ?, NULL, NULL)",
+        [
+          id,
+          lemma,
+          pos,
+          id === 1 ? sourcePos : pos.toLowerCase(),
+          caseClass(lemma),
+          JSON.stringify([lemma]),
+          frequency,
+        ],
+      );
+    const sense = (id: number, text: string) =>
+      db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL, NULL, NULL)", [
+        id,
+        JSON.stringify([text]),
+      ]);
+    const form = (id: number, text: string, label: string | null) =>
+      db.$client.run("INSERT INTO forms VALUES (?, ?, ?, ?)", [
+        text,
+        id,
+        text === (id === 1 ? word : usual)
+          ? FormSource.Lemma
+          : FormSource.Inflection,
+        label,
+      ]);
+    entry(1, word, own[0]);
+    sense(1, gloss);
+    form(1, word, null);
+    for (const other of own[1]) form(1, other, "=plural");
+    entry(2, usual, 1000);
+    sense(2, usual);
+    form(2, usual, null);
+    form(2, word, grammar);
+    return findEntriesByForm(db, word).map(({ lemma }) => lemma);
+  };
+
+  it("goes after the common noun it is the plural of", () => {
+    // Spanish `esposas` is `esposa` "wife" before "handcuffs".
+    assert.deepStrictEqual(
+      order("NOUN", "esposas", [100, []], "esposa", "=plural"),
+      ["esposa", "esposas"],
+    );
+    // About as common, and no plural.
+    assert.deepStrictEqual(
+      order("NOUN", "gafas", [900, []], "gafa", "=plural"),
+      ["gafas", "gafa"],
+    );
+    assert.deepStrictEqual(order("NOUN", "pasada", [100, []], "pasado", null), [
+      "pasada",
+      "pasado",
+    ]);
+  });
+
+  it("with a plural of its own gives way only to a far more common one", () => {
+    assert.deepStrictEqual(
+      order("NOUN", "sole", [150, ["soli"]], "sola", "=plural"),
+      ["sole", "sola"],
+    );
+    assert.deepStrictEqual(
+      order("NOUN", "vite", [10, ["viti"]], "vita", "=plural"),
+      ["vita", "vite"],
+    );
+  });
+
+  it("goes after the common verb it is a form of", () => {
+    assert.deepStrictEqual(
+      order("VERB", "escucho", [100, []], "escuchar", "=who: I"),
+      ["escuchar", "escucho"],
+    );
+  });
+
+  it("stays first when it is a line of the grammar file", () => {
+    // French `pourrait` "could, might" says more than `pouvoir` "can".
+    assert.deepStrictEqual(
+      order(
+        "VERB",
+        "pourrait",
+        [100, []],
+        "pouvoir",
+        "=who: he/she",
+        "form of pouvoir: could, might",
+        GRAMMAR_SOURCE_POS,
+      ),
+      ["pourrait", "pouvoir"],
     );
   });
 });

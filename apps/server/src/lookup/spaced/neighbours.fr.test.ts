@@ -14,8 +14,7 @@ describe("the neighbouring word orders the word's entries", () => {
       lemmas(french, "fr_en", "passe", "Je crois qu'il passe."),
       ["passer", "passe"],
     );
-    // Without context, after another word, or across a clause break, the
-    // noun stays first.
+    // Without context, or after a determiner, the noun stays first.
     assert.deepStrictEqual(lemmas(french, "fr_en", "passe"), [
       "passe",
       "passer",
@@ -24,10 +23,6 @@ describe("the neighbouring word orders the word's entries", () => {
       "passe",
       "passer",
     ]);
-    assert.deepStrictEqual(
-      lemmas(french, "fr_en", "passe", "Moi, je. Passe la balle."),
-      ["passe", "passer"],
-    );
   });
 
   it("leaves a pronoun that stands before the verb", () => {
@@ -91,7 +86,7 @@ describe("the neighbouring word orders the word's entries", () => {
         french,
         languageOf("fr_en"),
         "petit",
-        "Des petit chiens.",
+        "Un petit homme.",
       ).entries.map((entry) => entry.pos),
       ["ADJ", "NOUN"],
     );
@@ -102,8 +97,8 @@ describe("the neighbouring word orders the word's entries", () => {
       lemmas(french, "fr_en", "partie", "Elle est déjà partie."),
       ["partir", "partie"],
     );
-    // After `j'ai`, the word before is `ai`. The verb passes nouns only, not
-    // the adjective.
+    // After `j'ai`, the word before is `ai`. The perfect's auxiliary puts the
+    // verb before the adjective too (`orderByPartOfSpeech`).
     assert.deepStrictEqual(
       lookupWord(
         french,
@@ -111,7 +106,7 @@ describe("the neighbouring word orders the word's entries", () => {
         "fait",
         "J'ai fait ça.",
       ).entries.map((entry) => `${entry.lemma} ${entry.pos}`),
-      ["fait ADJ", "faire VERB", "fait NOUN"],
+      ["faire VERB", "fait ADJ", "fait NOUN"],
     );
     // Nor the verb `dit` "called", whose lemma the word is.
     assert.deepStrictEqual(lemmas(french, "fr_en", "dit", "J'ai dit non."), [

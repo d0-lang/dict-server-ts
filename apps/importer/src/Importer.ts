@@ -9,12 +9,14 @@ import {
 import { supplementFile } from "./dumps.ts";
 import { ImportError, importFailure } from "./errors.ts";
 import { loadGrammar, type GrammarEntry } from "./grammar.ts";
+import { loadFirstSenses } from "./firstSenses.ts";
 import { loadNumerals } from "./numerals.ts";
 import {
   type ConstructionEntry,
   constructionEntries,
   pronounForms,
   readConstructions,
+  patternEntries,
   verbFormEntries,
 } from "@dict/core/constructions";
 import {
@@ -434,6 +436,10 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     try: () => (rules.grammarFiles ? loadNumerals(rules.code) : []),
     catch: importFailure("cannot read the numerals file"),
   });
+  const firstSenses = yield* Effect.try({
+    try: () => (rules.grammarFiles ? loadFirstSenses(rules.code) : []),
+    catch: importFailure("cannot read the first senses file"),
+  });
   const constructions = yield* Effect.try({
     try: () => {
       if (options.constructions !== undefined) return options.constructions;
@@ -456,6 +462,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
               ),
             ),
             ...verbFormEntries(file),
+            ...patternEntries(file),
           ];
     },
     catch: importFailure("cannot read the constructions file"),
@@ -469,7 +476,12 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
   const grammarSpellings = new Set(
     grammar.flatMap((entry) => [entry.lemma, ...(entry.forms ?? [])]),
   );
-  const writer = makeWriter(db, rules, { grammar, numerals, constructions });
+  const writer = makeWriter(db, rules, {
+    grammar,
+    numerals,
+    constructions,
+    firstSenses,
+  });
   const tally = makeTally();
   const tezaurs =
     options.tezaurs !== undefined &&
@@ -731,6 +743,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     grammarEntries: writer.counts.grammarEntries,
     grammarUnmatched: writer.counts.grammarUnmatched,
     grammarReplaced: writer.counts.grammarReplaced,
+    firstSensesUnmatched: writer.counts.firstSensesUnmatched,
     suffixReflexives: writer.counts.suffixReflexives,
     derivedWords: writer.counts.derivedWords,
     abbreviations: writer.counts.abbreviations,

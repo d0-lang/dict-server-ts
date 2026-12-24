@@ -1,0 +1,388 @@
+# The sense a word opens on where Wiktionary's first one, often the oldest or
+# the rarest, isn't what a reader of Italian meets. One line per word: word <TAB>
+# part of speech <TAB> how the sense starts on Wiktionary. The others keep
+# their order after it. From the 4000 commonest words with several senses
+# (2026-12-23). A word with a `+` line in grammar.tsv has no line here.
+# See apps/importer/src/firstSenses.ts.
+abbigliamento	NOUN	clothes
+abitazione	NOUN	residence, house
+abuso	NOUN	abuse, misuse
+accento	NOUN	accent (way of speaking)
+affamato	ADJ	hungry
+aggancio	NOUN	contact
+alieno	ADJ	alien
+ammalato	NOUN	sick person
+angolazione	NOUN	angle (photographic, TV etc.)
+animo	NOUN	spirit, courage
+antenna	NOUN	device to receive or transmit radio signals:
+apparato	NOUN	apparatus
+ara	NOUN	altar
+arrabbiare	VERB	to get angry, to lose one's temper
+arrabbiato	ADJ	mad, angry (of a person)
+arretrato	ADJ	back
+arsenale	NOUN	arsenal
+artificiere	NOUN	expert in bomb disposal
+artificio	NOUN	device
+aspetto	NOUN	appearance, look
+aspirazione	NOUN	ambition, aspiration, purport (an ardent
+assassino	NOUN	murderer
+assegno	NOUN	cheque/check, draft
+assicurazione	NOUN	insurance
+assomigliare	VERB	to resemble or look like
+assunto	ADJ	employed, engaged
+atterrare	VERB	to land (of an aircraft, ship, spaceship, etc.)
+attivare	VERB	to activate (to put a device, mechanism or
+augurare	VERB	to wish
+aurora	NOUN	dawn, sunrise
+avere	NOUN	belongings
+avvelenato	ADJ	poisoned
+baia	NOUN	bay (body of water)
+balia	NOUN	power, mercy
+balla	NOUN	falsehood, lie, malarkey
+balletto	NOUN	ballet
+banda	NOUN	band (in all senses)
+bara	NOUN	coffin (box in which a person is buried)
+barbone	NOUN	vagrant
+barretta	NOUN	small bar (of chocolate, etc.)
+base	NOUN	basis
+berretto	NOUN	cap (generically)
+bestiame	NOUN	stock, livestock
+blackout	NOUN	blackout (large-scale power failure)
+bolletta	NOUN	bill (for a utility etc.)
+borsone	NOUN	carryall, holdall, grip
+bozza	NOUN	draft or proof (of a document)
+brano	NOUN	passage (of text or music)
+bruno	ADJ	brown
+bustina	NOUN	sachet
+cagata	NOUN	crap, bullshit, shit
+calcolo	NOUN	computation, calculation, estimate, reckoning
+calmata	NOUN	calming-down
+cambiare	VERB	to change
+cantiere	NOUN	building site
+capace	ADJ	able, capable, clever
+capitale	ADJ	primary, prime, chief, main, capital
+cappuccino	NOUN	cappuccino
+carogna	NOUN	swine (vile person)
+cartina	NOUN	a map or a small map
+casalingo	ADJ	homemade
+casino	NOUN	mess
+cassetta	NOUN	box, (small) case
+cavaliere	NOUN	a knight
+cavo	NOUN	cable
+cazzone	NOUN	stupid person
+cervello	NOUN	brain
+cimice	NOUN	bedbug
+citazione	NOUN	citation, quotation
+civile	NOUN	civilian
+clandestino	ADJ	clandestine, secret, surreptitious
+clinica	NOUN	clinic
+cofano	NOUN	bonnet (UK, Australia), hood (US) (of a car)
+coglione	NOUN	idiot, fool, dipshit, dumbfuck
+collaterale	ADJ	side
+colto	ADJ	cultured, well-educated, cultivated (of people)
+combattuto	ADJ	uncertain, undecided, torn
+commissariato	NOUN	a police station headed by a commissioner
+complice	ADJ	accomplice, accomplice's, of an accomplice
+complimento	NOUN	compliment
+comprendere	VERB	to understand, comprehend, take the point,
+comprensivo	ADJ	understanding, sympathetic
+comune	NOUN	comune, municipality
+concordare	VERB	to agree, to concur
+concorrente	ADJ	competing
+concorso	NOUN	competition, contest
+console	NOUN	a device dedicated to playing video games
+continuo	NOUN	a prolonged series
+convenire	VERB	to agree [with con ‘with’]
+convinto	ADJ	convinced, persuaded
+corrente	ADJ	current, valid (in use)
+corsia	NOUN	lane (on a racetrack or motorway/freeway)
+corteccia	NOUN	bark (of a tree)
+costa	NOUN	coast, shoreline
+cotta	NOUN	crush (infatuation)
+cretino	NOUN	moron
+crollare	VERB	to collapse, to cave in, to slump
+cronaca	NOUN	news (in a newspaper); column
+cucciolo	NOUN	pup, puppy
+culetto	NOUN	butt; buttocks
+curriculum	NOUN	curriculum vitae, CV; resume: summary of
+custodia	NOUN	case (box)
+denuncia	NOUN	complaint, notice
+destro	ADJ	right, right-hand
+detenzione	NOUN	detention (law)
+dieta	NOUN	diet (controlled regimen of food and drink)
+diffuso	ADJ	widespread (disease etc.)
+dimissione	NOUN	resignation
+dire	VERB	to say, tell, utter; to talk about, discuss
+diritto	NOUN	right (legal or moral entitlement)
+disattivato	ADJ	deactivated
+dispensa	NOUN	larder, pantry
+dispiacere	VERB	to regret
+distrarre	VERB	to distract (a person, one's attention, one's
+distributore	NOUN	petrol station, gas station
+divertire	VERB	to amuse, to entertain
+dolce	NOUN	dessert
+domicilio	NOUN	residence
+dormitorio	NOUN	dormitory; dorm
+dote	NOUN	gift, talent
+dritta	NOUN	suggestion, advice, tip
+droga	NOUN	drug
+drogare	VERB	to drug, to dope (a person or animal)
+dunque	ADV	hence, therefore, thus
+effrazione	NOUN	breaking and entering, burglary
+equipaggiamento	NOUN	equipment
+ergastolo	NOUN	life sentence
+esplodere	VERB	to explode, to blow up
+esposto	NOUN	petition
+evoluzione	NOUN	evolution, progress, development
+faccina	NOUN	emoticon
+fallito	ADJ	unsuccessful
+fallito	NOUN	failure (person)
+fantastico	ADJ	fantastic, wonderful, great, terrific
+fardello	NOUN	burden
+femminuccia	NOUN	a weak, cowardly man: a pussy
+fermata	NOUN	stop (place where passengers get on and off)
+fiasco	NOUN	debacle, failure
+fico	NOUN	fig (fresh fruit and tree)
+fidare	VERB	to have faith (in something or someone)
+fienile	NOUN	barn
+fiero	ADJ	proud
+filetto	NOUN	fillet (of fish or meat)
+fisco	NOUN	Inland Revenue (British), Internal Revenue
+fisico	NOUN	physique
+forte	NOUN	a strength or talent
+frate	NOUN	monk, friar
+fratellone	NOUN	older brother
+fregare	VERB	to cheat
+frocio	NOUN	homosexual person, especially a gay man
+gala	NOUN	gala
+gattino	NOUN	kitten
+gemma	NOUN	gem, jewel
+geniale	ADJ	brilliant, inspired
+gentile	ADJ	kind, courteous
+ghiacciolo	NOUN	ice lolly (British), popsicle (US)
+gioielleria	NOUN	a jeweller's shop
+giostra	NOUN	merry-go-round (British), carousel (US);
+giovane	NOUN	a young man or woman
+girato	NOUN	take (film recorded at one time)
+giurato	ADJ	sworn
+gnocca	NOUN	a dish, a babe, a doll, a fox, a piece of
+graffio	NOUN	scratch
+grana	NOUN	a cheese similar to parmesan
+grato	ADJ	grateful
+imbarazzo	NOUN	embarrassment, awkwardness
+impegnativo	ADJ	demanding, exacting, challenging
+impegnato	ADJ	busy, occupied
+impianto	NOUN	installation, works, system, equipment, fixture
+impiegato	NOUN	employee, (plural) staff, personnel
+impotente	ADJ	impotent, powerless, unable
+includere	VERB	to include
+infantile	ADJ	infantile puerile, childish, babyish
+influenza	NOUN	influenza, flu
+insalata	NOUN	salad
+insieme	NOUN	whole, ensemble, group
+interessato	ADJ	interested, selfish
+interrogare	VERB	to question
+intervenire	VERB	to intervene, to interfere
+introduzione	NOUN	introduction
+killer	NOUN	murderer, assassin
+lanciato	ADJ	thrown
+latta	NOUN	tin (“container”), can
+lavagna	NOUN	writing board, blackboard, whiteboard
+lavanda	NOUN	lavender
+lavorato	ADJ	worked (gold, etc.)
+legato	ADJ	linked, connected, tied
+leggermente	ADV	slightly
+lena	NOUN	force, energy, vigour
+lettere	NOUN	letters, literature
+liberamente	ADV	freely
+licantropo	NOUN	werewolf
+licenziare	VERB	to fire, to give the sack, to give someone
+liquore	NOUN	liqueur
+lontanamente	ADV	remotely
+losco	ADJ	shady, suspicious (person)
+macchinetta	NOUN	coffee maker, percolator
+magari	ADV	maybe, perhaps
+maglia	NOUN	vest, undershirt, shirt, cardigan, jersey,
+mammina	NOUN	mummy or mommy (UK or US)
+maresciallo	NOUN	warrant officer
+massima	NOUN	maximum (temperature etc.)
+matrice	NOUN	origin; background
+matta	NOUN	madwoman; female equivalent of matto
+mazza	NOUN	club (weapon)
+meschino	ADJ	petty, narrow-minded; wretched
+messinscena	NOUN	dramatization, stunt
+micio	NOUN	cat, kitty, kitten
+miglio	NOUN	the international mile and other "mile" unit
+minima	NOUN	minimum (temperature)
+miserabile	ADJ	miserable, poor, destitute
+mister	NOUN	coach (trainer)
+mortale	ADJ	mortal, fatal, lethal, deadly, deathly (causing
+motorizzazione	NOUN	motor vehicle licensing office
+negato	ADJ	useless, hopeless (at)
+niente	ADV	nothing, anything
+nocciolina	NOUN	peanut
+obiettivo	NOUN	goal
+occupazione	NOUN	occupation, activity, job, employment, work,
+opporre	VERB	to oppose
+opportunità	NOUN	opportunity, chance, occasion, scope
+orsacchiotto	NOUN	teddy bear
+ospite	ADJ	visiting
+ospite	NOUN	guest
+ostile	ADJ	hostile
+ottimo	NOUN	excellent, top marks
+padrona	NOUN	owner
+palazzo	NOUN	a palatial urban building, a palazzo
+palco	NOUN	stage
+pallottola	NOUN	bullet, lead
+palmo	NOUN	palm (of the hand)
+pancetta	NOUN	pancetta (cured belly of pork)
+panoramica	NOUN	panorama (photographic)
+pappone	NOUN	pimp
+parcheggio	NOUN	car park, parking lot, parking space
+particolare	ADJ	singular, unusual, particular, special, distinctive
+passo	NOUN	step
+pasta	NOUN	pasta, noodles
+pasticceria	NOUN	cake shop, confectioner's (shop)
+patatina	NOUN	crisp
+patologia	NOUN	disease
+pazzesco	ADJ	great, fantastic, terrific, fabulous
+pensionato	NOUN	pensioner
+percorso	NOUN	route, run
+perizia	NOUN	report or opinion (written by an expert)
+pezzettino	NOUN	little piece, bit
+piano	ADJ	flat, level
+piano	NOUN	floor, storey
+pirata	ADJ	pirated, ripped
+plausibile	ADJ	plausible
+poltrona	NOUN	armchair, easy chair
+porca	NOUN	sow
+porta	NOUN	door
+portato	ADJ	prone, given, inclined, that has a bent (to)
+portavoce	NOUN	spokesperson; spokesman/spokeswoman
+possibile	NOUN	everything possible
+postazione	NOUN	place, site, location
+presente	NOUN	present (the current moment)
+preso	ADJ	taken, occupied (of thing)
+presto	ADJ	fast; quick; nimble
+previdenza	NOUN	security, welfare, social security
+procedimento	NOUN	procedure
+proiettile	NOUN	bullet
+protocollo	NOUN	protocol
+puntare	VERB	to point, direct, aim, sight, set
+puramente	ADV	only, purely
+quarto	NOUN	quarter, fourth
+radio	NOUN	radio
+rampa	NOUN	ramp
+ravvicinato	ADJ	nearby
+razzo	NOUN	rocket (rocket engine)
+recinzione	NOUN	fence
+recitazione	NOUN	acting
+respiratore	NOUN	respirator
+retata	NOUN	dragnet, roundup
+ridare	VERB	to give back, return
+riferire	VERB	to report, tell, relate
+riflettore	NOUN	spotlight, floodlight
+rilascio	NOUN	release (of a prisoner etc.)
+rilevare	VERB	to notice, detect, plot
+rimettere	VERB	to put again, put back, replace
+rimuovere	VERB	to remove
+ripercussione	NOUN	repercussion
+ripulire	VERB	to clean up, to flush, to scour
+ritenere	VERB	to think, to believe, to consider
+riuscito	ADJ	successful
+rivolgere	VERB	to turn, to address, to direct, to focus
+ronda	NOUN	patrol, rounds, beat
+rubrica	NOUN	notebook (consisting of indexed paper); address
+rude	ADJ	rough, coarse
+sacrificato	ADJ	sacrificed
+saggio	NOUN	essay (written composition of moderate length)
+sanitario	ADJ	health
+sbarra	NOUN	barrier
+sbrigarsi	VERB	to hasten; to hurry up; to get a move on
+scacco	NOUN	check
+scansione	NOUN	scan
+scenario	NOUN	scenario
+schifezza	NOUN	rubbish, junk, crap, slime
+scialuppa	NOUN	lifeboat
+scogliera	NOUN	cliff (sea edge)
+scopata	NOUN	fuck, how's your father (a bit of)
+secchione	NOUN	swot (studious person)
+segnalazione	NOUN	report, announcement
+seminario	NOUN	seminar
+sensibile	ADJ	sensitive, responsive, susceptible
+sensibilità	NOUN	sensitivity
+serva	NOUN	servant, maid
+sfogo	NOUN	outburst (of rage, etc.)
+signora	NOUN	a title of address for women; madam (ladies
+signore	NOUN	used to address a man: sir
+siluro	NOUN	torpedo
+sinistro	NOUN	left, left-hander
+sintonia	NOUN	harmony
+soda	NOUN	soda water
+sofferto	ADJ	painful
+sofisticato	ADJ	sophisticated
+soggetto	ADJ	subject, prone, exposed
+sola	NOUN	the only one, the only woman
+soldo	NOUN	money
+solitario	NOUN	loner
+sondaggio	NOUN	poll, survey
+sopra	ADV	on top
+sospeso	ADJ	suspended, discontinued, postponed, deferred,
+spaziale	ADJ	space
+spazzatura	NOUN	rubbish
+spazzolino	NOUN	toothbrush
+specchietto	NOUN	small mirror
+squadra	NOUN	team, squad, group, side
+stazione	NOUN	station (stopping place for ground transportation)
+stecchito	ADJ	stone dead
+stregone	NOUN	sorcerer
+stronza	NOUN	bitch, spiteful woman
+stronzo	NOUN	asshole, shit, son of a bitch, a generally
+succedere	VERB	to happen, to occur, to take place
+sugo	NOUN	sauce
+superato	ADJ	outmoded
+supporto	NOUN	support
+talento	NOUN	talent (marked natural ability or skill)
+tampone	NOUN	swab
+tara	NOUN	defect, vice, flaw
+targa	NOUN	number plate/license plate
+tavoletta	NOUN	tablet, bar (especially of chocolate), cake,
+telecamera	NOUN	camera (for taking moving pictures)
+telefilm	NOUN	television series; television serial
+temporale	ADJ	of time, temporal
+tentato	ADJ	tempted
+termico	ADJ	thermal
+terreno	ADJ	earthly, worldly, terrene, terrestrial
+testare	VERB	to test; to sample
+testo	NOUN	text (writing)
+testone	NOUN	blockhead, dunderhead
+tifo	NOUN	(excessive) enthusiasm; hence fan
+tipa	NOUN	girlfriend, girl
+tirocinio	NOUN	internship (US)
+tossico	NOUN	drug addict, drug abuser, junkie
+trascurato	ADJ	neglected
+trentina	NOUN	about thirty; thirtyish
+tribuna	NOUN	gallery, stand, grandstand
+troia	NOUN	slut
+trovata	NOUN	stroke of genius, brainwave
+tè	NOUN	tea (drink made from infused tea leaves)
+ufficio	NOUN	office
+uguale	NOUN	same thing
+ugualmente	ADV	all the same, just the same, anyway
+umore	NOUN	mood, humour/humor
+università	NOUN	university
+usato	ADJ	used, worn
+vagone	NOUN	carriage, car
+valigetta	NOUN	briefcase, document case
+vasca	NOUN	bath, bathtub, tub
+vegeto	ADJ	healthy, vigorous
+ventina	NOUN	about twenty; twentyish
+ventura	NOUN	fortune, chance, luck
+vergognoso	ADJ	shameful
+veterano	NOUN	a person with long experience of a particular
+vitale	ADJ	vital, crucial, essential
+vocale	NOUN	vowel
+volgare	ADJ	vulgar, coarse, sleazy
+voto	NOUN	vote, ballot
+water	NOUN	water closet, toilet
+zoccola	NOUN	whore, slut

@@ -9,11 +9,16 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CONSTRUCTION_LABEL, readConstructions } from "./constructions.ts";
+import {
+  CONSTRUCTION_LABEL,
+  NEGATIVE_LABEL,
+  readConstructions,
+} from "./constructions.ts";
 import { FEATURE_LABELS } from "./features.ts";
 import {
   explainFormLabel,
   explainLabel,
+  joinedLabels,
   languageLabelsFile,
   readLabels,
 } from "./labels.ts";
@@ -53,6 +58,9 @@ describe("label explanations", () => {
           : [language.context.impersonal.label]),
         // And to a construction card's entry.
         ...(readConstructions(code) !== undefined ? [CONSTRUCTION_LABEL] : []),
+        ...(language.context.constructionNegation.length > 0
+          ? [NEGATIVE_LABEL]
+          : []),
       ]);
       const labels = readLabels(language);
       // A language's own spellings of feature labels (`-ot`).
@@ -64,7 +72,11 @@ describe("label explanations", () => {
           ...Object.values(language.formGrammar?.numbers ?? {}),
           // And its labels with no case (`plural`).
           ...(language.formGrammar?.tagged ?? []).flatMap((set) =>
-            Object.values(set.tags),
+            Object.values(set.tags).flatMap((label) =>
+              set.joined
+                ? label.split("/")
+                : [label, `${set.partly ?? ""}${label}`],
+            ),
           ),
         ].map((part) => `form:${part}`),
       );
@@ -199,5 +211,19 @@ describe("label explanations", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("names and explains a joined label by its parts", () => {
+    const labels = readLabels(readLanguage("es"));
+    const joined = joinedLabels(readLanguage("es"));
+    const label = explainFormLabel(labels, "who: I/he/she", joined)!;
+    assert.strictEqual(label.name, "who: I, he or she");
+    assert.strictEqual(
+      explainFormLabel(labels, "who: you all", joined)!.name,
+      "who: you all",
+    );
+    assert.include(label.text!, "tengo");
+    // "he" and "she" are explained alike, so once.
+    assert.strictEqual(label.text!.split("usted").length, 2);
   });
 });

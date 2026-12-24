@@ -134,6 +134,14 @@ noVerbAfter = ["un", "une", "des", "du", "au", "aux", "ce", "cet", "cette", "ces
 # open on their verb, not the noun.
 participleEndings = ["é", "i", "u", "û", "ï", "is", "it", "int", "ert", "ort", "os", "us"]
 
+# The tagger (partOfSpeech.model) reads what the lists above can't: `une belle
+# maison`, `bois ceci`, `il en parle`, `tout va bien`.
+partOfSpeech = true
+perfectAuxiliary = "avoir"
+# Idioms opening on an object pronoun (`le chercher` "to have it coming", `la
+# fermer`): in a sentence the pronoun mostly means what it says.
+phrasesAfterWord = ["le ", "la ", "les ", "l'"]
+
 [headword]
 # Learners learn a noun with its article: le chien, la maison, le/la
 # journaliste. l' hides the gender, so the label stays: l'eau `f`. A
@@ -160,9 +168,15 @@ pos = []
 # A verb's past, future and conditional forms, and its past participle, are
 # labelled (`étions` is `past` of `être`, `allé` `past participle` of
 # `aller`): a reader who doesn't know the endings would read them as the
-# infinitive. Past historic and imperfect are both `past`. Present, person,
-# mood and the subjunctive's tenses aren't labelled. A form that is also a
+# infinitive. Past historic and imperfect are both `past`. A present participle
+# is `-ing` (`mangeant`). Present, person, mood and the subjunctive's tenses
+# aren't labelled: French writes the subject. A form that is also a
 # present (`fait`, il fait) gets none.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { "historic past" = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle" }
+tags = { "historic past" = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle", "participle present" = "-ing" }
+
+# A plural noun says so, where its spelling isn't its singular's too.
+[[formGrammar.tagged]]
+pos = ["noun"]
+tags = { plural = "plural" }

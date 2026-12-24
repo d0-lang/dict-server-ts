@@ -13,6 +13,7 @@
     "./headword": "./src/headword.ts",
     "./labels": "./src/labels.ts",
     "./constructions": "./src/constructions.ts",
+    "./partOfSpeech": "./src/partOfSpeech.ts",
     "./formGrammar": "./src/formGrammar.ts",
     "./attached": "./src/attached.ts"
   },

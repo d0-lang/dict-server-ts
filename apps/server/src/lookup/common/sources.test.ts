@@ -11,6 +11,7 @@ import {
   KRDICT,
   SIMPLE_WIKTIONARY,
   TEZAURS,
+  UNIVERSAL_DEPENDENCIES,
   commonsFilePage,
   pageUrl,
   wiktionaryPageUrl,
@@ -47,6 +48,13 @@ describe("supplement sources", () => {
     assert.deepStrictEqual(
       [...(FREQUENCY_WORDS.languages ?? [])],
       pairs("frequencywords"),
+    );
+    assert.deepStrictEqual(
+      [...(UNIVERSAL_DEPENDENCIES.languages ?? [])],
+      languageCodes()
+        .map((code) => readLanguage(code))
+        .filter((language) => language.context.partOfSpeech)
+        .map((language) => `${language.code}_${language.target}`),
     );
   });
 });

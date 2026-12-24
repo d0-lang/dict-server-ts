@@ -15,11 +15,16 @@ Corpus: `../corpus/es`. Spoken mostly from Spain; written all from Spain (Wikipe
 
 - **`import.headwordInflections`:** nouns and adjectives have no tables; plurals and feminines are on the headword line.
 - **`import.untrustedFormTags`:** rows tagged `error-unrecognized-form` are wrong (`vete` under `ver`, `este` under `ese`).
-- `participleDeclension` off: tables list all four participle forms. `import.reflexive` off: reflexive verbs have pages of their own.
+- `participleDeclension` off: tables list all four participle forms.
+- **Form labels say who does it** (`formGrammar.tagged`: `tenemos` is `who: we` of `tener`): the pronoun is mostly left out, and a reader without the language took a bare `tener` or `usare` for no person at all.
+- A sense labelled `pronominal` or `reflexive, intransitive` is the reflexive's (`llamarse`, `sentarse`, `quedarse`).
 
 ## With the sentence
 
 - **`context.contractions`:** a phrase ending in `de` or `a` also matches before `del` and `al`.
+- **The sentence's part of speech** (`partOfSpeech`, a tagger learned from the treebanks `trainTagger.ts` names): `¿qué dice esa?` opens on the pronoun `esa`. `phrasesAfterWord` lists phrases that mostly mean what their words say.
+- **Pronouns written onto a verb** (`attachedPronouns`): `verlo`, `dámelo`, `quédate` open on the verb, with the pronoun's entry after it. The reflexive comes first where the pronoun is the subject's own: `voy a sentarme`.
+- **Constructions** (`constructions.toml`, cards of kind `pattern`), a course's list up to B1: `voy a comer`, `lleva una hora esperando`, `ya no vive aquí` open on the whole construction from any of its words.
 - **Neighbour hints,** because a noun lemma ranks before the verb whose form it is (`trata`, `cuenta`):
   - `verbAfter`: the clitics `me te se nos os le les` and `yo tú usted ustedes`. **Left out:** `no` and the other pronouns (`entre ellos uno` opened on `unir`).
   - `noVerbAfter`: articles and possessives that are never pronouns. Left out: demonstratives (`esto es`) and `al` (`al llegar`).

@@ -17,12 +17,16 @@ Corpus: `../corpus/it`, videos (two from learner channels), Wikipedia and INPS g
 - **`import.headwordInflections`** and **`headwordGenders`:** adjective genders are on the headword line and counted as related words. `headwordGenders` is off for French and Spanish, where it put rare adjectives first.
 - **`import.participleDeclension`** for every form. With `onlyNew`, `posta`, `detta` and `messa` lost their verbs.
 - **`import.untrustedFormTags`:** `error-unrecognized-form` rows are wrong. `error-unknown-tag` rows are real and stay.
-- `import.reflexive` off: reflexive verbs have pages of their own.
+- **Form labels say who does it** (`formGrammar.tagged`: `usiamo` is `who: we` of `usare`): the pronoun is mostly left out, and a reader without the language took a bare `tener` or `usare` for no person at all.
+- `import.formGlosses` reads pages that only say what they are made of (`usarlo`, `ho`).
 
 ## With the sentence
 
 - **`elision`:** a name with an apostrophe (`Dell'Acqua`) keeps the word whole only when the text writes its capitals.
 - **`context.contractions`:** articulated prepositions end phrases (`a causa della`).
+- **The sentence's part of speech** (`partOfSpeech`, a tagger learned from the treebanks `trainTagger.ts` names): `la prima volta` opens on `primo`, `le posso dare` on the pronoun `le`. `phrasesAfterWord` lists phrases that mostly mean what their words say.
+- **Pronouns written onto a verb** (`attachedPronouns`): `usarlo`, `dimmi`, `dammelo` open on the verb, with the pronoun's entry after it. The reflexive comes first where the pronoun is the subject's own: `devo lavarmi`.
+- **Constructions** (`constructions.toml`, cards of kind `pattern`), a course's list up to B1: `sta mangiando`, `non fuma più`, `due anni fa` open on the whole construction from any of its words.
 - **Neighbour hints:**
   - `verbAfter`: `mi ti si ci vi ne li io tu`. Left out: `lo la le gli l'` (also articles), `non` (`non solo`), and pronouns that follow prepositions.
   - `noVerbAfter`: articles, articulated prepositions, possessives.

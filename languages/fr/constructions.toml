@@ -1,0 +1,448 @@
+# French constructions: words that mean something only together, often with
+# others between them (ne … plus) or written onto others (il n'en reste plus).
+# See packages/core/src/constructions.ts for how a pattern is written.
+#
+# The list follows what a course teaches up to B1, by topic, not the texts
+# someone happened to read. A phrase whose words always stand together
+# (parce que, tout le monde) is an entry of its own, in Wiktionary or
+# grammar.tsv, and needs no card.
+#
+# Glosses: what it means, then a short example, as in grammar.tsv.
+
+[sets]
+ne = ["ne", "n'"]
+que = ["que", "qu'"]
+de = ["de", "d'", "du", "des"]
+il = ["il", "qu'il"]
+se = ["me", "m'", "te", "t'", "se", "s'", "nous", "vous"]
+only = ["DET", "NUM", "ADV", "ADP", "NOUN", "ADJ", "PROPN", "VERB:Inf", "un", "une", "du", "de", "d'", "moi", "toi", "lui", "elle", "nous", "vous", "eux", "ça", "cela", "ceux", "celui", "celle"]
+neg = ["pas", "plus", "jamais", "rien", "personne", "aucun", "aucune", "guère", "point", "que", "qu'", "ni"]
+move = ["allé", "allée", "allés", "allées", "venu", "venue", "venus", "venues", "parti", "partie", "partis", "parties", "arrivé", "arrivée", "arrivés", "arrivées", "resté", "restée", "restés", "restées", "sorti", "sortie", "sortis", "sorties", "entré", "entrée", "entrés", "entrées", "rentré", "rentrée", "rentrés", "rentrées", "revenu", "revenue", "revenus", "revenues", "devenu", "devenue", "devenus", "devenues", "tombé", "tombée", "tombés", "tombées", "monté", "montée", "montés", "montées", "descendu", "descendue", "descendus", "descendues", "retourné", "retournée", "retournés", "retournées", "passé", "passée", "passés", "passées", "né", "née", "nés", "nées", "mort", "morte", "morts", "mortes"]
+time = ["an", "ans", "année", "années", "mois", "semaine", "semaines", "jour", "jours", "heure", "heures", "minute", "minutes", "seconde", "secondes", "siècle", "siècles", "temps", "moment", "instant"]
+
+## Negation: ne and its second half
+
+[[pattern]]
+headword = "ne … pas"
+pattern = ["$ne …!$neg pas", "$ne …!$neg point"]
+glosses = ["not: I don't know (je ne sais pas)"]
+
+[[pattern]]
+headword = "ne … pas encore"
+pattern = ["$ne …!$neg pas encore", "$ne …!$neg pas … encore"]
+glosses = ["not yet: he hasn't arrived yet (il n'est pas encore arrivé)"]
+
+[[pattern]]
+headword = "ne … plus"
+pattern = ["$ne …!$neg plus"]
+glosses = ["not anymore, no longer: he no longer smokes (il ne fume plus)", "with de or en, no more, none left: there's no more bread (il n'y a plus de pain)"]
+
+[[pattern]]
+headword = "ne … plus que"
+pattern = ["$ne …!$neg plus $que ($only)"]
+glosses = ["only … left, nothing but: there are only two left (il n'en reste plus que deux)"]
+
+[[pattern]]
+headword = "n'avoir plus qu'à + verb"
+pattern = ["$ne avoir* plus $que à [VERB:Inf]"]
+glosses = ["only have to, all that's left is to: all we have to do now is wait (nous n'avons plus qu'à attendre)"]
+
+[[pattern]]
+headword = "n'avoir qu'à + verb"
+pattern = ["$ne avoir* $que à [VERB:Inf]"]
+glosses = ["just have to, only need to: you just have to ask (tu n'as qu'à demander)"]
+
+[[pattern]]
+headword = "ne … jamais"
+pattern = ["$ne …!$neg jamais", "jamais $ne"]
+glosses = ["never: she never drinks coffee (elle ne boit jamais de café)"]
+
+[[pattern]]
+headword = "ne … rien"
+pattern = ["$ne …!$neg rien", "rien $ne"]
+glosses = ["nothing, not anything: I see nothing (je ne vois rien), nothing works (rien ne marche)"]
+
+[[pattern]]
+headword = "ne … personne"
+pattern = ["$ne …!$neg personne", "personne $ne"]
+glosses = ["nobody, not anyone: I know nobody here (je ne connais personne ici), nobody answers (personne ne répond)"]
+
+[[pattern]]
+headword = "ne … aucun"
+pattern = ["$ne …!$neg aucun|aucune", "aucun|aucune … $ne"]
+glosses = ["no, not any, not one: I have no idea (je n'ai aucune idée)"]
+
+[[pattern]]
+headword = "ne … nulle part"
+pattern = ["$ne …!$neg nulle part"]
+glosses = ["nowhere, not anywhere: I'm not going anywhere (je ne vais nulle part)"]
+
+[[pattern]]
+headword = "ne … que"
+pattern = ["$ne …!$neg $que ($only)"]
+glosses = ["only: he only has one brother (il n'a qu'un frère)"]
+
+[[pattern]]
+headword = "ne … guère"
+pattern = ["$ne …!$neg guère"]
+glosses = ["hardly, not much: it hardly matters (cela n'a guère d'importance)"]
+
+[[pattern]]
+headword = "ne … ni … ni"
+pattern = ["$ne …!pas|plus|jamais ni … ni", "ni … ni … $ne"]
+glosses = ["neither … nor: he speaks neither French nor English (il ne parle ni français ni anglais)"]
+
+[[pattern]]
+headword = "ni … ni"
+pattern = ["ni … ni"]
+glosses = ["neither … nor: neither hot nor cold (ni chaud ni froid)"]
+
+[[pattern]]
+headword = "ne pas + verb"
+pattern = ["$ne pas|plus|jamais|rien [VERB:Inf|AUX:Inf]"]
+glosses = ["not to do, in front of the verb in one piece: try not to fall (essaie de ne pas tomber)"]
+
+## What is about to happen, has just happened, is going on
+
+[[pattern]]
+headword = "aller + verb"
+pattern = ["aller* [VERB:Inf|AUX:Inf]"]
+glosses = ["going to, about to: it's going to rain (il va pleuvoir)", "go and: go and see (va voir)"]
+
+[[pattern]]
+headword = "venir de + verb"
+pattern = ["venir* de|d' [VERB:Inf|AUX:Inf]"]
+glosses = ["have just done: he has just left (il vient de partir)"]
+
+[[pattern]]
+headword = "être en train de + verb"
+pattern = ["être* … en train de|d' [VERB:Inf|AUX:Inf]", "en train de|d' [VERB:Inf|AUX:Inf]"]
+glosses = ["be doing it right now: she is reading (elle est en train de lire)"]
+
+[[pattern]]
+headword = "être sur le point de + verb"
+pattern = ["être* sur le point de|d' [VERB:Inf|AUX:Inf]"]
+glosses = ["be about to: the train is about to leave (le train est sur le point de partir)"]
+
+[[pattern]]
+headword = "se mettre à + verb"
+pattern = ["$se mettre* à [VERB:Inf|AUX:Inf]", "$se être* mis|mise|mises à [VERB:Inf|AUX:Inf]"]
+glosses = ["start doing, suddenly: it started to rain (il s'est mis à pleuvoir)"]
+
+[[pattern]]
+headword = "finir par + verb"
+pattern = ["finir* par [VERB:Inf|AUX:Inf]"]
+glosses = ["end up doing, in the end: he ended up accepting (il a fini par accepter)"]
+
+[[pattern]]
+headword = "servir à + verb"
+pattern = ["servir* à [VERB:Inf|AUX:Inf]", "servir* (ADV) à [VERB:Inf|AUX:Inf]"]
+glosses = ["be for doing something, what it is used for: this is for cutting bread (ça sert à couper le pain)"]
+
+[[pattern]]
+headword = "ne servir à rien"
+pattern = ["servir* à rien", "servir* (ADV) à rien"]
+glosses = ["be no use: it's no use waiting (ça ne sert à rien d'attendre)"]
+
+[[pattern]]
+headword = "faillir + verb"
+pattern = ["faillir* [VERB:Inf|AUX:Inf]"]
+glosses = ["almost do: I almost fell (j'ai failli tomber)"]
+
+[[pattern]]
+headword = "avoir beau + verb"
+pattern = ["avoir* beau [VERB:Inf|AUX:Inf]"]
+glosses = ["do it in vain, however much one does it: try as he may, he can't sleep (il a beau essayer, il ne dort pas)"]
+
+[[pattern]]
+headword = "avoir + past participle"
+pattern = ["avoir* [VERB:Part|AUX:Part]"]
+glosses = ["makes the past: he ate, he has eaten (il a mangé); with avait, had done: he had eaten (il avait mangé)"]
+
+[[pattern]]
+headword = "être + past participle"
+pattern = ["être* [$move]", "($se) être* [VERB:Part]"]
+glosses = ["makes the past of verbs of moving, and of verbs with se: she came (elle est venue), he got up (il s'est levé)"]
+
+[[pattern]]
+headword = "être + participle, passive"
+pattern = ["être* [VERB:Part]"]
+glosses = ["is done, by someone or something: it is sold everywhere (c'est vendu partout)"]
+
+[[pattern]]
+headword = "être à + verb"
+pattern = ["(ce|c'|NOUN|cela|ça) être* à [VERB:Inf]"]
+glosses = ["has to be done, is there to be: it has to be redone (c'est à refaire)"]
+
+## Having to, being able to, making someone do
+
+[[pattern]]
+headword = "il faut + verb"
+pattern = ["$il falloir* [VERB:Inf|AUX:Inf]", "$il falloir* (le|la|les|l'|pas|plus|jamais) [VERB:Inf|AUX:Inf]"]
+glosses = ["one must, you have to, we have to: we have to leave (il faut partir)"]
+
+[[pattern]]
+headword = "il faut"
+pattern = ["$il falloir*"]
+glosses = ["it takes, you need: it takes time (il faut du temps)"]
+
+[[pattern]]
+headword = "il faut que"
+pattern = ["$il falloir* $que", "$il falloir* (ADV) $que"]
+glosses = ["have to, it's necessary that; who has to comes after que: I have to go (il faut que je parte)"]
+
+[[pattern]]
+headword = "il me faut"
+pattern = ["$il me|m'|te|t'|lui|nous|vous|leur falloir*", "$il me|m'|te|t'|lui|nous|vous|leur en falloir*"]
+glosses = ["I need: he needs a coat (il lui faut un manteau); me, te, lui … say who needs it"]
+
+[[pattern]]
+headword = "il vaut mieux"
+pattern = ["$il valoir* mieux", "mieux valoir*"]
+glosses = ["it's better to: it's better to wait (il vaut mieux attendre)"]
+
+[[pattern]]
+headword = "il s'agit de"
+pattern = ["$il se|s' agir* $de"]
+glosses = ["it's about, it's a matter of: it's about money (il s'agit d'argent)"]
+
+[[pattern]]
+headword = "il suffit de"
+pattern = ["$il suffire* $de", "$il suffire* $que"]
+glosses = ["all you need is, it's enough to: you just have to ask (il suffit de demander)"]
+
+[[pattern]]
+headword = "il reste"
+pattern = ["$il rester* (DET|NUM|ADV|ADP)", "$il me|m'|te|t'|lui|nous|vous|leur rester* (DET|NUM|ADV|ADP)", "$il en rester*"]
+glosses = ["there is … left: there's some bread left (il reste du pain), there's some left (il en reste)"]
+
+[[pattern]]
+headword = "il ne reste plus"
+pattern = ["$il $ne …!$neg rester* plus|pas"]
+glosses = ["there is no … left: there's no bread left (il ne reste plus de pain), there's none left (il n'en reste plus)"]
+
+[[pattern]]
+headword = "il ne reste plus que"
+pattern = ["$il $ne …!$neg rester* plus $que", "$il $ne …!$neg rester* $que"]
+glosses = ["there is only … left: there's only one left (il n'en reste plus qu'un)"]
+
+[[pattern]]
+headword = "il manque"
+pattern = ["$il manquer*", "$il … manquer*"]
+glosses = ["… is missing: a page is missing (il manque une page); with me, te, lui: I'm short of (il me manque)"]
+
+[[pattern]]
+headword = "avoir à + verb"
+pattern = ["avoir* à [VERB:Inf|AUX:Inf]"]
+glosses = ["have to: I have to work (j'ai à travailler)"]
+
+[[pattern]]
+headword = "être censé + verb"
+pattern = ["être* censé|censée|censés|censées [VERB:Inf|AUX:Inf]"]
+glosses = ["be supposed to: I'm supposed to work (je suis censé travailler)"]
+
+[[pattern]]
+headword = "y arriver"
+pattern = ["y arriver*"]
+glosses = ["manage to do it: I can't do it (je n'y arrive pas)"]
+
+[[pattern]]
+headword = "faire + verb"
+pattern = ["faire* [VERB:Inf]"]
+glosses = ["make or have someone do it, get it done: she makes me laugh (elle me fait rire), I'm having the car repaired (je fais réparer la voiture)"]
+
+[[pattern]]
+headword = "laisser + verb"
+pattern = ["laisser* [VERB:Inf]"]
+glosses = ["let: let me sleep (laisse-moi dormir)"]
+
+[[pattern]]
+headword = "savoir + verb"
+pattern = ["savoir* [VERB:Inf]"]
+glosses = ["know how to, can: she can swim (elle sait nager)"]
+
+[[pattern]]
+headword = "s'en aller"
+pattern = ["$se en aller*", "aller* $se|toi en"]
+glosses = ["leave, go away: I'm leaving (je m'en vais)"]
+
+## Saying how, before, after, while
+
+[[pattern]]
+headword = "en + -ant"
+pattern = ["en [VERB:Part]"]
+glosses = ["while doing, by doing: he sings while walking (il chante en marchant)"]
+
+[[pattern]]
+headword = "avant de + verb"
+pattern = ["avant de|d' [VERB:Inf|AUX:Inf]"]
+glosses = ["before doing: before leaving (avant de partir)"]
+
+[[pattern]]
+headword = "après avoir + past participle"
+pattern = ["après avoir|être [VERB:Part]", "après $se être [VERB:Part]"]
+glosses = ["after doing: after eating (après avoir mangé)"]
+
+[[pattern]]
+headword = "sans + verb"
+pattern = ["sans [VERB:Inf|AUX:Inf]"]
+glosses = ["without doing: without speaking (sans parler)"]
+
+[[pattern]]
+headword = "pour + verb"
+pattern = ["pour [VERB:Inf|AUX:Inf]"]
+glosses = ["to, in order to: to eat (pour manger)"]
+
+[[pattern]]
+headword = "au lieu de + verb"
+pattern = ["au lieu de|d' [VERB:Inf|AUX:Inf]"]
+glosses = ["instead of doing: instead of sleeping (au lieu de dormir)"]
+
+[[pattern]]
+headword = "à force de + verb"
+pattern = ["à force de|d' [VERB:Inf|AUX:Inf]"]
+glosses = ["by doing it again and again: by repeating (à force de répéter)"]
+
+[[pattern]]
+headword = "tous les + time"
+pattern = ["tous|toutes les ($time)"]
+glosses = ["every: every day (tous les jours), every hour (toutes les heures)"]
+
+[[pattern]]
+headword = "à peine … que"
+pattern = ["à peine … $que"]
+glosses = ["no sooner … than, hardly … when: he had hardly left when it rained (à peine était-il parti qu'il a plu)"]
+
+[[pattern]]
+headword = "il y a + time"
+pattern = ["$il y a (NUM|DET|quelques|plusieurs|longtemps|un|une|ADV) ($time)", "$il y a longtemps"]
+glosses = ["ago: two years ago (il y a deux ans)"]
+
+[[pattern]]
+headword = "il y a … que"
+pattern = ["$il y a … ($time|longtemps) $que", "ça|cela faire* … ($time|longtemps) $que"]
+glosses = ["for, since then: I've been waiting for an hour (ça fait une heure que j'attends)"]
+
+## Comparing
+
+[[pattern]]
+headword = "plus … que"
+pattern = ["plus (ADJ|ADV) $que", "plus de|d' (NOUN) $que"]
+glosses = ["more … than, -er than: bigger than me (plus grand que moi)"]
+
+[[pattern]]
+headword = "moins … que"
+pattern = ["moins (ADJ|ADV) $que", "moins de|d' (NOUN) $que"]
+glosses = ["less … than, not as … as: less expensive than (moins cher que)"]
+
+[[pattern]]
+headword = "aussi … que"
+pattern = ["aussi (ADJ|ADV) $que"]
+glosses = ["as … as: as big as you (aussi grand que toi)"]
+
+[[pattern]]
+headword = "autant … que"
+pattern = ["autant … $que"]
+glosses = ["as much as, as many as: as much as you (autant que toi)"]
+
+[[pattern]]
+headword = "d'autant plus que"
+pattern = ["d' autant plus|moins … $que"]
+glosses = ["all the more because; with moins, all the less: all the more useful because it's free (d'autant plus utile que c'est gratuit)"]
+
+[[pattern]]
+headword = "le plus + adjective"
+pattern = ["le|la|les plus (ADJ|ADV)", "le|la|les moins (ADJ|ADV)"]
+glosses = ["the most, the -est; with moins, the least: the biggest (le plus grand)"]
+
+[[pattern]]
+headword = "de plus en plus"
+pattern = ["de plus en plus", "de moins en moins"]
+glosses = ["more and more; with moins, less and less: bigger and bigger (de plus en plus grand)"]
+
+[[pattern]]
+headword = "plus … plus"
+pattern = ["plus (il|elle|on|je|tu|j'|nous|vous|ils|elles|DET) …!$que plus (PRON)"]
+glosses = ["the more … the more: the more I read, the more I learn (plus je lis, plus j'apprends)"]
+
+[[pattern]]
+headword = "si … que"
+pattern = ["si (ADJ|ADV) $que", "tellement … $que", "(VERB|AUX|PRON|il|elle) tant … $que"]
+glosses = ["so … that: so tired that he fell asleep (si fatigué qu'il s'est endormi)"]
+
+[[pattern]]
+headword = "trop … pour"
+pattern = ["trop … pour [VERB:Inf]"]
+glosses = ["too … to: too tired to go out (trop fatigué pour sortir)"]
+
+[[pattern]]
+headword = "assez … pour"
+pattern = ["assez … pour [VERB:Inf]"]
+glosses = ["enough to: old enough to drive (assez grand pour conduire)"]
+
+## Pointing at what matters, asking
+
+[[pattern]]
+headword = "c'est … qui"
+pattern = ["ce|c' être* …!$que|pour|parce qui (VERB|AUX|PRON|ADV)"]
+glosses = ["stresses who or what: it's him who said it, HE said it (c'est lui qui l'a dit)"]
+
+[[pattern]]
+headword = "c'est ce que"
+pattern = ["ce|c' être* ce $que|qui|dont"]
+glosses = ["that's what: that's what I want (c'est ce que je veux)"]
+
+[[pattern]]
+headword = "c'est que"
+pattern = ["ce|c' être* $que"]
+glosses = ["it's that, the thing is: the problem is that it's raining (le problème, c'est qu'il pleut)"]
+
+[[pattern]]
+headword = "c'est … que"
+pattern = ["ce|c' être* …!qui|pour|parce|si|plus|moins|aussi|un|une|des|quelque|dire $que"]
+glosses = ["stresses what stands between: it's here that I live (c'est ici que j'habite)"]
+
+[[pattern]]
+headword = "ce qui"
+pattern = ["ce qui"]
+glosses = ["what, the thing that: what matters (ce qui compte)"]
+
+[[pattern]]
+headword = "ce que"
+pattern = ["ce $que"]
+glosses = ["what, the thing that: do what you want (fais ce que tu veux)"]
+
+[[pattern]]
+headword = "ce dont"
+pattern = ["ce dont"]
+glosses = ["what … of, about or with: what I need (ce dont j'ai besoin)"]
+
+[[pattern]]
+headword = "qu'est-ce que"
+pattern = ["$que est ce $que"]
+glosses = ["what …?: what are you doing? (qu'est-ce que tu fais ?)"]
+
+[[pattern]]
+headword = "qu'est-ce qui"
+pattern = ["$que est ce qui"]
+glosses = ["what …?, when it does something: what is happening? (qu'est-ce qui se passe ?)"]
+
+[[pattern]]
+headword = "est-ce que"
+pattern = ["est ce $que"]
+glosses = ["makes a question, nothing in English: are you coming? (est-ce que tu viens ?)"]
+
+[[pattern]]
+headword = "quelque chose de + adjective"
+pattern = ["quelque chose de|d' (ADJ|VERB:Part|mieux|bien)", "quelqu'un de|d' (ADJ|VERB:Part|bien)", "rien de|d' (ADJ|VERB:Part|mieux|bien)"]
+glosses = ["something, someone or nothing …, de isn't translated: something good (quelque chose de bon)"]
+
+[[pattern]]
+headword = "non seulement … mais"
+pattern = ["non seulement … mais"]
+glosses = ["not only … but: not only beautiful but useful (non seulement beau mais utile)"]
+
+[[pattern]]
+headword = "soit … soit"
+pattern = ["soit … soit"]
+glosses = ["either … or: either today or tomorrow (soit aujourd'hui, soit demain)"]

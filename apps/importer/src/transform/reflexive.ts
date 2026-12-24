@@ -20,8 +20,11 @@ import type { Line } from "./types.ts";
 
 const VALENCY = /\b(?:transitive|intransitive|ambitransitive|ditransitive)\b/u;
 
-/** A label item that makes a sense reflexive without naming its particle. */
-const BARE_REFLEXIVE = /^(?:(?:dative|accusative) )?reflexive$/u;
+/** ... that takes an object. */
+const TAKES_OBJECT = /\b(?:transitive|ambitransitive|ditransitive)\b/u;
+
+/** A label item that makes a sense reflexive without naming its particle: Spanish and French pages say `pronominal` as often (`llamarse`, `sentarse`). */
+const BARE_REFLEXIVE = /^(?:(?:dative|accusative) )?(?:reflexive|pronominal)$/u;
 
 /**
  * The particle of a sense Wiktionary labels "(reflexive with się, ...)":
@@ -80,7 +83,7 @@ const PLAIN = Symbol("plain");
 /**
  * What a gloss's label says: the particle of a reflexive sense, `PLAIN` for
  * a valency ("(transitive, reflexive with się) to guard": the plain verb
- * means it too), or undefined for a label saying neither, or none.
+ * means it too; but `reflexiveIntransitive`), or undefined for a label saying neither, or none.
  */
 const labelParticle = (
   rules: LanguageRules,
@@ -89,7 +92,14 @@ const labelParticle = (
 ): string | typeof PLAIN | undefined => {
   const label = /^\(([^)]*)\)/u.exec(gloss)?.[1];
   if (label === undefined) return undefined;
-  if (VALENCY.test(label)) return PLAIN;
+  const intransitive =
+    rules.reflexiveIntransitive === true && !TAKES_OBJECT.test(label);
+  if (
+    VALENCY.test(label) &&
+    !(intransitive && /\b(?:reflexive|pronominal)\b/u.test(label))
+  ) {
+    return PLAIN;
+  }
   const named = /(?:^|,\s*)reflexive with (\p{L}+)(?:,|$)/u.exec(label)?.[1];
   // Of another word, "reflexive" says what it goes with (German `bei`
   // "(formal, reflexive) with, on"), not that it is a reflexive verb.

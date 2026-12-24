@@ -1,5 +1,6 @@
 import {
   CONSTRUCTION_LABEL,
+  NEGATIVE_LABEL,
   CONSTRUCTION_SOURCE_POS,
 } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
@@ -12,6 +13,7 @@ import {
 import {
   explainFormLabel,
   explainLabel,
+  joinedLabels,
   readLabels,
   type LabelExplanation,
 } from "@dict/core/labels";
@@ -87,12 +89,16 @@ export const pairLabels = (
       .get() !== null
   ) {
     shown.add(CONSTRUCTION_LABEL);
+    if (language.context.constructionNegation.length > 0) {
+      shown.add(NEGATIVE_LABEL);
+    }
   }
   const forms = formLabelsOf(db, language);
+  const joined = joinedLabels(language);
   return Object.fromEntries(
     [...shown, ...forms].sort().flatMap((label) => {
       const explanation = forms.has(label)
-        ? explainFormLabel(explanations, label)
+        ? explainFormLabel(explanations, label, joined)
         : explainLabel(explanations, label);
       return explanation === undefined ? [] : [[label, explanation]];
     }),

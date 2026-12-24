@@ -107,6 +107,8 @@ export type LanguageRules = {
   readonly ownEntryForms?: ReadonlyArray<string>;
   /** Words that may make up a gloss opening that only names another word's form (`Yang-vowel form of -어서`): see `languagePointerTarget`. */
   readonly pointerWords?: ReadonlyArray<string>;
+  /** Glosses that only name the word a form is made of (`compound of the infinitive usare with lo`): see `formGloss`. */
+  readonly formGlosses?: Language["import"]["formGlosses"];
   /** Form tags that mark the headword's reading (Korean `romanization`), where it has no ruby. */
   readonly readingTags?: ReadonlyArray<string>;
   /** Reflexive verbs spelled with a suffix from the verb's table (`sākt` -> `sākties`, `sākās`): see `suffixReflexive`. */
@@ -126,6 +128,8 @@ export type LanguageRules = {
   readonly reflexive?: "before" | "after" | "suffix";
   /** The particle of a sense labelled only `reflexive` (French `se`). */
   readonly reflexiveParticle?: string;
+  /** `reflexive, intransitive` says the reflexive alone (`quedarse`). */
+  readonly reflexiveIntransitive?: boolean;
   /** Forms of a reflexive spelled from its verb's table (`me lève`): see `reflexiveTableForms`. */
   readonly reflexiveForms?: Language["import"]["reflexiveForms"];
   /** Without a table, the headword line's cases and numbers are forms (`structures` for `structure`). */

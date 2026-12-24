@@ -44,6 +44,58 @@
       },
       "description": "Words written onto the end of another with an apostrophe (English `'s`, `'ll`: `the dog's tail`, `John'll come`), which segmenters keep with it as one word. A word that ends in one, with no entry of its own but a noun's or a name's (`dog's`, short for a vulgar phrase), is split when both parts have entries: the word's come first, then the enclitic's, then the whole's own, with a segment for each part. Other words with an entry of their own stay whole (`it's`, `let's`)."
     },
+    "attachedPronouns": {
+      "type": "object",
+      "properties": {
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The pronouns, as written onto the verb (Spanish `me`, `lo`; Italian `mi`, `me`, `glie`)."
+        },
+        "hostLabels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The labels (`formGrammar.tagged`) of the verb forms that take one: a command, a gerund. The infinitive always does. A form with any other label carries none (`hablase` is a past, not `habla` + `se`)."
+        },
+        "reflexive": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "The pronouns that may be the verb's own, of its subject, each with the labels of the forms where it is nothing else (`*` for all): Spanish `{ se = [\"*\"], te = [\"command\"], me = [] }`. The reflexive verb comes first in those (`quédate` is `quedarse`), last where the pronoun may be another's (`verme`), and not at all in other commands (`dime`). Labels that say who (`who: I`) are of the verb before it in the sentence: the reflexive comes first where it is done by the same person (`voy a sentarme`)."
+        },
+        "restored": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "maxItems": 2,
+            "minItems": 2
+          },
+          "description": "How the verb form ends on its own, as [ending before the pronoun, whole ending]: Italian `[\"r\", \"re\"]` (`usarlo`, `usare`). An acute accent the pronoun brought (`dándole`) is dropped by itself."
+        }
+      },
+      "required": [
+        "words",
+        "hostLabels"
+      ],
+      "additionalProperties": false,
+      "description": "Object pronouns written onto the end of a verb (Spanish `verlo`, `dámelo`; Italian `usarlo`, `dimmi`). Such a word, with no other entry of its own, is split: the verb's entries first, then each pronoun's, with a segment for each part."
+    },
     "negationPrefix": {
       "type": "string",
       "description": "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's."
@@ -397,6 +449,10 @@
         "reflexiveParticle": {
           "type": "string",
           "description": "The particle a sense labelled only `reflexive` (or `dative reflexive`) takes, where Wiktionary doesn't name it: French `se`, German `sich`. Without it such senses stay with the verb."
+        },
+        "reflexiveIntransitive": {
+          "type": "boolean",
+          "description": "A sense labelled `reflexive, intransitive` is the reflexive's alone, which takes no object (Spanish `(reflexive, intransitive) to stay` on `quedar`: `quedarse`). Without it, naming a valency leaves the sense with the verb."
         },
         "reflexiveForms": {
           "type": "object",
@@ -855,6 +911,27 @@
             "type": "string"
           },
           "description": "Words that may make up the opening of a gloss that only names another word's form, before \"of\" and the linked word: `Yang-vowel form of -어서 (-eoseo)`, `topic-marked form of 나 (na)`, `Post-vowel and post-liquid allomorphic form of -으면`, `UK and Canada standard spelling of center`. Every word of the opening must be one of these, compared in lower case. wiktextract reads no `form-of` link there, so without this the reader gets the form's name and not its meaning: the sense becomes a link to the word, as a `form-of` sense is."
+        },
+        "formGlosses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "gloss": {
+                "type": "string",
+                "description": "A regular expression the whole gloss must fit; its first group is the word the sense links to, needed only where wiktextract reads no `form-of` link."
+              },
+              "label": {
+                "type": "string",
+                "description": "The label the form gets, one of `formGrammar.tagged`'s (`command`)."
+              }
+            },
+            "required": [
+              "gloss"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Glosses that say how a form is made of another word: Italian `compound of the infinitive usare with lo` on `usarlo`, in which wiktextract reads no `form-of` link. The sense becomes a link to the word, as a `form-of` sense is, and the form gets the label where the word's table gives it none. The first that fits applies."
         },
         "readingTags": {
           "type": "array",
@@ -1362,6 +1439,50 @@
             "type": "string"
           },
           "description": "Endings of past participles (French `é`, `i`, `it`). After a word that can be an auxiliary (it has an `AUX` entry), with at most two adverbs between, a word shaped like a past participle of a verb it is a form of shows that verb before its first noun entry, passing no adjective or adverb (`elle est partie`: `partir` before `partie` \"part\"). Shaped like one: the word, with one of `import.participleDeclension.endings` or nothing taken off, ends in one of these and is itself a form of that verb, so `j'ai envie` keeps the noun (`envi` is no form of `envier`). These hints apply with `context` only, to the word's own entries: a participle after an auxiliary first, then a verb after `verbAfter` or before `verbBeforeJoined`, then `noVerbAfter`."
+        },
+        "partOfSpeech": {
+          "type": "boolean",
+          "description": "The language has a tagger (`partOfSpeech.model` next to this file, from `bun run train:tagger`), which reads the clicked word's part of speech from its sentence: the word's entries of that part of speech come first (`une belle maison` opens on `beau`, not `la belle`), after the hints above."
+        },
+        "perfectAuxiliary": {
+          "type": "string",
+          "description": "With `partOfSpeech`: the auxiliary of the perfect (French `avoir`). A participle after a form of it is the verb (`j'ai travaillé`); elsewhere an adjective the word also is stays first (`la porte est ouverte`: \"open\")."
+        },
+        "constructionNegation": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Negations that stand right before a construction card's verb: the card covers one too and is labelled `negative` (`no voy a comer`: `ir a + verb`). Not French `ne`, which has cards of its own (`ne … que`)."
+        },
+        "openingVerb": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "description": "The label of a form by the speaker (`who: I`), from `formGrammar.tagged`."
+            },
+            "notBefore": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Words that keep it a noun: the preposition of what a thing is of (`Juego de mesa`)."
+            }
+          },
+          "required": [
+            "label",
+            "notBefore"
+          ],
+          "additionalProperties": false,
+          "description": "With `partOfSpeech`, in a language that leaves the subject unsaid: a sentence may open with its verb, which the tagger, learned from newspapers, often takes for a noun (`Trabajo en casa`, `Gioco a calcio`). A clause with no other verb that opens with a word that can be either, before an article or a pronoun, or in the speaker's form before a preposition or an adverb, opens on the verb."
+        },
+        "phrasesAfterWord": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Phrase entries shown after the word's own entries, because their words mostly mean what they say (`le chercher` \"to have it coming\": `elle le cherche`): a lemma, or an opening with a final space (`le `), which stands for every verb phrase that starts with it."
         },
         "abbreviationLeads": {
           "type": "array",
@@ -2359,6 +2480,32 @@
                   "type": "string"
                 },
                 "description": "Tags whose rows are left out, as if the table had no such row: Russian `participle`, as `сде́ланный` is a past participle, not the past (`сде́лал`)."
+              },
+              "rather": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Tags (or several, as in `tags`) whose rows count only for a form with no other row: Italian `subjunctive`, as `parli` is \"you speak\" first."
+              },
+              "joined": {
+                "type": "boolean",
+                "description": "A form's labels are one, joined by `/` in the order of `tags`: Spanish `hablaba` is `who: I/he/she`. Its parts are explained each (`[\"form:I\"]`)."
+              },
+              "prefix": {
+                "type": "string",
+                "description": "Written before the labels (`who: `, for `who: we`)."
+              },
+              "partly": {
+                "type": "string",
+                "description": "A form with rows that have none of the tags still gets the label, after this: Spanish `manda`, \"he sends\" and \"send!\", is `or command`. Without it, it gets none."
+              },
+              "onCards": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The labels (of `tags`) that a construction card shows too when its verb has only them (`voy a viajar`: `who: I`). Not \"he\" or \"they\", which its verb is in where nobody does it (`c'è`, \"there is\")."
               }
             },
             "required": [
@@ -2367,7 +2514,7 @@
             ],
             "additionalProperties": false
           },
-          "description": "Labels with no case on a part of speech's table forms, from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets them only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none."
+          "description": "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none."
         }
       },
       "required": [

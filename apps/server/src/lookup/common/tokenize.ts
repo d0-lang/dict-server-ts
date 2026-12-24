@@ -40,7 +40,7 @@ const INNER_PERIOD = /(?<=\p{L})\.(?=\p{L})/u;
 
 const segmenters = new Map<string, Intl.Segmenter>();
 
-const segmenterFor = (locale: string): Intl.Segmenter => {
+export const segmenterFor = (locale: string): Intl.Segmenter => {
   let segmenter = segmenters.get(locale);
   if (segmenter === undefined) {
     segmenter = new Intl.Segmenter(locale, { granularity: "word" });
@@ -259,6 +259,12 @@ export const endsClause = (
 export type ContextHit = {
   readonly id: number;
   readonly tokens: ReadonlyArray<number>;
+  /** What it covers when that is less than its words (`n'` of `n'a`), as offsets in the context. */
+  readonly spans?: ReadonlyArray<readonly [start: number, end: number]>;
+  /** The words a construction is made of (`ne`, `plus`), without the verb it takes; set on a `pattern` card. */
+  readonly construction?: ReadonlySet<number>;
+  /** What the construction's own verb says of who does it (`voy a`: `=who: I`). */
+  readonly grammar?: string;
   /** Shown after the word's own entries, not before (an impersonal `se dice`). */
   readonly after?: boolean;
   /** A reflexive's form opening with `context.impersonal.pronoun` (`se vende`): its plain verb gets the rule's label. */
@@ -274,23 +280,25 @@ export const uniqueHits = (
 };
 
 /**
- * The protocol's `match`: the covered words as runs of `context` as sent,
- * a run being words next to each other with what stands between them
- * (`ухо востро`, `кого-нибудь`), in order.
+ * The protocol's `match`: what is covered as runs of `context` as sent, a run
+ * being words next to each other with what stands between them (`ухо
+ * востро`, `кого-нибудь`), in order. `spans` are the covered words' offsets.
  */
 export const matchStrings = (
   context: string,
-  tokens: ReadonlyArray<Token>,
-  covered: ReadonlyArray<number>,
+  spans: ReadonlyArray<readonly [start: number, end: number]>,
 ): ReadonlyArray<string> => {
-  const sorted = [...new Set(covered)].sort((a, b) => a - b);
   const runs: Array<[number, number]> = [];
-  for (const i of sorted) {
+  for (const [start, end] of [...spans].sort((a, b) => a[0] - b[0])) {
     const last = runs.at(-1);
-    if (last !== undefined && last[1] === i - 1) last[1] = i;
-    else runs.push([i, i]);
+    if (
+      last !== undefined &&
+      !/[\p{L}\p{N}]/u.test(context.slice(last[1], start))
+    ) {
+      last[1] = Math.max(last[1], end);
+    } else {
+      runs.push([start, end]);
+    }
   }
-  return runs.map(([from, to]) =>
-    context.slice(tokens[from]!.start, tokens[to]!.end),
-  );
+  return runs.map(([start, end]) => context.slice(start, end));
 };

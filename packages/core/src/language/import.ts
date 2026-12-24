@@ -92,6 +92,13 @@ export const Import = doc(
         "The particle a sense labelled only `reflexive` (or `dative reflexive`) takes, where Wiktionary doesn't name it: French `se`, German `sich`. Without it such senses stay with the verb.",
       ),
     ),
+    reflexiveIntransitive: orDefault(
+      doc(
+        Schema.Boolean,
+        "A sense labelled `reflexive, intransitive` is the reflexive's alone, which takes no object (Spanish `(reflexive, intransitive) to stay` on `quedar`: `quedarse`). Without it, naming a valency leaves the sense with the verb.",
+      ),
+      false,
+    ),
     reflexiveForms: Schema.optionalKey(
       doc(
         Schema.Struct({
@@ -393,6 +400,26 @@ export const Import = doc(
       doc(
         strings,
         "Words that may make up the opening of a gloss that only names another word's form, before \"of\" and the linked word: `Yang-vowel form of -어서 (-eoseo)`, `topic-marked form of 나 (na)`, `Post-vowel and post-liquid allomorphic form of -으면`, `UK and Canada standard spelling of center`. Every word of the opening must be one of these, compared in lower case. wiktextract reads no `form-of` link there, so without this the reader gets the form's name and not its meaning: the sense becomes a link to the word, as a `form-of` sense is.",
+      ),
+      [],
+    ),
+    formGlosses: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            gloss: doc(
+              Schema.String,
+              "A regular expression the whole gloss must fit; its first group is the word the sense links to, needed only where wiktextract reads no `form-of` link.",
+            ),
+            label: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The label the form gets, one of `formGrammar.tagged`'s (`command`).",
+              ),
+            ),
+          }),
+        ),
+        "Glosses that say how a form is made of another word: Italian `compound of the infinitive usare with lo` on `usarlo`, in which wiktextract reads no `form-of` link. The sense becomes a link to the word, as a `form-of` sense is, and the form gets the label where the word's table gives it none. The first that fits applies.",
       ),
       [],
     ),
