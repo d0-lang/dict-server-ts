@@ -98,12 +98,18 @@ A new script needs its own cipher in `mask.ts` before anything else, and names a
 Nothing above replaces it: the first test, 13 lines long, found wrong first lines that the judges had passed.
 
 ```sh
-bun eval/reader-page.ts --lines lines.json --log answers.jsonl     # †
+bun eval/reader-page.ts --lines lines.json --log answers.jsonl                        # † with the extension
+bun eval/reader-page.ts --lines lines.json --log answers.jsonl --latin                # † reads the script, slowly
+bun eval/reader-page.ts --lines lines.json --log answers.jsonl --popovers <url>       # † can't read the script
 ```
 
+- The best reader knows the script and none of the language: they test the real extension and can't guess. Ask who reads what before you settle for less.
+- For someone who can't read the script, `--popovers` is a mock: the sentence in Latin letters, with popovers of its own that show what the extension would, in Latin letters too. It tests what the popovers say, not the extension. The letters must not say more than the script: Arabic keeps its missing vowels. A Japanese sentence needs its words and readings written into `lines.json`. Compare it only with another round in the mock.
+- Run the lines once on **old**, before the round, and new lines of the same kind on **new**: a reader remembers the first ones.
+
 - 10 lines at most, each understandable alone, 5–8 words, one new thing in each. A story turns one lost line into a lost rest.
-- The reader's level is A0–A2. Someone fluent can check the lines, not test them.
-- Before they start, click one word yourself: the extension on this server, sentences sent, labels fresh (it fetches them at browser start or once a day).
+- The reader's level is zero to A2. Someone fluent can check the lines, not test them.
+- Before they start, click one word yourself: the extension on this server, sentences sent, labels fresh (it fetches them at browser start or once a day). The mock needs none of that.
 - Read what they wrote about each word, not only right or wrong, and answer every note. A right answer can sit on a bad popover.
 - No reader? Say so in the profile and the PR. For Arabic nobody has read the lines.
 
