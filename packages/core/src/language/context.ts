@@ -260,6 +260,59 @@ export const Context = doc(
       ),
       [],
     ),
+    nextWord: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            words: doc(
+              strings,
+              "The clicked words the rule is for, as the text spells them.",
+            ),
+            opens: doc(
+              Schema.String,
+              "The entry (its headword) that comes first when the rule holds.",
+            ),
+            next: Schema.optionalKey(
+              doc(
+                Schema.Literals(["verb", "onlyVerb", "notVerb"]),
+                "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`).",
+              ),
+            ),
+            begins: orDefault(
+              doc(
+                strings,
+                "With `next`: the next word starts with one of these.",
+              ),
+              [],
+            ),
+            nextWords: orDefault(
+              doc(strings, "Next words that make the rule hold by themselves."),
+              [],
+            ),
+            skipping: orDefault(
+              doc(
+                strings,
+                "Words between that are passed over: the next word is the one after them (`who doesn't work`).",
+              ),
+              [],
+            ),
+            opensQuestion: orDefault(
+              doc(
+                Schema.Boolean,
+                "The rule also holds when the word opens a sentence that ends in a question mark.",
+              ),
+              false,
+            ),
+            notBefore: orDefault(
+              doc(strings, "Next words the rule never holds before."),
+              [],
+            ),
+          }),
+        ),
+        'Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is "who" before a verb and "from" before a noun. The first rule that holds moves its entry first (`nextWord.ts`).',
+      ),
+      [],
+    ),
     noVerbAfterAdjectiveEndings: orDefault(
       doc(
         strings,

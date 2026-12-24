@@ -98,8 +98,55 @@ rarelyWhole = ["two"]
 # Without vowels a noun is mostly spelled like a verb (شعر is "hair" and "he
 # felt"). These words come before one only; من is left out, being "who" too.
 [context]
-verbAfter = ["لم", "ولم", "فلم", "لن", "ولن", "فلن", "سوف", "وسوف", "فسوف", "قد", "وقد", "فقد", "لقد", "ولقد", "أن", "كي", "لكي", "الذي", "التي", "الذين"]
+verbAfter = ["لم", "ولم", "فلم", "لن", "ولن", "فلن", "سوف", "وسوف", "فسوف", "قد", "وقد", "فقد", "لقد", "ولقد", "كي", "لكي", "الذي", "التي", "الذين"]
 noVerbAfter = ["في", "وفي", "على", "وعلى", "إلى", "وإلى", "عن", "وعن", "بين", "وبين", "مع", "ومع", "عند", "بدون", "دون", "خلال", "ضد", "حول", "تحت", "فوق", "منذ", "هذا", "هذه", "تلك", "كل", "وكل", "بعض", "أي", "غير"]
+
+# Words the vowels would tell apart, by the word after them. Checked on the
+# treebanks and on Tatoeba's translations (profile.md).
+# أن: "to" before a verb, "that" before anything else.
+[[context.nextWord]]
+words = ["أن"]
+opens = "أَنْ"
+next = "verb"
+skipping = ["لا"]
+# إن: "if" before a verb, else it opens a sentence.
+[[context.nextWord]]
+words = ["إن"]
+opens = "إِنْ"
+next = "verb"
+skipping = ["لم", "لا"]
+# من: "who" before a verb, "from" before a noun. Many past verbs are spelled
+# like a noun (من كتب, "of books"); one that starts with ي is hardly ever.
+[[context.nextWord]]
+words = ["من"]
+opens = "مَنْ"
+next = "verb"
+begins = ["ي", "سي"]
+nextWords = ["هو", "هي", "هم", "أنا", "أنت", "الذي", "التي"]
+skipping = ["لا", "لم", "لن"]
+opensQuestion = true
+notBefore = ["أين", "أي", "ماذا", "متى", "فضلك"]
+[[context.nextWord]]
+words = ["من"]
+opens = "مَنْ"
+next = "onlyVerb"
+skipping = ["لا", "لم", "لن"]
+# لم: "why" where it opens a question, or before what can't be "didn't".
+[[context.nextWord]]
+words = ["لم"]
+opens = "لِمَ"
+next = "notVerb"
+opensQuestion = true
+# ألم: "didn't …?" before a verb, else "pain".
+[[context.nextWord]]
+words = ["ألم"]
+opens = "أَلَم"
+next = "notVerb"
+# فقد: "so … has" before a verb, else "he lost".
+[[context.nextWord]]
+words = ["فقد"]
+opens = "فَقَدَ"
+next = "notVerb"
 
 [import]
 # A letter's own line: readers take it for a meaning of the word (`و` "and").

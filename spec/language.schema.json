@@ -1459,6 +1459,72 @@
           },
           "description": "Words no verb follows (determiners that are never a pronoun: French `des`, `ces`, `mon`): after one, in its clause, a word's one-word verb entries come after its others (`des mesures` opens on the noun, not `mesurer`)."
         },
+        "nextWord": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The clicked words the rule is for, as the text spells them."
+              },
+              "opens": {
+                "type": "string",
+                "description": "The entry (its headword) that comes first when the rule holds."
+              },
+              "next": {
+                "type": "string",
+                "enum": [
+                  "verb",
+                  "onlyVerb",
+                  "notVerb"
+                ],
+                "description": "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`)."
+              },
+              "begins": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "With `next`: the next word starts with one of these."
+              },
+              "nextWords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Next words that make the rule hold by themselves."
+              },
+              "skipping": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Words between that are passed over: the next word is the one after them (`who doesn't work`)."
+              },
+              "opensQuestion": {
+                "type": "boolean",
+                "description": "The rule also holds when the word opens a sentence that ends in a question mark."
+              },
+              "notBefore": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Next words the rule never holds before."
+              }
+            },
+            "required": [
+              "words",
+              "opens"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is \"who\" before a verb and \"from\" before a noun. The first rule that holds moves its entry first (`nextWord.ts`)."
+        },
         "noVerbAfterAdjectiveEndings": {
           "type": "array",
           "items": {

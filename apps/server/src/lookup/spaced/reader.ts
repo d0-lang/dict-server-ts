@@ -7,6 +7,7 @@ import { untypedResult } from "../word/untypedEndings.ts";
 import { orderAttachedReflexive } from "./attachedReflexives.ts";
 import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
+import { orderByNextWord } from "./nextWord.ts";
 import { nounNext } from "./nounNext.ts";
 import { orderByPartOfSpeech } from "./partOfSpeech.ts";
 import { placeHits } from "./place.ts";
@@ -31,6 +32,9 @@ const OWN_STEPS: ReadonlyArray<
       s,
       orderByNeighbours(s.db, s.language, s.word, s.tokens, s.clicked, own),
     ),
+  // The word after it tells it from another spelled alike (`من يعمل`: "who",
+  // not "from").
+  orderByNextWord,
   // The verb before it says whose the pronoun written onto it is (`voy a
   // sentarme`).
   orderAttachedReflexive,

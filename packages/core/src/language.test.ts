@@ -101,6 +101,7 @@ describe("language records", () => {
       verbAfter: [],
       verbBeforeJoined: [],
       noVerbAfter: [],
+      nextWord: [],
       noVerbAfterAdjectiveEndings: [],
       participleEndings: [],
       partOfSpeech: false,

@@ -19,7 +19,6 @@
 أَقَامَ	VERB	to stay
 أَقْنَعَ	VERB	to convince
 أَكَّدَ	VERB	to confirm
-أَمْر	NOUN	matter
 أَمْكَنَ	VERB	to be possible for
 أَهَمَّ	VERB	to concern
 أَوْقَفَ	VERB	to bring to a stop
@@ -61,7 +60,6 @@
 تَارِيخ	NOUN	history
 تَحَرَّكَ	VERB	to be in motion
 تَحَكَّمَ	VERB	to control
-تَحْقِيق	NOUN	investigation
 تَرَدَّدَ	VERB	to hesitate
 تَسَاءَلَ	VERB	to ask oneself
 تَشَاجَرَ	VERB	to fight
@@ -78,7 +76,6 @@
 تَمَكَّنَ	VERB	to be able to
 تَنَاوَلَ	VERB	to take, to eat
 تَوَحُّد	NOUN	autism
-تَوَفَّى	VERB	to take the soul of
 ثَرْوَة	NOUN	wealth
 جَحِيم	NOUN	hell
 جَذَبَ	VERB	to attract
@@ -143,9 +140,7 @@
 سَجَّلَ	VERB	to note down
 سَدَّدَ	VERB	to pay
 سَرَطَان	NOUN	cancer
-سَقَى	VERB	to give water to
 سَلَامَة	NOUN	safety
-سَيِّد	NOUN	sir
 سَيِّدَة	NOUN	madam
 سُلُوك	NOUN	way of living
 سِلْك	NOUN	wire
@@ -170,9 +165,7 @@
 طَرَحَ	VERB	to pose
 طَرِيقَة	NOUN	way
 طَرِيّ	ADJ	tender
-طَلَب	NOUN	wish
 طَلَبَ	VERB	to ask
-ظَهَرَ	VERB	to come to light
 عَامَلَ	VERB	to treat
 عَامِل	NOUN	worker
 عَاهِرَة	NOUN	whore
@@ -184,7 +177,7 @@
 عَظِيم	ADJ	great
 عَقْل	NOUN	mind
 عَمَل	NOUN	work
-عَمَلِيَّة	NOUN	surgery
+عَمَلِيَّة	NOUN	process, procedure
 عُضْو	NOUN	member
 عُنْوَان	NOUN	address
 عِصَابَة	NOUN	gang
@@ -233,7 +226,6 @@
 مَفْقُود	ADJ	missing
 مَقْصِد	NOUN	purpose
 مَكْتَب	NOUN	office
-مَلَكَ	VERB	to possess
 مَلَّ	VERB	to be bored by
 مَوْعِد	NOUN	appointment
 مُجْتَمَع	NOUN	society
@@ -249,17 +241,14 @@
 نَافِذَة	NOUN	window
 نَجْم	NOUN	celestial body
 نَزَفَ	VERB	to bleed
-نَشَأَ	VERB	to grow
 نَشَرَ	VERB	to publish
 نَظَر	NOUN	look
 نَوَى	VERB	to intend
 نُكْتَة	NOUN	joke
-هَاتِف	NOUN	telephone
 هَدَف	NOUN	goal
 هَنَّأَ	VERB	to congratulate
 وَاجِب	NOUN	homework
 وَاصَلَ	VERB	to continue doing uninterruptedly
-وَافَقَ	VERB	to agree with
 وَجْه	NOUN	face
 وَحِيد	ADJ	only
 وَحْش	NOUN	monster
@@ -268,7 +257,6 @@
 وَصَلَ	VERB	to arrive at
 وَضْع	NOUN	situation
 وِلَايَة	NOUN	state
-يَد	NOUN	the part of the upper limb between the wrist and the fingertips
 سَكَنَ	VERB	to live
 وَلَد	NOUN	boy
 أَفْضَل	ADJ	elative degree
@@ -293,3 +281,16 @@
 نِسْبَة	NOUN	percentage
 تَعَامَلَ	VERB	to deal with
 بَشَر	NOUN	humans
+ذَكَاء	NOUN	intelligence
+بُطُولَة	NOUN	championship
+اِرْتِفَاع	NOUN	height
+عَدَم	NOUN	lack
+حُوت	NOUN	whale
+بَعَثَ	VERB	to send
+وَقَعَ	VERB	to happen
+كَتَبَ	VERB	to put down in writing
+ثَقَافَة	NOUN	culture
+حَدِيد	NOUN	iron
+بَيَان	NOUN	statement
+أَصْل	NOUN	origin
+إِنْكْلِيزِيَّة	NOUN	English language
