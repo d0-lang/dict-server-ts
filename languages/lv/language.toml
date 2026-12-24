@@ -783,6 +783,10 @@ implied = [
   { features = { VerbClass = "Conj2" }, endings = ["ot", "oties"], hides = ["Conj2"] },
 ]
 
+[pairs.en]
+# Examples of the grammar file's lines stand beside the meaning, not in it.
+grammarExamples = true
+
 # lv_lv: a Latvian–Latvian dictionary for advanced learners, from Tēzaurs.lv
 # (its definitions and shown examples), with the forms and rules above. The
 # grammar file is English, so it has none. The glosses the importer writes

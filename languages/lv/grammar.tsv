@@ -31,26 +31,26 @@
 # "both ... and") are left out: a reader of everyday Latvian doesn't meet them,
 # and they took second place in the popover of one of the commonest words.
 ir	AUX	form of būt: is, are: it's big (tas ir liels) → būt | there is, there are: there's a shop here (te ir veikals) | with a dative, has: I have a dog (man ir suns) | with a past participle, has done: has written (ir uzrakstījis) | with a jā- verb, must: I have to work (man ir jāstrādā)
-nav	AUX	form of būt: is not, are not → būt | there is no, there are no: there's no time (nav laika) | with a dative, has no: I have no money (man nav naudas) | with a past participle, hasn't done (nav redzējis) | with a jā- verb, needn't: you don't have to wait (tev nav jāgaida)
+nav	AUX	form of būt: is not, are not → būt | there is no, there are no: there's no time (nav laika) | with a dative, has no: I have no money (man nav naudas) | with a past participle, hasn't done: he hasn't seen it (viņš to nav redzējis) | with a jā- verb, needn't: you don't have to wait (tev nav jāgaida)
 esmu	AUX	form of būt: am: I'm at home (esmu mājās) → būt | with a past participle, have done: I have seen (esmu redzējis)
 esi	AUX	form of būt: are, to one person: you're at home (tu esi mājās) → būt | have done: you have been (esi bijis)
 esam	AUX	form of būt: are: we're here (mēs esam šeit) → būt | have done: we have seen (esam redzējuši)
 esat	AUX	form of būt: are, to several people or politely to one → būt | have done
 neesmu	AUX	form of būt: am not → būt | haven't done: I haven't seen it (neesmu redzējis)
-bija	AUX	form of būt: was, were → būt | there was, there were | with a dative, had: I had a car (man bija mašīna) | with a past participle, had done (bija aizgājis) | with a jā- verb, had to: we had to wait (mums bija jāgaida)
-biju	AUX	form of būt: was: I was at home (biju mājās) → būt | had done (biju aizmirsis)
+bija	AUX	form of būt: was, were → būt | there was, there were | with a dative, had: I had a car (man bija mašīna) | with a past participle, had done: he had left (viņš bija aizgājis) | with a jā- verb, had to: we had to wait (mums bija jāgaida)
+biju	AUX	form of būt: was: I was at home (biju mājās) → būt | had done: I had forgotten (biju aizmirsis)
 biji	AUX	form of būt: were, to one person → būt
 bijām	AUX	form of būt: were: we were there (mēs bijām tur) → būt
 bijāt	AUX	form of būt: were, to several people or politely to one → būt
 nebija	AUX	form of būt: was not, were not → būt | there was no, there were no | with a dative, had no: I had no time (man nebija laika)
-būs	AUX	form of būt: will be: it will be cold (būs auksts) → būt | there will be | with a dative, will have: I will have time (man būs laiks) | with a past participle, will have done (būs aizgājis) | with a jā- verb, will have to: you'll have to wait (tev būs jāgaida)
+būs	AUX	form of būt: will be: it will be cold (būs auksts) → būt | there will be | with a dative, will have: I will have time (man būs laiks) | with a past participle, will have done: he will have left (viņš būs aizgājis) | with a jā- verb, will have to: you'll have to wait (tev būs jāgaida)
 būšu	AUX	form of būt: will be: I'll be at home (būšu mājās) → būt
 būsi	AUX	form of būt: will be, to one person → būt
 būsim	AUX	form of būt: will be: we'll be there (būsim tur) → būt
 būsiet/būsit	AUX	form of būt: will be, to several people or politely to one → būt
 nebūs	AUX	form of būt: will not be → būt | there will be no | with a dative, will have no: I won't have time (man nebūs laika)
-būtu	AUX	form of būt: would be: it would be good (būtu labi) → būt | with a dative, would have: we would have time (mums būtu laiks) | with a past participle, would have done (būtu izdarījis) | with a jā- verb, would have to: it would have to be done (būtu jāizdara)
-nebūtu	AUX	form of būt: would not be → būt | with a dative, would have no: I wouldn't have time (man nebūtu laika) | would not have done | wouldn't have to (nebūtu jā-)
+būtu	AUX	form of būt: would be: it would be good (būtu labi) → būt | with a dative, would have: we would have time (mums būtu laiks) | with a past participle, would have done: I would have done it (es to būtu izdarījis) | with a jā- verb, would have to: it would have to be done (būtu jāizdara)
+nebūtu	AUX	form of būt: would not be → būt | with a dative, would have no: I wouldn't have time (man nebūtu laika) | would not have done | with a jā- verb, wouldn't have to
 jābūt	AUX	form of būt: must be, has to be: it must be ready (tam ir jābūt gatavam) → būt | with a dative, must have: you must have time (tev jābūt laikam)
 bijis/bijusi/bijuši/bijušas	AUX	form of būt: been: has been (ir bijis), has been there (ir bijusi tur) → būt | with a dative, had: I have had time (man ir bijis laiks)
 
@@ -65,7 +65,7 @@ varat	VERB	form of varēt: you can, to several people or politely to one → var
 varētu	VERB	form of varēt: could, might: it could be (varētu būt) → varēt
 gribētu	VERB	form of gribēt: would like: I'd like coffee (es gribētu kafiju) → gribēt
 redzam	VERB	form of redzēt: we see → redzēt
-ejam	VERB	form of iet: we go → iet | let's go! (ejam!)
+ejam	VERB	form of iet: we go → iet | let's go: let's go home (ejam mājās)
 teiksim	VERB	form of teikt: we will say → teikt | let's say, for example: let's say tomorrow (teiksim, rīt)
 atrodas/atrodos/atrodamies/atradās/atradīsies	VERB	form of atrasties: is, is located, is found: the building is in the centre (ēka atrodas centrā) → atrasties
 
@@ -76,16 +76,16 @@ viņa	PRON	she | it, for a feminine noun | form of viņš: his, its: his house (
 sev	PRON	form of sevi: oneself, to oneself, for oneself: he bought it for himself (viņš to nopirka sev) → sevi
 sevi	PRON	oneself, myself, himself, herself, themselves: to know oneself (pazīt sevi)
 viņiem	PRON	form of viņi: them, to them: I gave them a book (es viņiem devu grāmatu) → viņi | with ir, they have: they have a car (viņiem ir mašīna)
-viņām	PRON	form of viņas: them, to them, for women or feminine nouns → viņas | with ir, they have (viņām ir)
+viņām	PRON	form of viņas: them, to them, for women or feminine nouns → viņas | with ir, they have: they have a car (viņām ir mašīna)
 tās	PRON	form of tas: they, them, for feminine nouns: they are new (tās ir jaunas) → tas | those: those books (tās grāmatas) | of that, of it: in its place (tās vietā)
-tiem	PRON	form of tas: those, them, to those: for those (tiem), on those (uz tiem) → tas | with ir, they have (tiem ir)
-tām	PRON	form of tas: those, them, for feminine nouns: after those (pēc tām) → tas | with ir, they have (tām ir)
+tiem	PRON	form of tas: those, them, to those: for those (tiem), on those (uz tiem) → tas | with ir, they have: they have a car (tiem ir mašīna)
+tām	PRON	form of tas: those, them, for feminine nouns: after those (pēc tām) → tas | with ir, they have: they have a car (tām ir mašīna)
 šiem	PRON	form of šis: these, to these: after these words (pēc šiem vārdiem) → šis
 šīm	PRON	form of šis: these, to these, for feminine nouns: after these (pēc šīm) → šis
 
 ## Pats, tāds and kāds
 pats/pati/paša/pašas/pašam/pašai/pašu/pašā/paši/pašiem/pašām/pašus/pašos/pašās	PRON	self, oneself: I did it myself (es pats) | very: at the very bottom (pašā apakšā), from the very first day (no pašas pirmās dienas) | with tas, tāds: the same: the same thing (tas pats)
-tāds pats	DET	the same, just like: the same car (tāda pati mašīna)
+tāds pats	DET	the same, just like: the same as him (tāds pats kā viņš)
 tas pats	PRON	the same, the same one: the same thing again (tas pats atkal)
 kāds/kāda/kādu/kādā/kādam/kādai/kādi/kādas/kādiem/kādām/kādus/kādos/kādās	DET	some, a certain: some time (kādu laiku), in a certain position (kādā pozīcijā) | what, what kind of: what weather is it? (kāds ir laiks?) | with tāds, as: such flowers as grow here (tādas puķes, kādas aug šeit) | about, before a number: about ten (kādi desmit)
 kāds/kāda/kādu/kādā/kādam/kādai/kādi/kādas/kādiem/kādām/kādus/kādos/kādās	PRON	someone, somebody: someone called (kāds zvanīja)
@@ -99,11 +99,11 @@ kurā	PRON	form of kurš: in which, where: the house in which I live (māja, kur
 kurās	PRON	form of kurš: in which, for a feminine plural → kurš
 kuram	PRON	form of kurš: to whom, to which: the man to whom (cilvēks, kuram) → kurš
 kurai	PRON	form of kurš: to whom, to which, for a feminine noun → kurš
-kam	PRON	form of kas: to whom, to which: who needs it? (kam tas vajadzīgs?) → kas | what for?, why? (kam tas?)
+kam	PRON	form of kas: to whom, to which: who needs it? (kam tas vajadzīgs?) → kas | what for?, why?: what is that for? (kam tas?)
 
 ## Particles and conjunctions with a sense Wiktionary lacks
 ja	SCONJ	if: if you want (ja gribi) | in case
-lai	SCONJ	so that, in order to: in order to be able to work (lai varētu strādāt) | that, after wanting or asking: I want you to come (gribu, lai tu nāc) | with gan or arī: although (lai gan, lai arī)
+lai	SCONJ	so that, in order to: in order to be able to work (lai varētu strādāt) | that, after wanting or asking: I want you to come (gribu, lai tu nāc) | with gan or arī, although: although it's late (lai gan ir vēls)
 lai	PART	let: let him speak (lai viņš runā) | may, for a wish: good luck! (lai veicas!)
 jau	ADV	already: it's already late (jau ir vēls) | as early as: as early as 1990 (jau 1990. gadā)
 jau	PART	adds weight: really, after all: I told you (es jau teicu) | gan jau: surely, I'm sure: it'll be fine (gan jau būs labi)
@@ -467,7 +467,7 @@ atjaunot/atjauno/atjaunoja/atjaunots/atjaunota	VERB	to restore, to renew
 nomainīt/nomaina/nomainīja/nomainīs	VERB	to replace, to change
 piekrist/piekrītu/piekrīt/piekrita/piekritu	VERB	to agree, to go along with: I agree with you (es tev piekrītu) | to consent, to accept: to agree to the terms (piekrist noteikumiem)
 pieļaut/pieļauju/pieļauj/pieļāva	VERB	to allow | to suppose, to admit the possibility: I suppose (pieļauju)
-nemaldīties/nemaldos	VERB	if I'm not mistaken (ja nemaldos)
+nemaldīties/nemaldos	VERB	to not be mistaken: if I'm not mistaken (ja nemaldos)
 atšķirties/atšķiras/atšķīrās	VERB	to differ
 izdoties/izdodas/izdevās/izdosies/izdotos	VERB	to succeed, to work out: I managed (man izdevās)
 izrādīties/izrādās/izrādījās/izrādīsies	VERB	to turn out: it turned out to be true (izrādījās, ka tā ir taisnība)
