@@ -13,7 +13,15 @@ describe("Polish construction cards", () => {
       card("udało", "Wreszcie nam się udało.")?.gloss,
       "we managed to",
     );
-    assert.strictEqual(card("brakuje", "Brakuje mi domu.")?.gloss, "I miss");
+    assert.strictEqual(
+      card("brakuje", "Brakuje mi domu.")?.gloss,
+      "I miss, I'm short of",
+    );
+  });
+
+  it("needs the word a card asks for beside it", () => {
+    assert.strictEqual(lemma("chce", "Chce mi się pić."), "mi się chce");
+    assert.strictEqual(lemma("chce", "Tom chce mi pomóc."), undefined);
   });
 
   it("needs a person in the slot", () => {

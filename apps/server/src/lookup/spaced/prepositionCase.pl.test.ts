@@ -71,3 +71,17 @@ describe("of two nouns, the one a preposition can take first", () => {
     assert.strictEqual(first("stanach", "Jestem w stanach."), "stan");
   });
 });
+
+describe("a preposition with a line per case", () => {
+  const gloss = (word: string, context: string) =>
+    lookupWord(polish, languageOf("pl_en"), word, context).entries[0]
+      ?.senses[0]!.glosses[0];
+
+  it("opens on the case of the noun after it, the commoner of two spelled alike", () => {
+    assert.strictEqual(gloss("na", "Dom na stole."), "on");
+  });
+
+  it("takes a determiner alone for its own case", () => {
+    assert.strictEqual(gloss("za", "Dobrze za to, że ma dom."), "for");
+  });
+});

@@ -105,7 +105,7 @@ export const polish = dictionary([
   ["to nic", "INTJ"],
   ["po prostu", "PART"],
   ["prosty", "ADJ", ["prostu"]],
-  ["być", "VERB", ["jest"]],
+  ["być", "VERB", ["jest", "będę"]],
   line("w", "ADP", "+loc, +acc"),
   line("po", "ADP", "+loc, +acc"),
   line("do", "ADP", "+gen"),
@@ -192,6 +192,11 @@ export const polish = dictionary([
   says("czy", "SCONJ", "whether"),
   says("tak", "ADV", "so"),
   says("tak", "PART", "yes"),
+  says("nie", "PART", "not"),
+  says("może", "VERB", "can"),
+  says("może", "PART", "maybe"),
+  ["przyjść", "VERB", ["przyjdzie"], ["to come"]],
+  ["uczesany", "ADJ", ["uczesane"], ["combed"]],
   ["dobrze", "ADV"],
   ["bardzo", "ADV"],
   ["dziś", "ADV"],
@@ -201,25 +206,54 @@ export const polish = dictionary([
 
 /**
  * The person pronouns in the cases the cards' slots take, as grammar.tsv has
- * them (the short forms first), with the cards of
- * `languages/pl/constructions.toml`.
+ * them (the short forms first).
  */
-export const polishCards = withConstructions(
+const pronouns: ReadonlyArray<Word> = [
+  line("mi", "PRON", "ja:dat"),
+  line("mnie", "PRON", "ja:gen, ja:acc, ja:dat, ja:loc"),
+  line("cię", "PRON", "ty:gen, ty:acc"),
+  line("ci", "PRON", "ty:dat, nom"),
+  line("go", "PRON", "on:gen, on:acc, ono:gen"),
+  line("mu", "PRON", "on:dat, ono:dat"),
+  line("jej", "PRON", "ona:gen, ona:dat"),
+  line("ją", "PRON", "ona:acc"),
+  line("nas", "PRON", "my:gen, my:acc, my:loc"),
+  line("nam", "PRON", "my:dat"),
+  line("was", "PRON", "wy:gen, wy:acc, wy:loc"),
+  line("wam", "PRON", "wy:dat"),
+  line("ich", "PRON", "oni:gen, oni:acc, one:gen"),
+  line("im", "PRON", "oni:dat, one:dat"),
+];
+
+/** The pronouns, with the cards of `languages/pl/constructions.toml`. */
+export const polishCards = withConstructions(dictionary(pronouns), "pl");
+
+/** What `[[pattern]]` cards read: without a tagger, by the dictionary's parts of speech (`dictionaryPieces`). */
+export const polishPatterns = withConstructions(
   dictionary([
-    line("mi", "PRON", "ja:dat"),
-    line("mnie", "PRON", "ja:gen, ja:acc, ja:dat, ja:loc"),
-    line("cię", "PRON", "ty:gen, ty:acc"),
-    line("ci", "PRON", "ty:dat, nom"),
-    line("go", "PRON", "on:gen, on:acc, ono:gen"),
-    line("mu", "PRON", "on:dat, ono:dat"),
-    line("jej", "PRON", "ona:gen, ona:dat"),
-    line("ją", "PRON", "ona:acc"),
-    line("nas", "PRON", "my:gen, my:acc, my:loc"),
-    line("nam", "PRON", "my:dat"),
-    line("was", "PRON", "wy:gen, wy:acc, wy:loc"),
-    line("wam", "PRON", "wy:dat"),
-    line("ich", "PRON", "oni:gen, oni:acc, one:gen"),
-    line("im", "PRON", "oni:dat, one:dat"),
+    ...pronouns,
+    ["być", "AUX", ["jest"]],
+    ["mieć", "VERB", ["mam", "ma"]],
+    ["zostać", "VERB", ["został"]],
+    ["dom", "NOUN"],
+    ["lekarz", "NOUN", ["lekarzem"]],
+    [
+      "sprzedać",
+      "VERB",
+      ["sprzedany"],
+      ["to sell"],
+      "verb",
+      undefined,
+      undefined,
+      { sprzedany: "=pass ptcp" },
+    ],
+    ["przyjść", "VERB", ["przyjdzie"]],
+    ["stać się", "VERB", ["stał", "stało"]],
+    ["sławny", "ADJ"],
+    ["się", "PRON"],
+    ["co", "PRON"],
+    ["Tom", "PROPN", ["Tomowi"]],
+    ["rok", "NOUN", ["lat", "lata"]],
   ]),
   "pl",
 );

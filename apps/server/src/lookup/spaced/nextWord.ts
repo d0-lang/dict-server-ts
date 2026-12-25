@@ -1,6 +1,7 @@
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
+import { tokenInfos } from "../common/forms.ts";
 import { ownEntries } from "../word/ownEntries.ts";
 import type { Sentence } from "./sentence.ts";
 
@@ -77,6 +78,13 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
     if (!standsAt(s, rule.stands, i)) return false;
     if (rule.next === undefined && rule.nextWords.length === 0) return true;
   }
+  if (
+    i > 0 &&
+    !s.tokens[i]!.breakBefore &&
+    includes(rule.notAfter, s.tokens[i - 1]!.key)
+  ) {
+    return false;
+  }
   let at = i + 1;
   const next = () => {
     const token = s.tokens[at];
@@ -95,6 +103,17 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
     !rule.begins.some((letters) => token.key.startsWith(lookupKey(letters)))
   ) {
     return false;
+  }
+  if (rule.next === "noInfinitive") {
+    const info = tokenInfos(s.db);
+    for (
+      let word: typeof token | undefined = token;
+      word;
+      at++, word = next()
+    ) {
+      if (info(word.key).infinitive) return false;
+    }
+    return true;
   }
   const { entries } = ownEntries(
     s.db,

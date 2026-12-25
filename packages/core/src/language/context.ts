@@ -288,8 +288,13 @@ export const Context = doc(
             ),
             next: Schema.optionalKey(
               doc(
-                Schema.Literals(["verb", "onlyVerb", "notVerb"]),
-                "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`).",
+                Schema.Literals([
+                  "verb",
+                  "onlyVerb",
+                  "notVerb",
+                  "noInfinitive",
+                ]),
+                'What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, "maybe", beside `Tom może przyjść`, "can").',
               ),
             ),
             begins: orDefault(
@@ -319,6 +324,13 @@ export const Context = doc(
             ),
             notBefore: orDefault(
               doc(strings, "Next words the rule never holds before."),
+              [],
+            ),
+            notAfter: orDefault(
+              doc(
+                strings,
+                "Words right before the clicked one that the rule never holds after.",
+              ),
               [],
             ),
             pos: Schema.optionalKey(

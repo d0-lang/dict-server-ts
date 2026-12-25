@@ -89,6 +89,15 @@ opens = "jego"
 pos = "PRON"
 stands = { endsClause = true }
 
+# `Może Tom przyjdzie` is "maybe", `Tom może przyjść` "can".
+[[context.nextWord]]
+words = ["może"]
+opens = "może"
+pos = "PART"
+next = "noInfinitive"
+nextWords = ["trzeba", "warto", "można", "lepiej"]
+notAfter = ["nie", "co", "kto", "jak", "ile"]
+
 # `Czy wiesz?` asks, `nie wiem, czy ...` is "whether", `kawa czy herbata` "or".
 [[context.nextWord]]
 words = ["czy"]

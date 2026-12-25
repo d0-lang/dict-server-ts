@@ -1575,9 +1575,10 @@
                 "enum": [
                   "verb",
                   "onlyVerb",
-                  "notVerb"
+                  "notVerb",
+                  "noInfinitive"
                 ],
-                "description": "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`)."
+                "description": "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, \"maybe\", beside `Tom może przyjść`, \"can\")."
               },
               "begins": {
                 "type": "array",
@@ -1610,6 +1611,13 @@
                   "type": "string"
                 },
                 "description": "Next words the rule never holds before."
+              },
+              "notAfter": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Words right before the clicked one that the rule never holds after."
               },
               "pos": {
                 "type": "string",

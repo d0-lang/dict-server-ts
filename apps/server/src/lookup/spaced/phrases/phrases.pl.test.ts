@@ -73,4 +73,31 @@ describe("lookup with context", () => {
       "bawić się",
     ]);
   });
+
+  const first = (word: string, context: string) =>
+    lemmas(polish, "pl_en", word, context)[0];
+
+  it("finds a verb the dictionary has only with its particle", () => {
+    assert.strictEqual(first("boję", "Boję się."), "bać się");
+    assert.strictEqual(first("się", "Nie boję się."), "bać się");
+  });
+
+  it("takes no pronoun spelled like a verb for the particle's verb", () => {
+    assert.strictEqual(first("się", "Ona mnie się boi."), "bać się");
+  });
+
+  it("reaches the particle's verb past other words and a verb that passes it on", () => {
+    assert.strictEqual(
+      first("się", "Chciałbym się z nim jutro spotkać."),
+      "spotkać się",
+    );
+    assert.strictEqual(first("się", "Jutro się będę bawić."), "bawić się");
+    // With the infinitive after it, the particle isn't the modal's.
+    assert.strictEqual(first("spotkać", "Chcę się spotkać."), "spotkać się");
+  });
+
+  it("not past a comma, nor past a verb that has the particle", () => {
+    assert.strictEqual(first("spotkam", "Boję się, spotkam Toma."), "spotkać");
+    assert.strictEqual(first("spotkać", "Boję się jutro spotkać."), "spotkać");
+  });
 });
