@@ -115,7 +115,7 @@ const WordList = orDefault(Schema.Array(Text), []);
 
 const VerbFormCard = Schema.Struct({
   id: Text,
-  /** The headword the card shows (`be + -ing`). */
+  /** The headword the card shows: the word the reader clicks (`be`). */
   headword: Text,
   /**
    * Which verbs the word takes, one of three: a form with this ending (`ing`),
@@ -177,7 +177,11 @@ export type VerbFormCard = typeof VerbFormCard.Type;
 const PatternCard = Schema.Struct({
   /** Names the card in the file, where several show the same `headword` (`za + time`, `za + price`). Never shown. */
   id: Schema.optionalKey(Text),
-  /** What the card shows: the words as they stand (`ne … plus`), or the word clicked (`za`). */
+  /**
+   * What the card shows: the words as they stand (`ne … plus`), or the word
+   * clicked (`za`). No pattern (`za + place`), which says nothing to a reader:
+   * that is the `id`.
+   */
   headword: Text,
   /**
    * The words, each way they are put together. Of what stands between spaces:
@@ -580,13 +584,13 @@ const explain = (
 };
 
 /**
- * What the entry of a `verbForm` card's word is found by: `is: be + -ing`,
+ * What the entry of a `verbForm` card's word is found by: `is: be-ing`,
  * the first of the words that share the gloss.
  */
 export const verbFormKey = (
   card: VerbFormCard,
   words: ReadonlyArray<string>,
-): string => `${words[0]!}: ${card.headword}`;
+): string => `${words[0]!}: ${card.id}`;
 
 /** One entry per gloss of the `verbForm` cards. */
 export const verbFormEntries = (

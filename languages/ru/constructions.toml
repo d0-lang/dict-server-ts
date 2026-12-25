@@ -33,6 +33,34 @@ between = [
 ]
 maxBetween = 2
 
+[sets]
+# Verbs of going, looking and putting, and what one goes behind (за дверь, "out
+# the door"). After other verbs за is mostly "for" (заплатил за дом).
+go = [
+  "идти́*", "пойти́*", "прийти́*", "приходи́ть*", "вы́йти*", "выходи́ть*", "войти́*",
+  "входи́ть*", "зайти́*", "заходи́ть*", "уйти́*", "уходи́ть*", "пройти́*",
+  "проходи́ть*", "бежа́ть*", "побежа́ть*", "вы́бежать*", "забежа́ть*", "забега́ть*",
+  "бе́гать*", "ходи́ть*", "е́хать*", "пое́хать*", "вы́ехать*", "выезжа́ть*",
+  "зае́хать*", "заезжа́ть*", "сверну́ть*", "свора́чивать*", "поверну́ть*",
+  "повора́чивать*", "заверну́ть*", "завора́чивать*", "убежа́ть*", "убега́ть*",
+  "лете́ть*", "полете́ть*", "плы́ть*", "скры́ться*", "скрыва́ться*", "спря́тать*",
+  "спря́таться*", "пря́тать*", "пря́таться*", "ступи́ть*", "загляну́ть*",
+  "загля́дывать*", "посмотре́ть*", "взгляну́ть*", "вы́глянуть*", "вы́бросить*",
+  "вы́кинуть*", "вы́швырнуть*", "вы́вести*", "вы́гнать*", "вы́ставить*",
+  "выставля́ть*", "вы́проводить*", "вы́толкнуть*", "отойти́*", "перейти́*",
+  "переходи́ть*", "пры́гнуть*", "нырну́ть*", "упа́сть*", "па́дать*", "закати́ться*",
+  "сесть*", "сади́ться*", "поста́вить*", "положи́ть*", "убра́ть*", "бро́сить*",
+  "ки́нуть*", "засу́нуть*", "заложи́ть*", "запра́вить*", "встать*", "отвести́*",
+  "увести́*", "провести́*", "шагну́ть*", "забра́ться*",
+]
+places = [
+  "дверь", "двери", "дом", "угол", "дерево", "деревья", "забор", "стену", "стенку",
+  "спину", "ворота", "занавеску", "штору", "шторы", "шкаф", "диван", "кресло", "холм",
+  "гору", "горы", "реку", "облако", "облака", "тучу", "тучи", "кусты", "куст", "скалу",
+  "камень", "колонну", "здание", "сарай", "ширму", "ограду", "линию", "черту", "ухо",
+  "порог",
+]
+
 [[card]]
 id = "have"
 slot = "gen"
@@ -649,12 +677,14 @@ glosses = ["to eat: I'm hungry (я хочу есть)"]
 
 # Not как дети, так и взрослые, "as well as", nor он так и не пришёл, "never".
 [[pattern]]
-headword = "так и + verb"
+id = "так и + verb"
+headword = "так и"
 pattern = ["так и [VERB|AUX]"]
 glosses = ["just so, exactly that: that's just what I thought (я так и думал), that's what it's called (это так и называется)"]
 
 [[pattern]]
-headword = "стать + verb"
+id = "стать + verb"
+headword = "стать"
 pattern = ["стал|стала|стало|стали|станет|стану|станешь|станем|станете|станут [VERB:Inf|AUX:Inf]"]
 glosses = ["start doing: she started to cry (она стала плакать)", "with не, won't: I won't argue (я не стану спорить)"]
 
@@ -669,17 +699,20 @@ pattern = ["мог|могла|могло|могли бы", "бы … мог|мо
 glosses = ["could: could you help? (не могли бы вы помочь?), it could be worse (могло бы быть хуже)"]
 
 [[pattern]]
-headword = "должен был + verb"
+id = "должен был + verb"
+headword = "должен был"
 pattern = ["должен|должна|должно|должны был|была|было|были … [VERB:Inf|AUX:Inf]"]
 glosses = ["had to, was supposed to: he was supposed to call (он должен был позвонить)"]
 
 [[pattern]]
-headword = "надо было + verb"
+id = "надо было + verb"
+headword = "надо было"
 pattern = ["надо|нужно было … [VERB:Inf|AUX:Inf]"]
 glosses = ["should have, needed to: I should have called (надо было позвонить)"]
 
 [[pattern]]
-headword = "следует + verb"
+id = "следует + verb"
+headword = "следует"
 pattern = ["следует|следовало … [VERB:Inf|AUX:Inf]"]
 glosses = ["should, ought to: you should rest (вам следует отдохнуть), you shouldn't go there (не следует туда ходить)"]
 
@@ -689,12 +722,14 @@ pattern = ["[сколько] … стоит|стоят|стоил|стоила|�
 glosses = ["cost: how much is the ticket? (сколько стоит билет?), it costs five roubles (стоит пять рублей)"]
 
 [[pattern]]
-headword = "не стоит + verb"
+id = "не стоит + verb"
+headword = "не стоит"
 pattern = ["не стоит|стоило … [VERB:Inf|AUX:Inf]"]
 glosses = ["shouldn't, it isn't worth it: don't worry about it (не стоит волноваться)"]
 
 [[pattern]]
-headword = "стоит + verb"
+id = "стоит + verb"
+headword = "стоит"
 pattern = ["стоит|стоило … [VERB:Inf|AUX:Inf]"]
 glosses = ["should, it's worth doing: it's worth a try (стоит попробовать)"]
 
@@ -716,12 +751,14 @@ pattern = ["похож|похожа|похоже|похожи … на"]
 glosses = ["look like, be like: she looks like her mother (она похожа на маму)"]
 
 [[pattern]]
-headword = "чтобы + verb"
+id = "чтобы + verb"
+headword = "чтобы"
 pattern = ["чтобы … [VERB:Inf|AUX:Inf]"]
 glosses = ["to, in order to: I came to help (я пришёл, чтобы помочь), so as not to be late (чтобы не опоздать)"]
 
 [[pattern]]
-headword = "всего + amount"
+id = "всего + amount"
+headword = "всего"
 pattern = ["всего [NUM]", "всего один|одна|одно|одну|пара|пару|несколько|полчаса|час|около", "всего в|на|за|через … [NUM]", "всего в миле|километре|метре|шаге|часе|минуте|нескольких|паре"]
 glosses = ["only, just: only five minutes (всего пять минут)"]
 
@@ -731,7 +768,8 @@ pattern = ["быстрее|легче|проще|труднее|сложнее|�
 glosses = ["-est, most … of all: it's fastest by train (быстрее всего на поезде)"]
 
 [[pattern]]
-headword = "в + day or time"
+id = "в + day or time"
+headword = "в"
 pattern = [
   "в [понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье|полдень|полночь|час]",
   "во [вторник]",
@@ -743,7 +781,8 @@ pattern = [
 glosses = ["on, at, said of time: on Friday (в пятницу), at five o'clock (в пять часов)"]
 
 [[pattern]]
-headword = "на + length of time"
+id = "на + length of time"
+headword = "на"
 pattern = [
   "на [час|часок|минуту|минутку|минуточку|секунду|секундочку|неделю|месяц|год|ночь]",
   "на [NUM] [час|часа|часов|минуты|минут|дня|дней|недели|недель|месяца|месяцев|года|лет]",
@@ -751,12 +790,46 @@ pattern = [
 glosses = ["for, by, a length of time: for a week (на неделю), a year older (на год старше)"]
 
 [[pattern]]
-headword = "за + length of time"
+id = "за + length of time"
+headword = "за"
 pattern = [
   "за [час|минуту|неделю|месяц|год|ночь|секунду]",
   "за [NUM] [час|часа|часов|минуты|минут|дня|дней|недели|недель|месяца|месяцев|года|лет]",
 ]
 glosses = ["in, how long it takes: he read it in an hour (он прочитал её за час)"]
+
+[[pattern]]
+id = "за + place, where to"
+headword = "за"
+pattern = [
+  "($go) … за [$places]",
+  "($go) … за [ADJ|DET] [$places]",
+  "за [угол|горизонт|кулисы|пределы|рамки|решётку|борт]",
+]
+glosses = ["behind, beyond, out of: out the door (за дверь), behind a tree (за дерево), around the corner (за угол)"]
+
+[[pattern]]
+id = "за + where one sits down"
+headword = "за"
+pattern = [
+  "за [руль]",
+  "(сесть*|сади́ться*|усе́сться*|уса́живаться*|верну́ться*|посади́ть*|пусти́ть*|встать*) … за [стол|столик|компьютер|парту|пианино|рояль|штурвал|станок]",
+  "(сесть*|сади́ться*|усе́сться*|уса́живаться*|верну́ться*|посади́ть*|пусти́ть*|встать*) … за [ADJ|DET] [стол|столик|компьютер|парту|пианино|рояль|штурвал|станок]",
+]
+glosses = ["at, where one sits down: at the table (сесть за стол), behind the wheel (сесть за руль)"]
+
+# `Что за день!` is Wiktionary's phrase; with a word between, за alone is "for".
+[[pattern]]
+headword = "что … за"
+# Not `что это за собой влечёт`, "what does this lead to".
+pattern = ["что|чё это|то за (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)", "что|чё это|то там|ещё|вообще|такое за (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)", "что ты|вы|он|она|они за [человек|люди|народ|друг|зверь]"]
+glosses = ["what, what kind of: what kind of stone is that? (что это за камень?), what town is this? (что это за город?)"]
+
+[[pattern]]
+id = "за + what one holds"
+headword = "за"
+pattern = ["за [руку|руки|ногу|ноги|хвост|волосы|шиворот|воротник|рукав|плечо|плечи|талию|горло|шею|локоть|палец|верёвку|ручку]"]
+glosses = ["by, what one holds or touches: by the hand (за руку), by the tail (за хвост)"]
 
 [[pattern]]
 headword = "чем …, тем …"

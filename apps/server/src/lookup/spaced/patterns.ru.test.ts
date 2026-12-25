@@ -21,6 +21,16 @@ const db = withConstructions(
     ["билет", "NOUN"],
     ["машина", "NOUN"],
     ["здесь", "ADV"],
+    ["вы́йти", "VERB", ["вышел"]],
+    ["заплати́ть", "VERB", ["заплатил"]],
+    ["сесть", "VERB", ["сел"]],
+    ["за", "ADP"],
+    ["это", "PRON"],
+    ["себя́", "PRON", ["собой"]],
+    ["дверь", "NOUN"],
+    ["стол", "NOUN"],
+    ["рука́", "NOUN", ["руку"]],
+    ["камень", "NOUN"],
   ]),
   "ru",
 );
@@ -30,17 +40,26 @@ const card = (word: string, context: string) =>
 
 describe("Russian constructions of words", () => {
   it("take the infinitive they ask for", () => {
-    assert.strictEqual(
-      card("чтобы", "Он пришёл, чтобы помочь."),
-      "чтобы + verb",
-    );
+    assert.strictEqual(card("чтобы", "Он пришёл, чтобы помочь."), "чтобы");
     assert.isUndefined(card("чтобы", "Я хочу, чтобы ты пришёл."));
   });
 
   it("tell a time from a place, and leave a clicked noun its own meaning", () => {
-    assert.strictEqual(card("в", "Он пришёл в пятницу."), "в + day or time");
+    assert.strictEqual(card("в", "Он пришёл в пятницу."), "в");
     assert.isUndefined(card("в", "Он пришёл в школу."));
     assert.isUndefined(card("пятницу", "Он пришёл в пятницу."));
+  });
+
+  it("tell the ways of за apart, all titled за", () => {
+    const gloss = (context: string) =>
+      firstCard(db, "ru_en", "за", context)?.gloss?.split(",")[0];
+    assert.strictEqual(card("за", "Он вышел за дверь."), "за");
+    assert.strictEqual(gloss("Он вышел за дверь."), "behind");
+    assert.isUndefined(gloss("Он заплатил за дверь."));
+    assert.strictEqual(gloss("Он сел за стол."), "at");
+    assert.strictEqual(gloss("Он взял её за руку."), "by");
+    assert.strictEqual(card("за", "Что это за камень?"), "что … за");
+    assert.isUndefined(card("за", "Что это за собой ведёт?"));
   });
 
   it("tell what something costs from where it stands", () => {

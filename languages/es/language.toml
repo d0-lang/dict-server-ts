@@ -115,6 +115,9 @@ article = "el"
 before = '(?!(?:árbitra|ática|ávara|aya|angla|hache|alfa|ale)(?!\p{L})|al(?:ta|ma) \p{L}|(?-i:\p{Lu}{2}))(?:h?á|h?a[iu]?[^aeiouáéíóúü\P{L}]+(?:[iuü]?[aeo][iu]?|[iu])[ns]?(?!\p{L})|haz(?!\p{L}))'
 
 [context]
+# `Este lugar tiene alma` is "this place has", not `tener lugar`.
+orderedPhrases = ["tener lugar"]
+
 # The tagger (partOfSpeech.model) reads what the lists below can't.
 partOfSpeech = true
 perfectAuxiliary = "haber"

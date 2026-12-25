@@ -54,97 +54,116 @@ time = ["año", "años", "mes", "meses", "semana", "semanas", "día", "días", "
 ## Verbs with another verb
 
 [[pattern]]
-headword = "ir a + verb"
+id = "ir a + verb"
+headword = "ir a"
 pattern = ["ir* a [VERB:Inf|AUX:Inf]"]
 glosses = ["going to: it's going to rain (va a llover)", "go and: she went to see him (fue a verlo)"]
 
 [[pattern]]
-headword = "acabar de + verb"
+id = "acabar de + verb"
+headword = "acabar de"
 pattern = ["acabar* de [VERB:Inf|AUX:Inf]"]
 glosses = ["have just done: he has just left (acaba de salir)"]
 
 [[pattern]]
-headword = "estar + -ndo"
+id = "estar + -ndo"
+headword = "estar"
 pattern = ["estar* [VERB:Ger|AUX:Ger]"]
 glosses = ["be doing it right now: she is eating (está comiendo)"]
 
 [[pattern]]
-headword = "seguir + -ndo"
+id = "seguir + -ndo"
+headword = "seguir"
 pattern = ["seguir*|continuar* [VERB:Ger|AUX:Ger]"]
 glosses = ["still be doing, keep doing: it's still raining (sigue lloviendo)"]
 
 [[pattern]]
-headword = "llevar + time + -ndo"
+id = "llevar + time + -ndo"
+headword = "llevar"
 pattern = ["llevar* … ($time) [VERB:Ger|AUX:Ger]"]
 glosses = ["have been doing for: I've been waiting for an hour (llevo una hora esperando)"]
 
 [[pattern]]
-headword = "ir + -ndo"
+id = "ir + -ndo"
+headword = "ir"
 pattern = ["ir* [VERB:Ger|AUX:Ger]"]
 glosses = ["little by little, gradually: things are getting better (va mejorando)"]
 
 [[pattern]]
-headword = "haber + past participle"
+id = "haber + past participle"
+headword = "haber"
 pattern = ["haber* [VERB:Part|AUX:Part]"]
 glosses = ["have done, makes the past: I have eaten (he comido)", "with había, had done: I had eaten (había comido)"]
 
 [[pattern]]
-headword = "ser + participle, passive"
+id = "ser + participle, passive"
+headword = "ser"
 pattern = ["ser* [VERB:Part]"]
 glosses = ["is done, by someone or something: it was built in 1900 (fue construido en 1900)"]
 
 [[pattern]]
-headword = "tener que + verb"
+id = "tener que + verb"
+headword = "tener que"
 pattern = ["tener* que [VERB:Inf|AUX:Inf]"]
 glosses = ["have to: I have to go (tengo que irme)"]
 
 [[pattern]]
-headword = "hay que + verb"
+id = "hay que + verb"
+headword = "hay que"
 pattern = ["hay|había|hubo|habrá|habría|haya que [VERB:Inf|AUX:Inf]"]
 glosses = ["one has to, you have to: you have to wait (hay que esperar)"]
 
 [[pattern]]
-headword = "deber de + verb"
+id = "deber de + verb"
+headword = "deber de"
 pattern = ["deber* de [VERB:Inf|AUX:Inf]"]
 glosses = ["must be, probably is: it must be late (debe de ser tarde)"]
 
 [[pattern]]
-headword = "haber de + verb"
+id = "haber de + verb"
+headword = "haber de"
 pattern = ["haber* de [VERB:Inf|AUX:Inf]"]
 glosses = ["have to, be meant to: we have to leave (hemos de irnos)"]
 
 [[pattern]]
-headword = "volver a + verb"
+id = "volver a + verb"
+headword = "volver a"
 pattern = ["volver* a [VERB:Inf|AUX:Inf]"]
 glosses = ["do it again: he called again (volvió a llamar)"]
 
 [[pattern]]
-headword = "dejar de + verb"
+id = "dejar de + verb"
+headword = "dejar de"
 pattern = ["dejar* de [VERB:Inf|AUX:Inf]"]
 glosses = ["stop doing: he stopped smoking (dejó de fumar)"]
 
 [[pattern]]
-headword = "ponerse a + verb"
+id = "ponerse a + verb"
+headword = "ponerse a"
 pattern = ["$se poner* a [VERB:Inf|AUX:Inf]", "$se haber* puesto a [VERB:Inf|AUX:Inf]"]
 glosses = ["start doing: she started to cry (se puso a llorar)"]
 
 [[pattern]]
-headword = "soler + verb"
+id = "soler + verb"
+headword = "soler"
 pattern = ["soler* [VERB:Inf|AUX:Inf]"]
 glosses = ["usually do: I usually get up early (suelo madrugar)"]
 
 [[pattern]]
-headword = "tardar en + verb"
+id = "tardar en + verb"
+headword = "tardar en"
 pattern = ["tardar* … en [VERB:Inf|AUX:Inf]"]
 glosses = ["take time to do it: it takes a while to arrive (tarda en llegar)"]
 
 [[pattern]]
-headword = "llegar a + verb"
+id = "llegar a + verb"
+headword = "llegar a"
 pattern = ["llegar* a [VERB:Inf|AUX:Inf]"]
 glosses = ["get as far as doing, end up doing: he became president (llegó a ser presidente)"]
 
 [[pattern]]
-headword = "servir para + verb"
+id = "servir para + verb"
+headword = "servir para"
 pattern = ["servir* para [VERB:Inf|AUX:Inf]", "servir* (ADV) para [VERB:Inf|AUX:Inf]"]
 glosses = ["be for doing something, what it is used for: this is for cutting bread (esto sirve para cortar el pan)"]
 
@@ -154,12 +173,14 @@ pattern = ["servir* de|para nada", "servir* (ADV) de|para nada"]
 glosses = ["be no use, be good for nothing: this is no use (esto no sirve para nada)"]
 
 [[pattern]]
-headword = "hacer + verb"
+id = "hacer + verb"
+headword = "hacer"
 pattern = ["hacer* [VERB:Inf|AUX:Inf]"]
 glosses = ["make someone do it: it makes me laugh (me hace reír)"]
 
 [[pattern]]
-headword = "dejar + verb"
+id = "dejar + verb"
+headword = "dejar"
 pattern = ["dejar* [VERB:Inf|AUX:Inf]"]
 glosses = ["let: let me sleep (déjame dormir)"]
 
@@ -263,7 +284,8 @@ pattern = ["hacer* mal|mala [tiempo|día|noche]", "hacer* (muy) mal|mala [tiempo
 glosses = ["the weather is bad; with día or noche, it's a bad day or night"]
 
 [[pattern]]
-headword = "hace + time"
+id = "hace + time"
+headword = "hace"
 pattern = ["hace|hacía (NUM|DET|un|una|unos|unas|mucho|poco|ADV|PRON|ADJ) ($time)", "hace|hacía (mucho|poco|tanto)", "hace|hacía (unos|unas) (NUM) ($time)"]
 glosses = ["ago: two years ago (hace dos años)"]
 
@@ -278,44 +300,52 @@ pattern = ["desde hace|hacía"]
 glosses = ["for, up to now: he has been working here for a year (trabaja aquí desde hace un año)"]
 
 [[pattern]]
-headword = "todos los + time"
+id = "todos los + time"
+headword = "todos los"
 pattern = ["todos|todas los|las ($time)"]
 glosses = ["every: every day (todos los días)"]
 
 [[pattern]]
-headword = "al + verb"
+id = "al + verb"
+headword = "al"
 pattern = ["al [VERB:Inf|AUX:Inf]"]
 glosses = ["on doing, when: when I arrived (al llegar)"]
 
 [[pattern]]
-headword = "antes de + verb"
+id = "antes de + verb"
+headword = "antes de"
 pattern = ["antes de [VERB:Inf|AUX:Inf]"]
 glosses = ["before doing: before leaving (antes de salir)"]
 
 [[pattern]]
-headword = "después de + verb"
+id = "después de + verb"
+headword = "después de"
 pattern = ["después de [VERB:Inf|AUX:Inf]"]
 glosses = ["after doing: after eating (después de comer)"]
 
 [[pattern]]
-headword = "nada más + verb"
+id = "nada más + verb"
+headword = "nada más"
 pattern = ["nada más [VERB:Inf|AUX:Inf]"]
 glosses = ["as soon as: as soon as he arrived (nada más llegar)"]
 
 ## What for, without, instead of
 
 [[pattern]]
-headword = "para + verb"
+id = "para + verb"
+headword = "para"
 pattern = ["para [VERB:Inf|AUX:Inf]"]
 glosses = ["to, in order to: to eat (para comer)"]
 
 [[pattern]]
-headword = "sin + verb"
+id = "sin + verb"
+headword = "sin"
 pattern = ["sin [VERB:Inf|AUX:Inf]"]
 glosses = ["without doing: without speaking (sin hablar)"]
 
 [[pattern]]
-headword = "en vez de + verb"
+id = "en vez de + verb"
+headword = "en vez de"
 pattern = ["en vez|lugar de [VERB:Inf|AUX:Inf]"]
 glosses = ["instead of doing: instead of sleeping (en vez de dormir)"]
 
@@ -347,7 +377,8 @@ pattern = ["tan (ADJ|ADV|VERB:Part) que", "tanto|tanta|tantos|tantas … que"]
 glosses = ["so … that: so tired that he fell asleep (tan cansado que se durmió)"]
 
 [[pattern]]
-headword = "el más + adjective"
+id = "el más + adjective"
+headword = "el más"
 pattern = ["el|la|los|las más (ADJ|ADV)", "el|la|los|las (NOUN) más (ADJ)"]
 glosses = ["the most, the -est: the tallest (el más alto), the longest street (la calle más larga)"]
 
@@ -379,7 +410,8 @@ pattern = ["lo que"]
 glosses = ["what, the thing that: what I want (lo que quiero)"]
 
 [[pattern]]
-headword = "lo + adjective"
+id = "lo + adjective"
+headword = "lo"
 pattern = ["lo (ADJ|VERB:Part) (AUX|VERB|ADP)"]
 glosses = ["the … thing, what is …: the good thing is (lo bueno es)"]
 
@@ -394,6 +426,7 @@ pattern = ["es que"]
 glosses = ["it's just that, the thing is, gives a reason: it's just that I'm tired (es que estoy cansado)"]
 
 [[pattern]]
-headword = "se me + verb"
+id = "se me + verb"
+headword = "se me"
 pattern = ["se me|te|le|nos|os|les [olvidar*|caer*|perder*|romper*|ocurrir*|escapar*|acabar*|quemar*|morir*|quedar*|pasar*|estropear*|cerrar*]", "se me|te|le|nos|os|les haber* [olvidado|caído|perdido|roto|ocurrido|escapado|acabado|quemado|muerto|quedado|pasado|estropeado|cerrado]"]
 glosses = ["it happens to someone by accident; me, te, le … say to whom, and the verb goes with the thing: I dropped the keys, literally “the keys fell on me” (se me cayeron las llaves)"]

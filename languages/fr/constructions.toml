@@ -47,12 +47,14 @@ pattern = ["$ne …!$neg plus $que ($only)"]
 glosses = ["only … left, nothing but: there are only two left (il n'en reste plus que deux)"]
 
 [[pattern]]
-headword = "n'avoir plus qu'à + verb"
+id = "n'avoir plus qu'à + verb"
+headword = "n'avoir plus qu'à"
 pattern = ["$ne avoir* plus $que à [VERB:Inf]"]
 glosses = ["only have to, all that's left is to: all we have to do now is wait (nous n'avons plus qu'à attendre)"]
 
 [[pattern]]
-headword = "n'avoir qu'à + verb"
+id = "n'avoir qu'à + verb"
+headword = "n'avoir qu'à"
 pattern = ["$ne avoir* $que à [VERB:Inf]"]
 glosses = ["just have to, only need to: you just have to ask (tu n'as qu'à demander)"]
 
@@ -102,44 +104,52 @@ pattern = ["ni … ni"]
 glosses = ["neither … nor: neither hot nor cold (ni chaud ni froid)"]
 
 [[pattern]]
-headword = "ne pas + verb"
+id = "ne pas + verb"
+headword = "ne pas"
 pattern = ["$ne pas|plus|jamais|rien [VERB:Inf|AUX:Inf]"]
 glosses = ["not to do, in front of the verb in one piece: try not to fall (essaie de ne pas tomber)"]
 
 ## What is about to happen, has just happened, is going on
 
 [[pattern]]
-headword = "aller + verb"
+id = "aller + verb"
+headword = "aller"
 pattern = ["aller* [VERB:Inf|AUX:Inf]"]
 glosses = ["going to, about to: it's going to rain (il va pleuvoir)", "go and: go and see (va voir)"]
 
 [[pattern]]
-headword = "venir de + verb"
+id = "venir de + verb"
+headword = "venir de"
 pattern = ["venir* de|d' [VERB:Inf|AUX:Inf]"]
 glosses = ["have just done: he has just left (il vient de partir)"]
 
 [[pattern]]
-headword = "être en train de + verb"
+id = "être en train de + verb"
+headword = "être en train de"
 pattern = ["être* … en train de|d' [VERB:Inf|AUX:Inf]", "en train de|d' [VERB:Inf|AUX:Inf]"]
 glosses = ["be doing it right now: she is reading (elle est en train de lire)"]
 
 [[pattern]]
-headword = "être sur le point de + verb"
+id = "être sur le point de + verb"
+headword = "être sur le point de"
 pattern = ["être* sur le point de|d' [VERB:Inf|AUX:Inf]"]
 glosses = ["be about to: the train is about to leave (le train est sur le point de partir)"]
 
 [[pattern]]
-headword = "se mettre à + verb"
+id = "se mettre à + verb"
+headword = "se mettre à"
 pattern = ["$se mettre* à [VERB:Inf|AUX:Inf]", "$se être* mis|mise|mises à [VERB:Inf|AUX:Inf]"]
 glosses = ["start doing, suddenly: it started to rain (il s'est mis à pleuvoir)"]
 
 [[pattern]]
-headword = "finir par + verb"
+id = "finir par + verb"
+headword = "finir par"
 pattern = ["finir* par [VERB:Inf|AUX:Inf]"]
 glosses = ["end up doing, in the end: he ended up accepting (il a fini par accepter)"]
 
 [[pattern]]
-headword = "servir à + verb"
+id = "servir à + verb"
+headword = "servir à"
 pattern = ["servir* à [VERB:Inf|AUX:Inf]", "servir* (ADV) à [VERB:Inf|AUX:Inf]"]
 glosses = ["be for doing something, what it is used for: this is for cutting bread (ça sert à couper le pain)"]
 
@@ -149,39 +159,46 @@ pattern = ["servir* à rien", "servir* (ADV) à rien"]
 glosses = ["be no use: it's no use waiting (ça ne sert à rien d'attendre)"]
 
 [[pattern]]
-headword = "faillir + verb"
+id = "faillir + verb"
+headword = "faillir"
 pattern = ["faillir* [VERB:Inf|AUX:Inf]"]
 glosses = ["almost do: I almost fell (j'ai failli tomber)"]
 
 [[pattern]]
-headword = "avoir beau + verb"
+id = "avoir beau + verb"
+headword = "avoir beau"
 pattern = ["avoir* beau [VERB:Inf|AUX:Inf]"]
 glosses = ["do it in vain, however much one does it: try as he may, he can't sleep (il a beau essayer, il ne dort pas)"]
 
 [[pattern]]
-headword = "avoir + past participle"
+id = "avoir + past participle"
+headword = "avoir"
 pattern = ["avoir* [VERB:Part|AUX:Part]"]
 glosses = ["makes the past: he ate, he has eaten (il a mangé)", "with avait, had done: he had eaten (il avait mangé)"]
 
 [[pattern]]
-headword = "être + past participle"
+id = "être + past participle"
+headword = "être"
 pattern = ["être* [$move]", "($se) être* [VERB:Part]"]
 glosses = ["makes the past of verbs of moving, and of verbs with se: she came (elle est venue), he got up (il s'est levé)"]
 
 [[pattern]]
-headword = "être + participle, passive"
+id = "être + participle, passive"
+headword = "être"
 pattern = ["être* [VERB:Part]"]
 glosses = ["is done, by someone or something: it is sold everywhere (c'est vendu partout)"]
 
 [[pattern]]
-headword = "être à + verb"
+id = "être à + verb"
+headword = "être à"
 pattern = ["(ce|c'|NOUN|cela|ça) être* à [VERB:Inf]"]
 glosses = ["has to be done, is there to be: it has to be redone (c'est à refaire)"]
 
 ## Having to, being able to, making someone do
 
 [[pattern]]
-headword = "il faut + verb"
+id = "il faut + verb"
+headword = "il faut"
 pattern = ["$il falloir* [VERB:Inf|AUX:Inf]", "$il falloir* (le|la|les|l'|pas|plus|jamais) [VERB:Inf|AUX:Inf]"]
 glosses = ["one must, you have to, we have to: we have to leave (il faut partir)"]
 
@@ -236,12 +253,14 @@ pattern = ["$il manquer*", "$il … manquer*"]
 glosses = ["… is missing: a page is missing (il manque une page)", "with me, te, lui, to be short of: I'm ten euros short (il me manque dix euros)"]
 
 [[pattern]]
-headword = "avoir à + verb"
+id = "avoir à + verb"
+headword = "avoir à"
 pattern = ["avoir* à [VERB:Inf|AUX:Inf]"]
 glosses = ["have to: I have to work (j'ai à travailler)"]
 
 [[pattern]]
-headword = "être censé + verb"
+id = "être censé + verb"
+headword = "être censé"
 pattern = ["être* censé|censée|censés|censées [VERB:Inf|AUX:Inf]"]
 glosses = ["be supposed to: I'm supposed to work (je suis censé travailler)"]
 
@@ -251,17 +270,20 @@ pattern = ["y arriver*"]
 glosses = ["manage to do it: I can't do it (je n'y arrive pas)"]
 
 [[pattern]]
-headword = "faire + verb"
+id = "faire + verb"
+headword = "faire"
 pattern = ["faire* [VERB:Inf]"]
 glosses = ["make or have someone do it, get it done: she makes me laugh (elle me fait rire), I'm having the car repaired (je fais réparer la voiture)"]
 
 [[pattern]]
-headword = "laisser + verb"
+id = "laisser + verb"
+headword = "laisser"
 pattern = ["laisser* [VERB:Inf]"]
 glosses = ["let: let me sleep (laisse-moi dormir)"]
 
 [[pattern]]
-headword = "savoir + verb"
+id = "savoir + verb"
+headword = "savoir"
 pattern = ["savoir* [VERB:Inf]"]
 glosses = ["know how to, can: she can swim (elle sait nager)"]
 
@@ -273,42 +295,50 @@ glosses = ["leave, go away: I'm leaving (je m'en vais)"]
 ## Saying how, before, after, while
 
 [[pattern]]
-headword = "en + -ant"
+id = "en + -ant"
+headword = "en"
 pattern = ["en [VERB:Part]"]
 glosses = ["while doing, by doing: he sings while walking (il chante en marchant)"]
 
 [[pattern]]
-headword = "avant de + verb"
+id = "avant de + verb"
+headword = "avant de"
 pattern = ["avant de|d' [VERB:Inf|AUX:Inf]"]
 glosses = ["before doing: before leaving (avant de partir)"]
 
 [[pattern]]
-headword = "après avoir + past participle"
+id = "après avoir + past participle"
+headword = "après avoir"
 pattern = ["après avoir|être [VERB:Part]", "après $se être [VERB:Part]"]
 glosses = ["after doing: after eating (après avoir mangé)"]
 
 [[pattern]]
-headword = "sans + verb"
+id = "sans + verb"
+headword = "sans"
 pattern = ["sans [VERB:Inf|AUX:Inf]"]
 glosses = ["without doing: without speaking (sans parler)"]
 
 [[pattern]]
-headword = "pour + verb"
+id = "pour + verb"
+headword = "pour"
 pattern = ["pour [VERB:Inf|AUX:Inf]"]
 glosses = ["to, in order to: to eat (pour manger)"]
 
 [[pattern]]
-headword = "au lieu de + verb"
+id = "au lieu de + verb"
+headword = "au lieu de"
 pattern = ["au lieu de|d' [VERB:Inf|AUX:Inf]"]
 glosses = ["instead of doing: instead of sleeping (au lieu de dormir)"]
 
 [[pattern]]
-headword = "à force de + verb"
+id = "à force de + verb"
+headword = "à force de"
 pattern = ["à force de|d' [VERB:Inf|AUX:Inf]"]
 glosses = ["by doing it again and again: by repeating (à force de répéter)"]
 
 [[pattern]]
-headword = "tous les + time"
+id = "tous les + time"
+headword = "tous les"
 pattern = ["tous|toutes les ($time)"]
 glosses = ["every: every day (tous les jours), every hour (toutes les heures)"]
 
@@ -318,7 +348,8 @@ pattern = ["à peine … $que"]
 glosses = ["no sooner … than, hardly … when: he had hardly left when it rained (à peine était-il parti qu'il a plu)"]
 
 [[pattern]]
-headword = "il y a + time"
+id = "il y a + time"
+headword = "il y a"
 pattern = ["$il y a (NUM|DET|quelques|plusieurs|longtemps|un|une|ADV) ($time)", "$il y a longtemps"]
 glosses = ["ago: two years ago (il y a deux ans)"]
 
@@ -360,7 +391,8 @@ pattern = ["d' autant moins … $que"]
 glosses = ["all the less because: all the less useful because it's old (d'autant moins utile que c'est vieux)"]
 
 [[pattern]]
-headword = "le plus + adjective"
+id = "le plus + adjective"
+headword = "le plus"
 pattern = ["le|la|les plus (ADJ|ADV)", "le|la|les moins (ADJ|ADV)"]
 glosses = ["the most, the -est; with moins, the least: the biggest (le plus grand)"]
 
@@ -447,7 +479,8 @@ pattern = ["est ce $que"]
 glosses = ["makes a question, nothing in English: are you coming? (est-ce que tu viens ?)"]
 
 [[pattern]]
-headword = "quelque chose de + adjective"
+id = "quelque chose de + adjective"
+headword = "quelque chose de"
 pattern = ["quelque chose de|d' (ADJ|VERB:Part|mieux|bien)", "quelqu'un de|d' (ADJ|VERB:Part|bien)", "rien de|d' (ADJ|VERB:Part|mieux|bien)"]
 glosses = ["something, someone or nothing …, de isn't translated: something good (quelque chose de bon)"]
 
@@ -462,12 +495,14 @@ pattern = ["soit … soit"]
 glosses = ["either … or: either today or tomorrow (soit aujourd'hui, soit demain)"]
 
 [[pattern]]
-headword = "de la + noun"
+id = "de la + noun"
+headword = "de la"
 pattern = ["(VERB|AUX!$ofVerbs) de la|l'", "(VERB|AUX!$ofVerbs) (pas|plus|jamais|aussi|encore|toujours|souvent|déjà|juste|bien) de la|l'", "(avec) de la|l'"]
 glosses = ["some, an amount of something, often not translated: we eat soup (on mange de la soupe)"]
 
 [[pattern]]
-headword = "il + weather"
+id = "il + weather"
+headword = "il"
 pattern = ["$il …!$se|lui|leur|$que|qui [$weather]", "$il …!$se|lui|leur|$que|qui faire* [$skyIs]", "$il …!$se|lui|leur|$que|qui faire* (ADV) [$skyIs]"]
 glosses = ["it, for the weather: it's raining (il pleut), it's cold (il fait froid)"]
 

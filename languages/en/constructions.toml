@@ -4,7 +4,7 @@
 
 [[verbForm]]
 id = "be-ing"
-headword = "be + -ing"
+headword = "be"
 ending = "ing"
 # Not `no`, `each`, `there` and `that`, which stand before nouns too (`there is
 # no building`, `is that building yours?`).
@@ -73,7 +73,7 @@ gloss = "for something going on: she must be sleeping, they will be waiting for 
 # -ing and -s: the past tense never follows be, so it needs no marking.
 [[verbForm]]
 id = "be-participle"
-headword = "be + past participle"
+headword = "be"
 notEndings = ["ing", "s"]
 between = [
   "not", "n't", "all", "both", "also", "just", "still", "now", "then", "always", "already",
@@ -153,7 +153,7 @@ gloss = "for something done to somebody or something: it can be repaired"
 # (`the goal is to win`), but for a passive (`the house is to be sold`).
 [[verbForm]]
 id = "be-to"
-headword = "be + to"
+headword = "be"
 particle = "to"
 between = ["not", "n't", "also", "now", "then", "still", "never", "always", "both", "all", "soon", "later"]
 # `who is to blame?` is a phrase.
