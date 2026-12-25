@@ -85,6 +85,9 @@ export const countUnresolvedLinks = ({ sqlite }: WriterContext): number =>
  * that already reaches the lemma, so `prostu` doesn't add `prosty` the noun
  * next to the adjective. Marked links (obsolete or dialect spellings)
  * resolve last, and only for forms that reached no entry any other way.
+ * A verb with only reflexive senses has no entry but its reflexive, whose
+ * links these are: `souvenait` "of souvenir" is `se souvenir`'s, not the noun
+ * `souvenir`'s.
  * What the page says the form is (`past`) goes only to an entry of its part of
  * speech: `чли`, a verb's, is no past of the noun `честь`.
  */
@@ -92,8 +95,20 @@ export const resolveFormOf = ({
   sqlite,
   insertForm,
   hasEntry,
+  reflexiveVerbs,
   verbalNouns,
 }: WriterContext): number => {
+  sqlite.run(
+    `CREATE TEMP TABLE only_reflexive AS
+     SELECT e.id AS entry_id, r.value ->> 1 AS verb, e.source_pos
+     FROM json_each(?) r JOIN entries e ON e.id = r.value ->> 0
+     WHERE NOT EXISTS (
+       SELECT 1 FROM forms f JOIN entries e2 ON e2.id = f.entry_id
+       WHERE f.form = r.value ->> 1 AND f.source = ${FormSource.Lemma}
+         AND e2.source_pos = e.source_pos
+     )`,
+    [JSON.stringify([...reflexiveVerbs])],
+  );
   sqlite.transaction(() => {
     for (const { form, entryId } of verbalNouns) {
       if (!hasEntry(form)) insertForm.run(form, entryId, FormSource.FormOf);
@@ -115,6 +130,9 @@ export const resolveFormOf = ({
              SELECT 1 FROM ${posRows} JOIN entries e2 ON e2.id = f2.entry_id
              WHERE f2.form = p.lemma
                AND e2.source_pos = p.source_pos
+           ) AND NOT EXISTS (
+             SELECT 1 FROM only_reflexive r
+             WHERE r.verb = p.lemma AND r.source_pos = p.source_pos
            ) AND (
              p.written IS NULL OR e.lemma = p.written OR NOT EXISTS (
                SELECT 1 FROM lemma_rows f3 JOIN entries e3 ON e3.id = f3.entry_id
@@ -130,6 +148,13 @@ export const resolveFormOf = ({
     ).changes;
   const allLemmaRows = `(SELECT form, entry_id FROM forms WHERE source = ${FormSource.Lemma}) f2`;
   let added = resolveLinks("p.marked = 0", allLemmaRows);
+  added += sqlite.run(
+    `INSERT OR IGNORE INTO forms (form, entry_id, source, grammar)
+     SELECT p.form, r.entry_id, ${FormSource.FormOf}, p.grammar
+     FROM form_of_pending p
+     JOIN only_reflexive r ON r.verb = p.lemma AND r.source_pos = p.source_pos
+     WHERE p.marked = 0 AND p.pointer = 0`,
+  ).changes;
   // A link whose part of speech has only an out-of-use entry goes to
   // another only for a form that reaches no word in use.
   sqlite.run(`CREATE TEMP TABLE unreached AS
@@ -154,6 +179,7 @@ export const resolveFormOf = ({
     "p.marked = 1 AND p.form IN (SELECT form FROM unreached)",
   );
   sqlite.run("DROP TABLE unreached");
+  sqlite.run("DROP TABLE only_reflexive");
   return added;
 };
 

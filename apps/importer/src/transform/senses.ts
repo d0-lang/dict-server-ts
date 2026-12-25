@@ -475,12 +475,22 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
     rules.reflexive === undefined
       ? new Set<string>()
       : parentParticles(rules, raw.senses ?? [], isVerb);
+  // `aparecer` has only "(intransitive, reflexive) to appear": the verb means
+  // it alone too, and it is `aparecer` to a learner, not `aparecerse`.
+  const reflexiveRules =
+    rules.reflexiveIntransitive === true &&
+    (raw.senses ?? []).every(
+      (sense) =>
+        reflexiveParticle(rules, sense, isVerb, pageParticles) !== undefined,
+    )
+      ? { ...rules, reflexiveIntransitive: false }
+      : rules;
   for (const sense of raw.senses ?? []) {
     const outcome = classifySense(rules, lemma, sense);
     const named =
       rules.reflexive === undefined
         ? undefined
-        : reflexiveParticle(rules, sense, isVerb, pageParticles);
+        : reflexiveParticle(reflexiveRules, sense, isVerb, pageParticles);
     const particle =
       named !== undefined && hasReflexiveParticle(rules, lemma, named)
         ? undefined

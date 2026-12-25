@@ -238,6 +238,7 @@ export const makeWriter = (
     addPages: store.addPages,
     optionalLetters: rules.optionalLetters ?? [],
     hasEntry: store.hasEntry,
+    reflexiveVerbs: store.reflexiveVerbs,
     verbalNouns: store.verbalNouns,
     participleForms: store.participleForms,
     participlesSharedWithOwn:
