@@ -507,24 +507,29 @@ const followsOwnVerb = (m: Matcher, particle: number): boolean => {
 
 /**
  * Whether the particle at `particle` is the verb's at `verb`, with words
- * between them: no other verb is, nor right before the particle, which would
- * have it (`martwi się tym, co robi`). More than `maxGap` words only where it
- * comes early in its clause and its verb after it (`chciałbym się z nim jutro
- * spotkać`).
+ * between them: no comma stands there, no other verb, nor one right before
+ * the particle, which would have it (`martwi się tym, co robi`). A verb of
+ * `cliticClimbing` between them passes it on (`jak się będę zachowywał`).
+ * More than `maxGap` words only where the particle comes first (`chciałbym
+ * się z nim jutro spotkać`).
  */
 const reachesVerb = (m: Matcher, particle: number, verb: number): boolean => {
-  const between = m.tokens.slice(
-    Math.min(particle, verb) + 1,
-    Math.max(particle, verb),
-  );
+  const [from, to] = particle < verb ? [particle, verb] : [verb, particle];
+  const between = m.tokens.slice(from + 1, to);
   if (between.length === 0) return true;
-  if (between.some(({ key }) => m.info(key).verbFirst)) return false;
-  if (particle > verb) return between.length <= m.maxGap;
+  if (m.tokens.slice(from + 1, to + 1).some((token) => token.breakBefore)) {
+    return false;
+  }
+  const verbs = between
+    .map(({ key }) => m.info(key))
+    .filter((info) => info.verbFirst);
+  if (particle > verb) return verbs.length === 0 && between.length <= m.maxGap;
   return (
+    between.length <= MAX_PARTICLE_GAP &&
     !followsOwnVerb(m, particle) &&
-    (between.length <= m.maxGap ||
-      (between.length <= MAX_PARTICLE_GAP &&
-        !between.some(({ key }) => m.info(key).conjunctionFirst)))
+    verbs.every(({ lemmas }) =>
+      [...lemmas].some((lemma) => m.cliticClimbing.has(lemma)),
+    )
   );
 };
 

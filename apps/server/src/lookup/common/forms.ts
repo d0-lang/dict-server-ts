@@ -38,8 +38,6 @@ export type TokenInfo = {
   readonly infinitive: boolean;
   /** The form can be a conjunction (`что`, `как`, `dass`). */
   readonly conjunction: boolean;
-  /** The form's best reading is a conjunction (`że`, not `nim`, "him"). */
-  readonly conjunctionFirst: boolean;
   /** The form's best reading is a preposition (`nel`). */
   readonly preposition: boolean;
   /** The form can be a verb (`будет`, `могу`). */
@@ -218,7 +216,6 @@ export const tokenInfos = (
         conjunction: rows.some(
           (row) => row.pos === "SCONJ" || row.pos === "CCONJ",
         ),
-        conjunctionFirst: rows[0]?.pos === "SCONJ" || rows[0]?.pos === "CCONJ",
         preposition: rows[0]?.pos === "ADP",
         verb: rows.some((row) => row.pos === "VERB" || row.pos === "AUX"),
         verbFirst: rows[0]?.pos === "VERB" || rows[0]?.pos === "AUX",

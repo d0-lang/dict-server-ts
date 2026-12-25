@@ -423,6 +423,11 @@ pattern = ["został|została|zostali|zostałem|zostałam|zostałeś|zostałaś|z
 glosses = ["became, become, with what someone becomes: he became a doctor (został lekarzem)"]
 
 [[pattern]]
+headword = "stać się + noun"
+pattern = ["stać|stał|stała|stało|stali|stały|stałem|stałam|stanie|stają|staje|stawał|stawała|stawali się [NOUN|ADJ]", "się stać [NOUN|ADJ]", "się stał|stała|stało|stali|stały|stanie|stają|staje|stawał|stawała|stawali [ADJ]"]
+glosses = ["become, became, with what someone or something becomes: she became famous (stała się sławna)"]
+
+[[pattern]]
 headword = "nie da się"
 pattern = ["nie da|dało się", "się nie da|dało"]
 glosses = ["it can't be done, one can't: it can't be repaired (nie da się tego naprawić)"]
