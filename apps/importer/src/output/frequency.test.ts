@@ -18,8 +18,14 @@ describe("parseCountLine", () => {
   });
 });
 
-/** [lemma, pos, forms (the lemma first), senses' `see`]. */
-type Word = readonly [string, string, ReadonlyArray<string>, string?];
+/** [lemma, pos, forms (the lemma first), senses' `see`, forms of other entries that name it]. */
+type Word = readonly [
+  string,
+  string,
+  ReadonlyArray<string>,
+  string?,
+  ReadonlyArray<string>?,
+];
 
 /** Each entry's [frequency, form_count], and the file's form counts. */
 const estimate = (
@@ -28,7 +34,7 @@ const estimate = (
   reflexiveVerbs: ReadonlyMap<number, string> = new Map(),
 ) => {
   const db = createDictionaryFile(":memory:");
-  words.forEach(([lemma, pos, forms, see], i) => {
+  words.forEach(([lemma, pos, forms, see, formOf = []], i) => {
     db.$client.run(
       "INSERT INTO entries VALUES (?, ?, ?, ?, 0, ?, NULL, NULL, NULL, NULL, NULL)",
       [i + 1, lemma, pos, pos.toLowerCase(), caseClass(lemma)],
@@ -44,6 +50,13 @@ const estimate = (
         j === 0 ? FormSource.Lemma : FormSource.Inflection,
       ]),
     );
+    for (const form of formOf) {
+      db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
+        lookupKey(form),
+        i + 1,
+        FormSource.FormOf,
+      ]);
+    }
   });
   addFrequencies(db.$client, new Map(Object.entries(counts)), reflexiveVerbs);
   return {
@@ -112,6 +125,27 @@ describe("addFrequencies", () => {
       [1000, null],
       [1714, 4],
     ]);
+  });
+
+  it("doesn't take old spellings as evidence against another word", () => {
+    // `thing` is a spelling of `ting` too, and shares `things` with the entry
+    // for one's belongings.
+    const { entries } = estimate(
+      [
+        [
+          "thing",
+          "NOUN",
+          ["thing", "things"],
+          undefined,
+          ["thynge", "thinge", "thin'"],
+        ],
+        ["ting", "NOUN", ["ting", "tings"], undefined, ["thing"]],
+        ["things", "NOUN", ["things"]],
+      ],
+      { thing: 700, things: 500, thynge: 1, ting: 40, tings: 2 },
+    );
+    assert.isAbove(entries[0]![0]!, 600);
+    assert.isBelow(entries[1]![0]!, 100);
   });
 
   it("counts forms shared with the same word, or with a line pointing at it, whole", () => {

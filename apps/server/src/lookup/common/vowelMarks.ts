@@ -114,7 +114,7 @@ export const marksAllow = (
   return own.every((a, i) => {
     const b = headword[i]!;
     if (a.doubled && !b.doubled && i !== articled) return false;
-    if (b.doubled && !a.doubled) return a.vowel !== SUKUN;
+    if (b.doubled && !a.doubled && a.vowel === SUKUN) return false;
     return (
       i === own.length - 1 ||
       (passive && a.vowel !== SUKUN) ||
