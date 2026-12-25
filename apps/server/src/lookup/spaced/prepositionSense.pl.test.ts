@@ -204,13 +204,38 @@ describe("the sense a preposition after the word says is meant", () => {
 });
 
 describe("cards of `za`, by what is after it", () => {
-  const za = (context: string) =>
-    lookupWord(polish, languageOf("pl_en"), "za", context).entries[0]?.lemma;
+  const za = (context: string) => {
+    const [first] = lookupWord(
+      polish,
+      languageOf("pl_en"),
+      "za",
+      context,
+    ).entries;
+    return [
+      first?.lemma,
+      first?.senses[0]?.glosses[0]?.split(":")[0],
+      first?.labels,
+    ];
+  };
 
   it("tells whom one marries, whom one follows and where one goes", () => {
-    assert.strictEqual(za("Wyszła za kolegę."), "wyjść za");
-    assert.strictEqual(za("Wyszła za kolegą."), "iść za");
-    assert.strictEqual(za("Wyszedł za nią."), "iść za");
-    assert.strictEqual(za("Wyszedł za drzwi."), "za + place, where to");
+    const labels = ["construction"];
+    assert.deepStrictEqual(za("Wyszła za kolegę."), [
+      "wyjść za",
+      "to marry, of a woman",
+      labels,
+    ]);
+    for (const context of ["Wyszła za kolegą.", "Wyszedł za nią."]) {
+      assert.deepStrictEqual(za(context), [
+        "za",
+        "after, following someone",
+        labels,
+      ]);
+    }
+    assert.deepStrictEqual(za("Wyszedł za drzwi."), [
+      "za",
+      "behind, beyond, out of",
+      labels,
+    ]);
   });
 });

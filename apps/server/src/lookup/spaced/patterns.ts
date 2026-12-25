@@ -326,7 +326,10 @@ const constructionsOf = (s: Sentence): OfWord => {
         at.filter((_, k) => parts[k]!.role === role);
       const words = of("word");
       const covered = [...words, ...of("verb")].sort((a, b) => a - b);
-      const verb = parts.findIndex((part) => part.lemmas.size > 0);
+      // One only around it says nothing of the card (`na` of `czekam na ciebie`).
+      const verb = parts.findIndex(
+        (part) => part.lemmas.size > 0 && part.role !== "around",
+      );
       if (!covered.some((i) => clicked.has(i))) continue;
       const found = {
         key,

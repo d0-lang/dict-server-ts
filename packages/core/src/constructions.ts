@@ -175,7 +175,9 @@ const VerbFormCard = Schema.Struct({
 export type VerbFormCard = typeof VerbFormCard.Type;
 
 const PatternCard = Schema.Struct({
-  /** What the card shows (`ne … plus`). */
+  /** Names the card in the file, where several show the same `headword` (`za + time`, `za + price`). Never shown. */
+  id: Schema.optionalKey(Text),
+  /** What the card shows: the words as they stand (`ne … plus`), or the word clicked (`za`). */
   headword: Text,
   /**
    * The words, each way they are put together. Of what stands between spaces:
@@ -333,14 +335,15 @@ export const readConstructions = (
     fail("the cards' slots need persons");
   }
   const ids = new Set<string>();
-  for (const { headword, pattern } of parsed.pattern) {
-    if (ids.has(headword)) fail(`pattern ${headword} is listed twice`);
-    ids.add(headword);
+  for (const { id, headword, pattern } of parsed.pattern) {
+    const name = id ?? headword;
+    if (ids.has(name)) fail(`pattern ${name} is listed twice`);
+    ids.add(name);
     for (const one of pattern) {
       try {
         parsePattern(one, parsed.sets);
       } catch (cause) {
-        fail(`pattern ${headword}: ${(cause as Error).message}`);
+        fail(`pattern ${name}: ${(cause as Error).message}`);
       }
     }
   }
@@ -598,8 +601,9 @@ export const verbFormEntries = (
   );
 
 /** What the entry of a `pattern` card is found by. */
-export const patternKey = (card: Pick<PatternCard, "headword">): string =>
-  `pattern: ${card.headword}`;
+export const patternKey = (
+  card: Pick<PatternCard, "id" | "headword">,
+): string => `pattern: ${card.id ?? card.headword}`;
 
 /** One entry per `pattern` card. */
 export const patternEntries = (

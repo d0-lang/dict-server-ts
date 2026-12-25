@@ -450,17 +450,20 @@ examples = [
 # dictionary: Polish has no tagger.
 
 [[pattern]]
-headword = "zostać + done"
+id = "zostać + done"
+headword = "zostać"
 pattern = ["został|została|zostało|zostały|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy|zostanie|zostaną|zostanę|zostaniesz|zostać … [VERB:Part]"]
 glosses = ["was, were, got, will be, with what was done to it: the house was sold (dom został sprzedany)"]
 
 [[pattern]]
-headword = "zostać + noun"
+id = "zostać + noun"
+headword = "zostać"
 pattern = ["został|została|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy|zostanie|zostanę|zostaniesz|zostać [NOUN]"]
 glosses = ["became, become, with what someone becomes: he became a doctor (został lekarzem)"]
 
 [[pattern]]
-headword = "stać się + noun"
+id = "stać się + noun"
+headword = "stać się"
 pattern = ["stać|stał|stała|stało|stali|stały|stałem|stałam|stanie|stają|staje|stawał|stawała|stawali się [NOUN|ADJ]", "się stać [NOUN|ADJ]", "się stał|stała|stało|stali|stały|stanie|stają|staje|stawał|stawała|stawali [ADJ]"]
 glosses = ["become, became, with what someone or something becomes: she became famous (stała się sławna)"]
 
@@ -476,7 +479,8 @@ glosses = ["it can be done, one can: it can be repaired (da się to naprawić)"]
 
 # Not mam ochotę iść, mam prawo wiedzieć, nie mam co robić.
 [[pattern]]
-headword = "mieć + verb"
+id = "mieć + verb"
+headword = "mieć"
 pattern = ["mieć* …!ochotę|ochoty|czas|czasu|pojęcia|pieniędzy|powód|powodu|problem|problemu|problemy|trudności|kłopot|nic|coś|zwyczaj|szczęście|zaszczyt|przyjemność|tendencję|nadziei|gdzieś|niż|prawo|prawa|nadzieję|zamiar|zamiaru|okazję|okazji|możliwość|możliwości|szansę|szansy|co|gdzie|kogo|komu|kiedy|jak|siłę|siły|odwagę|odwagi|obowiązek|to|dość|dosyć|pozwolenie|i|a|ale [VERB:Inf]"]
 glosses = ["be supposed to, should: what should I do? (co mam zrobić?), he was supposed to come (miał przyjść)"]
 
@@ -486,7 +490,8 @@ pattern = ["mieć* [NUM] lat|lata|rok|roku", "mieć* …!nie [ile] lat", "[ile] 
 glosses = ["be … years old: I'm twenty (mam dwadzieścia lat), how old are you? (ile masz lat?)"]
 
 [[pattern]]
-headword = "niech pan + verb"
+id = "niech pan + verb"
+headword = "niech pan"
 pattern = ["niech pan|pani|państwo …!się [VERB]", "niech pan|pani|państwo się [VERB]"]
 glosses = ["please …, asking a stranger: please sit down (niech pan usiądzie)"]
 
@@ -496,114 +501,135 @@ pattern = ["tym lepiej|gorzej|więcej|mniej|bardziej|szybciej|częściej|bliżej
 glosses = ["the more …, the more …: the more, the better (im więcej, tym lepiej)"]
 
 [[pattern]]
-headword = "coraz + more"
+id = "coraz + more"
+headword = "coraz"
 pattern = ["coraz [ADV|ADJ]"]
 glosses = ["more and more, -er and -er: it's getting better and better (jest coraz lepiej)"]
 
 [[pattern]]
-headword = "w + day"
+id = "w + day"
+headword = "w"
 pattern = ["w|we [poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę|weekend|południe]", "w [zeszły|przyszły|każdy|ten|tę|ostatni|zeszłą|przyszłą|każdą|następny|następną] [poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę|weekend|południe]"]
 glosses = ["on, a day: on Monday (w poniedziałek), last Friday (w zeszły piątek)"]
 
 [[pattern]]
-headword = "na + length of time"
+id = "na + length of time"
+headword = "na"
 pattern = ["na [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "na [cały|całą] [dzień|noc|tydzień|miesiąc|rok|weekend]", "na [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "na [kilka|parę|długo|zawsze]"]
 glosses = ["for, a length of time: for a week (na tydzień), for two days (na dwa dni)"]
 
 [[pattern]]
-headword = "za + time"
+id = "za + time"
+headword = "za"
 pattern = ["za [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "za [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "za [kilka|parę] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "za [pół] [godziny|roku]"]
 glosses = ["in, from now: in an hour (za godzinę), in five minutes (za pięć minut)"]
 
 [[pattern]]
-headword = "przez + length of time"
+id = "przez + length of time"
+headword = "przez"
 pattern = ["przez [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "przez [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "przez [kilka|parę|wiele] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "przez [cały|całą|całe] [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend|życie|czas|lato|zimę]"]
 glosses = ["for, a length of time: for an hour (przez godzinę), all day (przez cały dzień)"]
 
 [[pattern]]
-headword = "done przez"
+id = "done przez"
+headword = "przez"
 pattern = ["([VERB:Part]) przez"]
 glosses = ["by, who did it: written by a child (napisany przez dziecko)"]
 
 [[pattern]]
-headword = "o + amount"
+id = "o + amount"
+headword = "o"
 pattern = ["o [NUM] [lata|lat|miesiące|miesięcy|dni|godziny|godzin|minut|minuty|centymetry|centymetrów|metry|metrów|kilo|kilogramów|procent|punktów|złotych|razy]", "o [rok|miesiąc|tydzień|dzień|godzinę|połowę|głowę]"]
 glosses = ["by, how big a difference is: two years older (starszy o dwa lata)"]
 
 [[pattern]]
-headword = "jest + hour"
+id = "jest + hour"
+headword = "jest trzecia, czwarta …"
 pattern = ["(jest|była|będzie|już|dochodzi|minęła) trzecia|czwarta|piąta|szósta|siódma|ósma|dziewiąta|dziesiąta|jedenasta|dwunasta"]
 glosses = ["… o'clock: it's three o'clock (jest trzecia)"]
 
 [[pattern]]
-headword = "o + hour"
+id = "o + hour"
+headword = "o"
 pattern = ["o [pierwszej|drugiej|trzeciej|czwartej|piątej|szóstej|siódmej|ósmej|dziewiątej|dziesiątej|jedenastej|dwunastej|trzynastej|czternastej|piętnastej|szesnastej|siedemnastej|osiemnastej|dziewiętnastej|dwudziestej]", "o [NUM]"]
 glosses = ["at, a time: at five (o piątej), at seven o'clock (o siódmej)"]
 
 [[pattern]]
-headword = "wpół do + hour"
+id = "wpół do + hour"
+headword = "wpół do"
 pattern = ["wpół do [pierwszej|drugiej|trzeciej|czwartej|piątej|szóstej|siódmej|ósmej|dziewiątej|dziesiątej|jedenastej|dwunastej|trzynastej|czternastej|piętnastej|szesnastej|siedemnastej|osiemnastej|dziewiętnastej|dwudziestej]"]
 glosses = ["half past, the hour before: half past nine (wpół do dziesiątej)"]
 
 [[pattern]]
-headword = "do + hour"
+id = "do + hour"
+headword = "do"
 pattern = ["do [pierwszej|drugiej|trzeciej|czwartej|piątej|szóstej|siódmej|ósmej|dziewiątej|dziesiątej|jedenastej|dwunastej|trzynastej|czternastej|piętnastej|szesnastej|siedemnastej|osiemnastej|dziewiętnastej|dwudziestej]"]
 glosses = ["until, by, a time: until five (do piątej)"]
 
 [[pattern]]
-headword = "po + language"
+id = "po + language"
+headword = "po"
 pattern = ["po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]", "po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie] … (mówić*|rozmawiać*|pisać*|napisać*|czytać*|powiedzieć*)", "(mówić*|rozmawiać*|pogadać*|gadać*|pisać*|napisać*|czytać*|śpiewać*|powiedzieć*) … po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]"]
 glosses = ["in, a language: in Polish (po polsku), do you speak English? (mówisz po angielsku?)"]
 
 [[pattern]]
-headword = "na + instrument"
+id = "na + instrument"
+headword = "na"
 pattern = ["(grać*|zagrać*) … na [gitarze|pianinie|fortepianie|skrzypcach|perkusji|bębnie|flecie|trąbce|saksofonie|akordeonie|organach|klarnecie|wiolonczeli|harfie|ukulele|instrumencie]"]
-glosses = ["what one plays: play the guitar (grać na gitarze)"]
+glosses = ["on, the instrument one plays: play the guitar (grać na gitarze)"]
 
 [[pattern]]
 headword = "grać w"
 pattern = ["(grać*|zagrać*) … w [piłkę|tenisa|karty|szachy|pokera|koszykówkę|siatkówkę|golfa|gry|grę|hokeja|bejsbola|baseball|pasjansa|rugby|futbol|brydża|bilard|kości|badmintona|gierki|warcaby|chowanego|ping]"]
-glosses = ["what one plays, a game or a sport: play football (grać w piłkę)"]
+glosses = ["to play, a game or a sport: play football (grać w piłkę)"]
 
 [[pattern]]
-headword = "starszy od"
+id = "starszy od"
+headword = "od"
 pattern = ["lepszy|lepsza|lepsze|gorszy|gorsza|starszy|starsza|młodszy|młodsza|większy|większa|większe|mniejszy|mniejsza|mniejsze|wyższy|wyższa|niższy|niższa|szybszy|szybsza|więcej|mniej|lepiej|silniejszy|droższy|tańszy od"]
-glosses = ["… than: he is older than me (jest starszy ode mnie), better than you (lepszy od ciebie)"]
+glosses = ["than: he is older than me (jest starszy ode mnie), better than you (lepszy od ciebie)"]
 
 [[pattern]]
-headword = "od + time"
+id = "od + time"
+headword = "od"
 pattern = ["od [wczoraj|dawna|rana|zawsze|dziecka|dzieciństwa|dzisiaj|dziś|jutra|teraz|kiedy|niedawna|początku|poniedziałku|wtorku|środy|czwartku|piątku|soboty|niedzieli|tygodnia|miesiąca|roku|godziny|chwili|lat|tygodni|miesięcy|stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia]", "od [NUM|kilku|paru|wielu|ponad] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata|roku]", "od [zeszłego|ubiegłego|ostatniego|przyszłego|samego] [tygodnia|miesiąca|roku|początku|rana|poniedziałku|piątku]", "od [pierwszej|drugiej|trzeciej|czwartej|piątej|szóstej|siódmej|ósmej|dziewiątej|dziesiątej|jedenastej|dwunastej] do", "od [tamtej|tego] [pory|czasu]"]
 glosses = ["since, for, from a time on: since yesterday (od wczoraj), for two years now (od dwóch lat)"]
 
 [[pattern]]
-headword = "nad + water"
+id = "nad + water"
+headword = "nad"
 pattern = ["nad [morzem|jeziorem|rzeką|oceanem|zatoką|stawem|wodą|brzegiem|Bałtykiem|Wisłą|Odrą]"]
 glosses = ["by, at, on, a sea, lake or river: by the sea (nad morzem), on the Vistula (nad Wisłą)"]
 
 [[pattern]]
-headword = "nad + water, where to"
+id = "nad + water, where to"
+headword = "nad"
 pattern = ["nad [morze|jezioro|rzekę|ocean|staw|wodę|Bałtyk|Wisłę]"]
 glosses = ["to, a sea, lake or river: let's go to the sea (jedźmy nad morze)"]
 
 # The noun's case tells `czekam na pociąg`, "for the train", from `czekam na
 # dworcu`, "at the station".
 [[pattern]]
-headword = "czekać na"
+id = "czekać na"
+headword = "na"
 pattern = ["(czekać*|poczekać*|zaczekać*) … na [NOUN:Acc|PROPN|mnie|ciebie|niego|nią|nas|was|nich|siebie|to|coś|kogoś|co|kogo]", "(czekać*|poczekać*|zaczekać*) … na [ADJ|DET|NUM] [NOUN:Acc]", "na [co|kogo|mnie|ciebie|niego|nią|nas|was|nich] … (czekać*|poczekać*|zaczekać*)"]
 glosses = ["for, who or what one waits for: wait for me (czekaj na mnie), what are you waiting for? (na co czekasz?)"]
 
 [[pattern]]
-headword = "patrzeć na"
+id = "patrzeć na"
+headword = "na"
 pattern = ["(patrzeć*|popatrzeć*|spojrzeć*|spoglądać*|gapić*|zerknąć*) … na [NOUN:Acc|PROPN|mnie|ciebie|niego|nią|nas|was|nich|siebie|to|coś|kogoś|co|kogo]", "(patrzeć*|popatrzeć*|spojrzeć*|spoglądać*|gapić*|zerknąć*) … na [ADJ|DET|NUM] [NOUN:Acc]", "na [co|kogo|mnie|ciebie|niego|nią|nas|was|nich] … (patrzeć*|spojrzeć*|gapić*)"]
 glosses = ["at, who or what one looks at: look at me (patrz na mnie)"]
 
 [[pattern]]
-headword = "pytać o"
+id = "pytać o"
+headword = "o"
 pattern = ["(pytać*|zapytać*|spytać*) … o"]
 glosses = ["about, for, what one asks about: ask about the way (zapytać o drogę)"]
 
 [[pattern]]
-headword = "bilet na"
+id = "bilet na"
+headword = "na"
 pattern = ["(bilet|bilety|biletu|biletów|czas|czasu|pieniądze|pieniędzy|miejsce|miejsca|pomysł|sposób|lek|lekarstwo|ochotę|ochoty|nadzieję|szansę|szansa|szanse|odpowiedź) na [NOUN:Acc|PROPN|mnie|ciebie|niego|nią|nas|was|nich|siebie|to|coś|kogoś|co|kogo]", "(bilet|bilety|biletu|biletów|czas|czasu|pieniądze|pieniędzy|pomysł|sposób|lek|lekarstwo|ochotę|nadzieję|szansę) na [ADJ|DET] [NOUN:Acc]"]
 glosses = ["for, what it is for: a ticket for the train (bilet na pociąg), time for a coffee (czas na kawę)"]
 
@@ -613,12 +639,14 @@ pattern = ["(woleć*|wolę|woli|wolą) … od"]
 glosses = ["to, than, what one likes less: prefer tea to coffee (woleć herbatę od kawy)"]
 
 [[pattern]]
-headword = "wyglądać na"
+id = "wyglądać na"
+headword = "na"
 pattern = ["(wyglądać*) na [ADJ|ADV|DET|NUM|VERB:Part|NOUN:Acc|to|coś|kogoś]", "(wyglądać*) [mi|jej|mu|dziś|dzisiaj|naprawdę|już|trochę] na"]
 glosses = ["like, how someone or something seems: you look tired (wyglądasz na zmęczonego)"]
 
 [[pattern]]
-headword = "chodzić po"
+id = "chodzić po"
+headword = "po"
 pattern = ["(chodzić*|jeździć*|spacerować*|biegać*|podróżować*|skakać*|pływać*|krążyć*) … po"]
 glosses = ["around, about, in, all over a place: walk in the mountains (chodzić po górach), travel around Poland (podróżować po Polsce)"]
 
@@ -630,96 +658,113 @@ glosses = ["as … as possible: as fast as possible (jak najszybciej), as much a
 # What a verb or an adjective asks of its preposition, where English has
 # another one.
 [[pattern]]
-headword = "zależeć od"
+id = "zależeć od"
+headword = "od"
 pattern = ["(zależeć*|uzależniony|uzależniona) … od"]
 glosses = ["on, what it depends on: it depends on the weather (to zależy od pogody)"]
 
 [[pattern]]
-headword = "zły na"
+id = "zły na"
+headword = "na"
 pattern = ["(zły|zła|źli|wściekły|wściekła|wściekli|krzyczeć*|nakrzyczeć*|gniewać*|obrażony|obrażona) … na", "na [mnie|ciebie|niego|nią|nas|was|nich|siebie|to] (zły|zła|źli|wściekły|wściekła|obrażony|obrażona)"]
 glosses = ["at, with, who one is angry at: angry with me (zły na mnie), shout at the dog (krzyczeć na psa)"]
 
 [[pattern]]
-headword = "narzekać na"
+id = "narzekać na"
+headword = "na"
 pattern = ["(narzekać*|skarżyć*) … na"]
 glosses = ["about, what one complains about: complain about the weather (narzekać na pogodę)"]
 
 [[pattern]]
-headword = "uważać na"
+id = "uważać na"
+headword = "na"
 pattern = ["(uważać*|uważaj|uważajcie) na", "(uważać*|uważaj|uważajcie) [ADV|PART|PRON|DET] na"]
 glosses = ["of, out for, what one has to watch: watch out for cars (uważaj na samochody)"]
 
 [[pattern]]
-headword = "liczyć na"
+id = "liczyć na"
+headword = "na"
 pattern = ["(liczyć*) … na"]
 glosses = ["on, who or what one counts on: count on me (licz na mnie)"]
 
 [[pattern]]
-headword = "chory na"
+id = "chory na"
+headword = "na"
 pattern = ["(chory|chora|chorować*|zachorować*|umrzeć*|umierać*) na [NOUN:Acc|PROPN|coś|co|to]", "(chory|chora|chorować*|zachorować*|umrzeć*|umierać*) na [ADJ|DET] [NOUN:Acc]"]
 glosses = ["with, of, an illness: ill with flu (chory na grypę), die of cancer (umrzeć na raka)"]
 
 [[pattern]]
-headword = "śmiać się z"
+id = "śmiać się z"
+headword = "z"
 pattern = ["(śmiać*|żartować*) … z|ze"]
 glosses = ["at, about, what one laughs at: laugh at me (śmiać się ze mnie)"]
 
 [[pattern]]
-headword = "dumny z"
+id = "dumny z"
+headword = "z"
 pattern = ["(dumny|dumna|dumni|zadowolony|zadowolona|zadowoleni) … z|ze", "z|ze [mnie|ciebie|niego|niej|nas|was|nich|siebie|tego] (dumny|dumna|dumni|zadowolony|zadowolona|zadowoleni)"]
 glosses = ["of, with, what one is proud of or happy with: proud of you (dumny z ciebie), happy with the results (zadowolony z wyników)"]
 
 [[pattern]]
-headword = "składać się z"
+id = "składać się z"
+headword = "z"
 pattern = ["(składać*) (się) z|ze"]
 glosses = ["of, what it is made up of: it consists of two parts (składa się z dwóch części)"]
 
 [[pattern]]
-headword = "martwić się o"
+id = "martwić się o"
+headword = "o"
 pattern = ["(martwić*|dbać*|troszczyć*|kłócić*|niepokoić*) … o"]
 glosses = ["about, for, who or what one worries or cares about: worry about the children (martwić się o dzieci)"]
 
 [[pattern]]
-headword = "uważać za"
+id = "uważać za"
+headword = "za"
 pattern = ["(uważać*|uważany|uważana|uznawany|uznawana) … za"]
 glosses = ["as, what one takes someone or something for: I consider him a friend (uważam go za przyjaciela)"]
 
 [[pattern]]
-headword = "myśleć nad"
+id = "myśleć nad"
+headword = "nad"
 pattern = ["(zastanawiać*|myśleć*|pomyśleć*) … nad"]
 glosses = ["about, what one thinks over: think about an answer (zastanawiać się nad odpowiedzią)"]
 
 [[pattern]]
 headword = "wyjść za"
 pattern = ["(wyjść*|wychodzić*) … za [SOMEONE:Acc|kogo|kogoś|nikogo|siebie]", "(wyjść*|wychodzić*) … za [ADJ|DET] [SOMEONE:Acc]"]
-glosses = ["whom a woman marries: she married a colleague (wyszła za kolegę)"]
+glosses = ["to marry, of a woman: she married a colleague (wyszła za kolegę)"]
 
 [[pattern]]
-headword = "za + place, where to"
+id = "za + place, where to"
+headword = "za"
 pattern = ["($go) … za [$places]", "($go) … za [ADJ|DET] [$places]"]
-glosses = ["beyond, behind, where something goes: out the door (za drzwi), behind the house (za dom), around the corner (za róg)"]
+glosses = ["behind, beyond, out of: out the door (za drzwi), behind the house (za dom), around the corner (za róg)"]
 
 [[pattern]]
-headword = "iść za"
+id = "iść za"
+headword = "za"
 pattern = ["($follow) … za [SOMEONE:Ins]", "($follow) … za [ADJ|DET] [SOMEONE:Ins]"]
-glosses = ["after, who one follows: went out after a friend (wyszła za kolegą), follow me (chodź za mną)"]
+glosses = ["after, following someone: went out after a friend (wyszła za kolegą), follow me (chodź za mną)"]
 
 [[pattern]]
 headword = "tęsknić za"
 pattern = ["(tęsknić*|zatęsknić*|stęsknić*) … za", "za … (tęsknić*|zatęsknić*)"]
-glosses = ["who or what one misses: I miss you (tęsknię za tobą)"]
+glosses = ["to miss someone or something: I miss you (tęsknię za tobą)"]
 
 [[pattern]]
-headword = "za + price"
+id = "za + price"
+headword = "za"
 pattern = ["za [NUM] [$money]", "za [NUM] [NUM] [$money]", "za [$money]"]
 glosses = ["for, a price: for ten złotys (za dziesięć złotych)"]
 
 [[pattern]]
-headword = "za + what one holds"
+id = "za + what one holds"
+headword = "za"
 pattern = ["(złapać*|łapać*|chwycić*|chwytać*|trzymać*|ciągnąć*|pociągnąć*|szarpać*|wziąć*|brać*|prowadzić*) … za [rękę|ręce|ramię|ramiona|włosy|nogę|nogi|ogon|gardło|szyję|ucho|uszy|rękaw|kołnierz|klamkę|nos|palec]"]
 glosses = ["by, what one holds: by the hand (za rękę)"]
 
 [[pattern]]
-headword = "z + feeling"
+id = "z + feeling"
+headword = "z"
 pattern = ["z|ze [miłości|zazdrości|nudów|strachu|ciekawości|złości|zemsty|litości|radości|rozpaczy|przyzwyczajenia|grzeczności|wdzięczności|głodu|zimna|bólu|wstydu|zmęczenia|szacunku]"]
 glosses = ["out of, because of: out of boredom (z nudów), from fear (ze strachu)"]
