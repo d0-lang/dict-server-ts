@@ -35,6 +35,19 @@ export const FormGrammar = doc(
       ),
       [],
     ),
+    endingTags: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pos: strings,
+          unless: doc(strings, "Rows with one of these tags get none."),
+          endings: doc(
+            Schema.Record(Schema.String, strings),
+            "The tag, and the endings of the forms that get it.",
+          ),
+        }),
+        "A tag wiktextract loses from a language's tables, read from how the row's form ends, for `tagged`: Polish verb tables tag the third person only, and `piszesz` and `pisałaś` are the second by their endings.",
+      ),
+    ),
     tagged: orDefault(
       doc(
         Schema.Array(

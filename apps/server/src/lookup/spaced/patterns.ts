@@ -9,7 +9,12 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { formRows } from "../common/forms.ts";
 import type { ContextHit } from "../common/tokenize.ts";
 import { cardEntryIds } from "./constructions.ts";
-import { isBreak, type TaggedPiece, taggedPieces } from "./partOfSpeech.ts";
+import {
+  dictionaryPieces,
+  isBreak,
+  type TaggedPiece,
+  taggedPieces,
+} from "./partOfSpeech.ts";
 import type { Sentence } from "./sentence.ts";
 import { whoOf } from "./who.ts";
 
@@ -193,8 +198,7 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
   const own = lookupKey(patternKey({ headword: s.word }));
   const patterns = patternsOf(s.language.code);
   if (patterns.all.length === 0) return [];
-  const pieces = taggedPieces(s);
-  if (pieces === undefined) return [];
+  const pieces = taggedPieces(s) ?? dictionaryPieces(s);
   const clickedTokens = s.clicked.map((i) => s.tokens[i]!);
   const clicked = new Set(
     pieces.flatMap(({ start }, i) =>

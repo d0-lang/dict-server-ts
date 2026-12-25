@@ -28,6 +28,7 @@ import {
   isOutOfUseInflection,
 } from "./rules.ts";
 import type { FormOfLink, Line } from "./types.ts";
+import { participleForms } from "./participles.ts";
 
 /** A line's forms from its table and headword line, and the grammar its entry has. */
 
@@ -112,29 +113,6 @@ const collectForms = (
     ),
     dropped,
   };
-};
-
-/**
- * The declined forms of an adjectival participle the table lists in one form
- * only (`wymagany` -> `wymaganego`, `wymaganej`; `ausgelegt` ->
- * `ausgelegte`), for a language with `participleDeclension`.
- */
-const participleForms = (
-  rules: LanguageRules,
-  key: string,
-  tags: ReadonlyArray<string>,
-): ReadonlyArray<string> => {
-  const declension = rules.participleDeclension;
-  if (
-    declension === undefined ||
-    !declension.tags.every((tag) => tags.includes(tag)) ||
-    !key.endsWith(declension.ending) ||
-    /\s/u.test(key)
-  ) {
-    return [];
-  }
-  const stem = key.slice(0, key.length - declension.ending.length);
-  return declension.endings.map((ending) => stem + ending);
 };
 
 const isDegreeForm = (form: WiktextractForm): boolean =>

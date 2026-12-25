@@ -49,15 +49,54 @@ onlyAfterPreposition = ["locative"]
 # (`kobieto!`, `panie!`).
 onlyUnlikeNominative = ["vocative"]
 
-# A past-tense verb form is labelled (`byłam` is `past` of `być`): Polish
-# has no other past, and the label tells "I was" from "to be". Present and
-# future aren't labelled: a perfective verb's present forms speak of the
-# future (`zrobię` "I will do"), which its `pf` label explains. Participles
-# have their own entries.
+# Verb tables tag the third person only: the endings say the others.
+[formGrammar.endingTags]
+pos = ["verb"]
+unless = ["third-person", "infinitive", "impersonal", "participle", "noun-from-verb"]
+endings = { "first-person" = ["ę", "m", "my"], "second-person" = ["sz", "ś", "cie"] }
+
+# A verb's form says who does it, in the past too (`robiłem`, "I did"), and
+# Polish leaves the pronoun out: a reader who doesn't know the endings takes a
+# bare "to do" for a command or someone else.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { past = "past" }
+joined = true
+onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
+skip = ["imperative", "participle"]
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
+
+# Some imperatives are spelled as another form (`myśli`).
+[[formGrammar.tagged]]
+pos = ["verb"]
+partly = "or "
+skip = ["imperative third-person"]
+tags = { imperative = "command" }
+
+# A perfective verb's present forms speak of the future (`zrobię`, "I will
+# do"), and its table says so. The infinitive is labelled too: beside forms
+# that say who does it, a bare `robić` would read as "they do".
+[[formGrammar.tagged]]
+pos = ["verb"]
+lemma = "inf"
+tags = { past = "past", future = "future", conditional = "cond" }
 skip = ["participle"]
+
+# `zrobiony` "done", `robiąc` "while doing": a bare "to do" doesn't say so.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { "participle contemporary" = "gerund", "participle anterior" = "gerund", "participle passive" = "pass ptcp", "participle active" = "act ptcp" }
+
+# `robiono`, `mówi się`: nobody named does it.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { "impersonal past" = "impersonal" }
+skip = ["participle"]
+
+# Said of several: a noun after it is plural too, though its form may be
+# another case as well (`nowych książek`; `agreement.ts`).
+[[formGrammar.tagged]]
+pos = ["adj"]
+tags = { plural = "plural" }
 
 [pairs.en]
 # Examples of the grammar file's lines stand beside the meaning, not in it.

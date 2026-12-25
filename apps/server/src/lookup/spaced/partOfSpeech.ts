@@ -98,6 +98,45 @@ export const taggedPieces = ({
   return tagged;
 };
 
+const NO_SCORES = new Float32Array();
+
+/** `formGrammar.tagged`'s labels for participles (`pass ptcp`). */
+const PARTICIPLE_LABEL = /\bptcp\b/u;
+
+/**
+ * The sentence's pieces with the tag the dictionary gives each word alone, for
+ * `pattern` cards in a language without a tagger (Polish, whose treebanks
+ * aren't free to learn from): its first entry's part of speech, `VERB:Inf` for
+ * an infinitive, `VERB:Part` for what can be a participle. Good enough to say
+ * "an infinitive follows"; it orders no entries.
+ */
+export const dictionaryPieces = ({
+  db,
+  language,
+  context,
+}: Pick<Sentence, "db" | "language" | "context">): ReadonlyArray<TaggedPiece> =>
+  piecesOf(segmenterFor(language.code).segment(context), () => false).map(
+    ({ text, start }) => {
+      const key = lookupKey(text);
+      const rows = formRows(db, key);
+      const verb = rows.filter((row) => kindOf(row.pos) === "VERB");
+      const tag = verb.some((row) =>
+        parseReadings(row.grammar, new Set()).some(
+          ({ label }) => label !== undefined && PARTICIPLE_LABEL.test(label),
+        ),
+      )
+        ? PARTICIPLE
+        : verb.some(
+              (row) =>
+                lookupKey(row.lemma) === key &&
+                row.sourcePos !== GRAMMAR_SOURCE_POS,
+            ) && kindOf(rows[0]!.pos) === "VERB"
+          ? INFINITIVE
+          : (rows[0]?.pos ?? "X");
+      return { key, start, length: text.length, tag, scores: NO_SCORES };
+    },
+  );
+
 /**
  * Parts of speech a dictionary and a treebank tell apart differently, with
  * the same meaning either way: `quand` the adverb or the conjunction, `oui`

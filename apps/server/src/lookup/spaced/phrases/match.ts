@@ -465,6 +465,47 @@ const climbsToInfinitive = (
   return links.size > 0 && verbAfter(from, links, (info) => info.infinitive);
 };
 
+/** The phrase is a verb and its reflexive particle (`bawić się`, `context.reflexiveParticles`). */
+const isParticleVerb = (m: Matcher, phrase: Phrase): boolean =>
+  phrase.verb &&
+  phrase.tokens.length === 2 &&
+  m.reflexiveParticles.has(phrase.tokens[1]!);
+
+/**
+ * With `reflexiveParticles`, the particle is no part of the verb at context
+ * word `verb`: the word there is another one first (`mnie się`, "me", is no
+ * `miąć się`), or it is one of `cliticClimbing` with an infinitive after it in
+ * its clause, whose particle it is (`nie chciałam się bawić`, `przestań się
+ * śmiać`).
+ */
+const isOthersParticle = (m: Matcher, verb: number): boolean => {
+  const { key } = m.tokens[verb]!;
+  const info = m.info(key);
+  if (!info.verbFirst && !info.content) return true;
+  if (![...info.lemmas].some((lemma) => m.cliticClimbing.has(lemma))) {
+    return false;
+  }
+  for (let i = verb; !endsClause(m.tokens, i, NO_CONJUNCTIONS); ) {
+    if (m.info(m.tokens[++i]!.key).infinitive) return true;
+  }
+  return false;
+};
+
+/** Most words between a reflexive particle and its verb after it. */
+const MAX_PARTICLE_GAP = 4;
+
+/**
+ * Whether the particle at `particle` is the verb's at `verb` though more than
+ * `maxGap` words stand between: it comes early in its clause and its verb
+ * after it, no other verb between (`chciałbym się z nim jutro spotkać`).
+ */
+const reachesVerb = (m: Matcher, particle: number, verb: number): boolean =>
+  verb > particle &&
+  verb - particle - 1 <= MAX_PARTICLE_GAP &&
+  !m.tokens
+    .slice(particle + 1, verb)
+    .some(({ key }) => m.info(key).verbFirst || m.info(key).conjunction);
+
 /** The context word at `i` is `impersonal.pronoun`, or it written onto the verb (`s'achète`). */
 const isImpersonalPronoun = (m: Matcher, i: number): boolean => {
   const rule = m.impersonal;
@@ -690,6 +731,7 @@ const placeWords = (
     const at = all.map((offset) => start + offset);
     // The noun of `turn the lights off` is no verb of `light off`.
     if (isPhrasal(m, phrase) && isNounPlace(m, start)) continue;
+    if (isParticleVerb(m, phrase) && isOthersParticle(m, start)) continue;
     // `Może być.` is "OK, that will do"; `nie może być gorzki` is literal.
     if (
       phrase.interjection &&
@@ -826,7 +868,15 @@ const placeWords = (
       // Elsewhere only a few words come between (`miało to miejsce`,
       // `context.maxGap`), so `jest to się w dupie` isn't `być w dupie`.
       const gap = gapAt(verbPlace);
-      if (!m.bracket && gap > m.maxGap) continue;
+      const particleVerb = isParticleVerb(m, phrase);
+      if (
+        !m.bracket &&
+        gap > m.maxGap &&
+        !(particleVerb && reachesVerb(m, at[0]!, verbPlace))
+      ) {
+        continue;
+      }
+      if (particleVerb && isOthersParticle(m, verbPlace)) continue;
       const placed = all.map((p) =>
         p === verb ? verbPlace : at[rest.indexOf(p)]!,
       );
