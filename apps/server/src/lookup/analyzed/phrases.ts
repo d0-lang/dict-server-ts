@@ -4,7 +4,14 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
 import type { Morpheme } from "./analyzer/morpheme.ts";
-import { afterWord, type Answer, type Click, PLAIN } from "./click.ts";
+import {
+  afterWord,
+  type Answer,
+  type Click,
+  clickOn,
+  isContent,
+  PLAIN,
+} from "./click.ts";
 import { followsRule } from "./grammarAfter.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
 import { splitResult } from "./parts/part.ts";
@@ -34,6 +41,8 @@ const FUNCTION_PHRASE = new Set(["ADP", "CCONJ", "SCONJ", "DET", "PART", "X"]);
  * - Written with a verb in kanji that a function word's headword writes in
  *   kana, it is the verb: `早く帰ったと言った` has no `といった` "such as",
  *   nor `動物園に連れて` a `につれて`.
+ * - A function word that ends in a verb is that verb when its endings go on
+ *   (`学校につき|ます` holds no `につき` "about").
  * - A grammar-file line that doesn't inflect stands only as written: `と|言い`
  *   is no form of `という` "called".
  */
@@ -50,6 +59,21 @@ const isPhraseOf = (
   const function_ = FUNCTION_PHRASE.has(pos);
   if (grammar) return !(base && function_ && pos !== "X");
   if (function_ && !hasKanji(row.lemma) && hasKanji(written)) return false;
+  const last = morphemes.at(-1);
+  const after = c.words
+    .find((w) => last !== undefined && w.includes(last))
+    ?.find((m) => m.start === last?.end);
+  if (
+    function_ &&
+    pos !== "X" &&
+    last !== undefined &&
+    after !== undefined &&
+    c.uposOf(last).has("VERB") &&
+    c.uposOf(after).has("AUX")
+  ) {
+    return false;
+  }
+  if (isKana(row.lemma) && chanceNoun(c, row, morphemes)) return false;
   if (!isKana(written) || !hasKanji(row.lemma)) return true;
   if (row.source === FormSource.Redirect && pos === "ADV") return true;
   const analyzed = c.analyze(row.lemma);
@@ -61,6 +85,30 @@ const isPhraseOf = (
     (analyzed.length > 1 &&
       analyzed.length <= morphemes.length &&
       analyzed.every((m, k) => m.pos[0] === morphemes[k]!.pos[0]))
+  );
+};
+
+/**
+ * Whether `morphemes` only happen to spell the noun in kana `row`, or a verb
+ * made of one: they start with a particle or an ending (`も|ふく` holds no
+ * もふく "mourning dress"), or are an adjective and a particle (`いい|ん|だ`
+ * no いいん "committee member", `いい|ね` no いいねする "to like"). Not
+ * `どちら|か` "either".
+ */
+const chanceNoun = (
+  c: Click,
+  row: FormRow,
+  morphemes: ReadonlyArray<Morpheme>,
+): boolean => {
+  const first = morphemes[0];
+  const last = morphemes.at(-1);
+  if (first === undefined || last === undefined) return false;
+  const { pos } = c.infoOf(row.id);
+  if (pos !== "NOUN" && pos !== "VERB") return false;
+  return (
+    (!isContent(c.settings, first) &&
+      !hasPos(first.pos, c.settings.prefixes)) ||
+    (c.uposOf(first).has("ADJ") && c.uposOf(last).has("PART"))
   );
 };
 
@@ -82,7 +130,52 @@ const MAX_PHRASE_WORDS = 4;
  * follows any verb. Wiktionary's phrases start where a word starts.
  */
 export const phraseLookup = (c: Click): Answer => {
+  for (const span of spansOver(c)) {
+    for (const start of startsIn(c, span[0]!)) {
+      const answer = phraseAt(c, span, start);
+      if (answer !== undefined) return answer;
+    }
+    for (const lead of endingLeads(c, span[0]!)) {
+      const answer = phraseAt(c, span, lead.start, lead);
+      if (answer !== undefined) return answer;
+    }
+  }
+  return undefined;
+};
+
+/**
+ * Without spaces, the phrase over the clicked word when the piece runs past
+ * it (`のです` for the `です` of `の|ですが`, `いつも` for `はい|つも`), as a
+ * click on the word alone finds it: its entries, and the text it covers.
+ * Undefined where it doesn't start and end with words.
+ */
+export const phraseOver = (
+  c: Click,
+):
+  | {
+      readonly ids: ReadonlyArray<number>;
+      readonly start: number;
+      readonly end: number;
+    }
+  | undefined => {
+  if (c.settings.spacedWords || dictionaryWords(c.settings)) return undefined;
+  const click = clickOn(c, c.index);
+  for (const span of spansOver(click)) {
+    const found = findPhrase(click, span, startOf(span[0]!));
+    if (found === undefined) continue;
+    if (found === PLAIN) return undefined;
+    const end = found.start + found.written.length;
+    return c.words.some((w) => endOf(w) === end)
+      ? { ids: found.ids, start: found.start, end }
+      : undefined;
+  }
+  return undefined;
+};
+
+/** The runs of words around the clicked one a phrase may span, longest first. */
+const spansOver = (c: Click): ReadonlyArray<ReadonlyArray<Word>> => {
   const { words, index } = c;
+  const spans: Array<ReadonlyArray<Word>> = [];
   for (let size = MAX_PHRASE_WORDS; size >= 2; size--) {
     for (let first = Math.max(0, index - size + 1); first <= index; first++) {
       const span = words.slice(first, first + size);
@@ -96,34 +189,10 @@ export const phraseLookup = (c: Click): Answer => {
           between !== "" && !(c.settings.spacedWords && /^ +$/.test(between))
         );
       });
-      if (gaps) continue;
-      for (const start of startsIn(c, span[0]!)) {
-        const answer = phraseAt(c, span, start);
-        if (answer !== undefined) return answer;
-      }
-      for (const lead of endingLeads(c, span[0]!)) {
-        const answer = phraseAt(c, span, lead.start, lead);
-        if (answer !== undefined) return answer;
-      }
+      if (!gaps) spans.push(span);
     }
   }
-  return undefined;
-};
-
-/** `c` with the word at `index` clicked. */
-const clickOn = (c: Click, index: number): Click => {
-  const found = c.words[index]!;
-  const text = c.textOf(found);
-  return {
-    ...c,
-    word: text,
-    piece: { start: startOf(found), end: endOf(found) },
-    found,
-    index,
-    text,
-    touched: [found],
-    wider: false,
-  };
+  return spans;
 };
 
 /**
@@ -186,6 +255,8 @@ const startsIn = (c: Click, w: Word): ReadonlyArray<number> => {
     let stem = 0;
     while (stem < base.length && m.surface[stem] === base[stem]) stem++;
     for (let k = Math.max(1, stem); k < m.surface.length; k++) {
+      // The small っ is the verb's own sound (`言っ|ちゃ` holds no `っちゃ`).
+      if (m.surface[k] === "っ" && !c.settings.spacedWords) continue;
       starts.push(m.start + k);
     }
   });
@@ -479,7 +550,7 @@ const findPhrase = (
  * words of its clause (`startPhrases`: `そうなんだ` holds no `なんだ`
  * "what!").
  */
-const literal = (c: Click, row: FormRow, start: number): boolean =>
+export const literal = (c: Click, row: FormRow, start: number): boolean =>
   (c.literalPhrases.has(lookupKey(row.lemma)) ||
     (c.startPhrases.has(lookupKey(row.lemma)) &&
       afterWord(c.context, start))) &&

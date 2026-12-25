@@ -65,6 +65,20 @@ export const Analyzer = doc(
       ),
       {},
     ),
+    baseEndings: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        "Endings of base forms the analyzer files a word under that the text doesn't write, with the ending people use, in hiragana (UniDic files `信じる` under its older form `信ずる`: `ずる` is `じる`). The reading ends so too. A morpheme written with the older ending (`信ずる`, `信ず`) keeps it.",
+      ),
+      {},
+    ),
+    kanaLemmas: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'Lemmas the analyzer files several words under that share a reading, with the one people mean when they write it in kana (UniDic has `書く` and `掻く` "to scratch" as `掻く`: `かきます` is `書く`). A word written in kanji keeps its lemma.',
+      ),
+      {},
+    ),
     stemSuffixes: orDefault(
       doc(
         strings,
@@ -81,9 +95,33 @@ export const Analyzer = doc(
     usualReadings: orDefault(
       doc(
         Schema.Record(Schema.String, Schema.String),
-        "Headwords the analyzer reads formally, with the reading people use, in hiragana (UniDic reads `私` わたくし: `わたし`): the popover opens on the entry with that reading.",
+        "Headwords the analyzer reads formally or wrongly, with the reading people use, in hiragana (UniDic reads `私` わたくし: `わたし`; `何時` as いつ: `なんじ`): the popover opens on the entry with that reading.",
       ),
       {},
+    ),
+    readingUse: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            word: doc(Schema.String, "The headword (`辛い`)."),
+            reading: doc(Schema.String, "Its reading there, in hiragana."),
+            after: Schema.optionalKey(
+              doc(
+                Schema.Array(Neighbour),
+                "Only right after one of these morphemes.",
+              ),
+            ),
+            before: Schema.optionalKey(
+              doc(
+                Schema.Array(Neighbour),
+                "Only right before one of these morphemes.",
+              ),
+            ),
+          }),
+        ),
+        "The reading a word has by its neighbours, where the analyzer always gives one: `辛い` is つらい before `人生` and からい (`usualReadings`) before `カレー`. Comes before `usualReadings`; the first rule that fits decides.",
+      ),
+      [],
     ),
     numbers: orDefault(
       doc(
@@ -448,6 +486,92 @@ export const Analyzer = doc(
         'Grammar-file phrases found over several words only right after one of these: `うちに` "while" after a verb, an adjective, an ending or `の` (`若いうちに`, `今日のうちに`), not `うち` "home" and `に` at the start of a clause (`うちに帰る`). A phrase in several rules is found after any of them.',
       ),
       [],
+    ),
+    grammarNotAfter: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            lines: doc(
+              strings,
+              "Grammar-file words, as written in the file (`いけない`).",
+            ),
+            pos: doc(
+              strings,
+              "Parts of speech of the morpheme right before, as in `join`.",
+            ),
+            surface: Schema.optionalKey(
+              doc(strings, "Only these spellings of it (`て`)."),
+            ),
+          }),
+        ),
+        'Grammar-file words that are other words right after one of these, though spelled alike: `いけない` "must not" after `は` (`行ってはいけない`), but after the て form `いけ` is `行く` (`ついて|いけない` "can\'t keep up").',
+      ),
+      [],
+    ),
+    senseUse: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            line: doc(
+              Schema.String,
+              "The grammar-file word, as written in the file (`な`).",
+            ),
+            pos: doc(Schema.String, "The line's part of speech in the file."),
+            sense: doc(
+              Schema.String,
+              "How the sense starts, which then comes first; the others keep their order.",
+            ),
+            itself: Schema.optionalKey(
+              doc(
+                strings,
+                "Only where the analyzer reads the word, or the first morpheme of it, as one of these parts of speech.",
+              ),
+            ),
+            clauseStart: Schema.optionalKey(
+              doc(
+                Schema.Boolean,
+                "Only where the word starts a sentence or clause.",
+              ),
+            ),
+            after: Schema.optionalKey(
+              doc(
+                Schema.Array(Neighbour),
+                "Only right after one of these morphemes.",
+              ),
+            ),
+            before: Schema.optionalKey(
+              doc(
+                Schema.Array(Neighbour),
+                "Only right before one of these morphemes.",
+              ),
+            ),
+          }),
+        ),
+        'The sense a grammar-file word opens on where its neighbours tell which one it is: `な` after an adjective, たい or だ is a feeling (`いいな`), not "don\'t" (`行くな`); `ない` after an adjective is "not" (`高くない`), not "there isn\'t". The first rule that fits decides.',
+      ),
+      [],
+    ),
+    adverbUse: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pos: doc(
+            strings,
+            "Parts of speech of a noun that may be an adverb, as in `join` (`名詞-普通名詞-副詞可能`).",
+          ),
+          except: orDefault(
+            doc(
+              strings,
+              'Words whose adverb entry means something else (`今` "another; more"), by base form.',
+            ),
+            [],
+          ),
+          notBefore: doc(
+            strings,
+            "Parts of speech of what makes the noun before it a noun: a particle or the copula (`万一に備える`).",
+          ),
+        }),
+        'A noun the dictionary also has as an adverb (`万一` "emergency", "by some chance"): before anything but one of `notBefore`, its adverb entries come before its noun entries (`万一失敗したら`).',
+      ),
     ),
     nounUse: Schema.optionalKey(
       doc(

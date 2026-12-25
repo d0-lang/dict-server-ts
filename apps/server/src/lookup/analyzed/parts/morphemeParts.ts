@@ -242,11 +242,26 @@ export const morphemeParts = (
     // particle `-는`, before the ending).
     const fits = (row: FormRow) => posRank(c, upos, row.pos);
     const counts = counterRank(c, morpheme);
+    // Without spaces, of those the ones read as the analyzer reads the part
+    // (`何` of `何階` なん, not the prefix ど).
+    const reading =
+      c.settings.spacedWords || morpheme.reading === undefined
+        ? undefined
+        : hiragana(morpheme.reading);
+    const misread = (row: FormRow) => {
+      const { readings } = c.infoOf(row.id);
+      return reading === undefined ||
+        readings.length === 0 ||
+        readings.includes(reading)
+        ? 0
+        : 1;
+    };
     const ranked = [...notForms(c, upos, own)].sort(
       (a, b) =>
         (head >= 0 && i < head ? rank(a) - rank(b) : 0) ||
         counts(a.id) - counts(b.id) ||
-        fits(a) - fits(b),
+        fits(a) - fits(b) ||
+        misread(a) - misread(b),
     );
     // The stem carries the word's meaning, so its entries rank first, even
     // with a prefix written before it (`お|送り`, `お|名前`): the client

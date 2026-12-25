@@ -3,10 +3,12 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
-import { type Answer, type Click, PLAIN } from "./click.ts";
+import { type Answer, type Click, clickOn, PLAIN } from "./click.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
 import { becameWord, counterRank, INFLECTING, posRank } from "./parts/pos.ts";
+import { plainEntries } from "./plain.ts";
 import { wholeIds } from "./parts/whole.ts";
+import { dictionaryWords, endOf, startOf } from "./words.ts";
 
 /**
  * The clicked piece is the word: the plain lookup answers, unless its top
@@ -76,7 +78,7 @@ export const singleWord = (c: Click): Answer => {
   // another word is its verb or adjective (`重` of `重すぎる`: `重い`).
   const lemma = found[0]!.bases.at(-1);
   const upos = c.uposOf(found[0]!);
-  const ofLemma =
+  const ownLemma =
     lemma !== undefined &&
     upos.size > 0 &&
     hasKanji(lemma) &&
@@ -88,15 +90,24 @@ export const singleWord = (c: Click): Answer => {
               lookupKey(row.lemma) === lookupKey(lemma) && upos.has(row.pos),
           )
       : [];
+  // Or the dictionary has the verb in kana (`与え` of `あたえる`).
   const stem = !isKana(word) && !found[0]!.bases.includes(word);
-  const fitting = c
-    .rows(word)
-    .filter(
-      (row) =>
-        upos.has(row.pos) &&
-        (!stem ||
-          found[0]!.bases.map(lookupKey).includes(lookupKey(row.lemma))),
-    );
+  const ofLemma =
+    ownLemma.length === 0 &&
+    stem &&
+    [...upos].some((tag) => INFLECTING.has(tag)) &&
+    !c.rows(word).some((row) => upos.has(row.pos))
+      ? c.rows(lemma ?? word).filter((row) => upos.has(row.pos))
+      : ownLemma;
+  const fitting = c.rows(word).filter(
+    (row) =>
+      upos.has(row.pos) &&
+      (!stem ||
+        found[0]!.bases.map(lookupKey).includes(lookupKey(row.lemma)) ||
+        // An entry with its lemma in kana (`うまい` for `上手く`).
+        (isKana(row.lemma) &&
+          hiragana(row.lemma) === hiragana(found[0]!.reading ?? ""))),
+  );
   const own =
     fitting.length === 0 ||
     (isKana(word) &&
@@ -111,7 +122,12 @@ export const singleWord = (c: Click): Answer => {
   // come first (`ところ` is `所` ところ "place", before `所` しょ), of the
   // analyzer's part of speech first (`まだ` the adverb).
   if (own.length > 0) {
-    const ids = c.byReading([...new Set(own.map((row) => row.id))], [word]);
+    const ids = c.byReading(
+      [...new Set(own.map((row) => row.id))],
+      own.some((row) => c.infoOf(row.id).readings.includes(hiragana(word)))
+        ? [word]
+        : [found[0]!.reading],
+    );
     const rest = c
       .rows(word)
       .map((row) => row.id)
@@ -162,6 +178,32 @@ export const singleWord = (c: Click): Answer => {
 };
 
 /**
+ * A piece of a word of one morpheme (`も` of `もと`, `かい` of `に向かい`),
+ * without spaces: what a click on the whole word opens, underlining it. So
+ * where a browser cuts inside the word makes no difference.
+ */
+export const pieceOfMorpheme = (c: Click): Answer => {
+  const { found, settings, text, word } = c;
+  if (
+    settings.spacedWords ||
+    dictionaryWords(settings) ||
+    c.wider ||
+    found.length !== 1 ||
+    text === word
+  ) {
+    return undefined;
+  }
+  const whole = clickOn(c, c.index);
+  const answer = singleWord(whole);
+  const { entries } =
+    answer === undefined || answer === PLAIN ? plainEntries(whole) : answer;
+  const match = c.matchOf(startOf(found), endOf(found));
+  return entries.length === 0
+    ? undefined
+    : { entries: entries.map((entry) => ({ ...entry, ...match })) };
+};
+
+/**
  * The plain lookup's entries, those of the analyzer's parts of speech first
  * (`ranksByPos`: `우리` the pronoun before `우리` "cage"), when the first
  * is none of them and some are. Without `ranksByPos`, only a noun spelled
@@ -174,6 +216,7 @@ const byPos = (c: Click, upos: ReadonlySet<string>): Answer => {
   const ids = [...new Set(c.rows(c.word).map((row) => row.id))];
   const counts = counterRank(c, c.found[0]!);
   const read = new Set(readAsAnalyzed(c, ids));
+  const other = otherVerbRank(c, upos);
   const ranked = ids
     .map((id, i) => ({
       id,
@@ -181,12 +224,14 @@ const byPos = (c: Click, upos: ReadonlySet<string>): Answer => {
       counts: counts(id),
       misread: read.has(id) ? 0 : 1,
       rank: posRank(c, upos, c.infoOf(id).pos),
+      other: other(id),
     }))
     .sort(
       (a, b) =>
         a.counts - b.counts ||
         a.misread - b.misread ||
         a.rank - b.rank ||
+        a.other - b.other ||
         a.i - b.i,
     )
     .map(({ id }) => id);
@@ -233,6 +278,62 @@ const readAsAnalyzed = (
       c.infoOf(id).sourcePos === GRAMMAR_SOURCE_POS ||
       derived(id),
   );
+};
+
+/**
+ * Of the verbs and adjectives a word may be a form of, the one the analyzer
+ * reads comes first, then the others read like it, in the dictionary's order
+ * (`いき` is `行く`, not `いきする` "to breathe"). A headword in kana that the
+ * dictionary doesn't count among the common words goes after those when one
+ * of them is counted (`いく` is `行く`, before `生く` "to be alive").
+ */
+const otherVerbRank = (
+  c: Click,
+  upos: ReadonlySet<string>,
+): ((id: number) => number) => {
+  if (c.settings.spacedWords || ![...upos].some((tag) => INFLECTING.has(tag))) {
+    return () => 0;
+  }
+  const { bases, reading } = c.found[0]!;
+  const written = isKana(c.word);
+  const lemma = bases.at(-1);
+  const keys = new Set(
+    [
+      c.word,
+      ...(written ? [...bases, hiragana(reading ?? "")] : bases.slice(0, 1)),
+    ].map(lookupKey),
+  );
+  const rows = c
+    .rows(c.word)
+    .filter(
+      (row) =>
+        upos.has(row.pos) &&
+        (keys.has(lookupKey(row.lemma)) ||
+          (written &&
+            reading !== undefined &&
+            c.infoOf(row.id).readings.includes(hiragana(reading)))),
+    );
+  const counted = new Set(
+    rows.flatMap((row) =>
+      c.infoOf(row.id).counted || row.sourcePos === GRAMMAR_SOURCE_POS
+        ? [lookupKey(row.lemma)]
+        : [],
+    ),
+  );
+  const ranks = new Map(
+    rows.map((row) => {
+      const known = counted.size === 0 || counted.has(lookupKey(row.lemma));
+      return [
+        row.id,
+        isKana(row.lemma) && !known
+          ? 2
+          : written && known && row.lemma === lemma
+            ? 0
+            : 1,
+      ];
+    }),
+  );
+  return (id) => ranks.get(id) ?? 2;
 };
 
 const stemNounLast = (c: Click, upos: ReadonlySet<string>): Answer => {

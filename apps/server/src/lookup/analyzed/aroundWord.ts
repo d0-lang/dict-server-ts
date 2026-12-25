@@ -2,13 +2,14 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import { loadEntries, type LookupEntry } from "../common/entries.ts";
 import { grammarIds } from "../common/forms.ts";
+import { otherWordAfter } from "./grammarAfter.ts";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
 import { INFLECTING } from "./parts/pos.ts";
 import { wholeIds } from "./parts/whole.ts";
-import { endOf, hasPos, startOf } from "./words.ts";
+import { dictionaryWords, endOf, hasPos, startOf } from "./words.ts";
 
 /**
  * The word around the piece (`食べました` for `食`), or the piece itself read
@@ -36,11 +37,12 @@ export const aroundWord = (c: Click): Answer => {
   // in kana that this one, in kanji, is only spelled like (`行けない` "can't
   // go", for `いけない` "must not").
   const spelled =
-    found.length > 1
+    found.length > 1 && !otherWordAfter(c, c.text, startOf(found))
       ? grammarIds(
           c.db,
           lookupKey(c.text),
-          (_, source) => source !== FormSource.Redirect,
+          (_, source) =>
+            source !== FormSource.Redirect || dictionaryWords(c.settings),
         )
       : [];
   if (spelled.length > 0) {
@@ -66,8 +68,9 @@ export const aroundWord = (c: Click): Answer => {
   // A word shown by its parts (`電化|製品`) opens on the clicked one.
   // So does a word on one of its auxiliary verbs or adjectives (`ほしい` of
   // `来て|ほしい`, `たがって` of `行き|たがって`), which look like words.
-  const auxiliary = !derived && onAuxiliary(c, split, wholeEntries);
-  const parts = derived || auxiliary ? clickedFirst(c, split) : split;
+  const clicked = clickedPart(c, split);
+  const auxiliary = !derived && onAuxiliary(c, split, clicked, wholeEntries);
+  const parts = derived || auxiliary ? clickedFirst(c, split, clicked) : split;
   // The word's entries are its head's, not the whole word's, when a form
   // ending closes the head (`並んで`: `並ぶ` [て form]) or the head has none
   // of its own (`飲ま` of `飲ませて`, `電流` of `過電流`): the client opens on
@@ -115,45 +118,91 @@ export const aroundWord = (c: Click): Answer => {
 const onAuxiliary = (
   c: Click,
   parts: ReadonlyArray<Part>,
+  clicked: number,
   whole: ReadonlyArray<LookupEntry>,
 ): boolean => {
-  if (c.settings.spacedWords) return false;
-  let at = startOf(c.found);
-  let afterHead = false;
-  let wholeHead = false;
-  for (const part of parts) {
-    const from = at;
-    at += part.text.length;
-    if (afterHead && c.piece.start >= from && c.piece.start < at) {
-      const first = c.found.find((m) => m.start >= from);
-      const before = c.context.slice(startOf(c.found), from);
-      const lemmas = new Set(
-        first?.bases.map((base) => lookupKey(before + base)),
-      );
-      const itself = whole.some(
-        (entry) =>
-          lemmas.has(lookupKey(entry.lemma)) ||
-          // The dictionary may list the verb as the noun (`勉強` "to study").
-          (!wholeHead && entry.pos === "VERB" && entry.lemma === before),
-      );
-      if (itself) return false;
-      return (
-        part.ids.length > 0 &&
-        first !== undefined &&
-        first.start === from &&
-        (wholeHead || inflects(c, first))
-      );
-    }
-    if (part.main === true) {
-      const last = c.found.find((m) => m.end === at);
-      afterHead = true;
-      wholeHead =
-        last !== undefined &&
-        inflects(c, last) &&
-        last.bases.includes(c.textOf([last]));
-    }
+  const headPart = parts.findIndex((part) => part.main === true);
+  if (c.settings.spacedWords || headPart < 0 || clicked <= headPart) {
+    return false;
   }
-  return false;
+  const from = startsOf(c, parts)[clicked]!;
+  const headEnd = startsOf(c, parts)[headPart + 1];
+  const last = c.found.find((m) => m.end === headEnd);
+  const wholeHead =
+    last !== undefined &&
+    inflects(c, last) &&
+    last.bases.includes(c.textOf([last]));
+  const first = c.found.find((m) => m.start >= from);
+  const before = c.context.slice(startOf(c.found), from);
+  const lemmas = new Set(first?.bases.map((base) => lookupKey(before + base)));
+  const itself = whole.some(
+    (entry) =>
+      lemmas.has(lookupKey(entry.lemma)) ||
+      // The dictionary may list the verb as the noun (`勉強` "to study").
+      (!wholeHead && entry.pos === "VERB" && entry.lemma === before),
+  );
+  return (
+    !itself &&
+    parts[clicked]!.ids.length > 0 &&
+    first !== undefined &&
+    first.start === from &&
+    (wholeHead || inflects(c, first))
+  );
+};
+
+/** Where each part starts in the sentence, and where the last ends. */
+const startsOf = (
+  c: Click,
+  parts: ReadonlyArray<Part>,
+): ReadonlyArray<number> => {
+  const starts = [startOf(c.found)];
+  for (const part of parts) starts.push(starts.at(-1)! + part.text.length);
+  return starts;
+};
+
+/**
+ * The part that holds most of the clicked piece, or -1. The て before an
+ * auxiliary whose line has it (`ている`, `てください`) counts as part of the
+ * auxiliary: the browsers cut it with either side (`て|いる`, `てい|る`,
+ * `てく|ださい`, `して|いる`).
+ */
+const clickedPart = (c: Click, parts: ReadonlyArray<Part>): number => {
+  const starts = startsOf(c, parts).map((start, k) => {
+    const ending = c.found.find((m) => m.end === start);
+    const line = parts[k]?.ids[0];
+    if (
+      c.settings.spacedWords ||
+      parts[k - 1]?.form === undefined ||
+      ending === undefined ||
+      line === undefined
+    ) {
+      return start;
+    }
+    const [entry] = loadEntries(c.db, [line]);
+    return ending.bases.some((base) => entry!.lemma.startsWith(base))
+      ? ending.start
+      : start;
+  });
+  // A piece that starts with a verb is about it (`しない` of `心配|し|ないで`).
+  const first = c.found.find((m) => m.start === c.piece.start);
+  const verb = starts.indexOf(c.piece.start);
+  if (
+    !c.settings.spacedWords &&
+    first !== undefined &&
+    inflects(c, first) &&
+    parts[verb]?.ids.length
+  ) {
+    return verb;
+  }
+  const overlap = (k: number) =>
+    Math.min(starts[k + 1]!, c.piece.end) - Math.max(starts[k]!, c.piece.start);
+  let clicked = -1;
+  parts.forEach((_, k) => {
+    if (overlap(k) > 0 && (clicked < 0 || overlap(k) > overlap(clicked))) {
+      clicked = k;
+    }
+  });
+  return clicked;
 };
 
 const inflects = (c: Click, m: Morpheme): boolean =>
@@ -168,26 +217,13 @@ const inflects = (c: Click, m: Morpheme): boolean =>
 const clickedFirst = (
   c: Click,
   parts: ReadonlyArray<Part>,
+  clicked: number,
 ): ReadonlyArray<Part> => {
-  const spans: Array<{ readonly from: number; readonly to: number }> = [];
-  let at = startOf(c.found);
-  for (const part of parts) {
-    spans.push({ from: at, to: at + part.text.length });
-    at += part.text.length;
-  }
-  const overlap = (k: number) =>
-    Math.min(spans[k]!.to, c.piece.end) -
-    Math.max(spans[k]!.from, c.piece.start);
-  let clicked = -1;
-  parts.forEach((_, k) => {
-    if (overlap(k) > 0 && (clicked < 0 || overlap(k) > overlap(clicked))) {
-      clicked = k;
-    }
-  });
   if (clicked < 0) return parts;
+  const starts = startsOf(c, parts);
   // One morpheme that is a prefix or suffix; `製|品`, two of them, is a word.
   const inside = c.found.filter(
-    (m) => m.start >= spans[clicked]!.from && m.end <= spans[clicked]!.to,
+    (m) => m.start >= starts[clicked]! && m.end <= starts[clicked + 1]!,
   );
   const affix =
     inside.length === 1 &&

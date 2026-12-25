@@ -244,7 +244,10 @@ export const wholeIds = (
           !head.bases.some((base) => lookupKey(base) === lookupKey(row.lemma)),
       ) &&
       head.reading !== undefined &&
-      !found.some((row) => readAs(c, row, hiragana(head.reading!))) &&
+      // In kana every verb read so has the form: the analyzer's lemma tells
+      // which (`かけます` is `掛ける`, not `賭ける`).
+      (isKana(written) ||
+        !found.some((row) => readAs(c, row, hiragana(head.reading!)))) &&
       head.bases.some((base) =>
         c
           .rows(prefix + base)

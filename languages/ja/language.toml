@@ -75,6 +75,12 @@ baseFields = [10, 7]
 # UniDic's lemma reading, in katakana: it tells the readings of one spelling
 # apart by context (人 as ニン after a number, ヒト alone; 5 as ゴ, not いつ).
 readingField = 6
+# UniDic files the verbs in じる under their older form in ずる (信じる as
+# 信ずる, 命じる, 論じる), which the dictionary has too, as a word of its own.
+baseEndings = { "ずる" = "じる" }
+# Words with one reading that UniDic files under one lemma, not the one people
+# mean in kana: 手紙をかきます is 書く "to write", not 掻く "to scratch".
+kanaLemmas = { "掻く" = "書く", "返る" = "帰る", "離す" = "話す", "厚い" = "暑い" }
 # Casual writing UniDic reads letter by letter: ～ stretching a sound
 # (ち～っと is ちっと, ず～っと is ずーっと), and a word spelled half in
 # katakana (ヤベえ is やべえ, the casual やばい). A run with them is also read
@@ -122,8 +128,14 @@ suffixes = ["接尾辞"]
 formEndings = [{ pos = ["助詞-接続助詞"], surface = ["て", "で"], label = "て form" }, { pos = ["助動詞"], surface = ["に"], label = "adverb" }]
 # うちに "while" follows what tells which time: a verb, an adjective, an
 # ending or の (若いうちに, 知らないうちに, 今日のうちに). At the start of a
-# clause or after another particle, うち is "home" (うちに帰る).
-grammarAfter = [{ lines = ["うちに"], pos = ["動詞", "形容詞", "助動詞"] }, { lines = ["うちに"], pos = ["助詞-格助詞"], surface = ["の"] }]
+# clause or after another particle, うち is "home" (うちに帰る). And でもある
+# "is also" follows a noun: at the start of a clause でも is "but" (でもある日).
+grammarAfter = [{ lines = ["うちに"], pos = ["動詞", "形容詞", "助動詞"] }, { lines = ["うちに"], pos = ["助詞-格助詞"], surface = ["の"] }, { lines = ["でもある"], pos = ["名詞", "形状詞", "代名詞", "接尾辞"] }]
+# After a て form, いけない is 行く: ついていけない "can't keep up".
+grammarNotAfter = [{ lines = ["いけない"], pos = ["助詞-接続助詞"], surface = ["て", "で"] }]
+# A noun that may be an adverb is one with nothing after it that marks a
+# noun: 万一失敗したら "if by some chance", 万一に備えて "for an emergency".
+adverbUse = { pos = ["名詞-普通名詞-副詞可能"], notBefore = ["助詞", "助動詞", "接尾辞", "名詞-普通名詞-助数詞可能"], except = ["今", "いま", "もと"] }
 # A noun the dictionary also has as a な-adjective (危険 "danger",
 # "dangerous") is a noun before a particle that marks one (危険も, 安全を)
 # or before する (満足した "satisfied"): its noun entries come first there.
@@ -154,13 +166,93 @@ formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
 "連中" = "れんちゅう"
 "土器" = "どき"
 "鶏肉" = "とりにく"
-"値" = "ね"
 "抱く" = "だく"
 "心から" = "こころから"
 "何と" = "なんと"
 "音楽会" = "おんがくかい"
 "実" = "み"
 "種" = "たね"
+"下" = "した"
+"辛い" = "からい"
+"何時" = "なんじ"
+"何人" = "なんにん"
+"正気" = "しょうき"
+"白髪" = "しらが"
+"山道" = "やまみち"
+
+# 辛い is つらい, "hard to go through", of what people live through, and からい
+# of food. UniDic reads both つらい.
+[[context.analyzer.readingUse]]
+word = "辛い"
+reading = "つらい"
+before = [{ pos = ["名詞"], base = ["こと", "事", "思い", "時", "とき", "目", "日", "日日", "日々", "人生", "生活", "経験", "立場", "状況", "仕事", "気持ち", "別れ", "過去", "一日", "時期", "時間", "境遇"] }]
+
+# The sense a line of grammar.tsv opens on, by what stands next to it.
+# な after a plain verb forbids (行くな); after an adjective, たい, だ or た it
+# is a feeling (いいな, 行きたいな).
+[[context.analyzer.senseUse]]
+line = "な"
+pos = "PART"
+sense = "elsewhere at the end"
+after = [{ pos = ["形容詞", "助動詞", "助詞", "名詞"] }]
+
+# ない after an adjective, たい or だ is "not" (高くない, 食べたくない).
+[[context.analyzer.senseUse]]
+line = "ない"
+pos = "ADJ"
+sense = "not, after"
+after = [{ pos = ["形容詞", "助動詞"] }]
+
+# なんて asks before a verb of saying (なんて言うの) and is amazed elsewhere
+# (なんて魅力的な) where it starts a clause, or UniDic cuts it なん|て (彼は
+# なんて言ったの); after a word it is "things like" (勉強なんて).
+[[context.analyzer.senseUse]]
+line = "なんて"
+pos = "PART"
+sense = "what, in a question"
+itself = ["代名詞"]
+before = [{ pos = ["動詞"] }]
+
+[[context.analyzer.senseUse]]
+line = "なんて"
+pos = "PART"
+sense = "what, in a question"
+clauseStart = true
+before = [{ pos = ["動詞"] }]
+
+[[context.analyzer.senseUse]]
+line = "なんて"
+pos = "PART"
+sense = "what, in a question"
+after = [{ pos = ["助詞"] }]
+before = [{ pos = ["動詞"], base = ["言う", "いう", "呼ぶ", "書く", "読む", "答える"] }]
+
+[[context.analyzer.senseUse]]
+line = "なんて"
+pos = "PART"
+sense = "how, what, in surprise"
+itself = ["代名詞", "副詞"]
+
+[[context.analyzer.senseUse]]
+line = "なんて"
+pos = "PART"
+sense = "how, what, in surprise"
+clauseStart = true
+
+# そう after the plain form passes on what one heard (降るそうだ), after a
+# stem it is how things look (降りそうだ): UniDic tells them apart.
+[[context.analyzer.senseUse]]
+line = "そう"
+pos = "AUX"
+sense = "I hear"
+itself = ["名詞-助動詞語幹"]
+
+# うち after の counts among some (三つのうち二つ); alone it is home.
+[[context.analyzer.senseUse]]
+line = "うち"
+pos = "NOUN"
+sense = "among, of"
+after = [{ pos = ["助詞-格助詞"], surface = ["の"] }]
 
 # A number and the counter after it that the dictionary has no word for
 # (3匹, 2026年, 1センチ) are read by rule: the number by its numerals, the
@@ -237,6 +329,34 @@ pos = ["接尾辞"]
 after = ["助詞"]
 as = { pos = "名詞-普通名詞-一般" }
 
+# あの before the noun it points to is "that", not the filler "um".
+[[context.analyzer.reread]]
+pos = ["感動詞"]
+surface = ["あの"]
+before = ["名詞", "代名詞", "接頭辞", "形容詞", "形状詞", "動詞", "連体詞"]
+as = { pos = "連体詞", base = "あの" }
+
+# どれ alone (あなたの本はどれ？) is "which one", not "well, now".
+[[context.analyzer.reread]]
+pos = ["感動詞"]
+surface = ["どれ"]
+as = { pos = "代名詞", base = "どれ" }
+
+# いかがですか "how is it?": the dictionary has it as an adverb, and as an
+# adjective only "questionable".
+[[context.analyzer.reread]]
+pos = ["形状詞"]
+surface = ["いかが"]
+as = { pos = "副詞", base = "いかが" }
+
+# 一体 "on earth", which UniDic reads as "one body" before a word it doesn't
+# take for a question, but not before a particle (三位一体の, 一体となって).
+[[context.analyzer.reread]]
+pos = ["名詞"]
+surface = ["一体"]
+notBefore = ["と", "に", "で", "の", "が", "を", "は", "だ", "化", "感", "型", "性"]
+as = { pos = "副詞", base = "一体" }
+
 # Constructions with a word in them, shown by their grammar-file line.
 # お/ご + a verb's stem or a する-noun + する: humble (お待ちします, ご案内します).
 [[context.analyzer.constructions]]
@@ -280,10 +400,16 @@ after = ["形状詞-一般", "名詞-普通名詞-形状詞可能"]
 pos = ["助動詞"]
 after = ["動詞", "形容詞", "助動詞"]
 
-# ない and the like after a verb or adjective: 美しく|ない, 読み|にくい.
+# ない and the like after a verb: 読み|にくい.
 [[context.analyzer.join]]
 pos = ["形容詞-非自立可能"]
-after = ["動詞", "形容詞"]
+after = ["動詞"]
+
+# Only ない after an adjective: 美しく|ない. Not 良い: 早く|良く|なる.
+[[context.analyzer.join]]
+pos = ["形容詞-非自立可能"]
+base = ["ない", "無い"]
+after = ["形容詞"]
 
 # Only ない after an auxiliary: やり|たく|ない, 静かで|ない. Not いい, 良い:
 # after に (だ) that is the next word, 普通に|いい "fine, really".

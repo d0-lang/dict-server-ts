@@ -1,3 +1,4 @@
+import { hasKanji, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { Morpheme } from "./analyzer/morpheme.ts";
@@ -5,6 +6,7 @@ import { loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { followsRule } from "./grammarAfter.ts";
+import { literal, phraseOver } from "./phrases.ts";
 import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
 import { INFLECTING, SET_PHRASE_SOURCE_POS } from "./parts/pos.ts";
@@ -48,30 +50,46 @@ export const acrossWords = (c: Click): Answer => {
     ...new Set([...writtenTogether(c, touched), ...clauseEdgeIds(c)]),
   ];
   const shown = new Set(own);
-  const parts = touched.flatMap((w, at): ReadonlyArray<Part> => {
+  // The phrase the clicked word is in, which a click on it alone opens.
+  const phrase = phraseOver(c);
+  const run = phrase === undefined ? touched : withPhrase(c, phrase);
+  const parts = run.flatMap((w, at): ReadonlyArray<Part> => {
+    if (phrase !== undefined && startOf(w) < phrase.end) {
+      if (startOf(w) > phrase.start) return [];
+      if (startOf(w) === phrase.start) {
+        const ids = [...phrase.ids, ...wholeIds(c, found, c.text)];
+        return [
+          {
+            text: c.context.slice(phrase.start, phrase.end),
+            ids: [...new Set(ids)].filter((id) => !shown.has(id)),
+            main: true,
+          },
+        ];
+      }
+    }
     if (!derivedWord(c, w)) {
       // Each word by its own parts (`接続|して|しまった`), a grammar
       // phrase that starts with it first (`わけです` for `わけ`).
       const [first, ...rest] = wordParts(c, w, shown, w === found);
       // So is a construction from the ending of the word before (`떠나야|돼`).
-      const before = touched[at - 1]?.at(-1);
+      const before = run[at - 1]?.at(-1);
       const built =
         before === undefined
           ? []
           : builtOnto(
               c,
               before,
-              touched.slice(at).map((next) => ({
+              run.slice(at).map((next) => ({
                 text: c.textOf(next),
                 bases: next[0]!.bases,
               })),
             );
-      const phrase = [...built, ...grammarAfter(c, w)].filter(
+      const lines = [...built, ...grammarAfter(c, w)].filter(
         (id) => !shown.has(id),
       );
       return first === undefined
         ? []
-        : [{ ...first, ids: [...new Set([...phrase, ...first.ids])] }, ...rest];
+        : [{ ...first, ids: [...new Set([...lines, ...first.ids])] }, ...rest];
     }
     // Of a word shown by its parts, the ones inside the piece come first
     // (`上` of `保全|上` for `上の`).
@@ -87,8 +105,18 @@ export const acrossWords = (c: Click): Answer => {
     c.db,
     loadEntries(c.db, own),
     parts,
-    c.matchOf(startOf(touched[0]!), endOf(touched.at(-1)!)),
+    c.matchOf(startOf(run[0]!), endOf(run.at(-1)!)),
   );
+};
+
+/** The words the piece touches with those of `phrase` before and after them. */
+const withPhrase = (
+  c: Click,
+  phrase: { readonly start: number; readonly end: number },
+): ReadonlyArray<Word> => {
+  const from = Math.min(startOf(c.touched[0]!), phrase.start);
+  const to = Math.max(endOf(c.touched.at(-1)!), phrase.end);
+  return c.words.filter((w) => startOf(w) >= from && endOf(w) <= to);
 };
 
 /**
@@ -113,6 +141,7 @@ export const acrossWords = (c: Click): Answer => {
 export const knownPiece = (c: Click): Answer => {
   const { word, piece, found, touched } = c;
   if (!c.wider) return undefined;
+  if (isLongAdjective(c)) return PLAIN;
   if (endOf(touched.at(-1)!) !== piece.end) return undefined;
   if (
     piece.start === startOf(found) &&
@@ -122,12 +151,14 @@ export const knownPiece = (c: Click): Answer => {
         (row) =>
           row.source !== FormSource.Redirect &&
           !nounAlone(c, row) &&
+          !literal(c, row, piece.start) &&
           c.severalWords(row) &&
           followsRule(c, row, piece.start),
       )
   ) {
     return PLAIN;
   }
+  if (isLongWord(c)) return PLAIN;
   const inside = touched
     .flat()
     .filter((m) => m.start < piece.end && m.end > piece.start);
@@ -147,6 +178,46 @@ export const knownPiece = (c: Click): Answer => {
       )
     ? PLAIN
     : undefined;
+};
+
+/** Letters a kana word has before it is no chance run of other words. */
+const LONG_WORD = 4;
+
+/**
+ * Without spaces, whether the piece is whole nouns that together spell a word
+ * in kana the dictionary has in kanji (`ごますり` "apple-polishing", 胡麻磨り,
+ * not sesame and a pickpocket). Not a short one (`いいん`, read as 委員).
+ */
+const isLongWord = (c: Click): boolean =>
+  !c.settings.spacedWords &&
+  c.word.length >= LONG_WORD &&
+  isKana(c.word) &&
+  c.piece.start === startOf(c.touched[0]!) &&
+  c.touched.every((w) => w.every((m) => c.uposOf(m).has("NOUN"))) &&
+  c.rows(c.word).some((row) => row.pos === "NOUN" && hasKanji(row.lemma));
+
+/**
+ * Without spaces, whether the piece, cut short by the analyzer, is one
+ * adjective to it alone and to the dictionary (`かっこいい` of
+ * `かっこ|いい歩き|方`): the browser and the dictionary are right then.
+ */
+const isLongAdjective = (c: Click): boolean => {
+  if (
+    c.settings.spacedWords ||
+    c.word.length < LONG_WORD ||
+    c.piece.start !== startOf(c.touched[0]!)
+  ) {
+    return false;
+  }
+  // Endings go on after it: a verb (`はかない` of `夢は|かない|ます`).
+  const next = c.touched.at(-1)!.find((m) => m.start === c.piece.end);
+  if (next !== undefined && c.uposOf(next).has("AUX")) return false;
+  const last = c.uposOf(c.analyze(c.word).at(-1)!);
+  return (
+    last.has("ADJ") &&
+    last.size === 1 &&
+    c.rows(c.word).some((row) => row.pos === "ADJ" && row.lemma.endsWith("い"))
+  );
 };
 
 /**
@@ -177,7 +248,8 @@ const nounAlone = (c: Click, row: FormRow): boolean =>
  * "dolphin"). With spaces, not a numeral either: `일이` is `일` "work" and
  * its particle, not "one or two".
  * Nor a form that only adds a particle to a word written in it: `저는`,
- * "topic-marked form of 저", is `저` and `-는`, which the parts show.
+ * "topic-marked form of 저", is `저` and `-는`, which the parts show, and
+ * `そうだ`, a form of `そう` "seem", is `そう` "so" and `だ`.
  */
 const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
   const { word, context, piece, touched } = c;
@@ -199,9 +271,7 @@ const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
     return [];
   }
   const key = lookupKey(word);
-  const inside = new Set(
-    c.settings.spacedWords ? touched.map((w) => lookupKey(c.textOf(w))) : [],
-  );
+  const inside = new Set(touched.map((w) => lookupKey(c.textOf(w))));
   return [
     ...new Set(
       touched
@@ -210,13 +280,14 @@ const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
           (row) =>
             !NAMING.has(row.pos) &&
             !nounAlone(c, row) &&
+            !literal(c, row, piece.start) &&
             !(c.settings.spacedWords && row.pos === "NUM") &&
             followsRule(c, row, piece.start) &&
             ((row.source === FormSource.Lemma && c.ownLemma(row, key)) ||
-              (row.source === FormSource.FormOf &&
-                !inside.has(lookupKey(row.lemma))) ||
-              (row.source === FormSource.Inflection &&
-                !INFLECTING.has(row.pos))),
+              (!inside.has(lookupKey(row.lemma)) &&
+                (row.source === FormSource.FormOf ||
+                  (row.source === FormSource.Inflection &&
+                    !INFLECTING.has(row.pos))))),
         )
         .map((row) => row.id),
     ),

@@ -1,3 +1,4 @@
+import { hiragana, isKana } from "@dict/core/kana";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { wordPieces } from "./dictionaryWords.ts";
 import { kiwiPieces } from "./kiwi.ts";
@@ -45,6 +46,24 @@ const stemsFirst = (
   return [...parts.filter((part) => !affix(part)), ...parts.filter(affix)];
 };
 
+/**
+ * `base` with the ending people use where the analyzer files the word under
+ * an older one the text doesn't write (`baseEndings`): `信じ` is `信じる`,
+ * which UniDic files under `信ずる`; `信ず` is that one.
+ */
+const usualEnding = (
+  base: string,
+  surface: string,
+  settings: AnalyzerSettings,
+): string => {
+  for (const [older, usual] of Object.entries(settings.baseEndings)) {
+    if (base.endsWith(older) && !surface.includes(older.slice(0, -1))) {
+      return base.slice(0, -older.length) + usual;
+    }
+  }
+  return base;
+};
+
 /** Each base form as the dictionary spells it (`baseLetters`, `baseSpellings`): `먹` (`VV`) is `먹다`, `에서` (`JKB`) is `-에서`. */
 const spelledBases = (
   raw: ReadonlyArray<{ readonly base: string; readonly pos: string }>,
@@ -70,11 +89,22 @@ const spelledBases = (
 /** A backend's piece as a morpheme: its base forms as the dictionary spells them, and its spellings. */
 const toMorpheme = (settings: AnalyzerSettings, token: Piece): Morpheme => {
   const raw = stemsFirst(token.parts, settings);
-  const bases = spelledBases(raw, settings);
+  const filed = spelledBases(raw, settings).map((base) =>
+    usualEnding(base, token.surface, settings),
+  );
+  // The word meant by the kana last: the last base form is the lemma.
+  const meant = isKana(token.surface)
+    ? filed.flatMap((base) => settings.kanaLemmas[base] ?? [])
+    : [];
+  const bases = [...new Set([...filed, ...meant])];
   const respelled = raw.some(({ pos }) =>
     settings.baseSpellings.some((rule) => hasPos(pos, rule.pos)),
   );
-  const { reading, labels, cut } = token;
+  const { labels, cut } = token;
+  // A reading keeps its script otherwise: katakana tells a loanword counter.
+  const read = token.reading === undefined ? "" : hiragana(token.reading);
+  const usual = usualEnding(read, token.surface, settings);
+  const reading = usual === read ? token.reading : usual;
   const morpheme: Morpheme = {
     ...(reading !== undefined ? { reading } : {}),
     ...(labels !== undefined ? { labels } : {}),

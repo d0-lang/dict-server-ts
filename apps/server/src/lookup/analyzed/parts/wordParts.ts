@@ -3,7 +3,14 @@ import { FormSource } from "@dict/core/schema";
 import { grammarIds } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
 import { fusedEndingIds } from "../fusedEndings.ts";
-import { hasPos, headOf, type Word } from "../words.ts";
+import { otherWordAfter } from "../grammarAfter.ts";
+import {
+  dictionaryWords,
+  hasPos,
+  headOf,
+  startOf,
+  type Word,
+} from "../words.ts";
 import { INFLECTING } from "./pos.ts";
 import type { Part } from "./part.ts";
 import { wholeIds } from "./whole.ts";
@@ -39,7 +46,22 @@ export const wordParts = (
       return [{ text: c.textOf(w), ids, ...(main ? { main } : {}) }];
     }
   }
-  const whole = wholeIds(c, w, c.textOf(w)).filter((id) => !shown.has(id));
+  // Without spaces, the grammar file's line for the word as written first, as
+  // a click on it alone shows it (`なかった`, not `ない` "nonexistent").
+  const spelled =
+    c.settings.spacedWords ||
+    dictionaryWords(c.settings) ||
+    w.length === 1 ||
+    otherWordAfter(c, c.textOf(w), startOf(w))
+      ? []
+      : grammarIds(
+          c.db,
+          lookupKey(c.textOf(w)),
+          (_, source) => source !== FormSource.Redirect,
+        );
+  const whole = [
+    ...new Set([...spelled, ...wholeIds(c, w, c.textOf(w))]),
+  ].filter((id) => !shown.has(id));
   // A verb or adjective in it (`し` of `接続|し|て`, the head a noun).
   const inflected = w.some((m) =>
     [...c.uposOf(m)].some((tag) => INFLECTING.has(tag)),
