@@ -168,7 +168,7 @@ export const explainFormLabel = (
   label: string,
   joined: ReadonlyArray<JoinedLabels> = [],
 ): LabelExplanation | undefined => {
-  // A label with no case is named whole (`past participle`).
+  // A label with no case is named whole (`past ptcp`).
   const whole = labels[`form:${label}`];
   if (whole !== undefined) return whole;
   for (const all of joined) {

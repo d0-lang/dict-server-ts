@@ -19,8 +19,8 @@ const word = (
 
 const db = dictionary([
   word("книга", "NOUN", {
-    книги: "gen sg, nom plural, acc plural",
-    книг: "gen plural",
+    книги: "gen sg, nom pl, acc pl",
+    книг: "gen pl",
   }),
   word("время", "NOUN", { время: "nom sg, acc sg" }),
   word("новый", "ADJ", { новые: "=plural" }),
@@ -38,17 +38,17 @@ const labels = (clicked: string, context: string) =>
 describe("a noun after a plural", () => {
   it("is plural, whatever else its form can be", () => {
     assert.deepStrictEqual(labels("книги", "Вот новые книги."), [
-      "nom plural",
-      "acc plural",
+      "nom pl",
+      "acc pl",
     ]);
     assert.deepStrictEqual(labels("книги", "Вот мои новые книги."), [
-      "nom plural",
-      "acc plural",
+      "nom pl",
+      "acc pl",
     ]);
   });
 
   it("keeps its readings after a word that isn't one, or past a break", () => {
-    const all = ["gen sg", "nom/acc plural"];
+    const all = ["gen sg", "nom/acc pl"];
     assert.deepStrictEqual(labels("книги", "Нет новой книги."), all);
     assert.deepStrictEqual(labels("книги", "Они новые, книги."), all);
     assert.deepStrictEqual(labels("книги", "Вот книги."), all);

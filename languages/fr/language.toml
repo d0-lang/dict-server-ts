@@ -174,7 +174,7 @@ cases = {}
 pos = []
 
 # A verb's past, future and conditional forms, and its past participle, are
-# labelled (`étions` is `past` of `être`, `allé` `past participle` of
+# labelled (`étions` is `past` of `être`, `allé` `past ptcp` of
 # `aller`): a reader who doesn't know the endings would read them as the
 # infinitive. Past historic and imperfect are both `past`. A present participle
 # is `-ing` (`mangeant`). Present, person, mood and the subjunctive's tenses
@@ -182,7 +182,7 @@ pos = []
 # present (`fait`, il fait) gets none.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { "historic past" = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle", "participle present" = "-ing" }
+tags = { "historic past" = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "cond", "participle past" = "past ptcp", "participle present" = "-ing" }
 
 # A plural noun says so, where its spelling isn't its singular's too.
 [[formGrammar.tagged]]

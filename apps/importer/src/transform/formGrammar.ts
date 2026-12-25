@@ -117,7 +117,7 @@ export const tableReadings = (
  * another row (Italian `parli`, "you speak" before a subjunctive). A page
  * with no table has its headword line's forms (`headwordInflections`:
  * `montañas`). The lemma gets only a set's `lemma` label (Russian
- * `infinitive`), or its own rows' in a set with `onLemma` (Arabic `كتب`, "he
+ * `inf`), or its own rows' in a set with `onLemma` (Arabic `كتب`, "he
  * wrote"), and a form the entry doesn't keep gets none.
  */
 export const taggedReadings = (
@@ -217,6 +217,11 @@ const setReadings = (
         ];
   const ofForms = [...labels].flatMap(([form, { list, all }]) => {
     if (list.length === 0 || (!all && set.partly === undefined)) return [];
+    // Every person at once (Russian `есть`) says nothing. Both of two still
+    // does: Arabic `مختلف` is the active or the passive participle.
+    if (set.joined && order.length > 2 && list.length === order.length) {
+      return [];
+    }
     const shown = set.joined
       ? [order.filter((label) => list.includes(label)).join("/")]
       : list;

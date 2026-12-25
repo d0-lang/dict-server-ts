@@ -20,8 +20,8 @@ describe("case labels", () => {
     assert.deepStrictEqual(labels("брат", "братьев"), [
       "m",
       "anim",
-      "gen plural",
-      "acc plural",
+      "gen pl",
+      "acc pl",
     ]);
     assert.deepStrictEqual(labels("мне", "мне"), ["dat", "prep"]);
     // What a preposition takes is in its senses.
@@ -39,7 +39,7 @@ describe("case labels", () => {
         labels: entry.labels,
         glosses: entry.senses.map((sense) => sense.glosses[0]),
       })),
-      [{ labels: ["m", "anim", "nom plural"], glosses: ["friend", "other"] }],
+      [{ labels: ["m", "anim", "nom pl"], glosses: ["friend", "other"] }],
     );
   });
 
@@ -70,14 +70,14 @@ describe("case labels", () => {
       "m",
       "inan",
       "gen sg",
-      "acc plural",
+      "acc pl",
     ]);
     // A preposition that takes none of the form's cases leaves them all.
     assert.deepStrictEqual(labels("дом", "дома", "Иду к дома."), [
       "m",
       "inan",
       "gen sg",
-      "nom/acc plural",
+      "nom/acc pl",
     ]);
   });
 });
@@ -110,7 +110,7 @@ describe("a preposition with a line for each case", () => {
     line("in", "+prep"),
     line("to", "+acc"),
     noun("школа", { школе: "dat sg, prep sg", школу: "acc sg" }),
-    noun("час", { часов: "gen plural" }),
+    noun("час", { часов: "gen pl" }),
     ["старый", "ADJ", ["старую", "старой"]],
     ["пять", "NUM"],
     [

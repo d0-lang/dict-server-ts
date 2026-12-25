@@ -2774,7 +2774,7 @@
               },
               "lemma": {
                 "type": "string",
-                "description": "The lemma's label, where the entry has a table: Russian `infinitive`. Without it, the lemma gets none."
+                "description": "The lemma's label, where the entry has a table: Russian `inf`. Without it, the lemma gets none."
               },
               "onCards": {
                 "type": "array",

@@ -44,5 +44,5 @@ name = "pagātne"
 ["form:future"]
 name = "nākotne"
 
-["form:conditional"]
+["form:cond"]
 name = "vēlējuma izteiksme"

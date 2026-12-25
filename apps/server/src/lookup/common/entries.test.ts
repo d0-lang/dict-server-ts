@@ -726,6 +726,11 @@ describe("a rare entry of the word's own", () => {
       order("NOUN", "esposas", [100, []], "esposa", "=plural"),
       ["esposa", "esposas"],
     );
+    // Russian `годы` "a long time", whose labels name the case too.
+    assert.deepStrictEqual(
+      order("NOUN", "годы", [100, []], "год", "nom pl, acc pl"),
+      ["год", "годы"],
+    );
     // About as common, and no plural.
     assert.deepStrictEqual(
       order("NOUN", "gafas", [900, []], "gafa", "=plural"),

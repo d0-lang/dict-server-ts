@@ -68,13 +68,13 @@ adjectiveEndings = [
 ]
 
 [formGrammar]
-# Case and number on a noun's forms, shown as labels (`dat sg`, `gen plural`; `pl`
-# is a noun with no singular), and the case
+# Case and number on a noun's forms, shown as labels (`dat sg`, `gen pl`; `pl`
+# alone is a noun with no singular), and the case
 # a card's slot takes. Pronouns and prepositions get theirs from grammar.tsv.
 # Locative and partitive are the second forms some nouns have (`в лесу́`,
 # `ча́ю`).
 cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "acc", instrumental = "ins", prepositional = "prep", locative = "loc", partitive = "part" }
-numbers = { singular = "sg", plural = "plural" }
+numbers = { singular = "sg", plural = "pl" }
 # Without a preposition before it, `Анне` (dat sg, prep sg) is a dative.
 onlyAfterPreposition = ["prepositional", "locative"]
 
@@ -101,14 +101,14 @@ tags = { imperative = "command" }
 # does it, a bare `лгать` read as "they lie".
 [[formGrammar.tagged]]
 pos = ["verb"]
-lemma = "infinitive"
+lemma = "inf"
 tags = { past = "past", future = "future" }
 skip = ["participle"]
 
 # `построен` "built", `читая` "while reading": a bare "to build" doesn't say so.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { "adverbial participle" = "gerund", "participle passive" = "passive participle", "active participle" = "active participle" }
+tags = { "adverbial participle" = "gerund", "participle passive" = "pass ptcp", "active participle" = "act ptcp" }
 
 # A verb in -ся whose page only says "passive of" its verb: `предлагается`,
 # "is offered".

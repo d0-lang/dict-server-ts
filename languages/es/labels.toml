@@ -31,10 +31,10 @@ text = "The word you clicked is a past-tense form: leí is \"I read\" (leer), es
 ["form:future"]
 text = "The word you clicked is a future form: ayudarás is \"you will help\" (ayudar)."
 
-["form:conditional"]
+["form:cond"]
 text = "The word you clicked is a conditional form, \"would\": haría is \"I would do\" (hacer)."
 
-["form:past participle"]
+["form:past ptcp"]
 text = "The word you clicked is the verb's past participle: hecho is \"done, made\" (hacer). With haber it makes the perfect: he hecho \"I have done\"; with ser or estar it describes: está hecho \"it is done\"."
 
 ["form:1st person"]

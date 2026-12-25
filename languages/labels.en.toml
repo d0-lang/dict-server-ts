@@ -176,8 +176,8 @@ name = "past"
 ["form:future"]
 name = "future"
 
-["form:conditional"]
+["form:cond"]
 name = "conditional"
 
-["form:past participle"]
+["form:past ptcp"]
 name = "past participle"

@@ -212,7 +212,7 @@ skip = ["imperative first-person"]
 tags = { imperative = "command" }
 
 # A verb's past, future and conditional forms, and its past participle, are
-# labelled (`leí` is `past` of `leer`, `hecho` `past participle` of
+# labelled (`leí` is `past` of `leer`, `hecho` `past ptcp` of
 # `hacer`, `durmiendo` `-ing`): a reader who doesn't know the endings would read them as the
 # infinitive. Preterite and imperfect are both `past`: the difference
 # matters for writing, not for understanding. The present, the mood and the
@@ -220,7 +220,7 @@ tags = { imperative = "command" }
 # (`hablamos`) gets none.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { preterite = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle", gerund = "-ing" }
+tags = { preterite = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "cond", "participle past" = "past ptcp", gerund = "-ing" }
 
 # A plural noun says so, where its spelling isn't its singular's too.
 [[formGrammar.tagged]]
