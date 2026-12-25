@@ -265,7 +265,7 @@ pos = ["noun", "adj"]
 tags = { plural = "plural", dual = "two" }
 [[formGrammar.tagged]]
 pos = ["verb"]
-lemma = true
+onLemma = true
 tags = { past = "past" }
 skip = ["participle", "noun-from-verb"]
 
@@ -276,7 +276,7 @@ skip = ["participle", "noun-from-verb"]
 # row: أريد is "I want", not also the rare "he was wanted".
 [[formGrammar.tagged]]
 pos = ["verb"]
-lemma = true
+onLemma = true
 joined = true
 onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
 skip = ["imperative", "participle", "noun-from-verb"]
@@ -286,7 +286,7 @@ tags = { "first-person singular" = "1st person", "second-person singular" = "2nd
 # Many commands are spelled like the past (`ساعد`, "he helped" and "help!").
 [[formGrammar.tagged]]
 pos = ["verb"]
-lemma = true
+onLemma = true
 partly = "or "
 skip = ["participle", "noun-from-verb"]
 tags = { imperative = "command" }

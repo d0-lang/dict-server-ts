@@ -116,7 +116,7 @@ export const tableReadings = (
  * `past` too), and so are those with a `rather` tag where the form has
  * another row (Italian `parli`, "you speak" before a subjunctive). A page
  * with no table has its headword line's forms (`headwordInflections`:
- * `montañas`). The lemma gets none, but in a set with `lemma` (Arabic `كتب`,
+ * `montañas`). The lemma gets none, but in a set with `onLemma` (Arabic `كتب`,
  * "he wrote"), and neither does a form the entry doesn't keep.
  */
 export const taggedReadings = (
@@ -195,7 +195,7 @@ const setReadings = (
   for (const row of rows) {
     const label = labelOf(row);
     for (const key of row.keys) {
-      if (key === lemmaKey ? !set.lemma : !forms.has(key)) continue;
+      if (key === lemmaKey ? !set.onLemma : !forms.has(key)) continue;
       if (settled.has(key) && has(row, set.rather)) continue;
       const known = labels.get(key) ?? { list: [], all: true };
       labels.set(key, known);
