@@ -35,6 +35,9 @@ A beginner reads the first line, so it has to be what the word means in this sen
 - **である after で + a noun** (`東京であった`, `友達であった`) is cut alike for "happened in" and "was", so the line gives both.
 - **Tried and dropped:** opening する on "to do" in する-verbs (`勉強する`), and taking every negative adjective for a word of its own (`つまらない` is one, `ならない` isn't "illegal").
 
+- **Two words of one spelling** that the analyzer can't tell apart get one line with both (`辛い` からい "spicy", つらい "painful"; `米`).
+- **Not judged by the gates or by the hidden reader** since these changes: only by a model on this machine, on the popovers that changed, old against new. Its figures don't compare with the gates above.
+
 Join rules, rereads and constructions are explained in `language.toml`.
 
 ## Import
