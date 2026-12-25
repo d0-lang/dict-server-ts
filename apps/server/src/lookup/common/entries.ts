@@ -396,7 +396,7 @@ const marksAllowRow = (
 ): boolean =>
   marksAllow(written, row.lemma, {
     pos: row.pos,
-    plural: row.grammar?.includes("plural") === true,
+    plural: isPluralLabel(row.grammar),
   });
 
 /**
