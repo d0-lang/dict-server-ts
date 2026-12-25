@@ -189,15 +189,15 @@ którą	PRON	whom, which
 którzy	PRON	who, for men or mixed groups
 których	PRON	whom, which, whose
 którymi	PRON	whom, which
-jaki	DET	what, what kind of, which | such as, like
-jaka	DET	what, what kind of, which
-jakie	DET	what, what kind of, which
+jaki	DET	what, what kind of, which | such as, like | which, that, after a noun
+jaka	DET	what, what kind of, which | which, that, after a noun
+jakie	DET	what, what kind of, which | which, that, after a noun
 jakiego	DET	what, what kind of
 jakiej	DET	what, what kind of
-jakim	DET	what, what kind of
-jaką	DET	what, what kind of
+jakim	DET	what, what kind of | which, that, after a noun
+jaką	DET	what, what kind of | which, that, after a noun
 jacy	DET	what, what kind of, for men or mixed groups
-jakich	DET	what, what kind of
+jakich	DET	what, what kind of | which, that, after a noun
 
 ## Quantifiers and indefinites
 każdy	DET	every, each
@@ -505,7 +505,7 @@ chodźmy	VERB	form of chodzić: let's go: let's go home (chodźmy do domu) → c
 musi	VERB	form of musieć: has to, must; he, she or it has to: he has to work (musi pracować) → musieć
 gra	VERB	form of grać: plays: he plays the guitar (gra na gitarze) → grać
 działa	VERB	form of działać: works, runs: the phone doesn't work (telefon nie działa) → działać
-znaczy	VERB	form of znaczyć: means: what does it mean? (co to znaczy?) → znaczyć
+znaczy	VERB	form of znaczyć: means: what does it mean? (co to znaczy?) → znaczyć | I mean, that is, a filler in speech
 pada	VERB	form of padać: it's raining, snowing: it's raining (pada deszcz) → padać
 stoi	VERB	form of stać: stands, is standing → stać
 dzieci	NOUN	plural of dziecko: children → dziecko
@@ -578,7 +578,7 @@ dlatego	ADV	that's why, so: that's why I came (dlatego przyszedłem) | with że 
 
 ## Little words
 właśnie	PART	just, right now: I've just come back (właśnie wróciłem) | exactly, precisely: exactly this (właśnie to), that's right! (no właśnie!)
-jeszcze	PART	still: he is still asleep (jeszcze śpi) | with nie, not yet: not yet (jeszcze nie) | more, another: one more coffee (jeszcze jedna kawa) | even, with a comparison: even better (jeszcze lepiej)
+jeszcze	PART	still: he is still asleep (jeszcze śpi) | with nie, not yet: not yet (jeszcze nie) | more, another: one more coffee (jeszcze jedna kawa) | even, with a comparison: even better (jeszcze lepiej) | also, what's more: and I also have a dog (i jeszcze mam psa)
 już	PART	already: he's already here (już jest) | now, right away: I'm coming (już idę) | with nie, no longer, not any more: he doesn't live here any more (już tu nie mieszka)
 trochę	ADV	a little, a bit, some: a bit tired (trochę zmęczony), some water (trochę wody)
 tylko	PART	only, just: only you (tylko ty) | but, only, joining: go, only don't be late (idź, tylko się nie spóźnij)
@@ -630,20 +630,6 @@ częściej	ADV	form of często: more often → często
 bliżej	ADV	form of blisko: closer, nearer → blisko
 łatwiej	ADV	form of łatwo: easier, more easily → łatwo
 wyżej	ADV	form of wysoko: higher; above → wysoko
-lepszy	ADJ	form of dobry: better → dobry
-gorszy	ADJ	form of zły: worse → zły
-najlepszy	ADJ	form of dobry: best, the best → dobry
-najgorszy	ADJ	form of zły: worst, the worst → zły
-większy	ADJ	form of duży: bigger, larger, greater → duży
-największy	ADJ	form of duży: biggest, largest, greatest → duży
-mniejszy	ADJ	form of mały: smaller → mały
-najmniejszy	ADJ	form of mały: smallest → mały
-starszy	ADJ	form of stary: older, elder: my older brother (mój starszy brat) → stary
-młodszy	ADJ	form of młody: younger: my younger sister (moja młodsza siostra) → młody
-najstarszy	ADJ	form of stary: oldest, eldest → stary
-najmłodszy	ADJ	form of młody: youngest → młody
-wyższy	ADJ	form of wysoki: taller, higher → wysoki
-najwyższy	ADJ	form of wysoki: tallest, highest → wysoki
 pewien	DET	a certain, some, one: a certain man (pewien człowiek), one day (pewnego dnia)
 pewien	ADJ	form of pewny: sure, certain: I'm sure (jestem pewien) → pewny
 pewna	ADJ	form of pewny: sure, certain: she's sure (jest pewna) → pewny
@@ -708,7 +694,7 @@ najszybciej	ADV	form of szybko: fastest; jak najszybciej, as soon as possible �
 w głębi	ADP	deep in, deep inside: deep down (w głębi serca)	+gen
 pomiędzy	ADP	between, among: between the houses (pomiędzy domami)	+ins
 pomiędzy	ADP	between, where something goes: he put it between the books (włożył pomiędzy książki)	+acc
-jakby	CCONJ	as if, like, as though: he looks as if he were ill (wygląda, jakby był chory) | if: if you had time (jakbyś miał czas)
+jakby	CCONJ	as if, like, as though: he looks as if he were ill (wygląda, jakby był chory) | if: if you had time (jakbyś miał czas) | sort of, as it were, a filler in speech
 natomiast	PART	but, while, on the other hand
 cześć	INTJ	hi, hello | bye, see you, to people one calls by first name
 w ogóle	PART	at all, with nie: I don't know him at all (w ogóle go nie znam) | in general, by the way: what are you even doing? (co ty w ogóle robisz?)
@@ -746,3 +732,82 @@ diecie	NOUN	form of dieta: diet: on a diet (na diecie) → dieta
 dietą	NOUN	form of dieta: diet: with a diet (z dietą) → dieta
 to dlatego że	SCONJ	that's because
 tylko dlatego że	SCONJ	only because
+lepszy	ADJ+	better: a better idea (lepszy pomysł)
+gorszy	ADJ+	worse: worse weather (gorsza pogoda)
+większy	ADJ+	bigger, larger, greater: a bigger flat (większe mieszkanie)
+mniejszy	ADJ+	smaller: a smaller city (mniejsze miasto)
+starszy	ADJ+	older, elder: my older brother (mój starszy brat)
+młodszy	ADJ+	younger: my younger sister (moja młodsza siostra)
+wyższy	ADJ+	taller, higher: taller than his father (wyższy od ojca)
+niższy	ADJ+	shorter, lower: a lower price (niższa cena)
+droższy	ADJ+	dearer, more expensive: this one is more expensive (ten jest droższy)
+tańszy	ADJ+	cheaper: a cheaper hotel (tańszy hotel)
+ładniejszy	ADJ+	prettier, nicer: a nicer colour (ładniejszy kolor)
+szybszy	ADJ+	faster, quicker: a faster car (szybszy samochód)
+dłuższy	ADJ+	longer: a longer way (dłuższa droga)
+krótszy	ADJ+	shorter: shorter days (krótsze dni)
+nowszy	ADJ+	newer: a newer phone (nowszy telefon)
+ważniejszy	ADJ+	more important: more important things (ważniejsze sprawy)
+łatwiejszy	ADJ+	easier: an easier question (łatwiejsze pytanie)
+trudniejszy	ADJ+	harder, more difficult: a harder exam (trudniejszy egzamin)
+silniejszy	ADJ+	stronger: he is stronger than me (jest silniejszy ode mnie)
+bliższy	ADJ+	closer, nearer
+lżejszy	ADJ+	lighter: a lighter bag (lżejsza torba)
+cięższy	ADJ+	heavier, harder
+najlepszy	ADJ+	best, the best: my best friend (mój najlepszy przyjaciel)
+najgorszy	ADJ+	worst, the worst: the worst day (najgorszy dzień)
+największy	ADJ+	biggest, largest, greatest: the biggest city (największe miasto)
+najmniejszy	ADJ+	smallest, least: the smallest room (najmniejszy pokój)
+najstarszy	ADJ+	oldest, eldest
+najmłodszy	ADJ+	youngest
+najwyższy	ADJ+	tallest, highest: the highest mountain (najwyższa góra)
+najniższy	ADJ+	lowest, shortest
+najbliższy	ADJ+	nearest, closest; next, coming: the nearest pharmacy (najbliższa apteka), in the coming days (w najbliższych dniach)
+najdroższy	ADJ+	dearest, most expensive
+najtańszy	ADJ+	cheapest: the cheapest ticket (najtańszy bilet)
+najładniejszy	ADJ+	prettiest, nicest
+najszybszy	ADJ+	fastest, quickest
+najdłuższy	ADJ+	longest: the longest river (najdłuższa rzeka)
+najważniejszy	ADJ+	most important: the most important thing (najważniejsza rzecz)
+najtrudniejszy	ADJ+	hardest, most difficult
+najsilniejszy	ADJ+	strongest
+najnowszy	ADJ+	newest, latest: the latest news (najnowsze wiadomości)
+najpiękniejszy	ADJ+	most beautiful
+szkoda	VERB	it's a pity, a shame: it's a pity you're not here (szkoda, że cię nie ma), what a pity! (jaka szkoda!)
+starsza	ADJ	form of starszy: older, elder → starszy
+mniejsza	ADJ	form of mniejszy: smaller → mniejszy
+przy sobie	ADV	on one, with one: I have no money on me (nie mam przy sobie pieniędzy)
+poproszę	VERB	form of poprosić: I'd like …, please: a coffee, please (poproszę kawę) → poprosić
+o której godzinie	ADV	at what time
+która jest godzina	INTJ	what time is it?
+która godzina	INTJ	what time is it?
+miło	ADV	nice, nicely: nice to meet you (bardzo mi miło)
+bardzo mi miło	INTJ	nice to meet you
+miło mi	INTJ	nice to meet you
+wolniej	ADV	form of wolno: slower, more slowly → wolno
+głośniej	ADV	form of głośno: louder → głośno
+ciszej	ADV	form of cicho: quieter, more quietly → cicho
+trudniej	ADV	form of trudno: harder, with more difficulty → trudno
+taniej	ADV	form of tanio: cheaper → tanio
+drożej	ADV	form of drogo: dearer, for more money → drogo
+rzadziej	ADV	form of rzadko: less often → rzadko
+krócej	ADV	form of krótko: shorter, less time → krótko
+ładniej	ADV	form of ładnie: more nicely, prettier → ładnie
+niżej	ADV	form of nisko: lower; below → nisko
+mocniej	ADV	form of mocno: harder, more strongly → mocno
+na wsi	ADV	in the country, in the countryside
+na wieś	ADV	to the country, to the countryside
+od niedawna	ADV	for a short time now, since recently
+w czym mogę pomóc	INTJ	how can I help?
+w tej chwili	ADV	right now, at the moment | at once, immediately
+po raz kolejny	ADV	once again
+dawać radę	VERB	to manage, to cope: I can't cope (nie daję rady)
+ładnie	ADV	nicely, beautifully | nice, of the weather or how things look: it's nice today (dziś jest ładnie)
+nie dać rady	VERB	not to manage, can't: I won't manage (nie dam rady)
+nie dawać rady	VERB	not to manage, not to cope: I can't cope (nie daję rady)
+nie mieć ochoty	VERB	not to feel like, not to want: I don't feel like dancing (nie mam ochoty tańczyć)
+nie mieć czasu	VERB	to have no time
+nie mieć pojęcia	VERB	to have no idea
+nie mieć racji	VERB	to be wrong
+nie mieć sensu	VERB	to make no sense, to be pointless: it makes no sense (to nie ma sensu)
+nie mieć znaczenia	VERB	not to matter: it doesn't matter (to nie ma znaczenia)

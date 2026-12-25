@@ -108,15 +108,27 @@ const isHyphenated = ({ context }: Sentence, piece: TaggedPiece): boolean =>
 
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
-/** The verbs each piece is a form of, looked up once per sentence. */
+/**
+ * The verbs each piece is a form of, looked up once per sentence; one that is
+ * only reflexive without its particle too (`śmiać` of `śmiać się`).
+ */
 const verbsOf = (
-  { db }: Sentence,
+  { db, language }: Sentence,
   pieces: ReadonlyArray<TaggedPiece>,
 ): ((i: number) => ReadonlyArray<string>) => {
+  const particles = (language.context.reflexiveParticles ?? []).map(
+    (particle) => ` ${particle}`,
+  );
+  const bare = (lemma: string): ReadonlyArray<string> => {
+    const particle = particles.find((one) => lemma.endsWith(one));
+    return particle === undefined
+      ? [lemma]
+      : [lemma, lemma.slice(0, -particle.length)];
+  };
   const known: Array<ReadonlyArray<string> | undefined> = [];
   return (i) =>
     (known[i] ??= isVerb(pieces[i]!.tag)
-      ? formRows(db, pieces[i]!.key).map((row) => row.lemma)
+      ? formRows(db, pieces[i]!.key).flatMap((row) => bare(row.lemma))
       : []);
 };
 

@@ -171,6 +171,10 @@ export const copyStart = (
   return start;
 };
 
+/** Which copy of its word the token is, as a click's `at` counts them. */
+export const copyOf = (context: string, { start, end }: Token): number =>
+  context.slice(0, start).split(context.slice(start, end)).length;
+
 /**
  * Context words equal to `word`; a word the client sent with spaces is not
  * looked for. With `at`, only the clicked one, if `at` points at such a word;

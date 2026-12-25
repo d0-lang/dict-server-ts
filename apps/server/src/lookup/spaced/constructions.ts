@@ -372,12 +372,14 @@ export const constructionHits = (
             ? beforeSlot(tokens, keys, run, slot[0]!)
             : undefined);
         if (found === undefined) return;
-        if (
-          card.with !== undefined &&
-          !stands(tokens, keys, fold(card.with), [...slot, ...found.run])
-        ) {
-          return;
-        }
+        const beside =
+          card.with === undefined
+            ? undefined
+            : wordBeside(tokens, keys, fold(card.with), [
+                ...slot,
+                ...found.run,
+              ]);
+        if (card.with !== undefined && beside === undefined) return;
         const next = found.end;
         const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
         // After the match, past `between` words (`нельзя было не`, `всё
@@ -404,6 +406,7 @@ export const constructionHits = (
           tokens: [
             ...slot,
             ...found.run,
+            ...(beside === undefined || slot.includes(beside) ? [] : [beside]),
             ...(card.withNext === true && hasNext && next > s ? [next] : []),
           ].sort((a, b) => a - b),
           length: run.length,
@@ -613,21 +616,22 @@ const after = (
 };
 
 /** `word` stands among the words at `at` or right beside them, in their clause. */
-const stands = (
+const wordBeside = (
   tokens: ReadonlyArray<Token>,
   keys: ReadonlyArray<string>,
   word: string,
   at: ReadonlyArray<number>,
-): boolean => {
+): number | undefined => {
   const first = Math.min(...at);
   const last = Math.max(...at);
-  return keys.some(
+  const i = keys.findIndex(
     (key, i) =>
       key === word &&
       i >= first - 1 &&
       i <= last + 1 &&
       tokens[i]!.clause === tokens[first]!.clause,
   );
+  return i < 0 ? undefined : i;
 };
 
 /** The card's words right before the slot, which starts at `start` (`есть у тебя`). */

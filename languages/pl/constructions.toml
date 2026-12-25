@@ -415,7 +415,7 @@ examples = [
 [[pattern]]
 headword = "zostać + done"
 pattern = ["został|została|zostało|zostały|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy|zostanie|zostaną|zostanę|zostaniesz|zostać … [VERB:Part]"]
-glosses = ["was, were, got, with what was done to it: the house was sold (dom został sprzedany)"]
+glosses = ["was, were, got, will be, with what was done to it: the house was sold (dom został sprzedany)"]
 
 [[pattern]]
 headword = "zostać + noun"
@@ -455,7 +455,7 @@ glosses = ["please …, asking a stranger: please sit down (niech pan usiądzie)
 
 [[pattern]]
 headword = "im …, tym …"
-pattern = ["tym lepiej|gorzej|więcej|mniej|bardziej|szybciej|częściej|bliżej|łatwiej|trudniej|głośniej|taniej|drożej|lepszy|lepsza|lepsze|gorszy|gorsza|gorsze|większy|większa|większe|mniejszy|mniejsza|mniejsze", "im lepiej|gorzej|więcej|mniej|bardziej|szybciej|częściej|bliżej|łatwiej|trudniej|głośniej|taniej|drożej|lepszy|lepsza|lepsze|gorszy|gorsza|gorsze|większy|większa|większe|mniejszy|mniejsza|mniejsze|dłużej|wcześniej|później|dalej|wyżej"]
+pattern = ["tym lepiej|gorzej|więcej|mniej|bardziej|szybciej|częściej|bliżej|łatwiej|trudniej|głośniej|taniej|drożej|lepszy|lepsza|lepsze|gorszy|gorsza|gorsze|większy|większa|większe|mniejszy|mniejsza|mniejsze", "im lepiej|gorzej|więcej|mniej|bardziej|szybciej|częściej|bliżej|łatwiej|trudniej|głośniej|taniej|drożej|lepszy|lepsza|lepsze|gorszy|gorsza|gorsze|większy|większa|większe|mniejszy|mniejsza|mniejsze|dłużej|wcześniej|później|dalej|wyżej", "czym lepiej|gorzej|więcej|mniej|bardziej|szybciej|częściej|bliżej|łatwiej|trudniej|głośniej|taniej|drożej|lepszy|lepsza|lepsze|gorszy|gorsza|gorsze|większy|większa|większe|mniejszy|mniejsza|mniejsze|dłużej|wcześniej|później|dalej|wyżej"]
 glosses = ["the more …, the more …: the more, the better (im więcej, tym lepiej)"]
 
 [[pattern]]
@@ -532,3 +532,122 @@ glosses = ["what one plays, a game or a sport: play football (grać w piłkę)"]
 headword = "starszy od"
 pattern = ["lepszy|lepsza|lepsze|gorszy|gorsza|starszy|starsza|młodszy|młodsza|większy|większa|większe|mniejszy|mniejsza|mniejsze|wyższy|wyższa|niższy|niższa|szybszy|szybsza|więcej|mniej|lepiej|silniejszy|droższy|tańszy od"]
 glosses = ["… than: he is older than me (jest starszy ode mnie), better than you (lepszy od ciebie)"]
+
+[[pattern]]
+headword = "od + time"
+pattern = ["od [wczoraj|dawna|rana|zawsze|dziecka|dzieciństwa|dzisiaj|dziś|jutra|teraz|kiedy|niedawna|początku|poniedziałku|wtorku|środy|czwartku|piątku|soboty|niedzieli|tygodnia|miesiąca|roku|godziny|chwili|lat|tygodni|miesięcy|stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia]", "od [NUM|kilku|paru|wielu|ponad] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata|roku]", "od [zeszłego|ubiegłego|ostatniego|przyszłego|samego] [tygodnia|miesiąca|roku|początku|rana|poniedziałku|piątku]", "od [pierwszej|drugiej|trzeciej|czwartej|piątej|szóstej|siódmej|ósmej|dziewiątej|dziesiątej|jedenastej|dwunastej] do", "od [tamtej|tego] [pory|czasu]"]
+glosses = ["since, for, from a time on: since yesterday (od wczoraj), for two years now (od dwóch lat)"]
+
+[[pattern]]
+headword = "nad + water"
+pattern = ["nad [morzem|jeziorem|rzeką|oceanem|zatoką|stawem|wodą|brzegiem|Bałtykiem|Wisłą|Odrą]"]
+glosses = ["by, at, on, a sea, lake or river: by the sea (nad morzem), on the Vistula (nad Wisłą)"]
+
+[[pattern]]
+headword = "nad + water, where to"
+pattern = ["nad [morze|jezioro|rzekę|ocean|staw|wodę|Bałtyk|Wisłę]"]
+glosses = ["to, a sea, lake or river: let's go to the sea (jedźmy nad morze)"]
+
+# The noun's case tells `czekam na pociąg`, "for the train", from `czekam na
+# dworcu`, "at the station".
+[[pattern]]
+headword = "czekać na"
+pattern = ["(czekać*|poczekać*|zaczekać*) … na [NOUN:Acc|PROPN|mnie|ciebie|niego|nią|nas|was|nich|siebie|to|coś|kogoś|co|kogo]", "(czekać*|poczekać*|zaczekać*) … na [ADJ|DET|NUM] [NOUN:Acc]", "na [co|kogo|mnie|ciebie|niego|nią|nas|was|nich] … (czekać*|poczekać*|zaczekać*)"]
+glosses = ["for, who or what one waits for: wait for me (czekaj na mnie), what are you waiting for? (na co czekasz?)"]
+
+[[pattern]]
+headword = "patrzeć na"
+pattern = ["(patrzeć*|popatrzeć*|spojrzeć*|spoglądać*|gapić*|zerknąć*) … na [NOUN:Acc|PROPN|mnie|ciebie|niego|nią|nas|was|nich|siebie|to|coś|kogoś|co|kogo]", "(patrzeć*|popatrzeć*|spojrzeć*|spoglądać*|gapić*|zerknąć*) … na [ADJ|DET|NUM] [NOUN:Acc]", "na [co|kogo|mnie|ciebie|niego|nią|nas|was|nich] … (patrzeć*|spojrzeć*|gapić*)"]
+glosses = ["at, who or what one looks at: look at me (patrz na mnie)"]
+
+[[pattern]]
+headword = "pytać o"
+pattern = ["(pytać*|zapytać*|spytać*) … o"]
+glosses = ["about, for, what one asks about: ask about the way (zapytać o drogę)"]
+
+[[pattern]]
+headword = "bilet na"
+pattern = ["(bilet|bilety|biletu|biletów|czas|czasu|pieniądze|pieniędzy|miejsce|miejsca|pomysł|sposób|lek|lekarstwo|ochotę|ochoty|nadzieję|szansę|szansa|szanse|odpowiedź) na [NOUN:Acc|PROPN|mnie|ciebie|niego|nią|nas|was|nich|siebie|to|coś|kogoś|co|kogo]", "(bilet|bilety|biletu|biletów|czas|czasu|pieniądze|pieniędzy|pomysł|sposób|lek|lekarstwo|ochotę|nadzieję|szansę) na [ADJ|DET] [NOUN:Acc]"]
+glosses = ["for, what it is for: a ticket for the train (bilet na pociąg), time for a coffee (czas na kawę)"]
+
+[[pattern]]
+headword = "woleć … od"
+pattern = ["(woleć*|wolę|woli|wolą) … od"]
+glosses = ["to, than, what one likes less: prefer tea to coffee (woleć herbatę od kawy)"]
+
+[[pattern]]
+headword = "wyglądać na"
+pattern = ["(wyglądać*) na [ADJ|ADV|DET|NUM|VERB:Part|NOUN:Acc|to|coś|kogoś]", "(wyglądać*) [mi|jej|mu|dziś|dzisiaj|naprawdę|już|trochę] na"]
+glosses = ["like, how someone or something seems: you look tired (wyglądasz na zmęczonego)"]
+
+[[pattern]]
+headword = "chodzić po"
+pattern = ["(chodzić*|jeździć*|spacerować*|biegać*|podróżować*|skakać*|pływać*|krążyć*) … po"]
+glosses = ["around, about, in, all over a place: walk in the mountains (chodzić po górach), travel around Poland (podróżować po Polsce)"]
+
+[[pattern]]
+headword = "jak naj…"
+pattern = ["jak [najszybciej|najlepiej|najwięcej|najmniej|najdłużej|najdalej|najbliżej|najczęściej|najrzadziej|najwcześniej|najpóźniej|najprędzej|najdokładniej|największy|największa|największe|najlepszy|najlepsza|najlepsze|najwyższy|najwyższa|najkrócej|najtaniej|najbardziej]"]
+glosses = ["as … as possible: as fast as possible (jak najszybciej), as much as possible (jak najwięcej)"]
+
+# What a verb or an adjective asks of its preposition, where English has
+# another one.
+[[pattern]]
+headword = "zależeć od"
+pattern = ["(zależeć*|uzależniony|uzależniona) … od"]
+glosses = ["on, what it depends on: it depends on the weather (to zależy od pogody)"]
+
+[[pattern]]
+headword = "zły na"
+pattern = ["(zły|zła|źli|wściekły|wściekła|wściekli|krzyczeć*|nakrzyczeć*|gniewać*|obrażony|obrażona) … na", "na [mnie|ciebie|niego|nią|nas|was|nich|siebie|to] (zły|zła|źli|wściekły|wściekła|obrażony|obrażona)"]
+glosses = ["at, with, who one is angry at: angry with me (zły na mnie), shout at the dog (krzyczeć na psa)"]
+
+[[pattern]]
+headword = "narzekać na"
+pattern = ["(narzekać*|skarżyć*) … na"]
+glosses = ["about, what one complains about: complain about the weather (narzekać na pogodę)"]
+
+[[pattern]]
+headword = "uważać na"
+pattern = ["(uważać*|uważaj|uważajcie) na", "(uważać*|uważaj|uważajcie) [ADV|PART|PRON|DET] na"]
+glosses = ["of, out for, what one has to watch: watch out for cars (uważaj na samochody)"]
+
+[[pattern]]
+headword = "liczyć na"
+pattern = ["(liczyć*) … na"]
+glosses = ["on, who or what one counts on: count on me (licz na mnie)"]
+
+[[pattern]]
+headword = "chory na"
+pattern = ["(chory|chora|chorować*|zachorować*|umrzeć*|umierać*) na [NOUN:Acc|PROPN|coś|co|to]", "(chory|chora|chorować*|zachorować*|umrzeć*|umierać*) na [ADJ|DET] [NOUN:Acc]"]
+glosses = ["with, of, an illness: ill with flu (chory na grypę), die of cancer (umrzeć na raka)"]
+
+[[pattern]]
+headword = "śmiać się z"
+pattern = ["(śmiać*|żartować*) … z|ze"]
+glosses = ["at, about, what one laughs at: laugh at me (śmiać się ze mnie)"]
+
+[[pattern]]
+headword = "dumny z"
+pattern = ["(dumny|dumna|dumni|zadowolony|zadowolona|zadowoleni) … z|ze", "z|ze [mnie|ciebie|niego|niej|nas|was|nich|siebie|tego] (dumny|dumna|dumni|zadowolony|zadowolona|zadowoleni)"]
+glosses = ["of, with, what one is proud of or happy with: proud of you (dumny z ciebie), happy with the results (zadowolony z wyników)"]
+
+[[pattern]]
+headword = "składać się z"
+pattern = ["(składać*) (się) z|ze"]
+glosses = ["of, what it is made up of: it consists of two parts (składa się z dwóch części)"]
+
+[[pattern]]
+headword = "martwić się o"
+pattern = ["(martwić*|dbać*|troszczyć*|kłócić*|niepokoić*) … o"]
+glosses = ["about, for, who or what one worries or cares about: worry about the children (martwić się o dzieci)"]
+
+[[pattern]]
+headword = "uważać za"
+pattern = ["(uważać*|uważany|uważana|uznawany|uznawana) … za"]
+glosses = ["as, what one takes someone or something for: I consider him a friend (uważam go za przyjaciela)"]
+
+[[pattern]]
+headword = "myśleć nad"
+pattern = ["(zastanawiać*|myśleć*|pomyśleć*) … nad"]
+glosses = ["about, what one thinks over: think about an answer (zastanawiać się nad odpowiedzią)"]

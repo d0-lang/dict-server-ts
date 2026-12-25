@@ -24,4 +24,13 @@ describe("Polish constructions of words", () => {
     assert.strictEqual(card("stał", "Tom stał się sławny."), "stać się + noun");
     assert.isUndefined(card("stało", "Co się stało Tomowi?"));
   });
+
+  it("tell a noun in the accusative from one that can't be", () => {
+    assert.strictEqual(card("na", "Czekam na pociąg."), "czekać na");
+    assert.isUndefined(card("na", "Czekam na dworcu."));
+  });
+
+  it("know a verb that is only reflexive without its particle", () => {
+    assert.strictEqual(card("z", "Śmieję się z Toma."), "śmiać się z");
+  });
 });

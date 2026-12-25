@@ -186,6 +186,50 @@ export const polish = dictionary([
   says("za", "ADP", "behind", "+ins"),
   says("za", "ADP", "for", "+acc"),
   says("to", "DET", "this", "nom, acc"),
+  says("z", "ADP", "with", "+ins"),
+  says("z", "ADP", "from", "+gen"),
+  [
+    "jego",
+    "PRON",
+    [],
+    ["him"],
+    "pron",
+    undefined,
+    undefined,
+    { jego: "gen, acc" },
+  ],
+  ["jego", "DET", [], ["his"]],
+  ["złoty", "ADJ", ["złota"], ["golden"]],
+  [
+    "złoto",
+    "NOUN",
+    ["złota"],
+    ["gold"],
+    "noun",
+    undefined,
+    undefined,
+    { złota: "gen sg" },
+  ],
+  [
+    "mary",
+    "NOUN",
+    [],
+    ["bier"],
+    "noun",
+    undefined,
+    undefined,
+    { mary: "nom pl, acc pl" },
+  ],
+  [
+    "mara",
+    "NOUN",
+    ["mary"],
+    ["nightmare"],
+    "noun",
+    undefined,
+    undefined,
+    { mary: "gen sg" },
+  ],
   // Read by what stands around them (`context.nextWord`).
   says("czy", "CCONJ", "or"),
   says("czy", "PART", "asks"),
@@ -228,7 +272,19 @@ const pronouns: ReadonlyArray<Word> = [
 ];
 
 /** The pronouns, with the cards of `languages/pl/constructions.toml`. */
-export const polishCards = withConstructions(dictionary(pronouns), "pl");
+export const polishCards = withConstructions(
+  dictionary([
+    ...pronouns,
+    ["się", "PRON", [], ["oneself"]],
+    ["chcieć", "VERB", ["chce"], ["to want"]],
+    ["gotować", "VERB", [], ["to cook"]],
+    ["gotować się", "VERB", ["gotować"], ["to boil"]],
+    ["cieszyć", "VERB", ["cieszę"], ["to please"]],
+    ["cieszyć się", "VERB", ["cieszyć", "cieszę"], ["to be glad"]],
+    ["że", "SCONJ"],
+  ]),
+  "pl",
+);
 
 /** What `[[pattern]]` cards read: without a tagger, by the dictionary's parts of speech (`dictionaryPieces`). */
 export const polishPatterns = withConstructions(
@@ -256,6 +312,30 @@ export const polishPatterns = withConstructions(
     ["co", "PRON"],
     ["Tom", "PROPN", ["Tomowi"]],
     ["rok", "NOUN", ["lat", "lata"]],
+    ["na", "ADP"],
+    ["z", "ADP"],
+    ["czekać", "VERB", ["czekam"]],
+    ["śmiać się", "VERB", ["śmiać", "śmieję"]],
+    [
+      "pociąg",
+      "NOUN",
+      [],
+      ["train"],
+      "noun",
+      undefined,
+      undefined,
+      { pociąg: "nom sg, acc sg" },
+    ],
+    [
+      "dworzec",
+      "NOUN",
+      ["dworcu"],
+      ["station"],
+      "noun",
+      undefined,
+      undefined,
+      { dworcu: "loc sg" },
+    ],
   ]),
   "pl",
 );

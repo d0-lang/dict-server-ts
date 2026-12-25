@@ -60,7 +60,9 @@ literalPhrases = [
   "tym samym", "z domu",
   "być w domu", "do tego", "za to", "a to", "nie powiem", "bardzo dobry",
   "te sprawy", "zrobić dobrze", "zrobić dobrze sobie", "po angielsku",
-  "na nogach", "w duchu", "ale to", "to jest", "robić dzieci",
+  "na nogach", "w duchu", "ale to", "to jest", "robić dzieci", "na moje", "na moje oko", "w sytuacji",
+  "jestem z",
+  "na co",
 ]
 # A sentence of their own; before more words they say what the words do
 # (`dlaczego nie przyszedłeś`).
@@ -124,6 +126,48 @@ stands = { after = [
   "taki", "dość", "niezbyt", "nie",
 ] }
 
+# `za późno`, `za mały` is "too": a noun after `za` would be in the accusative
+# (`za małą cenę`).
+[[context.nextWord]]
+words = ["za"]
+opens = "za"
+pos = "PART"
+nextWords = [
+  "mało", "dużo", "wiele", "późno", "wcześnie", "daleko", "blisko", "długo",
+  "krótko", "szybko", "wolno", "drogo", "głośno", "cicho", "ciężko", "trudno",
+  "łatwo", "zimno", "gorąco", "ciepło", "ciemno", "często", "rzadko", "wysoko",
+  "nisko", "bardzo", "dobrze", "słabo", "ostro",
+  "duży", "duża", "mały", "mała", "drogi", "droga", "stary", "stara", "młody",
+  "młoda", "gruby", "gruba", "wysoki", "wysoka", "niski", "niska", "długi",
+  "długa", "krótki", "krótka", "ciężki", "ciężka", "słaby", "słaba", "trudny",
+  "trudna", "łatwy", "gorący", "gorąca", "zimny", "zimna", "ciepła", "słony",
+  "słona", "słodki", "słodka", "ostry", "ostra", "głośny", "głośna", "dobra",
+  "zmęczony", "zmęczona", "leniwy", "leniwa", "ciasny", "ciasna", "szybki",
+  "szybka", "wolny", "wolna", "głupi", "głupia", "miły", "miła",
+]
+
+# `Szkoda, że ...`, `jaka szkoda!` is a pity; `szkoda` with a verb is damage.
+[[context.nextWord]]
+words = ["szkoda"]
+opens = "szkoda"
+pos = "VERB"
+nextWords = ["że", "by", "gdyby", "mi", "czasu", "pieniędzy", "słów"]
+
+[[context.nextWord]]
+words = ["szkoda"]
+opens = "szkoda"
+pos = "VERB"
+stands = { opensSentence = true, alone = true, endsClause = true, after = ["jaka", "wielka", "trochę", "no"] }
+
+# `dla mojej mamy` is mum, `mamy czas` "we have".
+[[context.nextWord]]
+words = ["mamy"]
+opens = "mama"
+stands = { after = [
+  "mojej", "twojej", "swojej", "naszej", "waszej", "jego", "jej", "ich", "do",
+  "od", "dla", "bez", "u", "obok", "koło",
+] }
+
 # `Czy wiesz?` asks, `nie wiem, czy ...` is "whether", `kawa czy herbata` "or".
 [[context.nextWord]]
 words = ["czy"]
@@ -154,6 +198,29 @@ words = ["dobra"]
 opens = "dobra"
 pos = "PART"
 stands = { alone = true, after = ["no"] }
+
+# `książka jest warta przeczytania` is worth reading, `warta` a guard.
+[[context.nextWord]]
+words = ["warta"]
+opens = "wart"
+stands = { after = ["jest", "była", "będzie", "nie", "coś", "nic", "wiele", "tyle"] }
+
+# `jestem z Polski` is Poland, `język polski` Polish.
+[[context.nextWord]]
+words = ["Polski"]
+opens = "Polska"
+stands = { after = ["z", "do", "od", "dla", "całej", "naszej", "historii", "prezydent", "stolica", "stolicą", "część", "części", "mieszkańcy", "królem", "króla"] }
+
+# `dobre rady` is advice, not radium.
+[[context.nextWord]]
+words = ["rady"]
+opens = "rada"
+next = "noInfinitive"
+
+[[context.nextWord]]
+words = ["rady"]
+opens = "rada"
+stands = { endsClause = true }
 
 # `jestem pewien` is "sure", `pewien człowiek` "a certain".
 [[context.nextWord]]
@@ -269,7 +336,7 @@ tags = { "first-person singular" = "1st person", "second-person singular" = "2nd
 pos = ["verb"]
 partly = "or "
 skip = ["imperative third-person"]
-tags = { imperative = "command" }
+tags = { imperative = "command", "imperative first-person" = "let's" }
 
 # A perfective verb's present forms speak of the future (`zrobię`, "I will
 # do"), and its table says so. The infinitive is labelled too: beside forms

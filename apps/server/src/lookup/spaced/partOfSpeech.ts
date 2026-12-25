@@ -103,12 +103,36 @@ const NO_SCORES = new Float32Array();
 /** `formGrammar.tagged`'s labels for participles (`pass ptcp`). */
 const PARTICIPLE_LABEL = /\bptcp\b/u;
 
+const ACCUSATIVE_NOUN = "NOUN:Acc";
+
+/** A form's first entry is a noun, which can be in the accusative there. */
+const inAccusative = (
+  rows: ReturnType<typeof formRows>,
+  { formGrammar }: Sentence["language"],
+): boolean => {
+  const accusative = formGrammar?.cases.accusative;
+  return (
+    accusative !== undefined &&
+    rows[0]?.pos === "NOUN" &&
+    rows
+      .filter((row) => row.id === rows[0]!.id)
+      .some((row) =>
+        parseReadings(
+          row.grammar,
+          new Set(Object.values(formGrammar!.numbers)),
+        ).some((reading) => reading.case === accusative),
+      )
+  );
+};
+
 /**
  * The sentence's pieces with the tag the dictionary gives each word alone, for
  * `pattern` cards in a language without a tagger (Polish, whose treebanks
  * aren't free to learn from): its first entry's part of speech, `VERB:Inf` for
- * an infinitive, `VERB:Part` for what can be a participle, `NUM` for digits. Good enough to say
- * "an infinitive follows"; it orders no entries.
+ * an infinitive, `VERB:Part` for what can be a participle, `NOUN:Acc` for a
+ * noun that can be in the accusative (`czekam na pociąg`, not `na dworcu`),
+ * `NUM` for digits. Good enough to say "an infinitive follows"; it orders no
+ * entries.
  */
 export const dictionaryPieces = ({
   db,
@@ -132,7 +156,9 @@ export const dictionaryPieces = ({
                 row.sourcePos !== GRAMMAR_SOURCE_POS,
             ) && kindOf(rows[0]!.pos) === "VERB"
           ? INFINITIVE
-          : (rows[0]?.pos ?? (/^\p{Nd}+$/u.test(text) ? "NUM" : "X"));
+          : inAccusative(rows, language)
+            ? ACCUSATIVE_NOUN
+            : (rows[0]?.pos ?? (/^\p{Nd}+$/u.test(text) ? "NUM" : "X"));
       return { key, start, length: text.length, tag, scores: NO_SCORES };
     },
   );

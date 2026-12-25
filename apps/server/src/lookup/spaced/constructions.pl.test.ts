@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { firstCard } from "../testing/dictionary.ts";
+import { lookupWord } from "../lookup.ts";
+import { firstCard, languageOf } from "../testing/dictionary.ts";
 import { polishCards } from "../testing/polish.ts";
 
 const card = (word: string, context: string) =>
@@ -26,5 +27,18 @@ describe("Polish construction cards", () => {
 
   it("needs a person in the slot", () => {
     assert.strictEqual(lemma("udało", "Udało się."), undefined);
+  });
+
+  it("has the particle beside it, which is then no other verb's", () => {
+    const first = (word: string, context: string, at?: number) =>
+      lookupWord(polishCards, languageOf("pl_en"), word, context, at).entries[0]
+        ?.lemma;
+    assert.strictEqual(lemma("się", "Nie chce mi się gotować."), "mi się chce");
+    assert.strictEqual(first("gotować", "Nie chce mi się gotować."), "gotować");
+    // Another copy of it is the verb's.
+    assert.strictEqual(
+      first("cieszę", "Tak się cieszę, że ci się udało."),
+      "cieszyć się",
+    );
   });
 });

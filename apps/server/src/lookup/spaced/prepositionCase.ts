@@ -174,7 +174,8 @@ const governs = (
  * Of two nouns, the one that can be in a case the preposition takes comes
  * first: `из пластика` is `пластик`, "plastic", not `пластика`, whose
  * nominative it is. Only when the first noun can't, and a name written as one
- * stays it (`w Stanach`, "the States", not "states").
+ * stays it (`w Stanach`, "the States", not "states"), as a word that isn't
+ * stays a word.
  */
 const nounsThatFitFirst = (
   entries: ReadonlyArray<LookupEntry>,
@@ -192,9 +193,11 @@ const nounsThatFitFirst = (
   const first = cases.findIndex((some) => some.length > 0);
   const fits = (some: ReadonlyArray<string>) => some.some((c) => taken.has(c));
   if (first < 0 || fits(cases[first]!)) return entries;
-  const better = cases.findIndex(fits);
-  if (better < 0) return entries;
   const isName = (i: number) => /^\p{Lu}/u.test(entries[i]!.lemma);
+  const better = cases.findIndex(
+    (some, i) => fits(some) && (capitalised || !isName(i)),
+  );
+  if (better < 0) return entries;
   if (capitalised && isName(first) && !isName(better)) return entries;
   return [
     ...entries.slice(0, first),
@@ -213,6 +216,7 @@ const MAX_AFTER = MAX_BETWEEN + 2;
  * большом старом доме`: prepositional). After a number that decides the
  * noun's case (`в 5 часов`), the preposition takes the accusative. Undefined
  * where the words say none (`в Бостоне`, a name the dictionary lacks).
+ * `wanted` are the cases the preposition takes.
  */
 const casesAfter = (
   db: DictionaryDb,
@@ -220,10 +224,11 @@ const casesAfter = (
   numbers: ReadonlySet<string>,
   tokens: ReadonlyArray<Token>,
   at: number,
+  wanted: ReadonlySet<string>,
 ): ReadonlySet<string> | undefined => {
   const { genitive, accusative } = language.formGrammar!.cases;
   let counted = false;
-  /** Those of a determiner no noun follows (`za to, że`). */
+  /** Those of a determiner or an adjective no noun follows (`za to, że`). */
   let alone: ReadonlySet<string> | undefined;
   for (let i = at + 1; i <= at + MAX_AFTER && i < tokens.length; i++) {
     if (tokens[i]!.breakBefore) return alone;
@@ -242,12 +247,20 @@ const casesAfter = (
         ),
       );
     // A noun that comes first is meant, not a rarer one spelled the same
-    // (Polish `na stole`, "on the table", not the plural of `stola`).
+    // (Polish `na stole`, "on the table", not the plural of `stola`), if the
+    // preposition can take it there (Russian `с пола`: `пол`, not `пола`).
+    // Not where it can be a pronoun too (`о том`: `тот`, not "volume").
     const ofFirst =
-      rows[0]?.pos === "NOUN"
+      rows[0]?.pos === "NOUN" &&
+      !rows.some((row) => row.pos === "DET" || row.pos === "PRON")
         ? casesOf(rows.filter((row) => row.id === rows[0]!.id))
         : new Set<string>();
-    const cases = ofFirst.size > 0 ? ofFirst : casesOf(rows);
+    // A name keeps the first noun's, which say nothing of it (`z Mary`).
+    const isName = tokens[i]!.caseClass !== CaseClass.Lower;
+    const cases =
+      ofFirst.size > 0 && (isName || !ofFirst.isDisjointFrom(wanted))
+        ? ofFirst
+        : casesOf(rows);
     // `её` is a pronoun first, but after a preposition a determiner (`о её
     // работе`): the pronoun is `неё` there.
     const between =
@@ -262,7 +275,11 @@ const casesAfter = (
         : cases;
     }
     if (!between) return alone;
-    if (cases.size > 0 && rows[0]!.pos !== "NUM") alone ??= cases;
+    // An adjective alone may be a noun (`ze złota`, "of gold"). A possessive
+    // has no case of its own, only the pronoun it is too (`с их оружием`).
+    const kinds = rows[0]!.pos === "ADJ" ? ["NOUN", "PROPN"] : ["DET"];
+    const own = casesOf(rows.filter((row) => kinds.includes(row.pos)));
+    if (own.size > 0) alone ??= own;
     counted ||= rows[0]!.pos === "NUM";
   }
   return alone;
@@ -294,7 +311,14 @@ export const orderedByCaseAfter = (
   );
   const lines = taken.flatMap((cases, i) => (cases.length > 0 ? [i] : []));
   if (lines.length < 2 || result.segments !== undefined) return result;
-  const cases = casesAfter(db, language, numbers, tokens, clicked[0]!);
+  const cases = casesAfter(
+    db,
+    language,
+    numbers,
+    tokens,
+    clicked[0]!,
+    new Set(taken.flat()),
+  );
   if (cases === undefined) return result;
   const fits = (i: number) => taken[i]!.some((kase) => cases.has(kase));
   const order = [...lines.filter(fits), ...lines.filter((i) => !fits(i))];

@@ -107,6 +107,14 @@ text = "Said of \"they\", and of państwo, the polite \"you\" to several: robią
 name = "a command"
 text = "Used to tell someone to do it: czekaj! or czekajcie! \"wait!\", nie bój się \"don't be afraid\". The form in -cie is for several people."
 
+["form:let's"]
+name = "let's"
+text = "A command that includes the one who says it: chodźmy! \"let's go!\", pamiętajmy \"let's remember\"."
+
+["form:or let's"]
+name = "also let's"
+text = "The form is also a command that includes the one who says it."
+
 ["form:or command"]
 name = "also a command"
 text = "The form is also used to tell someone to do it."
