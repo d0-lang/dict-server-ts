@@ -112,7 +112,7 @@ const isHyphenated = ({ context }: Sentence, piece: TaggedPiece): boolean =>
  * Tags of ours: a person or an animal in a case. In the accusative for sure:
  * `za kolegę`, not `za nią`, which is the instrumental too ("after her").
  */
-const SOMEONE = ["SOMEONE:Acc", "SOMEONE:Ins"] as const;
+const SOMEONE = ["SOMEONE:Acc", "SOMEONE:Ins", "SOMEONE:Gen"] as const;
 
 const isSomeoneAs = (
   { db, language: { formGrammar } }: Sentence,
@@ -120,12 +120,16 @@ const isSomeoneAs = (
   tag: (typeof SOMEONE)[number],
 ): boolean => {
   if (formGrammar === undefined) return false;
-  const { accusative, instrumental } = formGrammar.cases;
-  const kase = tag === "SOMEONE:Acc" ? accusative : instrumental;
+  const { accusative, instrumental, genitive } = formGrammar.cases;
+  const kase = {
+    "SOMEONE:Acc": accusative,
+    "SOMEONE:Ins": instrumental,
+    "SOMEONE:Gen": genitive,
+  }[tag];
   const numbers = new Set(Object.values(formGrammar.numbers));
   if (kase === undefined || !isSomeone(db, numbers, key, kase)) return false;
   return (
-    kase === instrumental ||
+    kase !== accusative ||
     !formRows(db, key).some((row) =>
       parseReadings(row.grammar, numbers).some((r) => r.case === instrumental),
     )

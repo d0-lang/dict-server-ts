@@ -7,6 +7,9 @@ import {
 import { GRAMMAR_POS } from "../../grammar.ts";
 import type { WriterContext } from "./context.ts";
 
+/** A lemma without its stress marks: a line's `→ хотіти` is `хоті́ти`. */
+const unstressed = (sql: string) => `replace(${sql}, char(769), '')`;
+
 /**
  * A word in the grammar file shows none of Wiktionary's grammar-word entries,
  * nor its entries with a part of speech the file gives that word (`здесь ADV`
@@ -63,8 +66,8 @@ export const replaceGrammarWords = ({
                AND NOT EXISTS (
                  SELECT 1 FROM senses gs, json_each(gs.see) target
                  WHERE gs.entry_id = g.id
-                   AND (target.value = entries.lemma
-                     OR entries.lemma LIKE target.value || ' %')
+                   AND (${unstressed("entries.lemma")} = ${unstressed("target.value")}
+                     OR ${unstressed("entries.lemma")} LIKE ${unstressed("target.value")} || ' %')
                )
            ))
          )

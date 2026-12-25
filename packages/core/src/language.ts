@@ -171,6 +171,13 @@ export const Language = doc(
       ),
       [],
     ),
+    usualWords: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'Forms several words share that are nearly always one of them, each with that word as it is spelled in the dictionary (stress marks may be left out), and its part of speech where another entry is spelled so (Ukrainian `жила` is `жити`, not `жила` "vein"; `жаль` is `жаль VERB`). It comes first, whatever the counts say. A rule of `context.nextWord` still decides after it. Not for a form whose readings are both common: that takes such a rule.',
+      ),
+      {},
+    ),
     katakanaWords: orDefault(
       doc(
         Schema.Boolean,

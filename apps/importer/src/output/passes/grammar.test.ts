@@ -58,6 +58,24 @@ const run = (
   } as unknown as WriterContext);
 
 describe("replaceGrammarWords", () => {
+  it("keeps the entry a line sends the reader to, whatever its stress marks", () => {
+    const sqlite = file(
+      [
+        [1, "ма́ю", "VERB", GRAMMAR_SOURCE_POS],
+        [2, "ма́ти", "VERB", "verb"],
+      ],
+      [
+        ["маю", 1, FormSource.Lemma],
+        ["маю", 2, FormSource.Inflection],
+      ],
+    );
+    sqlite.run(
+      "INSERT INTO senses (entry_id, idx, glosses, see) VALUES (1, 0, '[]', '[\"мати\"]')",
+    );
+    run(sqlite);
+    assert.deepStrictEqual(reached(sqlite, "маю"), ["ма́ю VERB", "ма́ти VERB"]);
+  });
+
   it("drops a listed word's form-of links to the lines of another listed word", () => {
     const sqlite = file(
       [

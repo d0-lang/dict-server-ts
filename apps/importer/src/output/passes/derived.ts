@@ -10,6 +10,7 @@ import {
 } from "../../transform/rules.ts";
 import type { WriterContext } from "./context.ts";
 import { MAX_CHAIN_STEPS } from "./context.ts";
+import { madeMeaning } from "./madeWords.ts";
 
 /** Most short meanings a derived sense shows, and most words in each. */
 const BRIEF_MEANINGS = 3;
@@ -543,7 +544,7 @@ export const copyDerivedMeanings = ({
 };
 
 /** A note and the meaning after it in one gloss: `singulative of تُفَّاح (tuffāḥ): apple`. */
-const NOTE_AND_MEANING = /^(.+? of [^():]+ \([^()]*\)): (.+)$/u;
+const NOTE_AND_MEANING = /^(.+? of (?:[^():]+ \([^()]*\))+): (.+)$/u;
 
 /** A note with the meaning of the word it is made from, which has the same: not `elative`, whose word is "good" for "better". */
 const NOTE_QUOTING =
@@ -554,7 +555,8 @@ const NOTE_QUOTING =
  * the word means (`import.meaningsFirst`): Arabic `أَفْضَل` is "better; best",
  * then "elative degree of فَضِيل". One with nothing else says what the
  * other word means first (`بُرْتُقَالَة`: "orange", then "singulative of
- * بُرْتُقَال"), and keeps its note where that isn't said.
+ * بُرْتُقَال"), and keeps its note where that isn't said. A comparative, a
+ * passive or a participle says what it means itself (`madeMeaning`).
  */
 export const noteLast = (
   glosses: ReadonlyArray<string>,
@@ -568,9 +570,11 @@ export const noteLast = (
     return [quoted.replace(/^male /iu, ""), note];
   }
   const [, only, meaning] = NOTE_AND_MEANING.exec(note) ?? [];
-  return only === undefined || meaning === undefined
-    ? glosses
-    : [meaning, only];
+  if (only === undefined || meaning === undefined) return glosses;
+  // The other word's meaning, which `copyDerivedMeanings` wrote, isn't this
+  // one's: "passive of використо́вувати: to use" is "to be used".
+  const made = madeMeaning(only, meaning);
+  return made === undefined ? [meaning, only] : [made, note];
 };
 
 /** `noteLast` on every sense. */

@@ -191,7 +191,9 @@ export const isMadeFromGloss = (gloss: string): boolean =>
  * فَضِيل`, then "better; best"): with `meaningsFirst` a sense says it after.
  */
 export const isDerivationNote = (gloss: string): boolean =>
-  /^(?:elative degree|female equivalent|singulative) of\b/i.test(gloss);
+  /^(?:elative degree|female equivalent|singulative|(?:comparative|superlative)(?: degree)?|passive|(?:[a-z]+ ){0,4}participle|verbal noun|(?:endearing )?diminutive|augmentative) of\b/i.test(
+    gloss,
+  );
 
 /** Senses that only refer to another word: not copied onto derived words. */
 export const isPointerGloss = (gloss: string): boolean =>
@@ -285,12 +287,15 @@ export const isMisreadTarget = (
   return targets.every((t) => hasWhitespace(t.trim()) && !linked.has(t));
 };
 
+/** What a template writes after a target: `дух m inan (dux, “spirit”)`. */
+const TARGET_NOTES = /(?: (?:m|f|n|pl|inan|anim|pers))*(?: \([^()]*\))?$/;
+
 /**
  * The target of a gloss like "vocative/locative singular of sens" or
  * "third-person plural present/subjunctive of conter", which has no `form-of`
  * tag (wiktextract doesn't read combined forms). Every word before "of" must
- * be grammar, one of them a case or a person, and the rest must be a link, so
- * "forms genitive singular of neuter nouns" is not one, nor German "gerund of
+ * be grammar, one of them a case or a person, and the rest must be a link, with
+ * at most its gender and romanization after it, so "forms genitive singular of neuter nouns" is not one, nor German "gerund of
  * essen", a word of its own.
  */
 export const grammarPointerTarget = (
@@ -309,7 +314,10 @@ export const grammarPointerTarget = (
   ) {
     return undefined;
   }
-  return languageLinks(language, links).find((l) => l.text === match[2])?.word;
+  const target = match[2]!.replace(TARGET_NOTES, "");
+  return languageLinks(language, links).find(
+    (l) => l.text === match[2] || l.text === target,
+  )?.word;
 };
 
 /**

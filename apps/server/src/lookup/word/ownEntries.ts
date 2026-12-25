@@ -10,6 +10,7 @@ import { elidedResult } from "./elision.ts";
 import { encliticResult } from "./enclitics.ts";
 import { katakanaResult } from "./katakana.ts";
 import { negatedResult } from "./negationPrefix.ts";
+import { usualFirst } from "./usualWords.ts";
 
 /** What the sentence says of the word's capitals (`compounds/`), for a language that capitalises nouns. */
 export type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
@@ -35,11 +36,10 @@ export const ownEntries = (
   capitals?: Capitals,
   nounNext?: () => boolean,
 ): LookupResult => {
-  const own = findEntriesWithCompounds(
-    db,
+  const own = usualFirst(
+    language.usualWords,
     word,
-    compoundRules(language),
-    capitals,
+    findEntriesWithCompounds(db, word, compoundRules(language), capitals),
   );
   const found = declinedResult(db, language.declinedEndings, word, own) ?? own;
   const negated = negatedResult(

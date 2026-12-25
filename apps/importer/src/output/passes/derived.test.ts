@@ -188,6 +188,26 @@ describe("noteLast", () => {
     expect(noteLast([better])).toEqual([better]);
   });
 
+  it("says what a comparative, a passive or a participle means itself", () => {
+    const passive = "passive of використо́вувати impf (vykorystóvuvaty): to use";
+    expect(noteLast([passive])).toEqual(["to be used", passive]);
+    const newer = "comparative degree of нови́й (novýj): new, recent";
+    expect(noteLast([newer])).toEqual(["newer, more recent", newer]);
+    const found =
+      "impersonal past passive participle of знайти́ pf (znajtý): to find";
+    expect(noteLast([found])).toEqual(["was found", found]);
+    const verbal = "verbal noun of ви́пробувати pf (výprobuvaty)";
+    expect(noteLast([`${verbal}: to test, to use, to stop`])).toEqual([
+      "testing, using, stopping",
+      `${verbal}: to test, to use, to stop`,
+    ]);
+    // Wiktionary's own words for the noun stay as they are.
+    expect(noteLast([`${verbal}: test, trial`])).toEqual([
+      "test, trial",
+      verbal,
+    ]);
+  });
+
   it("keeps a sense with nothing else, and any other", () => {
     for (const glosses of [
       ["female equivalent of مُدَرِّس (mudarris)"],
