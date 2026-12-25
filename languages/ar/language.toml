@@ -305,3 +305,5 @@ tags = { "active participle" = "active participle", "participle passive" = "pass
 mostCommonFirst = true
 # A short example with its English; 2,054 of 51,162 entries have one.
 examples = true
+# Examples of the grammar file's lines stand beside the meaning, not in it.
+grammarExamples = true
