@@ -1,4 +1,6 @@
 import type { CompoundModifier } from "../transform/compounds.ts";
+import { addCamelMorph, type CamelShares } from "./passes/camelMorph.ts";
+import type { CamelWord } from "../source/camelMorph.ts";
 import { writeModifiers } from "./passes/modifiers.ts";
 import { writeOldSenses } from "./passes/oldSenses.ts";
 import { keepShortForGlosses } from "./passes/shortFor.ts";
@@ -14,7 +16,11 @@ import type {
 import { type LanguageFiles, writeFileEntries } from "./fileEntries.ts";
 import type { Later, Redirect, WriterContext } from "./passes/context.ts";
 import { addDegreeForms, settleDegreeEntries } from "./passes/degrees.ts";
-import { copyDerivedMeanings } from "./passes/derived.ts";
+import {
+  copyDerivedMeanings,
+  putMeaningsFirst,
+  putNotesLast,
+} from "./passes/derived.ts";
 import {
   addGrammarSenses,
   copyGrammarPrincipalParts,
@@ -28,6 +34,7 @@ import {
   resolveFormOf,
   resolveRedirectedLinks,
 } from "./passes/links.ts";
+import { separateSingleItems } from "./passes/singleItems.ts";
 import { putFirstSenses } from "./passes/firstSenses.ts";
 import { replaceNumerals } from "./passes/numerals.ts";
 import {
@@ -237,6 +244,11 @@ export const makeWriter = (
     insertForm: store.insertForm,
     addPages: store.addPages,
     optionalLetters: rules.optionalLetters ?? [],
+    joinedLabels: new Set(
+      (rules.formGrammar?.tagged ?? []).flatMap(({ joined, tags }) =>
+        joined ? Object.values(tags) : [],
+      ),
+    ),
     hasEntry: store.hasEntry,
     verbalNouns: store.verbalNouns,
     participleForms: store.participleForms,
@@ -258,7 +270,8 @@ export const makeWriter = (
   const finish = (
     formOfFallback: boolean,
     supplement: ReadonlyArray<SupplementEntry> = [],
-  ): FormOfResult => {
+    camelMorph: ReadonlyArray<CamelWord> = [],
+  ): FormOfResult & { readonly shares: CamelShares } => {
     // The passes find and move forms by entry; the shipped file has no use for
     // that index, so it is dropped again before the file is compacted.
     sqlite.run("CREATE INDEX forms_entry_tmp ON forms(entry_id)");
@@ -287,6 +300,7 @@ export const makeWriter = (
     // Before a definition writes a noun with its article.
     sqlite.transaction(() => elideAsFirstWord(ctx))();
     copyDerivedMeanings(ctx);
+    if (rules.meaningsFirst === true) putMeaningsFirst(ctx);
     settleDegreeEntries(ctx);
     copySameAsSenses(ctx);
     const unresolved = countUnresolvedLinks(ctx);
@@ -321,6 +335,7 @@ export const makeWriter = (
         writeSupplement(store, senses.rest);
       } else writeSupplement(store, supplement);
     }
+    const shares = addCamelMorph(store, camelMorph);
     yieldToOtherEntries(store, rules.analyzed ?? false);
     spelled.markTakenForms();
     // Then the steps that need every form in place (and `replaceGrammarWords`
@@ -337,6 +352,10 @@ export const makeWriter = (
       addUnspacedAbbreviations(ctx);
       addAbbreviations(ctx);
       store.writeFormGrammar();
+      // Before the variants, which are made of the forms.
+      if (rules.singleItems !== undefined) {
+        separateSingleItems(ctx, rules.singleItems);
+      }
       addLetterVariants(ctx);
       takeSharedSpellings(store, rules.analyzed ?? false);
       dropUnreachedEntries(ctx);
@@ -352,12 +371,14 @@ export const makeWriter = (
     }
     // Every other pass is done with the entries' ids.
     sqlite.transaction(() => putFirstSenses(ctx, files.firstSenses ?? []))();
+    // After it, as its lines name a sense by how Wiktionary starts it.
+    if (rules.meaningsFirst === true) putNotesLast(ctx);
     sqlite.run("DROP TABLE form_of_pending");
     sqlite.run("DROP TABLE form_of_sounds");
     sqlite.run("DROP VIEW lemma_rows");
     sqlite.run("DROP TABLE out_of_use");
     sqlite.run("DROP INDEX forms_entry_tmp");
-    return { added, unresolved };
+    return { added, unresolved, shares };
   };
 
   return {

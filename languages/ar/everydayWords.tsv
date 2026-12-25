@@ -1,0 +1,253 @@
+# Everyday words of Modern Standard Arabic that the text Camel Morph's shares were
+# counted in, news, hardly has (مِلْح "salt" twice, مُلِحّ "insistent" 26 times). Each
+# counts for at least as much as EVERYDAY in apps/importer/src/output/textShares.ts,
+# so its spelling opens on it. One word per line, with its vowels <TAB> part of
+# speech. A word that is only common next to others (تَعِبَ, a verb of تعب "tiredness")
+# has no line. A third column names a word spelled like it in some forms that it
+# comes before (تفعل is "you do", not "you activate"), counting for twice as
+# much. See apps/importer/src/everydayWords.ts.
+أَرُزّ	NOUN
+أَكْل	NOUN
+أَلَم	NOUN
+أَنْف	NOUN
+أُذُن	NOUN
+أُسْرَة	NOUN
+إِصْبَع	NOUN
+اِبْنَة	NOUN
+اِمْرَأَة	NOUN
+بَطْن	NOUN
+بَقَرَة	NOUN
+بَيْض	NOUN
+بَيْضَة	NOUN
+بِنْت	NOUN
+تَذْكِرَة	NOUN
+تَعَب	NOUN
+تُفَّاح	NOUN
+تُفَّاحَة	NOUN
+تِلِفِزْيُون	NOUN
+تِين	NOUN
+ثَلْج	NOUN
+جَدَّة	NOUN
+جَمَل	NOUN
+جِلْد	NOUN
+حَاسِب	NOUN
+حَدِيقَة	NOUN
+حَلِيب	NOUN
+حَلْوَى	NOUN
+حِذَاء	NOUN
+حِصَان	NOUN
+حِمْيَة	NOUN
+خَال	NOUN
+خَالَة	NOUN
+خَرُوف	NOUN
+خُبْز	NOUN
+خُطْوَة	NOUN
+دَجَاجَة	NOUN
+دُبّ	NOUN
+رُكْبَة	NOUN
+رِجْل	NOUN
+رِيَاضِيَّات	NOUN
+زَهْرَة	NOUN
+زَوْجَة	NOUN
+زِرّ	NOUN
+سَرِير	NOUN
+سَمَك	NOUN
+سُكَّر	NOUN
+سِنّ	NOUN
+شَاي	NOUN
+شَجَرَة	NOUN
+شَعْر	NOUN
+شَمْس	NOUN
+شُرْطِيّ	NOUN
+صَبِيّ	NOUN
+صَدِيقَة	NOUN
+صُوف	NOUN
+طَائِر	NOUN
+عَشَاء	NOUN
+عَمَّة	NOUN
+عَمّ	NOUN
+عَيْن	NOUN
+عُصْفُور	NOUN
+غَدَاء	NOUN
+غُرْفَة	NOUN
+فَتَاة	NOUN
+فَم	NOUN
+فُسْتَان	NOUN
+فُطُور	NOUN
+قَلْب	NOUN
+قَمَر	NOUN
+قَمِيص	NOUN
+قَهْوَة	NOUN
+قُبْلَة	NOUN
+قُفَّاز	NOUN
+قِرْد	NOUN
+قِطّ	NOUN
+كَرَز	NOUN
+كَلْب	NOUN
+كُرْسِيّ	NOUN
+لَيْمُون	NOUN
+مَخْرَج	NOUN
+مَرِيض	NOUN
+مَطَر	NOUN
+مَطْبَخ	NOUN
+مُبَرْمِج	NOUN
+مُحَقِّق	NOUN
+مُدَرِّس	NOUN
+مُرَبَّى	NOUN
+مِصْعَد	NOUN
+مِفْتَاح	NOUN
+مِلْح	NOUN
+نَافِذَة	NOUN
+نَبِيذ	NOUN
+نَمِر	NOUN
+وَالِدَة	NOUN
+وَرَقَة	NOUN
+وَرْد	NOUN
+وَرْدَة	NOUN
+وِسَادَة	NOUN
+يَد	NOUN
+آذَى	VERB
+آلَمَ	VERB
+آمَنَ	VERB
+أَحَبَّ	VERB
+أَحْضَرَ	VERB
+أَسْرَعَ	VERB
+أَصْلَحَ	VERB
+أَطْعَمَ	VERB
+أَعْجَبَ	VERB
+أَكَلَ	VERB
+أَمْسَكَ	VERB
+أَنْتَجَ	VERB
+اِنْهَارَ	VERB
+بَاعَ	VERB
+بَكَى	VERB
+تَعَطَّلَ	VERB
+جَلَبَ	VERB
+خَافَ	VERB
+دَافَعَ	VERB
+ذَكَّرَ	VERB
+رَقَصَ	VERB
+رَكِبَ	VERB
+سَاقَ	VERB
+سَامَحَ	VERB
+سَبَحَ	VERB
+سَقَى	VERB
+سَكَنَ	VERB
+شَرِبَ	VERB
+صَدَّقَ	VERB
+صَعِدَ	VERB
+صَوَّرَ	VERB
+ضَحِكَ	VERB
+طَبَخَ	VERB
+طَلَّقَ	VERB
+عَلَّمَ	VERB
+غَسَلَ	VERB
+غَنَّى	VERB
+غَيَّرَ	VERB
+فَضَّلَ	VERB
+فَقَدَ	VERB
+قَابَلَ	VERB
+قَبَّلَ	VERB
+قَفَزَ	VERB
+كَرِهَ	VERB
+كَسَرَ	VERB
+كَلَّمَ	VERB
+لَبِسَ	VERB
+لَحِقَ	VERB
+لَعِبَ	VERB
+مَشَى	VERB
+نَامَ	VERB
+نَدِمَ	VERB
+نَسِيَ	VERB
+وَدَعَ	VERB
+وَعَدَ	VERB
+آسِف	ADJ
+أَحْمَق	ADJ
+أَسْوَد	ADJ
+أَعْزَب	ADJ
+أَمَامِيّ	ADJ
+بَارِد	ADJ
+بُنِّيّ	ADJ
+جَائِع	ADJ
+جَمِيل	ADJ
+حَارّ	ADJ
+حَذِر	ADJ
+حُلْو	ADJ
+خَلْفِيّ	ADJ
+ذَاهِب	ADJ
+سَهْل	ADJ
+ضَيِّق	ADJ
+عَطْشَان	ADJ
+غَالٍ	ADJ
+مَدِين	ADJ
+مَرِيض	ADJ
+مُبْدِع	ADJ
+مُتْعَب	ADJ
+مُعْجَب	ADJ
+مُمِلّ	ADJ
+نَائِم	ADJ
+فَتَحَ	VERB
+بَلَد	NOUN
+عُلْوِيّ	ADJ
+جَرَى	VERB	أَجْرَى
+دَخَلَ	VERB
+غَنِيّ	ADJ
+أَجْمَل	ADJ
+أَلْمَانِيّ	NOUN
+شُعُور	NOUN
+مُرَتَّب	ADJ
+أَطْوَل	ADJ
+أَكِيد	ADJ
+شَكَّ	VERB
+سَمِين	ADJ
+حَدَثَ	VERB
+نَوْم	NOUN
+شَمْسِيّ	ADJ
+أَسْرَع	ADJ
+عَظْم	NOUN
+حُوت	NOUN
+بَعَثَ	VERB
+مُضْحِك	ADJ
+مُسْتَقِيم	ADJ
+مُقْرِف	ADJ
+مُمْتِع	ADJ
+قَلِق	ADJ
+تَعَلُّم	NOUN
+ذَكَاء	NOUN
+غَارَ	VERB
+شَابّ	NOUN
+نَزَلَ	VERB
+عَصَبِيّ	ADJ
+جَنِين	NOUN
+تَأَكَّدَ	VERB
+فَعَلَ	VERB	فَعَّلَ
+وَقَعَ	VERB	وَقَّعَ
+شَاهَدَ	VERB	شَاهِد
+فَهِمَ	VERB	تَفَهُّم
+بَقِيَ	VERB	أَبْقَى
+جُمْلَة	NOUN	جَمَل
+مُكَلِّف	ADJ	مُكَلَّفَة
+حَلَبَ	VERB	حَلِبَ
+جَدّ	NOUN	وَجَدَ
+زُجَاج	NOUN
+قَلِقَ	VERB	أَقْلَقَ
+دَخَّنَ	VERB	أَدْخَنَ
+عُنْصُرِيّ	ADJ	عُنْصُر
+مِثَالِيّ	ADJ	مِثَال
+أَصْلِيّ	ADJ	أَصْل
+عِلْمِيّ	ADJ	عِلْم
+بَرْد	NOUN	رَدّ
+عُنْصُرِيَّة	NOUN	عُنْصُرِيّ
+حُمَّى	NOUN	حَمَى
+هَاتِف	NOUN	هَاتِفِيّ
+وَلَد	NOUN	وَالِد
+بَعُدَ	VERB	أَبْعَدَ
+اِرْتَدَى	VERB	اِرْتَدَّ
+مُنْخَفِض	ADJ	مُنْخَفَض
+حَمَّام	NOUN
+شَجَر	NOUN
+نَحْل	NOUN
+نَمْلَة	NOUN
+فَلَّاح	NOUN
+عَنْزَة	NOUN
+خَرَز	NOUN

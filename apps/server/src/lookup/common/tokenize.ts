@@ -21,8 +21,8 @@ export type Token = {
   readonly end: number;
 };
 
-/** Punctuation that ends a clause. A period also ends abbreviations, which only costs a missed match. */
-const CLAUSE_BREAK = /[.!?;:,()[\]{}"„“”«»‹›–—]/u;
+/** Punctuation that ends a clause, Arabic too. A period also ends abbreviations, which only costs a missed match. */
+const CLAUSE_BREAK = /[.!?;:,،؛؟()[\]{}"„“”«»‹›–—]/u;
 
 /** A hyphen joining two words with no space, which the segmenter splits apart. */
 export const JOINING_HYPHEN = /^[-\u2010\u2011]$/u;
@@ -116,7 +116,7 @@ const wordsOf = (text: string, locale: string): ReadonlyArray<Token> => {
       breakBefore,
       joinedBefore: tokens.length > 0 && JOINING_HYPHEN.test(between),
       dottedBefore: tokens.length > 0 && ABBREVIATION_PERIOD.test(between),
-      commaBefore: tokens.length > 0 && between.trim() === ",",
+      commaBefore: tokens.length > 0 && /^[,،]$/u.test(between.trim()),
       start,
       end: offset,
     });
@@ -200,7 +200,8 @@ const SENTENCE_START = /[.!?:…„“"«»‹›]/u;
  * The clicked word is capitalised, and the context shows it inside a
  * sentence rather than at the start of one (or of a quote), so the capital is
  * the word's own. Every occurrence must be, when the click is ambiguous. A
- * single letter (`Vitamin A`) says nothing.
+ * single letter (`Vitamin A`) says nothing, nor does one of a script without
+ * capitals (Arabic), which counts as capitalised.
  */
 export const capitalisedInside = (
   context: string,
@@ -213,6 +214,7 @@ export const capitalisedInside = (
       i > 0 &&
       tokens[i]!.caseClass === CaseClass.Capitalised &&
       [...tokens[i]!.key].length > 1 &&
+      /^\P{L}*[\p{Ll}\p{Lu}\p{Lt}]/u.test(tokens[i]!.key) &&
       !SENTENCE_START.test(context.slice(tokens[i - 1]!.end, tokens[i]!.start)),
   );
 

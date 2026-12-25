@@ -127,11 +127,19 @@ describe("HTTP API", () => {
         languages: ["en_en"],
       },
       {
+        name: "Camel Morph MSA (CAMeL Lab, NYU Abu Dhabi)",
+        url: "https://github.com/CAMeL-Lab/camel_morph",
+        license: "CC-BY-4.0",
+        license_url: "https://creativecommons.org/licenses/by/4.0/",
+        languages: ["ar_en"],
+      },
+      {
         name: "FrequencyWords (OpenSubtitles 2018)",
         url: "https://github.com/hermitdave/FrequencyWords",
         license: "CC-BY-SA-4.0",
         license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
         languages: [
+          "ar_en",
           "de_en",
           "en_en",
           "es_en",

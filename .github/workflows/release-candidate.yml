@@ -76,7 +76,7 @@ jobs:
         run: |
           # The language's file, and its supplements' (JMdict_e.gz for Japanese,
           # krdict.zip for Korean, tezaurs_wordforms_tei.xml.zip for Latvian,
-          # simplewiktionary.jsonl.gz for English,
+          # simplewiktionary.jsonl.gz for English, camel_morph_msa_v1.0.db.gz for Arabic,
           # FrequencyWords-<lang>.txt.gz for word counts), and its other pairs'
           # (tezaurs_tei.xml.zip for lv_lv).
           files=("$LANG_CODE.jsonl.gz" $(bun run --silent dumps supplements "$LANG_CODE"))
@@ -99,6 +99,7 @@ jobs:
           if [ -f "$RUNNER_TEMP/krdict.zip" ]; then supplements+=(--krdict "$RUNNER_TEMP/krdict.zip"); fi
           if [ -f "$RUNNER_TEMP/tezaurs_wordforms_tei.xml.zip" ]; then supplements+=(--tezaurs "$RUNNER_TEMP/tezaurs_wordforms_tei.xml.zip"); fi
           if [ -f "$RUNNER_TEMP/simplewiktionary.jsonl.gz" ]; then supplements+=(--simplewiktionary "$RUNNER_TEMP/simplewiktionary.jsonl.gz"); fi
+          if [ -f "$RUNNER_TEMP/camel_morph_msa_v1.0.db.gz" ]; then supplements+=(--camelmorph "$RUNNER_TEMP/camel_morph_msa_v1.0.db.gz"); fi
           counts="$RUNNER_TEMP/FrequencyWords-$LANG_CODE.txt.gz"
           if [ -f "$counts" ]; then supplements+=(--frequency "$counts"); fi
           # Into data/<pair>.sqlite, the pair as the language names it (de_en).
@@ -213,7 +214,7 @@ jobs:
               done
             done
             echo
-            echo "**Licence.** The dictionaries are adapted from the English [Wiktionary](https://en.wiktionary.org/), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the Japanese one also from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) (EDRDG, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), the Korean one also from the [Basic Korean Dictionary](https://krdict.korean.go.kr/) (NIKL, [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/)), and the Latvian one takes word forms from [Tēzaurs.lv](https://tezaurs.lv/) (AI Lab, IMCS, University of Latvia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The Latvian–Latvian one (\`lv_lv\`) is adapted from Tēzaurs.lv alone: its definitions, examples and word forms. The English–English one (\`en_en\`) also takes definitions from the [Simple English Wiktionary](https://simple.wiktionary.org/) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). In French, Spanish and Italian, the parts of speech in a sentence are read with weights learned from [Universal Dependencies](https://universaldependencies.org/) treebanks ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Each entry links to the page it comes from. More in the [README](https://github.com/$GITHUB_REPOSITORY#licence)."
+            echo "**Licence.** The dictionaries are adapted from the English [Wiktionary](https://en.wiktionary.org/), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the Japanese one also from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) (EDRDG, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), the Korean one also from the [Basic Korean Dictionary](https://krdict.korean.go.kr/) (NIKL, [CC BY-SA 2.0 KR](https://creativecommons.org/licenses/by-sa/2.0/kr/)), the Arabic one takes words, forms and how common words are from [Camel Morph MSA](https://github.com/CAMeL-Lab/camel_morph) v1.0 (© 2024 New York University Abu Dhabi, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), and the Latvian one takes word forms from [Tēzaurs.lv](https://tezaurs.lv/) (AI Lab, IMCS, University of Latvia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The Latvian–Latvian one (\`lv_lv\`) is adapted from Tēzaurs.lv alone: its definitions, examples and word forms. The English–English one (\`en_en\`) also takes definitions from the [Simple English Wiktionary](https://simple.wiktionary.org/) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). In French, Spanish and Italian, the parts of speech in a sentence are read with weights learned from [Universal Dependencies](https://universaldependencies.org/) treebanks ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Each entry links to the page it comes from. More in the [README](https://github.com/$GITHUB_REPOSITORY#licence)."
             echo
             echo "Tag the version without \`-rc.N\` on the same commit to promote these files and this image unchanged."
           } > notes.md

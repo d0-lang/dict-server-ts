@@ -3,11 +3,13 @@ import { Effect, Result, Stream } from "effect";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import {
   MORE_COMMON_THAN_SPELLED_KEY,
+  MOST_COMMON_FIRST_KEY,
   SCHEMA_VERSION,
 } from "@dict/core/schema";
 import { supplementFile } from "./dumps.ts";
 import { ImportError, importFailure } from "./errors.ts";
 import { loadGrammar, type GrammarEntry } from "./grammar.ts";
+import { loadEverydayWords } from "./everydayWords.ts";
 import { loadFirstSenses } from "./firstSenses.ts";
 import { loadNumerals } from "./numerals.ts";
 import {
@@ -25,6 +27,9 @@ import {
   publish,
 } from "./output/finalize.ts";
 import { addFrequencies } from "./output/frequency.ts";
+import { addTextShares } from "./output/textShares.ts";
+import { readCamelMorph } from "./source/camelMorph.ts";
+import { splitCounts } from "./output/attachedCounts.ts";
 import {
   addPriorityFrequencies,
   rankKanaSpellings,
@@ -107,6 +112,9 @@ export const DEFAULT_TEZAURS = `data/raw/${supplementFile("tezaurs", "lv")}`;
 /** Where the CLI reads the Simple English Wiktionary (`supplements`) unless told otherwise. */
 export const DEFAULT_SIMPLE_WIKTIONARY = `data/raw/${supplementFile("simplewiktionary", "en")}`;
 
+/** Camel Morph MSA's database, for a language whose supplements name `camelmorph`. */
+export const DEFAULT_CAMEL_MORPH = `data/raw/${supplementFile("camelmorph", "ar")}`;
+
 /** Where the CLI reads Tēzaurs' dictionary, for a pair whose `source` is `tezaurs`, unless told otherwise. */
 export const DEFAULT_TEZAURS_DICTIONARY = `data/raw/${pairSourceFile("tezaurs")}`;
 
@@ -160,6 +168,8 @@ export type ImportOptions = {
   readonly tezaurs?: string;
   /** wiktextract's extract of the Simple English Wiktionary (JSONL, plain or .gz), for a language whose `supplements` name it; without it, every definition is Wiktionary's */
   readonly simpleWiktionary?: string;
+  /** Camel Morph MSA's database (plain or .gz), for a language whose `supplements` name it; without it, none is added */
+  readonly camelMorph?: string;
   /** grammar entries to use instead of `languages/<lang>/grammar.tsv` (tests) */
   readonly grammar?: ReadonlyArray<GrammarEntry>;
   /** JMdict sense decisions to use instead of `languages/<lang>/senses.tsv` (tests) */
@@ -431,6 +441,10 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     try: () => (rules.grammarFiles ? loadFirstSenses(rules.code) : []),
     catch: importFailure("cannot read the first senses file"),
   });
+  const everydayWords = yield* Effect.try({
+    try: () => (rules.grammarFiles ? loadEverydayWords(rules.code) : []),
+    catch: importFailure("cannot read the everyday words file"),
+  });
   const constructions = yield* Effect.try({
     try: () => {
       if (options.constructions !== undefined) return options.constructions;
@@ -613,18 +627,44 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     options.krdict !== undefined && (rules.supplements ?? []).includes("krdict")
       ? yield* readKrdict(options.krdict)
       : undefined;
-  const formOf = writer.finish(formOfFallback, [
-    ...(jmdict?.entries ?? []),
-    ...(krdict?.entries ?? []),
-    ...(simple === undefined ? [] : simpleSupplements(rules, simple)),
-  ]);
+  const camelMorph =
+    options.camelMorph !== undefined &&
+    (rules.supplements ?? []).includes("camelmorph")
+      ? yield* readCamelMorph(options.camelMorph)
+      : undefined;
+  const formOf = writer.finish(
+    formOfFallback,
+    [
+      ...(jmdict?.entries ?? []),
+      ...(krdict?.entries ?? []),
+      ...(simple === undefined ? [] : simpleSupplements(rules, simple)),
+    ],
+    camelMorph,
+  );
   const wordCounts =
     options.frequency !== undefined &&
     (rules.supplements ?? []).includes("frequencywords")
       ? yield* readWordCounts(options.frequency)
       : undefined;
   if (wordCounts !== undefined) {
-    addFrequencies(db.$client, wordCounts.counts, writer.reflexiveVerbs);
+    addFrequencies(
+      db.$client,
+      rules.attached === undefined
+        ? wordCounts.counts
+        : splitCounts(db.$client, rules.attached, wordCounts.counts),
+      writer.reflexiveVerbs,
+    );
+  }
+  if (camelMorph !== undefined && wordCounts !== undefined) {
+    addTextShares(
+      db.$client,
+      formOf.shares,
+      wordCounts,
+      new Set(
+        grammar.filter(({ adds }) => adds !== true).map(({ lemma }) => lemma),
+      ),
+      everydayWords,
+    );
   }
   // Without word counts, JMdict's own say how common a word is.
   const priorityFrequencies =
@@ -660,6 +700,9 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
       ? {
           [MORE_COMMON_THAN_SPELLED_KEY]: String(rules.moreCommonThanSpelled),
         }
+      : {}),
+    ...(wordCounts !== undefined && rules.mostCommonFirst === true
+      ? { [MOST_COMMON_FIRST_KEY]: "1" }
       : {}),
     imported_at: new Date().toISOString(),
     limit: options.limit === undefined ? "none" : String(options.limit),

@@ -1,0 +1,78 @@
+# What Arabic's labels mean, in English (the pair's target language), for
+# `/v1/get-labels`. Names come from `languages/labels.en.toml` unless given
+# here. `text` at most 1000 characters, plain text.
+
+[m]
+text = "In the singular, masculine nouns take masculine adjectives, verbs and pronouns: بيت كبير (a big house), هذا البيت (this house). Plurals of things take feminine ones: بيوت كبيرة (big houses). Most nouns without ة at the end are masculine."
+
+[f]
+text = "Feminine nouns take feminine adjectives, verbs and pronouns: مدرسة كبيرة (a big school), هذه المدرسة (this school). Most end in ة; some, like شمس (sun) and يد (hand), don't."
+
+["m/f"]
+name = "masculine or feminine"
+text = "The noun is used as masculine and as feminine: طريق طويل and طريق طويلة are both a long road."
+
+[pl]
+text = "The noun has no singular, or none in this meaning. If it means things, its adjectives and verbs are feminine singular, as after other plurals of things; if it means people, they are plural."
+
+["form:plural"]
+text = "The word you clicked is the plural: كتب is \"books\", of كتاب (book). Many Arabic plurals change the word inside instead of adding an ending: ولد, أولاد (boy, boys); مدينة, مدن (city, cities)."
+
+["form:two"]
+name = "two of them"
+text = "The word you clicked says there are two: كتابان or كتابين is \"two books\", of كتاب (book). The ending ان or ين does it, with no word for two. Before an owner the ن drops: كتابا الطالب (the student's two books)."
+
+["form:past"]
+text = "The word you clicked is a past form: كتبت is \"I wrote\", \"you wrote\" or \"she wrote\", وصلوا \"they arrived\". The ending says who. Arabic has no infinitive, so the headword is a past form too: كتب is \"he wrote\", explained as \"to write\". After لم the verb looks like the present but means the past: لم يكتب, he didn't write."
+
+["form:1st person"]
+name = "1st person: I"
+text = "Said of \"I\": أكتب \"I write\", كتبت \"I wrote\". In the past, texts without vowels spell I, you and she alike (كتبت); the sentence says which. The verb says who does it, so the word for them is mostly left out."
+
+["form:2nd person"]
+name = "2nd person: you"
+text = "Said to one person: تكتب \"you write\" (to a woman تكتبين), كتبت \"you wrote\". تكتب is also \"she writes\"; the sentence says which. The verb says who does it, so the word for them is mostly left out."
+
+["form:3rd person m"]
+name = "3rd person m: he"
+text = "Said of he, or of it for a masculine thing: يكتب \"he writes\", كتب \"he wrote\". If the one who does it is named, the name comes after or before the verb: كتب الولد, the boy wrote. A verb before its subject stays singular even when several people do it: كتب الأولاد, the children wrote."
+
+["form:3rd person f"]
+name = "3rd person f: she"
+text = "Said of she, or of it for a feminine thing, and of several things together: تكتب \"she writes\", كتبت \"she wrote\", وصلت الرسائل \"the letters arrived\". تكتب is also \"you write\"; the sentence says which."
+
+["form:1st person plural"]
+name = "1st person plural: we"
+text = "Said of \"we\": نكتب \"we write\", كتبنا \"we wrote\". The verb says who does it, so the word for them is mostly left out."
+
+["form:2nd person two"]
+name = "2nd person two: you two"
+text = "Said to two people: تكتبان \"you two write\", كتبتما \"you two wrote\". Arabic has forms of its own for two."
+
+["form:2nd person plural"]
+name = "2nd person plural: you all"
+text = "Said to several people: تكتبون \"you all write\", كتبتم \"you all wrote\". The verb says who does it, so the word for them is mostly left out."
+
+["form:3rd person two"]
+name = "3rd person two: they two"
+text = "Said of two people or things: يكتبان \"the two of them write\", كتبا \"the two of them wrote\". Arabic has forms of its own for two."
+
+["form:3rd person plural"]
+name = "3rd person plural: they"
+text = "Said of several people: يكتبون \"they write\", كتبوا \"they wrote\". The verb says who does it, so the word for them is mostly left out."
+
+["form:command"]
+name = "a command"
+text = "Tells someone to do it: اكتب \"write!\", اذهبوا \"go!\" to several people. For \"don't\", لا stands before a present form: لا تكتب, don't write."
+
+["form:or command"]
+name = "also a command"
+text = "The form also tells someone to do it: ساعد is \"he helped\" and \"help!\". A verb that opens the sentence and has no one named after it is often the command."
+
+["form:active participle"]
+name = "active participle: doing it"
+text = "Says that someone or something is doing it, like -ing: جالس is \"sitting\", of جلس (to sit); نائم is \"sleeping, asleep\". It has no \"I\" or \"he\" in it, so the word for them stands beside it: أنا جالس, I'm sitting. It takes the endings of an adjective: جالسة of a woman, جالسون of several people."
+
+["form:passive participle"]
+name = "passive participle: done"
+text = "Says what has been done to something, like English \"broken\" or \"written\": مكسور is \"broken\", of كسر (to break); مكتوب is \"written\", of كتب (to write). It takes the endings of an adjective: نافذة مكسورة, a broken window."

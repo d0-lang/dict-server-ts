@@ -48,7 +48,16 @@ export const addLetterVariants = ({
   sqlite,
   counts,
   optionalLetters,
+  joinedLabels,
 }: WriterContext) => {
+  /** Whether a row's own grammar says who does it. */
+  const saysWho = (grammar: string | null) =>
+    grammar?.split(", ").some((one) =>
+      one
+        .replace(/^=/u, "")
+        .split("/")
+        .every((part) => joinedLabels.has(part)),
+    ) === true;
   for (const [letter, plain] of optionalLetters) {
     counts.letterVariants += sqlite.run(
       `INSERT OR IGNORE INTO forms (form, entry_id, source, grammar)
@@ -58,7 +67,8 @@ export const addLetterVariants = ({
     ).changes;
     // A row the plain spelling already had takes the grammar too: `нее`, a
     // form-of row of `неё`, and `жены` (`gen sg`), which is also what `жёны`
-    // is (`nom pl`).
+    // is (`nom pl`). Not where its own says who does it: Arabic `اشترى` is "he
+    // bought", which `أشتري` "I buy", its hamza and dots left out, doesn't change.
     const rows = sqlite
       .query<
         { form: string; id: number; own: string | null; other: string },
@@ -81,6 +91,7 @@ export const addLetterVariants = ({
       { form: string; id: number; readings: Set<string> }
     >();
     for (const row of rows) {
+      if (saysWho(row.own)) continue;
       const key = `${row.id}\u0000${row.form}`;
       let target = merged.get(key);
       if (target === undefined) {

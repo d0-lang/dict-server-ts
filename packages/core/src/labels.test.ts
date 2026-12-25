@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import {
+  existsSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
@@ -161,6 +162,23 @@ describe("label explanations", () => {
       const value = valueOf.get(label);
       const spelled = (value && labelSpellings[value]) ?? label;
       assert.isDefined(latvian[spelled]?.text, `${label} (${spelled})`);
+    }
+  });
+
+  it("read labels.toml for a record's own pair that has settings, and need a file for any other", () => {
+    assert.match(readLabels(readPairLanguage("ar_en")).m?.text ?? "", /بيت/);
+    assert.isDefined(
+      readLabels(readPairLanguage("en_en"))[CONSTRUCTION_LABEL]?.text,
+    );
+    for (const code of languageCodes()) {
+      const { pairs, target } = readLanguage(code);
+      for (const other of Object.keys(pairs)) {
+        if (other === target) continue;
+        assert.isTrue(
+          existsSync(languageLabelsFile(code, undefined, other)),
+          `${code}_${other}`,
+        );
+      }
     }
   });
 

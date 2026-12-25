@@ -19,6 +19,14 @@ export type Hint =
   /** No verb after a determiner: `des mesures`. */
   | "noVerb";
 
+/** What a verb spelled alike comes before after one of `headwordAfter`. */
+const CONTENT: ReadonlySet<LookupEntry["pos"]> = new Set([
+  "NOUN",
+  "ADJ",
+  "PROPN",
+  "VERB",
+]);
+
 /** Adverbs allowed between an auxiliary and its participle (`n'a pas dit`, `a toujours fait`). */
 const MAX_ADVERBS = 2;
 
@@ -105,7 +113,7 @@ export type Ordered = {
 /**
  * A word's entries ordered by its neighbours, for languages that set the
  * `[context]` hints `verbAfter`, `verbBeforeJoined`, `noVerbAfter`,
- * `noVerbAfterAdjectiveEndings` and `participleEndings` (French, Latvian). Without them a word's entries take no notice
+ * `noVerbAfterAdjectiveEndings` and `participleEndings` (French, Latvian, Arabic). Without them a word's entries take no notice
  * of the sentence, and the rare noun whose lemma the word is beats the common
  * verb whose form it is: `passe` "pass" before `passer`.
  *
@@ -121,10 +129,13 @@ export type Ordered = {
  *   an infinitive or a participle used alone (`dit` "called"), while here the
  *   word is a verb's finite form (`dire`). A grammar-file line that points at
  *   its verb is that finite form, and keeps its place: `on va` opens on `va`
- *   "goes → aller", then `aller`. A word of either list is itself
+ *   "goes → aller", then `aller`. After one of `headwordAfter` the headword is
+ *   a finite form itself (Arabic `عندما عاش`, "when he lived"), and the verbs
+ *   keep their order; a grammar word stays first there (`كما هو`, "as it is"). A word of either list is itself
  *   a pronoun on the way to the verb, so it keeps its order: `il lui dit` is
  *   no `luire`.
- * - After one of `noVerbAfter` (`des mesures`), or a word that can be an
+ * - After one of `noVerbAfter` (`des mesures`), unless the sentence reads it
+ *   as another word (`readAs`: Arabic `من يكتب`, "who writes", not "from"), or a word that can be an
  *   adjective and ends in one of `noVerbAfterAdjectiveEndings` (Latvian
  *   `mīļo pasaku`), the verb entries come last. Only verbs move, so `un
  *   petit chien` keeps the adjective first.
@@ -147,6 +158,7 @@ export const orderByNeighbours = (
   tokens: ReadonlyArray<Token>,
   positions: ReadonlyArray<number>,
   result: LookupResult,
+  readAs: (i: number) => string | undefined = () => undefined,
 ): Ordered => {
   const { context, elision } = language;
   const verbAfter = keys(context.verbAfter);
@@ -168,14 +180,27 @@ export const orderByNeighbours = (
 
   // The word whose entries move, and the word before it inside the clicked
   // token: the host and the elided word of `n'oublie`.
-  const host = result.segments?.at(-1);
+  // An ending written onto it (`لم أرك`: `أر` and `ك`) leaves it next to the
+  // word before; `و` "and" written before it doesn't.
+  const host =
+    language.attached === undefined
+      ? result.segments?.at(-1)
+      : result.segments?.[0]?.entries?.includes(0)
+        ? result.segments[0]
+        : result.segments?.at(-1);
   const elided = result.segments?.at(-2)?.text;
   const inside =
     elided !== undefined && elision && lookupKey(elided).endsWith("'")
       ? lookupKey(elided)
       : undefined;
   // Parts of a compound: none of them is the word the sentence speaks of.
-  if (host !== undefined && inside === undefined) return { own: result };
+  if (
+    host !== undefined &&
+    inside === undefined &&
+    (language.attached === undefined || host !== result.segments?.[0])
+  ) {
+    return { own: result };
+  }
   const subject =
     host === undefined
       ? result.entries.map((_, i) => i)
@@ -237,7 +262,8 @@ export const orderByNeighbours = (
     }
     if (
       prev !== undefined &&
-      (noVerbAfter.has(prev) ||
+      ((noVerbAfter.has(prev) &&
+        (inside !== undefined || readAs(i - 1) === undefined)) ||
         (adjectiveEndings.some(
           (ending) => prev.length > ending.length && prev.endsWith(ending),
         ) &&
@@ -254,6 +280,15 @@ export const orderByNeighbours = (
     return { own: result };
   }
 
+  // Arabic's headword is a finite form itself (`عندما عاش`, "when he lived").
+  const headwordAfter = keys(context.headwordAfter);
+  const finite = positions.every(
+    (i) => i > 0 && headwordAfter.has(tokens[i - 1]!.key),
+  );
+  // A grammar word may stand there too: `كما هو` is "as it is", no verb.
+  if (hint === "verb" && finite && !CONTENT.has(own[0]!.pos)) {
+    return { own: result, hint };
+  }
   const all = own.map((_, k) => k);
   let order: ReadonlyArray<number>;
   if (hint === "participle") {
@@ -271,7 +306,7 @@ export const orderByNeighbours = (
           ? 0
           : !oneWord(entry, "VERB")
             ? 2
-            : lookupKey(entry.lemma) === key && !pointsAtWord(entry)
+            : !finite && lookupKey(entry.lemma) === key && !pointsAtWord(entry)
               ? 1
               : 0;
     order = [...all].sort((a, b) => rank(own[a]!) - rank(own[b]!) || a - b);

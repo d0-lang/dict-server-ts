@@ -64,6 +64,7 @@ export const FREQUENCY_WORDS: Source = {
   license: "CC-BY-SA-4.0",
   license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
   languages: [
+    "ar_en",
     "de_en",
     "en_en",
     "es_en",
@@ -75,6 +76,20 @@ export const FREQUENCY_WORDS: Source = {
     "ru_en",
     "uk_en",
   ],
+};
+
+/**
+ * CAMeL Morph's MSA database (New York University Abu Dhabi): Arabic words
+ * Wiktionary lacks, the forms of those it has, and how common each word is
+ * in annotated text, which lookups rank by (`supplements`). Its words have
+ * no pages of their own: their entries link to the project's.
+ */
+export const CAMEL_MORPH: Source = {
+  name: "Camel Morph MSA (CAMeL Lab, NYU Abu Dhabi)",
+  url: "https://github.com/CAMeL-Lab/camel_morph",
+  license: "CC-BY-4.0",
+  license_url: "https://creativecommons.org/licenses/by/4.0/",
+  languages: ["ar_en"],
 };
 
 /**
@@ -122,7 +137,7 @@ export const UNIVERSAL_DEPENDENCIES: Source = {
 
 /**
  * What the dictionaries are built from (the importer reads the English
- * Wiktionary; English also the Simple English Wiktionary, Japanese also JMdict, Korean also KRDict, Latvian also
+ * Wiktionary; English also the Simple English Wiktionary, Japanese also JMdict, Korean also KRDict, Arabic also Camel Morph, Latvian also
  * Tēzaurs' forms, and `lv_lv` Tēzaurs alone; word counts from FrequencyWords, part-of-speech taggers from Universal Dependencies). A source added here also goes in the legal texts:
  * CLAUDE.md, "A new data source".
  */
@@ -133,6 +148,7 @@ export const SOURCES: ReadonlyArray<Source> = [
   KRDICT,
   TEZAURS,
   SIMPLE_WIKTIONARY,
+  CAMEL_MORPH,
   FREQUENCY_WORDS,
   UNIVERSAL_DEPENDENCIES,
 ];
@@ -158,16 +174,17 @@ export const wiktionaryPageUrl = (title: string, section: string): string =>
  * The link to a page an entry is built from: a Wiktionary title, or a page
  * stored as its URL (a JMdict entry's, on edrdg.org; a KRDict entry's, on
  * krdict.korean.go.kr; a Tēzaurs entry's, on tezaurs.lv; a Simple Wiktionary
- * page).
+ * page; Camel Morph's on GitHub).
  */
 export const pageUrl = (page: string, section: string): string =>
   supplementPage(page) ? page : wiktionaryPageUrl(page, section);
 
-/** Whether a page an entry is built from is another dictionary's than Wiktionary (JMdict, KRDict, Tēzaurs, Simple Wiktionary). */
+/** Whether a page an entry is built from is another dictionary's than Wiktionary (JMdict, KRDict, Tēzaurs, Camel Morph, Simple Wiktionary). */
 export const supplementPage = (page: string): boolean =>
   page.startsWith(JMDICT.url) ||
   page.startsWith(KRDICT.url) ||
   page.startsWith(TEZAURS.url) ||
+  page.startsWith(CAMEL_MORPH.url) ||
   page.startsWith(SIMPLE_WIKTIONARY.url);
 
 const COMMONS_UPLOAD = "https://upload.wikimedia.org/wikipedia/commons/";

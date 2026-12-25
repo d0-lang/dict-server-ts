@@ -1,5 +1,6 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import type { Language } from "@dict/core/language";
+import { attachedSplits, type Split, splitAllows } from "@dict/core/attached";
+import type { Attached, Language } from "@dict/core/language";
 import { CaseClass } from "@dict/core/schema";
 import {
   contextRules,
@@ -78,6 +79,10 @@ type Matcher = {
   readonly contracted: (key: string) => string | undefined;
   /** Elided words are written onto the next word (`elision`). */
   readonly elision: boolean;
+  /** Interjections show inside a clause too (`context.interjectionsInside`). */
+  readonly interjectionsInside: boolean;
+  /** Short words are written onto the next or the last (`attached`). */
+  readonly attached: Attached | undefined;
   /** Every context word and its lemmas: a phrase with a word outside it can't match. */
   readonly available: ReadonlySet<string>;
 };
@@ -90,6 +95,52 @@ const elidedHost = (elision: boolean, key: string): string | undefined => {
   if (!elision) return undefined;
   const host = key.slice(key.indexOf("'") + 1);
   return host !== key && /\p{L}/u.test(host) ? host : undefined;
+};
+
+type Hosts = Readonly<Record<"before" | "after", ReadonlyArray<Split>>>;
+
+/** `attachedHosts` of words met before: every phrase asks for the same ones. */
+const hostsByLanguage = new WeakMap<Attached, Map<string, Hosts>>();
+const MAX_HOSTS = 10_000;
+
+/**
+ * With `attached`, the words `key` is with short ones written onto it: before
+ * it only (`وعلى` is `على`), which a phrase can start with, or after it only
+ * (`أنه` is `أن`), which it can end with; only one with an entry the short
+ * word goes with (`splitAllows`).
+ */
+const attachedHosts = (
+  attached: Attached,
+  info: Matcher["info"],
+  key: string,
+  side: "before" | "after",
+): ReadonlyArray<string> => {
+  let known = hostsByLanguage.get(attached);
+  if (known === undefined || known.size >= MAX_HOSTS) {
+    known = new Map();
+    hostsByLanguage.set(attached, known);
+  }
+  let hosts = known.get(key);
+  if (hosts === undefined) {
+    const splits = attachedSplits(attached, key);
+    hosts = {
+      before: splits.filter((split) => split.after === undefined),
+      after: splits.filter((split) => split.before.length === 0),
+    };
+    known.set(key, hosts);
+  }
+  return [
+    ...new Set(
+      hosts[side].flatMap((split) => {
+        const { words } = info(split.host);
+        // A word only phrases have has no entry to ask.
+        return words.length === 0 ||
+          words.some(({ pos, lemma }) => splitAllows(split, pos, lemma))
+          ? [split.host]
+          : [];
+      }),
+    ),
+  ];
 };
 
 /**
@@ -139,7 +190,8 @@ const keyMatches = (
  * doesn't make the interjection `to nic`. The last word may also be
  * merged with the word after it (`à partir du` for `à partir de`, `parce
  * qu'il` for `parce que`), and the first written onto an elided word before
- * it (`j'en ai marre` for `en avoir marre`, `il m'en veut` for `en vouloir`),
+ * it (`j'en ai marre` for `en avoir marre`, `il m'en veut` for `en vouloir`)
+ * or a short word (`وعلى سبيل المثال`; the last word with one after it, `بعد أنه`),
  * unless the phrase joins its next word to it with a hyphen: `c'est ce que`
  * is not `est-ce que`.
  */
@@ -157,7 +209,19 @@ const wordMatches = (
     p === 0 && phrase.joined[1] !== true
       ? elidedHost(m.elision, token.key)
       : undefined;
-  return host !== undefined && keyMatches(m, phrase, p, host, inflected);
+  if (host !== undefined && keyMatches(m, phrase, p, host, inflected)) {
+    return true;
+  }
+  const { attached } = m;
+  if (attached === undefined) return false;
+  const hosts = (side: keyof Hosts) =>
+    attachedHosts(attached, m.info, token.key, side).some((word) =>
+      keyMatches(m, phrase, p, word, inflected),
+    );
+  return (
+    (p === 0 && hosts("before")) ||
+    (p === phrase.tokens.length - 1 && hosts("after"))
+  );
 };
 
 /**
@@ -629,6 +693,7 @@ const placeWords = (
     // `Może być.` is "OK, that will do"; `nie może być gorzki` is literal.
     if (
       phrase.interjection &&
+      !m.interjectionsInside &&
       ((start > 0 && !m.tokens[start]!.breakBefore) ||
         !endsClause(m.tokens, start + n - 1, NO_CONJUNCTIONS))
     ) {
@@ -837,6 +902,12 @@ export const phraseEntryIds = (
         : []),
       ...(contracted === undefined ? [] : [contracted]),
       ...(host === undefined ? [] : [host, ...info(host).lemmas]),
+      ...(rules.attached === undefined
+        ? []
+        : [
+            ...attachedHosts(rules.attached, info, key, "before"),
+            ...attachedHosts(rules.attached, info, key, "after"),
+          ].flatMap((word) => [word, ...info(word).lemmas])),
     ];
   };
   // No phrase has the clicked word: nothing to match, and no need to look
@@ -857,6 +928,7 @@ export const phraseEntryIds = (
     tokens,
     info,
     ...rules,
+    interjectionsInside: language.context.interjectionsInside,
     negated: false,
     available,
   };

@@ -4,6 +4,7 @@ import { Command, Flag } from "effect/cli";
 import { reportImportError } from "./errors.ts";
 import { languagePair } from "./transform/languages.ts";
 import {
+  DEFAULT_CAMEL_MORPH,
   DEFAULT_JMDICT,
   DEFAULT_KRDICT,
   DEFAULT_SIMPLE_WIKTIONARY,
@@ -88,6 +89,12 @@ const command = Command.make(
       ),
       Flag.optional,
     ),
+    camelmorph: Flag.String("camelmorph").pipe(
+      Flag.withDescription(
+        "Camel Morph MSA's database, plain or .gz, for a language whose supplements name camelmorph (default data/raw/camel_morph_msa_v1.0.db.gz)",
+      ),
+      Flag.optional,
+    ),
     limit: Flag.Int("limit").pipe(
       Flag.withDescription("stop after this many lines of the language"),
       Flag.optional,
@@ -106,6 +113,7 @@ const command = Command.make(
     frequency,
     tezaurs,
     simplewiktionary,
+    camelmorph,
     limit,
   }) {
     const rules = yield* languageRules(lang, Option.getOrUndefined(target));
@@ -141,6 +149,9 @@ const command = Command.make(
         : undefined,
       simpleWiktionary: (rules.supplements ?? []).includes("simplewiktionary")
         ? Option.getOrElse(simplewiktionary, () => DEFAULT_SIMPLE_WIKTIONARY)
+        : undefined,
+      camelMorph: (rules.supplements ?? []).includes("camelmorph")
+        ? Option.getOrElse(camelmorph, () => DEFAULT_CAMEL_MORPH)
         : undefined,
       limit: Option.getOrUndefined(limit),
       progressEvery: 20_000,

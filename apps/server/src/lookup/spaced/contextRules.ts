@@ -64,6 +64,8 @@ export type ContextRules = {
   readonly contracted: (key: string) => string | undefined;
   /** Elided words are written onto the next word (`elision`: `l'encontre`). */
   readonly elision: boolean;
+  /** Short words are written onto the next or the last (`attached`: `وعلى` is `على`). */
+  readonly attached: Language["attached"];
 };
 
 /** `context.contractions` by lookup key: whole forms (`du`), and elided ones (`qu'`) longest first. */
@@ -164,6 +166,7 @@ export const contextRules = (language: Language): ContextRules => {
     noVerbAfter: new Set(context.noVerbAfter.map(lookupKey)),
     contracted: contractedForms(context.contractions),
     elision: language.elision,
+    attached: language.attached,
   };
   rulesByLanguage.set(language, rules);
   return rules;

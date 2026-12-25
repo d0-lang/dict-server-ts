@@ -100,6 +100,192 @@
       "type": "string",
       "description": "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's."
     },
+    "attached": {
+      "type": "object",
+      "properties": {
+        "before": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "notWith": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Labels (`formGrammar.tagged`) the word it is written onto never has: with \"me\" on it a verb isn't \"I\" (Arabic `أعطني` is \"give me!\", its form `أعط` also \"I give\")."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "As the text writes it, without vowels (`و`)."
+                },
+                "shows": {
+                  "type": "string",
+                  "description": "The lemma of the entry that explains it, as its grammar-file line spells it (`وَـ`)."
+                },
+                "pos": {
+                  "type": "string",
+                  "description": "Of the entries with that lemma, the part of speech to show (`DET` for `ـه` \"his\" on a noun, `PRON` for \"him\" on a verb), as a UD tag."
+                },
+                "hosts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The parts of speech of the words it is written onto, as UD tags; empty for any."
+                },
+                "hostStarts": {
+                  "type": "string",
+                  "description": "The letters the word starts with, any of them (the future `س` stands before `ي`, `ت`, `ن`, `أ`: `سيكتب`); empty for any."
+                },
+                "share": {
+                  "type": "number",
+                  "description": "How often a word is written with it, as a share of the word's own count: what a reading loses for each one it takes, against the word read whole."
+                }
+              },
+              "required": [
+                "text",
+                "shows",
+                "share"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "description": "The words written before another, one list per place, from the outside in: at most one of each list, in this order (Arabic `و` or `ف`, then `ب`, `ل`, `ك` or `س`: `وبالقلم`)."
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "notWith": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Labels (`formGrammar.tagged`) the word it is written onto never has: with \"me\" on it a verb isn't \"I\" (Arabic `أعطني` is \"give me!\", its form `أعط` also \"I give\")."
+              },
+              "text": {
+                "type": "string",
+                "description": "As the text writes it, without vowels (`و`)."
+              },
+              "shows": {
+                "type": "string",
+                "description": "The lemma of the entry that explains it, as its grammar-file line spells it (`وَـ`)."
+              },
+              "pos": {
+                "type": "string",
+                "description": "Of the entries with that lemma, the part of speech to show (`DET` for `ـه` \"his\" on a noun, `PRON` for \"him\" on a verb), as a UD tag."
+              },
+              "hosts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The parts of speech of the words it is written onto, as UD tags; empty for any."
+              },
+              "hostStarts": {
+                "type": "string",
+                "description": "The letters the word starts with, any of them (the future `س` stands before `ي`, `ت`, `ن`, `أ`: `سيكتب`); empty for any."
+              },
+              "share": {
+                "type": "number",
+                "description": "How often a word is written with it, as a share of the word's own count: what a reading loses for each one it takes, against the word read whole."
+              }
+            },
+            "required": [
+              "text",
+              "shows",
+              "share"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The words written after another, at most one (Arabic object and possessive pronouns: `كتابه`, `رأيتها`)."
+        },
+        "merged": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "maxItems": 3,
+            "minItems": 3
+          },
+          "description": "[written, affix, start] triples: where an affix and the start of the word are spelled together otherwise (Arabic `لل` is `ل` and `ال`: `للكتاب`)."
+        },
+        "hostEnds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "written": {
+                "type": "string"
+              },
+              "spelled": {
+                "type": "string"
+              },
+              "hosts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "written",
+              "spelled"
+            ],
+            "additionalProperties": false
+          },
+          "description": "How the word's end changes before an `after`: `written` there is `spelled` without it, for a word of one of `hosts` (Arabic `مدرسته` is `مدرسة` and `ه`; `كتبوه` is `كتبوا`). The word as written is tried too."
+        },
+        "noneAfter": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Starts of a word that takes no `after` (the Arabic article: `الكتاب` has no possessive), unless its headword starts so too (`اِلْتَقَطَ` \"to pick up\", `التقطه`)."
+        },
+        "splits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Parts of speech, as UD tags, whose entries give way to a split though the word is one of their forms: Wiktionary lists `فيه` as a form of `في`, which leaves out \"it\"."
+        },
+        "participles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels (`formGrammar.tagged`) of a verb's participles: a verb whose participle has an entry of its own comes after it, however common it is (`مشغول` is \"busy\", then \"to occupy\")."
+        },
+        "rarelyWhole": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels (`formGrammar.tagged`) of forms that give way to a split spelled the same: Arabic `صديقي` is \"my friend\", hardly ever the dual \"the two friends of\". A form with another label too (dual and plural) gives way unless a noun comes next: `معلمي المدرسة` \"the teachers of the school\"."
+        }
+      },
+      "required": [
+        "before",
+        "after"
+      ],
+      "additionalProperties": false,
+      "description": "Short words written onto the next or the last with nothing between them (Arabic `وبكتابه`: and, with, book, his; Hebrew works alike), which segmenters keep as one word. A word is read whole and split every way both the rest and the affixes' `hosts` allow, and the most common reading comes first (each reading's word by its count, times the `share` of every affix), with a segment for each part; the word's entries come before the affixes'. Needs word counts (`frequencywords`), which the importer counts by the same splits."
+    },
     "declinedEndings": {
       "type": "array",
       "items": {
@@ -181,6 +367,32 @@
         "additionalProperties": false
       },
       "description": "How words the dictionary gives no part of speech decline, which it therefore mostly has no forms of (Tēzaurs: 41,000 in -s and -š, terms and participles used as adjectives). A word nothing else finds, not even in its sentence, that ends in one of a rule's `endings` answers as such a word spelled with the rule's `lemma` in its place: `droniem` is `drons`, `traucēti` is `traucēts` and its verb `traucēt`. A word capitalised inside a sentence is a name and finds none (`Japānā` is not `japāns`)."
+    },
+    "misspellings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "written": {
+            "type": "string",
+            "description": "The letters as the text has them."
+          },
+          "meant": {
+            "type": "string",
+            "description": "The letters they stand for; empty for none."
+          },
+          "atEnd": {
+            "type": "boolean",
+            "description": "Only at the end of the word."
+          }
+        },
+        "required": [
+          "written",
+          "meant"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Letters people often write in place of others by mistake. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`), unless its capital says it is a name."
     },
     "katakanaWords": {
       "type": "boolean",
@@ -873,6 +1085,42 @@
           "type": "boolean",
           "description": "A verb form's chain of links goes on through a word with entries but no verb entry, by that word's own verb links: French `partie` is \"feminine singular of parti\", whose entries are an adjective and a noun and whose verb line is \"past participle of partir\", so `partie` also reaches `partir`. Otherwise a chain stops at any word with an entry. Off where a participle used as an adjective is mostly read as one: the verb it reaches then ranks with the adjective, and often first (German `naheliegende`, Russian `удаленный`)."
         },
+        "meaningsFirst": {
+          "type": "boolean",
+          "description": "Whether a sense that says how the word is made (\"verbal noun of كَاتَبَ\") goes after the word's meanings (\"book\"), as a comparative's does. The dump puts it first, since a table of the word's derivation opens the page."
+        },
+        "singleItems": {
+          "type": "object",
+          "properties": {
+            "ending": {
+              "type": "string",
+              "description": "What makes one item of the noun: `َة`."
+            },
+            "before": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "What the ending becomes before others, and in the plural: `ت` (`زجاجتان`), `ات`."
+            },
+            "article": {
+              "type": "string",
+              "description": "The article written on a form."
+            },
+            "plural": {
+              "type": "string",
+              "description": "The label of a plural: such a form stays with the other noun too (`قردة` \"monkeys\", and \"a female monkey\")."
+            }
+          },
+          "required": [
+            "ending",
+            "before",
+            "article",
+            "plural"
+          ],
+          "additionalProperties": false,
+          "description": "The noun for one item, made of the noun for many or for the material: Arabic `تُفَّاحَة` \"an apple\" of `تُفَّاح` \"apples\". Their tables hold each other's forms; where both have an entry, each keeps its own (`زجاجة` is \"a bottle\", `الزجاج` \"the glass\")."
+        },
         "supplements": {
           "type": "array",
           "items": {
@@ -882,10 +1130,11 @@
               "krdict",
               "frequencywords",
               "tezaurs",
-              "simplewiktionary"
+              "simplewiktionary",
+              "camelmorph"
             ]
           },
-          "description": "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `krdict` is the National Institute of Korean Language's Basic Korean Dictionary (한국어기초사전, CC BY-SA 2.0 KR; its recordings and pictures, under terms of their own, are left out), for Korean: words, idioms, proverbs and grammar expressions Wiktionary lacks (`취합하다`, `미역국(을) 먹다`, `-는 탓`), each added only where no Wiktionary entry has any of its spellings as a headword or a form of its part of speech, credited to its own page, and never merged into a Wiktionary entry (its licence differs, so `supplementFirst` leaves it alone) unless `supplementSenses` gives its senses to Wiktionary's entries; the import reads the site's JSON download from `--krdict` (`data/raw/krdict.zip` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). `tezaurs` is the word forms appendix of Tēzaurs.lv (the University of Latvia's Dictionary and Thesaurus of Latvian, CC BY-SA 4.0), for Latvian: a Wiktionary line without a table gets the forms of the word Tēzaurs has under its lemma and part of speech, as its table, except negated forms, comparatives and the declined forms of participles; the import reads the zip from `--tezaurs` (`data/raw/tezaurs_wordforms_tei.xml.zip` by default). `simplewiktionary` is the Simple English Wiktionary (CC BY-SA 4.0), for English explained in English: definitions of about 22,000 common words in plain words, each credited to its own page, whose senses `supplementSenses` puts before Wiktionary's; lines about a word's form (\"The plural form of cat\") are left out; the import reads wiktextract's extract of it from `--simplewiktionary` (`data/raw/simplewiktionary.jsonl.gz` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words."
+          "description": "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `krdict` is the National Institute of Korean Language's Basic Korean Dictionary (한국어기초사전, CC BY-SA 2.0 KR; its recordings and pictures, under terms of their own, are left out), for Korean: words, idioms, proverbs and grammar expressions Wiktionary lacks (`취합하다`, `미역국(을) 먹다`, `-는 탓`), each added only where no Wiktionary entry has any of its spellings as a headword or a form of its part of speech, credited to its own page, and never merged into a Wiktionary entry (its licence differs, so `supplementFirst` leaves it alone) unless `supplementSenses` gives its senses to Wiktionary's entries; the import reads the site's JSON download from `--krdict` (`data/raw/krdict.zip` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). `camelmorph` is Camel Morph's MSA database (New York University Abu Dhabi, CC BY 4.0), for Arabic: words Wiktionary lacks, with their forms and short meanings, credited to the project's page; forms for the words Wiktionary has; and the share of annotated text each word is, which sets its count in place of what its spellings' counts say; the import reads it from `--camelmorph` (`data/raw/camel_morph_msa_v1.0.db.gz` by default). `tezaurs` is the word forms appendix of Tēzaurs.lv (the University of Latvia's Dictionary and Thesaurus of Latvian, CC BY-SA 4.0), for Latvian: a Wiktionary line without a table gets the forms of the word Tēzaurs has under its lemma and part of speech, as its table, except negated forms, comparatives and the declined forms of participles; the import reads the zip from `--tezaurs` (`data/raw/tezaurs_wordforms_tei.xml.zip` by default). `simplewiktionary` is the Simple English Wiktionary (CC BY-SA 4.0), for English explained in English: definitions of about 22,000 common words in plain words, each credited to its own page, whose senses `supplementSenses` puts before Wiktionary's; lines about a word's form (\"The plural form of cat\") are left out; the import reads wiktextract's extract of it from `--simplewiktionary` (`data/raw/simplewiktionary.jsonl.gz` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words."
         },
         "supplementFirst": {
           "type": "boolean",
@@ -1182,6 +1431,17 @@
           },
           "description": "Headwords that are a sentence of their own, and mean something else before more words: Spanish `ya está` \"that's it\" (`ya está en casa`), `dónde está` \"where are you?\" (`¿dónde está el baño?`). In a sentence they show only where the clause ends after them."
         },
+        "interjectionsInside": {
+          "type": "boolean",
+          "description": "Interjections of several words show inside a sentence too: Arabic `أراك غدا إن شاء الله` (\"God willing\"), `صباح الخير يا أمي`. Elsewhere they show only as a clause of their own, since Polish `Może być.` is \"that will do\" and `nie może być gorzki` is literal."
+        },
+        "headwordAfter": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Of `verbAfter`, the words a verb spelled as its headword can follow, where that is a finite form: Arabic `عندما عاش` (\"when he lived\"), not `لم`, which no past follows (`لم تحقق` is `حَقَّقَ`, not `تَحَقَّقَ`). After the others such a verb goes behind those the word is a form of, as an infinitive does."
+        },
         "nameArticles": {
           "type": "array",
           "items": {
@@ -1266,6 +1526,126 @@
             "type": "string"
           },
           "description": "Words no verb follows (determiners that are never a pronoun: French `des`, `ces`, `mon`): after one, in its clause, a word's one-word verb entries come after its others (`des mesures` opens on the noun, not `mesurer`)."
+        },
+        "nextWord": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The clicked words the rule is for, as the text spells them."
+              },
+              "opens": {
+                "type": "string",
+                "description": "The entry (its headword) that comes first when the rule holds."
+              },
+              "next": {
+                "type": "string",
+                "enum": [
+                  "verb",
+                  "onlyVerb",
+                  "notVerb"
+                ],
+                "description": "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`)."
+              },
+              "begins": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "With `next`: the next word starts with one of these."
+              },
+              "nextWords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Next words that make the rule hold by themselves."
+              },
+              "skipping": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Words between that are passed over: the next word is the one after them (`who doesn't work`)."
+              },
+              "opensQuestion": {
+                "type": "boolean",
+                "description": "The rule also holds when the word opens a sentence that ends in a question mark."
+              },
+              "notBefore": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Next words the rule never holds before."
+              },
+              "pos": {
+                "type": "string",
+                "description": "The part of speech of the entry `opens` names, as a UD tag, where several share the headword (Arabic `حَتَّى`: \"until\" and \"even\")."
+              },
+              "stands": {
+                "type": "object",
+                "properties": {
+                  "opensStatement": {
+                    "type": "boolean",
+                    "description": "It opens a sentence that doesn't end in a question mark."
+                  },
+                  "endsClause": {
+                    "type": "boolean",
+                    "description": "No word of its clause follows it."
+                  },
+                  "after": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "It comes right after one of these."
+                  },
+                  "earlier": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "One of these is earlier in its sentence, a comma or not between."
+                  }
+                },
+                "additionalProperties": false,
+                "description": "Where the word has to stand for the rule to hold, any one of these; without `next` and `nextWords`, that is all it asks (Arabic `بعد` ending a clause is \"yet\", elsewhere \"after\")."
+              }
+            },
+            "required": [
+              "words",
+              "opens"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is \"who\" before a verb and \"from\" before a noun. The first rule that holds moves its entry first (`nextWord.ts`)."
+        },
+        "verbFirst": {
+          "type": "object",
+          "properties": {
+            "share": {
+              "type": "number",
+              "description": "How common the verb has to be, as a share of the word that would come first."
+            },
+            "after": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Words the verb follows as if it opened the sentence: question words."
+            }
+          },
+          "required": [
+            "share"
+          ],
+          "additionalProperties": false,
+          "description": "The verb stands before its subject (Arabic): where a sentence opens with a word whose first entry is a noun or an adjective, the verb whose headword is spelled the same comes first if it is common enough (`طلب المدير`, \"the director asked\", not \"a request\"). Needs `mostCommonFirst`."
         },
         "noVerbAfterAdjectiveEndings": {
           "type": "array",
@@ -2359,6 +2739,10 @@
                 "type": "boolean",
                 "description": "A form's labels are one, joined by `/` in the order of `tags`: Spanish `hablaba` is `1st person/3rd person`. Its parts are explained each (`[\"form:I\"]`)."
               },
+              "lemma": {
+                "type": "boolean",
+                "description": "The headword gets the labels of its own rows too, for a language whose headword is an inflected form: Arabic `كتب` is \"he wrote\", `3rd person m`."
+              },
               "partly": {
                 "type": "string",
                 "description": "A form with rows that have none of the tags still gets the label, after this: Spanish `manda`, \"he sends\" and \"send!\", is `or command`. Without it, it gets none."
@@ -2377,7 +2761,7 @@
             ],
             "additionalProperties": false
           },
-          "description": "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none."
+          "description": "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none but with `lemma`."
         }
       },
       "required": [
@@ -2414,6 +2798,10 @@
           "moreCommonThanSpelled": {
             "type": "number",
             "description": "With word counts: how many times as common a word must be (each count over the square root of the word's number of forms) for lookups to rank it before a word spelled as the clicked form, which otherwise comes first (Latvian `laika` is `laiks` \"time\" before the dog breed `laika`). Written into the file's meta; without it, the spelled word always comes first. For a dictionary with many rare words whose lemma is a common word's form (Tēzaurs); Wiktionary's are mostly as common as the words they look like (German `damit`, Italian `cui`) or are a form's own entry (Latvian `tai` \"to that\"), so a Wiktionary pair leaves it out."
+          },
+          "mostCommonFirst": {
+            "type": "boolean",
+            "description": "With word counts: order a form's words by how common each is (its count over the square root of its number of forms), whichever is spelled as the form; names last, since the counts are of spellings. For a script that leaves the vowels out, where most words are spelled like forms of several others and the spelling tells nothing (Arabic `كبيرة`: \"big\", a form, before \"major sin\", the headword; `يكون` is `كان` \"to be\" before `كوّن` \"to form\"). Written into the file's meta."
           },
           "labelSpellings": {
             "type": "object",

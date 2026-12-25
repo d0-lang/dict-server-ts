@@ -5,11 +5,13 @@ import {
   FormSource,
   GRAMMAR_SOURCE_POS,
   MORE_COMMON_THAN_SPELLED_KEY,
+  MOST_COMMON_FIRST_KEY,
   type SenseExample,
   type UdPos,
 } from "@dict/core/schema";
 import { notAnAcronym } from "./forms.ts";
 import { commonsFilePage } from "./sources.ts";
+import { marksAllow } from "./vowelMarks.ts";
 
 /**
  * Entry in the shape of the protocol's `/v1/lookup` response. Until
@@ -145,6 +147,8 @@ type RankedRow = {
    * Null otherwise.
    */
   readonly splitFrom: string | null;
+  /** Whether it is a line of the grammar file (1) or not (0). */
+  readonly line: number;
   /** Steps 1 to 5, joined: rows with the same tier tie. */
   readonly tier: string;
   /** `forms.grammar`: what the form is in the entry's grammar. */
@@ -216,6 +220,7 @@ const rankedRows = (
       `SELECT id, lemma, pos, frequency, formCount, caseClass, grammar, grammarLine,
          CASE WHEN pos = 'VERB' AND json_array_length(pages) = 1
            AND pages ->> 0 <> lemma THEN pages ->> 0 END AS splitFrom,
+         1 - t10 AS line,
          caseRank || ',' || t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 AS tier
        FROM (SELECT f.entry_id AS id, e.lemma, f.grammar AS grammar,
          e.source_pos = '${GRAMMAR_SOURCE_POS}' AS grammarLine,
@@ -343,6 +348,150 @@ const moreCommonThanSpelled = (db: DictionaryDb): number => {
   return factor;
 };
 
+const commonFirstFiles = new WeakMap<DictionaryDb, boolean>();
+
+/** Whether the file orders a form's words by how common they are (`MOST_COMMON_FIRST_KEY`). */
+const mostCommonFirst = (db: DictionaryDb): boolean => {
+  let set = commonFirstFiles.get(db);
+  if (set === undefined) {
+    set =
+      db.$client
+        .query<{ value: string }, [string]>(
+          "SELECT value FROM meta WHERE key = ?1",
+        )
+        .get(MOST_COMMON_FIRST_KEY)?.value === "1";
+    commonFirstFiles.set(db, set);
+  }
+  return set;
+};
+
+/** What a name's count is worth beside another word's: the counts are of spellings, which it shares. */
+const NAME_SHARE = 0.05;
+
+/** The forms a word is taken to have whose count is only a guess from its headword; a grammar line is weighed as its own form only. */
+const GUESSED_FORMS = 12;
+
+/** Whether `key` is the headword, or it with the article written on (`الكتاب`). */
+const isHeadword = (key: string, lemma: string): boolean => {
+  const headword = lookupKey(lemma);
+  return key === headword || key === `ال${headword}`;
+};
+
+/** How much likelier a word is met as its headword than as each other form, on average. */
+const AS_HEADWORD = 4;
+
+/**
+ * What a word counts for when the vowel marks the text writes are another
+ * word's (`marksAllow`). Not nothing: a text may have them wrong.
+ */
+const OTHER_MARKS = 0.001;
+
+/** Fewest forms of a verb with its whole table, not an entry for one form (`تَعَالَ` "come here"). */
+const WHOLE_TABLE = 20;
+
+/** Whether the marks of the word as the text `written` it allow `row`'s word. */
+const marksAllowRow = (
+  written: string,
+  row: Pick<RankedRow, "lemma" | "pos" | "grammar">,
+): boolean =>
+  marksAllow(written, row.lemma, {
+    pos: row.pos,
+    plural: row.grammar?.includes("plural") === true,
+  });
+
+/**
+ * How common one form of a word is, by its count: over the square root of
+ * its number of forms, as `CLEARLY_MORE_COMMON` weighs them. Never zero, so
+ * the readings of a word nobody counted keep an order. `written` is the form
+ * with the marks the text writes.
+ */
+const commonness = (key: string, written: string, row: RankedRow): number =>
+  (((row.frequency ?? 0) + 0.5) /
+    Math.sqrt(
+      row.line === 1 ? 1 : Math.max(1, row.formCount ?? GUESSED_FORMS),
+    )) *
+  (isHeadword(key, row.lemma) ? AS_HEADWORD : 1) *
+  (row.pos === "PROPN" ? NAME_SHARE : 1) *
+  (marksAllowRow(written, row) ? 1 : OTHER_MARKS);
+
+/**
+ * `commonness` of each row. A word the text's marks don't allow weighs less
+ * than every one they do. Two verbs the form is the headword of are weighed
+ * by their counts alone, and trade places by them: how many forms each has
+ * listed says more of its page than of the verb (`وَقَعَ` "to happen" has 102,
+ * `وَقَّعَ` "to sign" 46, and is the rarer).
+ */
+const commonnesses = (
+  key: string,
+  written: string,
+  rows: ReadonlyArray<RankedRow>,
+): ReadonlyMap<RankedRow, number> => {
+  const weights = new Map(
+    rows.map((row) => [row, commonness(key, written, row)]),
+  );
+  const allowed = rows.filter((row) => marksAllowRow(written, row));
+  const least = Math.min(...allowed.map((row) => weights.get(row)!));
+  for (const row of rows) {
+    if (allowed.includes(row)) continue;
+    weights.set(row, Math.min(weights.get(row)!, least / 2));
+  }
+  const verbs = allowed.filter(
+    (row) =>
+      row.pos === "VERB" &&
+      row.line === 0 &&
+      row.frequency !== null &&
+      (row.formCount ?? 0) >= WHOLE_TABLE &&
+      lookupKey(row.lemma) === key,
+  );
+  const places = verbs.map((row) => weights.get(row)!).sort((a, b) => b - a);
+  verbs
+    .sort((a, b) => b.frequency! - a.frequency!)
+    .forEach((row, i) => weights.set(row, places[i]!));
+  return weights;
+};
+
+/** A letter's own entry and the like come last whatever their count (`rankedRows`' step 2). */
+const isLetterRow = (row: RankedRow): boolean =>
+  row.tier.slice(row.tier.indexOf(",") + 1).startsWith("1");
+
+/** A piece written onto another word (`ـهُمْ` "them"), which the word alone (`هم` "they") is not. */
+const isAffixRow = (row: RankedRow): boolean => /^[-ـ]|[-ـ]$/u.test(row.lemma);
+
+/**
+ * `rows` for a file with `mostCommonFirst`: a phrase the word is a form of
+ * after the words, then letters and affixes.
+ */
+const byCommonness = (
+  key: string,
+  written: string,
+  rows: ReadonlyArray<RankedRow>,
+): ReadonlyArray<RankedRow> => {
+  // One letter is only ever written onto a word: its affix is what it is,
+  // unless the grammar file has the letter by itself (`م` "AD").
+  const last = (row: RankedRow) =>
+    key.length === 1 && row.line === 1 && !isAffixRow(row)
+      ? -2
+      : isAffixRow(row)
+        ? key.length === 1
+          ? -1
+          : 2
+        : isLetterRow(row)
+          ? 2
+          : row.lemma.includes(" ")
+            ? 1
+            : 0;
+  const weights = commonnesses(key, written, rows);
+  return rows
+    .map((row, i) => ({ row, i }))
+    .sort(
+      (a, b) =>
+        last(a.row) - last(b.row) ||
+        weights.get(b.row)! - weights.get(a.row)! ||
+        a.i - b.i,
+    )
+    .map(({ row }) => row);
+};
+
 /** The rank's characters of steps 3 and 4, spelling (`rankedRows`' `tier`: `case,t1t2t3t4…`). */
 const SPELLING_AT = 3;
 
@@ -392,8 +541,10 @@ const BARELY_WRITTEN = 0.5;
 const byWordFrequency = (
   db: DictionaryDb,
   key: string,
+  written: string,
   rows: ReadonlyArray<RankedRow>,
 ): ReadonlyArray<RankedRow> => {
+  if (mostCommonFirst(db)) return byCommonness(key, written, rows);
   // A group's rows need not be next to each other once the spelling steps
   // are left out (a grammar line spelled otherwise sorts between them): each
   // group is weighed whole, and its words, each with all its rows, take the
@@ -661,6 +812,7 @@ export const isArchaic = (entry: LookupEntry): boolean =>
 const rankedIds = (
   db: DictionaryDb,
   key: string,
+  written: string,
   wordClass: CaseClass,
   abbreviations: boolean,
   capitalInside: boolean,
@@ -670,6 +822,7 @@ const rankedIds = (
   byWordFrequency(
     db,
     key,
+    written,
     rankedRows(
       db,
       key,
@@ -877,6 +1030,7 @@ export const findEntriesByForm = (
       rankedIds(
         db,
         lookupKey(word),
+        cleanWord(word),
         caseClass(cleanWord(word)),
         abbreviations,
         capitalInside,
@@ -885,6 +1039,44 @@ export const findEntriesByForm = (
       ),
     ),
   );
+
+/**
+ * The entries of `word`'s form, each with how common the word is
+ * (`commonness`), for a reading of a longer word to be weighed against
+ * another (`word/attached.ts`); only entries `keep` holds. `written` is the
+ * word with the vowel marks the text writes.
+ */
+export const weighedEntries = (
+  db: DictionaryDb,
+  word: string,
+  written: string,
+  keep: (pos: UdPos, lemma: string) => boolean = () => true,
+): ReadonlyArray<{
+  readonly entry: LookupEntry;
+  readonly weight: number;
+  /** A line of the grammar file, for a word the marks allow. */
+  readonly line: boolean;
+}> => {
+  const key = lookupKey(word);
+  const ranked = byWordFrequency(
+    db,
+    key,
+    written,
+    rankedRows(db, key, caseClass(cleanWord(word)), false, false, false, false),
+  );
+  const weights = commonnesses(key, written, ranked);
+  const rows = ranked.filter(
+    (row) =>
+      keep(row.pos as UdPos, row.lemma) &&
+      !isLetterRow(row) &&
+      !isAffixRow(row),
+  );
+  return loadWithGrammar(db, rows).map((entry, i) => ({
+    entry,
+    weight: weights.get(rows[i]!)!,
+    line: rows[i]!.line === 1 && marksAllowRow(written, rows[i]!),
+  }));
+};
 
 /**
  * The archaic words `word` is also a form of (`archaic_forms`), which go

@@ -1,7 +1,8 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import { isArchaic, type LookupResult } from "../common/entries.ts";
-import { attachedResult } from "./attachedPronouns.ts";
+import { attachedResult } from "./attached.ts";
+import { attachedPronounsResult } from "./attachedPronouns.ts";
 import { findEntriesWithCompounds } from "./compounds/lookup.ts";
 import { compoundRules } from "./compounds/split.ts";
 import { declinedResult } from "./declinedEndings.ts";
@@ -22,14 +23,17 @@ export type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
  * (`l'homme`, `elision.ts`), where the language writes them as one, or by
  * its hiragana spelling (`タマ`, `katakana.ts`), or as a word and the
  * enclitic written onto it (`dog's`, `enclitics.ts`), or as a verb and the
- * pronouns written onto it (`verlo`, `attachedPronouns.ts`).
- * Both readers start from these.
+ * pronouns written onto it (`verlo`, `attachedPronouns.ts`), or as a word and
+ * the short words written onto it (`وكتابه`, `attached.ts`).
+ * Both readers start from these. `nounNext` says whether the sentence goes
+ * on with a noun, for the last of them.
  */
 export const ownEntries = (
   db: DictionaryDb,
   language: Language,
   word: string,
   capitals?: Capitals,
+  nounNext?: () => boolean,
 ): LookupResult => {
   const own = findEntriesWithCompounds(
     db,
@@ -50,10 +54,11 @@ export const ownEntries = (
     katakanaResult(language.katakanaWords, word, found, (spelling) =>
       ownEntries(db, language, spelling, capitals),
     ) ??
+    attachedResult(db, language.attached, word, found, nounNext) ??
     encliticResult(db, language.enclitics, word, found, (host) =>
       ownEntries(db, language, host, capitals),
     ) ??
-    attachedResult(db, language, word, found, (host) =>
+    attachedPronounsResult(db, language, word, found, (host) =>
       ownEntries(db, language, host, capitals),
     ) ??
     found;

@@ -3,7 +3,7 @@ import type {
   WiktextractEntry,
   WiktextractForm,
 } from "../source/wiktextract.ts";
-import { cleanWord, lookupKey } from "@dict/core/lookupKey";
+import { cleanWord, lookupKey, withoutVowelPoints } from "@dict/core/lookupKey";
 import { toUdPos } from "./pos.ts";
 import type { ImportSense, Line } from "./types.ts";
 
@@ -39,9 +39,15 @@ export const withAdded = (
 /** Combining acute and grave, the stress marks of Russian and other Cyrillic dictionaries. */
 const STRESS_MARKS = /[\u0300\u0301]/gu;
 
+/** `written` without the marks a dictionary adds: stress, Arabic vowel points. */
+const withoutMarks = (written: string): string =>
+  withoutVowelPoints(
+    written.normalize("NFD").replace(STRESS_MARKS, "").normalize("NFC"),
+  );
+
 /**
  * The first `canonical` headword form that is `lemma` with stress marks
- * (`соба́ка`), or `lemma` itself. A canonical form that differs otherwise
+ * (`соба́ка`) or vowel points (`كِتَاب`), or `lemma` itself. A canonical form that differs otherwise
  * (`к (k)`, a stray mark after a space) is not the lemma.
  */
 const stressedLemma = (
@@ -51,10 +57,7 @@ const stressedLemma = (
   for (const form of forms) {
     if (!(form.tags ?? []).includes("canonical")) continue;
     const written = cleanWord(form.form);
-    const plain = written
-      .normalize("NFD")
-      .replace(STRESS_MARKS, "")
-      .normalize("NFC");
+    const plain = withoutMarks(written);
     if (plain === lemma && written !== lemma) return written;
   }
   return lemma;

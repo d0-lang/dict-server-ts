@@ -37,6 +37,8 @@ export type WriterContext = {
   /** Add Wiktionary pages to those an entry credits (`entries.pages`), after its own. */
   readonly addPages: (id: number, pages: Iterable<string>) => void;
   readonly optionalLetters: ReadonlyArray<readonly [string, string]>;
+  /** The labels of a `joined` set (`formGrammar.tagged`): who does a verb. */
+  readonly joinedLabels: ReadonlySet<string>;
   /** Whether `key` is the lemma of an entry that isn't out of use. */
   readonly hasEntry: (key: string) => boolean;
   readonly verbalNouns: ReadonlyArray<{ form: string; entryId: number }>;

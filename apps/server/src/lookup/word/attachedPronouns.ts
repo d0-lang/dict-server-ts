@@ -98,7 +98,7 @@ const hostForm = (
     ),
   );
 
-/** `hosts`, the verb's entries, with its reflexive's placed as `pronouns` say (`attachedResult`). */
+/** `hosts`, the verb's entries, with its reflexive's placed as `pronouns` say (`attachedPronounsResult`). */
 const withReflexive = (
   db: DictionaryDb,
   language: Language,
@@ -173,7 +173,7 @@ const withReflexive = (
  * or is a form of something else too. An interjection (`¡dale!`) stays before
  * the split.
  */
-export const attachedResult = (
+export const attachedPronounsResult = (
   db: DictionaryDb,
   language: Language,
   word: string,

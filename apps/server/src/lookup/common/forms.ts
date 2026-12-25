@@ -18,6 +18,8 @@ const CONTENT_POS: ReadonlySet<UdPos> = new Set([
 
 /** What the dictionary knows about a word of the context. */
 export type TokenInfo = {
+  /** Every word this form belongs to. */
+  readonly words: ReadonlyArray<Pick<FormRow, "pos" | "lemma">>;
   /** `lookupKey` of every lemma this form belongs to. */
   readonly lemmas: ReadonlySet<string>;
   /** Of those, the lemmas of nouns, which the form may be (`transport` of `transports`). */
@@ -179,6 +181,7 @@ export const tokenInfos = (db: DictionaryDb) => {
     if (info === undefined) {
       const rows = formRows(db, key, wordClass);
       info = {
+        words: rows,
         lemmas: new Set(rows.map((row) => lookupKey(row.lemma))),
         nounLemmas: lemmasOf(rows, "NOUN"),
         adjectiveLemmas: lemmasOf(rows, "ADJ"),

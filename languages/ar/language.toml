@@ -1,0 +1,307 @@
+#:schema ../../spec/language.schema.json
+# Arabic: Modern Standard Arabic, the written language of every Arab country.
+# Checked against the dump (data/raw/ar.jsonl, 233,417 lines) and the Arabic
+# UD treebanks (PUD, PADT). Why, where not said here, is in profile.md.
+
+code = "ar"
+name = "Arabic"
+target = "en"
+# Texts often leave the hamza off an alef (`انا` for `أنا`, `الى` for `إلى`),
+# and Egyptian ones write a final ya without its dots (`فى` for `في`).
+optionalLetters = [["أ", "ا"], ["إ", "ا"], ["آ", "ا"], ["ي", "ى"]]
+# Mistakes even careful texts make. A hamza where the word has none (`إنتظر`
+# for `انتظر`), or the wrong one; the ة without its dots; Persian's ya, which
+# looks the same; the alef of an indefinite object on a word that takes none
+# (`رسائلا`).
+misspellings = [
+  { written = "إ", meant = "ا" },
+  { written = "أ", meant = "إ" },
+  { written = "أ", meant = "ا" },
+  { written = "آ", meant = "أ" },
+  { written = "ه", meant = "ة", atEnd = true },
+  { written = "ی", meant = "ى", atEnd = true },
+  { written = "ی", meant = "ي" },
+  { written = "ى", meant = "ي" },
+  { written = "ئ", meant = "يء", atEnd = true },
+  { written = "ا", meant = "", atEnd = true },
+]
+
+# Short words are written onto the next or the last: وبكتابه is "and", "with",
+# "book", "his". The shares are how often each occurs per word it can stand
+# on: estimates, tuned on one treebank (PADT dev) and checked on another (PUD).
+[attached]
+before = [
+  [
+    { text = "أ", shows = "أَ", share = 0.002, hosts = ["VERB", "AUX", "PART", "PRON", "ADP", "DET"] },
+  ],
+  [
+    { text = "و", shows = "وَـ", share = 0.12 },
+    { text = "ف", shows = "فَـ", share = 0.02 },
+  ],
+  [
+    { text = "ب", shows = "بِـ", share = 0.1, hosts = ["NOUN", "ADJ", "PROPN", "NUM", "PRON", "DET", "SCONJ", "CCONJ", "ADV", "X"] },
+    { text = "ل", shows = "لِـ", share = 0.1 },
+    { text = "ك", shows = "كَـ", share = 0.01, hosts = ["NOUN", "ADJ", "PROPN", "NUM", "DET", "SCONJ", "CCONJ", "ADV", "X"] },
+    { text = "س", shows = "سَـ", share = 0.1, hosts = ["VERB", "AUX"], hostStarts = "يتنأ" },
+  ],
+  [
+    # As good a reading as the definite form Wiktionary lists, and it says
+    # what the first letters are.
+    { text = "ال", shows = "اَلْ", pos = "DET", share = 1.01, hosts = ["NOUN", "ADJ", "NUM"] },
+  ],
+]
+after = [
+  { text = "ه", shows = "ـهُ", pos = "DET", share = 0.1, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "ه", shows = "ـهُ", pos = "PRON", share = 0.1, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "ها", shows = "ـهَا", pos = "DET", share = 0.1, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "ها", shows = "ـهَا", pos = "PRON", share = 0.1, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "هم", shows = "ـهُمْ", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "هم", shows = "ـهُمْ", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "هن", shows = "ـهُنَّ", pos = "DET", share = 0.003, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "هن", shows = "ـهُنَّ", pos = "PRON", share = 0.003, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "هما", shows = "ـهُمَا", pos = "DET", share = 0.01, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "هما", shows = "ـهُمَا", pos = "PRON", share = 0.01, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"] },
+  { text = "ك", shows = "ـكَ", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "ك", shows = "ـكَ", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"], notWith = ["2nd person", "2nd person two", "2nd person plural"] },
+  { text = "كم", shows = "ـكُمْ", pos = "DET", share = 0.02, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "كم", shows = "ـكُمْ", pos = "PRON", share = 0.02, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"], notWith = ["2nd person", "2nd person two", "2nd person plural"] },
+  { text = "كما", shows = "ـكُمَا", pos = "DET", share = 0.002, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "كما", shows = "ـكُمَا", pos = "PRON", share = 0.002, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"], notWith = ["2nd person", "2nd person two", "2nd person plural"] },
+  { text = "كن", shows = "ـكُنَّ", pos = "DET", share = 0.001, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "كن", shows = "ـكُنَّ", pos = "PRON", share = 0.001, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"], notWith = ["2nd person", "2nd person two", "2nd person plural"] },
+  { text = "ي", shows = "ـِي", pos = "DET", share = 0.15, hosts = ["NOUN", "NUM", "DET"] },
+  { text = "ي", shows = "ـِي", pos = "PRON", share = 0.05, hosts = ["ADP", "SCONJ", "PART"] },
+  { text = "ني", shows = "ـنِي", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "SCONJ", "PART", "ADP"], notWith = ["1st person", "1st person plural"] },
+  { text = "نا", shows = "ـنَا", pos = "DET", share = 0.05, hosts = ["NOUN", "ADJ", "NUM", "DET"] },
+  { text = "نا", shows = "ـنَا", pos = "PRON", share = 0.05, hosts = ["VERB", "AUX", "ADP", "SCONJ", "PART", "ADV"], notWith = ["1st person", "1st person plural"] },
+]
+# للكتاب is ل and الكتاب.
+merged = [["لل", "ل", "ال"]]
+hostEnds = [
+  # مدرسته is مدرسة, كتبوه is كتبوا.
+  { written = "ت", spelled = "ة", hosts = ["NOUN", "ADJ", "NUM"] },
+  { written = "و", spelled = "وا", hosts = ["VERB", "AUX"] },
+  # مستواه is مستوى, رآه is رأى; عليه is على.
+  { written = "ا", spelled = "ى" },
+  { written = "آ", spelled = "أى", hosts = ["VERB"] },
+  { written = "ي", spelled = "ى", hosts = ["ADP"] },
+  # أبنائه and أبناؤه are أبناء.
+  { written = "ئ", spelled = "ء", hosts = ["NOUN", "ADJ"] },
+  { written = "ؤ", spelled = "ء", hosts = ["NOUN", "ADJ"] },
+]
+# A word with the article takes no possessive.
+noneAfter = ["ال"]
+# Wiktionary lists فيه and لكنه as forms of في and لكنّ, without "it".
+splits = ["ADP", "SCONJ", "CCONJ", "PART"]
+# صديقي is "my friend", not "the two friends of".
+rarelyWhole = ["two"]
+# مشغول is "busy", which has an entry, not "to occupy".
+participles = ["active participle", "passive participle"]
+
+# Without vowels a noun is mostly spelled like a verb (شعر is "hair" and "he
+# felt"). These words come before one only; هذا is left out (هذا يزيد, "this
+# increases").
+[context]
+verbAfter = ["لم", "ولم", "فلم", "لن", "ولن", "فلن", "سوف", "وسوف", "فسوف", "قد", "وقد", "فقد", "لقد", "ولقد", "كي", "لكي", "الذي", "الذى", "التي", "الذين", "كما", "حيث", "وحيث", "عندما", "وعندما"]
+# A past follows these: عندما عاش, "when he lived". None does لم, and after
+# التي it ends in ـت.
+headwordAfter = ["قد", "وقد", "فقد", "لقد", "ولقد", "الذي", "الذى", "كما", "حيث", "وحيث", "عندما", "وعندما"]
+# صباح الخير يا أمي, أراك غدا إن شاء الله: written without a comma.
+interjectionsInside = true
+# من stands for مِنْ "from" here: where a rule below reads it as مَنْ "who", it
+# doesn't count. After it PADT has 428 nouns and 2 verbs.
+noVerbAfter = ["من", "ومن", "الى", "والى", "فى", "وفى", "بعد", "وبعد", "قبل", "وقبل", "عدم", "وعدم", "بعدم", "لعدم", "تم", "وتم", "يتم", "بسبب", "أجل", "اجل", "أبو", "بشكل", "هناك", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة", "ثلاث", "أربع", "خمس", "ست", "سبع", "ثماني", "تسع", "عشر", "عدة", "بضعة", "بضع", "جميع", "في", "وفي", "على", "وعلى", "إلى", "وإلى", "عن", "وعن", "بين", "وبين", "مع", "ومع", "عند", "بدون", "دون", "خلال", "ضد", "حول", "تحت", "فوق", "منذ", "تلك", "كل", "وكل", "بعض", "أي", "غير"]
+
+# Arabic puts the verb before its subject, and many past verbs are spelled like
+# a noun (طلب, "he asked" and "a request"). The share tells طلب, أكل and وضع
+# from عام "year" and عدد "number", whose verbs hardly anyone writes.
+[context.verbFirst]
+share = 0.09
+after = ["هل", "وهل", "من", "ماذا", "لماذا", "متى", "كيف", "أين"]
+
+# Words the vowels would tell apart, by the word after them. Checked on the
+# treebanks and on Tatoeba's translations (profile.md).
+# أن: "to" before a verb, "that" before anything else.
+[[context.nextWord]]
+words = ["أن"]
+opens = "أَنْ"
+next = "verb"
+skipping = ["لا"]
+# إن: "if" before a verb, else it opens a sentence.
+[[context.nextWord]]
+words = ["إن"]
+opens = "إِنْ"
+next = "verb"
+skipping = ["لم", "لا"]
+# من: "who" before a verb, "from" before a noun. Many past verbs are spelled
+# like a noun (من كتب, "of books"); one that starts with ي is hardly ever.
+[[context.nextWord]]
+words = ["من"]
+opens = "مَنْ"
+next = "verb"
+begins = ["ي", "سي"]
+nextWords = ["هو", "هي", "هم", "أنا", "أنت", "الذي", "التي"]
+skipping = ["لا", "لم", "لن"]
+opensQuestion = true
+notBefore = ["أين", "أي", "ماذا", "متى", "فضلك"]
+[[context.nextWord]]
+words = ["من"]
+opens = "مَنْ"
+stands = { after = ["أول", "اول"] }
+next = "verb"
+[[context.nextWord]]
+words = ["من"]
+opens = "مَنْ"
+next = "onlyVerb"
+skipping = ["لا", "لم", "لن"]
+# لم: "why" where it opens a question, or before what can't be "didn't".
+[[context.nextWord]]
+words = ["لم"]
+opens = "لِمَ"
+next = "notVerb"
+opensQuestion = true
+# ألم: "didn't …?" before a verb, else "pain".
+[[context.nextWord]]
+words = ["ألم"]
+opens = "أَلَم"
+next = "notVerb"
+# فقد: "so … has" before a verb, else "he lost".
+[[context.nextWord]]
+words = ["فقد"]
+opens = "فَقَدَ"
+next = "notVerb"
+
+# بعد: "yet" where nothing follows it (لم يصل بعد), else "after".
+[[context.nextWord]]
+words = ["بعد"]
+opens = "بَعْدُ"
+stands = { endsClause = true }
+# حتى: "even" at the end (لم يتصل حتى), "until" before a verb.
+[[context.nextWord]]
+words = ["حتى"]
+opens = "حَتَّى"
+pos = "PART"
+stands = { endsClause = true }
+[[context.nextWord]]
+words = ["حتى"]
+opens = "حَتَّى"
+pos = "SCONJ"
+next = "verb"
+skipping = ["لا"]
+# تفضل opening a statement offers something ("here you are"); elsewhere, and in a
+# question, it is "you prefer".
+[[context.nextWord]]
+words = ["تفضل"]
+opens = "تَفَضَّلْ"
+stands = { opensStatement = true }
+# ولد opening a statement is "was born", elsewhere mostly "boy".
+[[context.nextWord]]
+words = ["ولد"]
+opens = "وَلَدَ"
+stands = { opensStatement = true }
+# كوبا من: "a cup of", else Cuba.
+[[context.nextWord]]
+words = ["كوبا"]
+opens = "كُوب"
+nextWords = ["من"]
+# هدف opening a statement is "the aim of", though طلب there is "he asked".
+[[context.nextWord]]
+words = ["هدف"]
+opens = "هَدَف"
+stands = { opensStatement = true }
+# لما: after لو "would not have", opening a statement "when", else "to what".
+[[context.nextWord]]
+words = ["لما"]
+opens = "لَمَا"
+stands = { earlier = ["لو", "ولو", "فلو", "لولا", "ولولا"] }
+[[context.nextWord]]
+words = ["لما"]
+opens = "لَمَّا"
+next = "verb"
+stands = { opensStatement = true }
+# بكم: "how much" where it opens a question, else "with you".
+[[context.nextWord]]
+words = ["بكم"]
+opens = "بِكَمْ"
+opensQuestion = true
+# أفضل: "I prefer" before أن, or before "the ..." where a statement opens with
+# it or with "I"; else "better, best".
+[[context.nextWord]]
+words = ["أفضل", "افضل"]
+opens = "فَضَّلَ"
+next = "notVerb"
+begins = ["ال"]
+nextWords = ["أن", "ان", "ألا"]
+stands = { opensStatement = true, after = ["أنا", "وأنا", "انا", "كنت", "لا"] }
+
+[import]
+# A letter's own line: readers take it for a meaning of the word (`و` "and").
+skippedPos = ["character", "letter-name", "symbol", "punct", "root"]
+# The headword with its vowels, which the text leaves out: the reader can't
+# say the word without them.
+stressedLemmas = true
+# How to say it, in Latin letters (`kitāb`).
+readingTags = ["romanization"]
+# Word counts from film and TV subtitles: lookups put a clearly more common
+# word first. Without vowels, most words are spelled like several others.
+supplements = ["frequencywords", "camelmorph"]
+
+# Two in five nouns open with "verbal noun of X" before what they mean.
+meaningsFirst = true
+# تفاحة "an apple" is no form of تفاح "apples", nor زجاج "glass" one of زجاجة
+# "a bottle".
+singleItems = { ending = "َة", before = ["ت", "ات"], article = "ال", plural = "plural" }
+
+# Most plurals change the word inside (كتاب, كتب), and texts leave the vowels
+# out that would tell them apart from other words: the label says what the
+# headword doesn't. A past form is labelled as in the other languages; the
+# headword is a past form itself (كتب "he wrote"). No cases: texts don't
+# write them.
+[formGrammar]
+cases = {}
+pos = []
+[[formGrammar.tagged]]
+pos = ["noun", "adj"]
+tags = { plural = "plural", dual = "two" }
+[[formGrammar.tagged]]
+pos = ["verb"]
+lemma = true
+tags = { past = "past" }
+skip = ["participle", "noun-from-verb"]
+
+# Who does it is in the verb's ending or first letter, and the pronoun is
+# mostly left out. Without vowels one spelling is several persons (`كتبت`:
+# `1st person/2nd person/3rd person f`), and the headword is one too (`كتب`: `3rd person m`). All the
+# moods are the same persons. A passive counts only for a form with no other
+# row: أريد is "I want", not also the rare "he was wanted".
+[[formGrammar.tagged]]
+pos = ["verb"]
+lemma = true
+joined = true
+onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
+skip = ["imperative", "participle", "noun-from-verb"]
+rather = ["passive"]
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "masculine singular third-person" = "3rd person m", "feminine singular third-person" = "3rd person f", "first-person plural" = "1st person plural", "dual second-person" = "2nd person two", "plural second-person" = "2nd person plural", "dual third-person" = "3rd person two", "plural third-person" = "3rd person plural" }
+
+# Many commands are spelled like the past (`ساعد`, "he helped" and "help!").
+[[formGrammar.tagged]]
+pos = ["verb"]
+lemma = true
+partly = "or "
+skip = ["participle", "noun-from-verb"]
+tags = { imperative = "command" }
+
+# What someone does or has had done to it: جالس "sitting", مكسور "broken".
+# Without vowels many are spelled alike (معتبر).
+[[formGrammar.tagged]]
+pos = ["verb"]
+joined = true
+skip = ["noun-from-verb"]
+tags = { "active participle" = "active participle", "participle passive" = "passive participle" }
+
+[pairs.en]
+# The word spelled as the text writes it is no better guess here than one it
+# is a form of: كبيرة is "big" (feminine) more often than "major sin".
+mostCommonFirst = true
+# A short example with its English; 2,054 of 51,162 entries have one.
+examples = true

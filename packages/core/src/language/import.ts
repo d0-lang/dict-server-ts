@@ -10,6 +10,7 @@ const SUPPLEMENTS = [
   "frequencywords",
   "tezaurs",
   "simplewiktionary",
+  "camelmorph",
 ] as const;
 
 export const Import = doc(
@@ -533,10 +534,34 @@ export const Import = doc(
       ),
       false,
     ),
+    meaningsFirst: orDefault(
+      doc(
+        Schema.Boolean,
+        'Whether a sense that says how the word is made ("verbal noun of كَاتَبَ") goes after the word\'s meanings ("book"), as a comparative\'s does. The dump puts it first, since a table of the word\'s derivation opens the page.',
+      ),
+      false,
+    ),
+    singleItems: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          ending: doc(Schema.String, "What makes one item of the noun: `َة`."),
+          before: doc(
+            strings,
+            "What the ending becomes before others, and in the plural: `ت` (`زجاجتان`), `ات`.",
+          ),
+          article: doc(Schema.String, "The article written on a form."),
+          plural: doc(
+            Schema.String,
+            'The label of a plural: such a form stays with the other noun too (`قردة` "monkeys", and "a female monkey").',
+          ),
+        }),
+        'The noun for one item, made of the noun for many or for the material: Arabic `تُفَّاحَة` "an apple" of `تُفَّاح` "apples". Their tables hold each other\'s forms; where both have an entry, each keeps its own (`زجاجة` is "a bottle", `الزجاج` "the glass").',
+      ),
+    ),
     supplements: orDefault(
       doc(
         Schema.Array(Schema.Literals(SUPPLEMENTS)),
-        "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `krdict` is the National Institute of Korean Language's Basic Korean Dictionary (한국어기초사전, CC BY-SA 2.0 KR; its recordings and pictures, under terms of their own, are left out), for Korean: words, idioms, proverbs and grammar expressions Wiktionary lacks (`취합하다`, `미역국(을) 먹다`, `-는 탓`), each added only where no Wiktionary entry has any of its spellings as a headword or a form of its part of speech, credited to its own page, and never merged into a Wiktionary entry (its licence differs, so `supplementFirst` leaves it alone) unless `supplementSenses` gives its senses to Wiktionary's entries; the import reads the site's JSON download from `--krdict` (`data/raw/krdict.zip` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). `tezaurs` is the word forms appendix of Tēzaurs.lv (the University of Latvia's Dictionary and Thesaurus of Latvian, CC BY-SA 4.0), for Latvian: a Wiktionary line without a table gets the forms of the word Tēzaurs has under its lemma and part of speech, as its table, except negated forms, comparatives and the declined forms of participles; the import reads the zip from `--tezaurs` (`data/raw/tezaurs_wordforms_tei.xml.zip` by default). `simplewiktionary` is the Simple English Wiktionary (CC BY-SA 4.0), for English explained in English: definitions of about 22,000 common words in plain words, each credited to its own page, whose senses `supplementSenses` puts before Wiktionary's; lines about a word's form (\"The plural form of cat\") are left out; the import reads wiktextract's extract of it from `--simplewiktionary` (`data/raw/simplewiktionary.jsonl.gz` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words.",
+        "Data read besides Wiktionary. `jmdict` is EDRDG's JMdict (CC BY-SA 4.0), for Japanese: words, compounds and expressions Wiktionary lacks (`滅法`, `どう見ても`), each added only where no Wiktionary entry has any of its spellings and credited to its own page; the import reads it from `--jmdict` (`data/raw/JMdict_e.gz` by default). `krdict` is the National Institute of Korean Language's Basic Korean Dictionary (한국어기초사전, CC BY-SA 2.0 KR; its recordings and pictures, under terms of their own, are left out), for Korean: words, idioms, proverbs and grammar expressions Wiktionary lacks (`취합하다`, `미역국(을) 먹다`, `-는 탓`), each added only where no Wiktionary entry has any of its spellings as a headword or a form of its part of speech, credited to its own page, and never merged into a Wiktionary entry (its licence differs, so `supplementFirst` leaves it alone) unless `supplementSenses` gives its senses to Wiktionary's entries; the import reads the site's JSON download from `--krdict` (`data/raw/krdict.zip` by default). `frequencywords` is the language's word counts from film and TV subtitles (Hermit Dave's FrequencyWords, OpenSubtitles 2018, CC BY-SA 4.0; `<code>_full.txt`), which lookups rank entries by; the import reads it from `--frequency` (`data/raw/FrequencyWords-<code>.txt.gz` by default). `camelmorph` is Camel Morph's MSA database (New York University Abu Dhabi, CC BY 4.0), for Arabic: words Wiktionary lacks, with their forms and short meanings, credited to the project's page; forms for the words Wiktionary has; and the share of annotated text each word is, which sets its count in place of what its spellings' counts say; the import reads it from `--camelmorph` (`data/raw/camel_morph_msa_v1.0.db.gz` by default). `tezaurs` is the word forms appendix of Tēzaurs.lv (the University of Latvia's Dictionary and Thesaurus of Latvian, CC BY-SA 4.0), for Latvian: a Wiktionary line without a table gets the forms of the word Tēzaurs has under its lemma and part of speech, as its table, except negated forms, comparatives and the declined forms of participles; the import reads the zip from `--tezaurs` (`data/raw/tezaurs_wordforms_tei.xml.zip` by default). `simplewiktionary` is the Simple English Wiktionary (CC BY-SA 4.0), for English explained in English: definitions of about 22,000 common words in plain words, each credited to its own page, whose senses `supplementSenses` puts before Wiktionary's; lines about a word's form (\"The plural form of cat\") are left out; the import reads wiktextract's extract of it from `--simplewiktionary` (`data/raw/simplewiktionary.jsonl.gz` by default). For a language written with spaces: the lists of languages without them are cut into other units than the dictionary's words.",
       ),
       [],
     ),
@@ -629,4 +654,6 @@ export const supplementFile = (name: Supplement, lang: string): string =>
         ? "tezaurs_wordforms_tei.xml.zip"
         : name === "simplewiktionary"
           ? "simplewiktionary.jsonl.gz"
-          : `FrequencyWords-${lang}.txt.gz`;
+          : name === "camelmorph"
+            ? "camel_morph_msa_v1.0.db.gz"
+            : `FrequencyWords-${lang}.txt.gz`;
