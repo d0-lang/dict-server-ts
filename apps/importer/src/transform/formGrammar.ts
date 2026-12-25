@@ -1,5 +1,6 @@
 import { parseFeatures } from "@dict/core/features";
 import { formatReading, type Reading } from "@dict/core/formGrammar";
+import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { WiktextractForm } from "../source/wiktextract.ts";
 import type { LanguageRules } from "./languages.ts";
@@ -10,6 +11,9 @@ export type FormReading = {
   readonly form: string;
   readonly reading: string;
 };
+
+/** `formGrammar` of `language.toml`. */
+type FormGrammar = NonNullable<Language["formGrammar"]>;
 
 /** The tag of a table's first case, which `onlyUnlikeNominative` compares with. */
 const NOMINATIVE = "nominative";
@@ -100,16 +104,20 @@ export const tableReadings = (
 };
 
 /**
- * The labels with no case a part of speech's table forms get
- * (`formGrammar.tagged`): German `Kinder` is `=plural` of `Kind`. A form gets
- * them only where every table row spelling it has one of the tags, so
- * `Lehrer`, singular too, gets none, and neither does `Menschen`, the only
- * genitive singular of `Mensch`. A row that is one of its cell's spellings
- * (rows with the same tags) doesn't count against it: `Freunde`, the old
- * dative singular beside `Freund`, and `Frauen`, the genitive singular of an
- * old second table beside `Frau`, are plurals. Rows with a `skip` tag are
- * left out (Russian participles, tagged `past` too). The lemma gets none,
- * and neither does a form the entry doesn't keep.
+ * The labels with no case a part of speech's forms get (`formGrammar.tagged`),
+ * each set's own: German `Kinder` is `=plural` of `Kind`, Spanish `hablaba`
+ * `=1st person/3rd person` and `=past` of `hablar`. A form gets a set's only where every
+ * row spelling it has one of its tags (but with `partly`), so `Lehrer`, singular too, gets none,
+ * and neither does `Menschen`, the only genitive singular of `Mensch`. A row
+ * that is one of its cell's spellings (rows with the same tags) doesn't count
+ * against it: `Freunde`, the old dative singular beside `Freund`, and
+ * `Frauen`, the genitive singular of an old second table beside `Frau`, are
+ * plurals. Rows with a `skip` tag are left out (Russian participles, tagged
+ * `past` too), and so are those with a `rather` tag where the form has
+ * another row (Italian `parli`, "you speak" before a subjunctive). A page
+ * with no table has its headword line's forms (`headwordInflections`:
+ * `montañas`). The lemma gets none, and neither does a form the entry
+ * doesn't keep.
  */
 export const taggedReadings = (
   rules: LanguageRules,
@@ -123,56 +131,89 @@ export const taggedReadings = (
     set.pos.includes(pos),
   );
   if (sets.length === 0) return [];
-  // A key may name several tags (`imperfect indicative`): a row with all of
-  // them gets its label, the key with the most tags winning.
-  const keys = sets
-    .flatMap((set) => Object.entries(set.tags))
-    .map(([key, label]) => ({ tags: key.split(" "), label }))
-    .sort((a, b) => b.tags.length - a.tags.length);
-  const labelOf = (row: WiktextractForm) =>
-    keys.find(({ tags }) => tags.every((tag) => row.tags?.includes(tag)))
-      ?.label;
-  const skip = new Set(sets.flatMap((set) => set.skip));
-  const lemmaKey = lookupKey(lemma);
-  const rows = tableRows(rules, rawForms, keep).filter(
-    (row) => !(row.tags ?? []).some((tag) => skip.has(tag)),
-  );
-  const cellOf = (row: WiktextractForm) =>
-    [...(row.tags ?? [])].sort().join(" ");
+  const table = tableRows(rules, rawForms, keep);
+  const rows =
+    table.length > 0 || rules.headwordInflections !== true
+      ? table
+      : rawForms.filter((form) => (form.tags ?? []).length > 0);
   // Italian tables write stress marks texts don't (`dicévo`): a row labels
   // its unmarked spelling too, and `pàrlo` beside `parlo` is one spelling
   // of its cell, not two.
   const unmarked = (key: string) =>
     rules.unmarkedStressForms ? withoutInnerStress(key) : key;
-  /** A cell (its tags) -> the forms spelling it. */
+  const lemmaKey = lookupKey(lemma);
+  const spelled = rows.map((row) => {
+    const marked = lookupKey(row.form);
+    return {
+      tags: row.tags ?? [],
+      cell: [...(row.tags ?? [])].sort().join(" "),
+      keys: [...new Set([marked, unmarked(marked)])],
+    };
+  });
+  return sets.flatMap((set) => setReadings(set, spelled, lemmaKey, forms));
+};
+
+/** A table row: its tags, its cell (the tags as one), and what it spells. */
+type SpelledRow = {
+  readonly tags: ReadonlyArray<string>;
+  readonly cell: string;
+  readonly keys: ReadonlyArray<string>;
+};
+
+/** One `formGrammar.tagged` set's readings (`taggedReadings`). */
+const setReadings = (
+  set: FormGrammar["tagged"][number],
+  all: ReadonlyArray<SpelledRow>,
+  lemmaKey: string,
+  forms: ReadonlySet<string>,
+): ReadonlyArray<FormReading> => {
+  // As in `tags`, one may name several tags, all of which the row has.
+  const has = (row: SpelledRow, keys: ReadonlyArray<string>) =>
+    keys.some((key) => key.split(" ").every((tag) => row.tags.includes(tag)));
+  const rows = all.filter((row) => !has(row, set.skip));
+  // A key may name several tags (`imperfect indicative`): a row with all of
+  // them gets its label, the key with the most tags winning.
+  const keys = Object.entries(set.tags)
+    .map(([key, label]) => ({ tags: key.split(" "), label }))
+    .sort((a, b) => b.tags.length - a.tags.length);
+  const labelOf = (row: SpelledRow) =>
+    keys.find(({ tags }) => tags.every((tag) => row.tags.includes(tag)))?.label;
+  /** A cell -> the forms spelling it. */
   const spellings = new Map<string, Set<string>>();
   for (const row of rows) {
-    const cell = cellOf(row);
     spellings.set(
-      cell,
-      (spellings.get(cell) ?? new Set()).add(unmarked(lookupKey(row.form))),
+      row.cell,
+      (spellings.get(row.cell) ?? new Set()).add(row.keys.at(-1)!),
     );
   }
-  /** form -> its rows' labels, or null where a row spelling it has none. */
-  const labels = new Map<string, Array<string> | null>();
+  /** The forms a row without a `rather` tag spells. */
+  const settled = new Set(
+    rows.flatMap((row) => (has(row, set.rather) ? [] : row.keys)),
+  );
+  /** form -> its rows' labels, `all` unless a row spelling it has none. */
+  const labels = new Map<string, { list: Array<string>; all: boolean }>();
   for (const row of rows) {
     const label = labelOf(row);
-    const marked = lookupKey(row.form);
-    for (const key of new Set([marked, unmarked(marked)])) {
+    for (const key of row.keys) {
       if (key === lemmaKey || !forms.has(key)) continue;
-      const known = labels.get(key);
+      if (settled.has(key) && has(row, set.rather)) continue;
+      const known = labels.get(key) ?? { list: [], all: true };
+      labels.set(key, known);
       if (label === undefined) {
-        if (spellings.get(cellOf(row))!.size === 1) labels.set(key, null);
-      } else if (known === undefined) labels.set(key, [label]);
-      else if (known !== null && !known.includes(label)) known.push(label);
+        if (spellings.get(row.cell)!.size === 1) known.all = false;
+      } else if (!known.list.includes(label)) known.list.push(label);
     }
   }
-  return [...labels].flatMap(([form, list]) =>
-    list === null
-      ? []
-      : list.map((label) => ({
-          form,
-          reading: formatReading({ label, tags: [] }),
-        })),
-  );
+  const order = [...new Set(Object.values(set.tags))];
+  return [...labels].flatMap(([form, { list, all }]) => {
+    if (list.length === 0 || (!all && set.partly === undefined)) return [];
+    const shown = set.joined
+      ? [order.filter((label) => list.includes(label)).join("/")]
+      : list;
+    const before = all ? "" : set.partly;
+    return shown.map((label) => ({
+      form,
+      reading: formatReading({ label: before + label, tags: [] }),
+    }));
+  });
 };

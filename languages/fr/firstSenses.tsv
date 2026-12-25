@@ -1,0 +1,506 @@
+# The sense a word opens on where Wiktionary's first one, often the oldest or
+# the rarest, isn't what a reader of French meets. One line per word: word <TAB>
+# part of speech <TAB> how the sense starts on Wiktionary. The others keep
+# their order after it. From the 4000 commonest words with several senses
+# (2026-12-23). A word with a `+` line in grammar.tsv has no line here.
+# See apps/importer/src/firstSenses.ts.
+abbé	NOUN	a low-ranking member of the Roman Catholic
+abruti	ADJ	moronic, idiotic
+abuser	VERB	to abuse (use improperly)
+accord	NOUN	agreement
+acolyte	NOUN	henchman, sidekick; partner in crime
+acquis	NOUN	knowledge, (can be built on) level of attainment
+activer	VERB	to activate (to put a device, mechanism or
+actualité	NOUN	news, current affairs
+affecter	VERB	to affect, influence
+affreux	ADJ	terrible, rubbish, awful
+aise	NOUN	ease, facility, absence of effort
+aléatoire	ADJ	random, aleatory
+amant	NOUN	lover (participant in an extramarital or
+amoureux	ADJ	in love
+animé	ADJ	lively
+antenne	NOUN	antenna (equipment to pick up an electrical
+applique	NOUN	wall light, sconce
+appât	NOUN	bait
+ardeur	NOUN	ardour, fervour, passion
+armurerie	NOUN	gunshop
+arrière	ADV	rear, behind, hinter-
+arrêté	NOUN	order (ruling by an official imposing certain
+aspirer	VERB	to inhale, to breathe in or out
+assommer	VERB	to stun, knock out, poleaxe, sandbag
+assuré	ADJ	assured
+atout	NOUN	advantage, asset
+atteindre	VERB	to reach
+attraper	VERB	to catch (e.g. a ball)
+aurore	NOUN	dawn
+autographe	NOUN	autograph
+aveu	NOUN	confession
+avouer	VERB	to confess
+bac	NOUN	high school exit exam in France; A level, matura
+back	VERB	to back, to support (a political candidate,
+baguette	NOUN	baguette, French stick
+baise	NOUN	fuck, fucking (sexual intercourse)
+balle	NOUN	ball
+banal	ADJ	banal, trite, commonplace
+baratin	NOUN	bullshit
+batteur	NOUN	drummer, percussionist
+bidon	ADJ	phoney, sham
+bilan	NOUN	appraisal, assessment
+billet	NOUN	ticket
+bizut	NOUN	freshman
+blague	NOUN	joke
+boisson	NOUN	drink (consumable liquid)
+bonheur	NOUN	happiness
+bonus	NOUN	bonus
+bordel	NOUN	bloody mess (UK), goddamn mess (US)
+borné	ADJ	narrow-minded
+boucherie	NOUN	butchershop
+bouffe	NOUN	grub (food)
+bouffon	NOUN	buffoon, fool (someone foolish)
+boulevard	NOUN	boulevard, avenue
+bouquin	NOUN	any book
+bouée	NOUN	rubber ring
+box	NOUN	Electronic equipment used for internet access
+brancard	NOUN	stretcher
+break	NOUN	estate car, station wagon
+briquet	NOUN	cigarette lighter, lighter
+brochure	NOUN	brochure, booklet, pamphlet
+bronzage	NOUN	suntan; tan
+brute	NOUN	bully (one who imposes his will on others
+béguin	NOUN	crush, fancy (a short-lived and unrequited
+béquille	NOUN	crutch (device to assist in motion as a cane)
+cabaret	NOUN	cabaret (restaurant or nightclub with live
+cafard	NOUN	cockroach
+cagoule	NOUN	balaclava
+cake	NOUN	quick bread (a smallish loaf-shaped baked
+calcul	NOUN	calculation, computation, reckoning
+capteur	NOUN	sensor
+caravane	NOUN	travel trailer (furnished vehicle towed behind
+carrière	NOUN	career
+carrément	ADV	really, completely
+cartouche	NOUN	cartridge, round
+casse	NOUN	breakage (act of breaking)
+cassette	NOUN	cassette tape
+caution	NOUN	deposit
+cavale	NOUN	escape
+cavalier	ADJ	cavalier, nonchalant (lacking the proper
+caïd	NOUN	big shot, big man; boss
+cendrier	NOUN	ashtray
+centime	NOUN	cent (one-hundredth of a euro), eurocent
+cependant	ADV	however, nevertheless, yet, notwithstanding
+cerf-volant	NOUN	kite (toy)
+certes	ADV	admittedly, granted, fair enough
+chaleureux	ADJ	warm.
+chandelle	NOUN	any candle
+changer	VERB	to change
+chargeur	NOUN	charger
+chariot	NOUN	shopping cart
+charlatan	NOUN	a charlatan (trickster)
+chauffeur	NOUN	driver
+chimique	ADJ	chemical (obtained by means of chemistry;
+choper	VERB	to arrest, catch
+choquer	VERB	to shock (surprise, startle)
+chum	NOUN	a friend, usually male; a chum
+chômage	NOUN	unemployment
+circulation	NOUN	traffic
+clarté	NOUN	clarity
+client	NOUN	customer (one who purchases or receives a
+clope	NOUN	a cigarette
+coiffure	NOUN	hairstyle
+coin	NOUN	corner
+coke	NOUN	coke (cocaine)
+collant	NOUN	tights (UK), pantyhose (US)
+collège	NOUN	junior high school
+comble	NOUN	overabundance; overload
+commerçant	NOUN	shopkeeper, storekeeper
+commissariat	NOUN	police station
+commission	NOUN	errand, especially to buy usual supplies
+communisme	NOUN	communism
+complice	ADJ	complicit
+con	NOUN	arsehole, asshole, fucktard, cunt, retard
+consacré	ADJ	devoted to, dedicated to
+conscient	ADJ	aware of something's implications or consequences
+considérer	VERB	to consider (to think about)
+console	NOUN	video game console, electronic gadget serving
+contravention	NOUN	traffic ticket, traffic fine
+contretemps	NOUN	a contretemps, a hitch, a hold-up, a setback
+convoquer	VERB	to summon, call (call up), invite
+coopératif	ADJ	cooperative
+copie	NOUN	copy
+corporel	ADJ	body; corporal; bodily
+corvée	NOUN	drudgery; chore
+costume	NOUN	a suit worn by a man
+cote	NOUN	ratings
+couché	ADJ	lying
+coulisse	NOUN	side of a stage, dressing room
+coursier	NOUN	courier, messenger
+courtois	ADJ	courteous, polite
+crash	NOUN	crash
+croiser	VERB	to meet unexpectedly, to run into, to bump into
+croissant	NOUN	croissant
+cru	NOUN	vineyard; vintage
+crucial	ADJ	crucial, critical, vital
+crèche	NOUN	crèche (day nursery)
+crétin	NOUN	cretin (moron; idiot etc.)
+crête	NOUN	ridge, crest, top, peak
+culot	NOUN	cheek, nerve (effrontery)
+derby	NOUN	derby (local derby)
+digital	ADJ	digital (not analog)
+discuter	VERB	to discuss
+disparu	NOUN	dead
+dispositif	NOUN	device, machine, system
+domino	NOUN	dominoes
+donne	NOUN	predicament; situation which one is dealt
+dose	NOUN	dose
+dossier	NOUN	folder
+doyen	NOUN	doyen (senior member)
+draguer	VERB	to chat up (to talk to flirtatiously), to
+droite	NOUN	right, right-hand side
+drôlement	ADV	loads, tons ("very much so")
+dynamique	ADJ	dynamic, energetic
+débattre	VERB	to discuss, debate
+décent	ADJ	decent (fair, good enough)
+défaillance	NOUN	weakness; failure
+défoncer	VERB	to smash in, smash up, break, break open
+délire	NOUN	crazy stuff, absurdity, nonsense
+déluge	NOUN	deluge (large amount of precipitation)
+démarche	NOUN	step, procedure, move, intervention
+dément	ADJ	Which is beyond reason, unbelievable
+déménager	VERB	to move house
+dépression	NOUN	depression (state of mind producing serious,
+député	NOUN	Member of Parliament
+désolé	ADJ	sorry; apologetic
+détacher	VERB	to detach, unbind or untie
+détenir	VERB	to possess, to have, to hold
+effectuer	VERB	to carry out (an experiment)
+embouteillage	NOUN	traffic jam, gridlock, bottleneck
+emmener	VERB	to take (someone) along somewhere, to take
+emprise	NOUN	domination, control, influence
+enchaîner	VERB	to put together (in a sequence), to concatenate
+enculer	VERB	to fuck, to con (defraud)
+enlèvement	NOUN	abduction, kidnapping
+enthousiaste	ADJ	enthusiastic, expressing enthusiasm
+enthousiaste	NOUN	One who is enthusiastic or fanatical; often
+entourage	NOUN	group of acquaintances
+erreur	NOUN	mistake (an action taken in such condition
+escalier	NOUN	staircase
+esprit	NOUN	mind (in the wide sense)
+essence	NOUN	petrol, gasoline
+excentrique	ADJ	eccentric (characterized by unusual behaviour),
+excité	ADJ	excited
+expertise	NOUN	expertness, expertise, expert knowledge (great
+exposition	NOUN	exhibition
+expédition	NOUN	expedition, excursion
+faction	NOUN	a faction; specifically one which causes trouble
+faisceau	NOUN	beam, ray
+fatal	ADJ	fatal (causing death)
+ferme	NOUN	farm
+ficher	VERB	to do, to be up to
+fichu	NOUN	scarf, headscarf
+filature	NOUN	watch, surveillance
+filer	VERB	to leave, to get going, to scram, to slip
+filet	NOUN	fillet, filet (of meat)
+fixe	NOUN	fixed line telephone (as opposed to mobile
+flocon	NOUN	a snowflake, a small mass of falling snow
+flot	NOUN	stream, flood (large amount)
+fléau	NOUN	a scourge; a curse, a calamity or a plague
+foireux	ADJ	ineffective, half-baked
+forfait	NOUN	flat rate, fixed rate
+forme	NOUN	shape (physical appearance)
+formellement	ADV	strictly, absolutely
+formidable	ADJ	fantastic, tremendous
+fourgon	NOUN	van
+foutre	VERB	to put on/in (quickly), to shove, to stick,
+foyer	NOUN	home, domicile
+franc	ADJ	frank; honest
+froc	NOUN	pants; trousers
+frérot	NOUN	bro
+furie	NOUN	fury, anger, rage
+fête	NOUN	party
+galère	NOUN	a terrible task, drudge, ordeal, problem
+gamin	NOUN	kid
+garer	VERB	to park (a vehicle)
+gaufre	NOUN	waffle (flat pastry)
+glacière	NOUN	ice chest, coolbox
+glauque	ADJ	sinister, ominous, worrying
+glaçon	NOUN	ice cube, block of ice
+glisse	NOUN	glide
+global	ADJ	as a whole, on the whole; total
+gomme	NOUN	rubber; natural rubber; synthetic rubber;
+gouffre	NOUN	chasm
+goûter	NOUN	meal similar to breakfast taken around 4 P.M
+gratter	VERB	to scratch
+greffe	NOUN	organ transplant, autoplasty
+grenade	NOUN	grenade
+grenier	NOUN	attic, garret (space, often unfinished and
+grogne	NOUN	the act of complaining or being restless,
+grossier	ADJ	rude, uncouth
+grève	NOUN	strike (cessation of work)
+gueule	NOUN	mouth
+guichet	NOUN	ticket office, box office, ticket booth
+gymnase	NOUN	gymnasium (sports hall)
+gâchette	NOUN	trigger, sear (of a weapon)
+gâchis	NOUN	mess, shambles
+génial	ADJ	great, fantastic, awesome
+générique	ADJ	generic, genericized
+gênant	ADJ	embarrassing
+haricot	NOUN	A bean; a green bean (also known as a string
+huissier	NOUN	ellipsis of huissier de justice, an officer
+humeur	NOUN	mental state, either temperamental or as
+hélice	NOUN	propeller
+hôtel	NOUN	hotel (modern sense)
+idole	NOUN	idol (cultural icon, or especially popular
+ignoble	ADJ	disgusting, repulsive, horrible
+immobilier	ADJ	Pertaining to real estate
+immonde	ADJ	vile; disgusting
+impliquer	VERB	to involve
+indiquer	VERB	to show, indicate
+industrie	NOUN	an industry, productive enterprise(s)
+infernal	ADJ	infernal, hellish, awful, terrible
+infiltration	NOUN	infiltration
+infime	ADJ	tiny, minuscule
+infini	NOUN	infinity
+infiniment	ADV	infinitely, extremely
+informatique	NOUN	ICT (information and communications technology)
+infraction	NOUN	infringement, infraction
+infâme	ADJ	disgusting, repugnant
+inscrire	VERB	to inscribe, sign up (to a publication, annual
+insensible	ADJ	impervious
+insinuer	VERB	insinuate; hint
+inspiration	NOUN	inspiration (something which brings about
+instrument	NOUN	ellipsis of instrument de musique (“musical
+interpréter	VERB	to interpret
+irresponsable	ADJ	irresponsible, failing to uphold one's responsibilities
+judas	NOUN	spyhole, peephole, Judas-hole
+juridique	ADJ	law; legal
+lame	NOUN	blade
+larbin	NOUN	dogsbody, flunkey, hireling
+larguer	VERB	to ditch, dump (break up with)
+largué	ADJ	Unable to follow someone's reasoning
+laser	NOUN	laser
+laverie	NOUN	laundromat, launderette, washeteria
+libération	NOUN	liberation
+limiter	VERB	to limit (to state a limit for)
+limousine	NOUN	limousine, luxury car
+lingerie	NOUN	lingerie (clothing)
+lot	NOUN	batch (of goods for sale)
+louche	ADJ	shady; dubious; seedy; shifty
+louche	NOUN	ladle
+lunette	NOUN	eyeglasses, spectacles
+lustre	NOUN	gloss, shine, lustre
+légal	ADJ	legal, lawful, licit: in accordance with the law
+légiste	NOUN	coroner
+mac	NOUN	clipping of Macintosh: Macintosh
+maillot	NOUN	leotard (of a dancer); shirt, jersey (of
+mairie	NOUN	town hall
+major	NOUN	major (field officer rank)
+mal	NOUN	pain
+malin	ADJ	smart and quick-thinking, and often tricksterish;
+maniaque	ADJ	fastidious, fussy, house-proud
+maniaque	NOUN	person obsessed with something, fanatic about
+manie	NOUN	habit; idiosyncrasy
+manège	NOUN	merry-go-round, carousel
+mare	NOUN	pool
+marque	NOUN	brand (of a company)
+marron	NOUN	chestnut
+maréchal	NOUN	Military rank, usually ranking above general
+masse	NOUN	large amount or quantity of something; mass
+mater	VERB	to ogle, to check out, to watch (e.g. an
+mauviette	NOUN	wimp, candy-ass
+maîtresse	NOUN	female teacher (in a primary school)
+maîtriser	VERB	to master, to be able to, to know how to
+menu	NOUN	menu; a set meal on a menu
+merci	NOUN	thanks, an expression of gratitude, the word
+merde	NOUN	shit (something undesirable or unwanted)
+mesquin	ADJ	small-minded, petty
+metteur	NOUN	director
+micro-onde	NOUN	microwave oven
+mieux	ADV	comparative degree of bien; better
+militaire	NOUN	a soldier
+mobile	NOUN	mobile phone; ellipsis of téléphone mobile
+moite	ADJ	sticky, sweaty (skin, hands etc.)
+moquette	NOUN	fitted carpet
+mortel	ADJ	deadly
+morveux	ADJ	snot-nosed, snotty
+motard	NOUN	motorcyclist
+moyen	ADJ	average
+mutation	NOUN	mutation
+méchant	ADJ	mean, unkind
+médium	NOUN	medium (a person who contacts the dead)
+navette	NOUN	shuttle (land vehicle)
+navigateur	NOUN	browser
+navré	ADJ	deeply or very sorry; distressed
+nerveux	ADJ	nervous, anxious
+noir	NOUN	dark; darkness
+nommer	VERB	to name, to call
+normalement	ADV	normally
+numérique	ADJ	digital
+objectif	ADJ	objective; impartial
+office	NOUN	administrative bureau, department
+opportunité	NOUN	a favourable occasion, an opportunity
+opératoire	ADJ	surgical
+ordonner	VERB	to prescribe, to order (give an order)
+oriental	ADJ	the Orient; Asiatic
+osseux	ADJ	bony
+panne	NOUN	breakdown (state of no longer functioning)
+pareil	ADJ	like, alike, same
+parer	VERB	to fend off
+parier	VERB	to bet (make a guess about the outcome of
+partant	ADJ	down, up for, game, keen, available
+partition	NOUN	a score, often comprising all parts
+passion	NOUN	passion, enthusiasm
+pastèque	NOUN	watermelon (fruit)
+patate	NOUN	potato
+pathétique	ADJ	pathetic, contemptible
+patin	NOUN	skate; blade; runner
+patrimoine	NOUN	heritage
+pavillon	NOUN	house, villa, lodge
+paysage	NOUN	landscape
+peignoir	NOUN	bathrobe, dressing gown
+peloton	NOUN	pack, bunch (of cyclists etc.)
+pendule	NOUN	pendulum clock
+pic	NOUN	peak, summit
+pingouin	NOUN	penguin
+pionnier	NOUN	pioneer, one who goes before, as into the
+pire	ADJ	comparative degree of mauvais: worse
+plante	NOUN	plant
+plat	NOUN	dish or course (e.g. served in a restaurant)
+plein	ADV	a lot, lots of, many
+plongeur	NOUN	diver (one who practices the sport of diving)
+pochette	NOUN	clutch bag
+polo	NOUN	polo shirt
+porcelaine	NOUN	porcelain, the translucent ceramic of fine
+portail	NOUN	gate
+portière	NOUN	car door
+pose	NOUN	pose (posture, way of presenting oneself)
+potin	NOUN	gossip, tittle-tattle; item of gossip
+poulette	NOUN	synonym of poule (“girl, chick”)
+pratiquement	ADV	practically, almost
+procureur	NOUN	attorney, prosecutor
+profession	NOUN	profession, occupation, trade, craft, activity
+promouvoir	VERB	to promote (encourage)
+propos	NOUN	remark
+protestation	NOUN	protest, objection
+précipiter	VERB	to rush (hasten, do something too fast)
+préservatif	NOUN	condom
+punaise	NOUN	tack, thumbtack, drawing pin
+puéril	ADJ	puerile, childish, immature
+pâte	NOUN	pastry, dough, batter
+pétasse	NOUN	bitch, cunt (objectionable woman)
+pétrin	NOUN	a pickle, mess, scrape, the soup
+question	NOUN	question (sentence, phrase or word which
+raccrocher	VERB	to hang up (end a phone call)
+ragot	NOUN	gossip (idle talk)
+ranger	VERB	to put away, to put aside, to stack away,
+rapport	NOUN	relationship
+rapprocher	VERB	to bring (something or someone) closer to
+ravisseur	NOUN	kidnapper, abductor
+rejeter	VERB	to reject (an appeal, a lover etc.); to refute
+remarquer	VERB	to notice
+remporter	VERB	to win (election, championship etc.), to
+rendez-vous	NOUN	appointment
+rentrée	NOUN	the return to school or work after a vacation
+repérer	VERB	to spot, to detect, to pick out
+repéré	ADJ	spotted
+retrait	NOUN	withdrawal
+revendication	NOUN	an instance of such a demand or claim
+revenu	NOUN	income
+rogne	NOUN	anger
+routier	NOUN	trucker, truck driver
+roux	ADJ	red, ginger (refers to hair of a reddish-brown
+ruban	NOUN	ribbon
+rudement	ADV	insanely, terribly (expressing great intensity)
+rush	NOUN	rush (hurried state)
+récit	NOUN	account, narrative, tale
+réflexion	NOUN	thought, thinking
+réfléchi	ADJ	thoughtful
+réfléchir	VERB	to ponder, to reflect
+réveil	NOUN	alarm clock
+révolution	NOUN	revolution (political event)
+rééducation	NOUN	rehabilitation
+s'accrocher	VERB	to cling onto, hold on to
+s'occuper	VERB	to take care of, to tend to, to deal with
+salle	NOUN	room (in a house)
+salope	ADJ	mean, unkind
+salope	NOUN	bitch (mean woman)
+saloperie	NOUN	trash
+sas	NOUN	airlock; security door
+sauterelle	NOUN	grasshopper, locust
+se lever	VERB	to get up (out of bed)
+secteur	NOUN	area, vicinity
+senior	NOUN	elderly person
+serre	NOUN	a greenhouse, hothouse
+site	NOUN	website
+société	NOUN	society
+soja	NOUN	soy (plant)
+sou	NOUN	money; cash
+spontané	ADJ	spontaneous, natural, unforced
+stade	NOUN	stadium (sports arena)
+stopper	VERB	to stop
+sucrerie	NOUN	confection, sweet, bonbon, candy
+suite	NOUN	next step, next steps, that which follows,
+suivi	NOUN	follow-up
+superficiel	ADJ	superficial, shallow (lacking substance)
+suspense	NOUN	suspense (emotion; feeling)
+séminaire	NOUN	seminar
+tabac	NOUN	tobacco (leaves of certain varieties of the
+tablette	NOUN	tablet
+taille	NOUN	size
+talent	NOUN	a talent, a gift, a knack
+tarder	VERB	to be slow to do something (tarder à faire
+tenace	ADJ	tenacious, persistent
+terriblement	ADV	much; a lot
+terrien	ADJ	Earth
+test	NOUN	a test, a tryout, a review
+timbre	NOUN	stamp, postage stamp
+timing	NOUN	timing
+tirage	NOUN	draw (selection by chance, e.g. for deciding
+tireur	NOUN	shooter
+titulaire	NOUN	a holder (of an account, a name, a title, etc.)
+tonne	NOUN	tonne, metric ton
+topo	NOUN	rundown, short report, rough outline
+tourment	NOUN	torment; discomfort; pain
+tournure	NOUN	turn, change in circumstance or temperament
+trac	NOUN	stage fright, nervousness
+trafic	NOUN	traffic (people, vehicles)
+trafiquer	VERB	to tamper with
+trahison	NOUN	betrayal
+traité	NOUN	treaty (between states); an agreement (between
+trame	NOUN	intrigue, plot
+transaction	NOUN	transaction
+transe	NOUN	entrancement, mesmerization
+triche	NOUN	cheating
+trompe	NOUN	trunk of an elephant
+tronche	NOUN	mug; face
+truand	NOUN	crook; gangster
+truc	NOUN	thingamajig, thingy, thing
+tuteur	NOUN	tutor
+uniquement	ADV	only; exclusively; solely
+vainqueur	NOUN	victor, winner
+valet	NOUN	a male servant, a footman
+vanille	NOUN	vanilla (flavouring)
+vanité	NOUN	vanity (excessive pride)
+vase	NOUN	vase
+verset	NOUN	verse (of religious text)
+viable	ADJ	viable, feasible
+vide	NOUN	emptiness
+vif	ADJ	lively, brisk
+vil	ADJ	vile (morally low)
+visiblement	ADV	apparently
+voiture	NOUN	car (motorized vehicle)
+voyant	ADJ	showy, gaudy, conspicuous
+voyou	NOUN	thug, yob, hooligan
+vœu	NOUN	wish
+zen	ADJ	extremely relaxed and collected
+également	ADV	too; also
+égout	NOUN	sewer
+égratignure	NOUN	a scratch, a graze
+éloigner	VERB	to distance, to draw or pull away from
+élève	NOUN	schoolchild, pupil, student
+élémentaire	ADJ	elementary
+émission	NOUN	programme, show
+éponge	NOUN	sponge (tool for washing)
+époque	NOUN	time (time period)
+éprouver	VERB	to feel, experience
+épuiser	VERB	to exhaust, to wear out
+établir	VERB	to establish, to set up (a business, government,

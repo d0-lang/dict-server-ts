@@ -1,6 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
 import { lookupWord } from "../../lookup.ts";
-import { languageOf, lemmas } from "../../testing/dictionary.ts";
+import { dictionary, languageOf, lemmas } from "../../testing/dictionary.ts";
 import { spanish } from "../../testing/spanish.ts";
 
 describe("Spanish phrases ending in a contracted word", () => {
@@ -20,6 +20,42 @@ describe("Spanish phrases ending in a contracted word", () => {
       lemmas(spanish, "es_en", "torno", "Se formó en torno el gobierno."),
       ["torno"],
     );
+  });
+});
+
+describe("a phrase that is a sentence of its own", () => {
+  const db = dictionary([
+    ["ya está", "X", [], ["that's it"]],
+    ["ya", "ADV", [], ["already"]],
+    ["estar", "VERB", ["está"], ["to be"]],
+    ["en", "ADP", [], ["in"]],
+    ["casa", "NOUN", [], ["house"]],
+  ]);
+
+  it("shows where the clause ends after it", () => {
+    for (const context of ["Ya está.", "Pues ya está, vámonos."]) {
+      assert.strictEqual(lemmas(db, "es_en", "está", context)[0], "ya está");
+    }
+    assert.notInclude(
+      lemmas(db, "es_en", "está", "Ya está en casa."),
+      "ya está",
+    );
+  });
+});
+
+describe("an entry whose words nearly always mean just themselves", () => {
+  const db = dictionary([
+    ["a la", "ADP", [], ["in the style of"]],
+    ["a", "ADP", [], ["to"]],
+    ["el", "DET", ["la"], ["the"]],
+    ["oficina", "NOUN", [], ["office"]],
+  ]);
+
+  it("answers only when it is looked up itself", () => {
+    assert.deepStrictEqual(lemmas(db, "es_en", "a", "Voy a la oficina."), [
+      "a",
+    ]);
+    assert.strictEqual(lemmas(db, "es_en", "a la")[0], "a la");
   });
 });
 
@@ -72,6 +108,11 @@ describe("reflexive verbs", () => {
       "no sé",
     );
     assert.strictEqual(lemmas(spanish, "es_en", "no", "No sé.")[0], "no sé");
+    // `se` is a word of its own
+    assert.notInclude(
+      lemmas(spanish, "es_en", "no", "El perro no se levanta."),
+      "no sé",
+    );
   });
 
   it("keeps the pronoun of a verb that doesn't let it climb", () => {

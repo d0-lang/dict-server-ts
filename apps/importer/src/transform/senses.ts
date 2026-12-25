@@ -1,4 +1,6 @@
+import { formatReading } from "@dict/core/formGrammar";
 import { lookupKey } from "@dict/core/lookupKey";
+import { taggedReadings } from "./formGrammar.ts";
 import type { LanguageRules } from "./languages.ts";
 import {
   grammarPointerTarget,
@@ -13,11 +15,14 @@ import {
   skipSense,
   type SkippedSenseReason,
 } from "./rules.ts";
-import type { WiktextractSense } from "../source/wiktextract.ts";
+import type {
+  WiktextractForm,
+  WiktextractSense,
+} from "../source/wiktextract.ts";
 import type { SenseExample } from "@dict/core/schema";
 import type { ImportSense } from "./types.ts";
 import { isHistorical, isLaterVariety } from "./languages.ts";
-import { isKeptWhenAlone, seeTargets } from "./rules.ts";
+import { isHeadingGloss, isKeptWhenAlone, seeTargets } from "./rules.ts";
 import {
   hasReflexiveParticle,
   parentParticles,
@@ -80,7 +85,7 @@ const pointerParentTargets = (
     return target === undefined ? [] : [target];
   });
 
-/** A sense's gloss path without placeholders or grammar parents, parents tidied. */
+/** A sense's gloss path without placeholders, headings or grammar parents, parents tidied. */
 const glossPath = (
   rules: LanguageRules,
   sense: WiktextractSense,
@@ -91,7 +96,8 @@ const glossPath = (
     if (text === "" || isPlaceholderGloss(text)) return [];
     if (i === glosses.length - 1) return [text];
     const parent = stripParentColon(text);
-    return grammarPointerTarget(rules, parent, sense.links ?? []) === undefined
+    return !isHeadingGloss(parent) &&
+      grammarPointerTarget(rules, parent, sense.links ?? []) === undefined
       ? [parent]
       : [];
   });
@@ -183,26 +189,43 @@ const MAX_EXAMPLES = 3;
 /** The longest example a sense shows, as the protocol allows. */
 const MAX_EXAMPLE_LENGTH = 300;
 
+/** The longest translated example a sense shows: one line or two of a popover. */
+const MAX_TRANSLATED_LENGTH = 100;
+
 /**
  * A sense's examples, where the pair keeps them (`Pair.examples`): sentences
  * written to show the word in use, not quotations from books, which are other
- * people's text and long.
+ * people's text and long. In a pair with another target language, the first
+ * short one with a translation: a learner can't read one without.
  */
 const senseExamples = (
   rules: LanguageRules,
   sense: WiktextractSense,
-): ReadonlyArray<SenseExample> =>
-  rules.examples
-    ? (sense.examples ?? []).flatMap((example) =>
-        example.text === undefined ||
-        example.text.trim() === "" ||
-        example.text.length > MAX_EXAMPLE_LENGTH ||
-        example.type === "quotation" ||
-        example.ref !== undefined
-          ? []
-          : [{ text: example.text.trim() }],
-      )
-    : [];
+): ReadonlyArray<SenseExample> => {
+  if (!rules.examples) return [];
+  const own = (sense.examples ?? []).flatMap((example): Array<SenseExample> => {
+    const text = example.text?.trim() ?? "";
+    const translation = example.translation?.trim() ?? "";
+    return text === "" ||
+      example.type === "quotation" ||
+      example.ref !== undefined
+      ? []
+      : [{ text, ...(translation === "" ? {} : { translation }) }];
+  });
+  if (rules.target === rules.code) {
+    return own
+      .filter(({ text }) => text.length <= MAX_EXAMPLE_LENGTH)
+      .map(({ text }) => ({ text }));
+  }
+  return own
+    .filter(
+      ({ text, translation }) =>
+        translation !== undefined &&
+        text.length <= MAX_TRANSLATED_LENGTH &&
+        translation.length <= MAX_EXAMPLE_LENGTH,
+    )
+    .slice(0, 1);
+};
 
 /**
  * What remains of a skipped sense: its parents, down to the first one labelled
@@ -237,6 +260,8 @@ type SenseOutcome =
       readonly marked?: true;
       /** See `FormOfLink.gloss`. */
       readonly gloss?: string;
+      /** See `FormOfLink.reading`. */
+      readonly reading?: string;
     }
   | {
       readonly kind: "derived";
@@ -270,6 +295,28 @@ const pointerTarget = (
 
 /** "short for X: its meaning": a pointer that says what the word means too. */
 const SHORT_FOR_MEANING = /^short(?: form)? (?:for|of)\s+[^:]+:\s+\S/i;
+
+/**
+ * The word a gloss of `import.formGlosses` names, if it names one, and what
+ * the form is. Undefined when no rule fits.
+ */
+const formGloss = (
+  rules: LanguageRules,
+  gloss: string,
+): { readonly target?: string; readonly reading?: string } | undefined => {
+  for (const rule of rules.formGlosses ?? []) {
+    const match = new RegExp(`^(?:${rule.gloss})$`, "u").exec(gloss);
+    if (match === null) continue;
+    const target = match[1];
+    return {
+      ...(target === undefined ? {} : { target }),
+      ...(rule.label === undefined
+        ? {}
+        : { reading: formatReading({ label: rule.label, tags: [] }) }),
+    };
+  }
+  return undefined;
+};
 
 const classifySense = (
   rules: LanguageRules,
@@ -307,9 +354,13 @@ const classifySense = (
           : [],
       };
     }
+    const made = gloss === undefined ? undefined : formGloss(rules, gloss);
+    // A rule that names the word is surer than the tag (`ho`, of "avere and").
+    const words = made?.target === undefined ? links : [{ word: made.target }];
     return {
       kind: "link",
-      targets: links.map((l) => ({
+      ...(made?.reading === undefined ? {} : { reading: made.reading }),
+      targets: words.map((l) => ({
         key: lookupKey(l.word),
         written: l.word.normalize("NFC").trim(),
       })),
@@ -324,6 +375,19 @@ const classifySense = (
   if (gloss === undefined) return { kind: "skip", reason: "no-gloss" };
   if (glossPath(rules, sense).length === 0) {
     return { kind: "skip", reason: "placeholder" };
+  }
+  const made = formGloss(rules, gloss);
+  if (made?.target !== undefined) {
+    return {
+      kind: "link",
+      targets: [
+        {
+          key: lookupKey(made.target),
+          written: made.target.normalize("NFC").trim(),
+        },
+      ],
+      ...(made.reading !== undefined ? { reading: made.reading } : {}),
+    };
   }
   const target = pointerTarget(rules, sense);
   if (target !== undefined) {
@@ -404,6 +468,8 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
     { senses: SenseGroups; derived: Array<DerivedSense> }
   >();
 
+  /** The senses that link the page to each word it is a form of, by their tags. */
+  const formTags = new Map<string, Array<WiktextractForm>>();
   const isVerb = line.pos === "VERB";
   const pageParticles =
     rules.reflexive === undefined
@@ -466,6 +532,14 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
       case "link":
         for (const { key: target, written } of outcome.targets) {
           if (target !== "" && target !== lemmaKey) {
+            if (outcome.pointer !== true) {
+              const row = {
+                form: lemma,
+                tags: sense.tags ?? [],
+                source: "form-of",
+              };
+              formTags.set(target, [...(formTags.get(target) ?? []), row]);
+            }
             formOf.push({
               form: lemmaKey,
               lemma: target,
@@ -474,6 +548,9 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
               ...(outcome.pointer ? { pointer: true as const } : {}),
               ...(outcome.marked ? { marked: true as const } : {}),
               ...(outcome.gloss !== undefined ? { gloss: outcome.gloss } : {}),
+              ...(outcome.reading !== undefined
+                ? { reading: outcome.reading }
+                : {}),
             });
           }
         }
@@ -521,7 +598,20 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
     parentGlosses,
     derived,
     reflexive,
-    formOf,
+    formOf: formOf.map((link) => {
+      if (link.reading !== undefined || link.pointer) return link;
+      const reading = taggedReadings(
+        rules,
+        link.lemma,
+        raw.pos,
+        formTags.get(link.lemma) ?? [],
+        new Set([lemmaKey]),
+        () => true,
+      )
+        .map((one) => one.reading)
+        .join(", ");
+      return reading === "" ? link : { ...link, reading };
+    }),
     skippedSenses,
   };
 };

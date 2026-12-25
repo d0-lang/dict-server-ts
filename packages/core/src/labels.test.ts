@@ -13,6 +13,7 @@ import { FEATURE_LABELS } from "./features.ts";
 import {
   explainFormLabel,
   explainLabel,
+  joinedLabels,
   languageLabelsFile,
   readLabels,
 } from "./labels.ts";
@@ -63,7 +64,11 @@ describe("label explanations", () => {
           ...Object.values(language.formGrammar?.numbers ?? {}),
           // And its labels with no case (`plural`).
           ...(language.formGrammar?.tagged ?? []).flatMap((set) =>
-            Object.values(set.tags),
+            Object.values(set.tags).flatMap((label) =>
+              set.joined
+                ? label.split("/")
+                : [label, `${set.partly ?? ""}${label}`],
+            ),
           ),
         ].map((part) => `form:${part}`),
       );
@@ -181,5 +186,21 @@ describe("label explanations", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("names and explains a joined label by its parts", () => {
+    const labels = readLabels(readLanguage("es"));
+    const joined = joinedLabels(readLanguage("es"));
+    const label = explainFormLabel(labels, "1st person/3rd person", joined)!;
+    assert.strictEqual(
+      label.name,
+      "1st person (I) or 3rd person (he, she, it)",
+    );
+    assert.strictEqual(
+      explainFormLabel(labels, "2nd person plural", joined)!.name,
+      "2nd person plural (you all)",
+    );
+    assert.include(label.text!, "tengo");
+    assert.include(label.text!, "usted");
   });
 });

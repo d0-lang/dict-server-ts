@@ -60,6 +60,35 @@ export const Language = doc(
       ),
       [],
     ),
+    attachedPronouns: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          words: doc(
+            strings,
+            "The pronouns, as written onto the verb (Spanish `me`, `lo`; Italian `mi`, `me`, `glie`).",
+          ),
+          hostLabels: doc(
+            strings,
+            "The labels (`formGrammar.tagged`) of the verb forms that take one: a command, a gerund. The infinitive always does. A form with any other label carries none (`hablase` is a past, not `habla` + `se`).",
+          ),
+          reflexive: orDefault(
+            doc(
+              Schema.Record(Schema.String, strings),
+              'The pronouns that may be the verb\'s own, of its subject, each with the labels of the forms where it is nothing else (`*` for all): Spanish `{ se = ["*"], te = ["command"], me = [] }`. The reflexive verb comes first in those (`quédate` is `quedarse`), last where the pronoun may be another\'s (`verme`), and not at all in other commands (`dime`). Labels that say who (`1st person`) are of the verb before it in the sentence: the reflexive comes first where it is done by the same person (`voy a sentarme`).',
+            ),
+            {},
+          ),
+          restored: orDefault(
+            doc(
+              Schema.Array(Schema.Tuple([Schema.String, Schema.String])),
+              'How the verb form ends on its own, as [ending before the pronoun, whole ending]: Italian `["r", "re"]` (`usarlo`, `usare`). An acute accent the pronoun brought (`dándole`) is dropped by itself.',
+            ),
+            [],
+          ),
+        }),
+        "Object pronouns written onto the end of a verb (Spanish `verlo`, `dámelo`; Italian `usarlo`, `dimmi`). Such a word, with no other entry of its own, is split: the verb's entries first, then each pronoun's, with a segment for each part.",
+      ),
+    ),
     negationPrefix: Schema.optionalKey(
       doc(
         Schema.String,

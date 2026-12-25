@@ -859,6 +859,19 @@ describe("transformEntry", () => {
     ]);
   });
 
+  it("leaves out a parent that is only a heading", () => {
+    const result = transformEntry(
+      pl,
+      entry({
+        senses: [
+          { glosses: ["Senses relating to movement.", "to come"] },
+          { glosses: ["Senses relating to movement.", "to arrive"] },
+        ],
+      }),
+    );
+    assert.deepStrictEqual(glossesOf(result), [["to come"], ["to arrive"]]);
+  });
+
   it("keeps the parent of a skipped child unless the parent has the label", () => {
     const result = transformEntry(
       pl,

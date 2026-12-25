@@ -10,6 +10,7 @@ import {
   NUMERAL_SOURCE_POS,
 } from "@dict/core/schema";
 import type { GrammarEntry } from "../grammar.ts";
+import type { FirstSense } from "../firstSenses.ts";
 import type { NumeralEntry } from "../numerals.ts";
 import type { EntryStore } from "./store.ts";
 
@@ -19,6 +20,8 @@ export type LanguageFiles = {
   readonly grammar: ReadonlyArray<GrammarEntry>;
   /** `numerals.tsv` (`replaceNumerals`). */
   readonly numerals: ReadonlyArray<NumeralEntry>;
+  /** `firstSenses.tsv` (`putFirstSenses`). */
+  readonly firstSenses?: ReadonlyArray<FirstSense>;
   /** The construction cards, an entry per card and person. */
   readonly constructions: ReadonlyArray<ConstructionEntry>;
 };

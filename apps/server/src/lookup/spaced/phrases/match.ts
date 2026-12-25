@@ -414,13 +414,20 @@ const isImpersonalPronoun = (m: Matcher, i: number): boolean => {
   );
 };
 
+/** The words from `start` to `end` are a preposition and its one noun (`nel messaggio`), so no subject. */
+const isPlacePhrase = (m: Matcher, start: number, end: number): boolean =>
+  m.info(m.tokens[start]!.key).preposition &&
+  m.tokens.slice(start, end).filter(({ key }) => m.info(key).content).length ===
+    1;
+
 /**
  * With `impersonal`, a verb phrase opening with its pronoun, in a row and
  * followed by a marker, with no subject or content word right before it:
  * `se dice que` "it is said that", `si ritiene che`, not `decirse`,
  * `ritenersi`. A content word there may be the subject (`Juan se acuerda
- * que`), and so may a listed pronoun anywhere before it in its part of the
- * clause (`ella se acuerda que`, `ella ya se acuerda que`).
+ * que`), unless it is a preposition's that opens the part (`nel messaggio si
+ * dice che`), and so may a listed pronoun anywhere before it in its part of
+ * the clause (`ella se acuerda que`, `ella ya se acuerda que`).
  */
 const impersonalUse = (
   m: Matcher,
@@ -448,13 +455,45 @@ const impersonalUse = (
     return false;
   }
   if (m.tokens[first]!.breakBefore || first === 0) return true;
-  if (m.info(m.tokens[first - 1]!.key).content) return false;
   const [start] = partOf(m.tokens, m.conjunctions, first);
+  if (
+    m.info(m.tokens[first - 1]!.key).content &&
+    !isPlacePhrase(m, start, first)
+  ) {
+    return false;
+  }
   for (let i = start; i < first; i++) {
     if (rule.subjects.has(m.tokens[i]!.key)) return false;
   }
   return true;
 };
+
+/** An accent mark on a letter, decomposed. */
+const ACCENTS = /[\u0300\u0301]/gu;
+
+const withoutAccents = (word: string): string =>
+  word.normalize("NFD").replace(ACCENTS, "").normalize("NFC");
+
+/**
+ * The context writes one of the phrase's words without its accent, which
+ * makes it another word, a grammar word: `no se acerca` is no `no sé`. A
+ * capitalised word may only lack it for its capital (`A cause de`).
+ */
+const accentMissing = (
+  m: Matcher,
+  phrase: Phrase,
+  placed: ReadonlyArray<number>,
+): boolean =>
+  placed.some((at, p) => {
+    const word = phrase.tokens[p]!;
+    const { key, caseClass } = m.tokens[at]!;
+    return (
+      key !== word &&
+      caseClass === CaseClass.Lower &&
+      key === withoutAccents(word) &&
+      !m.info(key).content
+    );
+  });
 
 /**
  * How `phrase` covers the context word `clicked`, if it does, with its
@@ -470,6 +509,7 @@ const placePhrase = (
   const match = placeWords(m, phrase, clicked);
   if (
     match === undefined ||
+    accentMissing(m, phrase, match.placed) ||
     (phrase.noun && !nounInflected(m, phrase, match.placed)) ||
     !namePlaced(m, phrase, match.placed) ||
     !reflexivesAgree(m, phrase, match.placed) ||
@@ -592,6 +632,10 @@ const placeWords = (
       ((start > 0 && !m.tokens[start]!.breakBefore) ||
         !endsClause(m.tokens, start + n - 1, NO_CONJUNCTIONS))
     ) {
+      continue;
+    }
+    // `Ya está.` is "that's it"; `ya está en casa` is literal.
+    if (phrase.clause && !endsClause(m.tokens, start + n - 1, m.conjunctions)) {
       continue;
     }
     const last = phrase.tokens[n - 1]!;

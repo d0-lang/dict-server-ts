@@ -18,9 +18,9 @@
 # A form names its base word, which links it: "form of aller: goes → aller".
 
 ## Articles, and the contractions of à and de with them
-le	DET	the, for a masculine noun
+le	DET	the, for a masculine noun; after a price, a, per: five euros a metre (cinq euros le mètre) | on, every, before a day: on Sundays (le dimanche); in, at, before a time of day: in the morning (le matin)
 le	PRON	him, it | it, so: stands for what was just said: I know (je le sais)
-la	DET	the, for a feminine noun
+la	DET	the, for a feminine noun; after a price, a, per: two euros a bottle (deux euros la bouteille) | at, before a time of day: at night (la nuit)
 la	PRON	her, it
 les	DET	the, for plural nouns
 les	PRON	them
@@ -41,11 +41,13 @@ aux	ADP	à and les joined: to the, at the, in the → à | with: the girl with b
 ## Elided forms, written onto the next word (l'homme, qu'il)
 d'	ADP	de, shortened before a vowel: of, from: of a (d'une) → de
 d'	DET	any, some, after a negation: no money (pas d'argent)
-qu'	SCONJ	que, shortened before a vowel: that: that he come (qu'il vienne) → que | than: more than before (plus qu'avant) | only, with ne: only one (ne ... qu'un)
+qu'	SCONJ	que, shortened before a vowel: that: that he come (qu'il vienne) → que | than, as: more than before (plus qu'avant), as tall as her (aussi grand qu'elle) | only, with ne: only one (ne ... qu'un)
 qu'	PRON	what, which, that: que, shortened before a vowel: what he says (ce qu'il dit) → que
+qu'un	DET	que and un joined: that a, than a, as a → que, un | with ne, only one, only a: he has only one son (il n'a qu'un fils)
+qu'une	DET	que and une joined: that a, than a, as a → que, une | with ne, only one, only a: she has only one sister (elle n'a qu'une sœur)
 j'	PRON	I: je, shortened before a vowel → je
 n'	PART	not: ne, shortened before a vowel; it comes with pas, plus, jamais, rien: I don't have (je n'ai pas) → ne
-s'	PRON	himself, herself, itself, themselves, each other: se, shortened before a vowel: he is called (il s'appelle) → se
+s'	PRON	himself, herself, itself, themselves, or each other: se, shortened before a vowel: he is called (il s'appelle); of a thing, is done: it's learned quickly (ça s'apprend vite) → se
 s'	SCONJ	if: si, shortened before il and ils: if he comes (s'il vient) → si
 c'	PRON	it, this, that: ce, shortened before a vowel: it is (c'est) → ce
 ç'	PRON	it, that: ce, shortened before a: it has been (ç'a été) → ce
@@ -78,10 +80,14 @@ leurs	DET	their
 -là	PART	that, those: points at it, after ce or ces and a noun: that day (ce jour-là) | there: that one (celui-là)
 -ci	PART	this, these: points at it, after ce or ces and a noun: this book (ce livre-ci) | here: this one (celui-ci)
 ce	DET	this, that, for a masculine noun
-ce	PRON	it, this, that: it is (c'est) | what, the thing that (ce qui, ce que)
+ce	PRON	it, this, that; they, these before sont: it is (c'est), they are (ce sont) | what, the thing that (ce qui, ce que)
 cet	DET	this, that: ce before a vowel → ce
 cette	DET	this, that, for a feminine noun
 ces	DET	these, those
+celui	PRON	the one, that: a masculine noun already named: the one on the left (celui de gauche), Paul's (celui de Paul) | the person who (celui qui)
+celle	PRON	the one, that: a feminine noun already named: the one on the left (celle de gauche), Paul's (celle de Paul) | the woman who (celle qui)
+ceux	PRON	those, the ones: those on the left (ceux de gauche), Paul's (ceux de Paul) | the people who (ceux qui)
+celles	PRON	those, the ones, for feminine nouns: those on the left (celles de gauche), Paul's (celles de Paul) | the women who (celles qui)
 ça	PRON	that, it, this: the everyday cela → cela
 
 ## Personal pronouns
@@ -90,13 +96,15 @@ ils	PRON	they, for men or mixed groups
 elle	PRON	she | it, for a feminine noun | her, after a preposition
 elles	PRON	they, for women | them, after a preposition
 on	PRON	we, in everyday speech | one, people, you: anyone at all: people say (on dit)
-nous	PRON	we | us, to us, ourselves
-vous	PRON	you, to several people, or politely to one; friends get tu → tu | to you, yourself, yourselves
+nous	PRON	we | us, to us: with us (avec nous), at our place (chez nous) | ourselves, or each other
+vous	PRON	you, to several people, or politely to one; friends get tu → tu | to you: I'm writing to you (je vous écris) | yourself, yourselves, or each other
+nous nous	PRON	we ... ourselves, or each other: we help each other (nous nous aidons); part of many verbs, not translated: we get up (nous nous levons) → nous
+vous vous	PRON	you ... yourself, yourselves, or each other: you help each other (vous vous aidez); part of many verbs, not translated: you get up (vous vous levez) → vous
 je	PRON	I
 tu	PRON	you, to one person you know well; strangers get vous → vous
 me	PRON	me, to me, myself
 te	PRON	you, to you, yourself, to someone you call tu → tu
-se	PRON	himself, herself, itself, themselves: the action goes back to the one doing it: he washes (il se lave) | each other, one another: they talk to each other (ils se parlent) | part of many verbs, not translated: to remember (se souvenir)
+se	PRON	himself, herself, itself, themselves, or each other: he washes (il se lave), they talk to each other (ils se parlent) | of a thing, is done: French is spoken here (le français se parle ici) | part of many verbs, not translated: to remember (se souvenir)
 lui	PRON	to him, to her: I speak to him (je lui parle) | him, said with weight or after a preposition: with him (avec lui)
 eux	PRON	them, said with weight or after a preposition: with them (avec eux)
 moi	PRON	me, I, said with weight or after a preposition: with me (avec moi), me too (moi aussi)
@@ -104,8 +112,8 @@ toi	PRON	you, said with weight or after a preposition: with you (avec toi)
 y	PRON	there: I'm going there (j'y vais) | to it, about it, in it: I think about it (j'y pense)
 
 ## Relatives and questions
-qui	PRON	who, whom | which, that: the book that is there (le livre qui est là)
-que	SCONJ	that: I know that (je sais que) | than: bigger than (plus grand que) | only, with ne: he's only ten (il n'a que dix ans)
+qui	PRON	who; of a thing, which, that: the woman who sings (la femme qui chante), the book that is there (le livre qui est là) | who?, whom?: who is it? (qui est-ce ?)
+que	SCONJ	that: I know that (je sais que) | than, as: bigger than (plus grand que), as big as (aussi grand que) | only, with ne: he's only ten (il n'a que dix ans)
 que	PRON	what: what are you doing? (que fais-tu ?) | which, that, whom: the book I'm reading (le livre que je lis)
 que	ADV	how, in surprise: how beautiful it is! (que c'est beau !)
 dont	PRON	of which, of whom, whose: the woman I'm talking about (la femme dont je parle) | including: including two children (dont deux enfants)
@@ -113,12 +121,16 @@ où	PRON	where | when: the day when (le jour où) | là où: where; whereas
 quoi	PRON	what: about what (de quoi), what? (quoi ?)
 
 ## Prepositions
-de	ADP	of, 's: Paul's book (le livre de Paul) | from: from Paris (de Paris) | to, before a verb: to try to (essayer de) | by, with: the cause, means or manner
+de	ADP	of, 's: Paul's book (le livre de Paul), a lot of time (beaucoup de temps) | from: from Paris (de Paris) | to, before a verb: to try to (essayer de) | by, with: the cause, the manner or how much: longer by two metres (plus long de deux mètres)
 de	DET	any, some, after a negation: no bread (pas de pain)
-à	ADP	to, at, in: in Paris (à Paris) | with, a feature: the girl with blue eyes (la fille aux yeux bleus) | for, what it's for: a washing machine (une machine à laver) | by, how: on foot (à pied)
-en	ADP	in, into: in France (en France), in 2020 (en 2020) | by, a way of travelling: by car (en voiture) | made of: wooden (en bois) | while, by doing it: while walking (en marchant)
+à	ADP	to, at, in: in Paris (à Paris) | to, before a verb: to start to (commencer à), something to read (quelque chose à lire) | with, a feature or a flavour: the girl with blue eyes (la fille aux yeux bleus) | for, what it's for: a washing machine (une machine à laver) | by, how: on foot (à pied) | away, how far: two hours away (à deux heures d'ici)
+à la	ADP	à and la: to the, at the, in the: at the beach (à la plage) → à | with, a feature or a flavour: a cream sauce (une sauce à la crème) | in the style of: Greek-style (à la grecque)
+être à	VERB+	to belong to: it's mine (c'est à moi) | to be at, in, or some way away: it's two hours from here (c'est à deux heures d'ici)
+en	ADP	in, to: in France, to France (en France), in 2020 (en 2020) | by, a way of travelling: by car (en voiture) | made of: wooden (en bois) | while, by doing it: while walking (en marchant)
 en	PRON	of it, of them, some: I have two of them (j'en ai deux) | from there: I come from there (j'en viens)
 dès	ADP	from, as early as: from 1990 on (dès 1990) | dès que: as soon as
+pour	ADP	for: a present for you (un cadeau pour toi) | to, in order to: to see better (pour mieux voir) | for, how long it's planned to last: for a year (pour un an) | in favour: for or against (pour ou contre) | as: to have as a goal (avoir pour but) | because of: known for (connu pour)
+sur	ADP	on, on top of: on the table (sur la table) | about: a book about Rome (un livre sur Rome) | out of: one out of ten (un sur dix) | by, in sizes: two metres by three (deux mètres sur trois) | over, onto: a view over the sea (une vue sur la mer)
 par	ADP	by: written by (écrit par) | through, via: through the window (par la fenêtre) | per, a: a day (par jour)
 
 ## Conjunctions
@@ -133,6 +145,11 @@ soit	AUX	form of être after que, for wishes, doubts or what must be: that he be
 ## Negation and comparison
 pas	ADV	not; it comes with ne, which speech often drops: I don't know (je ne sais pas, je sais pas)
 plus	ADV	more, -er: bigger (plus grand) | with le, la, les, the most: the biggest (le plus grand) | with ne, no longer, not anymore: he's no longer here (il n'est plus là) | in sums, plus
+ne	PART	first half of not, never, nothing; the second half is pas, jamais, rien: I don't know (je ne sais pas), never (ne ... jamais), no longer (ne ... plus) | only, with que: only two (ne ... que deux) | nothing in English, after avant que, à moins que and words of fear: before he leaves (avant qu'il ne parte)
+non	INTJ	no; not: ready or not (prêt ou non) | right?, isn't it?, at the end of a question: it's pretty, isn't it? (c'est joli, non ?)
+moins	ADV	less, fewer, not as: less expensive (moins cher) | with le, la, les, the least: the least expensive (le moins cher) | minus: three minus one (trois moins un) | to, before the hour: ten to five (cinq heures moins dix)
+assez	ADV	enough: enough time (assez de temps) | quite, fairly: quite far (assez loin)
+autant	ADV	as much, as many: as much as before (autant qu'avant) | so much, so many: so many people (autant de gens) | might as well: might as well leave (autant partir)
 
 ## Forms of être "to be" and avoir "to have" (also the auxiliaries of the past)
 est	AUX	form of être: is → être | with verbs of moving or changing, makes the past: he came (il est venu)
@@ -142,20 +159,21 @@ es	AUX	form of être: are → être
 sommes	AUX	form of être: are → être
 êtes	AUX	form of être: are → être
 était	AUX	past of être: was, used to be → être | had: he had left (il était parti)
-étaient	AUX	past of être: were, used to be → être
-étais	AUX	past of être: was, used to be → être
+étaient	AUX	past of être: were, used to be → être | had: they had left (ils étaient partis)
+étais	AUX	past of être: was, used to be → être | had: I had left (j'étais parti)
 été	AUX	form of être: been, was: he has been, he was (il a été) → être
 sera	AUX	future of être: will be → être
 seront	AUX	future of être: will be → être
 serait	AUX	form of être: would be → être
 seraient	AUX	form of être: would be → être
 soient	AUX	form of être after que, for wishes, doubts or what must be: that they be (qu'ils soient) → être
-a	AUX	form of avoir: has → avoir | makes the past: he ate, he has eaten (il a mangé) | il y a: there is
-ont	AUX	form of avoir: have → avoir | makes the past: they saw (ils ont vu)
-ai	AUX	form of avoir: have → avoir | makes the past: I saw (j'ai vu)
-as	AUX	form of avoir: have → avoir
-avons	AUX	form of avoir: have → avoir
-avez	AUX	form of avoir: have → avoir
+a	AUX	form of avoir: has; for an age, is: she is six (elle a six ans) → avoir | makes the past: he ate, he has eaten (il a mangé) | il y a: there is
+ont	AUX	form of avoir: have; for an age, are: they are six (ils ont six ans) → avoir | makes the past: they saw (ils ont vu)
+ai	AUX	form of avoir: have; for an age, am: I am six (j'ai six ans) → avoir | makes the past: I saw (j'ai vu)
+j'ai	AUX	je and ai, form of avoir: I have, also to make the past: I saw, I have seen (j'ai vu) → avoir | for an age, I am: I am six (j'ai six ans)
+as	AUX	form of avoir: have; for an age, are: you are six (tu as six ans) → avoir | makes the past: you saw (tu as vu)
+avons	AUX	form of avoir: have; for an age, are → avoir | makes the past: we saw (nous avons vu)
+avez	AUX	form of avoir: have; for an age, are → avoir | makes the past: you saw (vous avez vu)
 avait	AUX	past of avoir: had → avoir | had done: he had seen (il avait vu)
 avaient	AUX	past of avoir: had → avoir
 avais	AUX	past of avoir: had → avoir
@@ -191,6 +209,8 @@ vais	VERB	form of aller: I go → aller | going to, about to happen: I'm going t
 vas	VERB	form of aller: you go → aller | going to, about to happen: you'll see (tu vas voir)
 va	VERB	form of aller: goes → aller | going to, about to happen: it's going to rain (il va pleuvoir) | go!: go and see (va voir)
 vont	VERB	form of aller: go → aller | going to, about to happen: they're going to come (ils vont venir)
+allons	VERB	form of aller: go → aller | going to, about to happen: we're going to eat (nous allons manger) | let's go! (allons-y !)
+allez	VERB	form of aller: go → aller | going to, about to happen: you're going to laugh (vous allez rire) | go!; come on!, to encourage
 ira	VERB	future of aller: will go → aller
 irai	VERB	future of aller: I will go → aller
 iront	VERB	future of aller: will go → aller
@@ -201,6 +221,7 @@ aillent	VERB	form of aller after que: that they go (qu'ils aillent) → aller
 fais	VERB	form of faire: do, make → faire | do!, make!: be careful (fais attention)
 fait	VERB	form of faire: does, makes (il fait) → faire | done, made: he did (il a fait) | with il, talks about the weather: it's nice out (il fait beau)
 font	VERB	form of faire: do, make → faire
+faites	VERB	form of faire: do, make → faire | done, made: well made (bien faites) | do!, make!: be careful (faites attention)
 fera	VERB	future of faire: will do, will make → faire | of the weather, will be: it will be nice (il fera beau)
 ferait	VERB	form of faire: would do, would make → faire
 ferais	VERB	form of faire: would do, would make → faire
@@ -219,6 +240,7 @@ pourraient	VERB	form of pouvoir: could, might → pouvoir
 puisse	VERB	form of pouvoir after que: that he can (qu'il puisse) → pouvoir
 puissent	VERB	form of pouvoir after que: that they can → pouvoir
 pu	VERB	form of pouvoir: could, was able to: he could (il a pu) → pouvoir
+puis-je	VERB	form of pouvoir: can I, may I: may I come in? (puis-je entrer ?) → pouvoir
 veux	VERB	form of vouloir: want → vouloir
 veut	VERB	form of vouloir: wants → vouloir
 veulent	VERB	form of vouloir: want → vouloir
@@ -235,23 +257,23 @@ devra	VERB	future of devoir: will have to → devoir
 devront	VERB	future of devoir: will have to → devoir
 doive	VERB	form of devoir after que: must, have to → devoir
 dû	VERB	form of devoir: had to: he had to leave (il a dû partir) → devoir | must have, a confident guess: he must have forgotten (il a dû oublier) | owed, due: due to (dû à)
-sais	VERB	form of savoir: know, as a fact → savoir | tu sais: you know, in speech
-sait	VERB	form of savoir: knows: you never know (on ne sait jamais) → savoir
-savent	VERB	form of savoir: know → savoir
+sais	VERB	form of savoir: know, as a fact → savoir | know how to, can: I can drive (je sais conduire) | tu sais: you know, in speech
+sait	VERB	form of savoir: knows: you never know (on ne sait jamais) → savoir | knows how to, can: she can drive (elle sait conduire)
+savent	VERB	form of savoir: know → savoir | know how to, can: they can drive (ils savent conduire)
 saura	VERB	future of savoir: will know → savoir
 saurait	VERB	form of savoir: would know → savoir | could, with ne: one couldn't say (on ne saurait dire)
 sache	VERB	form of savoir after que: as far as I know (que je sache) → savoir
 sachant	VERB	form of savoir: knowing: given that, knowing that (sachant que) → savoir
-faut	VERB	form of falloir: it's needed, one must: we have to leave (il faut partir) → falloir | it takes: it takes time (il faut du temps)
+faut	VERB	form of falloir: it's needed, one must: we have to leave (il faut partir) → falloir | it takes: it takes time (il faut du temps) | someone needs it, with me, te, lui, nous, vous, leur: he needs a coat (il lui faut un manteau)
 faudra	VERB	future of falloir: will have to, will be needed → falloir
 faudrait	VERB	form of falloir: should, would be needed: we should (il faudrait) → falloir
 fallait	VERB	past of falloir: had to, was needed → falloir
 fallu	VERB	form of falloir: had to: we had to (il a fallu) → falloir
 vaut	VERB	form of valoir: is worth: it's worth it (ça vaut) → valoir | il vaut mieux: it's better to
 vaudrait	VERB	form of valoir: would be worth → valoir | il vaudrait mieux: it would be better to
-viens	VERB	form of venir: come → venir | venir de, has just done it: I have just eaten (je viens de manger) | come!: come here (viens ici)
-vient	VERB	form of venir: comes → venir | venir de, has just done it: he has just left (il vient de partir)
-viennent	VERB	form of venir: come → venir | venir de, have just done it
+viens	VERB	form of venir: come → venir | come!: come here (viens ici)
+vient	VERB	form of venir: comes → venir
+viennent	VERB	form of venir: come → venir
 viendra	VERB	future of venir: will come → venir
 viendrait	VERB	form of venir: would come → venir
 vint	VERB	past of venir, in written stories: came → venir
@@ -270,6 +292,7 @@ vit	VERB	form of vivre: lives → vivre | past of voir, in written stories: saw 
 dit	VERB	form of dire: said, told: he said (il a dit) → dire | says, tells (il dit) | called, known as: Charles known as the Bald (Charles dit le Chauve)
 dis	VERB	form of dire: say, tell → dire | say!, tell!: tell me (dis-moi)
 disent	VERB	form of dire: say, tell → dire
+dites	VERB	form of dire: say, tell → dire | said, told: the things said (les choses dites) | say!, tell!: tell me (dites-moi)
 dirait	VERB	form of dire: would say → dire | on dirait: it looks like, you'd think
 prend	VERB	form of prendre: takes → prendre
 prends	VERB	form of prendre: take → prendre | take!: take this (prends ça)
@@ -290,8 +313,61 @@ ainsi	ADV	in this way, like this | so, thus: what follows from it | ainsi que: a
 quelques	DET	a few, some
 encore	ADV	still, yet: not yet (pas encore) | again | more, another: one more (encore un) | even: even more (encore plus)
 cool	ADJ	(informal) cool, great, nice | relaxed, laid-back
+tout	DET	all, the whole: all the time (tout le temps) | every, any: every child (tout enfant)
+tout	PRON	everything, all: everything is ready (tout est prêt)
+tout	ADV	very, quite, completely: very small (tout petit), all alone (tout seul)
+enfin	ADV	finally, at last | well, I mean: softens or corrects what was just said: a friend, well, a neighbour (un ami, enfin, un voisin) | in short, after a list
+hein	INTJ	right?, eh?, at the end: it's good, right? (c'est bon, hein ?) | huh?, what?: asks to hear it again
+ah	INTJ	oh, ah: surprised, pleased, or having just understood
+tout simplement	ADV	simply, quite simply: it's just impossible (c'est tout simplement impossible)
 là	ADV	there; in speech often here: I'm here (je suis là) | then, at that moment (à ce moment-là) | after ce, ces and a noun, points at it: that day (ce jour-là) | in speech, puts weight on now: right now I'm tired (là, je suis fatigué)
 largement	ADV	widely, mostly | by far, easily: he won easily (il a largement gagné) | generously, amply
+
+## Common words whose everyday meaning Wiktionary puts below a rarer one.
+# A + line adds it on top and keeps Wiktionary's others.
+assiette	NOUN+	plate: a plate of pasta (une assiette de pâtes)
+journal	NOUN+	newspaper | the news on TV or radio (le journal télévisé)
+sol	NOUN+	floor, ground: on the ground (au sol)
+verbe	NOUN+	verb: a regular verb (un verbe régulier)
+cliché	NOUN+	cliché, stereotype: an idea everybody repeats
+sujet	NOUN+	subject, topic: what something is about (le sujet du film)
+cours	NOUN+	class, lesson, course: a French class (un cours de français)
+chef	NOUN+	boss, leader, head | chef, head cook
+mail	NOUN+	email
+culture	NOUN+	culture: arts, customs, what one knows
+syndicat	NOUN+	trade union
+parti	NOUN+	party, in politics: a political party (un parti politique)
+parties	NOUN	form of partie: parts, pieces; games, matches → partie
+simple	ADJ+	simple, easy: it's simple (c'est simple)
+réclamer	VERB+	to demand, to ask for
+place	NOUN+	seat, room, space: there's no room left (il n'y a plus de place) | square, in a town (la place du marché)
+plan de travail	NOUN+	worktop, kitchen counter
+populaire	ADJ+	popular, liked by many people: a popular singer (un chanteur populaire)
+pratique	ADJ+	handy, convenient: a handy tool (un outil pratique)
+sentir	VERB+	to feel: to feel the cold (sentir le froid) | to smell: it smells good (ça sent bon)
+en vouloir	VERB+	to want some, to want ... of them: I want two (j'en veux deux) | with à, to be angry with someone: he's angry with me (il m'en veut)
+nouvelle	ADJ	form of nouveau: new → nouveau
+nouvelles	ADJ	form of nouveau: new → nouveau
+première	ADJ	form of premier: first → premier
+premières	ADJ	form of premier: first → premier
+juste	ADV	just, only: just a minute (juste une minute) | right, exactly: right here (juste ici)
+plutôt	ADV	rather, instead: come tomorrow instead (viens plutôt demain) | quite, pretty: quite good (plutôt bon) | or rather, to correct what was said (ou plutôt)
+bien	ADV	well: she sings well (elle chante bien) | very, really: really happy (bien content) | much, many: much better (bien mieux), many people (bien des gens) | indeed, for sure: it is him (c'est bien lui) | well, so: opens what comes next (eh bien, et bien)
+à moi	PRON	mine: it's mine (c'est à moi) | to me, of me: he's thinking of me (il pense à moi)
+comme	CCONJ	like, as: like me (comme moi) | as, in the role of: as a present (comme cadeau) | as, since, for a reason: as it's late (comme il est tard) | how, in surprise: how beautiful it is! (comme c'est beau !)
+dans	ADP	in, inside, into: in the house (dans la maison) | in, this long from now: in an hour (dans une heure) | about, with les: about ten euros (dans les dix euros)
+après	ADP	after: after lunch (après le déjeuner) | afterwards, then: and then? (et après ?) | one after another: day after day (jour après jour)
+jusqu'à	ADP	up to, as far as: as far as the station (jusqu'à la gare) | until: until tomorrow (jusqu'à demain)
+certains	DET	some: some days (certains jours)
+certains	PRON	some, some people: some say (certains disent)
+certaines	DET	some: some people (certaines personnes)
+certaines	PRON	some, some women
+d'autres	DET	other, some other: other people (d'autres gens)
+d'autres	PRON	others: others say (d'autres disent)
+de la	ADP	de and la: of the, from the: from the street (de la rue) → de
+de la	DET	some, an amount of something: some soup (de la soupe)
+que de	ADP	with ne, only: she only eats soup (elle ne mange que de la soupe) | than, that: rather than wait (plutôt que d'attendre), it's better than others (c'est mieux que d'autres) | what a lot of, in surprise: what a lot of people! (que de monde !)
+histoire de	CCONJ	story of, history of: the history of France (l'histoire de France) | just to, in speech: just to laugh (histoire de rire)
 
 ## Set phrases English Wiktionary lacks, or glosses misleadingly
 plus tôt	ADV	earlier, sooner
@@ -304,7 +380,20 @@ faux bourdon/faux bourdons	NOUN	drone, the male bee
 # Wiktionary's `il y a` is only "ago", and came before `y avoir` "there be".
 # Wiktionary's `le temps de` is only "by the time that"; before an infinitive it is "time to".
 le temps de	CCONJ	time to, long enough to: time to go and brush my teeth (le temps d'aller me brosser les dents) | by the time
+mal à la/mal au/mal aux/mal à l'	NOUN	pain in a part of the body, it hurts: a sore throat (mal à la gorge), sore feet (mal aux pieds)
+du mal à/du mal à la/du mal à l'	NOUN	with avoir, a hard time doing it: I find it hard to say (j'ai du mal à le dire); with faire, harm: he hurts people (il fait du mal aux gens)
 il y a	ADP	there is, there are: there's a problem (il y a un problème) | ago: two years ago (il y a deux ans)
+il n'y a	ADP	there is no, there are no, with pas, plus, rien: there's no milk (il n'y a pas de lait) | there is only, with que: there's only one (il n'y en a qu'un)
+il y en a	ADP	there is some, there are some: there are plenty (il y en a beaucoup)
+pour ça	ADV	for that | that's why (c'est pour ça que)
+il me faut	VERB	I need, have to, it takes me: I need a coat (il me faut un manteau)
+il te faut	VERB	you need, have to, it takes you: you need a coat (il te faut un manteau)
+il lui faut	VERB	he needs, she needs, has to, it takes him or her: he needs a coat (il lui faut un manteau)
+il nous faut	VERB	we need, have to, it takes us: we need a coat (il nous faut un manteau)
+il vous faut	VERB	you need, have to, it takes you: you need a coat (il vous faut un manteau)
+il leur faut	VERB	they need, have to, it takes them: they need a coat (il leur faut un manteau)
+midi moins/minuit moins	NOUN	tells the time, minutes before twelve: ten to twelve (midi moins dix) → moins
+heures moins/heure moins	NOUN	tells the time, minutes before the hour: ten to five (cinq heures moins dix) → moins
 voilà	VERB	here is, there is: here's the book (voilà le livre) | that's it, there you go, summing up: so, that's it (donc voilà)
 
 ## Units, written after a number
@@ -316,3 +405,26 @@ cm	SYM	centimetre
 mm	SYM	millimetre
 ml	SYM	millilitre
 cl	SYM	centilitre
+
+## What a beginner looked up and couldn't use (a reading test, 2026-12-23).
+c'est	X	it is, this is, that is: it's my house (c'est ma maison), that's true (c'est vrai) | it's ... who, that: puts weight on one part: he's the one who knows (c'est lui qui sait)
+n'est-ce pas	X	isn't it?, right?, at the end of a question: it's pretty, isn't it? (c'est joli, n'est-ce pas ?)
+un petit peu	ADV	a little bit: I speak a little bit of French (je parle un petit peu français)
+il faut	VERB	one must, you have to: we have to leave (il faut partir) | it takes, you need: it takes time (il faut du temps)
+se dire	VERB+	to think, to tell oneself: I thought, why not (je me suis dit, pourquoi pas)
+
+## What readers without the language misread (2026-12-23).
+tirer la chasse	VERB	to flush the toilet
+à la place de	ADP	instead of: instead of meat (à la place de la viande) | at the square of: at the village square (à la place du village)
+mème/meme	NOUN	meme: a funny picture or joke passed around online
+to-do list	NOUN	to-do list: things to do, written down
+courses	NOUN	shopping, groceries: she does the shopping (elle fait les courses) | form of course: races → course
+devoirs	NOUN	homework | form of devoir: duties → devoir
+fonds	NOUN	fund, funds: money set aside | form of fond: bottoms, backs → fond
+environs	NOUN	surroundings, the area around
+urgences	NOUN	emergency room: at the hospital (aux urgences) | form of urgence: emergencies → urgence
+lessive	NOUN+	washing powder, laundry detergent | the washing, laundry: to do the washing (faire la lessive)
+gâteau	NOUN+	cake: a birthday cake (un gâteau d'anniversaire)
+fantastique	ADJ+	fantastic, wonderful
+beaucoup de	ADV	many, much, a lot of: a lot of people (beaucoup de gens)
+conseiller	VERB+	to recommend: I recommend this film to you (je te conseille ce film)

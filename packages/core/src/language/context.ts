@@ -162,6 +162,13 @@ export const Context = doc(
       ),
       [],
     ),
+    clausePhrases: orDefault(
+      doc(
+        strings,
+        'Headwords that are a sentence of their own, and mean something else before more words: Spanish `ya está` "that\'s it" (`ya está en casa`), `dónde está` "where are you?" (`¿dónde está el baño?`). In a sentence they show only where the clause ends after them.',
+      ),
+      [],
+    ),
     nameArticles: orDefault(
       doc(
         strings,
@@ -264,6 +271,41 @@ export const Context = doc(
       doc(
         strings,
         "Endings of past participles (French `é`, `i`, `it`). After a word that can be an auxiliary (it has an `AUX` entry), with at most two adverbs between, a word shaped like a past participle of a verb it is a form of shows that verb before its first noun entry, passing no adjective or adverb (`elle est partie`: `partir` before `partie` \"part\"). Shaped like one: the word, with one of `import.participleDeclension.endings` or nothing taken off, ends in one of these and is itself a form of that verb, so `j'ai envie` keeps the noun (`envi` is no form of `envier`). These hints apply with `context` only, to the word's own entries: a participle after an auxiliary first, then a verb after `verbAfter` or before `verbBeforeJoined`, then `noVerbAfter`.",
+      ),
+      [],
+    ),
+    partOfSpeech: orDefault(
+      doc(
+        Schema.Boolean,
+        "The language has a tagger (`partOfSpeech.model` next to this file, from `bun run train:tagger`), which reads the clicked word's part of speech from its sentence: the word's entries of that part of speech come first (`une belle maison` opens on `beau`, not `la belle`), after the hints above.",
+      ),
+      false,
+    ),
+    perfectAuxiliary: Schema.optionalKey(
+      doc(
+        Schema.String,
+        'With `partOfSpeech`: the auxiliary of the perfect (French `avoir`). A participle after a form of it is the verb (`j\'ai travaillé`); elsewhere an adjective the word also is stays first (`la porte est ouverte`: "open").',
+      ),
+    ),
+    openingVerb: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          label: doc(
+            Schema.String,
+            "The label of a form by the speaker (`1st person`), from `formGrammar.tagged`.",
+          ),
+          notBefore: doc(
+            strings,
+            "Words that keep it a noun: the preposition of what a thing is of (`Juego de mesa`).",
+          ),
+        }),
+        "With `partOfSpeech`, in a language that leaves the subject unsaid: a sentence may open with its verb, which the tagger, learned from newspapers, often takes for a noun (`Trabajo en casa`, `Gioco a calcio`). A clause with no other verb that opens with a word that can be either, before an article or a pronoun, or in the speaker's form before a preposition or an adverb, opens on the verb.",
+      ),
+    ),
+    phrasesAfterWord: orDefault(
+      doc(
+        strings,
+        'Phrase entries shown after the word\'s own entries, because their words mostly mean what they say (`le chercher` "to have it coming": `elle le cherche`): a lemma, or an opening with a final space (`le `), which stands for every verb phrase that starts with it.',
       ),
       [],
     ),

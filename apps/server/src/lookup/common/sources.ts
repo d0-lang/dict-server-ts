@@ -106,9 +106,24 @@ export const SIMPLE_WIKTIONARY: Source = {
 };
 
 /**
+ * Universal Dependencies treebanks, which the part-of-speech taggers are
+ * learned from (`bun run train:tagger`, which names each; the README credits
+ * them one by one): AnCora and MarkIT are under CC BY 4.0, the others under
+ * CC BY-SA 4.0. The languages are those whose `language.toml` sets
+ * `context.partOfSpeech`.
+ */
+export const UNIVERSAL_DEPENDENCIES: Source = {
+  name: "Universal Dependencies treebanks",
+  url: "https://universaldependencies.org/",
+  license: "CC-BY-SA-4.0",
+  license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+  languages: ["es_en", "fr_en", "it_en"],
+};
+
+/**
  * What the dictionaries are built from (the importer reads the English
  * Wiktionary; English also the Simple English Wiktionary, Japanese also JMdict, Korean also KRDict, Latvian also
- * Tēzaurs' forms, and `lv_lv` Tēzaurs alone; word counts from FrequencyWords). A source added here also goes in the legal texts:
+ * Tēzaurs' forms, and `lv_lv` Tēzaurs alone; word counts from FrequencyWords, part-of-speech taggers from Universal Dependencies). A source added here also goes in the legal texts:
  * CLAUDE.md, "A new data source".
  */
 export const SOURCES: ReadonlyArray<Source> = [
@@ -119,6 +134,7 @@ export const SOURCES: ReadonlyArray<Source> = [
   TEZAURS,
   SIMPLE_WIKTIONARY,
   FREQUENCY_WORDS,
+  UNIVERSAL_DEPENDENCIES,
 ];
 
 /**

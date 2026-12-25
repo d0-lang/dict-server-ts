@@ -13,6 +13,25 @@ target = "en"
 # own stay whole (`po'`, `c'è` where the dump has one).
 elision = true
 
+# Object pronouns are written onto an infinitive, a gerund or a command:
+# usarlo, avvicinandoci, dimmi, dammelo.
+[attachedPronouns]
+words = ["mi", "ti", "si", "ci", "vi", "lo", "la", "li", "le", "gli", "ne", "me", "te", "se", "ce", "ve", "glie"]
+hostLabels = ["command", "or command", "-ing"]
+restored = [["r", "re"], ["r", "rre"]]
+# The who labels are of the verb before it: devo lavarmi.
+[attachedPronouns.reflexive]
+si = ["*"]
+se = ["*"]
+ti = ["command", "2nd person"]
+te = ["command", "2nd person"]
+vi = ["command", "2nd person plural"]
+ve = ["command", "2nd person plural"]
+mi = ["1st person", "1st person/3rd person", "1st person/2nd person/3rd person"]
+me = ["1st person", "1st person/3rd person", "1st person/2nd person/3rd person"]
+ci = ["1st person plural"]
+ce = ["1st person plural"]
+
 [import]
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
@@ -66,7 +85,6 @@ participleDeclension = { tags = ["participle", "past"], ending = "o", endings = 
 # word first.
 supplements = ["frequencywords"]
 
-
 # Reflexive verbs are words of their own to a learner: alzare "to lift",
 # alzarsi "to get up". Wiktionary mostly has a page for them, whose table
 # writes the pronoun before the verb (mi àlzo): those rows are its forms, and
@@ -75,6 +93,27 @@ supplements = ["frequencywords"]
 # on the verb itself become such an entry too, with the same forms.
 reflexive = "suffix"
 reflexiveParticle = "si"
+
+# Wiktionary has a page for 33,000 verbs with a pronoun written on, which only
+# say so: "compound of the infinitive usare with lo". They are forms of the
+# verb (`attachedPronouns` splits them).
+[[import.formGlosses]]
+gloss = "[Cc]ompound of the infinitive (\\S+?)(?: \\(.*?\\))? with .*"
+
+[[import.formGlosses]]
+gloss = "[Cc]ompound of .*?, the gerund of (\\S+?),? with .*"
+label = "-ing"
+
+[[import.formGlosses]]
+gloss = "[Cc]ompound of .*?, the [^,]*?imperative(?: form)? of (\\S+?),? with .*"
+label = "command"
+
+[[import.formGlosses]]
+gloss = "[Cc]ompound of .*?, the [^,]*? of (\\S+?),? with .*"
+
+# ho and ha: Wiktextract reads the word as "avere and".
+[[import.formGlosses]]
+gloss = ".* indicative of (avere) and \\(obsolete\\) havere"
 
 [import.reflexiveForms]
 lemmaEndings = [["rre", "rsi"], ["re", "rsi"]]
@@ -120,6 +159,22 @@ before = "io(?!\\p{L})|(?!i[aeou]|ui|uad)h?[aeiouàáèéìíòóùú]"
 unsure = '(?-i:\p{Lu}{2})|h(?!otel|obby|andicap|ashtag|angar|arem|erpes|umus|amburger|abitat|ockey|ashish|ardware|interland)'
 
 [context]
+# The tagger (partOfSpeech.model) reads what the lists below can't.
+partOfSpeech = true
+perfectAuxiliary = "avere"
+# A sentence may open with its verb, the subject unsaid.
+# Entries whose words nearly always mean just themselves (`i suoi gusti`).
+literalPhrases = ["i suoi", "le sue"]
+# A sentence of its own, "how are you": `Come sta tua madre?` is not.
+clausePhrases = ["come sta"]
+openingVerb = { label = "1st person", notBefore = ["di", "d'", "del", "dello", "della", "dell'", "dei", "degli", "delle", "che"] }
+# Idioms opening on an object pronoun: in a sentence it mostly means what it
+# says. And phrases that mean what they say before their set sense: the second
+# floor, "that there is", "what is it called".
+phrasesAfterWord = [
+  "lo ", "la ", "li ", "le ", "secondo piano", "che c'è", "come si chiama",
+  "hai capito", "a lei",
+]
 # After these verbs a pronoun may be the infinitive's (mi posso alzare, si
 # può fare, ti vado a prendere), so a reflexive's form with it is no match
 # where the infinitive follows. Other verbs keep theirs: mi alzo a mangiare is
@@ -183,12 +238,47 @@ participleEndings = ["ato", "ata", "ati", "ate", "ito", "ita", "iti", "ite", "ut
 cases = { dative = "dat" }
 pos = []
 
+# Who does it is in the verb's ending, and the pronoun is mostly left out
+# (`usiamo` is `1st person plural`), so every person form says it, before its tense. A form
+# that is several says all (`sono`: `1st person/3rd person plural`). A subjunctive counts only for a
+# form that is nothing else (`parli` is `2nd person`). Named as grammars do:
+# `who: I`, tried first, read oddly to a learner.
+[[formGrammar.tagged]]
+pos = ["verb"]
+joined = true
+onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural", "1st person/3rd person plural"]
+rather = ["subjunctive"]
+skip = ["imperative"]
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
+
+# An imperative, which is mostly spelled like another form too (`guarda`, he looks).
+# One spelled like a subjunctive counts only for a form that is nothing else.
+# "We" is one with the present or subjunctive for every verb, so it says
+# nothing.
+[[formGrammar.tagged]]
+pos = ["verb"]
+partly = "or "
+rather = ["subjunctive", "imperative third-person"]
+# "Non sederti" only forbids, and is the infinitive anywhere else.
+skip = ["imperative first-person", "imperative negative"]
+tags = { imperative = "command" }
+
 # A verb's past, future and conditional forms, and its past participle, are
 # labelled (`dicevo` is `past` of `dire`, `visto` `past participle` of
-# `vedere`): a reader who doesn't know the endings would read them as the
-# infinitive. Past historic and imperfect are both `past`. Present, person,
+# `vedere`, `usando` `-ing`): a reader who doesn't know the endings would read them as the
+# infinitive. Past historic and imperfect are both `past`. The present, the
 # mood and the subjunctive's tenses aren't labelled. A form that is also a
 # present gets none.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { "historic past" = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle" }
+tags = { "historic past" = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle", gerund = "-ing" }
+
+# A plural noun says so, where its spelling isn't its singular's too.
+[[formGrammar.tagged]]
+pos = ["noun"]
+tags = { plural = "plural" }
+
+[pairs.en]
+# A short example with its English: easier than a definition ("strike (cessation
+# of work)") for a reader whose own language isn't English.
+examples = true

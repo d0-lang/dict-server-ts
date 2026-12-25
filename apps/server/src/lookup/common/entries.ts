@@ -146,8 +146,11 @@ type RankedRow = {
    */
   readonly splitFrom: string | null;
   /** Steps 1 to 5, joined: rows with the same tier tie. */
-  readonly tier: string; /** `forms.grammar`: what the form is in the entry's grammar. */
+  readonly tier: string;
+  /** `forms.grammar`: what the form is in the entry's grammar. */
   readonly grammar: string | null;
+  /** 1 for a line of the grammar file, else 0. */
+  readonly grammarLine: number;
 };
 
 /**
@@ -210,11 +213,12 @@ const rankedRows = (
 ): ReadonlyArray<RankedRow> =>
   db.$client
     .query<RankedRow, [string, number, number, number, number, number]>(
-      `SELECT id, lemma, pos, frequency, formCount, caseClass, grammar,
+      `SELECT id, lemma, pos, frequency, formCount, caseClass, grammar, grammarLine,
          CASE WHEN pos = 'VERB' AND json_array_length(pages) = 1
            AND pages ->> 0 <> lemma THEN pages ->> 0 END AS splitFrom,
          caseRank || ',' || t1 || t2 || t3 || t4 || t5 || t6 || t7 || t8 || t9 || t10 AS tier
        FROM (SELECT f.entry_id AS id, e.lemma, f.grammar AS grammar,
+         e.source_pos = '${GRAMMAR_SOURCE_POS}' AS grammarLine,
          e.pos, e.pages,
          e.frequency, e.form_count AS formCount,
          e.case_class AS caseClass,
@@ -411,7 +415,96 @@ const byWordFrequency = (
       .sort((a, b) => a - b);
     words.forEach((word, i) => at.set(places[i]!, word));
   }
-  return rows.flatMap((_, i) => at.get(i) ?? []);
+  return usualWordFirst(
+    db,
+    key,
+    rows.flatMap((_, i) => at.get(i) ?? []),
+  );
+};
+
+/** Whether a form's stored label (`forms.grammar`) says it is a plural. */
+const isPluralLabel = (grammar: string | null): boolean =>
+  grammar !== null && /\bplural\b/.test(grammar);
+
+/** `CLEARLY_MORE_COMMON` for a rare word with forms besides the one looked up (`usualWordFirst`). */
+const FAR_MORE_COMMON = 20;
+
+/** Whether entry `id` has a form besides `key` that says what it is (a plural); only those have an index by entry. */
+const hasOtherForms = (db: DictionaryDb, key: string, id: number): boolean =>
+  db.$client
+    .query<{ one: number }, [number, string]>(
+      "SELECT 1 AS one FROM forms WHERE entry_id = ? AND grammar IS NOT NULL AND form <> ? LIMIT 1",
+    )
+    .get(id, key) !== null;
+
+/** An entry's glosses, as stored. */
+const glossesOf = (db: DictionaryDb, id: number): string =>
+  db.$client
+    .query<{ text: string }, [number]>(
+      "SELECT group_concat(glosses, ' ') AS text FROM senses WHERE entry_id = ?",
+    )
+    .get(id)?.text ?? "";
+
+/**
+ * A word whose own entry has a rare meaning goes after the common word it is
+ * a form of, of the same part of speech: Spanish `partes` is `parte` "part"
+ * before "genitalia", `escucho` `escuchar` "to listen" before "I'm all
+ * ears". Only an entry with no other form of its own (`formCount` null, so
+ * `casarse` and Italian `sete` "thirst" stay), only for a noun's plural or a
+ * verb's form, and only when the other word is `CLEARLY_MORE_COMMON`. Its
+ * count may be a guess here: a noun whose plural has an entry too has no form
+ * to itself (`flor`, `flores`). A noun with a plural of its own (`sole` "sun",
+ * beside `sola`) gives way only to a `FAR_MORE_COMMON` one (`vite` "screw" to
+ * `vita`). A line of the grammar file stays first: it says more than the word
+ * it is a form of (French `pourrait` "could, might" before `pouvoir` "can",
+ * `courses` "shopping" before `course` "race"). A word the rare entry itself
+ * is a form of comes after the others: Italian `amo`, "Rome form of abbiamo …
+ * of avere", is `amare` "to love" first.
+ */
+const usualWordFirst = (
+  db: DictionaryDb,
+  key: string,
+  rows: ReadonlyArray<RankedRow>,
+): ReadonlyArray<RankedRow> => {
+  const weight = (row: RankedRow) =>
+    (row.frequency ?? 0) / Math.sqrt(row.formCount ?? 1);
+  const out = [...rows];
+  for (const own of rows) {
+    if (
+      (own.pos !== "NOUN" && own.pos !== "VERB") ||
+      own.grammarLine === 1 ||
+      own.formCount !== null ||
+      own.frequency === null ||
+      lookupKey(own.lemma) !== key
+    ) {
+      continue;
+    }
+    const passes = (row: RankedRow, factor: number) =>
+      weight(row) >= Math.max(1, factor * own.frequency!);
+    let usual = out.filter(
+      (row, i) =>
+        i > out.indexOf(own) &&
+        row.pos === own.pos &&
+        row.caseClass === own.caseClass &&
+        lookupKey(row.lemma) !== key &&
+        (row.pos === "VERB" || isPluralLabel(row.grammar)) &&
+        passes(row, CLEARLY_MORE_COMMON),
+    );
+    if (usual.length > 0 && hasOtherForms(db, key, own.id)) {
+      usual = usual.filter((row) => passes(row, FAR_MORE_COMMON));
+    }
+    if (usual.length === 0) continue;
+    if (usual.length > 1) {
+      const glosses = lookupKey(glossesOf(db, own.id));
+      const named = (row: RankedRow) =>
+        glosses.includes(`of ${lookupKey(row.lemma)}`);
+      usual.sort((a, b) => Number(named(a)) - Number(named(b)));
+    }
+    const rest = out.filter((row) => !usual.includes(row));
+    rest.splice(rest.indexOf(own), 0, ...usual);
+    out.splice(0, out.length, ...rest);
+  }
+  return out;
 };
 
 /** `byWordFrequency` within one group of rows: its words in order, each with its rows. */

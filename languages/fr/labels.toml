@@ -2,6 +2,10 @@
 # `/v1/get-labels`. Names come from `languages/labels.en.toml` unless given
 # here. `text` at most 1000 characters, plain text.
 
+[construction]
+name = "construction"
+text = "What the word means together with other words of the sentence; all of them are underlined, and they needn't stand together. In il ne fume plus, ne and plus say that he no longer smokes."
+
 [m]
 text = "Masculine nouns take le, un and masculine adjectives: le petit chien, un grand homme. Before a vowel le is written l': l'homme, l'arbre, so the article doesn't show the gender there."
 
@@ -15,6 +19,9 @@ text = "The noun is masculine or feminine according to who is meant (un or une �
 [pl]
 text = "The noun is used in the plural only, or only in the plural in this sense: les gens (people), les mœurs (customs). It takes plural articles, adjectives and verbs."
 
+["form:plural"]
+text = "The word you clicked is the plural: chevaux is \"horses\" (cheval)."
+
 ["form:past"]
 text = "The word you clicked is a past-tense form: étions is \"we were\" (être), entra \"he entered\" (entrer). It covers the imperfect (était, parlait) and the past historic of written stories (fut, parla)."
 
@@ -26,6 +33,10 @@ text = "The word you clicked is a conditional form, \"would\": trouverait is \"h
 
 ["form:past participle"]
 text = "The word you clicked is the verb's past participle: mangé is \"eaten\" (manger). With avoir or être it makes the past: j'ai mangé \"I ate, I have eaten\", je suis allé \"I went\"."
+
+["form:-ing"]
+name = "-ing form"
+text = "The word you clicked is the verb's -ing form: mangeant is \"eating\" (manger). After en it says how or while doing what: en mangeant, while eating, by eating."
 
 ["impersonal se"]
 name = "se meaning people in general"

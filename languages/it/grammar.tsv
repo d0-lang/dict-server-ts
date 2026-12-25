@@ -29,7 +29,8 @@ la	PRON	her, it: I see her (la vedo) | you, politely, written La: thank you (La 
 i	DET	the, for masculine plural nouns: the books (i libri)
 gli	DET	the, for masculine plural nouns starting with a vowel or the lo sounds: the friends (gli amici)
 gli	PRON	to him, to it: I told him (gli ho detto) | to them, in speech	lui: dat
-le	DET	the, for feminine plural nouns
+glie	PRON	to him, to her, to you politely: gli or le, written onto lo, la, ne: I give it to him (glielo do) → gli
+le	DET	the, before a feminine plural noun: the houses (le case)
 le	PRON	to her, to you politely: I told her (le ho detto) | them, for women or feminine nouns: I see them (le vedo)	lei: dat
 l'	DET	the: il, lo or la, shortened before a vowel: the year (l'anno), the water (l'acqua) → il, lo, la
 l'	PRON	him, her, it: lo or la, shortened before a vowel: I saw him (l'ho visto) → lo, la
@@ -90,6 +91,7 @@ ci	PRON	us, to us: he sees us (ci vede) | ourselves, each other: see you (ci ved
 vi	PRON	you, to you, to several people: I see you all (vi vedo) | yourselves | (formal) there: there are (vi sono)	voi: dat
 ne	PRON	of it, of them, some: I have two of them (ne ho due), I talk about it (ne parlo) | from there: I'm leaving (me ne vado)
 ce	PRON	us, to us; there: ci, spelled ce before lo, la, ne: I have it (ce l'ho), there are some (ce ne sono) → ci
+ve	PRON	you, to you, to several people: vi, spelled ve before lo, la, ne: I give it to you all (ve lo do) → vi
 me	PRON	me, after a preposition: for me (per me) | mi, spelled me before lo, la, ne: you give it to me (me lo dai) → mi
 te	PRON	you, after a preposition: with you (con te) | ti, spelled te before lo, la, ne → ti
 se	SCONJ	if, whether: if it rains (se piove), I don't know whether (non so se)
@@ -97,11 +99,11 @@ se	PRON	himself, herself, themselves: si, spelled se before lo, la, ne: he leave
 
 ## Forms of essere "to be" (also the auxiliary of the past of many verbs)
 è	AUX	form of essere: is: it's big (è grande) → essere | with verbs of moving or changing, makes the past: he has arrived (è arrivato)
-sono	AUX	form of essere: am, are: I'm tired (sono stanco) → essere | with verbs of moving or changing, makes the past: they have arrived (sono arrivati)
-sei	AUX	form of essere: are: you are (tu sei) → essere
+sono	AUX	form of essere: I am, they are: I'm tired (sono stanco) → essere | with verbs of moving or changing, makes the past: they have arrived (sono arrivati)
+sei	AUX	form of essere: you are: you are (tu sei) → essere
 sei	NUM	six
-siamo	AUX	form of essere: are → essere
-siete	AUX	form of essere: are → essere
+siamo	AUX	form of essere: we are → essere
+siete	AUX	form of essere: you all are → essere
 era	AUX	past of essere: was, used to be: it was big (era grande) → essere | had: he had arrived (era arrivato)
 erano	AUX	past of essere: were, used to be → essere | had
 ero	AUX	past of essere: was → essere
@@ -110,8 +112,9 @@ fu	AUX	past of essere, in written stories: was: it was a success (fu un successo
 furono	AUX	past of essere, in written stories: were → essere
 sarà	AUX	future of essere: will be → essere | must be, a guess: it must be true (sarà vero)
 saranno	AUX	future of essere: will be → essere
-sarebbe	AUX	form of essere: would be → essere | would have: he would have gone (sarebbe andato)
-sarebbero	AUX	form of essere: would be → essere | would have: they would have arrived (sarebbero arrivati)
+sarebbe	AUX	form of essere: he, she or it would be → essere | would have: he would have gone (sarebbe andato)
+sarebbero	AUX	form of essere: they would be → essere | would have: they would have arrived (sarebbero arrivati)
+cui	PRON	which, whom, after a preposition: the friend I talk to (l'amico con cui parlo) | whose, with il, la, i, le: a man whose name I forget (un uomo il cui nome dimentico)
 sia	CCONJ	sia ... sia, sia ... che: both ... and: both me and him (sia io sia lui) | whether ... or: whether it rains or not (sia che piova, sia che no)
 sia	AUX	form of essere after che, for opinions, wishes or doubts: I think it's true (penso che sia vero) → essere
 siano	AUX	form of essere after che, for opinions, wishes or doubts → essere
@@ -125,12 +128,12 @@ ho	AUX	form of avere: I have; Italian also has hunger and years: I'm hungry (ho 
 hai	AUX	form of avere: you have → avere | makes the past: you said (hai detto)
 ha	AUX	form of avere: has: he has two children (ha due figli) → avere | makes the past: he said (ha detto)
 abbiamo	AUX	form of avere: we have → avere | makes the past: we said (abbiamo detto)
-avete	AUX	form of avere: you have → avere | makes the past
+avete	AUX	form of avere: you all have → avere | makes the past
 hanno	AUX	form of avere: they have → avere | makes the past: they said (hanno detto)
 aveva	AUX	past of avere: had → avere | had done: he had said (aveva detto)
 avevano	AUX	past of avere: had → avere | had done
 avrà	AUX	future of avere: will have → avere
-avrebbe	AUX	form of avere: would have → avere | would have done: he would have said (avrebbe detto)
+avrebbe	AUX	form of avere: he, she or it would have → avere | would have done: he would have said (avrebbe detto)
 abbia	AUX	form of avere after che, for opinions, wishes or doubts: that he has (che abbia) → avere
 
 ## The past participle of essere (and stare), "been"
@@ -147,42 +150,42 @@ state	AUX	form of essere: been, were: they have been (sono state) → essere | f
 fa	VERB	form of fare: does, makes → fare | is, of the weather: it's hot (fa caldo) | works as: he's a doctor (fa il medico) | ago: two years ago (due anni fa)
 faccio	VERB	form of fare: I do, I make: what do I do? (che faccio?) → fare
 fai	VERB	form of fare: you do, you make: what are you doing? (che fai?) → fare
-fanno	VERB	form of fare: do, make → fare
+fanno	VERB	form of fare: they do, they make → fare
 fatto	VERB	form of fare: done, made, did: I did (ho fatto) → fare
 fece	VERB	past of fare, in written stories: did, made; with another verb, had it done: he had it built (fece costruire) → fare
 faccia	VERB	form of fare after che: that he do (che faccia) → fare | please do, politely: go ahead (faccia pure)
 va	VERB	form of andare: goes: he goes home (va a casa) → andare | va bene: all right, okay
 vado	VERB	form of andare: I go, I'm going: I'm going home (vado a casa) → andare
 vai	VERB	form of andare: you go: where are you going? (dove vai?) → andare | go!: go away (vai via)
-vanno	VERB	form of andare: go → andare
+vanno	VERB	form of andare: they go → andare
 andato	VERB	form of andare: gone, went: he went, he has gone (è andato) → andare
 può	VERB	form of potere: can, may: he can come (può venire) → potere | può darsi: maybe
 posso	VERB	form of potere: I can, I may: may I come in? (posso entrare?) → potere
 puoi	VERB	form of potere: you can: can you help me? (puoi aiutarmi?) → potere
-possono	VERB	form of potere: can, may → potere
+possono	VERB	form of potere: they can, they may → potere
 potrà	VERB	future of potere: will be able to → potere
 potrebbe	VERB	form of potere: could, might: it might rain (potrebbe piovere) → potere
-potrebbero	VERB	form of potere: could, might → potere
+potrebbero	VERB	form of potere: they could, they might → potere
 possa	VERB	form of potere after che: that he can (che possa) → potere
 potuto	VERB	form of potere: could, been able to: I couldn't (non ho potuto) → potere
 deve	VERB	form of dovere: must, has to: he has to leave (deve partire) → dovere | must be, a confident guess: it must be late (deve essere tardi)
 devo	VERB	form of dovere: I must, I have to → dovere
 devi	VERB	form of dovere: you must, you have to → dovere
-devono	VERB	form of dovere: must, have to → dovere
+devono	VERB	form of dovere: they must, they have to → dovere
 dovrà	VERB	future of dovere: will have to → dovere
 dovrebbe	VERB	form of dovere: should, ought to: he should arrive (dovrebbe arrivare) → dovere
-dovrebbero	VERB	form of dovere: should, ought to → dovere
+dovrebbero	VERB	form of dovere: they should, they ought to → dovere
 debba	VERB	form of dovere after che: that he must (che debba) → dovere
 dovuto	VERB	form of dovere: had to: I had to (ho dovuto) → dovere | due, owed: due to (dovuto a)
 vuole	VERB	form of volere: wants → volere | vuol dire: means
 voglio	VERB	form of volere: I want: I want to go (voglio andare) → volere
 vuoi	VERB	form of volere: you want: do you want a coffee? (vuoi un caffè?) → volere
-vogliono	VERB	form of volere: want → volere
+vogliono	VERB	form of volere: they want → volere
 vorrei	VERB	form of volere: I would like, the polite way to ask: I'd like a coffee (vorrei un caffè) → volere
 voluto	VERB	form of volere: wanted → volere
 dice	VERB	form of dire: says, tells: he says that (dice che) → dire
 dico	VERB	form of dire: I say, I tell: I'm telling you (ti dico) → dire
-dicono	VERB	form of dire: say, tell: they say that (dicono che) → dire
+dicono	VERB	form of dire: they say, they tell: they say that (dicono che) → dire
 detto	VERB	form of dire: said, told: he said (ha detto) → dire | called, known as: Lorenzo, known as the Magnificent (Lorenzo, detto il Magnifico)
 sa	VERB	form of sapere: knows: he doesn't know (non lo sa) → sapere | can, knows how to: he can swim (sa nuotare)
 so	VERB	form of sapere: I know: I don't know (non lo so) → sapere
@@ -190,7 +193,7 @@ sai	VERB	form of sapere: you know; also a filler in speech (sai) → sapere
 sappia	VERB	form of sapere after che: as far as I know (che io sappia) → sapere
 viene	VERB	form of venire: comes: he's coming tomorrow (viene domani) → venire | is done, with a past form: it is used (viene usato)
 vieni	VERB	form of venire: you come → venire | come!: come here (vieni qui)
-vengono	VERB	form of venire: come → venire | are done, with a past form: they are produced (vengono prodotti)
+vengono	VERB	form of venire: they come → venire | are done, with a past form: they are produced (vengono prodotti)
 venne	VERB	past of venire, in written stories: came → venire | was done, with a past form: it was built (venne costruito)
 venuto	VERB	form of venire: come, came: he came (è venuto) → venire
 verrà	VERB	future of venire: will come → venire | will be done, with a past form: it will be built (verrà costruito)
@@ -198,7 +201,7 @@ venga	VERB	form of venire after che: that he come (che venga) → venire | come 
 sta	VERB	form of stare: is, stays; for how someone is: how are you? (come sta?) → stare | is doing it now: he's eating (sta mangiando)
 sto	VERB	form of stare: I am, I stay: I'm fine (sto bene) → stare | I'm doing it now: I'm working (sto lavorando)
 stai	VERB	form of stare: you are, you stay: how are you? (come stai?) → stare | you're doing it now
-stanno	VERB	form of stare: are, stay → stare | are doing it now: they're arriving (stanno arrivando)
+stanno	VERB	form of stare: they are, they stay → stare | are doing it now: they're arriving (stanno arrivando)
 dà	VERB	form of dare: gives: it's annoying (dà fastidio) → dare
 diede	VERB	past of dare, in written stories: gave → dare
 vede	VERB	form of vedere: sees → vedere
@@ -219,6 +222,9 @@ piace	VERB	form of piacere: is liked; Italian says it pleases you: I like it (mi
 piacciono	VERB	form of piacere: are liked, for several things: I like them (mi piacciono) → piacere
 
 ## Determiners and adverbs
+non	ADV	makes the verb after it negative: it isn't big (non è grande), I don't know (non lo so) | not, before another word: not much (non molto)
+no	ADV	no, as an answer | not, where nothing follows: or not (o no), why not? (perché no?) | no?, at the end of a sentence: right?, isn't it?
+invece	ADV	but, on the other hand, for a contrast: that one, on the other hand, is new (quello invece è nuovo) | instead: instead he stayed (invece è rimasto)
 più	ADV	more, -er: bigger (più grande), later (più tardi) | the most, with il, la: the biggest (il più grande) | with non, no longer, not anymore (non più) | plus, in sums: three plus two (tre più due)
 quest'	DET	this: questo or questa, shortened before a vowel: this year (quest'anno) → questo
 quell'	DET	that: quello or quella, shortened before a vowel: that year (quell'anno) → quello
@@ -265,3 +271,25 @@ su tutto	ADV	above all, overall
 # `tratta` is also the feminine participle of trarre, which comes first among
 # the verbs after `si`.
 si tratta di	VERB	it's about, it's a matter of, it is: it's a mistake (si tratta di un errore)
+
+## What readers without the language misread (2026-12-23).
+in direzione di	ADP	towards: towards the sea (in direzione del mare)
+questi	PRON	form of questo: these, these ones: these are new (questi sono nuovi) → questo
+quelli	PRON	form of quello: those, those ones: those are old (quelli sono vecchi) → quello
+serve	VERB	form of servire: is for, is used to: it is for cutting (serve a tagliare) → servire | is needed: I need a pen (mi serve una penna)
+servono	VERB	form of servire: are for, are used to → servire | are needed: I need two eggs (mi servono due uova)
+eccoci	ADV	here we are
+eccomi	ADV	here I am
+eccoti	ADV	here you are
+eccolo	ADV	here he is, here it is, there he is
+eccola	ADV	here she is, here it is, there she is
+eccoli	ADV	here they are, there they are
+eccole	ADV	here they are, there they are, for feminine nouns
+feta	NOUN	feta, the Greek cheese
+il sole/al sole/del sole/dal sole/col sole	NOUN	the sun: in the sun (al sole)
+mani	NOUN	form of mano: hands → mano
+secondo piano	NOUN+	second floor: on the second floor (al secondo piano)
+a lei	X+	to you, politely, or to her: thanks to you (grazie a lei)
+come si chiama	X+	what is it called?: what is this called? (come si chiama questo?) | what's his name?, what's her name?, what's your name?, politely
+spray	NOUN	spray
+beige	ADJ	beige

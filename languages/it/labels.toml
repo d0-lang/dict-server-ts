@@ -17,10 +17,13 @@ text = "The noun is used in the plural only, or only in the plural in this sense
 
 [construction]
 name = "construction"
-text = "A set pattern that Italian builds differently from English; its words are underlined in the sentence. The person in it changes: mi piace is I like, ti piace you like."
+text = "What the word means together with other words of the sentence; all of them are underlined, and they needn't stand together. In non fuma più, non and più say that he no longer smokes. In some the person changes: mi piace is I like, ti piace you like."
 
 ["form:dat"]
 text = "To or for whom: mi, ti, gli, le, ci, vi. Also the one who likes something: mi piace, ti piacerebbe."
+
+["form:plural"]
+text = "The word you clicked is the plural: case is \"houses\" (casa)."
 
 ["form:past"]
 text = "The word you clicked is a past-tense form: dicevo is \"I was saying\" (dire), parlò \"he spoke\" (parlare). It covers the imperfect (ero, parlavo) and the past historic (fui, parlò)."
@@ -33,6 +36,42 @@ text = "The word you clicked is a conditional form, \"would\": direi is \"I woul
 
 ["form:past participle"]
 text = "The word you clicked is the verb's past participle: visto is \"seen\" (vedere). With avere or essere it makes the past: ho visto \"I saw, I have seen\", sono arrivata \"I arrived\"."
+
+["form:1st person"]
+name = "1st person (I)"
+text = "Said of \"I\": prendo is \"I take\" (prendere). The verb's ending says who does it, so io is mostly left out."
+
+["form:2nd person"]
+name = "2nd person (you)"
+text = "Said to one person you call tu: prendi is \"you take\" (prendere). The verb's ending says who does it, so tu is mostly left out."
+
+["form:3rd person"]
+name = "3rd person (he, she, it)"
+text = "Said of he, she or it, and to someone you call Lei: prende is \"he, she or it takes, you take\" (prendere). The verb's ending says who does it, so the word for them is mostly left out."
+
+["form:1st person plural"]
+name = "1st person plural (we)"
+text = "Said of \"we\": prendiamo is \"we take\" (prendere), and also \"let's take\". The verb's ending says who does it, so noi is mostly left out."
+
+["form:2nd person plural"]
+name = "2nd person plural (you all)"
+text = "Said to several people: prendete is \"you all take\" (prendere). The verb's ending says who does it, so voi is mostly left out."
+
+["form:3rd person plural"]
+name = "3rd person plural (they)"
+text = "Said of \"they\": prendono is \"they take\" (prendere). The verb's ending says who does it, so loro is mostly left out."
+
+["form:command"]
+name = "a command"
+text = "Used to tell someone to do it: guarda! \"look!\", vieni! \"come!\", scusi \"excuse me\"."
+
+["form:or command"]
+name = "also a command"
+text = "The form is also used to tell someone to do it: guarda is \"he or she looks\" and \"look!\" (guardare)."
+
+["form:-ing"]
+name = "-ing form"
+text = "The word you clicked is the verb's -ing form: mangiando is \"eating\" (mangiare). With stare it says what is going on now: sta mangiando, he is eating."
 
 ["impersonal si"]
 name = "si meaning people in general"

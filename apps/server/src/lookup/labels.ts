@@ -12,6 +12,7 @@ import {
 import {
   explainFormLabel,
   explainLabel,
+  joinedLabels,
   readLabels,
   type LabelExplanation,
 } from "@dict/core/labels";
@@ -91,10 +92,11 @@ export const pairLabels = (
     shown.add(CONSTRUCTION_LABEL);
   }
   const forms = formLabelsOf(db, language);
+  const joined = joinedLabels(language);
   return Object.fromEntries(
     [...shown, ...forms].sort().flatMap((label) => {
       const explanation = forms.has(label)
-        ? explainFormLabel(explanations, label)
+        ? explainFormLabel(explanations, label, joined)
         : explainLabel(explanations, label);
       return explanation === undefined ? [] : [[label, explanation]];
     }),

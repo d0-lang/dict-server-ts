@@ -46,6 +46,8 @@ export type WriterCounts = {
   grammarUnmatched: number;
   /** Wiktionary grammar-word rows replaced by those entries */
   grammarReplaced: number;
+  /** `firstSenses.tsv` lines whose sense no entry has. */
+  firstSensesUnmatched: number;
   /** reflexive verbs spelled from a verb's table (`reflexiveSuffix`) */
   suffixReflexives: number;
   /** words spelled from another by a rule (`derivedWords`) */
@@ -216,6 +218,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     grammarEntries: 0,
     grammarUnmatched: 0,
     grammarReplaced: 0,
+    firstSensesUnmatched: 0,
     suffixReflexives: 0,
     derivedWords: 0,
     abbreviations: 0,

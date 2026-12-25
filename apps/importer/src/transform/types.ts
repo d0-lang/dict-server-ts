@@ -156,6 +156,8 @@ export type FormOfLink = {
    * `keepShortForGlosses`).
    */
   readonly gloss?: string;
+  /** What the form is in the word's grammar (`=command`), as its gloss (`import.formGlosses`) or its senses' tags (`formGrammar.tagged`) say: `voglio` is `=1st person` of `volere`, whose table writes only `vòglio`. */
+  readonly reading?: string;
 };
 
 export type TransformResult = {

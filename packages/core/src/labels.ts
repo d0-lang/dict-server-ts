@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Schema } from "effect";
-import { LANGUAGES_DIR, type Language } from "./language.ts";
+import {
+  LANGUAGES_DIR,
+  type Language,
+  languageFile,
+  readLanguage,
+} from "./language.ts";
 
 /**
  * What the labels next to a headword mean (`pf` "perfective"), for the
@@ -20,10 +25,15 @@ import { LANGUAGES_DIR, type Language } from "./language.ts";
  */
 
 /** `name` at most 60 characters, `text` at most 1000 (UTF-16 code units), as the protocol allows. */
-const Name = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(60));
+const MAX_NAME = 60;
+const MAX_TEXT = 1000;
+const Name = Schema.String.check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(MAX_NAME),
+);
 const Text = Schema.String.check(
   Schema.isMinLength(1),
-  Schema.isMaxLength(1000),
+  Schema.isMaxLength(MAX_TEXT),
 );
 
 export const LabelExplanation = Schema.Struct({
@@ -76,6 +86,12 @@ const readToml = <S extends Schema.Top & { readonly DecodingServices: never }>(
   }
 };
 
+/** The pair is the record's own (`es` to `en`), not another of `pairs` (`lv_lv`), whatever settings it has there. */
+const isRecordTarget = (language: Language, dir: string): boolean =>
+  !(language.target in language.pairs) ||
+  (existsSync(languageFile(language.code, dir)) &&
+    readLanguage(language.code, dir).target === language.target);
+
 /**
  * The explanations a language's labels have: the target language's names,
  * with the language's own file over them. Throws when a file is invalid, or
@@ -89,7 +105,7 @@ export const readLabels = (language: Language, dir = LANGUAGES_DIR): Labels => {
   const ownFile = languageLabelsFile(
     language.code,
     dir,
-    language.target in language.pairs ? language.target : undefined,
+    isRecordTarget(language, dir) ? undefined : language.target,
   );
   const own = readToml(LanguageFile, ownFile);
   const labels: Record<string, LabelExplanation> = { ...defaults };
@@ -126,22 +142,52 @@ export const explainLabel = (
   return name.length <= 60 ? { name } : undefined;
 };
 
+/** The labels a set joins into one (`formGrammar.tagged`), each. */
+export type JoinedLabels = ReadonlySet<string>;
+
+/** The language's joined labels. */
+export const joinedLabels = (language: Language): ReadonlyArray<JoinedLabels> =>
+  (language.formGrammar?.tagged ?? []).flatMap((set) =>
+    set.joined
+      ? [new Set(Object.values(set.tags).flatMap((label) => label.split("/")))]
+      : [],
+  );
+
 /**
  * The explanation of a form's case label (`readingLabels`): `gen sg` is
  * "genitive singular", from the names of `form:gen` and `form:sg`, with the
  * case's text; merged cases are named together, without a text
  * (`gen/dat sg`: "genitive or dative singular"), or, past 60 characters,
  * counted, with their names as the text; a label with no case (`past
- * participle`, `indeclinable`) is `form:` and the label. Undefined when a
- * part has no name.
+ * participle`, `indeclinable`) is `form:` and the label, and one of a
+ * set of `joined` labels (`1st person/3rd person`, `formGrammar.tagged`) is named and
+ * explained by its parts. Undefined when a part has no name.
  */
 export const explainFormLabel = (
   labels: Labels,
   label: string,
+  joined: ReadonlyArray<JoinedLabels> = [],
 ): LabelExplanation | undefined => {
   // A label with no case is named whole (`past participle`).
   const whole = labels[`form:${label}`];
   if (whole !== undefined) return whole;
+  for (const all of joined) {
+    const parts = label.split("/");
+    if (!parts.every((part) => all.has(part))) continue;
+    const known = parts.flatMap((part) => labels[`form:${part}`] ?? []);
+    if (known.length < parts.length) return undefined;
+    const names = known.map((part) => part.name);
+    const text = [...new Set(known.flatMap((part) => part.text ?? []))].join(
+      " ",
+    );
+    const name = [names.slice(0, -1).join(", "), names.at(-1)]
+      .filter((part) => part !== "")
+      .join(" or ");
+    return {
+      name: name.length <= MAX_NAME ? name : label,
+      ...(text !== "" && text.length <= MAX_TEXT ? { text } : {}),
+    };
+  }
   const [kase = "", number] = label.split(" ");
   const cases = kase.split("/");
   const caseNames = cases.map((part) => labels[`form:${part}`]?.name);

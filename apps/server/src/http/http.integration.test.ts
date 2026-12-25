@@ -144,6 +144,13 @@ describe("HTTP API", () => {
           "uk_en",
         ],
       },
+      {
+        name: "Universal Dependencies treebanks",
+        url: "https://universaldependencies.org/",
+        license: "CC-BY-SA-4.0",
+        license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+        languages: ["es_en", "fr_en", "it_en"],
+      },
     ]);
 
     // The documents' source text, not short texts.

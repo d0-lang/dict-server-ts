@@ -96,6 +96,62 @@ const importLines = (lines: ReadonlyArray<string>) =>
 
 const imported = importLines(LINES);
 
+/** What a learner can read of a sense's examples: short, translated, not from a book. */
+const EXAMPLES = [
+  {
+    word: "huelga",
+    pos: "noun",
+    senses: [
+      {
+        glosses: ["strike"],
+        examples: [
+          { text: "La huelga sigue.", type: "example" },
+          {
+            text: "Una huelga de novela.",
+            translation: "A strike in a novel.",
+            type: "quotation",
+          },
+          { text: `Hay huelga ${"hoy ".repeat(30)}`, translation: "Too long." },
+          {
+            text: "Mañana hay huelga.",
+            english: "There is a strike tomorrow.",
+            translation: "There is a strike tomorrow.",
+            type: "example",
+          },
+          { text: "Otra huelga.", translation: "Another strike." },
+        ],
+      },
+      { glosses: ["rest"], examples: [{ text: "Sin traducción." }] },
+    ],
+  },
+].map((line) => JSON.stringify({ lang_code: "es", ...line }));
+
+describe("a sense's examples", () => {
+  it.live("are one short one with its translation", () =>
+    Effect.gen(function* () {
+      const db = yield* importLines(EXAMPLES);
+      assert.deepStrictEqual(
+        db
+          .query<{ examples: string | null }, []>(
+            `SELECT s.examples FROM senses s JOIN entries e ON e.id = s.entry_id
+             WHERE e.lemma = 'huelga' ORDER BY s.idx`,
+          )
+          .all()
+          .map(({ examples }) => JSON.parse(examples ?? "null")),
+        [
+          [
+            {
+              text: "Mañana hay huelga.",
+              translation: "There is a strike tomorrow.",
+            },
+          ],
+          null,
+        ],
+      );
+    }).pipe(Effect.scoped),
+  );
+});
+
 const LEVANTAR_FORMS = [
   {
     form: "levanto",
@@ -239,6 +295,55 @@ describe("Spanish import of a verb with reflexive senses", () => {
       const db = yield* importLines(HOMOGRAPHS);
       assert.sameMembers(lemmasOf(db, "levántate"), ["levantarse", "levantar"]);
     }).pipe(Effect.scoped),
+  );
+
+  it.effect(
+    "labels a form by its page, on the page's part of speech only",
+    () =>
+      Effect.gen(function* () {
+        const page = (word: string, lemma: string) => ({
+          lang_code: "es",
+          word,
+          pos: "verb",
+          senses: [
+            {
+              glosses: [`first-person singular present indicative of ${lemma}`],
+              tags: [
+                "first-person",
+                "form-of",
+                "indicative",
+                "present",
+                "singular",
+              ],
+              form_of: [{ word: lemma }],
+            },
+          ],
+        });
+        const entry = (word: string, pos: string) => ({
+          lang_code: "es",
+          word,
+          pos,
+          senses: [{ glosses: [`[${word}]`] }],
+        });
+        const db = yield* importLines(
+          [
+            entry("mover", "verb"),
+            page("muevo", "mover"),
+            // No verb has the entry, so the link goes to the noun.
+            entry("mesa", "noun"),
+            page("meso", "mesa"),
+          ].map((line) => JSON.stringify(line)),
+        );
+        const grammarOf = (form: string) =>
+          db
+            .query<{ grammar: string | null }, [string]>(
+              "SELECT grammar FROM forms WHERE form = ?",
+            )
+            .all(form)
+            .map((row) => row.grammar);
+        assert.deepStrictEqual(grammarOf("muevo"), ["=1st person"]);
+        assert.deepStrictEqual(grammarOf("meso"), [null]);
+      }).pipe(Effect.scoped),
   );
 });
 
