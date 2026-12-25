@@ -452,14 +452,38 @@ examples = [
 [[pattern]]
 id = "zostać + done"
 headword = "zostać"
-pattern = ["został|została|zostało|zostały|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy|zostanie|zostaną|zostanę|zostaniesz|zostać … [VERB:Part]"]
-glosses = ["was, were, got, will be, with what was done to it: the house was sold (dom został sprzedany)"]
+pattern = ["został|została|zostało|zostały|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy … [VERB:Part]"]
+glosses = ["was, were, got, with what was done to it: the house was sold (dom został sprzedany)"]
+
+[[pattern]]
+id = "zostać + done, future"
+headword = "zostać"
+pattern = ["zostanę|zostaniesz|zostanie|zostaniemy|zostaniecie|zostaną … [VERB:Part]"]
+glosses = ["will be, with what will be done to it: the house will be sold (dom zostanie sprzedany)"]
+
+[[pattern]]
+id = "zostać + done, infinitive"
+headword = "zostać"
+pattern = ["zostać … [VERB:Part]"]
+glosses = ["to be, with what is done to it: the house has to be sold (dom musi zostać sprzedany)"]
 
 [[pattern]]
 id = "zostać + noun"
 headword = "zostać"
-pattern = ["został|została|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy|zostanie|zostanę|zostaniesz|zostać [NOUN]"]
-glosses = ["became, become, with what someone becomes: he became a doctor (został lekarzem)"]
+pattern = ["został|została|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy [NOUN]"]
+glosses = ["became, with what someone becomes: he became a doctor (został lekarzem)"]
+
+[[pattern]]
+id = "zostać + noun, future"
+headword = "zostać"
+pattern = ["zostanę|zostaniesz|zostanie|zostaniemy|zostaniecie|zostaną [NOUN]"]
+glosses = ["will become, with what someone becomes: he will become a doctor (zostanie lekarzem)"]
+
+[[pattern]]
+id = "zostać + noun, infinitive"
+headword = "zostać"
+pattern = ["zostać [NOUN]"]
+glosses = ["to become, with what someone becomes: he wants to become a doctor (chce zostać lekarzem)"]
 
 [[pattern]]
 id = "stać się + noun"

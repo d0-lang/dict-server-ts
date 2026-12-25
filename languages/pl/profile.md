@@ -58,7 +58,7 @@ Corpus: `../corpus/pl`. Written texts are mostly Wikipedia; news and blogs would
 
 - Of two entries spelled alike, one may lack a table (`dieta` "diet"), so its forms open on the other ("per diem"); the common ones have lines.
 - Comparative adverbs (`intensywniej`) and many derived words (`maksymalnie`) have no entry.
-- **Common grammar words miss the 97.5% gate** (95.2%, was 94.5% on the same items): fillers (`ale no`, `nie wiem`), and words with a use no line has.
+- **Common grammar words miss the 97.5% gate** (96.6%, was 95.1% on the same items): fillers (`ale no`, `nie wiem`), and words with a use no line has.
 - `będę` + past form (`będę mówił`) is labelled `past`, though it is the future.
 - The declined noun of a verb opens on the verb's first sense (`nawyk palenia` "to burn", not "smoking").
 - `my z Tomem` "Tom and I" and names spelled like a word (`Tom`, "volume") aren't recognised.

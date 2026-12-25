@@ -18,6 +18,17 @@ describe("Polish constructions of words", () => {
     assert.isUndefined(card("ma", "Tom ma dom."));
   });
 
+  it("say when: zostać + done is was or will be, by the form", () => {
+    assert.strictEqual(
+      card("zostanie", "Dom zostanie sprzedany."),
+      "zostać: will be",
+    );
+    assert.strictEqual(
+      card("zostać", "Tom chce zostać lekarzem."),
+      "zostać: to become",
+    );
+  });
+
   it("take digits for a number", () => {
     assert.strictEqual(card("mam", "Mam 5 lat."), "… lat: be … years old");
   });

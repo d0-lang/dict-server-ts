@@ -292,7 +292,7 @@ export const polishPatterns = withConstructions(
     ...pronouns,
     ["być", "AUX", ["jest"]],
     ["mieć", "VERB", ["mam", "ma"]],
-    ["zostać", "VERB", ["został"]],
+    ["zostać", "VERB", ["został", "zostanie"]],
     ["dom", "NOUN"],
     ["lekarz", "NOUN", ["lekarzem"]],
     [
