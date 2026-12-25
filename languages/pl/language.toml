@@ -84,6 +84,13 @@ clausePhrases = [
   "co nie",
 ]
 
+# The other way round their noun is the subject, or another phrase's: `to
+# miejsce ma`, "this place has", `zegarek na rękę jest`, `oba zdania są`.
+# Other phrases stay themselves (`na imię mam Ken`, `ten na zimne dmucha`).
+orderedPhrases = [
+  "mieć miejsce", "być na rękę", "być zdania", "dawać życie",
+]
+
 # `ich ojciec` is "their"; `widzę ich` is "them".
 [[context.nextWord]]
 words = ["ich"]

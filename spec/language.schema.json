@@ -1481,6 +1481,13 @@
           },
           "description": "Headwords that are a sentence of their own, and mean something else before more words: Spanish `ya está` \"that's it\" (`ya está en casa`), `dónde está` \"where are you?\" (`¿dónde está el baño?`). In a sentence they show only where the clause ends after them."
         },
+        "orderedPhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Verb phrases that mean only their words when the verb stands after the rest: Polish `mieć miejsce` \"to take place\" (`to miejsce ma duszę`, \"this place has a soul\"). Any other verb phrase is found in either order."
+        },
         "interjectionsInside": {
           "type": "boolean",
           "description": "Interjections of several words show inside a sentence too: Arabic `أراك غدا إن شاء الله` (\"God willing\"), `صباح الخير يا أمي`. Elsewhere they show only as a clause of their own, since Polish `Może być.` is \"that will do\" and `nie może być gorzki` is literal."

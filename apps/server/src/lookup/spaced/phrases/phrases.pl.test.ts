@@ -30,6 +30,17 @@ describe("lookup with context", () => {
     );
   });
 
+  it("keeps the order of a phrase that means its words the other way round", () => {
+    assert.deepStrictEqual(
+      lemmas(polish, "pl_en", "ma", "To miejsce ma duszę."),
+      ["mieć"],
+    );
+    assert.deepStrictEqual(
+      lemmas(polish, "pl_en", "ma", "Dziś ma miejsce koncert."),
+      ["mieć miejsce", "mieć"],
+    );
+  });
+
   it("takes an interjection only as a clause of its own", () => {
     assert.deepStrictEqual(lemmas(polish, "pl_en", "być", "No, może być."), [
       "może być",

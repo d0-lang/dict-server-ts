@@ -169,6 +169,13 @@ export const Context = doc(
       ),
       [],
     ),
+    orderedPhrases: orDefault(
+      doc(
+        strings,
+        'Verb phrases that mean only their words when the verb stands after the rest: Polish `mieć miejsce` "to take place" (`to miejsce ma duszę`, "this place has a soul"). Any other verb phrase is found in either order.',
+      ),
+      [],
+    ),
     interjectionsInside: orDefault(
       doc(
         Schema.Boolean,

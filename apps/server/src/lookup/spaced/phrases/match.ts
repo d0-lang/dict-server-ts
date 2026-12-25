@@ -863,6 +863,13 @@ const placeWords = (
       if (m.bracket && onlyReflexive && !reflexiveNear(m, verbPlace, at[0]!)) {
         continue;
       }
+      // `To miejsce ma duszę` is "this place has": no `mieć miejsce`.
+      if (
+        phrase.ordered &&
+        (verb === 0 ? verbPlace > at[0]! : verbPlace < at.at(-1)!)
+      ) {
+        continue;
+      }
       // A rest of verbs alone keeps the phrase's order, the verb on its own
       // side: `va faire` is `aller` with an infinitive (the near future),
       // not `faire aller` "to fool" read backwards. A verb here is a verb's
