@@ -24,6 +24,8 @@ import { whoOf } from "./who.ts";
 type Prepared = {
   readonly key: string;
   readonly parts: ReadonlyArray<PatternPart>;
+  /** The words of each part that is nothing else: a sentence without one of them has no match. */
+  readonly needs: ReadonlyArray<ReadonlySet<string>>;
 };
 
 /** Every way of every card, per language. */
@@ -34,10 +36,16 @@ const patternsOf = (code: string): ReadonlyArray<Prepared> => {
   if (patterns === undefined) {
     const file = readConstructions(code);
     patterns = (file?.pattern ?? []).flatMap((card) =>
-      card.pattern.map((pattern) => ({
-        key: lookupKey(patternKey(card)),
-        parts: parsePattern(pattern, file!.sets),
-      })),
+      card.pattern.map((pattern) => {
+        const parts = parsePattern(pattern, file!.sets);
+        return {
+          key: lookupKey(patternKey(card)),
+          parts,
+          needs: parts
+            .filter((part) => part.tags.length === 0 && part.lemmas.size === 0)
+            .map((part) => part.words),
+        };
+      }),
     );
     prepared.set(code, patterns);
   }
@@ -55,17 +63,28 @@ const isHyphenated = ({ context }: Sentence, piece: TaggedPiece): boolean =>
 
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
+/** The verbs each piece is a form of, looked up once per sentence. */
+const verbsOf = (
+  { db }: Sentence,
+  pieces: ReadonlyArray<TaggedPiece>,
+): ((i: number) => ReadonlyArray<string>) => {
+  const known: Array<ReadonlyArray<string> | undefined> = [];
+  return (i) =>
+    (known[i] ??= isVerb(pieces[i]!.tag)
+      ? formRows(db, pieces[i]!.key).map((row) => row.lemma)
+      : []);
+};
+
 /** Where each part of a pattern stands, from piece `from` on; undefined when it doesn't. */
 const matchFrom = (
   s: Sentence,
   pieces: ReadonlyArray<TaggedPiece>,
   parts: ReadonlyArray<PatternPart>,
   from: number,
+  verbs: (i: number) => ReadonlyArray<string>,
 ): ReadonlyArray<number> | undefined => {
   const isFormOf = (lemmas: ReadonlySet<string>, i: number): boolean =>
-    lemmas.size > 0 &&
-    isVerb(pieces[i]!.tag) &&
-    formRows(s.db, pieces[i]!.key).some((row) => lemmas.has(row.lemma));
+    lemmas.size > 0 && verbs(i).some((lemma) => lemmas.has(lemma));
   const fits = (part: PatternPart, i: number): boolean => {
     const { key, tag } = pieces[i]!;
     if (isFormOf(part.not, i)) return false;
@@ -147,12 +166,15 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
   const host = Math.max(...clicked);
   const hostIsContent =
     clicked.size > 0 && /^(?:VERB|AUX|NOUN|ADJ|PROPN)/u.test(pieces[host]!.tag);
+  const keys = [...new Set(pieces.map((piece) => piece.key))];
+  const verbs = verbsOf(s, pieces);
   let best: Found | undefined;
   /** The best of those the clicked word was not clicked for. */
   let beside: Found | undefined;
-  for (const { key, parts } of patterns) {
+  for (const { key, parts, needs } of patterns) {
+    if (!needs.every((words) => keys.some((word) => words.has(word)))) continue;
     for (let from = 0; from < pieces.length; from++) {
-      const at = matchFrom(s, pieces, parts, from);
+      const at = matchFrom(s, pieces, parts, from, verbs);
       if (at === undefined) continue;
       const of = (role: PatternPart["role"]) =>
         at.filter((_, k) => parts[k]!.role === role);
