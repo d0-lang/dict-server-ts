@@ -216,8 +216,9 @@ const setReadings = (
         ];
   const ofForms = [...labels].flatMap(([form, { list, all }]) => {
     if (list.length === 0 || (!all && set.partly === undefined)) return [];
-    // Every person at once (Russian `есть`) says nothing.
-    if (set.joined && order.length > 1 && list.length === order.length) {
+    // Every person at once (Russian `есть`) says nothing. Both of two still
+    // does: Arabic `مختلف` is the active or the passive participle.
+    if (set.joined && order.length > 2 && list.length === order.length) {
       return [];
     }
     const shown = set.joined
