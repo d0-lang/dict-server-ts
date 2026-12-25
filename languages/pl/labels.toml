@@ -55,4 +55,62 @@ text = "Only after a preposition: o meaning about, and w or na meaning in or at:
 text = "Calling someone: Piotrze!, mamo!, panie doktorze!"
 
 ["form:past"]
-text = "The word you clicked is a past-tense form: byłam is \"I was\" (być). Its ending shows the person and, in the singular, the gender: byłem said by a man, byłam by a woman."
+text = "The word you clicked is a past-tense form. Its ending shows who did it and whether that is a man or a woman: byłem is \"I was\" said by a man, byłam by a woman (być)."
+
+["form:future"]
+text = "The word you clicked speaks of the future: zrobię is \"I will do\" (zrobić). Verbs marked pf say it with their own endings; the others with będę: będę robić or będę robił."
+
+["form:cond"]
+text = "What would happen, or a polite wish: zrobiłbym is \"I would do\" (zrobić), chciałbym \"I would like\"."
+
+["form:inf"]
+name = "infinitive (to do)"
+text = "The basic form, \"to do\": czytać is \"to read\". It doesn't say who does it or when. Often after another verb (chcę czytać, \"I want to read\") or a word like można, trzeba (trzeba czekać, \"you have to wait\")."
+
+["form:1st person"]
+name = "1st person (I)"
+text = "Said of \"I\": robię is \"I do\" (robić), byłem \"I was\" (być). The ending says who does it, so ja is usually left out."
+
+["form:2nd person"]
+name = "2nd person (you)"
+text = "Said to one person you call ty: robisz is \"you do\" (robić), byłeś \"you were\" (być). The ending says who does it, so ty is usually left out."
+
+["form:3rd person"]
+name = "3rd person (he, she, it)"
+text = "Said of he, she or it, and of pan and pani, the polite \"you\": robi is \"he or she does\" (robić)."
+
+["form:1st person plural"]
+name = "1st person plural (we)"
+text = "Said of \"we\": robimy is \"we do\" (robić). It can also mean let's: chodźmy, let's go."
+
+["form:2nd person plural"]
+name = "2nd person plural (you)"
+text = "Said to several people: robicie is \"you do\" (robić), byliście \"you were\" (być)."
+
+["form:3rd person plural"]
+name = "3rd person plural (they)"
+text = "Said of \"they\", and of państwo, the polite \"you\" to several: robią is \"they do\" (robić). Without anyone named it can mean people in general: mówią, people say."
+
+["form:command"]
+name = "a command"
+text = "Used to tell someone to do it: czekaj! or czekajcie! \"wait!\", nie bój się \"don't be afraid\". The form in -cie is for several people."
+
+["form:or command"]
+name = "also a command"
+text = "The form is also used to tell someone to do it."
+
+["form:impersonal"]
+name = "impersonal (was done)"
+text = "It says that something was done without saying who did it: robiono is \"was done\" or \"people did\" (robić), otwarto drzwi \"the door was opened\"."
+
+["form:pass ptcp"]
+name = "passive participle (done)"
+text = "What was done to it: napisany list is \"a written letter\" (napisać). With zostać or być it makes a sentence: list został napisany, \"the letter was written\"."
+
+["form:act ptcp"]
+name = "active participle (doing)"
+text = "The one who is doing it: czytający is \"who is reading\" (czytać)."
+
+["form:gerund"]
+name = "gerund (while doing)"
+text = "What the same person does along with it: czytając is \"while reading\" (czytać). From a pf verb, what they did before it: przeczytawszy, \"having read\"."

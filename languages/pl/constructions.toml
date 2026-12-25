@@ -484,6 +484,16 @@ pattern = ["([VERB:Part]) przez"]
 glosses = ["by, who did it: written by a child (napisany przez dziecko)"]
 
 [[pattern]]
+headword = "o + amount"
+pattern = ["o [NUM] [lata|lat|miesiące|miesięcy|dni|godziny|godzin|minut|minuty|centymetry|centymetrów|metry|metrów|kilo|kilogramów|procent|punktów|złotych|razy]", "o [rok|miesiąc|tydzień|dzień|godzinę|połowę|głowę]"]
+glosses = ["by, how big a difference is: two years older (starszy o dwa lata)"]
+
+[[pattern]]
+headword = "jest + hour"
+pattern = ["(jest|była|będzie|już|dochodzi|minęła) trzecia|czwarta|piąta|szósta|siódma|ósma|dziewiąta|dziesiąta|jedenasta|dwunasta"]
+glosses = ["… o'clock: it's three o'clock (jest trzecia)"]
+
+[[pattern]]
 headword = "o + hour"
 pattern = ["o [pierwszej|drugiej|trzeciej|czwartej|piątej|szóstej|siódmej|ósmej|dziewiątej|dziesiątej|jedenastej|dwunastej|trzynastej|czternastej|piętnastej|szesnastej|siedemnastej|osiemnastej|dziewiętnastej|dwudziestej]", "o [NUM]"]
 glosses = ["at, a time: at five (o piątej), at seven o'clock (o siódmej)"]

@@ -506,18 +506,27 @@ const followsOwnVerb = (m: Matcher, particle: number): boolean => {
 };
 
 /**
- * Whether the particle at `particle` is the verb's at `verb` though more than
- * `maxGap` words stand between: it comes early in its clause and its verb
- * after it, no other verb between (`chciałbym się z nim jutro spotkać`). A
- * particle right after another verb is that one's (`martwi się tym, co robi`).
+ * Whether the particle at `particle` is the verb's at `verb`, with words
+ * between them: no other verb is, nor right before the particle, which would
+ * have it (`martwi się tym, co robi`). More than `maxGap` words only where it
+ * comes early in its clause and its verb after it (`chciałbym się z nim jutro
+ * spotkać`).
  */
-const reachesVerb = (m: Matcher, particle: number, verb: number): boolean =>
-  verb > particle &&
-  verb - particle - 1 <= MAX_PARTICLE_GAP &&
-  !followsOwnVerb(m, particle) &&
-  !m.tokens
-    .slice(particle + 1, verb)
-    .some(({ key }) => m.info(key).verbFirst || m.info(key).conjunction);
+const reachesVerb = (m: Matcher, particle: number, verb: number): boolean => {
+  const between = m.tokens.slice(
+    Math.min(particle, verb) + 1,
+    Math.max(particle, verb),
+  );
+  if (between.length === 0) return true;
+  if (between.some(({ key }) => m.info(key).verbFirst)) return false;
+  if (particle > verb) return between.length <= m.maxGap;
+  return (
+    !followsOwnVerb(m, particle) &&
+    (between.length <= m.maxGap ||
+      (between.length <= MAX_PARTICLE_GAP &&
+        !between.some(({ key }) => m.info(key).conjunctionFirst)))
+  );
+};
 
 /** The context word at `i` is `impersonal.pronoun`, or it written onto the verb (`s'achète`). */
 const isImpersonalPronoun = (m: Matcher, i: number): boolean => {
@@ -884,8 +893,7 @@ const placeWords = (
       const particleVerb = isParticleVerb(m, phrase);
       if (
         !m.bracket &&
-        gap > m.maxGap &&
-        !(particleVerb && reachesVerb(m, at[0]!, verbPlace))
+        (particleVerb ? !reachesVerb(m, at[0]!, verbPlace) : gap > m.maxGap)
       ) {
         continue;
       }
@@ -946,7 +954,7 @@ export const phraseEntryIds = (
   const positions = positionsOf(tokens, word, locale, { context, at });
   if (positions.length === 0) return [];
   const index = phraseIndex(db, language);
-  const info = tokenInfos(db);
+  const info = tokenInfos(db, language.context.reflexiveParticles);
   const available = new Set<string>();
   const rules = contextRules(language);
   // What a context word can be in a phrase: itself and its lemmas, the word

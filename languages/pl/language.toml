@@ -256,5 +256,7 @@ pos = ["adj"]
 tags = { plural = "plural" }
 
 [pairs.en]
+# A short example with its English, where Wiktionary has one.
+examples = true
 # Examples of the grammar file's lines stand beside the meaning, not in it.
 grammarExamples = true

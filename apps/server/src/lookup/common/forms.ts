@@ -38,6 +38,8 @@ export type TokenInfo = {
   readonly infinitive: boolean;
   /** The form can be a conjunction (`что`, `как`, `dass`). */
   readonly conjunction: boolean;
+  /** The form's best reading is a conjunction (`że`, not `nim`, "him"). */
+  readonly conjunctionFirst: boolean;
   /** The form's best reading is a preposition (`nel`). */
   readonly preposition: boolean;
   /** The form can be a verb (`будет`, `могу`). */
@@ -169,8 +171,29 @@ const lemmasOf = (
     rows.flatMap((row) => (row.pos === pos ? [lookupKey(row.lemma)] : [])),
   );
 
-/** `TokenInfo` per word and capitalisation, cached for one lookup. */
-export const tokenInfos = (db: DictionaryDb) => {
+/**
+ * `TokenInfo` per word and capitalisation, cached for one lookup. A verb the
+ * dictionary has only with one of `particles` (Polish `bać się`; there is no
+ * `bać`) counts as the verb without it, which the sentence's word is a form
+ * of (`boję się`).
+ */
+export const tokenInfos = (
+  db: DictionaryDb,
+  particles: ReadonlyArray<string> = [],
+) => {
+  const endings = particles.map((particle) => ` ${lookupKey(particle)}`);
+  const bare = (rows: ReadonlyArray<FormRow>): ReadonlyArray<FormRow> =>
+    endings.length === 0
+      ? rows
+      : rows.flatMap((row) => {
+          const ending =
+            row.pos === "VERB"
+              ? endings.find((one) => lookupKey(row.lemma).endsWith(one))
+              : undefined;
+          return ending === undefined
+            ? [row]
+            : [row, { ...row, lemma: row.lemma.slice(0, -ending.length) }];
+        });
   const cache = new Map<string, TokenInfo>();
   return (
     key: string,
@@ -179,7 +202,7 @@ export const tokenInfos = (db: DictionaryDb) => {
     const cacheKey = `${wordClass}${key}`;
     let info = cache.get(cacheKey);
     if (info === undefined) {
-      const rows = formRows(db, key, wordClass);
+      const rows = bare(formRows(db, key, wordClass));
       info = {
         words: rows,
         lemmas: new Set(rows.map((row) => lookupKey(row.lemma))),
@@ -195,6 +218,7 @@ export const tokenInfos = (db: DictionaryDb) => {
         conjunction: rows.some(
           (row) => row.pos === "SCONJ" || row.pos === "CCONJ",
         ),
+        conjunctionFirst: rows[0]?.pos === "SCONJ" || rows[0]?.pos === "CCONJ",
         preposition: rows[0]?.pos === "ADP",
         verb: rows.some((row) => row.pos === "VERB" || row.pos === "AUX"),
         verbFirst: rows[0]?.pos === "VERB" || rows[0]?.pos === "AUX",

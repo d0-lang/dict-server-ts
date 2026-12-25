@@ -503,7 +503,6 @@ poszliśmy	VERB	past of pójść: we went → pójść
 chodź	VERB	command: come, come here, come along: come with me (chodź ze mną) → chodzić
 chodźmy	VERB	let's go: let's go home (chodźmy do domu) → chodzić
 musi	VERB	form of musieć: has to, must: he has to work (musi pracować) → musieć
-boi	VERB	form of bać: boi się: is afraid (on boi się psów) → bać się
 gra	VERB	form of grać: plays: he plays the guitar (gra na gitarze) → grać
 działa	VERB	form of działać: works, runs: the phone doesn't work (telefon nie działa) → działać
 znaczy	VERB	form of znaczyć: means: what does it mean? (co to znaczy?) → znaczyć
@@ -561,6 +560,10 @@ gdybym	SCONJ	if I, of something unreal: if I had time (gdybym miał czas) → gd
 gdybyś	SCONJ	if you, of something unreal: if you knew (gdybyś wiedział) → gdyby
 gdybyśmy	SCONJ	if we, of something unreal → gdyby
 ponieważ	SCONJ	because
+jeśli	SCONJ	if: if you want (jeśli chcesz)
+jeżeli	SCONJ	if: if you want (jeżeli chcesz)
+skoro	SCONJ	since, seeing that: since you're here (skoro tu jesteś)
+zanim	SCONJ	before: before you go (zanim pójdziesz)
 bo	SCONJ	because: I'm not going, because I'm tired (nie idę, bo jestem zmęczony)
 więc	CCONJ	so, therefore: I'm tired, so I'm not going (jestem zmęczony, więc nie idę)
 albo	CCONJ	or; twice, either … or: either today or tomorrow (albo dziś, albo jutro)
@@ -703,3 +706,8 @@ kurczę	INTJ	darn, damn, a mild swear word
 kiedyś	ADV	once, in the past: I used to live here (kiedyś tu mieszkałem) | some day, in the future: some day you'll understand (kiedyś zrozumiesz)
 najszybciej	ADV	fastest; jak najszybciej, as soon as possible → szybko
 w głębi	ADP	deep in, deep inside: deep down (w głębi serca)	+gen
+pomiędzy	ADP	between, among: between the houses (pomiędzy domami)	+ins
+pomiędzy	ADP	between, where something goes: he put it between the books (włożył pomiędzy książki)	+acc
+jakby	CCONJ	as if, like, as though: he looks as if he were ill (wygląda, jakby był chory) | if: if you had time (jakbyś miał czas)
+natomiast	PART	but, while, on the other hand
+cześć	INTJ	hi, hello | bye, see you, to people one calls by first name
