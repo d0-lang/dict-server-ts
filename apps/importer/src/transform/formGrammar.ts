@@ -4,7 +4,7 @@ import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { WiktextractForm } from "../source/wiktextract.ts";
 import type { LanguageRules } from "./languages.ts";
-import { participleForms } from "./participles.ts";
+import { participleForms, verbalNounForms } from "./participles.ts";
 import { withoutInnerStress } from "./stress.ts";
 
 /** A form of an entry and one thing it is in the grammar (`gen sg`). */
@@ -171,8 +171,12 @@ export const taggedReadings = (
     const cell = [...tags].sort().join(" ");
     return [
       { tags, cell, keys: [...new Set([marked, unmarked(marked)])] },
-      // The participle's declined forms, which the table leaves out.
-      ...participleForms(rules, marked, tags).map((form) => ({
+      // The declined forms of a participle or a verb's noun, which the table
+      // leaves out.
+      ...[
+        ...participleForms(rules, marked, tags),
+        ...verbalNounForms(rules, marked, tags),
+      ].map((form) => ({
         tags,
         cell: `${cell} ${form}`,
         keys: [form],

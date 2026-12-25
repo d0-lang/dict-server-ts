@@ -217,6 +217,16 @@ export const Import = doc(
         "Adjectival participles decline like adjectives, but verb tables list only one form (`wymagany`, `ausgelegt`). A participle row with all of `tags` that ends in `ending` also gets its stem with each of `endings` as forms of the verb (`wymaganego`, `wymaganej`; `ausgelegte`, `ausgelegten`).",
       ),
     ),
+    verbalNounDeclension: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          tags: strings,
+          ending: Schema.String,
+          endings: strings,
+        }),
+        'A verb table lists the noun made from the verb in one form (`wytrzymanie`), and Wiktionary has a page for few of them. A row with all of `tags` that ends in `ending` also gets its stem with each of `endings` as forms of the verb, where no other entry has the form (Polish `nie do wytrzymania`, "unbearable").',
+      ),
+    ),
     derivedWords: orDefault(
       doc(
         Schema.Array(

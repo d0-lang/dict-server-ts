@@ -1,9 +1,27 @@
+import type { UdPos } from "@dict/core/schema";
 import {
   dictionary,
   grammarLine as line,
   withConstructions,
   type Word,
 } from "./dictionary.ts";
+
+/** A grammar-file line with its gloss. */
+const says = (
+  lemma: string,
+  pos: UdPos,
+  gloss: string,
+  grammar?: string,
+): Word => [
+  lemma,
+  pos,
+  [],
+  [gloss],
+  "grammar",
+  undefined,
+  undefined,
+  grammar === undefined ? {} : { [lemma]: grammar },
+];
 
 /** Nouns with what their forms are (`forms.grammar`), as the importer writes it. */
 const nouns: ReadonlyArray<Word> = [
@@ -132,6 +150,48 @@ export const polish = dictionary([
     { bawiliśmy: "=past" },
   ],
   ["się", "PRON", [], ["oneself"]],
+  // Only with the particle: the dictionary has no verb `bać`.
+  ["bać się", "VERB", ["boję", "bać", "boi"], ["to be afraid"]],
+  ["boja", "NOUN", ["boję"], ["buoy"]],
+  ["spotkać", "VERB", ["spotkam"], ["to meet"]],
+  ["spotkać się", "VERB", ["spotkać", "spotkam"], ["to meet up"]],
+  ["miąć się", "VERB", ["mnie"], ["to crumple"]],
+  ["chcieć", "VERB", ["chcę", "chciałbym"]],
+  ["będę", "AUX", [], ["I will be"]],
+  ["z", "ADP"],
+  ["nim", "PRON"],
+  ["jutro", "ADV"],
+  [
+    "stół",
+    "NOUN",
+    ["stole"],
+    ["table"],
+    "noun",
+    undefined,
+    undefined,
+    { stole: "loc sg" },
+  ],
+  [
+    "stola",
+    "NOUN",
+    ["stole"],
+    ["stola"],
+    "noun",
+    undefined,
+    undefined,
+    { stole: "nom pl, acc pl" },
+  ],
+  says("na", "ADP", "onto", "+acc"),
+  says("na", "ADP", "on", "+loc"),
+  says("za", "ADP", "behind", "+ins"),
+  says("za", "ADP", "for", "+acc"),
+  says("to", "DET", "this", "nom, acc"),
+  // Read by what stands around them (`context.nextWord`).
+  says("czy", "CCONJ", "or"),
+  says("czy", "PART", "asks"),
+  says("czy", "SCONJ", "whether"),
+  says("tak", "ADV", "so"),
+  says("tak", "PART", "yes"),
   ["dobrze", "ADV"],
   ["bardzo", "ADV"],
   ["dziś", "ADV"],

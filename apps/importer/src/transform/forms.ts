@@ -7,7 +7,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import type { UdPos } from "@dict/core/schema";
 import type { LanguageRules } from "./languages.ts";
 import { withoutInnerStress } from "./stress.ts";
-import { keepForm, type Degree } from "./rules.ts";
+import { isVerbalNounForm, keepForm, type Degree } from "./rules.ts";
 import {
   categoryNames,
   type WiktextractEntry,
@@ -28,7 +28,7 @@ import {
   isOutOfUseInflection,
 } from "./rules.ts";
 import type { FormOfLink, Line } from "./types.ts";
-import { participleForms } from "./participles.ts";
+import { participleForms, verbalNounForms } from "./participles.ts";
 
 /** A line's forms from its table and headword line, and the grammar its entry has. */
 
@@ -372,13 +372,26 @@ export const readForms = (
   const features = lineFeatures(rules, raw, line.pos);
   const keepTableForm = (form: WiktextractForm) =>
     keepForm(rules, lemma, form, false, raw.pos);
+  // The noun made from a verb is no form of it, but the verb answers for it
+  // where it has no entry, its declined forms too (`verbalNounDeclension`),
+  // and then the label says what it is.
+  const nouns = new Map(
+    rules.verbalNounDeclension === undefined
+      ? []
+      : rawForms
+          .filter(isVerbalNounForm)
+          .map((form) => [form, lookupKey(form.form)] as const),
+  );
+  const nounForms = [...nouns].flatMap(([{ tags }, key]) =>
+    verbalNounForms(rules, key, tags ?? []),
+  );
   const tagged = taggedReadings(
     rules,
     lemma,
     raw.pos,
     rawForms,
-    new Set(forms),
-    keepTableForm,
+    new Set([...forms, ...nouns.values(), ...nounForms]),
+    (form) => nouns.has(form) || keepTableForm(form),
   );
   const formReadings = [
     ...tableReadings(
@@ -396,6 +409,7 @@ export const readForms = (
   // spells, kept, like declined participles, only where no other entry has them.
   const participles = [
     ...collected.participles,
+    ...nounForms,
     ...(collected.forms.length === 0
       ? declinedForms(rules, lemma, line.pos, parseFeatures(features))
       : []),

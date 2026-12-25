@@ -5,6 +5,10 @@ code = "pl"
 name = "Polish"
 target = "en"
 
+# `nie` is written onto adjectives and participles (`nieuczesane włosy`,
+# "uncombed hair"), and Wiktionary has the commonest of them only.
+negationPrefix = "nie"
+
 [import]
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
@@ -23,6 +27,9 @@ reflexive = "after"
 # wymagany also gives wymaganego, wymaganej, wymaganemu, wymaganym, wymaganymi,
 # wymaganych, wymaganą (-ący likewise: należącej, dominującą).
 participleDeclension = { ending = "y", endings = ["ego", "ej", "emu", "ym", "ymi", "ych", "ą"] }
+# The noun made from a verb too: wytrzymanie also gives wytrzymania (nie do
+# wytrzymania, "unbearable").
+verbalNounDeclension = { tags = ["noun-from-verb"], ending = "e", endings = ["a", "u", "em"] }
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first.
 supplements = ["frequencywords"]
@@ -238,10 +245,11 @@ lemma = "inf"
 tags = { past = "past", future = "future", conditional = "cond" }
 skip = ["participle"]
 
-# `zrobiony` "done", `robiąc` "while doing": a bare "to do" doesn't say so.
+# `zrobiony` "done", `robiąc` "while doing", `robienie` "doing": a bare "to
+# do" doesn't say so.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { "participle contemporary" = "gerund", "participle anterior" = "gerund", "participle passive" = "pass ptcp", "participle active" = "act ptcp" }
+tags = { "participle contemporary" = "gerund", "participle anterior" = "gerund", "participle passive" = "pass ptcp", "participle active" = "act ptcp", noun-from-verb = "verbal noun" }
 
 # `robiono`, `mówi się`: nobody named does it.
 [[formGrammar.tagged]]

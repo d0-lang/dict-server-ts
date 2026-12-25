@@ -709,6 +709,33 @@
           "additionalProperties": false,
           "description": "Adjectival participles decline like adjectives, but verb tables list only one form (`wymagany`, `ausgelegt`). A participle row with all of `tags` that ends in `ending` also gets its stem with each of `endings` as forms of the verb (`wymaganego`, `wymaganej`; `ausgelegte`, `ausgelegten`)."
         },
+        "verbalNounDeclension": {
+          "type": "object",
+          "properties": {
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "ending": {
+              "type": "string"
+            },
+            "endings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "tags",
+            "ending",
+            "endings"
+          ],
+          "additionalProperties": false,
+          "description": "A verb table lists the noun made from the verb in one form (`wytrzymanie`), and Wiktionary has a page for few of them. A row with all of `tags` that ends in `ending` also gets its stem with each of `endings` as forms of the verb, where no other entry has the form (Polish `nie do wytrzymania`, \"unbearable\")."
+        },
         "derivedWords": {
           "type": "array",
           "items": {

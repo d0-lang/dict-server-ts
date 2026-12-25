@@ -126,56 +126,104 @@ describe("importWiktextract", () => {
       }),
   );
   it.effect(
-    "labels a Polish verb's past forms, not its present, future or conditional",
+    "says who does a Polish verb form and when, the persons the table leaves out by their endings",
     () =>
       Effect.gen(function* () {
-        const [byłam, byli, jestem, będę, byłbym, będący] = yield* grammarOf(
+        const forms = [
+          "byłam",
+          "byli",
+          "jestem",
+          "będę",
+          "byłbym",
+          "będący",
+          "być",
+        ];
+        const [byłam, byli, jestem, będę, byłbym, będący, być] =
+          yield* grammarOf(
+            "pl",
+            {
+              lang: "Polish",
+              word: "być",
+              pos: "verb",
+              senses: [{ glosses: ["to be"] }],
+              forms: [
+                conjugated("l", "inflection-template"),
+                conjugated("być", "infinitive"),
+                conjugated("jestem", "first-person", "present", "singular"),
+                conjugated(
+                  "byłam",
+                  "feminine",
+                  "first-person",
+                  "past",
+                  "singular",
+                ),
+                conjugated("byli", "past", "plural", "third-person", "virile"),
+                conjugated("będę", "first-person", "future", "singular"),
+                conjugated(
+                  "byłbym",
+                  "conditional",
+                  "first-person",
+                  "masculine",
+                  "singular",
+                ),
+                conjugated(
+                  "będący",
+                  "active",
+                  "adjectival",
+                  "masculine",
+                  "participle",
+                ),
+              ],
+            },
+            forms,
+          );
+        assert.deepStrictEqual(byłam, ["=1st person, =past"]);
+        assert.deepStrictEqual(byli, ["=3rd person plural, =past"]);
+        assert.deepStrictEqual(jestem, ["=1st person"]);
+        assert.deepStrictEqual(będę, ["=1st person, =future"]);
+        assert.deepStrictEqual(byłbym, ["=1st person, =cond"]);
+        assert.deepStrictEqual(będący, ["=act ptcp"]);
+        assert.deepStrictEqual(być, ["=inf"]);
+      }),
+  );
+  it.effect(
+    "reads a person the table lost from the ending, and labels a participle's declined forms",
+    () =>
+      Effect.gen(function* () {
+        const [piszesz, pisałaś, napisanego, pisz, pisaniu] = yield* grammarOf(
           "pl",
           {
             lang: "Polish",
-            word: "być",
+            word: "pisać",
             pos: "verb",
-            senses: [{ glosses: ["to be"] }],
+            senses: [{ glosses: ["to write"] }],
             forms: [
               conjugated("l", "inflection-template"),
-              conjugated("być", "infinitive"),
-              conjugated("jestem", "first-person", "present", "singular"),
+              conjugated("pisać", "infinitive"),
+              conjugated("piszesz", "present", "singular"),
+              conjugated("pisałaś", "feminine", "past", "singular"),
+              conjugated("pisz", "imperative", "singular"),
+              conjugated("pisanie", "noun-from-verb"),
               conjugated(
-                "byłam",
-                "feminine",
-                "first-person",
-                "past",
-                "singular",
-              ),
-              conjugated("byli", "past", "plural", "third-person", "virile"),
-              conjugated("będę", "first-person", "future", "singular"),
-              conjugated(
-                "byłbym",
-                "conditional",
-                "first-person",
-                "masculine",
-                "singular",
-              ),
-              conjugated(
-                "będący",
-                "active",
+                "napisany",
                 "adjectival",
                 "masculine",
                 "participle",
+                "passive",
+                "singular",
               ),
             ],
           },
-          ["byłam", "byli", "jestem", "będę", "byłbym", "będący"],
+          ["piszesz", "pisałaś", "napisanego", "pisz", "pisaniu"],
         );
-        assert.deepStrictEqual(byłam, ["=past"]);
-        assert.deepStrictEqual(byli, ["=past"]);
-        assert.deepStrictEqual(jestem, [null]);
-        assert.deepStrictEqual(będę, [null]);
-        assert.deepStrictEqual(byłbym, [null]);
-        assert.deepStrictEqual(będący, [null]);
+        assert.deepStrictEqual(piszesz, ["=2nd person"]);
+        assert.deepStrictEqual(pisałaś, ["=2nd person, =past"]);
+        assert.deepStrictEqual(napisanego, ["=pass ptcp"]);
+        assert.deepStrictEqual(pisz, ["=command"]);
+        assert.deepStrictEqual(pisaniu, ["=verbal noun"]);
       }),
   );
-  it.effect("labels a Polish reflexive verb's past forms too", () =>
+  it.effect("labels a Polish reflexive verb's forms too", () =>
     Effect.gen(function* () {
       const [lubiła, lubię] = yield* grammarOf(
         "pl",
@@ -206,8 +254,11 @@ describe("importWiktextract", () => {
         ["lubiła", "lubię"],
       );
       // `lubić` and `lubić się` alike.
-      assert.deepStrictEqual(lubiła, ["=past", "=past"]);
-      assert.deepStrictEqual(lubię, [null, null]);
+      assert.deepStrictEqual(lubiła, [
+        "=3rd person, =past",
+        "=3rd person, =past",
+      ]);
+      assert.deepStrictEqual(lubię, ["=1st person", "=1st person"]);
     }),
   );
 });

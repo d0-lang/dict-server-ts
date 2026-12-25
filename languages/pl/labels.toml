@@ -114,3 +114,7 @@ text = "The one who is doing it: czytający is \"who is reading\" (czytać)."
 ["form:gerund"]
 name = "gerund (while doing)"
 text = "What the same person does along with it: czytając is \"while reading\" (czytać). From a pf verb, what they did before it: przeczytawszy, \"having read\"."
+
+["form:verbal noun"]
+name = "verbal noun (doing)"
+text = "The doing itself: gotowanie is \"cooking\" (gotować), po obejrzeniu \"after watching\" (obejrzeć)."
