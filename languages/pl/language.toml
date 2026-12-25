@@ -57,6 +57,7 @@ cliticClimbing = [
 # Nearly always what their words say; Wiktionary has them for something else
 # ("to understand", "quietly").
 literalPhrases = [
+  "tym samym", "z domu",
   "być w domu", "do tego", "za to", "a to", "nie powiem", "bardzo dobry",
   "te sprawy", "zrobić dobrze", "zrobić dobrze sobie", "po angielsku",
   "na nogach", "w duchu", "ale to", "to jest", "robić dzieci",
@@ -97,6 +98,31 @@ pos = "PART"
 next = "noInfinitive"
 nextWords = ["trzeba", "warto", "można", "lepiej"]
 notAfter = ["nie", "co", "kto", "jak", "ile"]
+
+# `Tom je obiad` eats, `kupiłem je` is "them": the clause has another verb.
+[[context.nextWord]]
+words = ["je"]
+opens = "jeść"
+next = "noVerb"
+
+# `Liście opadają` is leaves, `w liście` a letter, `na liście` a list.
+[[context.nextWord]]
+words = ["liście"]
+opens = "liść"
+stands = { opensSentence = true, after = [
+  "te", "żółte", "zielone", "suche", "opadłe", "jesienne", "zgrabić", "grabić",
+] }
+
+# `Rzecz jest droga` is dear: a noun after `jest` would be in the
+# instrumental (`jest drogą`).
+[[context.nextWord]]
+words = ["droga", "drogi"]
+opens = "drogi"
+pos = "ADJ"
+stands = { after = [
+  "jest", "była", "był", "będzie", "bardzo", "za", "zbyt", "tak", "taka",
+  "taki", "dość", "niezbyt", "nie",
+] }
 
 # `Czy wiesz?` asks, `nie wiem, czy ...` is "whether", `kawa czy herbata` "or".
 [[context.nextWord]]
@@ -236,7 +262,7 @@ pos = ["verb"]
 joined = true
 onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
 skip = ["imperative", "participle"]
-tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "masculine third-person singular" = "3rd person m", "feminine third-person singular" = "3rd person f", "neuter third-person singular" = "3rd person n", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
 
 # Some imperatives are spelled as another form of the verb.
 [[formGrammar.tagged]]

@@ -79,6 +79,18 @@ text = "Said to one person you call ty: robisz is \"you do\" (robić), byłeś \
 name = "3rd person (he, she, it)"
 text = "Said of he, she or it, and of pan and pani, the polite \"you\": robi is \"he or she does\" (robić)."
 
+["form:3rd person m"]
+name = "3rd person masculine (he)"
+text = "Said of he, or of anything whose noun is masculine: był is \"he was\" (być)."
+
+["form:3rd person f"]
+name = "3rd person feminine (she)"
+text = "Said of she, or of anything whose noun is feminine: była is \"she was\" (być)."
+
+["form:3rd person n"]
+name = "3rd person neuter (it)"
+text = "Said of it, of anything whose noun is neuter, and where no one is named: było is \"it was\" (być)."
+
 ["form:1st person plural"]
 name = "1st person plural (we)"
 text = "Said of \"we\": robimy is \"we do\" (robić). It can also mean let's: chodźmy, let's go."

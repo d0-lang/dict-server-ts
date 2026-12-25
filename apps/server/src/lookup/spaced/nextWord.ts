@@ -73,6 +73,18 @@ const standsAt = (
   return false;
 };
 
+/** Another word of the clause of the word at `i` opens on a verb. */
+const otherVerb = (s: Sentence, i: number): boolean => {
+  const info = tokenInfos(s.db);
+  let from = i;
+  while (from > 0 && !s.tokens[from]!.breakBefore) from--;
+  let to = i + 1;
+  while (to < s.tokens.length && !s.tokens[to]!.breakBefore) to++;
+  return s.tokens
+    .slice(from, to)
+    .some(({ key }, k) => from + k !== i && info(key).verbFirst);
+};
+
 const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
   if (rule.stands !== undefined) {
     if (!standsAt(s, rule.stands, i)) return false;
@@ -95,6 +107,7 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
   if (rule.opensQuestion && opensQuestion(s, i)) return true;
   if (first !== undefined && includes(rule.nextWords, first.key)) return true;
   if (rule.next === undefined) return false;
+  if (rule.next === "noVerb") return !otherVerb(s, i);
   while (next() !== undefined && includes(rule.skipping, next()!.key)) at++;
   const token = next();
   if (token === undefined) return false;

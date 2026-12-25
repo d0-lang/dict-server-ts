@@ -19,6 +19,11 @@ describe("words spelled alike, by where they stand", () => {
     assert.strictEqual(first("tak", "Tak dobrze."), "so");
   });
 
+  it("reads je as eats where its clause has no other verb", () => {
+    assert.strictEqual(first("je", "Tom je dobrze."), "to eat");
+    assert.strictEqual(first("je", "Tom nie wie, że je chcę."), "them");
+  });
+
   it("reads może as maybe where no infinitive follows", () => {
     assert.strictEqual(first("może", "Może Tom przyjdzie."), "maybe");
     assert.strictEqual(first("może", "Tom może jutro przyjść."), "can");

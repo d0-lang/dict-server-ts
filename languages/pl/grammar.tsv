@@ -328,8 +328,8 @@ jest	AUX	form of być: is; he, she or it is: he is at home (on jest w domu) → 
 jesteśmy	AUX	form of być: we are → być
 jesteście	AUX	form of być: you are, to several people → być
 są	AUX	form of być: are: they are at home (oni są w domu) → być | there are
-był	AUX	past of być: was: he was at home (był w domu), was built (był zbudowany) → być | there was: there was a problem (był problem)
-była	AUX	past of być: was → być | there was
+był	AUX	past of być: was; he was: he was at home (był w domu), was built (był zbudowany) → być | there was: there was a problem (był problem)
+była	AUX	past of być: was; she was: she was at home (była w domu) → być | there was
 było	AUX	past of być: it was, was: it was cold (było zimno) → być | there was, there were: there were many people (było dużo ludzi)
 byli	AUX	past of być: were, for men or mixed groups → być
 były	AUX	past of być: were, for women, children, animals or things → być
@@ -423,15 +423,15 @@ teraz	ADV	now | then, by then, in a story told in the past: by then he knew (ter
 
 ## Polite you, and Mr and Mrs
 # "You" to a stranger is pan or pani with the verb of "he" or "she".
-pan	PRON	you, politely, to a man: do you know? (czy pan wie?); the verb is the one for "he" | Mr: Mr Nowak (pan Nowak) | the man, the gentleman: that man (ten pan)	pan: nom
-pana	PRON	form of pan: you, your, politely, to a man: for you (dla pana), your car (pana samochód) → pan | Mr: I know Mr Nowak (znam pana Nowaka)	pan: gen, acc
-panu	PRON	form of pan: you, to you, politely, to a man: thank you (dziękuję panu) → pan | Mr	pan: dat, loc
-panem	PRON	form of pan: you, politely, to a man: with you (z panem) → pan | Mr: with Mr Nowak (z panem Nowakiem)	pan: ins
+pan	PRON	you, politely, to a man; before a name, Mr: do you know? (czy pan wie?); the verb is the one for "he" | Mr: Mr Nowak (pan Nowak) | the man, the gentleman: that man (ten pan)	pan: nom
+pana	PRON	form of pan: you, your, politely, to a man; before a name, Mr: for you (dla pana), your car (pana samochód) → pan | Mr: I know Mr Nowak (znam pana Nowaka)	pan: gen, acc
+panu	PRON	form of pan: you, to you, politely, to a man; before a name, Mr: thank you (dziękuję panu) → pan | Mr	pan: dat, loc
+panem	PRON	form of pan: you, politely, to a man; before a name, Mr: with you (z panem) → pan | Mr: with Mr Nowak (z panem Nowakiem)	pan: ins
 panie	PRON	form of pan: Mr, sir, calling a man: Mr Nowak! (panie Nowak!), doctor! (panie doktorze!) → pan | form of pani: you, politely, to several women → pani	pan: voc; panie: nom, acc
 panowie	PRON	form of pan: you, politely, to several men; gentlemen → pan	panowie: nom
 panów	PRON	form of pan: you, your, politely, to several men → pan	panowie: gen, acc
-pani	PRON	you, your, politely, to a woman: do you know? (czy pani wie?), your car (pani samochód); the verb is the one for "she" | Mrs, Ms: Mrs Nowak (pani Nowak) | the woman, the lady: that lady (ta pani)	pani: nom, gen, dat, loc
-panią	PRON	form of pani: you, politely, to a woman: I understand you (rozumiem panią) → pani | Mrs, Ms	pani: acc, ins
+pani	PRON	you, your, politely, to a woman; before a name, Mrs or Ms: do you know? (czy pani wie?), your car (pani samochód); the verb is the one for "she" | Mrs, Ms: Mrs Nowak (pani Nowak) | the woman, the lady: that lady (ta pani)	pani: nom, gen, dat, loc
+panią	PRON	form of pani: you, politely, to a woman; before a name, Mrs or Ms: I understand you (rozumiem panią) → pani | Mrs, Ms	pani: acc, ins
 pań	PRON	form of pani: you, your, politely, to several women; ladies → pani	panie: gen, acc
 państwo	PRON	you, politely, to a couple or a mixed group: do you know? (czy państwo wiedzą?) | Mr and Mrs: the Nowaks (państwo Nowakowie)	państwo: nom
 państwa	PRON	form of państwo: you, your, politely, to a couple or a mixed group: for you (dla państwa) → państwo	państwo: gen, acc
@@ -544,7 +544,7 @@ a	CCONJ	and, while: puts two things side by side: I work and you sleep (ja pracu
 czy	CCONJ	or: tea or coffee? (herbata czy kawa?)
 czy	SCONJ	whether, if: I don't know if he'll come (nie wiem, czy przyjdzie)
 czy	PART	opens a yes-or-no question, like "do" or "is": do you know? (czy wiesz?)
-żeby	SCONJ	to, in order to: I came to help (przyszedłem, żeby pomóc) | that, for someone to, after wanting or asking: I want you to come (chcę, żebyś przyszedł)
+żeby	SCONJ	to, so that, in order to: I came to help (przyszedłem, żeby pomóc) | that, for someone to, after wanting or asking: I want you to come (chcę, żebyś przyszedł)
 żebym	SCONJ	form of żeby: so that I, for me to: he wants me to come (chce, żebym przyszedł) → żeby
 żebyś	SCONJ	form of żeby: so that you, for you to: I want you to come (chcę, żebyś przyszedł) → żeby
 żebyśmy	SCONJ	form of żeby: so that we, for us to → żeby
@@ -724,3 +724,25 @@ rządy	NOUN	form of rząd: governments; rule, reign → rząd
 rządów	NOUN	form of rząd: governments, of the governments; rule, reign → rząd
 historie	NOUN	form of historia: stories: adventure stories (historie przygodowe) → historia
 a właśnie, że	PART	oh yes it is, oh yes you did: denies what was just said
+pochodzi	VERB	form of pochodzić: comes from; he, she or it comes from: he comes from Poland (on pochodzi z Polski) → pochodzić
+pochodzę	VERB	form of pochodzić: I come from: I come from Poland (pochodzę z Polski) → pochodzić
+pochodzisz	VERB	form of pochodzić: you come from: where do you come from? (skąd pochodzisz?) → pochodzić
+pochodzą	VERB	form of pochodzić: they come from → pochodzić
+pochodził	VERB	past of pochodzić: he came from → pochodzić
+pochodziła	VERB	past of pochodzić: she came from → pochodzić
+para	NOUN	pair, couple | steam
+pary	NOUN	form of para: pairs, couples; of a pair, of a couple → para | steam, of steam
+zła	ADJ	form of zły: bad; angry, of a woman → zły
+złe	ADJ	form of zły: bad → zły
+palenie	NOUN	smoking: no smoking (zakaz palenia) | burning
+uważaj	VERB	command of uważać: watch out, be careful: be careful! (uważaj!) → uważać
+uważajcie	VERB	command of uważać: watch out, be careful, to several people → uważać
+proszę bardzo	INTJ	here you are, you're welcome
+wszystko jedno	ADV	it's all the same, it doesn't matter
+wszystko mi jedno	ADV	I don't care, it's all the same to me
+dietę	NOUN	form of dieta: diet: go on a diet (przejść na dietę) → dieta
+diety	NOUN	form of dieta: diet, of a diet; diets → dieta
+diecie	NOUN	form of dieta: diet: on a diet (na diecie) → dieta
+dietą	NOUN	form of dieta: diet: with a diet (z dietą) → dieta
+to dlatego że	SCONJ	that's because
+tylko dlatego że	SCONJ	only because

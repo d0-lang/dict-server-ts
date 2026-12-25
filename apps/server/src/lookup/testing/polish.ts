@@ -195,6 +195,8 @@ export const polish = dictionary([
   says("nie", "PART", "not"),
   says("może", "VERB", "can"),
   says("może", "PART", "maybe"),
+  ["je", "PRON", [], ["them"]],
+  ["jeść", "VERB", ["je"], ["to eat"]],
   ["przyjść", "VERB", ["przyjdzie"], ["to come"]],
   ["uczesany", "ADJ", ["uczesane"], ["combed"]],
   ["dobrze", "ADV"],
