@@ -67,6 +67,33 @@ adjectiveEndings = [
   "ыми", "ими",
 ]
 
+# Suffixes that make an adjective of almost any other, so Wiktionary has few of
+# them. Read before compounds, where `нудноватой` was `нудный` + `вата` "cotton
+# wool".
+[[compounds.suffixes]]
+lemma = "-оватый"
+stem = "оват"
+endings = ["", "а", "о", "ы"]
+
+[[compounds.suffixes]]
+lemma = "-еватый"
+stem = "еват"
+endings = ["", "а", "о", "ы"]
+
+[[compounds.suffixes]]
+lemma = "-енький"
+stem = "еньк"
+endings = ["о"]
+
+[[compounds.suffixes]]
+lemma = "-онький"
+stem = "оньк"
+endings = ["о"]
+
+[[compounds.suffixes]]
+lemma = "-ейший"
+stem = "ейш"
+
 [formGrammar]
 # Case and number on a noun's forms, shown as labels (`dat sg`, `gen pl`; `pl`
 # alone is a noun with no singular), and the case

@@ -54,6 +54,31 @@ export const Compounds = doc(
         "With `stemEndings`: endings of adjective forms, which a verb form needs to be a compound's head.",
       ),
     ),
+    suffixes: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            lemma: doc(
+              Schema.String,
+              "The suffix's own entry, shown for it (`-оватый`).",
+            ),
+            stem: doc(
+              Schema.String,
+              "The suffix without an ending (`оват`). `adjectiveEndings` may follow it.",
+            ),
+            endings: orDefault(
+              doc(
+                strings,
+                'Other endings that may follow it, such as those of short forms and adverbs ("", `а`, `о`, `ы`: `скучноват`, `скучновато`).',
+              ),
+              [],
+            ),
+          }),
+        ),
+        'With `stemEndings`: suffixes that make an adjective of another (Russian `-оватый` "-ish"). A word without an entry that is an adjective\'s stem and one of these is shown by the two, with a segment each: `нудноватой` is `нудный` and `-оватый`, not a compound with `вата` "cotton wool". No compound is read with a head inside the suffix.',
+      ),
+      [],
+    ),
   }),
   "Compound splitting, for words without an entry. Leave the table out for no splitting.",
 );

@@ -33,4 +33,33 @@ describe("segments", () => {
     ]);
     assert.deepStrictEqual(lemmas(russian, "ru_en", "пристрелка"), []);
   });
+
+  it("reads an adjective's suffix, not a word inside it", () => {
+    // `ватой` is a form of `вата` "cotton wool".
+    const result = lookupWord(russian, languageOf("ru_en"), "нудноватой");
+    assert.deepStrictEqual(
+      result.entries.map((entry) => entry.lemma),
+      ["нудный", "-оватый"],
+    );
+    assert.deepStrictEqual(result.segments, [
+      { text: "нудн", entries: [0] },
+      { text: "оватой", entries: [1] },
+    ]);
+    for (const [word, lemma, suffix] of [
+      ["нудновато", "нудный", "-оватый"],
+      ["Нудноватый", "нудный", "-оватый"],
+      ["тяжеловаты", "тяжёлый", "-оватый"],
+      ["вкусненькая", "вкусный", "-енький"],
+      ["дороговато", "дорогой", "-оватый"],
+      ["важнейшего", "важный", "-ейший"],
+    ] as const) {
+      assert.deepStrictEqual(lemmas(russian, "ru_en", word), [lemma, suffix]);
+    }
+  });
+
+  it("doesn't read a suffix after a noun, nor a word inside it", () => {
+    // `рановато` "a bit early" is from `рано`, not `рана` "wound".
+    assert.deepStrictEqual(lemmas(russian, "ru_en", "рановато"), []);
+    assert.deepStrictEqual(lemmas(russian, "ru_en", "вороватой"), []);
+  });
 });

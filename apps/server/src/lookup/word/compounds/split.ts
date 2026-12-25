@@ -43,6 +43,12 @@ export type CompoundRules = {
    * slang verb (`шпиговали` isn't `шпиг` + `валить`).
    */
   readonly adjectiveEndings?: ReadonlyArray<string>;
+  /** See `suffixes` in `language.toml`: Russian `-оватый` (`нудн|оватый`). */
+  readonly suffixes?: ReadonlyArray<{
+    readonly lemma: string;
+    readonly stem: string;
+    readonly endings: ReadonlyArray<string>;
+  }>;
 };
 
 const rulesByLanguage = new WeakMap<Language, CompoundRules | undefined>();
