@@ -4,7 +4,9 @@
 # that moves these pins.
 
 [languages]
+ar = "dump-2026-10-30"
 de = "dump-2026-10-30"
+en = "dump-2026-10-30"
 es = "dump-2026-10-30"
 fr = "dump-2026-10-30"
 it = "dump-2026-10-30"
