@@ -18,13 +18,16 @@ type SuffixMatch = {
   readonly written: string;
 };
 
-/** The suffix `key` ends with, declined as an adjective or with one of its own endings. */
+/** The suffix `key` ends with, with one of the endings it may have. */
 export const suffixOf = (
   key: string,
   rules: CompoundRules,
 ): SuffixMatch | undefined => {
   for (const suffix of rules.suffixes ?? []) {
-    const endings = [...(rules.adjectiveEndings ?? []), ...suffix.endings];
+    const endings = [
+      ...(suffix.adjective ? (rules.adjectiveEndings ?? []) : []),
+      ...suffix.endings,
+    ];
     for (const ending of endings) {
       const written = suffix.stem + ending;
       if (!key.endsWith(written)) continue;
@@ -37,7 +40,7 @@ export const suffixOf = (
 };
 
 /**
- * An adjective made from another with a suffix (`suffixes`): `нудноватой` is
+ * A word made from an adjective with a suffix (`suffixes`): `нудноватой` is
  * `нудный` "tedious" and `-оватый` "-ish", with a segment each. `byStem`
  * gives the entries with that stem. Undefined when none is an adjective: a
  * noun with the stem is mostly another word (`ран|овато` isn't `рана`

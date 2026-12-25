@@ -62,20 +62,24 @@ export const Compounds = doc(
               Schema.String,
               "The suffix's own entry, shown for it (`-оватый`).",
             ),
-            stem: doc(
-              Schema.String,
-              "The suffix without an ending (`оват`). `adjectiveEndings` may follow it.",
+            stem: doc(Schema.String, "The suffix without an ending (`оват`)."),
+            adjective: orDefault(
+              doc(
+                Schema.Boolean,
+                "Whether the word it makes is an adjective, so `adjectiveEndings` may follow it. `false` for a noun's (`-ость`).",
+              ),
+              true,
             ),
             endings: orDefault(
               doc(
                 strings,
-                'Other endings that may follow it, such as those of short forms and adverbs ("", `а`, `о`, `ы`: `скучноват`, `скучновато`).',
+                'Other endings that may follow it: those of short forms and adverbs ("", `а`, `о`, `ы`: `скучноват`, `скучновато`), or of a noun.',
               ),
               [],
             ),
           }),
         ),
-        'With `stemEndings`: suffixes that make an adjective of another (Russian `-оватый` "-ish"). A word without an entry that is an adjective\'s stem and one of these is shown by the two, with a segment each: `нудноватой` is `нудный` and `-оватый`, not a compound with `вата` "cotton wool". No compound is read with a head inside the suffix.',
+        'With `stemEndings`: suffixes added to an adjective (Russian `-оватый` "-ish", `-ость` "-ness"). A word without an entry that is an adjective\'s stem and one of these is shown by the two, with a segment each: `нудноватой` is `нудный` and `-оватый`, not a compound with `вата` "cotton wool". No compound is read with a head inside the suffix.',
       ),
       [],
     ),

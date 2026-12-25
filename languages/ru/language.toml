@@ -67,7 +67,7 @@ adjectiveEndings = [
   "ыми", "ими",
 ]
 
-# Suffixes that make an adjective of almost any other, so Wiktionary has few of
+# Suffixes almost any adjective takes, so Wiktionary has few of
 # them. Read before compounds, where `нудноватой` was `нудный` + `вата` "cotton
 # wool".
 [[compounds.suffixes]]
@@ -93,6 +93,18 @@ endings = ["о"]
 [[compounds.suffixes]]
 lemma = "-ейший"
 stem = "ейш"
+
+[[compounds.suffixes]]
+lemma = "-ость"
+stem = "ост"
+adjective = false
+endings = ["ь", "и", "ью", "ей", "ям", "ями", "ях"]
+
+[[compounds.suffixes]]
+lemma = "-есть"
+stem = "ест"
+adjective = false
+endings = ["ь", "и", "ью", "ей", "ям", "ями", "ях"]
 
 [formGrammar]
 # Case and number on a noun's forms, shown as labels (`dat sg`, `gen pl`; `pl`

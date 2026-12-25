@@ -47,6 +47,7 @@ export type CompoundRules = {
   readonly suffixes?: ReadonlyArray<{
     readonly lemma: string;
     readonly stem: string;
+    readonly adjective: boolean;
     readonly endings: ReadonlyArray<string>;
   }>;
 };
