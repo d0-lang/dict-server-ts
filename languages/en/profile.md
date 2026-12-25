@@ -24,7 +24,7 @@ Corpus: `../corpus/en`, 32 texts: videos with human-made subtitles, Wikipedia, W
 ## Sentences
 
 - **`literalPhrases`:** Wiktionary has entries for `to the`, `of a` and `do in`, which stood first on 4% of the words in the corpus. The list is picked by hand; phrases with an ordinary meaning as well (`go on`) still show.
-- **`be` before a verb** is three cards (`constructions.toml`, `verbForms.ts`), not lines of the grammar file: `be + -ing` (`she is not really sleeping`), `be + past participle` (`it is made of wood`) and `be + to` (`she is to start on Monday`). `is` in `it is cold` mentions none of them. The rules and the lists of adjectives (`interesting`, `tired`) come from 90,000 example sentences. On `I'm` and `isn't` the card comes last: first on them, it hid what they are short for.
+- **`be` before a verb** is three cards (`constructions.toml`, `verbForms.ts`), not lines of the grammar file: `be + -ing` (`she is not really sleeping`), `be + past participle` (`it is made of wood`) and `be + to` (`she is to start on Monday`). All three are titled `be`, the word clicked. `is` in `it is cold` mentions none of them. The rules and the lists of adjectives (`interesting`, `tired`) come from 90,000 example sentences. On `I'm` and `isn't` the card comes last: first on them, it hid what they are short for.
 - **`be + to` needs a person or a passive** (`the house is to be sold`): after another noun it mostly says what something is (`the goal is to win`), so `the prince was to declare the victor` is missed.
 - **`hyphenWords`:** `built` in `built-in clock` opens on `built-in`.
 - **Enclitics** (`dog's`, `John'll`) are split. Their lines are `VERB` in the grammar file, as Wiktionary files them, or its own entries stay beside them.

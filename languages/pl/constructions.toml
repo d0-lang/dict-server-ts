@@ -545,6 +545,12 @@ pattern = ["na [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tyd
 glosses = ["for, a length of time: for a week (na tydzień), for two days (na dwa dni)"]
 
 [[pattern]]
+headword = "co … za"
+# Not `co to za sobą pociąga`, "what does this lead to".
+pattern = ["co|cóż to za (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)", "co|cóż to są|jest|był|była|było|były za (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)"]
+glosses = ["what, what kind of: what kind of stone is that? (co to za kamień?), what town is this? (co to za miasto?)"]
+
+[[pattern]]
 id = "za + time"
 headword = "za"
 pattern = ["za [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "za [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "za [kilka|parę] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "za [pół] [godziny|roku]"]

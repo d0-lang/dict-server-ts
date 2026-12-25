@@ -2,21 +2,28 @@ import { assert, describe, it } from "@effect/vitest";
 import { firstCard, lemmas } from "../testing/dictionary.ts";
 import { englishCards } from "../testing/english.ts";
 
-/** The card's headword and what it covers, or neither. */
+/** Which of the cards of be it is, all titled `be`, and what it covers, or neither. */
 const card = (word: string, context: string) => {
   const found = firstCard(englishCards, "en_en", word, context);
-  return found && `${found.lemma}: ${found.match.join(" … ")}`;
+  if (found === undefined) return undefined;
+  assert.strictEqual(found.lemma, "be");
+  const kind = /\bdone to\b/u.test(found.gloss!)
+    ? "done"
+    : /planned or (?:must happen|happened)/u.test(found.gloss!)
+      ? "planned"
+      : "going on";
+  return `${kind}: ${found.match.join(" … ")}`;
 };
 
 const match = (word: string, context: string) =>
   firstCard(englishCards, "en_en", word, context)?.match;
 
-describe("English be + -ing", () => {
+describe("English be", () => {
   it("shows what be means before the verb, first", () => {
     assert.deepStrictEqual(
       firstCard(englishCards, "en_en", "is", "She is sleeping."),
       {
-        lemma: "be + -ing",
+        lemma: "be",
         gloss:
           "for what is going on now or is planned: she is sleeping, we are leaving tomorrow",
         match: ["is sleeping"],
@@ -24,7 +31,7 @@ describe("English be + -ing", () => {
     );
     assert.deepStrictEqual(
       lemmas(englishCards, "en_en", "is", "She is sleeping."),
-      ["be + -ing", "is"],
+      ["be", "is"],
     );
   });
 
@@ -57,7 +64,7 @@ describe("English be + -ing", () => {
       const own = word === "Isn't" ? "isn't" : "he's";
       assert.deepStrictEqual(
         lemmas(englishCards, "en_en", word, context),
-        [own, "be + -ing"],
+        [own, "be"],
         context,
       );
     }
@@ -99,7 +106,7 @@ describe("English be + -ing", () => {
 });
 
 describe("English be + past participle", () => {
-  const made = (words: string) => `be + past participle: ${words}`;
+  const made = (words: string) => `done: ${words}`;
 
   it("shows what be means before one", () => {
     assert.strictEqual(card("is", "It is made of wood."), made("is made"));
@@ -113,7 +120,7 @@ describe("English be + past participle", () => {
 
   it("goes with the word right before it", () => {
     const context = "It is being built.";
-    assert.strictEqual(card("is", context), "be + -ing: is being");
+    assert.strictEqual(card("is", context), "going on: is being");
     assert.strictEqual(card("being", context), made("being built"));
   });
 
@@ -146,12 +153,12 @@ describe("English be + to", () => {
   it("shows a plan after a person", () => {
     assert.strictEqual(
       card("is", "She is to start on Monday."),
-      "be + to: is to start",
+      "planned: is to start",
     );
-    assert.strictEqual(card("am", "How am I to win?"), "be + to: am … to win");
+    assert.strictEqual(card("am", "How am I to win?"), "planned: am … to win");
     assert.strictEqual(
       card("were", "They were not to start."),
-      "be + to: were … to start",
+      "planned: were … to start",
     );
   });
 
@@ -159,7 +166,7 @@ describe("English be + to", () => {
     assert.strictEqual(card("is", "The goal is to win."), undefined);
     assert.strictEqual(
       card("is", "The building is to be divided."),
-      "be + to: is to be",
+      "planned: is to be",
     );
   });
 

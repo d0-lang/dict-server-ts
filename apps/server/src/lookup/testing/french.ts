@@ -55,6 +55,8 @@ export const french = dictionary([
   ["avoir", "VERB", ["a", "ai"], ["to have"]],
   ["air", "NOUN", [], ["air"]],
   ["avoir l'air", "VERB", [], ["to seem"]],
+  ["avoir lieu", "VERB", [], ["to take place"]],
+  ["lieu", "NOUN", [], ["place"]],
   ["toujours", "ADV", [], ["always"]],
   // Nouns written with an elided word: one made from a clause, two not.
   ["j'aime", "NOUN", [], ["a like"]],
