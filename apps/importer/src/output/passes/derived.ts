@@ -327,6 +327,25 @@ export const copyDerivedMeanings = ({
         withArticle(naming, lemma, pos, parseFeatures(features))?.text ?? lemma,
     };
   };
+  /**
+   * `links`, with no article on a word the meanings of `from` give several
+   * (`el papa` "pope", `la papa` "potato"), or one with and one without
+   * (`il forte` "fort", `forte` "strong").
+   */
+  const agreed = (
+    links: ReadonlyArray<Link>,
+    from: ReadonlyArray<number>,
+  ): ReadonlyArray<Link> => {
+    const read = from.map(linkOf);
+    return links.map((link) =>
+      read.some(
+        ({ lemma, headword }) =>
+          lemma === link.lemma && headword !== link.headword,
+      )
+        ? { ...link, headword: link.lemma }
+        : link,
+    );
+  };
   const linkTargets = sqlite.query<{ lemma: string }, [string]>(
     "SELECT lemma FROM form_of_pending WHERE form = ?",
   );
@@ -369,7 +388,11 @@ export const copyDerivedMeanings = ({
         return own;
       });
       if (meanings.length > 0)
-        return { meanings: [...new Set(meanings)], from, links };
+        return {
+          meanings: [...new Set(meanings)],
+          from,
+          links: agreed(links, from),
+        };
       const viaChain = follow(
         group.flatMap((entry) =>
           [...(derivedByEntry.get(entry.id)?.values() ?? [])].flatMap(

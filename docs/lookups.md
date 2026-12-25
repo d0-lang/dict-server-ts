@@ -4,7 +4,7 @@ What the server does with a lookup, on top of the dictionary file. The fields an
 
 ## Headwords
 
-A lookup answers with headwords, as the protocol defines them (`apps/server/src/lookup/headword.ts`): the stored lemma with its article where the language has `[headword] articles` (`der Hund`, `der/das Bonbon`, `la maison`; French `l'eau` keeps its gender label), the grammar features as `labels` elsewhere (`соба́ка` `f`, `anim`), and entries with the same headword merged. Entries whose grammar differs stay apart (`der See` "lake", `die See` "sea"); the importer already splits them. `see` links name their targets' headwords, and a lookup of such a headword with its article (`der See`) finds it, after an entry spelled so whole (`la totale`).
+A lookup answers with headwords, as the protocol defines them (`apps/server/src/lookup/headword.ts`): the stored lemma with its article where the language has `[headword] articles` (`der Hund`, `der/das Bonbon`, `la maison`, `lo studente`; one that doesn't tell the gender keeps its label: French `l'eau`, Spanish `el agua`), the grammar features as `labels` elsewhere (`соба́ка` `f`, `anim`), and entries with the same headword merged. Entries whose grammar differs stay apart (`der See` "lake", `die See` "sea"); the importer already splits them. `see` links name their targets' headwords, and a lookup of such a headword with its article (`der See`) finds it, after an entry spelled so whole (`la totale`).
 
 ## Ranking and compounds
 

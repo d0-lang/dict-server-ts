@@ -184,10 +184,19 @@ const lineFeatures = (
   const sharedTags = FEATURE_POS.has(pos);
   const own = sharedTags || pos === "ADJ" ? (rules.featureTags ?? {}) : {};
   if (!sharedTags && Object.keys(own).length === 0) return undefined;
-  const senses = (raw.senses ?? []).filter(
+  const ownSenses = (raw.senses ?? []).filter(
     (sense) =>
       !sense.tags?.includes("form-of") && !sense.tags?.includes("alt-of"),
   );
+  // A noun that is only named by another (`amiga` "female equivalent of
+  // amigo", `moto` "clipping of motocicleta") has its gender on that sense,
+  // and no article without it. Not an abbreviation or another spelling.
+  const senses =
+    ownSenses.length === 0 && pos === "NOUN" && rules.articles !== undefined
+      ? (raw.senses ?? []).filter(
+          ({ tags }) => tags?.includes("form-of") || tags?.includes("clipping"),
+        )
+      : ownSenses;
   const common = senses.reduce<ReadonlySet<string> | undefined>(
     (common, sense) => {
       const tags = new Set(sense.tags ?? []);
@@ -205,9 +214,19 @@ const lineFeatures = (
     pos === "NOUN" && Object.keys(categories).length > 0
       ? [raw, ...(raw.senses ?? [])].flatMap(categoryNames)
       : [];
+  const unusual = pos === "NOUN" ? unusualGender(raw) : undefined;
   return formatFeatures({
     ...featuresOfTags(
-      [...(raw.tags ?? []), ...canonical, ...(common ?? [])],
+      [
+        ...[...(raw.tags ?? []), ...canonical, ...(common ?? [])].filter(
+          (tag) => tag !== unusual,
+        ),
+        ...(rules.untaggedPlurals === true &&
+        pos === "NOUN" &&
+        isUntaggedPlural(raw, common)
+          ? ["plural-only"]
+          : []),
+      ],
       own,
       sharedTags,
     ),
@@ -215,7 +234,51 @@ const lineFeatures = (
   });
 };
 
+const GENDER_TAGS: Readonly<Record<string, string>> = {
+  m: "masculine",
+  f: "feminine",
+  n: "neuter",
+};
+
+/**
+ * The tag of a second gender the headword line marks as unusual, in brackets:
+ * `fin m or (archaic) f`, `légume m or (Louisiana) f`. The noun is learned
+ * with the first alone (`el fin`, not `el/la fin`).
+ */
+const unusualGender = (raw: WiktextractEntry): string | undefined => {
+  for (const { expansion } of raw.head_templates ?? []) {
+    const [, first, second] =
+      / ([mfn])(?:,| or|, or) \([^)]*\) ([mfn])(?!\p{L})/u.exec(
+        expansion ?? "",
+      ) ?? [];
+    if (second !== undefined && second !== first) return GENDER_TAGS[second];
+  }
+  return undefined;
+};
+
 const WORD = /^\p{L}{2,}$/u;
+
+/**
+ * Whether a noun is plural-only though no tag says so
+ * (`import.untaggedPlurals`): its line lists no plural, and its senses are all
+ * plural (`spaghetti`), or it is another word's plural too (`soldi`), which
+ * the headword line may be all that says (`dati`, a "noun form"). A noun that
+ * is the same in the plural is not one.
+ */
+const isUntaggedPlural = (
+  raw: WiktextractEntry,
+  common: ReadonlySet<string> | undefined,
+): boolean =>
+  raw.forms?.some((form) => form.tags?.includes("plural")) !== true &&
+  common?.has("invariable") !== true &&
+  (common?.has("plural") === true ||
+    raw.head_templates?.some(
+      ({ args }) =>
+        (args as Record<string, unknown> | undefined)?.["2"] === "noun form",
+    ) === true ||
+    raw.senses?.some(
+      ({ tags }) => tags?.includes("form-of") && tags.includes("plural"),
+    ) === true);
 
 /**
  * The forms learned with the lemma (`import.principalParts`): for a word

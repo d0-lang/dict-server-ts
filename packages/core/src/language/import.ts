@@ -558,6 +558,13 @@ export const Import = doc(
       ),
       {},
     ),
+    untaggedPlurals: orDefault(
+      doc(
+        Schema.Boolean,
+        'Take a noun for plural-only (`Ptan`) where Wiktionary doesn\'t tag it so: the page lists no plural of its own, and either every sense is tagged `plural` (Italian `spaghetti`) or another sense is "plural of" a word (`soldi` "money", also "plural of soldo"). Without it a language with `headword.articles` writes `il soldi`.',
+      ),
+      false,
+    ),
     featureCategories: orDefault(
       doc(
         Schema.Record(

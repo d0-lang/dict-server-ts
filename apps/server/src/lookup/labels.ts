@@ -38,9 +38,11 @@ export const pairLabels = (
     ...new Set(Object.values(language.headword.articles ?? {})),
   ];
   // Whether the lemma already starts with an article (`die Alten`), which
-  // then shows the gender as a label, as a noun whose article elides does
-  // (`l'homme`).
-  const elides = language.headword.elision !== undefined;
+  // then shows the gender as a label, as a noun does whose article elides
+  // (`l'homme`) or is another gender's (`el agua`).
+  const mayHideGender =
+    language.headword.elision !== undefined ||
+    language.headword.articlesBefore.length > 0;
   const startsWithArticle =
     articles.length === 0
       ? "0"
@@ -61,7 +63,7 @@ export const pairLabels = (
       (row) =>
         headwordOf(
           language,
-          elides || row.article === 1 ? `${articles[0]} -` : "-",
+          mayHideGender || row.article === 1 ? `${articles[0]} -` : "-",
           row.pos,
           row.features,
         ).labels,

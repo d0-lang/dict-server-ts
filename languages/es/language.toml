@@ -23,6 +23,9 @@ untrustedFormTags = ["error-unrecognized-form"]
 # are on the headword line (`es-noun`, `es-adj`). 60,451 of 130,820 noun
 # entries have no forms row besides it.
 headwordInflections = true
+# Plural nouns Wiktionary doesn't tag plural-only get no singular article
+# either (fuegos artificiales, restos).
+untaggedPlurals = true
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first.
 supplements = ["frequencywords"]
@@ -66,6 +69,24 @@ compound = { tags = ["participle", "past", "masculine", "singular"], before = [
 # speakers use: ciudad /θjuˈdad/ /sjuˈdad/, piscina /pisˈθina/ /piˈsina/.
 [import.firstIpa]
 alsoReplacing = [["sθ", "s"], ["θ", "s"]]
+
+[headword]
+# Learners learn a noun with its article: el libro, la casa, el/la estudiante.
+# Plural-only nouns get none and keep their labels: gafas `f`, `pl`.
+articles = { Masc = "el", Fem = "la" }
+# Idioms that open on another article get none: una de cal y otra de arena.
+otherArticles = ["los", "las", "lo", "al", "un", "una"]
+
+# A feminine noun that starts with a stressed a takes el, and keeps its label:
+# el agua `f`, el hambre `f`. The spelling tells the stress: an accent (el
+# área), or two syllables that end in a vowel, n or s (el arma, but la arena,
+# la actriz); it agreed with Wiktionary's IPA on all but one of 1,531 nouns
+# (ale, English). Not letters (la hache), women (la árbitra), initials (la ADE)
+# or an adjective before its noun (la alta costura, la alma mater).
+[[headword.articlesBefore]]
+gender = "Fem"
+article = "el"
+before = '(?!(?:árbitra|ática|ávara|aya|angla|hache|alfa|ale)(?!\p{L})|al(?:ta|ma) \p{L}|(?-i:\p{Lu}{2}))(?:h?á|h?a[iu]?[^aeiouáéíóúü\P{L}]+(?:[iuü]?[aeo][iu]?|[iu])[ns]?(?!\p{L})|haz(?!\p{L}))'
 
 [context]
 # After these verbs a pronoun may be the infinitive's (te puedes encontrar,
