@@ -28,14 +28,53 @@ type Prepared = {
   readonly needs: ReadonlyArray<ReadonlySet<string>>;
 };
 
-/** Every way of every card, per language. */
-const prepared = new Map<string, ReadonlyArray<Prepared>>();
+/** Every way of every card, in the file's order, and which can match a sentence with a word. */
+type Patterns = {
+  readonly all: ReadonlyArray<Prepared>;
+  /** Positions in `all` by each word of a part they need (the one with the fewest). */
+  readonly byWord: ReadonlyMap<string, ReadonlyArray<number>>;
+  /** Those that need no word: they may match any sentence. */
+  readonly anywhere: ReadonlyArray<number>;
+};
 
-const patternsOf = (code: string): ReadonlyArray<Prepared> => {
+const prepared = new Map<string, Patterns>();
+
+const indexOf = (all: ReadonlyArray<Prepared>): Patterns => {
+  const byWord = new Map<string, Array<number>>();
+  const anywhere: Array<number> = [];
+  all.forEach(({ needs }, i) => {
+    if (needs.length === 0) {
+      anywhere.push(i);
+      return;
+    }
+    const fewest = needs.reduce((a, b) => (b.size < a.size ? b : a));
+    for (const word of fewest) {
+      const list = byWord.get(word);
+      if (list === undefined) byWord.set(word, [i]);
+      else list.push(i);
+    }
+  });
+  return { all, byWord, anywhere };
+};
+
+/** The patterns a sentence of the words `keys` has the needed words of, in the file's order. */
+const possible = (
+  { all, byWord, anywhere }: Patterns,
+  keys: ReadonlySet<string>,
+): ReadonlyArray<Prepared> => {
+  const found = new Set(anywhere);
+  for (const key of keys) for (const i of byWord.get(key) ?? []) found.add(i);
+  return [...found]
+    .sort((a, b) => a - b)
+    .map((i) => all[i]!)
+    .filter(({ needs }) => needs.every((words) => !words.isDisjointFrom(keys)));
+};
+
+const patternsOf = (code: string): Patterns => {
   let patterns = prepared.get(code);
   if (patterns === undefined) {
     const file = readConstructions(code);
-    patterns = (file?.pattern ?? []).flatMap((card) =>
+    const all = (file?.pattern ?? []).flatMap((card) =>
       card.pattern.map((pattern) => {
         const parts = parsePattern(pattern, file!.sets);
         return {
@@ -47,6 +86,7 @@ const patternsOf = (code: string): ReadonlyArray<Prepared> => {
         };
       }),
     );
+    patterns = indexOf(all);
     prepared.set(code, patterns);
   }
   return patterns;
@@ -151,8 +191,8 @@ const isBetter = (a: Found, b: Found): boolean =>
 export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
   // A word the grammar file has as the construction itself (`c'è`) says it already.
   const own = lookupKey(patternKey({ headword: s.word }));
-  const patterns = patternsOf(s.language.code).filter(({ key }) => key !== own);
-  if (patterns.length === 0) return [];
+  const patterns = patternsOf(s.language.code);
+  if (patterns.all.length === 0) return [];
   const pieces = taggedPieces(s);
   if (pieces === undefined) return [];
   const clickedTokens = s.clicked.map((i) => s.tokens[i]!);
@@ -166,13 +206,13 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
   const host = Math.max(...clicked);
   const hostIsContent =
     clicked.size > 0 && /^(?:VERB|AUX|NOUN|ADJ|PROPN)/u.test(pieces[host]!.tag);
-  const keys = [...new Set(pieces.map((piece) => piece.key))];
+  const keys = new Set(pieces.map((piece) => piece.key));
   const verbs = verbsOf(s, pieces);
   let best: Found | undefined;
   /** The best of those the clicked word was not clicked for. */
   let beside: Found | undefined;
-  for (const { key, parts, needs } of patterns) {
-    if (!needs.every((words) => keys.some((word) => words.has(word)))) continue;
+  for (const { key, parts } of possible(patterns, keys)) {
+    if (key === own) continue;
     for (let from = 0; from < pieces.length; from++) {
       const at = matchFrom(s, pieces, parts, from, verbs);
       if (at === undefined) continue;
