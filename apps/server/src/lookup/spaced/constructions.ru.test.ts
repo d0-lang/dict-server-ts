@@ -38,12 +38,12 @@ describe("construction cards", () => {
     // Any form the card lists, and a few words between.
     assert.strictEqual(
       lemma("понравился", "Ему очень понравился зоопарк."),
-      "ему нравится",
+      "ему понравился",
     );
     assert.strictEqual(lemma("пора", "Извини, мне уже пора."), "мне пора");
     assert.strictEqual(
       lemma("удастся", "Тебе обязательно удастся."),
-      "тебе удалось",
+      "тебе удастся",
     );
     // Not a word that isn't one of the file's `between`.
     assert.strictEqual(lemma("пора", "Мне нравится эта пора года."), undefined);
@@ -81,14 +81,11 @@ describe("construction cards", () => {
 
   it("prefers the card with more words", () => {
     assert.deepStrictEqual(card("было", "У меня не было денег."), {
-      lemma: "у меня нет",
-      gloss: "I don't have",
+      lemma: "у меня не было",
+      gloss: "I didn't have",
       match: ["У меня не было"],
     });
-    assert.strictEqual(
-      lemma("было", "У меня было много денег."),
-      "у меня есть",
-    );
+    assert.strictEqual(lemma("было", "У меня было много денег."), "у меня был");
   });
 
   it("matches only the forms the card lists", () => {
@@ -132,6 +129,8 @@ describe("construction cards", () => {
       undefined,
     );
     assert.strictEqual(lemma("равно", "Мне всё равно."), "мне всё равно");
+    // The card's `notBetween`: "I do care".
+    assert.strictEqual(lemma("равно", "Мне не всё равно."), undefined);
   });
 
   it("stops at the card's exceptions", () => {

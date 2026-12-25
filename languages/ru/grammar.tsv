@@ -18,7 +18,8 @@
 # the sentence: what it expresses, then the English, then a short phrase in
 # brackets when the English alone doesn't settle it ("the means or channel:
 # on the phone (по телефону)"). No notes on case: the sentence shows those.
-# A form names its base word, which links it: "past of быть: was → быть".
+# A form opens on what it means and names its base word at the end, which
+# links it: "was: he was at home (он был дома); a form of быть → быть".
 #
 # A fourth column gives the cases (labels of formGrammar.cases in
 # language.toml), which lookups show as labels and construction cards fill
@@ -26,7 +27,8 @@
 # (мне: "я: dat, prep"; им: "он: ins; оно: ins; они: dat"), a preposition's
 # with + (у: "+gen"), which narrows the next word's. A fifth column tags the
 # н-forms "after-prep": they stand only after a preposition (у него), and
-# the forms without н only elsewhere (у его брата is "his").
+# the forms without н only elsewhere (у его брата is "his"). "=plural" is
+# a label of its own, for a word that says the noun after it is plural.
 
 ## Personal pronouns
 я	PRON	I	я: nom
@@ -74,7 +76,7 @@
 
 ## Reflexive
 себя́	PRON	oneself: myself, yourself, himself, herself, ourselves, themselves: the action goes back to whoever does it | у себя: at one's own place, at home	gen, acc
-себе́	PRON	oneself, to oneself: bought it for himself (купил себе) | think about oneself (думать о себе)	dat, prep
+себе́	PRON	oneself, to oneself: bought it for himself (купил себе) | oneself, after a preposition: think about oneself (думать о себе)	dat, prep
 собо́й	PRON	oneself: take along (взять с собой), among themselves (между собой)	ins
 собо́ю	PRON	oneself: a bookish собой → собой	ins
 
@@ -82,94 +84,98 @@
 мой	DET	my, mine
 моя́	DET	my, mine
 моё	DET	my, mine
-мои́	DET	my, mine
+мои́	DET	my, mine: my friends (мои друзья)	=plural
 моего́	DET	my, mine
 мое́й	DET	my, mine
 моему́	DET	my, to my
 мои́м	DET	my
 моём	DET	my: in my house (в моём доме)
 мою́	DET	my
-мои́х	DET	my, mine
-мои́ми	DET	my
+мои́х	DET	my, mine	=plural
+мои́ми	DET	my	=plural
 твой	DET	your, yours, to one person you know well
 твоя́	DET	your, yours
 твоё	DET	your, yours
-твои́	DET	your, yours
+твои́	DET	your, yours: your friends (твои друзья)	=plural
 твоего́	DET	your, yours
 твое́й	DET	your, yours
 твоему́	DET	your, to your
 твои́м	DET	your
 твоём	DET	your
 твою́	DET	your
-твои́х	DET	your, yours
-твои́ми	DET	your
-свой	DET	one's own: my, your, his, her, our, their, whoever the subject is; Russian uses it where English repeats "his" or "my"
-своя́	DET	one's own: whoever the subject is
-своё	DET	one's own: whoever the subject is
-свои́	DET	one's own: whoever the subject is | свои: our people, one's own people
-своего́	DET	one's own
-свое́й	DET	one's own
-своему́	DET	one's own, to one's own
-свои́м	DET	one's own
-своём	DET	one's own
-свою́	DET	one's own
-свои́х	DET	one's own
-свои́ми	DET	one's own
+твои́х	DET	your, yours	=plural
+твои́ми	DET	your	=plural
+свой	DET	my, your, his, her, our, their own, whoever the subject is; Russian uses it where English repeats "his" or "my"
+своя́	DET	my, your, his, her, our, their own, whoever the subject is
+своё	DET	my, your, his, her, our, their own, whoever the subject is
+свои́	DET	my, your, his, her, our, their own, whoever the subject is | свои: our people, one's own people	=plural
+своего́	DET	my, your, his, her, our, their own, whoever the subject is
+свое́й	DET	my, your, his, her, our, their own, whoever the subject is
+своему́	DET	my, your, his, her, our, their own, whoever the subject is, to one's own
+свои́м	DET	my, your, his, her, our, their own, whoever the subject is
+своём	DET	my, your, his, her, our, their own, whoever the subject is
+свою́	DET	my, your, his, her, our, their own, whoever the subject is
+свои́х	DET	my, your, his, her, our, their own, whoever the subject is	=plural
+свои́ми	DET	my, your, his, her, our, their own, whoever the subject is	=plural
 наш	DET	our, ours
 на́ша	DET	our, ours
 на́ше	DET	our, ours
-на́ши	DET	our, ours | наши: our people, our side
+на́ши	DET	our, ours: our friends (наши друзья) | наши: our people, our side	=plural
 на́шего	DET	our, ours
 на́шей	DET	our, ours
 на́шему	DET	our, to our
 на́шим	DET	our
 на́шем	DET	our
 на́шу	DET	our
-на́ших	DET	our, ours
-на́шими	DET	our
+на́ших	DET	our, ours	=plural
+на́шими	DET	our	=plural
 ваш	DET	your, yours, to several people, or politely to one
 ва́ша	DET	your, yours
 ва́ше	DET	your, yours
-ва́ши	DET	your, yours
+ва́ши	DET	your, yours: your friends (ваши друзья)	=plural
 ва́шего	DET	your, yours
 ва́шей	DET	your, yours
 ва́шему	DET	your, to your
 ва́шим	DET	your
 ва́шем	DET	your
 ва́шу	DET	your
-ва́ших	DET	your, yours
-ва́шими	DET	your
+ва́ших	DET	your, yours	=plural
+ва́шими	DET	your	=plural
 
 ## Demonstratives
 э́тот	DET	this, that
 э́та	DET	this, that
 э́то	DET	this, that
 э́то	PRON	this, that, it: this is my house (это мой дом), what is it? (что это?) | stands where English says "is", since Russian has no "is" in the present: Moscow is the capital (Москва — это столица)
-э́то	PART	puts weight on who or what: it was he who said it (это он сказал) | adds surprise to a question: where have you been? (где это ты был?)
-э́ти	DET	these, those
-э́того	DET	this, that | of this: for this (для этого)
+э́то	PART	is, are: Moscow is the capital (Москва — это столица) | puts weight on who or what: it was he who said it (это он сказал) | adds surprise to a question: where have you been? (где это ты был?)
+э́ти	DET	these, those	=plural
+э́того	DET	this, that: this year (этого года)
+э́того	PRON	this, that, it: I don't want that (я этого не хочу), because of this (из-за этого)
 э́той	DET	this, that
-э́тому	DET	this, to this: to this (к этому)
-э́тим	DET	this | by this, with this: by this he meant (этим он хотел сказать)
-э́том	DET	this: this year (в этом году), about this (об этом)
+э́тому	DET	this, that, to this: to this house (к этому дому)
+э́тому	PRON	this, that, to it: I don't believe it (я этому не верю), I'm glad of that (я этому рад)
+э́тим	DET	this, that, with this: with this man (с этим человеком)
+э́тим	PRON	this, that, with it: what do you mean by that? (что ты этим хочешь сказать?), before this (перед этим)
+э́том	DET	this, that: this year (в этом году)
+э́том	PRON	this, that, it: I know about it (я знаю об этом)
 э́ту	DET	this, that
-э́тих	DET	these, those
-э́тими	DET	these, those
+э́тих	DET	these, those	=plural
+э́тими	DET	these, those	=plural
 тот	DET	that, the one: the one who (тот, кто) | the same, the right one: the wrong one (не тот)
 та	DET	that, the one
 то	DET	that, the one
 то	PRON	that: what, the thing that (то, что), before that (до того)
 то	PART	-то after a word, picks it out: as for, at least: I at least know (я-то знаю)
 то	CCONJ	then, after если: if ..., then ... | то ..., то ...: now ..., now ...; sometimes ..., sometimes ...
-те	DET	those, the ones: those who (те, кто)
+те	DET	those, the ones: those who (те, кто)	=plural
 того́	DET	that
 той	DET	that
 тому́	DET	that, to that
 тем	DET	that | чем ..., тем ...: the more ..., the more ...
 том	DET	that: about the fact that (о том, что)
 ту	DET	that
-тех	DET	those
-те́ми	DET	those
+тех	DET	those	=plural
+те́ми	DET	those	=plural
 
 ## Interrogatives and relatives
 кто	PRON	who | whoever, anyone who: whoever wants (кто хочет) | someone, in speech: if someone comes (если кто придёт)	nom
@@ -203,17 +209,17 @@
 всё	PRON	everything, all: everything is fine (всё хорошо)
 всё	DET	all, the whole
 все	PRON	everyone, all: everyone knows (все знают)
-все	DET	all: all people (все люди)
+все	DET	all: all people (все люди)	=plural
 всего́	DET	all, the whole | of everything
 всей	DET	all, the whole
 всему́	DET	all, to everything: all over the world (по всему миру)
 всем	DET	to everyone: hi everyone (всем привет) | all, the whole
 всём	DET	all, everything: in everything (во всём)
 всю	DET	all, the whole: all night (всю ночь)
-всех	DET	all, everyone: for everyone (для всех)
-все́ми	DET	all, everyone
-сам	PRON	himself, oneself: stresses that it's that very person, or that no one helped: did it himself (сделал сам)
-сама́	PRON	herself: stresses that it's that very person: she decided it herself (она сама решила)
+всех	DET	all, everyone: for everyone (для всех)	=plural
+все́ми	DET	all, everyone	=plural
+сам	PRON	himself, itself, oneself: stresses that it's that very person or thing, or that no one helped: did it himself (сделал сам)
+сама́	PRON	herself, itself: stresses that it's that very person or thing, or that no one helped: she decided it herself (она сама решила), the door opened by itself (дверь открылась сама)
 само́	PRON	itself, by itself: the window opened by itself (окно открылось само)
 са́ми	PRON	themselves, ourselves, yourselves: stresses the people: we ourselves (мы сами)
 самого́	PRON	himself, itself | the very: since early morning (с самого утра)
@@ -235,29 +241,38 @@
 ## Prepositions
 # Each sense says what relation the preposition sets up; the noun's ending
 # shows the case, so the senses don't name it.
-в	ADP	where something is: in, at: in the house (в доме), in May (в мае) | where something goes; the noun's ending changes: into, to: to Moscow (в Москву) | a point in time: at five (в пять часов), on Wednesday (в среду)	+acc, +prep, +loc
-во	ADP	в, spelled во before some groups of consonants: in the yard (во дворе), during (во время) → в	+acc, +prep, +loc
-на	ADP	where something is, on a surface or at a place or event: on the table (на столе), at work (на работе) | where something goes; the noun's ending changes: onto the table (на стол), to the south (на юг) | how long or what for, planned ahead: for a week (на неделю) | what you look at, hope for or get angry at: look at (смотреть на), hope for (надеяться на)	+acc, +prep, +loc
-с	ADP	together with: with a friend (с другом) | down from, out of, starting from: from work (с работы), since the morning (с утра) | about, roughly, with a size: about a kilometre (с километр)	+gen, +ins
-со	ADP	с, spelled со before some groups of consonants: with me (со мной) → с	+gen, +ins
-к	ADP	toward, to someone or something: to the doctor (к врачу) | by a time: by five (к пяти)	+dat
-ко	ADP	к, spelled ко before some groups of consonants: to me (ко мне) → к	+dat
-о	ADP	about: about the book (о книге) | against, hitting: against the wall (о стену)	+prep, +acc
-об	ADP	о, spelled об before a vowel: about this (об этом) → о	+prep, +acc
-обо	ADP	о, spelled обо before мне, всём, всех: about me (обо мне) → о	+prep, +acc
-у	ADP	next to, at someone's: by the window (у окна), at a friend's (у друга) | having: Russian says "by me there is" for "I have": I have (у меня есть), he hasn't got (у него нет)	+gen
-из	ADP	out of, from inside: out of the house (из дома), from Russia (из России) | made of, or one of: of wood (из дерева), one of us (один из нас)	+gen
-от	ADP	away from: from a friend (от друга), far from (далеко от) | from a point: to the right of (справа от) | against, to protect or cure: cough medicine (лекарство от кашля) | because of a feeling: from fear (от страха)	+gen
-до	ADP	until, before: until morning (до утра), before the war (до войны) | as far as: to the centre (до центра)	+gen
-по	ADP	moving over a surface or through an area: along the street (по улице), around the city (по городу) | the means or channel: on the phone (по телефону), on TV (по телевизору) | following a plan, a rule or a source: according to the plan (по плану) | the field something belongs to: a history specialist (специалист по истории) | with numbers, what each one gets: two each (по два)	+dat
-за	ADP	on the other side of something: behind the house (за домом) | what you thank or pay for: thanks for the help (спасибо за помощь) | how long something took: in an hour (за час) | going to fetch something: went for bread (пошёл за хлебом)	+acc, +ins
-под	ADP	under, below: under the table (под столом) | near a city: near Moscow (под Москвой) | toward a time: toward morning (под утро)	+acc, +ins
+в	ADP	in, at, where something is: in the house (в доме), at school (в школе) | in, a time: in May (в мае)	+prep, +loc
+в	ADP	to, into, where something goes: to Moscow (в Москву), into the bag (в сумку) | at, on, a point in time: at five (в пять часов), on Wednesday (в среду) | a, for each: twice a week (два раза в неделю)	+acc
+во	ADP	in, at: in the yard (во дворе), during (во время); в before some groups of consonants → в	+prep, +loc
+во	ADP	to, into: to France (во Францию); в before some groups of consonants → в	+acc
+на	ADP	on, at, where something is: on the table (на столе), at work (на работе) | by, what you travel with: by bus (на автобусе) | in a language: in Russian (на русском)	+prep, +loc
+на	ADP	to, onto, at, where something goes or someone looks: to work (на работу), look at me (смотри на меня) | for, how long or for when: for a week (на неделю), for tomorrow (на завтра) | by, how big a difference is: two years older (на два года старше)	+acc
+с	ADP	with: with a friend (с другом), coffee with milk (кофе с молоком)	+ins
+с	ADP	from, off: from work (с работы), off the table (со стола) | since: since the morning (с утра) | about, roughly, with a size: about a kilometre (с километр)	+gen
+со	ADP	with: with me (со мной); с before some groups of consonants → с	+ins
+со	ADP	from, off, since: off the table (со стола); с before some groups of consonants → с	+gen
+к	ADP	to, toward: to the doctor (к врачу), to me (ко мне) | by a time: by five (к пяти)	+dat
+ко	ADP	to, toward: to me (ко мне); к before some groups of consonants → к	+dat
+о	ADP	about: about the book (о книге)	+prep
+о	ADP	against, hitting: against the wall (о стену)	+acc
+об	ADP	about: about this (об этом); о before a vowel → о	+prep
+об	ADP	against, hitting: against the floor (об пол); a form of о → о	+acc
+обо	ADP	about: about me (обо мне); о before some groups of consonants → о	+prep, +acc
+у	ADP	having: Russian says "by me there is" for "I have": I have (у меня есть), Anna has a red car (у Анны красная машина) | at someone's place: at a friend's (у друга) | from someone, with a verb of taking or asking: he took a book from a friend (взял книгу у друга) | by, next to: by the window (у окна)	+gen
+из	ADP	from, out of: from Russia (из России), out of the house (из дома) | of, what something is part of or made of: one of us (один из нас), of wood (из дерева)	+gen
+от	ADP	from: a letter from a friend (письмо от друга), far from here (далеко от нас) | from, what causes something: cry from pain (плакать от боли) | against, to protect or cure: cough medicine (лекарство от кашля) | from a point: to the right of (справа от)	+gen
+до	ADP	until, to, before: until morning (до утра), to the centre (до центра), before the war (до войны)	+gen
+по	ADP	along, around, by, on: along the street (по улице), around the city (по городу), on the phone (по телефону) | by, according to: according to the plan (по плану) | on, days that repeat: on Mondays (по понедельникам) | in, about, a field: a history specialist (специалист по истории) | with numbers, what each one gets: two each (по два) | through, up to a date: from May to July (с мая по июль)	+dat
+за	ADP	behind, beyond: behind the house (за домом) | at a table or a wheel: at the table (за столом) | after, to get: went for bread (пошёл за хлебом), run after him (бежать за ним)	+ins
+за	ADP	for, what you thank, pay or answer for: thanks for the help (спасибо за помощь), for a hundred roubles (за сто рублей) | in, how long something took: in an hour (за час) | behind, where something goes: behind the house (за дом)	+acc
+под	ADP	under, below: under the table (под столом) | near a city: near Moscow (под Москвой) | under, in a state: under threat (под угрозой), under control (под контролем)	+ins
+под	ADP	under, where something goes: under the table (под стол) | toward a time: toward morning (под утро) | to a sound: dance to music (танцевать под музыку)	+acc
 над	ADP	over, above: over the city (над городом) | working on something: work on a project (работать над проектом)	+ins
-пе́ред	ADP	in front of: in front of the house (перед домом) | just before: before lunch (перед обедом)	+ins
-при	ADP	with someone there: in front of everyone (при всех) | in someone's time: under Peter the Great (при Петре) | given, if there is: if you want (при желании)	+prep
+пе́ред	ADP	before, in front of: before lunch (перед обедом), in front of the house (перед домом) | to, when you apologise: apologise to her (извиниться перед ней)	+ins
+при	ADP	when, during, with: when cooking (при готовке), with his help (при его помощи) | with someone there: in front of everyone (при всех) | in someone's time: under Peter the Great (при Петре) | given, if there is: if you want (при желании)	+prep
 без	ADP	without: without sugar (без сахара) | less, in amounts: five years less a month (пять лет без месяца) | to, telling the time: five to three (без пяти три)	+gen
 для	ADP	for, meant for: for you (для тебя), for work (для работы)	+gen
-че́рез	ADP	through, across: through the forest (через лес) | after a time from now: in an hour (через час) | by way of, via	+acc
+че́рез	ADP	in, after a time: in an hour (через час) | through, across a place: through the forest (через лес) | by way of, via	+acc
 про	ADP	about, in everyday speech: a film about the war (фильм про войну)	+acc
 ме́жду	ADP	between, among: between us (между нами)	+ins
 ра́ди	ADP	for the sake of: for the children's sake (ради детей)	+gen
@@ -265,53 +280,307 @@
 среди́	ADP	among, in the middle of: among friends (среди друзей)	+gen
 
 ## Forms of быть and мочь
-был	AUX	past of быть: was: he was at home (он был дома), was built (был построен) → быть
-была́	AUX	past of быть: was: she was at home (она была дома) → быть
-бы́ло	AUX	past of быть: was, it was: it was quiet there (там было тихо) → быть | there was, there were: there were many people (было много людей)
+был	AUX	was, had: he was at home (он был дома), I had a dog (у меня был пёс); a form of быть → быть
+была́	AUX	was, had: she was at home (она была дома); a form of быть → быть
+бы́ло	AUX	was, it was: it was quiet there (там было тихо); a form of быть → быть | there was, there were: there were many people (было много людей)
 бы́ло	PART	was about to, but didn't: I was about to start (я было начал)
-бы́ли	AUX	past of быть: were: we were at home (мы были дома) → быть
-бу́ду	AUX	future of быть: I will be → быть | with a verb, I will: I will read (я буду читать)
-бу́дешь	AUX	future of быть: you will be → быть | with a verb, you will: you will read (будешь читать)
-бу́дет	AUX	future of быть: will be: it will rain tomorrow (завтра будет дождь) → быть | with a verb, will: he will work (он будет работать) | there will be | пусть будет: let it be: let it be so (пусть будет так)
-бу́дем	AUX	future of быть: we will be → быть | with a verb, we will | let's: let's hope (будем надеяться)
-бу́дете	AUX	future of быть: you will be → быть | with a verb, you will
-бу́дут	AUX	future of быть: they will be → быть | with a verb, they will: they will work (будут работать)
-мог	AUX	past of мочь: could, was able to: he couldn't sleep (он не мог спать) → мочь | мог бы: could, might
-могла́	AUX	past of мочь: could, was able to → мочь
-могло́	AUX	past of мочь: could: it could have been worse (могло быть хуже) → мочь
-могли́	AUX	past of мочь: could, were able to → мочь
+бы́ли	AUX	were, had: we were at home (мы были дома); a form of быть → быть
+бу́ду	AUX	I will, I will be: I will read (я буду читать), I will be at home (я буду дома); a form of быть → быть
+бу́дешь	AUX	you will, you will be: you will read (ты будешь читать), you will be at home (ты будешь дома); a form of быть → быть
+бу́дет	AUX	will, will be: he will work (он будет работать), it will rain (будет дождь); a form of быть → быть
+бу́дем	AUX	we will, we will be: we will wait (мы будем ждать); a form of быть → быть | let's: let's hope (будем надеяться)
+бу́дете	AUX	you will, you will be: will you have tea? (вы будете чай?); a form of быть → быть
+бу́дут	AUX	they will, they will be: they will work (они будут работать); a form of быть → быть
+мог	AUX	could, was able to: he couldn't sleep (он не мог спать); a form of мочь → мочь
+могла́	AUX	could, was able to: she couldn't sleep (она не могла спать); a form of мочь → мочь
+могло́	AUX	could: it could have been worse (могло быть хуже); a form of мочь → мочь
+могли́	AUX	could, were able to: they couldn't sleep (они не могли спать); a form of мочь → мочь
 
 ## Present forms of мочь and хотеть, and forms of идти, есть and дать
-могу́	AUX	form of мочь: I can: I can help (я могу помочь), I can't (не могу) → мочь
-мо́жешь	AUX	form of мочь: you can: can you come? (ты можешь прийти?) → мочь
-мо́жет	AUX	form of мочь: can, may: he can come (он может прийти) → мочь | on its own, maybe: maybe tomorrow (может, завтра), maybe (может быть)
-мо́жем	AUX	form of мочь: we can → мочь
-мо́жете	AUX	form of мочь: you can: can you help me? (вы можете мне помочь?) → мочь
-мо́гут	AUX	form of мочь: they can, may → мочь
-хочу́	VERB	form of хотеть: I want: I want to go home (хочу домой) → хотеть
-хо́чешь	VERB	form of хотеть: you want: do you want some tea? (хочешь чаю?) → хотеть
-хо́чет	VERB	form of хотеть: wants → хотеть
-хоти́м	VERB	form of хотеть: we want → хотеть
-хоти́те	VERB	form of хотеть: you want: what do you want? (что вы хотите?) → хотеть
-хотя́т	VERB	form of хотеть: they want → хотеть
-шёл	VERB	past of идти: was going, was walking: he was walking home (он шёл домой) → идти | of rain or snow, was falling; Russian rain "goes": it was raining (шёл дождь)
-шла	VERB	past of идти: was going, was walking → идти | was on, going on: a war was on (шла война)
-шло	VERB	past of идти: was going: time went by (время шло) → идти
-шли	VERB	past of идти: were going, were walking → идти | of rain, or of films and plays, were on: it was raining (шли дожди)
-пошёл	VERB	past of пойти: went, set off: he went home (он пошёл домой) → пойти | started, of rain or snow: it started raining (пошёл дождь)
-пошла́	VERB	past of пойти: went, set off → пойти
-пошли́	VERB	past of пойти: went, set off → пойти | let's go! (пошли!)
-ем	VERB	form of есть, to eat, not есть "there is": I eat, I'm eating (я ем) → есть
-ест	VERB	form of есть, to eat: eats → есть
-едя́т	VERB	form of есть, to eat: they eat → есть
-дам	VERB	form of дать: I will give: I'll give you the book (я дам тебе книгу) → дать
-даст	VERB	form of дать: will give → дать
-даду́т	VERB	form of дать: they will give → дать
+могу́	AUX	I can: I can help (я могу помочь), I can't (не могу); a form of мочь → мочь
+мо́жешь	AUX	you can: can you come? (ты можешь прийти?); a form of мочь → мочь
+мо́жет	AUX	can, may: he can come (он может прийти); a form of мочь → мочь | on its own, maybe: maybe tomorrow (может, завтра)
+мо́жем	AUX	we can: we can wait (мы можем подождать); a form of мочь → мочь
+мо́жете	AUX	you can: can you help me? (вы можете мне помочь?); a form of мочь → мочь
+мо́гут	AUX	they can, may: they can help (они могут помочь); a form of мочь → мочь
+хочу́	VERB	I want: I want to go home (хочу домой); a form of хотеть → хотеть
+хо́чешь	VERB	you want: do you want some tea? (хочешь чаю?); a form of хотеть → хотеть
+хо́чет	VERB	wants: he wants to sleep (он хочет спать); a form of хотеть → хотеть
+хоти́м	VERB	we want: we want to know (мы хотим знать); a form of хотеть → хотеть
+хоти́те	VERB	you want: what do you want? (что вы хотите?); a form of хотеть → хотеть
+хотя́т	VERB	they want: they want to help (они хотят помочь); a form of хотеть → хотеть
+стал	VERB	became: he became a doctor (он стал врачом) | started: he started to cry (он стал плакать); a form of стать → стать
+шёл	VERB	was going, was walking: he was walking home (он шёл домой); a form of идти → идти | of rain or snow, was falling; Russian rain "goes": it was raining (шёл дождь)
+шла	VERB	was going, was walking: she was walking home (она шла домой); a form of идти → идти | was on, going on: a war was on (шла война)
+шло	VERB	was going: time went by (время шло); a form of идти → идти
+шли	VERB	were going, were walking: we were walking home (мы шли домой); a form of идти → идти | of rain, or of films and plays, were on: it was raining (шли дожди)
+пошёл	VERB	went, set off: he went home (он пошёл домой); a form of пойти → пойти | started, of rain or snow: it started raining (пошёл дождь)
+пошла́	VERB	went, set off: she went home (она пошла домой); a form of пойти → пойти
+пошли́	VERB	went, set off: they went home (они пошли домой); a form of пойти → пойти | let's go: let's go home (пошли домой)
+ем	VERB	I eat, I'm eating: I don't eat meat (я не ем мясо); a form of есть → есть
+ест	VERB	eats, is eating: he eats fish (он ест рыбу); a form of есть → есть
+едя́т	VERB	they eat, they're eating: cats eat fish (кошки едят рыбу); a form of есть → есть
+ел	VERB	ate, was eating: he ate fish (он ел рыбу); a form of есть → есть
+е́ла	VERB	ate, was eating: she ate fish (она ела рыбу); a form of есть → есть
+е́ли	VERB	ate, were eating: we ate fish (мы ели рыбу); a form of есть → есть
+дам	VERB	I will give: I'll give you the book (я дам тебе книгу); a form of дать → дать
+даст	VERB	will give: he'll give me the key (он даст мне ключ); a form of дать → дать
+даду́т	VERB	they will give: they'll give us time (нам дадут время); a form of дать → дать
+
+## Particles and small words Wiktionary explains by their grammar
+есть	AUX	there is, there are: there's a café here (здесь есть кафе) | have, with у before: I have time (у меня есть время); a form of быть → быть
+нет	PART	no: no, thank you (нет, спасибо) | not: are you coming or not? (идёшь или нет?)
+нет	VERB	there is no, there isn't: there's no time (нет времени), he isn't here (его нет)
+не	PART	not, don't, doesn't: I don't know (я не знаю), it's not me (это не я)
+бы	PART	would, for something imagined or a polite wish: I would go (я бы пошёл), I'd like to ask (я хотел бы спросить) | in an if: if I knew (если бы я знал)
+б	PART	would; a short бы → бы
+ли	PART	makes a yes-or-no question: do you know? (знаешь ли ты?) | whether, if: I don't know if he'll come (не знаю, придёт ли он)
+же	PART	after all, adds weight to what is said: but you're a doctor (ты же врач) | in a question or a command, impatience: where on earth is he? (где же он?) | the same: the same house (тот же дом)
+ж	PART	after all, adds weight; a short же → же
+уж	PART	adds weight: not that bad (не так уж плохо) | already; a short уже → уже
+вот	PART	here is, there is, points at something: here is my house (вот мой дом) | that is, sums up: that's why (вот почему)
+вон	PART	over there, there is: there's our house (вон наш дом)
+ведь	PART	after all, you know: he's a child, after all (он ведь ребёнок) | right?, asks to agree: you know him, right? (ты ведь его знаешь?)
+пусть	PART	let: let him sleep (пусть спит), let it be so (пусть будет так) | even if, although
+что́бы	SCONJ	that, so that: I want you to come (я хочу, чтобы ты пришёл) | to, in order to: he came to help (он пришёл, чтобы помочь)
+как	ADV	how: how are you? (как дела?) | like, as: sleep like a child (спать как ребёнок) | when, as: I saw him leave (я видел, как он ушёл), as soon as (как только)
+пока́	SCONJ	while, as long as: while he's asleep (пока он спит)
+пока́	ADV	for now, so far: all is well so far (пока всё хорошо)
+так	ADV	so, like this, that way: so much (так много), do it like this (сделай так)
+и	CCONJ	and: you and I (ты и я) | also, too: he knows it too (и он это знает) | just, adds weight to what follows: that's just what I wanted (это я и хотел)
+а	CCONJ	and, but, while: I'm a doctor, and you? (я врач, а ты?), not tea but coffee (не чай, а кофе)
+ни	PART	not a, not even: not a minute (ни минуты) | neither, nor, before each thing: neither meat nor fish (ни мяса, ни рыбы) | whatever, however, after a question word: whatever happens (что бы ни случилось)
+и́менно	ADV	exactly, that very: that's exactly why (именно поэтому) | namely
+ещё	ADV	still, yet: she's still asleep (она ещё спит), not yet (ещё нет) | more, another, else: one more (ещё один), what else? (что ещё?) | even, with a comparison: even better (ещё лучше)
+уже́	ADV	already: it's already late (уже поздно) | with не, no longer: I'm no longer afraid (я уже не боюсь)
+всего́	ADV	only, just: only five minutes (всего пять минут) | in total | after a comparison, of all, most: more than anything (больше всего)
+пото́м	ADV	then, after that, later: I'll tell you later (потом расскажу)
+пря́мо	ADV	right, straight: right now (прямо сейчас), go straight on (идите прямо) | directly, openly
+наза́д	ADV	ago: an hour ago (час назад) | back: go back (идти назад)
+ря́дом	ADV	next to, near, nearby: next to the house (рядом с домом), he lives nearby (он живёт рядом)
+мно́го	ADV	much, many, a lot: many people (много людей), he works a lot (он много работает)
+ма́ло	ADV	little, few, not enough: little time (мало времени)
+не́сколько	PRON	a few, several, some: in a few days (через несколько дней)
+когда́-нибудь	ADV	ever; some day: have you ever been there? (ты когда-нибудь был там?), some day I'll go (когда-нибудь я поеду)
+ко́е-что́	PRON	something, a thing or two: I have to tell you something (мне надо кое-что тебе сказать)
+хорошо́	ADV	well: he sings well (он хорошо поёт) | OK, all right: OK, let's go (хорошо, пойдём)
+хорошо́	ADJ	good, fine, OK: everything is fine (всё хорошо), it's good that you came (хорошо, что ты пришёл); a form of хороший → хороший
+до́лжен	ADJ+	must, have to, should: I have to go (я должен идти), it should be here (он должен быть здесь) | owe: he owes me money (он должен мне деньги)
+оди́н	NUM+	one: one day (один день) | alone, on one's own: he lives alone (он живёт один) | a, a certain: a friend of mine (один мой друг) | only, nothing but: nothing but problems (одни проблемы)
+одни́	NUM	some: some people (одни люди) | alone, on their own: they live alone (они живут одни) | only, nothing but: nothing but problems (одни проблемы); a form of один → один
+тако́й	DET+	such, like this, that kind of; so: a man like this (такой человек), so big (такой большой)
+како́й	DET+	what, which, what kind of: which house? (какой дом?) | what a, how, in surprise: what a beautiful day! (какой красивый день!)
+са́мый	PRON+	most, -est: the most beautiful (самый красивый), the biggest (самый большой) | the very: at the very beginning (в самом начале)
+никако́й	PRON+	no, not any: there's no doubt (нет никаких сомнений)
+лу́чший	ADJ+	the best; better: my best friend (мой лучший друг)
+ху́дший	ADJ+	the worst; worse: the worst day (худший день)
+
+## Comparatives, which Wiktionary explains as “comparative degree of”
+лу́чше	ADV	better: better than nothing (лучше, чем ничего) | had better, would rather: you'd better go (лучше иди), I'd rather stay home (я лучше останусь дома), better not go there (лучше туда не ходить); a form of хоро́ший → хоро́ший
+да́льше	ADV	further, on, next: further from here (дальше отсюда), what next? (что дальше?); a form of далеко́ → далеко́
+скоре́е	ADV	hurry up, quick; sooner, faster | rather, more likely: more likely yes than no (скорее да, чем нет); a form of ско́ро → ско́ро
+скоре́й	ADV	hurry up, quick; sooner, faster; a form of ско́ро → ско́ро
+быстре́е	ADV	faster, quicker: faster than me (быстрее меня); a form of бы́стро → бы́стро
+быстре́й	ADV	faster, quicker; a form of бы́стро → бы́стро
+побыстре́е	ADV	faster, a bit quicker; a form of бы́стро → бы́стро
+побыстре́й	ADV	faster, a bit quicker; a form of бы́стро → бы́стро
+по́зже	ADV	later: an hour later (на час позже); a form of по́здно → по́здно
+поздне́е	ADV	later; a form of по́здно → по́здно
+ра́ньше	ADV	before, earlier, used to: I used to live here (раньше я жил здесь); a form of ра́но → ра́но
+ху́же	ADV	worse: feel worse (чувствовать себя хуже); a form of пло́хо → пло́хо
+ху́же	ADJ	worse: worse than yesterday (хуже, чем вчера); a form of плохо́й → плохо́й
+вы́ше	ADV	higher, taller; above: he's taller than me (он выше меня); a form of высо́кий → высо́кий
+повы́ше	ADV	a bit higher, taller; a form of высо́кий → высо́кий
+ни́же	ADV	lower, shorter; below: he's shorter than me (он ниже меня); a form of ни́зкий → ни́зкий
+ме́ньше	ADV	less, fewer: less than an hour (меньше часа); a form of ма́ло → ма́ло
+ме́ньше	ADJ	smaller: smaller than a house (меньше дома); a form of ма́ленький → ма́ленький
+бо́льше	ADV	more: more than a year (больше года) | any more, no longer, with не: I can't go on any more (я больше не могу) | bigger: bigger than a house (больше дома); a form of большо́й → большо́й
+сильне́е	ADV	stronger, more, harder: stronger than me (сильнее меня); a form of си́льный → си́льный
+сильне́й	ADV	stronger, more, harder; a form of си́льный → си́льный
+бли́же	ADV	closer, nearer: come closer (подойди ближе); a form of бли́зко → бли́зко
+побли́же	ADV	closer, a bit nearer; a form of бли́зко → бли́зко
+ле́гче	ADV	easier, lighter: it's easier for me (мне легче); a form of лёгкий → лёгкий
+про́ще	ADV	simpler, easier; a form of просто́й → просто́й
+осторо́жнее	ADV	careful!, more careful; a form of осторо́жный → осторо́жный
+осторо́жней	ADV	careful!, more careful; a form of осторо́жный → осторо́жный
+важне́е	ADV	more important; a form of ва́жный → ва́жный
+до́льше	ADV	longer, of time; a form of до́лго → до́лго
+ста́рше	ADV	older: he's older than me (он старше меня); a form of ста́рый → ста́рый
+ча́ще	ADV	more often; a form of ча́сто → ча́сто
+ре́же	ADV	less often; a form of ре́дко → ре́дко
+точне́е	ADV	more exactly, or rather; a form of то́чно → то́чно
+сложне́е	ADV	harder, more complicated; a form of сло́жный → сло́жный
+трудне́е	ADV	harder, more difficult; a form of тру́дный → тру́дный
+умне́е	ADV	smarter, cleverer; a form of у́мный → у́мный
+умне́й	ADV	smarter, cleverer; a form of у́мный → у́мный
+глу́бже	ADV	deeper; a form of глубоко́ → глубоко́
+поглу́бже	ADV	deeper, a bit deeper; a form of глубоко́ → глубоко́
+ти́ше	ADJ	quieter; a form of ти́хий → ти́хий
+ти́ше	ADV	quieter, more quietly; a form of ти́хо → ти́хо
+моло́же	ADV	younger: she's younger than me (она моложе меня); a form of молодо́й → молодо́й
+мла́дше	ADV	younger: she's younger than me (она младше меня); a form of мла́дший → мла́дший
+ме́дленнее	ADV	slower, more slowly; a form of ме́дленно → ме́дленно
+гро́мче	ADV	louder, more loudly; a form of гро́мко → гро́мко
+погро́мче	ADV	louder, a bit louder; a form of гро́мко → гро́мко
+кру́че	ADV	cooler; steeper; a form of круто́й → круто́й
+доро́же	ADV	more expensive, dearer; a form of дорого́й → дорого́й
+подоро́же	ADV	a bit more expensive; a form of дорого́й → дорого́й
+деше́вле	ADV	cheaper; a form of дёшево → дёшево
+деше́вле	ADJ	cheaper; a form of дешёвый → дешёвый
+кре́пче	ADV	stronger, tighter; a form of кре́пкий → кре́пкий
+покрепче	ADV	stronger, tighter; a form of кре́пкий → кре́пкий
+споко́йнее	ADV	calmer, quieter; a form of споко́йный → споко́йный
+тяжеле́е	ADV	heavier, harder; a form of тяжёлый → тяжёлый
+веселе́е	ADV	more fun, more cheerful; a form of весёлый → весёлый
+краси́вее	ADV	more beautiful; a form of краси́вый → краси́вый
+кра́ше	ADV	more beautiful; a form of краси́вый → краси́вый
+интере́снее	ADV	more interesting; a form of интере́сный → интере́сный
+верне́е	ADV	or rather, more exactly; a form of ве́рный → ве́рный
+подро́бнее	ADV	in more detail; a form of подро́бно → подро́бно
+удо́бнее	ADV	more comfortable, handier; a form of удо́бный → удо́бный
+удо́бней	ADV	more comfortable, handier; a form of удо́бный → удо́бный
+ши́ре	ADV	wider; a form of широ́кий → широ́кий
+страшне́е	ADV	scarier, worse; a form of стра́шный → стра́шный
+длинне́е	ADJ	longer; a form of дли́нный → дли́нный
+длинне́й	ADJ	longer; a form of дли́нный → дли́нный
+вкусне́е	ADV	tastier; a form of вку́сный → вку́сный
+вероя́тнее	ADV	more likely; a form of вероя́тный → вероя́тный
+я́рче	ADV	brighter; a form of я́ркий → я́ркий
+жёстче	ADV	harder, tougher; a form of жёсткий → жёсткий
+мя́гче	ADV	softer, gentler; a form of мя́гкий → мя́гкий
+чи́ще	ADV	cleaner, clearer; a form of чи́стый → чи́стый
+смешне́е	ADV	funnier; a form of смешно́й → смешно́й
+прекра́снее	ADV	more beautiful; a form of прекра́сный → прекра́сный
+миле́е	ADV	nicer, dearer; a form of ми́лый → ми́лый
+пра́вильнее	ADV	more correct, better; a form of пра́вильный → пра́вильный
+то́лще	ADJ	thicker, fatter; a form of то́лстый → то́лстый
+то́ньше	ADV	thinner; a form of то́нкий → то́нкий
+мощне́е	ADV	more powerful; a form of мо́щный → мо́щный
+сла́ще	ADV	sweeter; a form of сла́дкий → сла́дкий
+жа́рче	ADV	hotter; a form of жа́ркий → жа́ркий
+ту́же	ADV	tighter; a form of туго́й → туго́й
+светле́е	ADV	lighter, brighter; a form of све́тлый → све́тлый
+гу́ще	ADV	thicker, denser; a form of густо́й → густо́й
+твёрже	ADV	harder, firmer; a form of твёрдый → твёрдый
+честне́е	ADV	more honest, fairer; a form of че́стный → че́стный
+чётче	ADV	clearer; a form of чётко → чётко
+бога́че	ADV	richer; a form of бога́тый → бога́тый
+беле́е	ADV	whiter; a form of бе́лый → бе́лый
+стро́же	ADV	stricter; a form of стро́гий → стро́гий
+скучне́е	ADV	more boring; a form of ску́чный → ску́чный
+ре́зче	ADV	sharper; a form of ре́зкий → ре́зкий
+старе́е	ADV	older; a form of ста́рый → ста́рый
+
+## Common words whose first sense on Wiktionary misleads
+мир	NOUN+	world; peace: all over the world (по всему миру), peace and war (мир и война)
+вообще́	ADV	at all, with не: I don't know at all (я вообще не знаю) | in general, actually: he's nice in general (вообще он хороший)
+вероя́тно	ADV	probably
+звоно́к	NOUN+	(phone) call; bell: a call from Mum (звонок от мамы), a ring at the door (звонок в дверь)
+учи́ть	VERB+	to teach; to learn: he teaches children (он учит детей), I'm learning Russian (я учу русский)
+переда́ть	VERB+	to pass, to hand over; to pass on, to tell: pass the salt (передай соль), tell her that ... (передай ей, что ...)
+охо́та	NOUN+	hunting
+заня́тие	NOUN+	activity, what someone does; lesson, class
+ты́сяча	NOUN+	thousand
+знако́мый	ADJ+	familiar; acquainted: a familiar voice (знакомый голос), we know each other (мы знакомы)
+прав	ADJ	right, not mistaken: you're right (ты прав); a form of пра́вый → пра́вый
+права́	ADJ	right, not mistaken: she's right (она права); a form of пра́вый → пра́вый
+пра́вы	ADJ	right, not mistaken: you're right (вы правы); a form of пра́вый → пра́вый
+уби́тый	ADJ+	killed: he was killed (он был убит)
+бо́льший	ADJ+	bigger, greater, more; a form of большо́й
+говори́ть	VERB+	to say, to tell; to speak, to talk: what did he say? (что он говорил?), speak Russian (говорить по-русски)
+друг	NOUN+	friend: my best friend (мой лучший друг)
+спа́ться	VERB	said with не, can't sleep: I can't sleep (мне не спится)
+рабо́тать	VERB+	to work; to work as: he works as a doctor (он работает врачом)
+учи́ться	VERB+	to study, to learn; to train as: study at school (учиться в школе), he's training to be a doctor (он учится на врача)
+лу́чше всего́	ADV	best, best of all: it's best to go tomorrow (лучше всего поехать завтра)
+кру́глый год	ADV	all year round: it's warm all year round (тепло круглый год)
+что с тобо́й	X	what's wrong with you?, what happened to you?
+что с ва́ми	X	what's wrong with you?, what happened to you?
+что с ним	X	what's wrong with him?, what happened to him?
+что с ней	X	what's wrong with her?, what happened to her?
+врач	NOUN+	doctor: go to the doctor (идти к врачу)
+согла́сный	ADJ+	agreeing, willing: I agree (я согласен)
+уве́ренный	ADJ+	sure, confident: I'm sure (я уверен)
+сня́ть	VERB+	to take off; to rent; to film: take off your coat (снять пальто), rent a flat (снять квартиру)
+снима́ть	VERB+	to take off; to rent; to film: take off your coat (снимать пальто), shoot a film (снимать фильм)
+ма́сло	NOUN+	butter; oil: bread and butter (хлеб с маслом), olive oil (оливковое масло)
+провести́	VERB+	to spend (time); to hold, to carry out: spend a day (провести день), hold a meeting (провести встречу)
+проводи́ть	VERB+	to spend (time); to hold, to carry out; to see off: spend time (проводить время), see a guest off (проводить гостя)
+ссы́лка	NOUN+	link, reference; exile: open a link (открыть ссылку)
+статью́	NOUN	article: read an article (читать статью); a form of статья́ → статья́
+быва́ть	VERB+	to be, to happen, more than once: it happens (так бывает)
+получи́ться	VERB+	to work out, to turn out: it didn't work out (не получилось)
+получа́ться	VERB+	to work out, to turn out: it isn't working (не получается)
+вы́ступить	VERB+	to perform, to speak in public: perform on stage (выступить на сцене)
+убра́ться	VERB+	to clean up; to get out: clean up at home (убраться дома)
+тяжело́	ADV+	hard, with difficulty: breathe with difficulty (тяжело дышать)
+бо́льно	ADV+	painfully, it hurts: fall and get hurt (больно упасть)
+стра́шно	ADV+	terribly, very: terribly tired (страшно устал)
+дорого́й	ADJ+	expensive; dear: an expensive car (дорогая машина), dear friend (дорогой друг)
+записа́ть	VERB+	to write down; to record: write down a number (записать номер)
+запи́сывать	VERB+	to write down; to record: write down words (записывать слова)
+отда́ть	VERB+	to give back; to give away: give the money back (отдать деньги)
+взгляд	NOUN+	look, glance; view, opinion: at first sight (на первый взгляд)
+пересе́чь	VERB+	to cross: cross the street (пересечь улицу)
+уважа́ть	VERB+	to respect
+нра́виться	VERB+	to be liked, to please: people like it (это нравится людям)
+понра́виться	VERB+	to be liked, to please: I liked the film (мне понравился фильм)
+боле́ть	VERB+	to hurt; to be ill: my head hurts (голова болит), the child is ill (ребёнок болеет)
+умере́ть	VERB+	to die
+предложе́ние	NOUN+	offer, suggestion; sentence: accept an offer (принять предложение), a long sentence (длинное предложение)
+бро́сить	VERB+	to throw, to drop; to quit, to leave: throw a ball (бросить мяч), drop the knife! (брось нож!), quit smoking (бросить курить)
+сдать	VERB+	to hand in, to give back; to pass: pass an exam (сдать экзамен)
+нога́	NOUN+	leg, foot
+рука́	NOUN+	hand, arm
+рабо́та	NOUN+	work, job: at work (на работе)
+дом	NOUN+	house, home, building: go home (идти домой)
+кот	NOUN+	cat, a tom
+
+## Verb forms that mostly mean something of their own
+дава́й	VERB	let's: let's go (давай пойдём) | come on, go ahead: come on, tell me (давай, рассказывай) | give:; a form of дава́ть → дава́ть
+дава́йте	VERB	let's: let's begin (давайте начнём) | come on, go ahead | give:; a form of дава́ть → дава́ть
+дай	VERB	give: give me the book (дай мне книгу) | let: let me see (дай посмотреть); a form of дать → дать
+да́йте	VERB	give: give me some water (дайте мне воды) | let: let me see (дайте посмотреть); a form of дать → дать
+ка́жется	VERB	it seems, I think: I think he's asleep (кажется, он спит) | seems: it seems strange (это кажется странным); a form of каза́ться → каза́ться
+зна́чит	VERB	means: what does it mean? (что это значит?); a form of зна́чить → зна́чить | so, then: so he isn't coming (значит, он не придёт)
+жаль	VERB	it's a pity, too bad: too bad you're leaving (жаль, что ты уезжаешь) | be sorry for: I'm sorry for him (мне его жаль)
+хва́тит	VERB	that's enough, stop: stop arguing (хватит спорить) | will be enough: there's enough for everyone (всем хватит); a form of хвати́ть → хвати́ть
+сле́дует	VERB	should, ought to: you should rest (вам следует отдохнуть) | follows, comes after; a form of сле́довать → сле́довать
+стоит	VERB	stands, is somewhere: the car is in the yard (машина стоит во дворе); a form of стоя́ть → стоя́ть | costs, is worth: how much is it? (сколько стоит?); a form of сто́ить → сто́ить | should, it's worth it: it's worth a try (стоит попробовать); a form of сто́ить → сто́ить
+
+## Forms used as words of their own
+ве́чером	NOUN	in the evening: tonight (сегодня вечером); a form of ве́чер → ве́чер
+у́тром	NOUN	in the morning: this morning (сегодня утром); a form of у́тро → у́тро
+во́здуха	NOUN	air: there's no air here (здесь нет воздуха); a form of во́здух → во́здух
+ко́сти	NOUN	bones; of a bone: his bones hurt (у него болят кости); a form of кость → кость | dice: to play dice (играть в кости)
+мину́ту	NOUN	minute: wait a minute (подожди минуту); a form of мину́та → мину́та
+секу́нду	NOUN	second: just a second (одну секунду); a form of секу́нда → секу́нда
+ли́чной	ADJ	personal, private: about my private life (о моей личной жизни); a form of ли́чный → ли́чный
+днём	NOUN	in the daytime, in the afternoon: this afternoon (сегодня днём); a form of день → день
+но́чью	NOUN	at night: last night (сегодня ночью); a form of ночь → ночь
+ле́том	NOUN	in summer: last summer (прошлым летом); a form of ле́то → ле́то
+зимо́й	NOUN	in winter: last winter (прошлой зимой); a form of зима́ → зима́
+весно́й	NOUN	in spring: last spring (прошлой весной); a form of весна́ → весна́
+о́сенью	NOUN	in autumn: last autumn (прошлой осенью); a form of о́сень → о́сень
+похо́же	ADJ	it looks like, it seems: it looks like rain (похоже, будет дождь) | like, similar: it looks like a joke (это похоже на шутку); a form of похо́жий → похо́жий
+возмо́жно	ADJ	maybe, possibly; possible: maybe he's right (возможно, он прав), it's possible (это возможно); a form of возмо́жный → возмо́жный
+до́рого	ADJ	expensive: it's too expensive (это слишком дорого); a form of дорого́й → дорого́й
 
 ## Adverbs with a sense Wiktionary lacks
+где́-нибудь	ADV	somewhere, anywhere
+что́-нибудь	PRON	something, anything: eat something (съешь что-нибудь)
+кто́-нибудь	PRON	someone, anyone: is anyone home? (кто-нибудь есть дома?)
+куда́-нибудь	ADV	somewhere, anywhere, to some place: go somewhere (пойти куда-нибудь)
+опа́сно	ADV	dangerous, dangerously: it's dangerous to swim here (здесь опасно плавать)
+глу́по	ADV	stupid, stupidly: it's stupid to argue (глупо спорить)
+непра́вильно	ADV	wrong, wrongly: it's wrong to think so (неправильно так думать), he answered wrongly (он ответил неправильно)
+пра́вильно	ADV	right, correctly: that's right (правильно), he writes correctly (он пишет правильно)
+бесполе́зно	ADV	useless, no use: it's no use arguing (спорить бесполезно)
+смешно́	ADJ	funny: it's funny (это смешно), I find it funny (мне смешно)
+вперёд	ADV	forward, ahead: go ahead of us (иди вперёд) | in advance: pay in advance (заплатить вперёд)
 здесь	ADV	here | in this case, in this respect: what matters here is something else (здесь важно другое)
 давно́	ADV	long ago | for a long time, and still going on: has lived here for a long time (давно живёт здесь)
-во́все	ADV	not at all, with не: not at all (вовсе не) | even, outright (и вовсе)
+во́все	ADV	not at all, with не: not at all (вовсе не) | completely, altogether: it vanished completely (вовсе исчез)
 
 ## Abbreviations
 млн.	NUM	million: short for миллион: 5 million (5 млн)
@@ -332,6 +601,32 @@
 -ми	X	-s of a decade, after a number: the 1990s (1990-ми)
 
 ## Set phrases English Wiktionary lacks (hand patches; the context rules match them like any phrase)
+ничего́ стра́шного	INTJ	it's all right, no harm done, never mind
+в са́мый раз	ADV	just right: it's just right for you (тебе в самый раз)
+за́ городом	ADV	out of town, in the country
+за́ город	ADV	out of town, to the country
+сбить с то́лку	VERB	to confuse
+где попа́ло	ADV	anywhere, any old place
+как попа́ло	ADV	any old how, carelessly
+пункт назначе́ния	NOUN	destination
+что тако́е	PRON	what is, what are: what is love? (что такое любовь?), what is it? (что это такое?)
+кто тако́й	PRON	who is: who is he? (кто он такой?)
+кто така́я	PRON	who is: who is she? (кто она такая?)
+кто таки́е	PRON	who are: who are they? (кто они такие?)
+должно́ быть	ADV	must be, probably: he must be tired (он, должно быть, устал)
+не ду́маю	X	I don't think: I don't think he'll come (не думаю, что он придёт); on its own, I don't think so
+так и	CCONJ	and also, after как ...: both children and adults (как дети, так и взрослые)
+всё вре́мя	ADV	all the time, the whole time: he's always late (он всё время опаздывает)
+вести́ дневни́к	VERB	to keep a diary
+не всё равно́	ADV	it matters, to care: he does care (ему не всё равно)
+всё равно́	ADV	anyway, all the same: I'll come anyway (я всё равно приду) | it doesn't matter
+бо́льше не	ADV	no longer, not any more: I don't smoke any more (я больше не курю)
+бо́льше нет	VERB	there is no more, no longer there: there's no more bread (хлеба больше нет)
+уже́ не	ADV	no longer, not any more: I'm no longer afraid (я уже не боюсь)
+не на́до	ADJ	don't, no need to: don't cry (не надо плакать)
+не ну́жно	ADJ	no need to, don't: no need to hurry (не нужно спешить)
+незави́симо от	ADP	regardless of, no matter: regardless of age (независимо от возраста), no matter what he says (независимо от того, что он говорит)
+поня́тия не име́ть	VERB	to have no idea: I have no idea (понятия не имею)
 не то́лько	CCONJ	not only: not only ..., but also ... (не только ..., но и ...)
 в при́нципе	ADV	in principle, basically, on the whole
 за счёт	ADP	at the expense of, thanks to: thanks to savings (за счёт экономии)
@@ -361,6 +656,16 @@
 хрен его́ зна́ет	INTJ	(vulgar) who knows, no idea
 представля́ть собо́й	VERB	to be, to make up: this is ... (это представляет собой ...)
 включа́ть в себя́	VERB	to include, to comprise
+при всех	ADV	in front of everyone: he said it in front of everyone (он сказал это при всех)
+во мно́гом	ADV	largely, in many ways: largely because of her (во многом благодаря ей)
+во вся́ком слу́чае	ADV	in any case, at least: at least I think so (во всяком случае, я так думаю)
+по ме́ре	ADP	as something goes on: as prices grow (по мере роста цен)
+по ме́ре того́ как	SCONJ	as, while: as it got darker (по мере того как темнело)
+по́сле того́, когда́	SCONJ	after: after he left (после того, когда он ушёл)
+ни оди́н	DET	not a single, no: no one came, not a single person (ни один человек не пришёл)
+так вот	PART	so, well then, going back to a story: so, listen (так вот, слушай)
+ещё и	PART	also, on top of that: he sings too (он ещё и поёт)
+всё ника́к	ADV	still not, though someone tries: I still can't fall asleep (всё никак не усну)
 получи́ть распростране́ние	VERB	to become widespread, to spread
 вы́йти в фина́л	VERB	to reach the final
 попа́сть под маши́ну	VERB	to be hit by a car

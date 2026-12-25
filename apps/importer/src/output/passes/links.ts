@@ -126,7 +126,9 @@ export const resolveFormOf = ({
            SELECT 1 FROM forms reached
            JOIN lemma_rows target ON target.entry_id = reached.entry_id
            WHERE reached.form = p.form AND target.form = p.lemma
-         )))`,
+         )))
+       -- a link that says what the form is before one that doesn't
+       ORDER BY e.source_pos = p.source_pos AND p.grammar IS NOT NULL DESC`,
     ).changes;
   const allLemmaRows = `(SELECT form, entry_id FROM forms WHERE source = ${FormSource.Lemma}) f2`;
   let added = resolveLinks("p.marked = 0", allLemmaRows);

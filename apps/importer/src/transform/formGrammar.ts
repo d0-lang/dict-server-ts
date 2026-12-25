@@ -116,8 +116,9 @@ export const tableReadings = (
  * `past` too), and so are those with a `rather` tag where the form has
  * another row (Italian `parli`, "you speak" before a subjunctive). A page
  * with no table has its headword line's forms (`headwordInflections`:
- * `montañas`). The lemma gets none, but in a set with `onLemma` (Arabic `كتب`,
- * "he wrote"), and neither does a form the entry doesn't keep.
+ * `montañas`). The lemma gets only a set's `lemma` label (Russian
+ * `infinitive`), or its own rows' in a set with `onLemma` (Arabic `كتب`, "he
+ * wrote"), and a form the entry doesn't keep gets none.
  */
 export const taggedReadings = (
   rules: LanguageRules,
@@ -205,7 +206,16 @@ const setReadings = (
     }
   }
   const order = [...new Set(Object.values(set.tags))];
-  return [...labels].flatMap(([form, { list, all }]) => {
+  const own =
+    set.lemma === undefined || rows.length === 0
+      ? []
+      : [
+          {
+            form: lemmaKey,
+            reading: formatReading({ label: set.lemma, tags: [] }),
+          },
+        ];
+  const ofForms = [...labels].flatMap(([form, { list, all }]) => {
     if (list.length === 0 || (!all && set.partly === undefined)) return [];
     const shown = set.joined
       ? [order.filter((label) => list.includes(label)).join("/")]
@@ -216,4 +226,5 @@ const setReadings = (
       reading: formatReading({ label: before + label, tags: [] }),
     }));
   });
+  return [...own, ...ofForms];
 };

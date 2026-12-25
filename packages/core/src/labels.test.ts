@@ -64,13 +64,14 @@ describe("label explanations", () => {
           ...Object.values(language.formGrammar?.cases ?? {}),
           ...Object.values(language.formGrammar?.numbers ?? {}),
           // And its labels with no case (`plural`).
-          ...(language.formGrammar?.tagged ?? []).flatMap((set) =>
-            Object.values(set.tags).flatMap((label) =>
+          ...(language.formGrammar?.tagged ?? []).flatMap((set) => [
+            ...Object.values(set.tags).flatMap((label) =>
               set.joined
                 ? label.split("/")
                 : [label, `${set.partly ?? ""}${label}`],
             ),
-          ),
+            ...(set.lemma === undefined ? [] : [set.lemma]),
+          ]),
         ].map((part) => `form:${part}`),
       );
       for (const label of Object.keys(labels)) {

@@ -615,6 +615,8 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
         new Set([lemmaKey]),
         () => true,
       )
+        // not the lemma's own (`infinitive`)
+        .filter((one) => one.form === lemmaKey)
         .map((one) => one.reading)
         .join(", ");
       return reading === "" ? link : { ...link, reading };

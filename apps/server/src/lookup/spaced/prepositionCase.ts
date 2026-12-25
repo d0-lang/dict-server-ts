@@ -5,8 +5,8 @@ import {
   parseReadings,
 } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
-import type { UdPos } from "@dict/core/schema";
-import type { LookupResult } from "../common/entries.ts";
+import { CaseClass, type UdPos } from "@dict/core/schema";
+import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
 import type { Token } from "../common/tokenize.ts";
 
@@ -88,7 +88,8 @@ const takes = (
 
 /**
  * `result` with each entry's form grammar narrowed to the cases the
- * preposition before the clicked word takes.
+ * preposition before the clicked word takes, a noun that can be in one of
+ * them before one that can't (`nounsThatFitFirst`).
  */
 export const narrowedByPreposition = (
   db: DictionaryDb,
@@ -128,12 +129,167 @@ export const narrowedByPreposition = (
     const kept = narrowReadings(readings, taken);
     return kept === readings ? grammar : formatReadings(kept);
   };
+  const entries = result.entries.map((entry) =>
+    entry.formGrammar === undefined
+      ? entry
+      : { ...entry, formGrammar: narrow(entry.formGrammar) },
+  );
   return {
     ...result,
-    entries: result.entries.map((entry) =>
-      entry.formGrammar === undefined
-        ? entry
-        : { ...entry, formGrammar: narrow(entry.formGrammar) },
-    ),
+    entries:
+      result.segments === undefined && governs(db, tokens, at, clicked[0]!)
+        ? nounsThatFitFirst(
+            entries,
+            numbers,
+            taken,
+            tokens[clicked[0]!]!.caseClass === CaseClass.Capitalised,
+          )
+        : entries,
   };
+};
+
+/**
+ * Whether the preposition at `at` is sure to be the noun's, enough to choose
+ * the noun by: not with an adverb made of it between them (Polish `po prostu
+ * tata`, "simply dad"), nor a year, which needs no noun (`w 2006 Amerykanie
+ * …`).
+ */
+const governs = (
+  db: DictionaryDb,
+  tokens: ReadonlyArray<Token>,
+  at: number,
+  noun: number,
+): boolean => {
+  const keys = tokens.slice(at, noun).map((token) => token.key);
+  return (
+    !keys.some((key) => DIGITS.test(key) && key.length === 4) &&
+    !keys.some(
+      (_, i) =>
+        i > 0 && formRows(db, keys.slice(0, i + 1).join(" ")).length > 0,
+    )
+  );
+};
+
+/**
+ * Of two nouns, the one that can be in a case the preposition takes comes
+ * first: `из пластика` is `пластик`, "plastic", not `пластика`, whose
+ * nominative it is. Only when the first noun can't, and a name written as one
+ * stays it (`w Stanach`, "the States", not "states").
+ */
+const nounsThatFitFirst = (
+  entries: ReadonlyArray<LookupEntry>,
+  numbers: ReadonlySet<string>,
+  taken: ReadonlySet<string>,
+  capitalised: boolean,
+): ReadonlyArray<LookupEntry> => {
+  const cases = entries.map((entry) =>
+    entry.pos === "NOUN" || entry.pos === "PROPN"
+      ? parseReadings(entry.formGrammar, numbers).flatMap((r) =>
+          r.case === undefined ? [] : [r.case],
+        )
+      : [],
+  );
+  const first = cases.findIndex((some) => some.length > 0);
+  const fits = (some: ReadonlyArray<string>) => some.some((c) => taken.has(c));
+  if (first < 0 || fits(cases[first]!)) return entries;
+  const better = cases.findIndex(fits);
+  if (better < 0) return entries;
+  const isName = (i: number) => /^\p{Lu}/u.test(entries[i]!.lemma);
+  if (capitalised && isName(first) && !isName(better)) return entries;
+  return [
+    ...entries.slice(0, first),
+    entries[better]!,
+    ...entries.slice(first, better),
+    ...entries.slice(better + 1),
+  ];
+};
+
+/** Most words looked at for the noun after a preposition. */
+const MAX_AFTER = MAX_BETWEEN + 2;
+
+/**
+ * The cases the noun after the preposition at `at` can be in: the first word
+ * after it that has a case, past adjectives, determiners and numbers (`в
+ * большом старом доме`: prepositional). After a number that decides the
+ * noun's case (`в 5 часов`), the preposition takes the accusative. Undefined
+ * where the words say none (`в Бостоне`, a name the dictionary lacks).
+ */
+const casesAfter = (
+  db: DictionaryDb,
+  language: Language,
+  numbers: ReadonlySet<string>,
+  tokens: ReadonlyArray<Token>,
+  at: number,
+): ReadonlySet<string> | undefined => {
+  const { genitive, accusative } = language.formGrammar!.cases;
+  let counted = false;
+  for (let i = at + 1; i <= at + MAX_AFTER && i < tokens.length; i++) {
+    if (tokens[i]!.breakBefore) return undefined;
+    const { key } = tokens[i]!;
+    if (DIGITS.test(key)) {
+      counted ||= decidesCase(key);
+      continue;
+    }
+    const rows = formRows(db, key);
+    const cases = new Set(
+      rows.flatMap((row) =>
+        parseReadings(row.grammar, numbers).flatMap((r) =>
+          r.case === undefined ? [] : [r.case],
+        ),
+      ),
+    );
+    // `её` is a pronoun first, but after a preposition a determiner (`о её
+    // работе`): the pronoun is `неё` there.
+    const between =
+      rows[0] !== undefined &&
+      (BETWEEN.has(rows[0].pos) ||
+        (rows[0].pos === "PRON" && rows.some((row) => row.pos === "DET")));
+    // A verb first is no noun, whatever rare one it is spelled as (`об этом
+    // жалею`).
+    if (cases.size > 0 && !between && rows[0]!.pos !== "VERB") {
+      return counted && accusative !== undefined && cases.has(genitive ?? "")
+        ? new Set([accusative])
+        : cases;
+    }
+    if (!between) return undefined;
+    counted ||= rows[0]!.pos === "NUM";
+  }
+  return undefined;
+};
+
+/**
+ * A preposition with a line for each case it takes (`в` + prepositional "in",
+ * + accusative "to") opens on the one its noun is in: `в школе`, `в школу`.
+ * The noun may be in a case of both (`в степь`, spelled as the nominative
+ * too): then, and where nothing says the case, the lines keep their order.
+ */
+export const orderedByCaseAfter = (
+  db: DictionaryDb,
+  language: Language,
+  tokens: ReadonlyArray<Token>,
+  clicked: ReadonlyArray<number>,
+  result: LookupResult,
+): LookupResult => {
+  if (language.formGrammar === undefined || clicked.length !== 1) {
+    return result;
+  }
+  const numbers = new Set(Object.values(language.formGrammar.numbers));
+  const taken = result.entries.map((entry) =>
+    entry.pos === "ADP"
+      ? parseReadings(entry.formGrammar, numbers).flatMap((r) =>
+          r.takes === undefined ? [] : [r.takes],
+        )
+      : [],
+  );
+  const lines = taken.flatMap((cases, i) => (cases.length > 0 ? [i] : []));
+  if (lines.length < 2 || result.segments !== undefined) return result;
+  const cases = casesAfter(db, language, numbers, tokens, clicked[0]!);
+  if (cases === undefined) return result;
+  const fits = (i: number) => taken[i]!.some((kase) => cases.has(kase));
+  const order = [...lines.filter(fits), ...lines.filter((i) => !fits(i))];
+  const entries = [...result.entries];
+  lines.forEach((position, k) => {
+    entries[position] = result.entries[order[k]!]!;
+  });
+  return { ...result, entries };
 };

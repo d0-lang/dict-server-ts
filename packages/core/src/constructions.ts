@@ -81,6 +81,8 @@ const Card = Schema.Struct({
   numbers: Schema.optionalKey(Schema.Boolean),
   /** Words that, right after the match, make it something else (`нельзя не`). */
   except: Schema.optionalKey(Words),
+  /** Of `between`, words that make it something else (`не всё равно`). */
+  notBetween: Schema.optionalKey(Words),
   /**
    * A verb right after the words, other than an infinitive, makes it something
    * else: `ему хорошо ответили` is "they answered him well".

@@ -20,7 +20,7 @@ const line = (lemma: string, pos: UdPos, grammar: string): Word => {
 };
 
 /** The person pronouns in the cases the cards' slots take, as grammar.tsv has them. */
-const pronouns: ReadonlyArray<Word> = [
+export const pronouns: ReadonlyArray<Word> = [
   line("мне", "PRON", "я:dat, я:prep"),
   line("тебе", "PRON", "ты:dat, ты:prep"),
   line("ему", "PRON", "он:dat, оно:dat"),
@@ -62,10 +62,10 @@ const nouns: ReadonlyArray<Word> = [
       брат: "nom sg",
       брата: "gen sg, acc sg",
       брату: "dat sg",
-      братья: "nom pl",
-      братьев: "gen pl, acc pl",
+      братья: "nom plural",
+      братьев: "gen plural, acc plural",
       // A table's transliteration, which Wiktionary lists as a form.
-      brátʹja: "nom pl",
+      brátʹja: "nom plural",
     },
   ],
   [
@@ -79,10 +79,10 @@ const nouns: ReadonlyArray<Word> = [
     {
       сын: "nom sg",
       сыну: "dat sg",
-      сыновья: "nom pl",
-      сыновьям: "dat pl",
-      сыны: "nom pl",
-      сынам: "dat pl",
+      сыновья: "nom plural",
+      сыновьям: "dat plural",
+      сыны: "nom plural",
+      сынам: "dat plural",
     },
   ],
   // Two etymologies, whose tables differ: only the first gives `друзья`
@@ -95,7 +95,7 @@ const nouns: ReadonlyArray<Word> = [
     undefined,
     "Animacy=Anim|Gender=Masc",
     undefined,
-    { друг: "nom sg", друзья: "nom pl" },
+    { друг: "nom sg", друзья: "nom plural" },
   ],
   [
     "друг",
@@ -115,7 +115,7 @@ const nouns: ReadonlyArray<Word> = [
     undefined,
     {
       пустынь: "nom sg, acc sg",
-      пустыни: "gen sg, dat sg, prep sg, nom pl, acc pl",
+      пустыни: "gen sg, dat sg, prep sg, nom plural, acc plural",
     },
   ],
   [
@@ -126,7 +126,11 @@ const nouns: ReadonlyArray<Word> = [
     undefined,
     "Animacy=Anim",
     undefined,
-    { люди: "nom pl", людям: "dat pl", людей: "gen pl, acc pl" },
+    {
+      люди: "nom plural",
+      людям: "dat plural",
+      людей: "gen plural, acc plural",
+    },
   ],
   [
     "Иванов",
@@ -138,8 +142,8 @@ const nouns: ReadonlyArray<Word> = [
     undefined,
     {
       Иванов: "nom sg",
-      Ивановы: "nom pl",
-      Ивановых: "gen pl, acc pl, prep pl",
+      Ивановы: "nom plural",
+      Ивановых: "gen plural, acc plural, prep plural",
     },
   ],
   [
@@ -160,7 +164,11 @@ const nouns: ReadonlyArray<Word> = [
     undefined,
     "Animacy=Inan|Gender=Masc",
     undefined,
-    { дом: "nom sg, acc sg", дома: "gen sg, nom pl, acc pl", доме: "prep sg" },
+    {
+      дом: "nom sg, acc sg",
+      дома: "gen sg, nom plural, acc plural",
+      доме: "prep sg",
+    },
   ],
 ];
 

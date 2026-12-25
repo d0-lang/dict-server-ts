@@ -132,7 +132,7 @@ export const UNIVERSAL_DEPENDENCIES: Source = {
   url: "https://universaldependencies.org/",
   license: "CC-BY-SA-4.0",
   license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
-  languages: ["es_en", "fr_en", "it_en"],
+  languages: ["es_en", "fr_en", "it_en", "ru_en"],
 };
 
 /**

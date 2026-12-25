@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { ConstructionEntry } from "@dict/core/constructions";
 import { LANGUAGES_DIR } from "@dict/core/language";
 import type { Reading } from "@dict/core/formGrammar";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
@@ -43,6 +44,17 @@ import { type SenseExample, UD_POS, type UdPos } from "@dict/core/schema";
  *
  *     мне	PRON	me, to me: give me (дай мне)	я: dat, prep
  *     него	PRON	him: его after a preposition	он: gen, acc	after-prep
+ *
+ * A preposition that means something else with another case has a line for
+ * each, and a sentence shows the one its noun's case says first:
+ *
+ *     в	ADP	in, at: in the house (в доме)	+prep
+ *     в	ADP	to, into: to Moscow (в Москву)	+acc
+ *
+ * After `=`, a label with no case: what `formGrammar.tagged` gives other
+ * words' forms.
+ *
+ *     мои	DET	my: my friends (мои друзья)	=plural
  */
 
 export type GrammarEntry = {
@@ -61,7 +73,7 @@ export type GrammarEntry = {
   readonly readings?: ReadonlyArray<Reading>;
 };
 
-/** The fourth and fifth columns as readings: `я: dat, prep`, `+gen`. */
+/** The fourth and fifth columns as readings: `я: dat, prep`, `+gen`, `=plural`. */
 const parseReadingColumns = (
   grammar: string,
   tags: string,
@@ -74,14 +86,17 @@ const parseReadingColumns = (
     const cases = (colon < 0 ? group : group.slice(colon + 1))
       .split(",")
       .map((part) => part.trim());
-    if (of === "" || cases.some((part) => part === "" || part === "+")) {
+    if (of === "" || cases.some((part) => /^[+=]?$/u.test(part))) {
       throw new Error(`${where}: empty grammar`);
     }
-    return cases.map((part) => ({
-      ...(of === undefined ? {} : { of: cleanWord(of) }),
-      ...(part.startsWith("+") ? { takes: part.slice(1) } : { case: part }),
-      tags: extra,
-    }));
+    return cases.map((part) => {
+      if (part.startsWith("=")) return { label: part.slice(1), tags: [] };
+      return {
+        ...(of === undefined ? {} : { of: cleanWord(of) }),
+        ...(part.startsWith("+") ? { takes: part.slice(1) } : { case: part }),
+        tags: extra,
+      };
+    });
   });
 };
 
@@ -109,7 +124,8 @@ export const parseGrammarFile = (
   text: string,
   file: string,
 ): ReadonlyArray<GrammarEntry> => {
-  const seen = new Set<string>();
+  /** The words listed so far, each with the cases its lines take (`+acc`). */
+  const seen = new Map<string, ReadonlyArray<string>>();
   const entries = text.split("\n").flatMap((raw, i) => {
     const line = raw.trimEnd();
     if (line.trim() === "" || line.trimStart().startsWith("#")) return [];
@@ -142,9 +158,19 @@ export const parseGrammarFile = (
     if (!POS.has(pos))
       throw new Error(`${where}: unknown part of speech ${pos}`);
     const key = `${lemma}\u0000${pos}`;
-    if (seen.has(key))
+    const takes = readings.flatMap((r) =>
+      r.takes === undefined ? [] : r.takes,
+    );
+    const before = seen.get(key);
+    const otherCase =
+      before !== undefined &&
+      before.length > 0 &&
+      takes.length > 0 &&
+      !takes.some((kase) => before.includes(kase));
+    if (before !== undefined && !otherCase) {
       throw new Error(`${where}: ${lemma} ${pos} is listed twice`);
-    seen.add(key);
+    }
+    seen.set(key, [...(before ?? []), ...takes]);
     const parts = meanings.split(" | ").map((s) => {
       const [sense = "", targets] = s.split("→");
       return {
@@ -215,10 +241,15 @@ const MAX_EXAMPLES = 3;
 const EXAMPLES = /^(?:[^()]+ \([^()]+\)(?:, |$))+$/u;
 const EXAMPLE = /([^()]+) \(([^()]+)\)(?:, |$)/gu;
 
+/** What a line may say after its examples: `you can: can you come? (ты можешь прийти?); a form of мочь`. */
+const AFTER_EXAMPLES = /(?<=\))(; [^():]+)$/u;
+
 /** A sense's text without the examples it ends with, and those: after its last colon, each the English and the phrase in brackets, in another script. */
 const lineExamples = (
-  sense: string,
+  line: string,
 ): { readonly sense: string; readonly examples: Array<SenseExample> } => {
+  const after = AFTER_EXAMPLES.exec(line)?.[1] ?? "";
+  const sense = line.slice(0, line.length - after.length);
   for (
     let at = sense.lastIndexOf(": ");
     at > 0;
@@ -235,11 +266,11 @@ const lineExamples = (
       continue;
     }
     return {
-      sense: sense.slice(0, at),
+      sense: sense.slice(0, at) + after,
       examples: examples.slice(0, MAX_EXAMPLES),
     };
   }
-  return { sense, examples: [] };
+  return { sense: line, examples: [] };
 };
 
 /**
@@ -260,3 +291,14 @@ export const withLineExamples = (
         }
       : entry;
   });
+
+/** A `[[pattern]]` card the same way: its glosses are written as grammar lines are. */
+export const withCardExamples = (
+  card: ConstructionEntry,
+): ConstructionEntry => ({
+  ...card,
+  senses: card.senses.map((given) => {
+    const { sense, examples } = lineExamples(given.glosses[0]!);
+    return examples.length === 0 ? given : { glosses: [sense], examples };
+  }),
+});

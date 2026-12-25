@@ -49,7 +49,7 @@ text = "To or for whom: дай брату. Also the one who feels, likes or need
 text = "What the action is done to: вижу брата, читаю книгу. Also where to, after в and на: в школу."
 
 ["form:ins"]
-text = "With what or by what means: пишу ручкой. Also after с meaning with: с братом."
+text = "With what or by what means: пишу ручкой. Also after с meaning with: с братом. And what someone is or becomes: он работает врачом, he works as a doctor."
 
 ["form:prep"]
 text = "Only after a preposition: о meaning about, and в or на meaning in or at: о брате, в доме."
@@ -62,3 +62,58 @@ text = "A second genitive some nouns have for an amount of something: чашка
 
 ["form:past"]
 text = "The word you clicked is a past-tense form: сделал is \"did\" (сделать). Its ending shows the gender and number of who did it, not the person: он сделал, она сделала, они сделали."
+
+["form:future"]
+text = "The word you clicked speaks of the future: сделаю is \"I will do\" (сделать). Verbs marked pf say it with their own endings; the others with буду: буду делать."
+
+["form:infinitive"]
+name = "infinitive (to do)"
+text = "The basic form, “to do”: читать is \"to read\". It doesn't say who does it or when. Often after another verb (хочу читать, \"I want to read\") or a word like можно, трудно (трудно читать, \"it's hard to read\")."
+
+["form:1st person"]
+name = "1st person (I)"
+text = "Said of \"I\": читаю is \"I read\" (читать), куплю \"I will buy\" (купить). The ending says who does it, so я may be left out."
+
+["form:2nd person"]
+name = "2nd person (you)"
+text = "Said to one person you call ты: читаешь is \"you read\" (читать). The ending says who does it, so ты may be left out. Without anyone named it can also mean people in general."
+
+["form:3rd person"]
+name = "3rd person (he, she, it)"
+text = "Said of he, she or it: читает is \"he or she reads\" (читать)."
+
+["form:1st person plural"]
+name = "1st person plural (we)"
+text = "Said of \"we\": читаем is \"we read\" (читать). With a pf verb it can also mean let's: пойдём, let's go."
+
+["form:2nd person plural"]
+name = "2nd person plural (you)"
+text = "Said to several people, or politely to one, whom you call вы: читаете is \"you read\" (читать)."
+
+["form:3rd person plural"]
+name = "3rd person plural (they)"
+text = "Said of \"they\": читают is \"they read\" (читать). Without они it often means that people do it, or that it is done: говорят, people say."
+
+["form:command"]
+name = "a command"
+text = "Used to tell someone to do it: читай! or читайте! \"read!\", не бойся \"don't be afraid\". The form in -те is for several people, or polite."
+
+["form:or command"]
+name = "also a command"
+text = "The form is also used to tell someone to do it."
+
+["form:passive"]
+name = "passive (is done)"
+text = "Said of what it is done to: предлагать is \"to offer\", предлагается \"is offered\"."
+
+["form:passive participle"]
+name = "passive participle (done)"
+text = "What was done to it: построенный дом is \"a house that was built\". The short form makes a sentence of its own: дом построен, \"the house is built\" or \"was built\"."
+
+["form:active participle"]
+name = "active participle (doing)"
+text = "The one who does or did it: читающий is \"who is reading\", приехавший \"who has arrived\" (приехать)."
+
+["form:gerund"]
+name = "gerund (while doing)"
+text = "What the same person does along with it: читая is \"while reading\". From a pf verb, what they did before it: прочитав, \"having read\"."

@@ -81,6 +81,12 @@ export const FormGrammar = doc(
                 'A form with rows that have none of the tags still gets the label, after this: Spanish `manda`, "he sends" and "send!", is `or command`. Without it, it gets none.',
               ),
             ),
+            lemma: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The lemma's label, where the entry has a table: Russian `infinitive`. Without it, the lemma gets none.",
+              ),
+            ),
             onCards: orDefault(
               doc(
                 strings,
@@ -90,7 +96,7 @@ export const FormGrammar = doc(
             ),
           }),
         ),
-        "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none but with `onLemma`.",
+        "Labels with no case on a part of speech's table forms (or its headword line's, on a page without a table), from Wiktionary's tags: German nouns' `plural` (`Kinder`, of `Kind`). A form gets a set's only where every table row that spells it has one of the tags (`Lehrer` is singular too, so it gets none), and the lemma gets none but `lemma`, or its own rows' with `onLemma`.",
       ),
       [],
     ),

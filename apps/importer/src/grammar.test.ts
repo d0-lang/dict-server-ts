@@ -2,7 +2,12 @@ import { assert, describe, it } from "@effect/vitest";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES_DIR } from "@dict/core/language";
-import { loadGrammar, parseGrammarFile, withLineExamples } from "./grammar.ts";
+import {
+  loadGrammar,
+  parseGrammarFile,
+  withCardExamples,
+  withLineExamples,
+} from "./grammar.ts";
 
 describe("parseGrammarFile", () => {
   it("reads one entry per line, senses split by a bar", () => {
@@ -118,6 +123,31 @@ describe("parseGrammarFile", () => {
     );
   });
 
+  it("takes a preposition twice where each line has other cases", () => {
+    const lines = parseGrammarFile(
+      "в\tADP\tin\t+prep\nв\tADP\tto\t+acc",
+      "t.tsv",
+    );
+    assert.deepStrictEqual(
+      lines.map(({ senses }) => senses),
+      [["in"], ["to"]],
+    );
+    assert.throws(
+      () =>
+        parseGrammarFile("в\tADP\tin\t+prep, +acc\nв\tADP\tto\t+acc", "t.tsv"),
+      /listed twice/,
+    );
+  });
+
+  it("reads a label with no case after =", () => {
+    const [line] = parseGrammarFile("мои\tDET\tmy\t=plural", "t.tsv");
+    assert.deepStrictEqual(line?.readings, [{ label: "plural", tags: [] }]);
+    assert.throws(
+      () => parseGrammarFile("мои\tDET\tmy\t=", "t.tsv"),
+      /empty grammar/,
+    );
+  });
+
   it("rejects bad lines with their position", () => {
     assert.throws(() => parseGrammarFile("im ADP in the", "t.tsv"), /t\.tsv:1/);
     assert.throws(() => parseGrammarFile("im\tPREP\tin", "t.tsv"), /PREP/);
@@ -206,5 +236,32 @@ describe("withLineExamples", () => {
     ]) {
       assert.deepStrictEqual(split(sense), [sense, undefined]);
     }
+  });
+
+  it("keeps what a line says after them", () => {
+    assert.deepStrictEqual(
+      split("you can: can you come? (ты можешь прийти?); a form of мочь"),
+      [
+        "you can; a form of мочь",
+        [{ text: "ты можешь прийти?", translation: "can you come?" }],
+      ],
+    );
+  });
+
+  it("reads a card's glosses the same way", () => {
+    assert.deepStrictEqual(
+      withCardExamples({
+        lemma: "мог бы",
+        senses: [{ glosses: ["could: could you help? (не могли бы вы?)"] }],
+      }).senses,
+      [
+        {
+          glosses: ["could"],
+          examples: [
+            { text: "не могли бы вы?", translation: "could you help?" },
+          ],
+        },
+      ],
+    );
   });
 });

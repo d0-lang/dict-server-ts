@@ -256,14 +256,14 @@ describe("importWiktextract", () => {
             .map((row) => row.grammar);
         assert.deepStrictEqual(grammar("мама"), ["nom sg"]);
         // Animate: its accusative plural is `мам`, not `мамы`.
-        assert.deepStrictEqual(grammar("мамы"), ["gen sg, nom pl"]);
-        assert.deepStrictEqual(grammar("мам"), ["acc pl"]);
+        assert.deepStrictEqual(grammar("мамы"), ["gen sg, nom plural"]);
+        assert.deepStrictEqual(grammar("мам"), ["acc plural"]);
         assert.deepStrictEqual(grammar("маме"), ["dat sg, prep sg"]);
         // The е spelling of a form keeps its grammar.
         assert.deepStrictEqual(grammar("ёлке"), ["dat sg"]);
         assert.deepStrictEqual(grammar("елке"), ["dat sg"]);
         // Written without ё, `жены` is both.
-        assert.deepStrictEqual(grammar("жены"), ["gen sg, nom pl"]);
+        assert.deepStrictEqual(grammar("жены"), ["gen sg, nom plural"]);
         // Both ё spellings' readings join its own.
         assert.deepStrictEqual(
           grammar("жене").map((g) => g?.split(", ").sort()),
@@ -272,7 +272,7 @@ describe("importWiktextract", () => {
         // Animate and inanimate: both accusatives.
         assert.deepStrictEqual(grammar("робота"), ["acc sg"]);
         assert.deepStrictEqual(grammar("робот"), ["acc sg"]);
-        assert.deepStrictEqual(grammar("читаю"), [null]);
+        assert.deepStrictEqual(grammar("читаю"), ["=1st person"]);
         assert.deepStrictEqual(grammar("нее"), [
           "она:gen after-prep, она:acc after-prep",
         ]);
@@ -282,10 +282,10 @@ describe("importWiktextract", () => {
       }),
   );
   it.effect(
-    "labels a Russian verb's past forms, not its participles, tagged past too",
+    "labels a Russian verb's past forms, and its participles, tagged past too, as such",
     () =>
       Effect.gen(function* () {
-        const [сделал, сделанный, сделав] = yield* grammarOf(
+        const [сделать, сделал, сделанный, сделав] = yield* grammarOf(
           "ru",
           {
             lang: "Russian",
@@ -300,11 +300,78 @@ describe("importWiktextract", () => {
               conjugated("сде́лав", "adverbial", "participle", "past"),
             ],
           },
-          ["сделал", "сделанный", "сделав"],
+          ["сделать", "сделал", "сделанный", "сделав"],
         );
+        // The set's `lemma`.
+        assert.deepStrictEqual(сделать, ["=infinitive"]);
         assert.deepStrictEqual(сделал, ["=past"]);
-        assert.deepStrictEqual(сделанный, [null]);
-        assert.deepStrictEqual(сделав, [null]);
+        assert.deepStrictEqual(сделанный, ["=passive participle"]);
+        assert.deepStrictEqual(сделав, ["=gerund"]);
+      }),
+  );
+  it.effect(
+    "labels the forms of a page that is only another verb's passive with both what they are",
+    () =>
+      Effect.gen(function* () {
+        const dir = yield* tempDir;
+        const input = join(dir, "ru.jsonl");
+        const out = join(dir, "ru_en.sqlite");
+        const line = (entry: object) =>
+          JSON.stringify({ lang_code: "ru", lang: "Russian", ...entry });
+        yield* Effect.promise(() =>
+          writeFile(
+            input,
+            [
+              line({
+                word: "предлагать",
+                pos: "verb",
+                senses: [{ glosses: ["to offer"] }],
+                forms: [conjugated("предлага́ть", "infinitive")],
+              }),
+              line({
+                word: "предлагаться",
+                pos: "verb",
+                senses: [
+                  {
+                    glosses: ["passive of предлага́ть (predlagátʹ)"],
+                    tags: ["form-of", "passive"],
+                    form_of: [{ word: "предлага́ть" }],
+                  },
+                ],
+                forms: [
+                  conjugated("предлага́ться", "infinitive"),
+                  conjugated(
+                    "предлага́ется",
+                    "present",
+                    "singular",
+                    "third-person",
+                  ),
+                ],
+              }),
+            ].join("\n") + "\n",
+          ),
+        );
+        yield* importWiktextract({
+          grammar: [],
+          constructions: [],
+          lang: "ru",
+          input,
+          out,
+        });
+        const db = yield* openDictionary(out);
+        const grammar = (form: string) =>
+          db.$client
+            .query<{ grammar: string | null }, [string]>(
+              "SELECT grammar FROM forms WHERE form = ?",
+            )
+            .all(form)
+            .map((row) => row.grammar);
+        assert.deepStrictEqual(grammar("предлагается"), [
+          "=3rd person, =passive",
+        ]);
+        assert.deepStrictEqual(grammar("предлагаться"), [
+          "=infinitive, =passive",
+        ]);
       }),
   );
 });

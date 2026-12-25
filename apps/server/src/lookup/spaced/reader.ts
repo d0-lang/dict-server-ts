@@ -10,10 +10,14 @@ import { orderByNeighbours } from "./neighbours.ts";
 import { orderByNextWord, readByNextWord } from "./nextWord.ts";
 import { nounNext } from "./nounNext.ts";
 import { orderByPartOfSpeech } from "./partOfSpeech.ts";
+import { narrowedByAgreement } from "./agreement.ts";
 import { placeHits } from "./place.ts";
 import { hyphenWordSplit } from "./hyphenSplit.ts";
 import { phraseFormResult } from "./phraseForms.ts";
-import { narrowedByPreposition } from "./prepositionCase.ts";
+import {
+  narrowedByPreposition,
+  orderedByCaseAfter,
+} from "./prepositionCase.ts";
 import { capitalsOf, type Sentence, sentenceOf } from "./sentence.ts";
 import { orderVerbFirst } from "./verbFirst.ts";
 
@@ -51,6 +55,11 @@ const OWN_STEPS: ReadonlyArray<
   orderAttachedReflexive,
   // A preposition before it narrows its case (`у брата`: genitive).
   (s, own) => narrowedByPreposition(s.db, s.language, s.tokens, s.clicked, own),
+  // A plural before it says which of its forms it is (`новые книги`).
+  (s, own) => narrowedByAgreement(s.db, s.language, s.tokens, s.clicked, own),
+  // The case after a preposition says what it means (`в школе` "in", `в
+  // школу` "to").
+  (s, own) => orderedByCaseAfter(s.db, s.language, s.tokens, s.clicked, own),
 ];
 
 /**
