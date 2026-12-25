@@ -15,6 +15,9 @@ describe("marksAllow", () => {
     assert.isTrue(allow("مَن", "مَنْ", "PRON"));
     assert.isFalse(allow("قدّم", "قَدَم"));
     assert.isTrue(allow("قدّم", "قَدَّمَ", "VERB"));
+    // The doubling may be left out, but not another vowel written.
+    assert.isFalse(allow("قدِم", "قَدَّمَ", "VERB"));
+    assert.isTrue(allow("قدَم", "قَدَّمَ", "VERB"));
     assert.isFalse(allow("الكِتاب", "كُتَّاب"));
     assert.isTrue(allow("الكِتاب", "كِتَاب"));
   });
