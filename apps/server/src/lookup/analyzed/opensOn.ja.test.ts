@@ -259,3 +259,20 @@ describe("a word that is two parts of speech to the analyzer", () => {
     assert.strictEqual(open("時々", "時々行く。"), "時々 ADV");
   });
 });
+
+describe("the old form of する before べき", () => {
+  it("is no vinegar (尊重すべき)", () => {
+    const open = opens(
+      dictionary([
+        ["す", "NOUN", [], ["vinegar"]],
+        ["べき", "AUX", [], ["should"], "grammar"],
+        ["尊重する", "VERB", [], ["to respect"]],
+        ["尊重", "NOUN", [], ["respect"]],
+        ["する", "VERB", [], ["to do"]],
+      ]),
+    );
+    for (const piece of ["す", "すべ"]) {
+      assert.notStrictEqual(open(piece, "権利を尊重すべきです。"), "す NOUN");
+    }
+  });
+});

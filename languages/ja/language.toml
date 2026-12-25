@@ -159,6 +159,8 @@ formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
 "心から" = "こころから"
 "何と" = "なんと"
 "音楽会" = "おんがくかい"
+"実" = "み"
+"種" = "たね"
 
 # A number and the counter after it that the dictionary has no word for
 # (3匹, 2026年, 1センチ) are read by rule: the number by its numerals, the
@@ -220,6 +222,14 @@ surface = ["よ"]
 after = ["名詞"]
 before = ["名詞", "接尾辞"]
 as = { pos = "助詞-終助詞", base = "よ" }
+
+# The old form of する before べき (尊重|す|べき): its base is す to UniDic, which
+# the dictionary has only as 酢 "vinegar".
+[[context.analyzer.reread]]
+pos = ["動詞-非自立可能"]
+surface = ["す"]
+before = ["助動詞"]
+as = { pos = "動詞-非自立可能", base = "する" }
 
 # A suffix never follows a particle: after one, it is a noun (鏡 above).
 [[context.analyzer.reread]]
