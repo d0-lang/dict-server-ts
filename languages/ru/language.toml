@@ -73,8 +73,10 @@ adjectiveEndings = [
 [[compounds.suffixes]]
 lemma = "-оватый"
 stem = "оват"
+# Short forms and the adverb: `скучноват`, `скучновато`.
 endings = ["", "а", "о", "ы"]
 
+# `-оватый` after a soft consonant, ц or a hushing one (`синеватый`).
 [[compounds.suffixes]]
 lemma = "-еватый"
 stem = "еват"
@@ -83,13 +85,16 @@ endings = ["", "а", "о", "ы"]
 [[compounds.suffixes]]
 lemma = "-енький"
 stem = "еньк"
+# The adverb (`быстренько`); these have no short forms.
 endings = ["о"]
 
+# `-енький` after г, к, х (`тихонький`).
 [[compounds.suffixes]]
 lemma = "-онький"
 stem = "оньк"
 endings = ["о"]
 
+# No short forms or adverb.
 [[compounds.suffixes]]
 lemma = "-ейший"
 stem = "ейш"
@@ -97,9 +102,11 @@ stem = "ейш"
 [[compounds.suffixes]]
 lemma = "-ость"
 stem = "ост"
+# A noun, so its own case endings.
 adjective = false
 endings = ["ь", "и", "ью", "ей", "ям", "ями", "ях"]
 
+# `-ость` after a hushing consonant (`живучесть`).
 [[compounds.suffixes]]
 lemma = "-есть"
 stem = "ест"
