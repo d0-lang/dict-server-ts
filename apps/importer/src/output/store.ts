@@ -237,6 +237,9 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
   /** entry id -> forms its table tags comparative or superlative */
   const degreeFormsByEntry = new Map<number, Map<string, Degree | undefined>>();
 
+  /** Entries for a person, by any of their lines. */
+  const people = new Set<number>();
+
   /** word + pos + etymology -> the grammar of its last line that had any */
   const lastFeatures = new Map<string, string>();
 
@@ -346,6 +349,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
         addPages(state.id, [entry.page]);
       }
     }
+    if (entry.person === true) people.add(state.id);
     if (entry.principalParts !== undefined) {
       setPrincipalParts.run(JSON.stringify(entry.principalParts), state.id);
     }
@@ -480,6 +484,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     participleForms,
     derivedByEntry,
     degreeFormsByEntry,
+    people: people as ReadonlySet<number>,
   };
 };
 

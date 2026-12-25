@@ -228,14 +228,14 @@ nikt	PRON	nobody, no one; the verb takes nie as well	nom
 nikogo	PRON	nobody, no one	gen, acc
 nikomu	PRON	nobody, to nobody	dat
 nikim	PRON	nobody	ins, loc
-coś	PRON	something, anything
+coś	PRON	something, anything	nom, acc
 coś	PART	(colloquial) somehow, for some reason: somehow it doesn't suit me (coś mi nie pasuje) | about, something like: about five o'clock (coś koło piątej)
-czegoś	PRON	something, anything: anything like that (czegoś takiego)
-czymś	PRON	something
-ktoś	PRON	someone, somebody
-kogoś	PRON	someone, somebody
-komuś	PRON	to someone
-kimś	PRON	someone
+czegoś	PRON	something, anything: anything like that (czegoś takiego)	gen
+czymś	PRON	something	ins, loc
+ktoś	PRON	someone, somebody	nom
+kogoś	PRON	someone, somebody	gen, acc
+komuś	PRON	to someone	dat
+kimś	PRON	someone	ins, loc
 sam	DET	alone, by oneself | himself, myself: stresses that no one else did it: I did it myself (sam to zrobiłem) | the same, after ten or taki: the same house (ten sam dom) | the very: the very middle (sam środek)
 sama	DET	alone, by herself | herself, myself: stresses that no one else did it | the same, after ta or taka | the very
 samo	DET	alone, by itself | the same, after to or takie: the same thing (to samo) | itself

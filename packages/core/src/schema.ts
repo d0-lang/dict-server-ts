@@ -151,8 +151,9 @@ export type SenseExample = {
  * speech the sense is besides its entry's (JMdict's 番 "number (in a series)",
  * `n, n-suf`, is a noun's sense and also `suffix`), or null. `takes` is a
  * JSON array of the prepositions that say the word is meant in that sense,
- * each with the case after it where that decides (Polish `wyjść` "to get
- * married": `za+acc`), or null.
+ * each with the case and the nouns after it where those decide (Polish
+ * `wyjść` "to get married": `za+acc!:someone`, as `takes.ts` reads them), or
+ * null.
  */
 export const senses = sqliteTable(
   "senses",

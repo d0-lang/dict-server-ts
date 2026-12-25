@@ -190,8 +190,11 @@ const PatternCard = Schema.Struct({
    *   verb of `il va pleuvoir`.
    *
    * `x` is a word, a set, a verb or a part of speech the tagger gives
-   * (`context.partOfSpeech`: `VERB:Inf`, `NOUN|PRON`). Pronouns and adverbs may stand
-   * before a verb (`il vient de se lever`).
+   * (`context.partOfSpeech`: `VERB:Inf`, `NOUN|PRON`), or `SOMEONE:Acc`: a
+   * person or an animal in the accusative for sure (Polish `za [SOMEONE:Acc]`:
+   * `za kolegę`, not `za drzwi`, nor `za nią`, which is instrumental too), or
+   * `SOMEONE:Ins`, in the instrumental (`za kolegą`, `za nią`;
+   * `import.people`). Pronouns and adverbs may stand before a verb (`il vient de se lever`).
    */
   pattern: Words,
   /** Its senses. */

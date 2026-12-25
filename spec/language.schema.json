@@ -1214,6 +1214,7 @@
                   "Participle",
                   "Derivation",
                   "Elision",
+                  "Referent",
                   "Style"
                 ]
               },
@@ -1252,6 +1253,7 @@
                   "Participle",
                   "Derivation",
                   "Elision",
+                  "Referent",
                   "Style"
                 ]
               },
@@ -1263,6 +1265,27 @@
             "minItems": 2
           },
           "description": "Wiktionary categories that give a noun a headword feature, where no tag does: French `French terms with aspirated h` = `[\"Elision\", \"NoElision\"]` (`le héros`)."
+        },
+        "people": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "description": "The tag of a noun whose first sense is a person, where the grammar says so: Polish `person` (`kolega`, masculine personal)."
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Wiktionary categories of nouns and names that are people, for those without the tag: women, children, given names. One another word on the page may be in too (`pl:Male people`) doesn't belong here."
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false,
+          "description": "How to tell nouns and names for people (`Referent=Person`). `someone` in the fourth column of `firstSenses.tsv` and `SOMEONE` in a pattern of `constructions.toml` need it."
         },
         "lemmaSuffixes": {
           "type": "object",
@@ -2593,6 +2616,7 @@
               "Participle",
               "Derivation",
               "Elision",
+              "Referent",
               "Style"
             ]
           },

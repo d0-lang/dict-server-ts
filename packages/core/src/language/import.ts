@@ -637,6 +637,23 @@ export const Import = doc(
       ),
       {},
     ),
+    people: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          tag: Schema.optionalKey(
+            doc(
+              Schema.String,
+              "The tag of a noun whose first sense is a person, where the grammar says so: Polish `person` (`kolega`, masculine personal).",
+            ),
+          ),
+          categories: doc(
+            Schema.Array(Schema.String),
+            "Wiktionary categories of nouns and names that are people, for those without the tag: women, children, given names. One another word on the page may be in too (`pl:Male people`) doesn't belong here.",
+          ),
+        }),
+        "How to tell nouns and names for people (`Referent=Person`). `someone` in the fourth column of `firstSenses.tsv` and `SOMEONE` in a pattern of `constructions.toml` need it.",
+      ),
+    ),
     lemmaSuffixes: orDefault(
       doc(
         Schema.Record(Schema.String, Schema.String),

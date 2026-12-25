@@ -210,26 +210,37 @@ const nounsThatFitFirst = (
 /** Most words looked at for the noun after a preposition. */
 const MAX_AFTER = MAX_BETWEEN + 2;
 
+/** The noun after a preposition: which word, and the cases it can be in. */
+export type NounAfter = {
+  readonly at: number;
+  readonly cases: ReadonlySet<string>;
+};
+
+/** The cases of `nounAfter`. */
+export const casesAfter = (
+  ...of: Parameters<typeof nounAfter>
+): ReadonlySet<string> | undefined => nounAfter(...of)?.cases;
+
 /**
- * The cases the noun after the preposition at `at` can be in: the first word
+ * The noun after the preposition at `at`, with the cases it can be in: the first word
  * after it that has a case, past adjectives, determiners and numbers (`в
  * большом старом доме`: prepositional). After a number that decides the
  * noun's case (`в 5 часов`), the preposition takes the accusative. Undefined
  * where the words say none (`в Бостоне`, a name the dictionary lacks).
  * `wanted` are the cases the preposition takes.
  */
-export const casesAfter = (
+export const nounAfter = (
   db: DictionaryDb,
   language: Language,
   numbers: ReadonlySet<string>,
   tokens: ReadonlyArray<Token>,
   at: number,
   wanted: ReadonlySet<string>,
-): ReadonlySet<string> | undefined => {
+): NounAfter | undefined => {
   const { genitive, accusative } = language.formGrammar!.cases;
   let counted = false;
   /** Those of a determiner or an adjective no noun follows (`za to, że`). */
-  let alone: ReadonlySet<string> | undefined;
+  let alone: NounAfter | undefined;
   for (let i = at + 1; i <= at + MAX_AFTER && i < tokens.length; i++) {
     if (tokens[i]!.breakBefore) return alone;
     const { key } = tokens[i]!;
@@ -271,15 +282,15 @@ export const casesAfter = (
     // жалею`).
     if (cases.size > 0 && !between && rows[0]!.pos !== "VERB") {
       return counted && accusative !== undefined && cases.has(genitive ?? "")
-        ? new Set([accusative])
-        : cases;
+        ? { at: i, cases: new Set([accusative]) }
+        : { at: i, cases };
     }
     if (!between) return alone;
     // An adjective alone may be a noun (`ze złota`, "of gold"). A possessive
     // has no case of its own, only the pronoun it is too (`с их оружием`).
     const kinds = rows[0]!.pos === "ADJ" ? ["NOUN", "PROPN"] : ["DET"];
     const own = casesOf(rows.filter((row) => kinds.includes(row.pos)));
-    if (own.size > 0) alone ??= own;
+    if (own.size > 0) alone ??= { at: i, cases: own };
     counted ||= rows[0]!.pos === "NUM";
   }
   return alone;

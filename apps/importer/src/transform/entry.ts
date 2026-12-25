@@ -1,6 +1,6 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import type { LineForms } from "./forms.ts";
-import { degreeOnlyForms, principalPartsOf } from "./forms.ts";
+import { degreeOnlyForms, isPerson, principalPartsOf } from "./forms.ts";
 import type { LanguageRules } from "./languages.ts";
 import {
   isLetterName,
@@ -84,6 +84,7 @@ export const entryMaker =
           ? { formReadings: tagged }
           : {}),
       ...(features !== undefined ? { features } : {}),
+      ...(isPerson(rules, raw, line.pos) ? { person: true as const } : {}),
       // The bare verb's, not its reflexive's.
       ...(particle === undefined && principalParts !== undefined
         ? { principalParts }

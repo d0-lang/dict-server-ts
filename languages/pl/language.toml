@@ -33,6 +33,18 @@ verbalNounDeclension = { tags = ["noun-from-verb"], ending = "e", endings = ["a"
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first.
 supplements = ["frequencywords"]
+# People, for "wyjść za kogoś" in firstSenses.tsv: masculine nouns have a tag
+# (`m pers`), women, children and names a category. Not `pl:People`, which has
+# "head" and "illness" too, nor `Polish personal nouns`, which has every other
+# word on such a page.
+[import.people]
+tag = "person"
+categories = [
+  "pl:Female people", "pl:Female family members", "pl:Family members",
+  "pl:Children", "pl:Female children", "Polish female equivalent nouns",
+  "Polish female given names", "Polish male given names",
+  "Polish given names", "Polish surnames",
+]
 
 [context]
 # Negation puts the verb's object in the genitive (`mieć znaczenie` -> `nie ma

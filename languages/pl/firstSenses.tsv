@@ -475,74 +475,88 @@ mieć ochotę	VERB	to feel like
 wiać	VERB	to blow
 chodzić	VERB	to go, to frequent
 ciekawy	ADJ	curious, interesting
+wziąć się	VERB	to get to
+brać się	VERB	to get to
+bić się	VERB	to fight
+zwrócić się	VERB	to turn to (to begin speaking
+zwracać się	VERB	to turn to, to address
+zadawać się	VERB	to deal, to associate
+zadrzeć	VERB	to hassle, to mess with
+pokładać	VERB	to place hope
+zabiegać	VERB	to strive for, to court
 # With a preposition after the word, a sense further down is meant: wyjść "to
 # walk out", wyjść za kogoś "to get married". From Wiktionary's own notes
 # ("[with za (+ accusative) ‘whom’]"), of which these decide it nearly every
 # time. As a rule for all of them the notes make it worse: iść do kina is no
-# special sense of iść.
-zrobić	VERB	to make (to cause someone to take on traits of something, to become something)	z+gen|ze+gen
-robić	VERB	to make (to cause someone to take on traits of something, to become something)	z+gen|ze+gen
-mówić	VERB	to speak	po
-mówić	VERB	to speak	w+loc|we+loc
+# special sense of iść. Where the noun decides, the line names it: someone is
+# any person or animal, a - before the nouns means any but these, a ! only
+# where the form can be no other case. So wyszła za kolegę is "to get married",
+# and wyszedł za drzwi "out the door", za kolegą "after a friend", and za nią,
+# which can be "after her", are not.
+zrobić	VERB	to make (to cause someone to take on traits of something, to become something)	z+gen:-powód,okazja,droga,wzgląd|ze+gen:-wzgląd
+robić	VERB	to make (to cause someone to take on traits of something, to become something)	z+gen:-powód,okazja,droga,wzgląd|ze+gen:-wzgląd
+mówić	VERB	to speak	po:-prosty,co
+mówić	VERB	to speak	w+loc:język,narzecze,dialekt,gwara,żargon,esperanto,jidysz
 iść	VERB	to mean, to be on about; to have in mind	o+acc
 chodzić	VERB	to mean, to be on about; to have in mind	o+acc
-stać się	VERB	to happen to, to happen with	z+ins|ze+ins
-dobry	ADJ	good (having a high quality or skill at)	z+gen|ze+gen|w+loc|we+loc
-wyglądać	VERB	to peek out	przez|przeze
+stać się	VERB	to happen to, to happen with	z+ins:-czas,wiek|ze+ins
+dobry	ADJ	good (having a high quality or skill at)	z+gen:-natura|ze+gen|w+loc:-smak|we+loc
+wyglądać	VERB	to peek out	przez:okno,okienko,szyba,dziura,dziurka,szpara,szparka,judasz,firanka,zasłona,drzwi,balkon,iluminator
 sprawa	NOUN	case	o+acc|przeciw|przeciwko
-czuć	VERB	to smell	od|ode
+czuć	VERB	to smell	od+gen:someone,kto,ktoś,kogoś,kimś|ode
 słyszeć	VERB	to hear (to find out about by hearing)	od|ode|o+loc
-żyć	VERB	to live (to make a living doing something; to maintain or support one's existence; to provide for oneself; to subsist)	z+gen|ze+gen
+żyć	VERB	to live (to make a living doing something; to maintain or support one's existence; to provide for oneself; to subsist)	z+gen:-kim|ze+gen
 żyć	VERB	to live with	z+ins|ze+ins
 żyć	VERB	to live, to breathe	dla
 zabrać	VERB	to take (to ensure that one has something with them when they depart)	z+ins|ze+ins
 zabrać	VERB	to take (to allow to join)	na+acc
 zabierać	VERB	to take (to ensure that one has something with them when they depart)	z+ins|ze+ins
 zabierać	VERB	to take (to allow to join)	na+acc
-wyjść	VERB	to get married	za+acc
-wychodzić	VERB	to get married	za+acc
+wyjść	VERB	to get married	za+acc!:someone,kto,ktoś,kogoś,kimś,nikt,siebie
+wychodzić	VERB	to get married	za+acc!:someone,kto,ktoś,kogoś,kimś,nikt,siebie
 droga	NOUN	way; road	do
-uważać	VERB	to watch out, to take care, to look out	na+acc
+uważać	VERB	to watch out, to take care, to look out	na+acc:-temat
 uważać	VERB	to consider, to regard, to take for	za+acc
 sądzić	VERB	to judge; to try	za+acc
-gotowy	ADJ	ready, prepared (having completed everything necessary in order to begin an activity)	do|na+acc
-poznać	VERB	to recognize, to tell	po+loc
+poznać	VERB	to recognize, to tell	po+loc:głos,akcent,oko,chód,krok,zapach,twarz,mina,ton,styl,owoc,ubranie,strój,wygląd,uśmiech,śmiech,włos,ruch,sposób,charakter,pismo,narzędzie,przyjaciel,czyn,mowa,nos,to
 pomyśleć	VERB	to think (to make something the subject of one's thoughts)	o+loc
 pokój	NOUN	peace	między+ins
-grać	VERB	to play (to produce music using a musical instrument)	na+loc
+grać	VERB	to play (to produce music using a musical instrument)	na+loc:gitara,gitarka,pianino,fortepian,skrzypce,perkusja,bęben,bębenek,flet,trąbka,saksofon,akordeon,organy,organ,klarnet,wiolonczela,harfa,ukulele,instrument,puzon,obój,lutnia,mandolina,tuba,lira,kontrabas,altówka,keyboard,harmonijka,harmonia,ksylofon,bas,banjo,fagot,waltornia,cymbały,dudy,klawesyn,syntezator,bałałajka,cytra,róg
 zły	ADJ	angry, mad	na+acc
 znać się	VERB	to know one's way around something	na+loc
-przejść	VERB	to move on; to pass, to move up from	do|na+acc
-przechodzić	VERB	to move on; to pass, to move up from	do|na+acc
+przejść	VERB	to move on; to pass, to move up from	do+gen:-kuchnia,pokój,salon,sala,dom|na+acc:-strona,chodnik
+przechodzić	VERB	to move on; to pass, to move up from	do+gen:-kuchnia,pokój,salon,sala,dom|na+acc:-strona,chodnik
 prowadzić	VERB	to lead to	do
 napisać	VERB	to write (to convey a fact to someone via writing)	do|o+loc
 pisać	VERB	to write (to convey a fact to someone via writing)	do
 pisać	VERB	to write (to show (information, etc) in written form)	o+loc
-złapać	VERB	to catch, to get (to show that someone has done something that is illegal wrong)	na+loc
-łapać	VERB	to catch, to get (to show that someone has done something that is illegal wrong)	na+loc
-kochać się	VERB	to be in love with, to love (to strongly like)	w+loc|we+loc
+złapać	VERB	to catch, to get (to show that someone has done something that is illegal wrong)	na+loc:-ulica,lotnisko,dworzec,stacja,plaża,dwór,rynek,korytarz,schody,początek,koniec
+łapać	VERB	to catch, to get (to show that someone has done something that is illegal wrong)	na+loc:-ulica,lotnisko,dworzec,stacja,plaża,dwór,rynek,korytarz,schody,początek,koniec
+kochać się	VERB	to be in love with, to love (to strongly like)	w+loc:someone,siebie,kto,ktoś,kogoś,kimś|we+loc:someone
 kochać się	VERB	to love, to make love	z+ins|ze+ins
-wpaść	VERB	to run into, to come across	na+acc
-wpadać	VERB	to run into, to come across	na+acc
-działać	VERB	to work (to have a particular effect on)	na+acc
+wpaść	VERB	to run into, to come across	na+acc:someone,siebie,kto,ktoś,kogoś,kimś,nikt
+wpaść	VERB	to hit upon	na+acc:pomysł,rozwiązanie,plan,myśl,idea,koncepcja,sposób,trop,odpowiedź,to
+wpaść	VERB	to drop in	na+acc:kawa,herbata,herbatka,obiad,kolacja,śniadanie,ciasto,piwo,drink,jedzenie,chwila,chwilka,moment,minuta,poczta,impreza|do+gen:someone,siebie,kto,ktoś,kogoś,kimś
+wpadać	VERB	to run into, to come across	na+acc:someone,siebie,kto,ktoś,kogoś,kimś,nikt
+wpadać	VERB	to hit upon	na+acc:pomysł,rozwiązanie,plan,myśl,idea,koncepcja,sposób,trop,odpowiedź,to
+wpadać	VERB	to drop in	na+acc:kawa,herbata,herbatka,obiad,kolacja,śniadanie,ciasto,piwo,drink,jedzenie,chwila,chwilka,moment,minuta,poczta,impreza|do+gen:someone,siebie,kto,ktoś,kogoś,kimś
+działać	VERB	to work (to have a particular effect on)	na+acc:-odpowiedzialność
 odebrać	VERB	to pick up; to receive	od|ode|z+gen|ze+gen
 odbierać	VERB	to pick up; to receive	od|ode|z+gen|ze+gen
-wziąć się	VERB	to get to	do
-brać się	VERB	to get to	do
 liczyć	VERB	to count on	na+acc
 policzyć	VERB	to count on	na+acc
 zależeć	VERB	to care about	na+loc
 prawo	NOUN	right	do
-trafić	VERB	to reach, to get to	do
-trafić	VERB	to come across, to find, to run into	na+acc
-trafiać	VERB	to reach, to get to	do
-trafiać	VERB	to come across, to find, to run into	na+acc
+trafić	VERB	to reach, to get to	do|na+acc:dworzec,lotnisko,stacja,ulica,policja,uniwersytet,studia,szczyt,lista,oddział
+trafić	VERB	to come across, to find, to run into	na+acc:-dworzec,lotnisko,stacja,ulica,policja,uniwersytet,studia,szczyt,lista,oddział,pierwszy
+trafiać	VERB	to reach, to get to	do|na+acc:dworzec,lotnisko,stacja,ulica,policja,uniwersytet,studia,szczyt,lista,oddział
+trafiać	VERB	to come across, to find, to run into	na+acc:-dworzec,lotnisko,stacja,ulica,policja,uniwersytet,studia,szczyt,lista,oddział,pierwszy
 wolny	ADJ	free (without)	od|ode
 odpowiedzieć	VERB	to answer for; to answer to	za+acc
 odpowiadać	VERB	to answer for; to answer to	za+acc
 jasny	ADJ	clear (easy to understand)	dla
-postawić	VERB	to bet	na+acc
-stawiać	VERB	to bet	na+acc
+postawić	VERB	to bet	na+acc:-stół,półka,podłoga,ziemia,kuchenka,ogień,gaz,noga,parapet,krzesło,głowa
+stawiać	VERB	to bet	na+acc:-stół,półka,podłoga,ziemia,kuchenka,ogień,gaz,noga,parapet,krzesło,głowa
 oczekiwać	VERB	to wait, to await	na+acc
 cierpieć	VERB	to suffer from	na+acc
 póki	CCONJ	until, till, before	nie
@@ -578,41 +592,39 @@ wystąpić	VERB	to apply	o+acc
 panować	VERB	to be in control	nad+ins
 wzór	NOUN	formula	na+acc
 złożyć się	VERB	to be made up of, to constitute	z+gen|ze+gen
-bić się	VERB	to fight	z+ins|ze+ins
 bić się	VERB	to fight (to have a martial conflict, to fight during war)	o+acc
 palić się	VERB	to burn (to be very eager for something)	do
-zwrócić się	VERB	to turn to	do
 zwrócić się	VERB	to turn to (to direct a request)	o+acc
-zwracać się	VERB	to turn to, to address	do
 zwracać się	VERB	to turn to (to direct a request)	o+acc
 utrzymać się	VERB	to live off	z+gen|ze+gen
 utrzymywać się	VERB	to live off	z+gen|ze+gen
 mierzyć	VERB	to aim	do
 zamienić się	VERB	to change, to transform, to turn	w+acc|we+acc
 zamieniać się	VERB	to change, to transform, to turn	w+acc|we+acc
-zadawać się	VERB	to deal, to associate	z+ins|ze+ins
 ścigać się	VERB	to race (to compete against in such a race)	z+ins|ze+ins
 zrywać	VERB	to kick, to quit, to give up	z+ins|ze+ins
-głuchy	ADJ	deaf (not responding to anything said or shown to oneself)	na+acc
+zrywać	VERB	to break up	z+ins:someone,siebie,kto,ktoś,kogoś,kimś|ze+ins:someone
+zerwać	VERB	to kick	z+ins:nałóg,palenie,picie,alkohol,papieros,hazard,przeszłość,tradycja,zwyczaj,przyzwyczajenie
+głuchy	ADJ	deaf (not responding to anything said or shown to oneself)	na+acc:-ucho
 uchodzić	VERB	to pass for, to come across as	za+acc
 ujść	VERB	to pass for, to come across as	za+acc
-otwarty	ADJ	open (receptive)	na+acc
+otwarty	ADJ	open (receptive)	na+acc:-oścież,noc,dzień,szczęście
 otwarty	ADJ	open (available or accessible)	dla
 przyprawiać	VERB	to bring on, to cause, to induce	o+acc
-zadrzeć	VERB	to hassle, to mess with	z+ins|ze+ins
 zmierzyć się	VERB	to compete, to contend	z+ins|ze+ins
 wnioskować	VERB	to put forward a motion	o+acc
 podatny	ADJ	susceptible, liable	na+acc
 wzdychać	VERB	to carry a torch for, to thirst over	do
 wyzwać	VERB	to challenge, to dare	na+acc
 wyzywać	VERB	to challenge, to dare	na+acc
-pokładać	VERB	to place hope	w+loc|we+loc
 wpakować się	VERB	to get oneself into	w+acc|we+acc
 pomówić	VERB	to allege, to impute	o+acc
 precz	INTJ	down with...!	z+ins|ze+ins
-donieść	VERB	to rat, to snitch, to grass	na+acc
-donosić	VERB	to rat, to snitch, to grass	na+acc
-zabiegać	VERB	to strive for, to court	o+acc
+donieść	VERB	to rat, to snitch, to grass	na+acc:someone,siebie,kto,ktoś,kogoś,kimś
+donosić	VERB	to rat, to snitch, to grass	na+acc:someone,siebie,kto,ktoś,kogoś,kimś
 pisać się	VERB	to sign up for, to be up for, to be down to, to be ready	na+acc
 uderzyć się	VERB	to hit (to strike against something)	o+acc
 zastanawiać się	VERB	to ponder; to dwell	nad+ins
+gotowy	ADJ	ready, prepared (having completed everything necessary in order to begin an activity)	do|na+acc
+brać się	VERB	to come from	z+gen|ze+gen|skąd
+wziąć się	VERB	to come from	z+gen|ze+gen|skąd

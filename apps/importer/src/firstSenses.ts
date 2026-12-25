@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { LANGUAGES_DIR } from "@dict/core/language";
 import { cleanWord } from "@dict/core/lookupKey";
 import { UD_POS, type UdPos } from "@dict/core/schema";
+import { parseTaken } from "@dict/core/takes";
 
 /**
  * The sense a word should open on, in `languages/<lang>/firstSenses.tsv`, for
@@ -15,14 +16,16 @@ import { UD_POS, type UdPos } from "@dict/core/schema";
  *
  *     fête	NOUN	party, celebration
  *
- * A fourth column names the prepositions that say it is meant, each with
- * the case after it where that decides, split by `|`:
+ * A fourth column names the prepositions that say it is meant, split by `|`,
+ * each with the case and the nouns after it where those decide
+ * (`@dict/core/takes`):
  *
- *     wyjść	VERB	to get married	za+acc
+ *     wyjść	VERB	to get married	za+acc!:someone
  *
- * Such a line moves nothing in the file: a lookup puts the sense first where
- * the sentence has one of them after the word (`wyszła za kolegę`). A word
- * may have one line without prepositions, and one for each it takes.
+ * Such a line moves nothing in the file: a lookup puts the sense second,
+ * after the plain one, where the sentence has one of them with the word
+ * (`wyszła za kolegę`, not `wyszedł za drzwi`). A word may have one line
+ * without prepositions, and one for each it takes.
  *
  * A sense written whole goes before one that only starts so (`toilet`, not
  * `toilet bowl`). `#` starts a comment line. The other senses keep their order after it. A
@@ -34,12 +37,9 @@ export type FirstSense = {
   readonly pos: UdPos;
   /** How the sense's glosses start, joined with `; `. */
   readonly gloss: string;
-  /** The prepositions that say it is meant (`za+acc`); without them it always comes first. */
+  /** The prepositions that say it is meant (`za+acc!:someone`); without them it always comes first. */
   readonly takes?: ReadonlyArray<string>;
 };
-
-/** A preposition, and the case after it where that decides. */
-const PREPOSITION = /^[\p{L}\p{M}]+(?:\+[a-z]+)?$/u;
 
 const POS: ReadonlySet<string> = new Set(UD_POS);
 
@@ -63,7 +63,7 @@ export const parseFirstSenses = (
       string?,
     ];
     const takes = prepositions?.split("|").map((one) => one.trim());
-    const wrong = takes?.find((one) => !PREPOSITION.test(one));
+    const wrong = takes?.find((one) => parseTaken(one) === undefined);
     if (wrong !== undefined) {
       throw new Error(`${where}: not a preposition: "${wrong}"`);
     }

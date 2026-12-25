@@ -176,6 +176,11 @@ export type LanguageRules = {
   readonly featureCategories?: Readonly<
     Record<string, readonly [FeatureName, string]>
   >;
+  /** What tells a noun or a name for a person (`Referent=Person`). */
+  readonly people?: {
+    readonly tag?: string;
+    readonly categories: ReadonlyArray<string>;
+  };
   /** Head template name -> what the lemma gets added (`ja-verb-suru` -> `する`). */
   readonly lemmaSuffixes?: Readonly<Record<string, string>>;
   /** Form tags naming the word in the other script (Chinese `Simplified-Chinese`): such forms are lemmas too. */

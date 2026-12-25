@@ -1,4 +1,5 @@
 import { lookupKey } from "@dict/core/lookupKey";
+import { parseTaken, type Taken } from "@dict/core/takes";
 import {
   type LookupEntry,
   type LookupResult,
@@ -7,15 +8,29 @@ import {
 } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
 import { constructionAround } from "./patterns.ts";
-import { casesAfter, takes } from "./prepositionCase.ts";
+import { nounAfter, takes } from "./prepositionCase.ts";
 import type { Sentence } from "./sentence.ts";
+import { isSomeone } from "./someone.ts";
 
 /**
- * The sense a preposition after the word says is meant comes first in its
- * entry: Polish `wyjść` is "to walk out", but `wyszła za kolegę` "to get
- * married". `firstSenses.tsv` names the senses and their prepositions
- * (`senses.takes`).
+ * The sense a preposition with the word says is meant comes second in its
+ * entry, after the plain one, which a reader needs to follow it and which
+ * a wrong guess leaves in place: Polish `wyjść` is "to walk out", and in
+ * `wyszła za kolegę` "to get married". `firstSenses.tsv` names the senses and their prepositions
+ * (`senses.takes`), with the noun after them where that decides: `wyszedł za
+ * drzwi` is "out the door", and `wyszedł za nią` can be "after her".
  */
+
+/** The lines of a sense, read. */
+const read = new Map<string, Taken>();
+const takenOf = (text: string): Taken => {
+  let taken = read.get(text);
+  if (taken === undefined) {
+    taken = parseTaken(text) ?? { preposition: text, sure: false };
+    read.set(text, taken);
+  }
+  return taken;
+};
 
 /** Most words from the word to the preposition (`wyszła wczoraj za kolegę`). */
 const MAX_WORDS = 4;
@@ -42,6 +57,45 @@ const reach = (s: Sentence): ReadonlyArray<number> => {
   return words;
 };
 
+/**
+ * The preposition that opens the clicked word's clause, in a question or with
+ * its noun put first (`Na kogo liczysz?`, `Na gitarze gra Tom`). It is not
+ * the word's where another verb than "to be" stands
+ * between, unless the word is an
+ * infinitive, which has one (`Na kogo jesteś zły?`, `Do kogo chcesz
+ * napisać?`).
+ */
+const opening = (s: Sentence): number | undefined => {
+  const at = s.clicked[0]!;
+  const rowsOf = (i: number) => formRows(s.db, s.tokens[i]!.key);
+  const isA = (i: number, ...some: ReadonlyArray<string>) =>
+    some.includes(rowsOf(i)[0]?.pos ?? "X");
+  let start = at;
+  while (
+    start > 0 &&
+    !s.tokens[start]!.breakBefore &&
+    !isA(start - 1, "CCONJ", "SCONJ")
+  ) {
+    start--;
+  }
+  if (at - start < 2 || at - start > MAX_WORDS + 1) return undefined;
+  // An adjective only after "to be", not with its noun (`z tego wzgórza jest
+  // dobry widok`).
+  if (
+    isA(at, "ADJ") &&
+    ((s.tokens[at + 1] !== undefined && isA(at + 1, "NOUN")) ||
+      !s.tokens.slice(start, at).some((_, i) => isA(start + i, "AUX")))
+  ) {
+    return undefined;
+  }
+  const mayHaveVerb =
+    lookupKey(rowsOf(at)[0]?.lemma ?? "") === s.tokens[at]!.key;
+  for (let i = start + 1; i < at; i++) {
+    if (!mayHaveVerb && isA(i, "VERB")) return undefined;
+  }
+  return start;
+};
+
 /** Whether the preposition at `i` is of a construction without the clicked word (`wyjść za godzinę`: `za + time`). */
 const isOfAnother = (s: Sentence, i: number): boolean =>
   constructionAround({ ...s, word: s.tokens[i]!.key, clicked: [i] })?.has(
@@ -53,44 +107,66 @@ export const sensesByPreposition = (
   result: LookupResult,
 ): LookupResult => {
   if (s.clicked.length !== 1) return result;
-  const taken = new Set(
-    result.entries.flatMap((entry) => entry.senses.flatMap(takenBy)),
-  );
-  if (taken.size === 0) return result;
+  const taken = [
+    ...new Set(
+      result.entries.flatMap((entry) => entry.senses.flatMap(takenBy)),
+    ),
+  ].map(takenOf);
+  if (taken.length === 0) return result;
   const { formGrammar } = s.language;
   const numbers = new Set(Object.values(formGrammar?.numbers ?? {}));
-  /** Whether the word at `i` is the preposition `one`, with its case after it. */
-  const isAt = (one: string, i: number): boolean => {
-    const [preposition, wanted] = one.split("+") as [string, string?];
-    if (s.tokens[i]!.key !== lookupKey(preposition)) return false;
-    if (wanted === undefined || formGrammar === undefined) return true;
-    return (
-      casesAfter(
-        s.db,
-        s.language,
-        numbers,
-        s.tokens,
-        i,
-        takes(s.db, numbers, s.tokens, i),
-      )?.has(wanted) === true
+  /**
+   * How well the word at `i` and its noun are `one`: 2 when it names that
+   * noun, 1 when it doesn't name any, 0 when they aren't.
+   */
+  const fits = (one: Taken, i: number): 0 | 1 | 2 => {
+    if (s.tokens[i]!.key !== lookupKey(one.preposition)) return 0;
+    if (formGrammar === undefined) return one.object === undefined ? 1 : 0;
+    if (one.case === undefined && one.object === undefined) return 1;
+    const cases = takes(s.db, numbers, s.tokens, i);
+    const noun = nounAfter(s.db, s.language, numbers, s.tokens, i, cases);
+    if (one.case !== undefined && noun?.cases.has(one.case) !== true) return 0;
+    // A man's accusative is spelled as the genitive (`za brata`), which the
+    // preposition rarely takes: it leaves no doubt.
+    const others = [...cases].filter(
+      (kase) => kase !== one.case && kase !== formGrammar.cases.genitive,
     );
+    if (one.sure && others.some((kase) => noun?.cases.has(kase))) return 0;
+    if (one.object === undefined) return 1;
+    const { not, someone, lemmas } = one.object;
+    const at = noun?.at ?? i + 1;
+    if (s.tokens[at] === undefined) return not ? 1 : 0;
+    const { key } = s.tokens[at];
+    const isNamed =
+      lemmas.has(key) ||
+      formRows(s.db, key).some((row) => lemmas.has(row.lemma)) ||
+      (someone && isSomeone(s.db, numbers, key, one.case));
+    return not ? (isNamed ? 0 : 1) : isNamed ? 2 : 0;
   };
+  const best = (all: Iterable<Taken>, i: number): number =>
+    Math.max(0, ...[...all].map((one) => fits(one, i)));
   // The nearest of them decides (`zwrócił się do nas o pomoc`).
-  const found = reach(s).find(
-    (i) => [...taken].some((one) => isAt(one, i)) && !isOfAnother(s, i),
+  const first = opening(s);
+  const found = [...reach(s), ...(first === undefined ? [] : [first])].find(
+    (i) => best(taken, i) > 0 && !isOfAnother(s, i),
   );
   if (found === undefined) return result;
   const ordered = (entry: LookupEntry): LookupEntry => {
-    const at = entry.senses.findIndex((sense) =>
-      takenBy(sense).some((one) => isAt(one, found)),
+    // One that names the noun before one that takes any (`zrywać z kimś`,
+    // "break up with", `zrywać z nałogiem`, "quit").
+    const scores = entry.senses.map((sense) =>
+      best(takenBy(sense).map(takenOf), found),
     );
-    return at <= 0
+    const most = Math.max(0, ...scores);
+    const at = most === 0 ? 0 : scores.indexOf(most);
+    return at <= 1
       ? entry
       : sameEntry(entry, {
           ...entry,
           senses: [
+            entry.senses[0]!,
             entry.senses[at]!,
-            ...entry.senses.slice(0, at),
+            ...entry.senses.slice(1, at),
             ...entry.senses.slice(at + 1),
           ],
         });

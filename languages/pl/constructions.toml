@@ -28,6 +28,43 @@ between = [
 ]
 maxBetween = 2
 
+[sets]
+# Verbs of going, and of putting or looking somewhere (za drzwi, "out the door").
+follow = [
+  "iść*", "pójść*", "przyjść*", "wyjść*", "wychodzić*", "wejść*", "wchodzić*",
+  "biec*", "pobiec*", "wybiec*", "wbiec*", "biegać*", "jechać*", "pojechać*",
+  "jeździć*", "wyjechać*", "wjechać*", "skręcić*", "skręcać*", "uciec*", "uciekać*",
+  "ruszyć*", "chodzić*", "podążać*", "podążyć*", "pędzić*", "płynąć*", "lecieć*",
+  "polecieć*", "gonić*", "skoczyć*", "wskoczyć*",
+]
+go = [
+  "iść*", "pójść*", "przyjść*", "wyjść*", "wychodzić*", "wejść*", "wchodzić*",
+  "biec*", "pobiec*", "wybiec*", "wbiec*", "biegać*", "jechać*", "pojechać*",
+  "jeździć*", "wyjechać*", "wjechać*", "skręcić*", "skręcać*", "uciec*", "uciekać*",
+  "ruszyć*", "chodzić*", "podążać*", "podążyć*", "pędzić*", "płynąć*", "lecieć*",
+  "polecieć*", "gonić*", "skoczyć*", "wskoczyć*", "schować*", 
+  "chować*", "ukryć*", "wyrzucić*", "wyrzucać*", "rzucić*", "spojrzeć*",
+  "wyjrzeć*", "zajrzeć*", "patrzeć*", "wpaść*", "spaść*", "usiąść*", "położyć*",
+  "postawić*", "wsunąć*", "odejść*", "przejść*", "wyprowadzić*", "zaprowadzić*", "wypchnąć*",
+  "odłożyć*",
+]
+places = [
+  "drzwi", "dom", "róg", "rogi", "bramę", "bramkę", "drzewo",
+  "drzewa", "płot", "miasto", "mur", "ścianę", "górę", "góry",
+  "las", "rzekę", "linię", "zasłonę", "kurtynę", "krzak", "krzaki",
+  "szafę", "kanapę", "sofę", "fotel", "krzesło", "biurko", "stół",
+  "okno", "ladę", "bar", "burtę", "horyzont", "zakręt", "budynek",
+  "szkołę", "kościół", "sklep", "samochód", "skałę", "skały", "kamień",
+  "barierkę", "próg", "most", "chmury", "stodołę", "granice", "scenę",
+  "kulisy", "plecy",
+]
+money = [
+  "złotych", "złotego", "złote", "zł", "euro", "dolarów", "dolary",
+  "dolara", "funtów", "funty", "funta", "groszy", "grosze", "jenów",
+  "rubli", "franków", "koron", "tysięcy", "tysiące", "tysiąc", "milion",
+  "miliony", "milionów",
+]
+
 [[card]]
 id = "managed"
 slot = "dat"
@@ -470,7 +507,7 @@ glosses = ["on, a day: on Monday (w poniedziałek), last Friday (w zeszły piąt
 
 [[pattern]]
 headword = "na + length of time"
-pattern = ["na [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "na [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "na [kilka|parę|długo|zawsze]"]
+pattern = ["na [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "na [cały|całą] [dzień|noc|tydzień|miesiąc|rok|weekend]", "na [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "na [kilka|parę|długo|zawsze]"]
 glosses = ["for, a length of time: for a week (na tydzień), for two days (na dwa dni)"]
 
 [[pattern]]
@@ -515,7 +552,7 @@ glosses = ["until, by, a time: until five (do piątej)"]
 
 [[pattern]]
 headword = "po + language"
-pattern = ["po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]", "(mówić*|rozmawiać*|pogadać*|gadać*|pisać*|napisać*|czytać*|śpiewać*|powiedzieć*) … po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]"]
+pattern = ["po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]", "po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie] … (mówić*|rozmawiać*|pisać*|napisać*|czytać*|powiedzieć*)", "(mówić*|rozmawiać*|pogadać*|gadać*|pisać*|napisać*|czytać*|śpiewać*|powiedzieć*) … po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]"]
 glosses = ["in, a language: in Polish (po polsku), do you speak English? (mówisz po angielsku?)"]
 
 [[pattern]]
@@ -654,5 +691,35 @@ glosses = ["about, what one thinks over: think about an answer (zastanawiać si�
 
 [[pattern]]
 headword = "wyjść za"
-pattern = ["(wyjść*|wychodzić*) … za [mnie|ciebie|niego|nią|kogo|kogoś|nikogo|siebie|PROPN|kolegę|mężczyznę|faceta|chłopaka|człowieka|przyjaciela|sąsiada|lekarza|aktora|żołnierza|policjanta|nauczyciela|księcia|króla|milionera|bogacza|kuzyna|brata|syna|cudzoziemca|obcokrajowca|Polaka|Anglika|Amerykanina|Niemca|Francuza]", "(wyjść*|wychodzić*) … za [ADJ|DET] [mnie|ciebie|niego|nią|kogo|kogoś|nikogo|siebie|PROPN|kolegę|mężczyznę|faceta|chłopaka|człowieka|przyjaciela|sąsiada|lekarza|aktora|żołnierza|policjanta|nauczyciela|księcia|króla|milionera|bogacza|kuzyna|brata|syna|cudzoziemca|obcokrajowca|Polaka|Anglika|Amerykanina|Niemca|Francuza]"]
+pattern = ["(wyjść*|wychodzić*) … za [SOMEONE:Acc|kogo|kogoś|nikogo|siebie]", "(wyjść*|wychodzić*) … za [ADJ|DET] [SOMEONE:Acc]"]
 glosses = ["whom a woman marries: she married a colleague (wyszła za kolegę)"]
+
+[[pattern]]
+headword = "za + place, where to"
+pattern = ["($go) … za [$places]", "($go) … za [ADJ|DET] [$places]"]
+glosses = ["beyond, behind, where something goes: out the door (za drzwi), behind the house (za dom), around the corner (za róg)"]
+
+[[pattern]]
+headword = "iść za"
+pattern = ["($follow) … za [SOMEONE:Ins]", "($follow) … za [ADJ|DET] [SOMEONE:Ins]"]
+glosses = ["after, who one follows: went out after a friend (wyszła za kolegą), follow me (chodź za mną)"]
+
+[[pattern]]
+headword = "tęsknić za"
+pattern = ["(tęsknić*|zatęsknić*|stęsknić*) … za", "za … (tęsknić*|zatęsknić*)"]
+glosses = ["who or what one misses: I miss you (tęsknię za tobą)"]
+
+[[pattern]]
+headword = "za + price"
+pattern = ["za [NUM] [$money]", "za [NUM] [NUM] [$money]", "za [$money]"]
+glosses = ["for, a price: for ten złotys (za dziesięć złotych)"]
+
+[[pattern]]
+headword = "za + what one holds"
+pattern = ["(złapać*|łapać*|chwycić*|chwytać*|trzymać*|ciągnąć*|pociągnąć*|szarpać*|wziąć*|brać*|prowadzić*) … za [rękę|ręce|ramię|ramiona|włosy|nogę|nogi|ogon|gardło|szyję|ucho|uszy|rękaw|kołnierz|klamkę|nos|palec]"]
+glosses = ["by, what one holds: by the hand (za rękę)"]
+
+[[pattern]]
+headword = "z + feeling"
+pattern = ["z|ze [miłości|zazdrości|nudów|strachu|ciekawości|złości|zemsty|litości|radości|rozpaczy|przyzwyczajenia|grzeczności|wdzięczności|głodu|zimna|bólu|wstydu|zmęczenia|szacunku]"]
+glosses = ["out of, because of: out of boredom (z nudów), from fear (ze strachu)"]

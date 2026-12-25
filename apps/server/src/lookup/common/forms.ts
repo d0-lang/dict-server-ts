@@ -57,6 +57,8 @@ export type FormRow = {
   readonly source: number;
   /** `forms.grammar`: what the form is in the entry's grammar (`dat sg`). */
   readonly grammar: string | null;
+  /** `entries.features`: the headword's grammar (`Gender=Masc`). */
+  readonly features: string | null;
 };
 
 /**
@@ -122,7 +124,7 @@ const queryFormRows = (
 ): ReadonlyArray<FormRow> =>
   db.$client
     .query<FormRow, [string, number]>(
-      `SELECT e.id AS id, e.lemma AS lemma, e.pos AS pos, e.source_pos AS sourcePos, f.source AS source, f.grammar AS grammar FROM forms f JOIN entries e ON e.id = f.entry_id
+      `SELECT e.id AS id, e.lemma AS lemma, e.pos AS pos, e.source_pos AS sourcePos, f.source AS source, f.grammar AS grammar, e.features AS features FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND f.source <> ${FormSource.Abbreviation}
          AND ${notAnAcronym("?1", "?2", `o.source <> ${FormSource.Abbreviation}`)}
        ORDER BY

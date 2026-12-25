@@ -212,6 +212,30 @@ const lineFeatures = (
   });
 };
 
+/** Tags of a noun that is no person, whatever else its page is about (`chłopiec` "part of a spinning wheel"). */
+const THING_TAGS = ["inanimate", "animal-not-person"];
+
+/**
+ * Whether the line is a noun or a name for a person (`import.people`), by its
+ * first sense: Polish masculine nouns have a tag for it (`kolega`), women and
+ * names only categories (`siostra`, `Anna`).
+ */
+export const isPerson = (
+  { people }: LanguageRules,
+  raw: WiktextractEntry,
+  pos: UdPos,
+): boolean => {
+  if (people === undefined || (pos !== "NOUN" && pos !== "PROPN")) return false;
+  const tags = new Set([...(raw.tags ?? []), ...(raw.senses?.[0]?.tags ?? [])]);
+  if (people.tag !== undefined && tags.has(people.tag)) return true;
+  return (
+    !THING_TAGS.some((tag) => tags.has(tag)) &&
+    [raw, ...(raw.senses ?? [])]
+      .flatMap(categoryNames)
+      .some((name) => people.categories.includes(name))
+  );
+};
+
 const GENDER_TAGS: Readonly<Record<string, string>> = {
   m: "masculine",
   f: "feminine",

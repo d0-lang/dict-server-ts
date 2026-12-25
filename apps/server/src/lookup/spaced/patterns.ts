@@ -5,6 +5,7 @@ import {
   patternKey,
   readConstructions,
 } from "@dict/core/constructions";
+import { parseReadings } from "@dict/core/formGrammar";
 import { lookupKey } from "@dict/core/lookupKey";
 import { formRows } from "../common/forms.ts";
 import type { ContextHit } from "../common/tokenize.ts";
@@ -16,6 +17,7 @@ import {
   taggedPieces,
 } from "./partOfSpeech.ts";
 import type { Sentence } from "./sentence.ts";
+import { isSomeone } from "./someone.ts";
 import { whoOf } from "./who.ts";
 
 /**
@@ -106,6 +108,30 @@ const isHyphenated = ({ context }: Sentence, piece: TaggedPiece): boolean =>
   piece.tag !== "PRON" &&
   /[-\u2010\u2011]$/u.test(context.slice(0, piece.start));
 
+/**
+ * Tags of ours: a person or an animal in a case. In the accusative for sure:
+ * `za kolegę`, not `za nią`, which is the instrumental too ("after her").
+ */
+const SOMEONE = ["SOMEONE:Acc", "SOMEONE:Ins"] as const;
+
+const isSomeoneAs = (
+  { db, language: { formGrammar } }: Sentence,
+  key: string,
+  tag: (typeof SOMEONE)[number],
+): boolean => {
+  if (formGrammar === undefined) return false;
+  const { accusative, instrumental } = formGrammar.cases;
+  const kase = tag === "SOMEONE:Acc" ? accusative : instrumental;
+  const numbers = new Set(Object.values(formGrammar.numbers));
+  if (kase === undefined || !isSomeone(db, numbers, key, kase)) return false;
+  return (
+    kase === instrumental ||
+    !formRows(db, key).some((row) =>
+      parseReadings(row.grammar, numbers).some((r) => r.case === instrumental),
+    )
+  );
+};
+
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
 /**
@@ -147,7 +173,12 @@ const matchFrom = (
     if (isFormOf(part.not, i)) return false;
     return (
       part.words.has(key) ||
-      part.tags.some((one) => tag === one || tag.startsWith(`${one}:`)) ||
+      part.tags.some(
+        (one) =>
+          tag === one ||
+          tag.startsWith(`${one}:`) ||
+          SOMEONE.some((tag) => tag === one && isSomeoneAs(s, key, tag)),
+      ) ||
       isFormOf(part.lemmas, i)
     );
   };
