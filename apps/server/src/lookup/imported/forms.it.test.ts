@@ -100,9 +100,9 @@ describe("importWiktextract", () => {
           ["dicevo", "direi", "direbbe", "diceste"],
         );
         assert.deepStrictEqual(dicevo, ["=1st person, =past"]);
-        assert.deepStrictEqual(direi, ["=1st person, =conditional"]);
+        assert.deepStrictEqual(direi, ["=1st person, =cond"]);
         // Two marks, one spelling.
-        assert.deepStrictEqual(direbbe, ["=3rd person, =conditional"]);
+        assert.deepStrictEqual(direbbe, ["=3rd person, =cond"]);
         // Past historic and imperfect subjunctive alike: no tense.
         assert.deepStrictEqual(diceste, ["=2nd person plural"]);
       }),

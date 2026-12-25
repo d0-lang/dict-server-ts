@@ -28,10 +28,10 @@ text = "The word you clicked is a past-tense form: étions is \"we were\" (être
 ["form:future"]
 text = "The word you clicked is a future form: raconterai is \"I will tell\" (raconter)."
 
-["form:conditional"]
+["form:cond"]
 text = "The word you clicked is a conditional form, \"would\": trouverait is \"he would find\" (trouver)."
 
-["form:past participle"]
+["form:past ptcp"]
 text = "The word you clicked is the verb's past participle: mangé is \"eaten\" (manger). With avoir or être it makes the past: j'ai mangé \"I ate, I have eaten\", je suis allé \"I went\"."
 
 ["form:-ing"]

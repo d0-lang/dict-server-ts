@@ -103,7 +103,7 @@ describe("label explanations", () => {
     assert.isUndefined(explainFormLabel(labels, "abl sg"));
     // A label with no case, named whole.
     assert.strictEqual(
-      explainFormLabel(readLabels(readLanguage("es")), "past participle")?.name,
+      explainFormLabel(readLabels(readLanguage("es")), "past ptcp")?.name,
       "past participle",
     );
     // A name past the protocol's 60 characters is the label itself.

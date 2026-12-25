@@ -66,7 +66,7 @@ text = "The word you clicked is a past-tense form: сделал is \"did\" (сд
 ["form:future"]
 text = "The word you clicked speaks of the future: сделаю is \"I will do\" (сделать). Verbs marked pf say it with their own endings; the others with буду: буду делать."
 
-["form:infinitive"]
+["form:inf"]
 name = "infinitive (to do)"
 text = "The basic form, “to do”: читать is \"to read\". It doesn't say who does it or when. Often after another verb (хочу читать, \"I want to read\") or a word like можно, трудно (трудно читать, \"it's hard to read\")."
 
@@ -106,11 +106,11 @@ text = "The form is also used to tell someone to do it."
 name = "passive (is done)"
 text = "Said of what it is done to: предлагать is \"to offer\", предлагается \"is offered\"."
 
-["form:passive participle"]
+["form:pass ptcp"]
 name = "passive participle (done)"
 text = "What was done to it: построенный дом is \"a house that was built\". The short form makes a sentence of its own: дом построен, \"the house is built\" or \"was built\"."
 
-["form:active participle"]
+["form:act ptcp"]
 name = "active participle (doing)"
 text = "The one who does or did it: читающий is \"who is reading\", приехавший \"who has arrived\" (приехать)."
 

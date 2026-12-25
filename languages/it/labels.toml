@@ -31,10 +31,10 @@ text = "The word you clicked is a past-tense form: dicevo is \"I was saying\" (d
 ["form:future"]
 text = "The word you clicked is a future form: farò is \"I will do\" (fare)."
 
-["form:conditional"]
+["form:cond"]
 text = "The word you clicked is a conditional form, \"would\": direi is \"I would say\" (dire)."
 
-["form:past participle"]
+["form:past ptcp"]
 text = "The word you clicked is the verb's past participle: visto is \"seen\" (vedere). With avere or essere it makes the past: ho visto \"I saw, I have seen\", sono arrivata \"I arrived\"."
 
 ["form:1st person"]

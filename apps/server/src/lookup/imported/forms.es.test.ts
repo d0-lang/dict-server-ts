@@ -132,8 +132,8 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(hablé, ["=1st person, =past"]);
         assert.deepStrictEqual(hablaba, ["=1st person, =past"]);
         assert.deepStrictEqual(hablaré, ["=1st person, =future"]);
-        assert.deepStrictEqual(hablaría, ["=1st person, =conditional"]);
-        assert.deepStrictEqual(hablado, ["=past participle"]);
+        assert.deepStrictEqual(hablaría, ["=1st person, =cond"]);
+        assert.deepStrictEqual(hablado, ["=past ptcp"]);
         // Present and preterite alike.
         assert.deepStrictEqual(hablamos, ["=1st person plural"]);
         // The subjunctive's tenses aren't labelled.

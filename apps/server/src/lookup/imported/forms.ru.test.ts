@@ -256,14 +256,14 @@ describe("importWiktextract", () => {
             .map((row) => row.grammar);
         assert.deepStrictEqual(grammar("мама"), ["nom sg"]);
         // Animate: its accusative plural is `мам`, not `мамы`.
-        assert.deepStrictEqual(grammar("мамы"), ["gen sg, nom plural"]);
-        assert.deepStrictEqual(grammar("мам"), ["acc plural"]);
+        assert.deepStrictEqual(grammar("мамы"), ["gen sg, nom pl"]);
+        assert.deepStrictEqual(grammar("мам"), ["acc pl"]);
         assert.deepStrictEqual(grammar("маме"), ["dat sg, prep sg"]);
         // The е spelling of a form keeps its grammar.
         assert.deepStrictEqual(grammar("ёлке"), ["dat sg"]);
         assert.deepStrictEqual(grammar("елке"), ["dat sg"]);
         // Written without ё, `жены` is both.
-        assert.deepStrictEqual(grammar("жены"), ["gen sg, nom plural"]);
+        assert.deepStrictEqual(grammar("жены"), ["gen sg, nom pl"]);
         // Both ё spellings' readings join its own.
         assert.deepStrictEqual(
           grammar("жене").map((g) => g?.split(", ").sort()),
@@ -303,9 +303,9 @@ describe("importWiktextract", () => {
           ["сделать", "сделал", "сделанный", "сделав"],
         );
         // The set's `lemma`.
-        assert.deepStrictEqual(сделать, ["=infinitive"]);
+        assert.deepStrictEqual(сделать, ["=inf"]);
         assert.deepStrictEqual(сделал, ["=past"]);
-        assert.deepStrictEqual(сделанный, ["=passive participle"]);
+        assert.deepStrictEqual(сделанный, ["=pass ptcp"]);
         assert.deepStrictEqual(сделав, ["=gerund"]);
       }),
   );
@@ -370,7 +370,7 @@ describe("importWiktextract", () => {
           "=3rd person, =passive",
         ]);
         assert.deepStrictEqual(grammar("предлагаться"), [
-          "=infinitive, =passive",
+          "=inf, =passive",
         ]);
       }),
   );

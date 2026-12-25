@@ -237,14 +237,14 @@ skip = ["imperative first-person", "imperative negative"]
 tags = { imperative = "command" }
 
 # A verb's past, future and conditional forms, and its past participle, are
-# labelled (`dicevo` is `past` of `dire`, `visto` `past participle` of
+# labelled (`dicevo` is `past` of `dire`, `visto` `past ptcp` of
 # `vedere`, `usando` `-ing`): a reader who doesn't know the endings would read them as the
 # infinitive. Past historic and imperfect are both `past`. The present, the
 # mood and the subjunctive's tenses aren't labelled. A form that is also a
 # present gets none.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { "historic past" = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "conditional", "participle past" = "past participle", gerund = "-ing" }
+tags = { "historic past" = "past", "imperfect indicative" = "past", "future indicative" = "future", conditional = "cond", "participle past" = "past ptcp", gerund = "-ing" }
 
 # A plural noun says so, where its spelling isn't its singular's too.
 [[formGrammar.tagged]]

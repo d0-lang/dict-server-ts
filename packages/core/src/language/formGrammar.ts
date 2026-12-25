@@ -77,7 +77,7 @@ export const FormGrammar = doc(
             lemma: Schema.optionalKey(
               doc(
                 Schema.String,
-                "The lemma's label, where the entry has a table: Russian `infinitive`. Without it, the lemma gets none.",
+                "The lemma's label, where the entry has a table: Russian `inf`. Without it, the lemma gets none.",
               ),
             ),
             onCards: orDefault(

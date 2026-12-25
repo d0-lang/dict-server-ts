@@ -62,10 +62,10 @@ const nouns: ReadonlyArray<Word> = [
       брат: "nom sg",
       брата: "gen sg, acc sg",
       брату: "dat sg",
-      братья: "nom plural",
-      братьев: "gen plural, acc plural",
+      братья: "nom pl",
+      братьев: "gen pl, acc pl",
       // A table's transliteration, which Wiktionary lists as a form.
-      brátʹja: "nom plural",
+      brátʹja: "nom pl",
     },
   ],
   [
@@ -79,10 +79,10 @@ const nouns: ReadonlyArray<Word> = [
     {
       сын: "nom sg",
       сыну: "dat sg",
-      сыновья: "nom plural",
-      сыновьям: "dat plural",
-      сыны: "nom plural",
-      сынам: "dat plural",
+      сыновья: "nom pl",
+      сыновьям: "dat pl",
+      сыны: "nom pl",
+      сынам: "dat pl",
     },
   ],
   // Two etymologies, whose tables differ: only the first gives `друзья`
@@ -95,7 +95,7 @@ const nouns: ReadonlyArray<Word> = [
     undefined,
     "Animacy=Anim|Gender=Masc",
     undefined,
-    { друг: "nom sg", друзья: "nom plural" },
+    { друг: "nom sg", друзья: "nom pl" },
   ],
   [
     "друг",
@@ -115,7 +115,7 @@ const nouns: ReadonlyArray<Word> = [
     undefined,
     {
       пустынь: "nom sg, acc sg",
-      пустыни: "gen sg, dat sg, prep sg, nom plural, acc plural",
+      пустыни: "gen sg, dat sg, prep sg, nom pl, acc pl",
     },
   ],
   [
@@ -127,9 +127,9 @@ const nouns: ReadonlyArray<Word> = [
     "Animacy=Anim",
     undefined,
     {
-      люди: "nom plural",
-      людям: "dat plural",
-      людей: "gen plural, acc plural",
+      люди: "nom pl",
+      людям: "dat pl",
+      людей: "gen pl, acc pl",
     },
   ],
   [
@@ -142,8 +142,8 @@ const nouns: ReadonlyArray<Word> = [
     undefined,
     {
       Иванов: "nom sg",
-      Ивановы: "nom plural",
-      Ивановых: "gen plural, acc plural, prep plural",
+      Ивановы: "nom pl",
+      Ивановых: "gen pl, acc pl, prep pl",
     },
   ],
   [
@@ -166,7 +166,7 @@ const nouns: ReadonlyArray<Word> = [
     undefined,
     {
       дом: "nom sg, acc sg",
-      дома: "gen sg, nom plural, acc plural",
+      дома: "gen sg, nom pl, acc pl",
       доме: "prep sg",
     },
   ],
