@@ -264,9 +264,9 @@ describe("words found by the analyzer, in a script without spaces", () => {
     );
     // After an auxiliary, ない still joins: やり|たく|ない.
     assert.deepStrictEqual(look("ない", "やりたくない。"), [
+      "ない AUX",
       "やる VERB",
       "たい AUX",
-      "ない AUX",
     ]);
   });
 

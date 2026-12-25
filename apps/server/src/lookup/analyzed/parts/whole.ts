@@ -63,6 +63,13 @@ export const withLines = (
   return [...given.values()];
 };
 
+const INFLECTED = ["VERB", "ADJ"];
+
+/** Whether the entry of `row` is read `reading`, in hiragana; a kana lemma is its own reading (`なる`). */
+const readAs = (c: Click, row: FormRow, reading: string): boolean =>
+  c.infoOf(row.id).readings.includes(reading) ||
+  (isKana(row.lemma) && hiragana(row.lemma) === reading);
+
 /** The word's own entries: its form as written, else its head's base forms (`勉強` for `勉強しています`). */
 export const wholeIds = (
   c: Click,
@@ -223,6 +230,30 @@ export const wholeIds = (
           hasKanji(base) && c.rows(base).some((row) => headPos.has(row.pos)),
       );
     if (otherWord) continue;
+    // Nor is a form only another verb has in the dictionary (`分かった` of
+    // 分かつ "to divide", when the entry of 分かる lists no forms).
+    const otherVerb =
+      !c.settings.spacedWords &&
+      form === written &&
+      INFLECTED.some((tag) => headPos.has(tag)) &&
+      found.every(
+        (row) =>
+          row.source === FormSource.Inflection &&
+          // Not a verb made of several (`やってくる` of `やって|きた`).
+          c.analyze(row.lemma).length === 1 &&
+          !head.bases.some((base) => lookupKey(base) === lookupKey(row.lemma)),
+      ) &&
+      head.reading !== undefined &&
+      !found.some((row) => readAs(c, row, hiragana(head.reading!))) &&
+      head.bases.some((base) =>
+        c
+          .rows(prefix + base)
+          .some(
+            (row) =>
+              headPos.has(row.pos) && readAs(c, row, hiragana(head.reading!)),
+          ),
+      );
+    if (otherVerb) continue;
     const read = spelledAlike ? fitting : found;
     // An adjective's form (`普通に`) is of an adjective entry: not a verb's
     // that the spelling also reaches (`風` is `振りする`'s too, for `風に`
@@ -257,7 +288,19 @@ export const wholeIds = (
       head.reading === undefined ? undefined : hiragana(head.reading);
     // The word itself as written is read as the whole word, not its head
     // (`別に` べつに, against `別` べつ).
+    // Nor is one the dictionary has whole, read as written in kana, where the
+    // analyzer has a verb and its ending (`つまらない` "boring", not 詰まる).
+    const wholeWord = (row: FormRow) =>
+      !c.settings.spacedWords &&
+      w.length > 1 &&
+      form === written &&
+      isKana(written) &&
+      hasKanji(row.lemma) &&
+      row.pos === "ADJ" &&
+      readAs(c, row, hiragana(written)) &&
+      c.analyze(row.lemma).length === w.length;
     const misread = (row: FormRow) => {
+      if (wholeWord(row)) return -1;
       if (own(row)) return 0;
       // A kana headword spelled as the word is the word (`だろう` of `だ`).
       if (

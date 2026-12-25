@@ -1,6 +1,6 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
-import { loadEntries } from "../common/entries.ts";
+import { loadEntries, type LookupEntry } from "../common/entries.ts";
 import { grammarIds } from "../common/forms.ts";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
@@ -115,7 +115,7 @@ export const aroundWord = (c: Click): Answer => {
 const onAuxiliary = (
   c: Click,
   parts: ReadonlyArray<Part>,
-  whole: ReadonlyArray<{ readonly lemma: string }>,
+  whole: ReadonlyArray<LookupEntry>,
 ): boolean => {
   if (c.settings.spacedWords) return false;
   let at = startOf(c.found);
@@ -130,9 +130,13 @@ const onAuxiliary = (
       const lemmas = new Set(
         first?.bases.map((base) => lookupKey(before + base)),
       );
-      if (whole.some((entry) => lemmas.has(lookupKey(entry.lemma)))) {
-        return false;
-      }
+      const itself = whole.some(
+        (entry) =>
+          lemmas.has(lookupKey(entry.lemma)) ||
+          // The dictionary may list the verb as the noun (`勉強` "to study").
+          (!wholeHead && entry.pos === "VERB" && entry.lemma === before),
+      );
+      if (itself) return false;
       return (
         part.ids.length > 0 &&
         first !== undefined &&

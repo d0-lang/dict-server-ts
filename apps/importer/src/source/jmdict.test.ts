@@ -54,4 +54,30 @@ describe("toSupplement", () => {
     assert.strictEqual(item!.oddSpellings, undefined);
     assert.strictEqual(item!.entries[0]!.lemma, "成る程");
   });
+
+  it("gives a sense for every reading to each reading's entry (明日)", () => {
+    const [item] = toSupplement({
+      ...jmdict([kanji("明日")], "あした", [
+        sense(["n"], ["tomorrow"]),
+        { ...sense(["n"], ["near future"]), stagr: ["あす"] },
+      ]),
+      readings: ["あした", "あす"].map((text) => ({
+        text,
+        noKanji: false,
+        restr: [],
+        info: [],
+        pri: [],
+      })),
+    });
+    assert.deepStrictEqual(
+      item!.entries.map((entry) => [
+        entry.pronunciations[0]!.value,
+        entry.senses.map((one) => one.glosses[0]),
+      ]),
+      [
+        ["あした", ["tomorrow"]],
+        ["あす", ["tomorrow", "near future"]],
+      ],
+    );
+  });
 });
