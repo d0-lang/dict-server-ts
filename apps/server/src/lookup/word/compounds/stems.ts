@@ -11,6 +11,7 @@ import {
   type PartScore,
   splitCompound,
 } from "./split.ts";
+import { suffixedAdjective, suffixOf } from "./suffixes.ts";
 
 const stemIndexes = new WeakMap<
   DictionaryDb,
@@ -199,16 +200,30 @@ const MAX_STEM_ENTRIES = 3;
  * combining-form entry joined plainly (`электро|станция`), a stem with a
  * linker (`лес|о|насаждение`, `нефт|е|газовый`), or a number form joined
  * plainly (`двух|этажный`). The head is a content-word form as written.
+ * An adjective with a suffix (`нудн|оватая`) is read before any of these.
+ * `asName`: the word is written like a name inside its sentence.
  */
 export const stemCompound = (
   db: DictionaryDb,
   word: string,
   rules: CompoundRules,
+  asName = false,
 ): CompoundSplit | undefined => {
+  const key = lookupKey(word);
+  const index = stemIndex(db, rules);
+  const suffix = suffixOf(key, rules);
+  // Capitalised inside a sentence, an adjective is mostly a name (`Витенькой`
+  // isn't `витой` "twisted"); a noun may be a title (`Ваша Светлость`).
+  const suffixed =
+    suffix === undefined || (asName && suffix.adjective)
+      ? undefined
+      : suffixedAdjective(db, suffix, rules.adjectiveEndings ?? [], (stem) =>
+          loadEntries(db, index.get(stem) ?? []),
+        );
+  if (suffixed !== undefined) return suffixed;
   // Capitalised words without an entry are mostly names (`Руденко` isn't
   // `руда` + `НКО`); a compound at a sentence start is the rarer loss.
   if (caseClass(cleanWord(word)) !== CaseClass.Lower) return undefined;
-  const key = lookupKey(word);
   const adjectiveEndings = withReflexive(rules.adjectiveEndings ?? []);
   const adjectiveLike = (form: string) =>
     adjectiveEndings.some((ending) => form.endsWith(ending));
@@ -219,7 +234,6 @@ export const stemCompound = (
   const verbal =
     verbEndings(db).has([...key].slice(-ENDING_LENGTH).join("")) &&
     !adjectiveLike(key);
-  const index = stemIndex(db, rules);
   // Not a name either: `шпиг|о|вали` isn't `Валя`.
   const heads = [...CONTENT_POS, "DET"]
     .filter((p) => p !== "VERB" && p !== "PROPN")
@@ -268,9 +282,11 @@ export const stemCompound = (
     if (verbal) return 0;
     return index.has(stem) ? 4 : 0;
   };
-  // A head of three letters is mostly a suffix read as a word (`ранг|о|вой`).
+  // A head of three letters is mostly a suffix read as a word (`ранг|о|вой`),
+  // and so is one inside a suffix (`вор|о|ватой` isn't `вата` "cotton wool").
   const headScore: PartScore = (head) => {
     if ([...head].length < MIN_STEM_HEAD) return 0;
+    if (suffix?.written.endsWith(head)) return 0;
     if (verbal) return headLemma.get(head)!.n > 0 ? 1 : 0;
     return headForm.get(head)!.n > 0 || participle(head) ? 1 : 0;
   };
