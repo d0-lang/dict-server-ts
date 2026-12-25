@@ -17,7 +17,11 @@ Corpus: `../corpus/pl`. Written texts are mostly Wikipedia; news and blogs would
 - **A preposition has a line per case**, and opens on the case of the noun after it (`na stole` "on", `na stół` "onto").
 - **`się` goes with its verb:** `chciałbym się z nim jutro spotkać` opens on `spotkać się`, past a verb that passes it on (`cliticClimbing`), not past a comma or a verb that has it. `bać`, which the dictionary has only as `bać się`, is found too.
 - **One spelling, two words,** told apart by where it stands (`nextWord`): `czy`, `może` (maybe where no infinitive follows), `je` (eats where the clause has no other verb), `ich`, `tak`, `droga`, `który`.
-- **Cards** for what Polish builds with a dative or accusative (`udało mi się`, `boli mnie`), and patterns (`mieć` + verb, `zostać` + noun, `jest trzecia`).
+- **Cards** for what Polish builds with a dative or accusative (`udało mi się`, `boli mnie`), and patterns (`mieć` + verb, `zostać` + noun, `jest trzecia`). A card has its `się`: in `nie chce mi się gotować` the verb is `gotować`, "to cook", not `gotować się`, "to boil".
+- **A verb's preposition** that English says otherwise has a pattern of its own (`czekać na` "for", `zależeć od` "on", `śmiać się z` "at"), since a click on `na` alone gives "onto". The noun's case keeps `czekam na dworcu` out.
+- **`za` before an adjective or adverb is "too"** (`za późno`), from a list: `za małą kawę` is "for".
+- **Comparatives say "younger", not "comparative degree of młody"** (`ADJ+` lines, so every form has it).
+- **Commands in `-my`** are labelled `let's` (`chodźmy`), since "command" alone sounds like an order to someone else.
 - **No tagger:** the treebanks are non-commercial (PDB) or GPL (LFG). Patterns read parts of speech off the dictionary, which is enough for the ones here.
 
 ## Import
