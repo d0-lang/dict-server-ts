@@ -1,4 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
+import { presentResult } from "../headword.ts";
 import { lookupWord } from "../lookup.ts";
 import { dictionary, languageOf } from "../testing/dictionary.ts";
 
@@ -115,5 +116,56 @@ describe("a piece across words, and わけ / な", () => {
       alone.entries.map((entry) => `${entry.lemma} ${entry.pos}`),
       ["な PART", "な X"],
     );
+  });
+});
+
+/** Which word each segment is of (`word`), so that the client opens the clicked one. */
+describe("segments of several words", () => {
+  const words = dictionary([
+    ["彼", "PRON", [], ["he"]],
+    ["は", "PART", [], ["topic"], "grammar"],
+    ["まだ", "ADV", [], ["still"]],
+    ["か", "PART", [], ["question"], "grammar"],
+    ["て", "PART", [], ["and"], "grammar"],
+    ["ます", "AUX", [], ["polite"], "grammar"],
+    ["いる", "VERB", ["い"], ["to be"]],
+    ["する", "VERB", ["し"], ["to do"]],
+    ["食べる", "VERB", ["食べ"], ["to eat"]],
+    ["た", "AUX", [], ["past"], "grammar"],
+    ["成程", "INTJ", ["なるほど"], ["I see!"]],
+    ["成る", "VERB", ["なる"], ["to become"]],
+    ["ほど", "PART", [], ["as much as"]],
+  ]);
+  const language = languageOf("ja_en");
+  const numbers = (word: string, context: string) =>
+    presentResult(
+      words,
+      language,
+      lookupWord(words, language, word, context, 1),
+    ).segments?.map((segment) => [segment.text, segment.word]);
+
+  it("numbers the words after the first", () => {
+    // Firefox sends はま, cut across は|まだ.
+    assert.deepStrictEqual(numbers("はま", "彼はまだ来ない。"), [
+      ["は", undefined],
+      ["まだ", 1],
+    ]);
+  });
+
+  it("gives the pieces of one word its number", () => {
+    const found = numbers("すか", "勉強していますか。")!;
+    assert.deepStrictEqual(found.at(-1), ["か", 1]);
+    assert.isAbove(found.length, 2);
+    assert.isTrue(found.slice(0, -1).every(([, word]) => word === undefined));
+  });
+
+  it("numbers nothing in one word, or in a piece that is a word itself", () => {
+    for (const found of [
+      numbers("食べ", "昨日食べました。"),
+      numbers("なるほど", "結構ありますなるほど。"),
+    ]) {
+      assert.isAbove(found!.length, 1);
+      assert.isTrue(found!.every(([, word]) => word === undefined));
+    }
   });
 });

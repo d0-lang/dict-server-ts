@@ -21,6 +21,8 @@ export type Part = {
   readonly text: string;
   readonly ids: ReadonlyArray<number>;
   readonly main?: boolean;
+  /** Which word of a run over several it is of, from 0 (`Segment`'s `word`). */
+  readonly wordNumber?: number;
   /** A label for these of `ids`: the piece a form ending closes (`並ぶ` in `並んで`, `て form`). */
   readonly form?: {
     readonly label: string;
@@ -97,14 +99,13 @@ export const splitResult = (
     ],
     ...(parts.length > 1
       ? {
-          segments: parts.map((part): Segment =>
-            part.ids.length > 0
-              ? {
-                  text: part.text,
-                  entries: part.ids.map((_, k) => from.get(part)! + k),
-                }
-              : { text: part.text },
-          ),
+          segments: parts.map((part): Segment => ({
+            text: part.text,
+            ...(part.ids.length > 0
+              ? { entries: part.ids.map((_, k) => from.get(part)! + k) }
+              : {}),
+            ...((part.wordNumber ?? 0) > 0 ? { word: part.wordNumber! } : {}),
+          })),
         }
       : {}),
   };
