@@ -26,6 +26,8 @@ export type LanguageRules = {
   readonly grammarFiles: boolean;
   /** Senses keep their examples (`Pair.examples`). */
   readonly examples: boolean;
+  /** Grammar lines' examples are the senses' own (`Pair.grammarExamples`). */
+  readonly grammarExamples: boolean;
   /** The glosses are definitions (`Pair.definitions`). */
   readonly definitions: boolean;
   /** The gloss of a reflexive spelled with `reflexiveSuffix`, in the target language ("reflexive of"). */
@@ -236,6 +238,7 @@ export const importRules = (language: Language): LanguageRules => {
     source: pair.source,
     grammarFiles: pair.grammarFiles,
     examples: pair.examples,
+    grammarExamples: pair.grammarExamples,
     definitions: pair.definitions,
     moreCommonThanSpelled: pair.moreCommonThanSpelled,
     mostCommonFirst: pair.mostCommonFirst,

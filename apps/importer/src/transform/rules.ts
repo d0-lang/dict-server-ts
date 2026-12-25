@@ -317,7 +317,8 @@ export const grammarPointerTarget = (
  * language's own terms, which wiktextract reads no `form-of` link in
  * (Korean "Yang-vowel form of -어서 (-eoseo)", "topic-marked form of 나
  * (na)"): every word before "of" is one of the language's `pointerWords`,
- * and the rest is a link, with at most its romanization after it. Not
+ * and the rest is a link, with at most its romanization after it, and the
+ * ending the form has (": see -은 (-eun)"). Not
  * "allomorph of 저 (jeo, …) before -가", which says when.
  */
 export const languagePointerTarget = (
@@ -329,7 +330,9 @@ export const languagePointerTarget = (
     (language.pointerWords ?? []).map((word) => word.toLowerCase()),
   );
   if (words.size === 0) return undefined;
-  const match = gloss.match(/^(.+?) of (.+?)(?: \([^()]*\))?\.?$/);
+  const match = gloss.match(
+    /^(.+?) of (.+?)(?: \([^()]*\))?(?:: see -\S+ \([^()]*\))?\.?$/,
+  );
   if (match === null) return undefined;
   const opening = match[1]!.toLowerCase().split(/[\s,]+/);
   if (!opening.every((word) => words.has(word))) return undefined;

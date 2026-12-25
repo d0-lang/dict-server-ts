@@ -16,10 +16,12 @@ import { constructionLookup } from "./constructions.ts";
 import { withFusedEndings } from "./fusedEndings.ts";
 import { numberLookup } from "./numbers.ts";
 import { withNounUse } from "./nounUse.ts";
-import { fitsParticle, INFLECTING } from "./parts/pos.ts";
+import { fitsParticle, INFLECTING, LEXICALIZED } from "./parts/pos.ts";
+import { withLines } from "./parts/whole.ts";
 import { phraseLookup } from "./phrases.ts";
 import { pieceInWord } from "./pieceInWord.ts";
 import { singleWord } from "./singleWord.ts";
+import { withWrittenHeadwords } from "./writtenHeadwords.ts";
 
 /**
  * Words found by a morphological analyzer (`context.analyzer`), for a script
@@ -118,10 +120,35 @@ export const analyzedLookup = (
       const plain = result ?? ownEntries(db, language, word);
       const ended = withNounUse(click, withFusedEndings(click, plain));
       if (result === undefined && ended === plain) return undefined;
-      return withFormLabels(click, ended);
+      return withWrittenHeadwords(
+        click,
+        inOnePiece(click, withFormLabels(click, ended)),
+      );
     }
   }
   return undefined;
+};
+
+/**
+ * With spaces, a word that names nothing and is a word of its own as written
+ * (`아니면` "or", `아직도` "still") is one piece: cut (`아니` + `면`), it
+ * opens on a tab that holds less than the word its first entry explains.
+ */
+const inOnePiece = (c: Click, result: LookupResult): LookupResult => {
+  const { entries, segments } = result;
+  const first = entries[0];
+  if (
+    !c.settings.spacedWords ||
+    segments === undefined ||
+    first === undefined ||
+    !LEXICALIZED.has(first.pos) ||
+    lookupKey(first.lemma) !== lookupKey(c.word) ||
+    segments.map(({ text }) => text).join("") !== c.word
+  ) {
+    return result;
+  }
+  const inParts = new Set(segments.flatMap((segment) => segment.entries ?? []));
+  return { entries: entries.filter((_, i) => i === 0 || !inParts.has(i)) };
 };
 
 /**
@@ -171,7 +198,14 @@ export const analyzedReader: Reader = {
       // analyzer reads in it; only a language with spaces has them.
       if (language.context.analyzer?.spacedWords !== true) return plain;
       const click = clickOf(db, word, word, language);
-      return click === undefined ? plain : withFusedEndings(click, plain);
+      if (click === undefined) return plain;
+      // A form of an entry that a grammar-file line replaced (`저는`) is read
+      // as in a sentence, by the line.
+      const rows = click.rows(word);
+      const lines = withLines(click, click.found, rows);
+      return lines[0]?.id === rows[0]?.id
+        ? withFusedEndings(click, plain)
+        : (analyzedLookup(db, word, word, language) ?? plain);
     }
     return analyzedLookup(db, word, word, language) ?? plain;
   },

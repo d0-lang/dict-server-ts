@@ -1,5 +1,9 @@
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
-import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
+import {
+  FormSource,
+  GRAMMAR_SOURCE_POS,
+  type SenseExample,
+} from "@dict/core/schema";
 import type { SupplementEntry } from "../../source/supplement.ts";
 import type { ImportEntry } from "../../transform/types.ts";
 import type { EntryStore } from "../store.ts";
@@ -67,7 +71,8 @@ const shared = (a: ReadonlySet<string>, b: ReadonlySet<string>): number =>
  * The supplement's senses on Wiktionary's entries (`import.supplementSenses`,
  * KRDict): for a word both have, by headword and part of speech, the
  * supplement's senses replace Wiktionary's, word for word, and the entry
- * keeps the rest of Wiktionary's (headword, forms, pronunciations, page),
+ * keeps the rest of Wiktionary's (headword, forms, pronunciations, page, and
+ * the examples of senses the supplement has too),
  * credited to the supplement's page as well. Where either has homographs
  * (`차` "tea", "car", "difference"), each pairs with the entry whose glosses
  * share the most words with its own; a lone pair left over pairs whatever
@@ -145,6 +150,43 @@ export const supplementSenses = (
     store.counts.senses -= dropped;
     tally.repeated += dropped;
   };
+  const examplesOf = sqlite.query<
+    { glosses: string; examples: string },
+    [number]
+  >(
+    "SELECT glosses, examples FROM senses WHERE entry_id = ? AND examples IS NOT NULL ORDER BY idx",
+  );
+  /**
+   * `entry`, with the examples of Wiktionary's senses it replaces, each on
+   * the sense whose glosses share the most words with its own ("eat; have"
+   * for "to eat"), the first on a tie, one a sense; one that shares none is dropped,
+   * unless the entry has a single sense.
+   */
+  const withExamples = (id: number, entry: ImportEntry): ImportEntry => {
+    const given = new Map<number, ReadonlyArray<SenseExample>>();
+    for (const { glosses, examples } of examplesOf.all(id)) {
+      const own = wordsOf(JSON.parse(glosses) as ReadonlyArray<string>);
+      const scores = entry.senses.map((sense) =>
+        shared(own, wordsOf(sense.glosses)),
+      );
+      const best = Math.max(...scores);
+      if (best === 0 && entry.senses.length > 1) continue;
+      const i = scores.indexOf(best);
+      if (given.has(i) || entry.senses[i]?.examples !== undefined) continue;
+      given.set(
+        i,
+        (JSON.parse(examples) as ReadonlyArray<SenseExample>).slice(0, 1),
+      );
+    }
+    if (given.size === 0) return entry;
+    return {
+      ...entry,
+      senses: entry.senses.map((sense, i) => {
+        const examples = given.get(i);
+        return examples === undefined ? sense : { ...sense, examples };
+      }),
+    };
+  };
   const writeSenses = (id: number, entry: ImportEntry) => {
     entry.senses.forEach((sense, i) =>
       store.insertSourceSense.run(
@@ -158,6 +200,24 @@ export const supplementSenses = (
     );
     store.counts.senses += entry.senses.length;
   };
+  /**
+   * `entry` without the senses whose every meaning an earlier sense has
+   * (`가다`: "go; travel", …, "go"): they tell the reader nothing, and a verb
+   * has thirty. A sense that alone has an example keeps its place.
+   */
+  const withoutEchoes = (entry: ImportEntry): ImportEntry => {
+    const said = new Set<string>();
+    const senses = entry.senses.filter((sense) => {
+      const meanings = sense.glosses
+        .flatMap((gloss) => gloss.split(/;\s*/u))
+        .map((meaning) => meaning.trim().toLowerCase());
+      const echo =
+        sense.examples === undefined && meanings.every((m) => said.has(m));
+      for (const meaning of meanings) said.add(meaning);
+      return !echo;
+    });
+    return senses.length === entry.senses.length ? entry : { ...entry, senses };
+  };
   const glossesOf = (entry: ImportEntry) =>
     entry.senses.flatMap((sense) => sense.glosses);
 
@@ -169,8 +229,9 @@ export const supplementSenses = (
       writeSenses(row.id, entry);
       moveSenses.run(entry.senses.length - MOVED, row.id, MOVED);
     } else {
+      const kept = withoutEchoes(withExamples(row.id, entry));
       store.counts.senses -= deleteSenses.run(row.id).changes;
-      writeSenses(row.id, entry);
+      writeSenses(row.id, kept);
     }
     store.addPages(row.id, [entry.page]);
     tally.replaced++;

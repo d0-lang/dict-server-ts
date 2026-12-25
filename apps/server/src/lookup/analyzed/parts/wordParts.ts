@@ -1,5 +1,8 @@
+import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
+import { grammarIds } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
+import { fusedEndingIds } from "../fusedEndings.ts";
 import { hasPos, headOf, type Word } from "../words.ts";
 import { INFLECTING } from "./pos.ts";
 import type { Part } from "./part.ts";
@@ -21,6 +24,21 @@ export const wordParts = (
   shown: ReadonlySet<number>,
   main: boolean,
 ): ReadonlyArray<Part> => {
+  // Endings the grammar file lists together as written are one part, with
+  // that line alone: `인가요` "is it ...?", not `-이다` and `-ㄴ가요`.
+  if (
+    c.settings.spacedWords &&
+    w.every((m) => m.bases.every((base) => base.startsWith("-")))
+  ) {
+    const lines =
+      w.length > 1 || w[0]!.bases.length > 1
+        ? grammarIds(c.db, `-${lookupKey(c.textOf(w))}`)
+        : [];
+    if (lines.length > 0) {
+      const ids = lines.filter((id) => !shown.has(id));
+      return [{ text: c.textOf(w), ids, ...(main ? { main } : {}) }];
+    }
+  }
   const whole = wholeIds(c, w, c.textOf(w)).filter((id) => !shown.has(id));
   // A verb or adjective in it (`し` of `接続|し|て`, the head a noun).
   const inflected = w.some((m) =>
@@ -50,12 +68,28 @@ export const wordParts = (
     const [part] = morphemeParts(c, w, shown);
     return [{ text: part!.text, ids: part!.ids, ...(main ? { main } : {}) }];
   }
+  // A suffix the grammar file has a line for, of a word the dictionary has
+  // only as a form of the word before it: `사람|들`, `-들` "more than one".
+  const suffixed =
+    !c.rows(c.textOf(w)).some((row) => row.source === FormSource.Lemma) &&
+    w.some(
+      (m, i) =>
+        i > headAt &&
+        hasPos(m.pos, c.settings.suffixes) &&
+        m.bases.some((base) => grammarIds(c.db, base).length > 0),
+    );
   const split = c.settings.spacedWords
-    ? ending
+    ? ending || suffixed
     : inflected &&
       !c.rows(c.textOf(w)).some((row) => row.source === FormSource.Lemma);
   if (w.length === 1 || !split) {
-    return [{ text: c.textOf(w), ids: whole, ...(main ? { main } : {}) }];
+    // With spaces, one syllable of a stem and its ending shows both (`돼` of
+    // `떠나야|돼`: `되다`, then `-어`).
+    const ids =
+      c.settings.spacedWords && w.length === 1
+        ? [...new Set([...whole, ...fusedEndingIds(c, w[0]!)])]
+        : whole;
+    return [{ text: c.textOf(w), ids, ...(main ? { main } : {}) }];
   }
   const parts = morphemeParts(c, w, new Set([...shown, ...whole]));
   const head = parts.find((part) => part.main === true) ?? parts[0]!;

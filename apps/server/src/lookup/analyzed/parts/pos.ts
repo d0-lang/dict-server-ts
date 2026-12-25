@@ -1,4 +1,8 @@
+import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
+import type { Morpheme } from "../analyzer/morpheme.ts";
+import type { FormRow } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
+import { hasPos, startOf } from "../words.ts";
 
 /** What kind of word an entry or a morpheme is, by its part of speech: what a part may show. */
 
@@ -47,6 +51,34 @@ export const LEXICALIZED = new Set([
   "INTJ",
 ]);
 
+/** Whether the clicked word is a clause of its own: `좋아` of `좋아, 가자.` */
+const isClause = (c: Click): boolean => {
+  const start = startOf(c.found);
+  const end = c.found.at(-1)!.end;
+  return (
+    !/[\p{L}\p{N}]\s*$/u.test(c.context.slice(0, start)) &&
+    !/^\s*[\p{L}\p{N}]/u.test(c.context.slice(end))
+  );
+};
+
+/**
+ * Whether a verb's or adjective's form in the sentence may be the word of
+ * `row` it has become (`LEXICALIZED`). A determiner is made of an adjective
+ * (`다른` "other"): one spelled like a verb's form is another word (`온`
+ * "all" for `오다` + `-ㄴ`), unless the grammar file lists it (`지난` "last"). An interjection is a
+ * clause of its own: `좋아` "okay" of `좋아, 가자.`, not of `날씨가 좋아.` With
+ * an ending that closes the sentence (`finalEndings`) it is no other word:
+ * `와` of `집에 와.` is `오다` "come", not `와` "stampedingly".
+ */
+export const becameWord = (c: Click, row: FormRow): boolean =>
+  LEXICALIZED.has(row.pos) &&
+  (row.pos !== "DET" ||
+    c.found.some((m) => c.uposOf(m).has("ADJ")) ||
+    c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS) &&
+  (row.pos === "INTJ"
+    ? isClause(c)
+    : !hasPos(c.found.at(-1)!.pos.split("+").at(-1)!, c.settings.finalEndings));
+
 /**
  * A set phrase written as one word, a verb's form with its ending
  * (`안녕하세요` "hello", of `안녕하다` + `-세요`): a word of its own, as a
@@ -72,3 +104,83 @@ export const posRank = (
 
 /** Parts of speech that take endings, so a word with endings keeps only these entries. */
 export const INFLECTING = new Set(["VERB", "ADJ", "AUX"]);
+
+/**
+ * With spaces, the rows of a word the analyzer reads as no verb or adjective
+ * without those it is only a form of (`봄` "spring" is no form of `보다`
+ * "see", nor `돈` "money" of `돌다`), when an entry of its own part of speech
+ * is among them.
+ */
+export const notForms = <Row extends FormRow>(
+  c: Click,
+  upos: ReadonlySet<string>,
+  rows: ReadonlyArray<Row>,
+): ReadonlyArray<Row> =>
+  c.settings.spacedWords &&
+  upos.size > 0 &&
+  ![...upos].some((tag) => INFLECTING.has(tag)) &&
+  rows.some((row) => row.source === FormSource.Lemma && upos.has(row.pos))
+    ? rows.filter(
+        (row) =>
+          row.source === FormSource.Lemma ||
+          !(INFLECTING.has(row.pos) || upos.has("NOUN")) ||
+          upos.has(row.pos),
+      )
+    : rows;
+
+/**
+ * A part's grammar-file lines, by the analyzer's reading of it
+ * (`ranksByPos`): of two spelled alike, the ones of its part of speech
+ * (`-은` the particle after a noun, `-은` the ending of `좋은`); all of them
+ * when none is.
+ */
+export const linesOfPos = (
+  c: Click,
+  upos: ReadonlySet<string>,
+  ids: ReadonlyArray<number>,
+): ReadonlyArray<number> => {
+  if (!c.settings.ranksByPos) return ids;
+  const own = ids.filter((id) => upos.has(c.infoOf(id).pos));
+  return own.length > 0 ? own : ids;
+};
+
+/**
+ * Whether a number stands right before the morpheme, a space allowed: digits
+ * (`4일`), or a word for one (`numberWords`: `두 개`).
+ */
+const afterNumber = (c: Click, m: Morpheme): boolean => {
+  const before = c.words.flat().findLast((other) => other.end <= m.start);
+  return (
+    before !== undefined &&
+    /^ ?$/u.test(c.context.slice(before.end, m.start)) &&
+    (hasPos(before.pos, c.settings.numbers) ||
+      c.settings.numberWords.includes(before.surface))
+  );
+};
+
+/** A grammar-file line that is no word of its own (`개` "counts things"). */
+export const isCountingLine = (c: Click, id: number): boolean => {
+  const { pos, sourcePos } = c.infoOf(id);
+  return sourcePos === GRAMMAR_SOURCE_POS && pos === "X";
+};
+
+/**
+ * What an entry of the morpheme ranks by before its part of speech: after a
+ * number, the entries that count come first (`counters`, or a grammar-file
+ * line that is no word of its own: `개` of `두 개` counts things, before
+ * `개` "dog").
+ */
+export const counterRank = (
+  c: Click,
+  m: Morpheme,
+): ((id: number) => number) => {
+  if (c.settings.numberWords.length === 0 || !afterNumber(c, m)) {
+    return () => 0;
+  }
+  return (id) =>
+    isCountingLine(c, id)
+      ? 0
+      : c.settings.counters.includes(c.infoOf(id).sourcePos)
+        ? 1
+        : 2;
+};

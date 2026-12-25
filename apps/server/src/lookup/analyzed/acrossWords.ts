@@ -2,12 +2,14 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import { loadEntries } from "../common/entries.ts";
+import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { followsRule } from "./grammarAfter.ts";
 import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
-import { INFLECTING } from "./parts/pos.ts";
-import { wholeIds } from "./parts/whole.ts";
+import { INFLECTING, SET_PHRASE_SOURCE_POS } from "./parts/pos.ts";
+import { wholeIds, withLines } from "./parts/whole.ts";
+import { builtOnto, writtenTogether } from "./parts/unspaced.ts";
 import { wordParts } from "./parts/wordParts.ts";
 import { endOf, startOf, type Word } from "./words.ts";
 
@@ -40,14 +42,33 @@ export const acrossWords = (c: Click): Answer => {
   const { word, piece, found, touched } = c;
   const known = !derivedWord(c, found) && wholeIds(c, found, c.text).length > 0;
   if (!known && c.rows(word).length > 0) return PLAIN;
-  const own = clauseEdgeIds(c);
+  // Words written without the space the dictionary puts between them
+  // (`신경쓰다`), as one, then each.
+  const own = [
+    ...new Set([...writtenTogether(c, touched), ...clauseEdgeIds(c)]),
+  ];
   const shown = new Set(own);
-  const parts = touched.flatMap((w): ReadonlyArray<Part> => {
+  const parts = touched.flatMap((w, at): ReadonlyArray<Part> => {
     if (!derivedWord(c, w)) {
       // Each word by its own parts (`接続|して|しまった`), a grammar
       // phrase that starts with it first (`わけです` for `わけ`).
       const [first, ...rest] = wordParts(c, w, shown, w === found);
-      const phrase = grammarAfter(c, w).filter((id) => !shown.has(id));
+      // So is a construction from the ending of the word before (`떠나야|돼`).
+      const before = touched[at - 1]?.at(-1);
+      const built =
+        before === undefined
+          ? []
+          : builtOnto(
+              c,
+              before,
+              touched.slice(at).map((next) => ({
+                text: c.textOf(next),
+                bases: next[0]!.bases,
+              })),
+            );
+      const phrase = [...built, ...grammarAfter(c, w)].filter(
+        (id) => !shown.has(id),
+      );
       return first === undefined
         ? []
         : [{ ...first, ids: [...new Set([...phrase, ...first.ids])] }, ...rest];
@@ -100,6 +121,7 @@ export const knownPiece = (c: Click): Answer => {
       .some(
         (row) =>
           row.source !== FormSource.Redirect &&
+          !nounAlone(c, row) &&
           c.severalWords(row) &&
           followsRule(c, row, piece.start),
       )
@@ -128,6 +150,18 @@ export const knownPiece = (c: Click): Answer => {
 };
 
 /**
+ * With spaces, whether `row` is a set phrase and the piece only a noun and its
+ * particle, so another word spelled alike: `아이가` is `아이` "child", not the
+ * tag question.
+ */
+const nounAlone = (c: Click, row: FormRow): boolean =>
+  c.settings.spacedWords &&
+  SET_PHRASE_SOURCE_POS.has(c.infoOf(row.id).sourcePos) &&
+  !c.touched
+    .flat()
+    .some((m) => ["VERB", "ADJ", "INTJ"].some((tag) => c.uposOf(m).has(tag)));
+
+/**
  * A piece of whole words that starts a clause or ends a sentence (`そう|して`
  * at the start, `、なん|て`, `ありますなる|ほど。`) is a word of its own as
  * often as not: its own entries, which come first as the whole word, with the
@@ -140,7 +174,10 @@ export const knownPiece = (c: Click): Answer => {
  * a form-of entry (`そうして`, of `そして`), or as a spelling of the lemma
  * (`なるほど`, of `成程`). Not a noun (`すか` "nonsense" in `なんすか?`), an
  * inflected form (`かって` of `買う`) or a redirect (`いるか` to `海豚`
- * "dolphin").
+ * "dolphin"). With spaces, not a numeral either: `일이` is `일` "work" and
+ * its particle, not "one or two".
+ * Nor a form that only adds a particle to a word written in it: `저는`,
+ * "topic-marked form of 저", is `저` and `-는`, which the parts show.
  */
 const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
   const { word, context, piece, touched } = c;
@@ -162,16 +199,22 @@ const clauseEdgeIds = (c: Click): ReadonlyArray<number> => {
     return [];
   }
   const key = lookupKey(word);
+  const inside = new Set(
+    c.settings.spacedWords ? touched.map((w) => lookupKey(c.textOf(w))) : [],
+  );
   return [
     ...new Set(
-      c
-        .rows(word)
+      touched
+        .reduce((rows, w) => withLines(c, w, rows), c.rows(word))
         .filter(
           (row) =>
             !NAMING.has(row.pos) &&
+            !nounAlone(c, row) &&
+            !(c.settings.spacedWords && row.pos === "NUM") &&
             followsRule(c, row, piece.start) &&
             ((row.source === FormSource.Lemma && c.ownLemma(row, key)) ||
-              row.source === FormSource.FormOf ||
+              (row.source === FormSource.FormOf &&
+                !inside.has(lookupKey(row.lemma))) ||
               (row.source === FormSource.Inflection &&
                 !INFLECTING.has(row.pos))),
         )

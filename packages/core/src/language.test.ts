@@ -121,6 +121,7 @@ describe("language records", () => {
       labels: ["Gender", "Animacy", "Aspect", "Number", "Style"],
       labelSpellings: {},
       implied: [],
+      romanized: false,
       otherSpellings: false,
       articlesBefore: [],
       otherArticles: [],

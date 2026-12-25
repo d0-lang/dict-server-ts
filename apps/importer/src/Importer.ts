@@ -8,7 +8,7 @@ import {
 } from "@dict/core/schema";
 import { supplementFile } from "./dumps.ts";
 import { ImportError, importFailure } from "./errors.ts";
-import { loadGrammar, type GrammarEntry } from "./grammar.ts";
+import { type GrammarEntry, loadGrammar, withLineExamples } from "./grammar.ts";
 import { loadEverydayWords } from "./everydayWords.ts";
 import { loadFirstSenses } from "./firstSenses.ts";
 import { loadNumerals } from "./numerals.ts";
@@ -426,11 +426,13 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
   // A pair in another language than the record's target has none of its
   // files, which are written in that target (`grammarFiles`).
   const grammar = yield* Effect.try({
-    try: () =>
-      checkReadings(
+    try: () => {
+      const lines = checkReadings(
         options.grammar ?? (rules.grammarFiles ? loadGrammar(rules.code) : []),
         rules.formGrammar,
-      ),
+      );
+      return rules.grammarExamples ? withLineExamples(lines) : lines;
+    },
     catch: importFailure("cannot read the grammar file"),
   });
   const numerals = yield* Effect.try({

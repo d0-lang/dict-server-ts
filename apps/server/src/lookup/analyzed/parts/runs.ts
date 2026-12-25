@@ -1,4 +1,5 @@
 import { lookupKey } from "@dict/core/lookupKey";
+import { FormSource } from "@dict/core/schema";
 import { grammarIds } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
 import type { Word } from "../words.ts";
@@ -71,11 +72,17 @@ export const knownRuns = (
   while (end - from >= 2) {
     let found = false;
     for (let start = from; start <= end - 2; start++) {
-      const text = w
-        .slice(start, end)
-        .map((m) => m.surface)
-        .join("");
-      const ids = c.rows(text).map((row) => row.id);
+      const surfaces = w.slice(start, end).map((m) => m.surface);
+      // With spaces, also as the dictionary writes it (`신용 카드`), and not
+      // as a mere form of the word before a suffix: `사람|들` keeps its `-들`
+      // "more than one".
+      const stem = surfaces.slice(0, -1).join("");
+      const rows = c.settings.spacedWords
+        ? [...c.rows(surfaces.join("")), ...c.rows(surfaces.join(" "))].filter(
+            (row) => row.source !== FormSource.Inflection || row.lemma !== stem,
+          )
+        : c.rows(surfaces.join(""));
+      const ids = rows.map((row) => row.id);
       if (ids.length > 0) {
         runs.set(start, { end, ids: [...new Set(ids)] });
         end = start;

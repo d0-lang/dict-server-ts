@@ -1030,6 +1030,15 @@ describe("transformEntry", () => {
       allomorph.formOf.map((l) => l.lemma),
       ["-으면"],
     );
+    const topic = korean(
+      "저는",
+      "topic-marked form of 저 (jeo): see -은 (-eun)",
+      "저",
+    );
+    assert.deepStrictEqual(
+      topic.formOf.map((l) => l.lemma),
+      ["저"],
+    );
     // A gloss that says more than the form is a gloss.
     const more = korean(
       "제",

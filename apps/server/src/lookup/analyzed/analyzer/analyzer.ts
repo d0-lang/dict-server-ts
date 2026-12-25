@@ -27,7 +27,9 @@ import { variantReader } from "./variants.ts";
  * 3. verb forms written in kana that the backend misreads are read as the
  *    verb (`kanaVerbs.ts`: `くんできた`);
  * 4. morphemes the backend takes for something else are read again
- *    (`reread.ts`).
+ *    (`reread.ts`);
+ * 5. a stem with a longer ending fused onto it is cut after the syllable they
+ *    share (`Piece.cut`: `만날|까요`).
  */
 
 /**
@@ -79,7 +81,9 @@ export const analyzerFor = (
     const morphemes = reread(
       withKanaVerbs(text, withVariants(text)),
       settings.reread,
-    ).map(unknownDigits);
+    )
+      .flatMap((m) => m.cut ?? [m])
+      .map(unknownDigits);
     if (text === raw) return morphemes;
     return morphemes.map((m) => {
       const written = raw.slice(m.start, m.end);

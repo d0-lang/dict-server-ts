@@ -9,6 +9,7 @@ import { morphemeParts } from "./parts/morphemeParts.ts";
 import { splitResult } from "./parts/part.ts";
 import { INFLECTING } from "./parts/pos.ts";
 import { wholeIds } from "./parts/whole.ts";
+import { type PhraseHit, phraseRun } from "./phraseRun.ts";
 import {
   dictionaryWords,
   endOf,
@@ -63,6 +64,63 @@ export const phraseLookup = (c: Click): Answer => {
   }
   return undefined;
 };
+
+/** `c` with the word at `index` clicked. */
+const clickOn = (c: Click, index: number): Click => {
+  const found = c.words[index]!;
+  const text = c.textOf(found);
+  return {
+    ...c,
+    word: text,
+    piece: { start: startOf(found), end: endOf(found) },
+    found,
+    index,
+    text,
+    touched: [found],
+    wider: false,
+  };
+};
+
+/**
+ * The construction that ends in the word at `index`, or the one that starts
+ * at its ending, longest first: what stands next to another phrase
+ * (`-지 않다` before `-을 거야` in `가지 않을 거야`).
+ */
+const constructionAt = (
+  c: Click,
+  index: number,
+  side: "ends" | "starts",
+): PhraseHit | undefined => {
+  const click = clickOn(c, index);
+  for (let size = MAX_PHRASE_WORDS; size >= 2; size--) {
+    const first = side === "ends" ? index - size + 1 : index;
+    const span = first < 0 ? [] : c.words.slice(first, first + size);
+    if (span.length < size || !spaced(c, span)) continue;
+    for (const lead of endingLeads(c, span[0]!)) {
+      const found = findPhrase(click, span, lead.start, lead);
+      if (found !== undefined && found !== PLAIN) return hitOf(c, span, found);
+    }
+  }
+  return undefined;
+};
+
+/** A phrase of a language with spaces, with the constructions right before and after it that share a word with it. */
+const withNeighbours = (c: Click, hit: PhraseHit): ReadonlyArray<PhraseHit> => {
+  const before = constructionAt(c, c.words.indexOf(hit.span[0]!), "ends");
+  const after = constructionAt(c, c.words.indexOf(hit.span.at(-1)!), "starts");
+  return [
+    ...(before !== undefined && before.to <= hit.from ? [before] : []),
+    hit,
+    ...(after !== undefined && hit.to <= after.from ? [after] : []),
+  ];
+};
+
+/** Whether only spaces stand between the words. */
+const spaced = (c: Click, span: ReadonlyArray<Word>): boolean =>
+  span.every(
+    (w, i) =>
+      i === 0 || /^ *$/.test(c.context.slice(endOf(span[i - 1]!), startOf(w))),
+  );
 
 /**
  * Where in its first word a phrase may start, earliest first: the word's
@@ -135,17 +193,29 @@ const endingLeads = (c: Click, w: Word): ReadonlyArray<Lead> => {
 };
 
 /**
+ * Whether `lead` is an ending of the word `w` with a stem before it, or
+ * fused onto one (`갈`: `가다` + `-ㄹ`), not a particle or ending alone.
+ */
+const startsAtOwnEnding = (w: Word, lead: Lead): boolean =>
+  w.some(
+    (m, i) =>
+      m.start === lead.start &&
+      m.end === lead.end &&
+      (i > 0 || m.bases[0]?.startsWith("-") !== true),
+  );
+
+/**
  * The phrase over `span` from `start` on, if the dictionary has one; a start
  * past the first word's own grammar-file phrases only, as is one from a
  * `lead`, written in its place.
  */
-const phraseAt = (
+const findPhrase = (
   c: Click,
   span: ReadonlyArray<Word>,
   start: number,
   lead?: Lead,
-): Answer => {
-  const { context, piece, found, word } = c;
+): Found | typeof PLAIN | undefined => {
+  const { context, piece, word } = c;
   const morphemes = span.flat().filter((m) => m.end > start);
   const grammarOnly = lead !== undefined || start !== startOf(span[0]!);
   // The phrase holds the clicked piece from its start on (not `より…`
@@ -188,8 +258,15 @@ const phraseAt = (
   const shortest = dictionaryWords(c.settings) ? last.length : 1;
   for (let k = last.length; k >= shortest; k--) {
     const end = last[k - 1]!.end;
-    // The phrase holds the whole clicked piece (`による` in `に|よる|と`).
-    if (end < piece.end) break;
+    // The phrase holds the whole clicked piece (`による` in `に|よる|と`). In
+    // a language with spaces the piece ends with its endings: a construction
+    // may end before them (`-으면 좋겠` for `좋겠어요`).
+    if (
+      end < piece.end &&
+      !(lead !== undefined && end > startOf(last) && end > piece.start)
+    ) {
+      break;
+    }
     const written = context.slice(start, end);
     const upTo = morphemes.indexOf(last[k - 1]!) + 1;
     const led = fromLead(end);
@@ -207,6 +284,14 @@ const phraseAt = (
       if (head.start < start || (lead !== undefined && head.start < lead.end)) {
         continue;
       }
+      // The space before it stays too: `이 다` "all" is not `이다` "is".
+      const spaceBefore =
+        before > 0
+          ? context.slice(
+              Math.max(start, morphemes[before - 1]!.end),
+              head.start,
+            )
+          : "";
       for (const base of head.bases) {
         const ledBase = fromLead(head.start);
         if (ledBase !== undefined)
@@ -219,7 +304,12 @@ const phraseAt = (
               shift,
               base: true,
             },
-            { form: respelled(before) + base, written, shift, base: true },
+            {
+              form: respelled(before) + spaceBefore + base,
+              written,
+              shift,
+              base: true,
+            },
           );
         }
       }
@@ -283,10 +373,26 @@ const phraseAt = (
   // (`-ㄴ 것 같다`, `-나 보다`): its lemma says it follows any word.
   const construction = (row: FormRow) =>
     lead !== undefined && row.lemma.startsWith("-");
+  // One that follows a verb's ending starts at no particle spelled as that
+  // ending: `그는 한` holds no `-는 한` "as long as". The grammar file has a
+  // line for each of the two.
+  const leading = morphemes.find((m) => m.start === lead?.start);
+  const particle =
+    lead !== undefined &&
+    leading !== undefined &&
+    c.uposOf(leading).has("PART") &&
+    // Not the copula and its ending in one (`인` of `학생인 것 같다`).
+    !c.uposOf(leading).has("X") &&
+    c
+      .rows(lead.text)
+      .some(
+        (row) => row.lemma === lead.text && row.pos === "X" && grammar(row),
+      );
   const fits = (row: FormRow) =>
     (c.severalWords(row) || grammar(row)) &&
     !otherName(row) &&
     (!grammarOnly || grammar(row) || construction(row)) &&
+    !(particle && row.pos === "X") &&
     followsRule(c, row, start);
   for (const { form, written, base } of forms) {
     const phrase = c.rows(form).filter(fits);
@@ -294,14 +400,85 @@ const phraseAt = (
     // The phrase is just the clicked piece (`日本語`, `日本|語` to the
     // analyzer): the plain lookup answers, if it has the piece.
     if (written === word && c.rows(word).length > 0) return PLAIN;
-    const phraseIds = [...new Set(phrase.map((row) => row.id))];
-    // In a language with spaces, the clicked word's own headword too, when
-    // it is more than the analyzer's word (`때문에` "because of", `때문` +
-    // `-에`, in `-기 때문에`). Not when the phrase starts at its ending:
-    // it is then a stem and its endings (`하면` of `-면 되다` is no
-    // `하면` "bottom surface").
+    // In a language with spaces, a grammar-file line before a dictionary's
+    // own entry of the same construction (`-어야 되다`, "synonym of …").
+    const phraseIds = [
+      ...new Set(
+        (c.settings.spacedWords
+          ? [...phrase].sort((a, b) => Number(grammar(b)) - Number(grammar(a)))
+          : phrase
+        ).map((row) => row.id),
+      ),
+    ];
+    return {
+      ids: phraseIds,
+      start,
+      written,
+      base: base === true,
+      ...(lead !== undefined ? { lead } : {}),
+    };
+  }
+  return undefined;
+};
+
+/** A phrase `findPhrase` found: its entries, and the text they cover from `start`. */
+type Found = {
+  readonly ids: ReadonlyArray<number>;
+  readonly start: number;
+  readonly written: string;
+  /** Its last word is in its base form in it. */
+  readonly base: boolean;
+  readonly lead?: Lead;
+};
+
+/** The phrase as `phraseRun` cuts it. */
+const hitOf = (
+  c: Click,
+  span: ReadonlyArray<Word>,
+  { ids, start, written, base, lead }: Found,
+): PhraseHit => {
+  // An ending fused with its stem (`갈`) stays with it.
+  const fused =
+    lead !== undefined &&
+    span[0]!.some(
+      (m) =>
+        m.start === lead.start &&
+        m.end === lead.end &&
+        m.bases[0]?.startsWith("-") !== true,
+    );
+  return {
+    ids,
+    span,
+    from: fused ? lead!.end : start,
+    to: base ? headOf(span.at(-1)!, c.settings).end : start + written.length,
+    ...(lead !== undefined
+      ? { lead: [lead.text, ...(c.settings.leadSpellings[lead.text] ?? [])] }
+      : {}),
+  };
+};
+
+/** The answer for the phrase over `span` from `start` on, if the dictionary has one. */
+const phraseAt = (
+  c: Click,
+  span: ReadonlyArray<Word>,
+  start: number,
+  lead?: Lead,
+): Answer => {
+  const { context, found, word } = c;
+  const phrase = findPhrase(c, span, start, lead);
+  if (phrase === undefined || phrase === PLAIN) return phrase;
+  const { ids: phraseIds, written } = phrase;
+  if (c.settings.spacedWords) {
+    // The clicked word's own headword too, when it is more than the
+    // analyzer's word (`때문에` "because of", `때문` + `-에`, in `-기
+    // 때문에`). Not when the phrase starts at its ending: it is then a stem
+    // and its endings (`하면` of `-면 되다` is no `하면` "bottom surface").
     const clicked =
-      c.settings.spacedWords && start <= startOf(found)
+      start <= startOf(found) &&
+      // Nor in a phrase of whole words, whose parts have the word's own
+      // entries (`두` of `두 번째`).
+      lead !== undefined &&
+      !startsAtOwnEnding(found, lead)
         ? c
             .rows(word)
             .filter(
@@ -311,117 +488,93 @@ const phraseAt = (
             )
             .map((row) => row.id)
         : [];
-    const own = [...new Set([...clicked, ...wholeIds(c, found, c.text)])];
-    // Each underlines what it covers, when that is more than the clicked
-    // word: the phrase (`手に入る` for `入る`), and the word around the
-    // piece (`しれないです` for `れ`). The clicked word's own entries
-    // (`入る`) underline nothing.
-    const phraseMatch = c.matchOf(start, start + written.length);
-    const ownMatch = c.matchOf(startOf(found), endOf(found));
-    const entries = [
-      ...loadEntries(c.db, phraseIds).map((entry) => ({
-        ...entry,
-        ...phraseMatch,
-      })),
-      ...loadEntries(
-        c.db,
-        own.filter((id) => !phraseIds.includes(id)),
-      ).map((entry) => ({ ...entry, ...ownMatch })),
-    ];
-    // A phrase keeps the clicked word's own pieces, as the word alone would,
-    // when it ends where that word ends: a construction (`に|し|たい|です`
-    // for `にする`: たい "want to" is there too), or a dictionary phrase
-    // (`手を|出さ|ず` for `手を出す`: ず "without").
-    const parts =
-      start + written.length === endOf(found) && phraseMatch.match !== undefined
-        ? morphemeParts(c, found, new Set([...phraseIds, ...own]))
-        : [];
-    // Segments split the match (PROTOCOL.md), which in a language with
-    // spaces runs over several words (`알 수 있는`): the construction is
-    // shown without them there.
-    // The clicked word's own entries go in its head's part, as a click on
-    // the word alone shows them: only the phrase underlines the run
-    // (`気をつけた` for `気を付ける`, not `つけた` for `付ける` as well). Not
-    // where the parts are the word's letters (`dictionaryWords`): `奥` is
-    // no place for `奥林匹克运动会`.
-    if (parts.length > 1 && !c.settings.spacedWords) {
-      const before = context.slice(start, startOf(found));
-      if (dictionaryWords(c.settings)) {
-        return splitResult(
-          c.db,
-          entries,
-          [...(before === "" ? [] : [{ text: before, ids: [] }]), ...parts],
-          {},
-        );
-      }
-      const ownIds = own.filter((id) => !phraseIds.includes(id));
-      const head = parts.find((part) => part.main === true) ?? parts[0]!;
-      const withOwn = parts.map((part) =>
-        part === head
-          ? {
-              ...part,
-              ids: [...ownIds, ...part.ids],
-              ...(part.form !== undefined
-                ? {
-                    form: {
-                      ...part.form,
-                      ids: [
-                        ...ownIds.filter((id) =>
-                          INFLECTING.has(c.infoOf(id).pos),
-                        ),
-                        ...part.form.ids,
-                      ],
-                    },
-                  }
-                : {}),
-            }
-          : part,
-      );
-      return splitResult(
-        c.db,
-        entries.slice(0, phraseIds.length),
-        [...(before === "" ? [] : [{ text: before, ids: [] }]), ...withOwn],
-        {},
-      );
-    }
-    // A construction from the clicked word's own ending: then the word's
-    // own entries, its stem's as a click on it alone shows them (all of
-    // `있다`, and an ending fused into it, `-었-` of `했을`), and what
-    // comes between the stem and that ending, which the construction says
-    // nothing of: `-어지다` "become" of `유명해지고` before `-고 싶다`,
-    // `주다` of `해주고` before `-고 있다`.
-    if (lead !== undefined && lead.start > startOf(found)) {
-      const at = found.findIndex(
-        (m) => m.start === lead.start && m.end === lead.end,
-      );
-      const pieces =
-        at < 0
-          ? []
-          : morphemeParts(
-              c,
-              found.slice(0, at),
-              new Set([...phraseIds, ...own]),
-            );
-      const main = pieces.findIndex((part) => part.main === true);
-      const stem =
-        main < 0 ? [] : pieces.slice(main).flatMap((part) => part.ids);
-      return {
-        entries: [...entries, ...loadEntries(c.db, [...new Set(stem)])],
-      };
-    }
-    // In a language with spaces, the endings of the clicked word after a
-    // phrase that ends in its base form, which say what the phrase's form
-    // does: `-으면` "if" of `들어 있으면` after `-어 있다`.
-    if (base === true && endOf(found) === endOf(last)) {
-      const pieces = morphemeParts(c, found, new Set([...phraseIds, ...own]));
-      const main = pieces.findIndex((part) => part.main === true);
-      const endings =
-        main < 0 ? [] : pieces.slice(main + 1).flatMap((part) => part.ids);
-      return {
-        entries: [...entries, ...loadEntries(c.db, [...new Set(endings)])],
-      };
-    }
-    return { entries };
+    const hit = hitOf(c, span, phrase);
+    return phraseRun(
+      c,
+      withNeighbours(c, {
+        ...hit,
+        ids: [...new Set([...hit.ids, ...clicked])],
+      }),
+    );
   }
-  return undefined;
+  const own = wholeIds(c, found, c.text);
+  // Each underlines what it covers, when that is more than the clicked
+  // word: the phrase (`手に入る` for `入る`), and the word around the
+  // piece (`しれないです` for `れ`). The clicked word's own entries
+  // (`入る`) underline nothing.
+  const phraseMatch = c.matchOf(start, start + written.length);
+  const ownMatch = c.matchOf(startOf(found), endOf(found));
+  const entries = [
+    ...loadEntries(c.db, phraseIds).map((entry) => ({
+      ...entry,
+      ...phraseMatch,
+    })),
+    ...loadEntries(
+      c.db,
+      own.filter((id) => !phraseIds.includes(id)),
+    ).map((entry) => ({ ...entry, ...ownMatch })),
+  ];
+  // A phrase keeps the clicked word's own pieces, as the word alone would,
+  // when it ends where that word ends: a construction (`に|し|たい|です`
+  // for `にする`: たい "want to" is there too), or a dictionary phrase
+  // (`手を|出さ|ず` for `手を出す`: ず "without").
+  const parts =
+    start + written.length === endOf(found) && phraseMatch.match !== undefined
+      ? morphemeParts(c, found, new Set([...phraseIds, ...own]))
+      : [];
+  if (parts.length < 2) {
+    // The endings of the clicked word after a phrase that ends in its base
+    // form, which say what the phrase's form does.
+    if (!phrase.base || endOf(found) !== endOf(span.at(-1)!)) {
+      return { entries };
+    }
+    const pieces = morphemeParts(c, found, new Set([...phraseIds, ...own]));
+    const main = pieces.findIndex((part) => part.main === true);
+    const endings =
+      main < 0 ? [] : pieces.slice(main + 1).flatMap((part) => part.ids);
+    return {
+      entries: [...entries, ...loadEntries(c.db, [...new Set(endings)])],
+    };
+  }
+  // The clicked word's own entries go in its head's part, as a click on
+  // the word alone shows them: only the phrase underlines the run
+  // (`気をつけた` for `気を付ける`, not `つけた` for `付ける` as well). Not
+  // where the parts are the word's letters (`dictionaryWords`): `奥` is
+  // no place for `奥林匹克运动会`.
+  const before = context.slice(start, startOf(found));
+  if (dictionaryWords(c.settings)) {
+    return splitResult(
+      c.db,
+      entries,
+      [...(before === "" ? [] : [{ text: before, ids: [] }]), ...parts],
+      {},
+    );
+  }
+  const ownIds = own.filter((id) => !phraseIds.includes(id));
+  const head = parts.find((part) => part.main === true) ?? parts[0]!;
+  const withOwn = parts.map((part) =>
+    part === head
+      ? {
+          ...part,
+          ids: [...ownIds, ...part.ids],
+          ...(part.form !== undefined
+            ? {
+                form: {
+                  ...part.form,
+                  ids: [
+                    ...ownIds.filter((id) => INFLECTING.has(c.infoOf(id).pos)),
+                    ...part.form.ids,
+                  ],
+                },
+              }
+            : {}),
+        }
+      : part,
+  );
+  return splitResult(
+    c.db,
+    entries.slice(0, phraseIds.length),
+    [...(before === "" ? [] : [{ text: before, ids: [] }]), ...withOwn],
+    {},
+  );
 };

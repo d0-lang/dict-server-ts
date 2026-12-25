@@ -37,6 +37,8 @@ export type Morpheme = {
   readonly reading?: string;
   /** Labels for a form read inside it (`formLabels`: `ば form` for `行きゃ`). */
   readonly labels?: ReadonlyArray<string>;
+  /** Its stem and its ending apart (`Piece.cut`), which take its place once it is reread. */
+  readonly cut?: readonly [Morpheme, Morpheme];
 };
 
 export type Analyzer = (text: string) => ReadonlyArray<Morpheme>;
@@ -70,4 +72,9 @@ export type Piece = {
   }>;
   readonly reading?: string;
   readonly labels?: ReadonlyArray<string>;
+  /**
+   * The same run as two pieces, when an ending that starts in the stem's last
+   * syllable goes on after it: `만날|까요` (`만나` + `ᆯ까요`), `좋아해|요`.
+   */
+  readonly cut?: readonly [Piece, Piece];
 };

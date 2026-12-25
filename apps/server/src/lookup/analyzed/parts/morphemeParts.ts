@@ -1,5 +1,6 @@
 import { hasKanji, hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
+import { FormSource } from "@dict/core/schema";
 import { type FormRow, grammarIds } from "../../common/forms.ts";
 import type { Morpheme } from "../analyzer/morpheme.ts";
 import type { Click } from "../click.ts";
@@ -9,12 +10,16 @@ import {
   CONTENT_UPOS,
   FUNCTION_UPOS,
   INFLECTING,
+  counterRank,
   fitsParticle,
+  linesOfPos,
+  notForms,
   posRank,
 } from "./pos.ts";
 import { type Part, formRead } from "./part.ts";
 import { endingGroup, NONE, knownRuns } from "./runs.ts";
 import { withFormEndings } from "./formEndings.ts";
+import { builtOnto } from "./unspaced.ts";
 
 /** `entries.source_pos` of entries for a suffix (`的` "-ic", `人` じん "person from"). */
 const SUFFIX_SOURCE_POS = new Set(["suffix"]);
@@ -160,7 +165,7 @@ export const morphemeParts = (
         : morpheme.bases.flatMap((base) =>
             grammarIds(c.db, `-${lookupKey(base)}`, lineFits),
           );
-    const grammar = joined.length > 0 ? joined : byWord;
+    const grammar = linesOfPos(c, upos, joined.length > 0 ? joined : byWord);
     const isHead = i === head;
     // One morpheme fused of a stem and its endings (`한`: `하다` + `-ㄴ`).
     const stemFused =
@@ -236,9 +241,12 @@ export const morphemeParts = (
     // Entries of the analyzer's part of speech first (`ranksByPos`: the
     // particle `-는`, before the ending).
     const fits = (row: FormRow) => posRank(c, upos, row.pos);
-    const ranked = [...own].sort(
+    const counts = counterRank(c, morpheme);
+    const ranked = [...notForms(c, upos, own)].sort(
       (a, b) =>
-        (head >= 0 && i < head ? rank(a) - rank(b) : 0) || fits(a) - fits(b),
+        (head >= 0 && i < head ? rank(a) - rank(b) : 0) ||
+        counts(a.id) - counts(b.id) ||
+        fits(a) - fits(b),
     );
     // The stem carries the word's meaning, so its entries rank first, even
     // with a prefix written before it (`お|送り`, `お|名前`): the client
@@ -269,34 +277,127 @@ export const morphemeParts = (
         : [];
     // Grammar-file lines first: they say what the ending adds (`라는`:
     // `-이라는` "called", before the copula's "to be").
+    // Before them, a line for the copula and its ending in one (`-이라는`,
+    // for `-이다` + `-라는`), which says it all.
+    const copula = morpheme.bases[0]?.slice(0, -1) ?? "";
+    const whole =
+      fusedParts.length > 0 && copula.length > 1
+        ? morpheme.bases
+            .slice(1)
+            .flatMap((base) => grammarIds(c.db, copula + base.slice(1)))
+        : [];
+    const lines = fusedParts.filter((b) => b.line).flatMap((b) => b.ids);
     const fusedIds = [
-      ...fusedParts.filter((b) => b.line),
-      ...fusedParts.filter((b) => !b.line),
-    ].flatMap((b) => b.ids);
+      ...new Set([
+        ...whole,
+        ...lines,
+        ...fusedParts.filter((b) => !b.line).flatMap((b) => b.ids),
+      ]),
+    ];
+    // An auxiliary written onto the verb's ending: the construction they
+    // make first (`-어 주다` "do it for someone" of `알려|줘`).
+    const built =
+      head >= 0 && i > head
+        ? builtOnto(c, w[i - 1]!, [
+            { text: morpheme.surface, bases: morpheme.bases },
+          ])
+        : [];
+    // An ending fused onto its stem, by its line where it has one, not the
+    // dictionary's entry of the same ending (`-었-` of `했`).
+    const lineLemmas = new Set(
+      stemFused && c.settings.spacedWords
+        ? morpheme.bases.filter(
+            (base) => grammarIds(c.db, base, lineFits).length > 0,
+          )
+        : [],
+    );
+    const rankedIds = ranked.map((row) => row.id);
+    const withLines =
+      stemFused && grammar.length > 0
+        ? [
+            ...new Set([
+              ...ranked
+                .filter((row) => !lineLemmas.has(row.lemma))
+                .map((row) => row.id),
+              ...grammar,
+              ...rankedIds,
+            ]),
+          ]
+        : rankedIds;
     add(
       i,
       i + 1,
-      fusedIds.length > 0
-        ? fusedIds
-        : dictionaryWords(c.settings)
-          ? letterIds(
-              ranked.map((row) => row.id),
-              grammar,
-            )
-          : // An ending after the head by its line; a prefix keeps its
-            // entries as a prefix first (`저|출산` is 저 "low", not 저 "I").
-            // A stem fused with its ending keeps its word too (`한` of
-            // `경험|한`: `하다`, then `-ㄴ`), and a joined verb its own.
-            head >= 0 && i > head && grammar.length > 0
-            ? stemFused
-              ? [...new Set([...ranked.map((row) => row.id), ...grammar])]
-              : joined.length > 0
-                ? [...new Set([...grammar, ...ranked.map((row) => row.id)])]
-                : grammar
-            : ranked.map((row) => row.id),
+      built.length > 0
+        ? [...built, ...withLines]
+        : fusedIds.length > 0
+          ? fusedIds
+          : dictionaryWords(c.settings)
+            ? letterIds(
+                ranked.map((row) => row.id),
+                grammar,
+              )
+            : // An ending after the head by its line; a prefix keeps its
+              // entries as a prefix first (`저|출산` is 저 "low", not 저 "I").
+              // A stem fused with its ending keeps its word too (`한` of
+              // `경험|한`: `하다`, then `-ㄴ`), and a joined verb its own.
+              head >= 0 && i > head && grammar.length > 0
+              ? stemFused
+                ? withLines
+                : joined.length > 0
+                  ? [...new Set([...grammar, ...rankedIds])]
+                  : grammar
+              : c.settings.spacedWords
+                ? withLines
+                : rankedIds,
       isHead,
     );
     i++;
   }
-  return withFormEndings(c, w, head, parts, shown);
+  return withFormEndings(c, w, head, withSuffixVerb(c, w, head, parts), shown);
+};
+
+/**
+ * With spaces, a noun and the verb that makes a verb of it are one part when
+ * the dictionary has that verb (`생각해` of `생각해|요`: `생각하다`): the
+ * verb by itself (`하다` "do", in thirty senses) says nothing of the word.
+ */
+const withSuffixVerb = <P extends Part & { from: number; to: number }>(
+  c: Click,
+  w: Word,
+  head: number,
+  parts: ReadonlyArray<P>,
+): ReadonlyArray<P> => {
+  const suffix = w[head + 1];
+  const at = parts.findIndex((part) => part.from <= head && head < part.to);
+  const [noun, verb] = [parts[at], parts[at + 1]];
+  if (
+    !c.settings.spacedWords ||
+    suffix === undefined ||
+    noun === undefined ||
+    verb === undefined ||
+    verb.from !== head + 1 ||
+    !hasPos(suffix.pos, c.settings.stemSuffixes) ||
+    !suffix.bases.some((base) =>
+      c
+        .rows(w[head]!.surface + base)
+        .some(
+          (row) => row.source === FormSource.Lemma && INFLECTING.has(row.pos),
+        ),
+    )
+  ) {
+    return parts;
+  }
+  const alone = new Set(
+    suffix.bases
+      .filter((base) => !base.startsWith("-"))
+      .flatMap((base) => c.rows(base).map((row) => row.id)),
+  );
+  return parts.toSpliced(at, 2, {
+    ...noun,
+    text: noun.text + verb.text,
+    ids: [
+      ...new Set([...noun.ids, ...verb.ids.filter((id) => !alone.has(id))]),
+    ],
+    to: verb.to,
+  });
 };

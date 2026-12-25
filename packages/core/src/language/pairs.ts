@@ -42,6 +42,13 @@ export const Pair = doc(
       ),
       false,
     ),
+    grammarExamples: orDefault(
+      doc(
+        Schema.Boolean,
+        "A grammar-file line's examples are shown as the sense's examples, not in its gloss: `if: a condition: if it rains (비가 오면)` is the gloss `if: a condition` and the example `비가 오면` \"if it rains\". For a language in another script than its translations, by which the two are told apart.",
+      ),
+      false,
+    ),
     definitions: orDefault(
       doc(
         Schema.Boolean,

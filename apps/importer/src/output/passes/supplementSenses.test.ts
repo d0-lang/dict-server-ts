@@ -106,6 +106,59 @@ describe("supplementSenses", () => {
     );
   });
 
+  it("keeps an example on the sense that means what its own did", () => {
+    const base = entry("쓰다", "VERB", ["to write", "to wear", "to dig"]);
+    const example = (text: string, translation: string) => ({
+      examples: [{ text, translation }],
+    });
+    const store = storeOf([
+      {
+        ...base,
+        senses: [
+          {
+            ...base.senses[0]!,
+            ...example("편지를 쓰다", "to write a letter"),
+          },
+          { ...base.senses[1]!, ...example("모자를 쓰다", "to wear a hat") },
+          { ...base.senses[2]!, ...example("묘를 쓰다", "to dig a grave") },
+        ],
+      },
+    ]);
+    supplementSenses(store, [
+      item(entry("쓰다", "VERB", ["wear; put on", "write; compose"], "kr:1")),
+    ]);
+    assert.deepStrictEqual(
+      store.sqlite
+        .query("SELECT glosses, examples FROM senses ORDER BY idx")
+        .all(),
+      [
+        {
+          glosses: '["wear; put on"]',
+          examples: '[{"text":"모자를 쓰다","translation":"to wear a hat"}]',
+        },
+        {
+          glosses: '["write; compose"]',
+          examples:
+            '[{"text":"편지를 쓰다","translation":"to write a letter"}]',
+        },
+      ],
+    );
+  });
+
+  it("drops a sense whose every meaning an earlier one has", () => {
+    const store = storeOf([entry("가다", "VERB", ["to go"])]);
+    supplementSenses(store, [
+      item(
+        entry("가다", "VERB", ["go; travel", "head for", "go", "go; leave"]),
+      ),
+    ]);
+    assert.deepStrictEqual(shown(store)[0]?.glosses, [
+      "go; travel",
+      "head for",
+      "go; leave",
+    ]);
+  });
+
   it("leaves an entry out of use alone, and writes the word as its own", () => {
     // The old entry is dropped later, KRDict's senses with it; nor may the
     // word go to writeSupplement, which keeps out a headword Wiktionary has.

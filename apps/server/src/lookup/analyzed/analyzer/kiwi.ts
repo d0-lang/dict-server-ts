@@ -101,11 +101,41 @@ export const kiwiPieces = (
       groups.push({ start, end, tokens: [token] });
     }
   }
-  return groups.map(({ start, end, tokens }) => ({
+  const piece = (
+    start: number,
+    end: number,
+    tokens: ReadonlyArray<KiwiToken>,
+  ): Piece => ({
     surface: text.slice(start, end),
     start: from + start,
     end: from + end,
     pos: tokens.map((token) => token.tag).join("+"),
     parts: tokens.map((token) => ({ base: token.str, pos: token.tag })),
-  }));
+  });
+  return groups.map(({ start, end, tokens }) => {
+    const whole = piece(start, end, tokens);
+    // An ending that shares the stem's last syllable and goes on after it
+    // (`만나` + `ᆯ까요`) reads as a piece of its own from there: `만날|까요`.
+    const ending = tokens.at(-1)!;
+    const stem = tokens.slice(0, -1);
+    const at = Math.max(
+      ...stem.map((token) => token.position + token.length),
+      start,
+    );
+    return stem.length > 0 &&
+      INFLECTED.test(stem.at(-1)!.tag) &&
+      ending.tag.startsWith("E") &&
+      at > start &&
+      ending.position < at &&
+      at < end
+      ? { ...whole, cut: [piece(start, at, stem), piece(at, end, [ending])] }
+      : whole;
+  });
 };
+
+/**
+ * Tags of what an ending is cut from: verbs, adjectives and the endings
+ * inside them. Not the copula (`VCP`), which is one word with its ending
+ * (`예요`).
+ */
+const INFLECTED = /^(?:VV|VA|VX|VCN|XSV|XSA|EP)/;

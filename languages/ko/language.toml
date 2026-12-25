@@ -18,7 +18,7 @@ readingTags = ["romanization"]
 # word in: "Yang-vowel form of -어서", "Post-vowel and post-liquid
 # allomorphic form of -으면", "topic-marked form of 나". The reader gets the
 # word's meaning instead of the form's name (about 120 senses).
-pointerWords = ["yang-vowel", "post-vowel", "post-vocalic", "post-liquid", "post-ㄹ", "(l)", "and", "or", "liquid", "colloquial", "allomorphic", "allomorph", "form", "topic-marked"]
+pointerWords = ["yang-vowel", "post-vowel", "post-vocalic", "post-liquid", "post-ㄹ", "(l)", "and", "or", "liquid", "colloquial", "allomorphic", "allomorph", "form", "topic-marked", "a", "an", "suspective", "infinitive", "sequential", "realis", "irrealis", "adnominal", "verbal", "noun", "conjunctive", "connective", "hortative", "exclamatory", "present", "negative", "formal", "informal", "polite", "non-polite", "cause/reason", "해체", "(haeche", "“informal”)", "tense"]
 
 # The National Institute of Korean Language's Basic Korean Dictionary
 # (한국어기초사전) fills Wiktionary's gaps: of its 56,555 entries, Wiktionary
@@ -33,6 +33,20 @@ supplements = ["krdict"]
 # word; the entry keeps Wiktionary's headword, forms and pronunciations,
 # credited to both pages.
 supplementSenses = true
+
+[headword]
+# KRDict's words and every line of grammar.tsv have no romanization: 36,000
+# of 75,700 entries. The rules give Wiktionary's own for 98% of those it has.
+romanized = true
+
+[pairs.en]
+# A short example with its English shows a learner how a word is used:
+# Wiktionary has one for 6,050 senses. On a word whose senses are KRDict's,
+# each goes to the sense it fits best (`supplementSenses`).
+examples = true
+# A grammar line's examples stand on their own lines, Korean first, so the
+# reader can match them with the sentence.
+grammarExamples = true
 
 [context.analyzer]
 # Korean writes spaces, but between eojeols: a word with its particles and
@@ -75,6 +89,9 @@ auxiliaries = ["VX"]
 # insult).
 numbers = ["SN"]
 counters = ["counter"]
+# Korean's own numbers, before a counter a space apart: 개 of 두 개 counts
+# things, and is not 개 "dog".
+numberWords = ["한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두", "스무", "몇", "여러", "첫", "반", "서너", "두세", "수십", "백", "천", "만"]
 # A space ends each word with its particles and endings: an eojeol written
 # like an adverb or conjunction is that word (하지만 "but", 하 + 지만 to
 # the analyzer), and a verb with endings is no noun spelled alike (하지 "do
@@ -83,6 +100,9 @@ spacedWords = true
 # A word's entries of the part of speech Kiwi reads it as come first (우리
 # "we" the pronoun, before 우리 "cage"; the particle -는 before the ending).
 ranksByPos = true
+# An ending that closes the sentence: 와 of 집에 와 is 오다 "come", not the
+# adverb 와 "stampedingly".
+finalEndings = ["EF"]
 # A prefix joins the word after it (신|제품).
 prefixes = ["XPN"]
 # A suffix makes a new word (학생|들, 국제|적): one without an entry is shown
@@ -120,6 +140,49 @@ spellings = ["-*"]
 # In a fused morpheme the stem comes first: 걸 is 거 (것) + -ㄹ.
 affix = true
 
+# 네 before a noun is "your", 너 + -의 (네 책), which Kiwi reads as "yes" at
+# the start of a sentence: 17 of 17 in the learner texts are "your". Speech
+# written without a comma has "yes" before thanks and people addressed.
+[[context.analyzer.reread]]
+pos = ["IC"]
+surface = ["네"]
+before = ["NNG", "NNP", "MM"]
+notBefore = ["감사", "물론", "선생", "선생님", "사장", "사장님", "고객", "안녕", "오늘", "지금", "이제"]
+as = { pos = "NP", base = "너" }
+
+# 알다 "know" loses its ㄹ before -는, and Kiwi reads the rest as the letter 아
+# and a particle (그를 아는 사람).
+[[context.analyzer.reread]]
+pos = ["NNG"]
+surface = ["아"]
+before = ["JX"]
+as = { pos = "VV", base = "알다" }
+
+[[context.analyzer.reread]]
+pos = ["JX"]
+surface = ["는"]
+after = ["VV"]
+as = { pos = "ETM", base = "-는" }
+
+# The polite verbs 드시다 "eat" and 계시다 "be" with -세요, which Kiwi reads
+# as 드세다 "tough" and as nouns (맛있게 드세요, 안녕히 계세요).
+[[context.analyzer.reread]]
+pos = ["VA"]
+surface = ["드세요"]
+as = { pos = "VV", base = "드시다" }
+
+[[context.analyzer.reread]]
+pos = ["NNG"]
+surface = ["계", "계세"]
+before = ["VCP", "JX"]
+as = { pos = "VV", base = "계시다" }
+
+[[context.analyzer.reread]]
+pos = ["VCP", "JX"]
+surface = ["세요", "요"]
+after = ["VV"]
+as = { pos = "EF", base = "-세요" }
+
 [context.analyzer.upos]
 # Kiwi's tags (Sejong's) as UD tags, to tell which entries fit its reading
 # of a word. Wiktionary lists 있다 and 없다 as both verb and adjective, and
@@ -148,6 +211,14 @@ JKQ = ["PART"]
 JX = ["PART"]
 JC = ["PART"]
 VCP = ["PART"]
+# Endings, and suffixes: a line spelled like a particle's is another line
+# (-은 of 좋은 "good", not the -은 of 톰은).
+EP = ["X"]
+EF = ["X"]
+EC = ["X"]
+ETN = ["X"]
+ETM = ["X"]
+XSN = ["X"]
 
 # The analyzer's words: a stem with its endings is one word; a particle, and
 # the copula, are words of their own, as a grammar teaches them.
@@ -157,6 +228,12 @@ VCP = ["PART"]
 # 예쁘|어요, 이|에요.
 pos = ["EP", "EF", "EC", "ETN", "ETM"]
 after = ["VV", "VA", "VX", "VCP", "VCN", "XSV", "XSA", "EP"]
+
+[[context.analyzer.join]]
+# An ending written onto an ending that closes a word elsewhere:
+# 봐|야|겠|어요, 된|다|라는.
+pos = ["EP", "EF", "EC", "ETM"]
+after = ["EC", "EF"]
 
 [[context.analyzer.join]]
 # An auxiliary verb written onto the verb before it: 먹어|보다, 해|주세요.

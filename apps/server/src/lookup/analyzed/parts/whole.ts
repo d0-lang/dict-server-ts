@@ -11,7 +11,10 @@ import {
   type Word,
 } from "../words.ts";
 import {
+  becameWord,
+  counterRank,
   LEXICALIZED,
+  notForms,
   posRank,
   INFLECTING,
   SET_PHRASE_SOURCE_POS,
@@ -20,6 +23,44 @@ import { formEndingOf } from "./formEndings.ts";
 
 const setPhrase = (c: Click, row: FormRow): boolean =>
   row.pos === "X" && SET_PHRASE_SOURCE_POS.has(c.infoOf(row.id).sourcePos);
+
+/**
+ * The rows with each entry a grammar-file line replaced given by that line.
+ * The importer takes such an entry off the word itself (`저` "that, that
+ * thing", for the line "I, me, lowering yourself politely") but leaves it on
+ * the forms the line lacks (`저는`, `제게`), which the analyzer reads as the
+ * same word. Only with spaces, and only of the head's base form: `理想` is
+ * a spelling of the replaced noun `이상` "ideal", not of the line's "or more".
+ */
+export const withLines = (
+  c: Click,
+  w: Word,
+  rows: ReadonlyArray<FormRow>,
+): ReadonlyArray<FormRow> => {
+  if (!c.settings.spacedWords) return rows;
+  const bases = new Set(headOf(w, c.settings).bases.map(lookupKey));
+  const given = new Map<number, FormRow>();
+  for (const row of rows) {
+    const lemma = lookupKey(row.lemma);
+    const own = bases.has(lemma) ? c.rows(row.lemma) : [];
+    const lines = own.some(({ id }) => id === row.id)
+      ? []
+      : own.filter(
+          (line) =>
+            line.sourcePos === GRAMMAR_SOURCE_POS &&
+            line.pos === row.pos &&
+            lookupKey(line.lemma) === lemma,
+        );
+    const kept =
+      lines.length > 0
+        ? lines.map((line) => ({ ...line, source: row.source }))
+        : [row];
+    for (const entry of kept) {
+      if (!given.has(entry.id)) given.set(entry.id, entry);
+    }
+  }
+  return [...given.values()];
+};
 
 /** The word's own entries: its form as written, else its head's base forms (`勉強` for `勉強しています`). */
 export const wholeIds = (
@@ -53,8 +94,21 @@ export const wholeIds = (
   );
   // A lone morpheme the dictionary spells otherwise is another word as
   // written (`에서` "Esau", for the particle `-에서`): its base forms first.
+  // Unless the grammar file has a line for the pronoun and its ending in one
+  // (`누군가` "somebody" of `누군가|가`: `누구` + `-이다` + `-ㄴ가`).
+  const ownLine =
+    c.settings.spacedWords &&
+    c.uposOf(head).has("PRON") &&
+    c
+      .rows(written)
+      .some(
+        (row) =>
+          row.pos === "PRON" &&
+          row.sourcePos === GRAMMAR_SOURCE_POS &&
+          lookupKey(row.lemma) === lookupKey(written),
+      );
   const candidates =
-    w.length === 1 && head.respelled === true
+    w.length === 1 && head.respelled === true && !ownLine
       ? [...bases, written]
       : [written, ...derived, ...bases];
   // The dictionary's own words don't inflect: `好|事` is no verb's form.
@@ -90,7 +144,7 @@ export const wholeIds = (
           )
       : [];
   for (const form of candidates) {
-    const rows = c.rows(form);
+    const rows = withLines(c, w, c.rows(form));
     if (rows.length === 0) continue;
     const found =
       form === written
@@ -110,7 +164,9 @@ export const wholeIds = (
       ((c.settings.spacedWords && verbal) || formWord) &&
       form === written &&
       row.source === FormSource.Lemma &&
-      (LEXICALIZED.has(row.pos) ||
+      ((c.settings.spacedWords
+        ? becameWord(c, row)
+        : LEXICALIZED.has(row.pos)) ||
         (c.settings.spacedWords && setPhrase(c, row))) &&
       lookupKey(row.lemma) === lookupKey(written);
     // In a language with spaces, rows of the word as written that fit
@@ -120,10 +176,13 @@ export const wholeIds = (
     // fit, the others go (`이다` "to carry on the head" for the copula
     // `이` + `-다`).
     const fitting = found.filter((row) => headPos.has(row.pos) || own(row));
+    // Nor is a verb made with a suffix, clicked in its dictionary form
+    // (`필요하다`), another word than itself.
     const spelledAlike =
       c.settings.spacedWords &&
       inflected &&
       form === written &&
+      !derived.includes(written) &&
       headPos.size > 0;
     if (spelledAlike && fitting.length === 0) continue;
     // Without spaces, a verb's stem cut short (`あ` of `あんだ`, ある with
@@ -156,7 +215,12 @@ export const wholeIds = (
       (row) =>
         (formWord ? row.pos === "ADJ" : INFLECTING.has(row.pos)) || own(row),
     );
-    const kept = inflected && inflecting.length > 0 ? inflecting : read;
+    const kept =
+      inflected && inflecting.length > 0
+        ? inflecting
+        : w.length === 1
+          ? notForms(c, headPos, read)
+          : read;
     // The base forms' own entries first, the last named first: it is the
     // most specific (UniDic's lemma `要る` against the written `いる`, which
     // is also `居る`). Entries that only name the form follow (`行った`
@@ -192,14 +256,29 @@ export const wholeIds = (
     // Entries of the analyzer's part of speech first (`ranksByPos`: the
     // particle `-는`, before the ending `-는`).
     const fits = (row: FormRow) => posRank(c, headPos, row.pos);
+    const counts = counterRank(c, head);
     const ranked = [...kept].sort(
       (a, b) =>
         misread(a) - misread(b) ||
+        counts(a.id) - counts(b.id) ||
         Number(own(b)) - Number(own(a)) ||
         fits(a) - fits(b) ||
         priority(a) - priority(b),
     );
-    return [...new Set(ranked.map((row) => row.id))];
+    // A particle is none of the endings spelled as it is: `-은` after a noun
+    // is not the `-은` of `좋은`. Only where the grammar file has its line.
+    const line = (row: FormRow) =>
+      headPos.has(row.pos) && c.infoOf(row.id).sourcePos === GRAMMAR_SOURCE_POS;
+    const particle =
+      c.settings.spacedWords && headPos.has("PART") && ranked.some(line);
+    return [
+      ...new Set(
+        (particle
+          ? ranked.filter((row) => !row.lemma.startsWith("-") || line(row))
+          : ranked
+        ).map((row) => row.id),
+      ),
+    ];
   }
   return [];
 };
