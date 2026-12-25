@@ -4,7 +4,7 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
 import type { Morpheme } from "./analyzer/morpheme.ts";
-import { type Answer, type Click, PLAIN } from "./click.ts";
+import { afterWord, type Answer, type Click, PLAIN } from "./click.ts";
 import { followsRule } from "./grammarAfter.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
 import { splitResult } from "./parts/part.ts";
@@ -482,7 +482,7 @@ const findPhrase = (
 const literal = (c: Click, row: FormRow, start: number): boolean =>
   (c.literalPhrases.has(lookupKey(row.lemma)) ||
     (c.startPhrases.has(lookupKey(row.lemma)) &&
-      /[\p{L}\p{N}]\s*$/u.test(c.context.slice(0, start)))) &&
+      afterWord(c.context, start))) &&
   c.infoOf(row.id).sourcePos !== GRAMMAR_SOURCE_POS;
 
 /** A phrase `findPhrase` found: its entries, and the text they cover from `start`. */

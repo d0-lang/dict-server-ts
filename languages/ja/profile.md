@@ -21,7 +21,19 @@ The browser's splitter cuts inflected words short (`食べました` → 食|べ
 - **は and も in phrases:** a phrase written with が or を is found with は or も in its place (`手はある` → `手がある`, `phraseParticles`), not a particle at its end.
 - **A stem cut short** (`あ` of `あんだ`, ある) is its verb, not a word spelled alike (`あ` "ah").
 - **Ranking:** a kana word whose entries lack the analyzer's part of speech gets the analyzer's kanji lemma first (`もの` → `物`).
+- **The analyzer's part of speech first** (`ranksByPos`), except between noun, adverb and な-adjective (`ranksAlike`): UniDic tags `時々` a noun that may be an adverb, and there the dictionary's order is better. `から`, `が` and `と` after a clause are conjunctions, after a noun particles, each with a line of its own.
+- **The analyzer's reading first** (`彼` かれ, not か), but by the reading people use where UniDic's is formal (`usualReadings`: `私` わたし, not わたくし). The list is read by hand from the 700 commonest words. A grammar-file line counts for every reading.
 - **Written in kanji:** a piece is the word as written (`採っ` → `採る`), not UniDic's lemma for every spelling read alike (`取る`).
+
+## What a click opens on
+
+A beginner reads the first line, so it has to be what the word means in this sentence.
+
+- **An ending opens on the ending** (`た`, `たい`, `ない`, `いる` of `座っている`), not on the verb again: the verb is what its own piece opens on. This costs in the Tatoeba score, which counts an ending's click for the verb.
+- **A phrase opens only where it is one.** One that only says its words never does in a sentence (`literalPhrases`: `時に`), one that is a phrase only at the start of a clause does there (`startPhrases`: `なんだ`, `だから`). A phrase in kanji written in kana must be made of the same morphemes (`かと` is no `過渡`).
+- **Senses in the order of use:** JMdict's order decides between a word's entries too (`今` "now" before "another"), and `firstSenses.tsv` names 29 more.
+- **である after で + a noun** (`東京であった`, `友達であった`) is cut alike for "happened in" and "was", so the line gives both.
+- **Tried and dropped:** opening する on "to do" in する-verbs (`勉強する`), and taking every negative adjective for a word of its own (`つまらない` is one, `ならない` isn't "illegal").
 
 Join rules, rereads and constructions are explained in `language.toml`.
 

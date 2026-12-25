@@ -147,7 +147,7 @@ export const singleWord = (c: Click): Answer => {
       .find((ids) => ids.length > 0) ?? [];
   const ranked =
     byLemma.length > 0
-      ? c.byReading(byLemma, [word], (id) =>
+      ? c.byReading(byLemma, [isKana(word) ? word : found[0]!.reading], (id) =>
           upos.has(c.infoOf(id).pos) ? 1 : 0,
         )
       : wholeIds(c, found, text);
@@ -226,7 +226,12 @@ const readAsAnalyzed = (
   if (!ids.some((id) => readings(id).includes(wanted))) return ids;
   return ids.filter(
     (id) =>
-      readings(id).length === 0 || readings(id).includes(wanted) || derived(id),
+      readings(id).length === 0 ||
+      readings(id).includes(wanted) ||
+      // A grammar-file line is for the word as written, however it is read
+      // (`米` "rice", which UniDic reads べい before を).
+      c.infoOf(id).sourcePos === GRAMMAR_SOURCE_POS ||
+      derived(id),
   );
 };
 

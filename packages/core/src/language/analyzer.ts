@@ -78,6 +78,13 @@ export const Analyzer = doc(
         "Which detail field holds the reading of a morpheme's lemma (UniDic: 6, `ニン` for `人` after a number). Entries with that reading rank first among those the morpheme finds (`人` as にん, not ひと). Katakana and hiragana compare alike.",
       ),
     ),
+    usualReadings: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        "Headwords the analyzer reads formally, with the reading people use, in hiragana (UniDic reads `私` わたくし: `わたし`): the popover opens on the entry with that reading.",
+      ),
+      {},
+    ),
     numbers: orDefault(
       doc(
         strings,

@@ -1436,7 +1436,7 @@
           "items": {
             "type": "string"
           },
-          "description": "With `context.analyzer`: headwords of several words that mean something else after other words of the clause: Japanese `なんだ` \"what!\" (`そうなんだ` \"I see\"), `ところで` \"by the way\" (`今のところで`). In a sentence they show only where a clause starts."
+          "description": "With `context.analyzer`: headwords of several words that mean something else after other words of the clause: Japanese `なんだ` \"what!\" (`そうなんだ` \"I see\"), `ところで` \"by the way\" (`今のところで`). In a sentence they show only where a clause starts. One the grammar file has as a conjunction and as a particle (`でも` \"but\", \"even\") opens on the conjunction there and on the particle elsewhere (`子供でも`)."
         },
         "interjectionsInside": {
           "type": "boolean",
@@ -1787,6 +1787,13 @@
               "minimum": -9007199254740991,
               "maximum": 9007199254740991,
               "description": "Which detail field holds the reading of a morpheme's lemma (UniDic: 6, `ニン` for `人` after a number). Entries with that reading rank first among those the morpheme finds (`人` as にん, not ひと). Katakana and hiragana compare alike."
+            },
+            "usualReadings": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Headwords the analyzer reads formally, with the reading people use, in hiragana (UniDic reads `私` わたくし: `わたし`): the popover opens on the entry with that reading."
             },
             "numbers": {
               "type": "array",

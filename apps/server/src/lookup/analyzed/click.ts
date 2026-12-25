@@ -308,3 +308,7 @@ export const clickOf = (
         : wordsOf(analyze(row.lemma), settings).length > 1,
   };
 };
+
+/** Whether the place `start` in `context` comes after other words of its clause. */
+export const afterWord = (context: string, start: number): boolean =>
+  /[\p{L}\p{N}]\s*$/u.test(context.slice(0, start));

@@ -176,3 +176,86 @@ describe("phrases that only look like the words", () => {
     assert.strictEqual(open("ふり", "寝たふりをした。"), "振りをする VERB");
   });
 });
+
+describe("a conjunction that is also a particle", () => {
+  const db = dictionary([
+    ["でも", "PART", [], ["even"], "grammar"],
+    ["でも", "CCONJ", [], ["but"], "grammar"],
+    ["では", "CCONJ", [], ["well then"], "grammar"],
+    ["では", "PART", [], ["in"], "grammar"],
+    ["で", "PART", [], ["at"], "grammar"],
+    ["は", "PART", [], ["as for"], "grammar"],
+    ["も", "PART", [], ["also"], "grammar"],
+    ["日本", "PROPN", [], ["Japan"], "name"],
+    ["子供", "NOUN", [], ["child"]],
+  ]);
+  const open = opens(db);
+
+  it("opens on the conjunction where a clause starts", () => {
+    assert.strictEqual(open("でも", "でも高い。"), "でも CCONJ");
+    assert.strictEqual(
+      open("では", "はい。では、始めましょう。"),
+      "では CCONJ",
+    );
+  });
+
+  it("opens on the particle after another word", () => {
+    assert.strictEqual(open("でも", "子供でも知っている。"), "でも PART");
+    assert.strictEqual(open("では", "日本では人気だ。"), "では PART");
+  });
+});
+
+describe("a word UniDic reads formally", () => {
+  const db = dictionary([
+    ["私", "NOUN", [], ["personal"], "noun", undefined, "わたくし"],
+    ["私", "PRON", [], ["I (formal)"], "pron", undefined, "わたくし"],
+    ["私", "PRON", [], ["I"], "pron", undefined, "わたし"],
+    ["一昨日", "NOUN", [], ["(formal)"], "noun", undefined, "いっさくじつ"],
+    ["一昨日", "NOUN", [], ["the day before"], "noun", undefined, "おととい"],
+    ["日日", "NOUN", ["日にち"], ["daily"], "noun", undefined, "ひび"],
+    ["日日", "NOUN", ["日にち"], ["date"], "noun", undefined, "ひにち"],
+    ["米", "X", [], ["USA"], "affix", undefined, "べい"],
+    ["米", "NOUN", [], ["rice"], "grammar", undefined, "こめ"],
+  ]);
+  const first = (word: string, context: string) =>
+    lookupWord(db, languageOf("ja_en"), word, context, 1).entries[0]?.senses[0]
+      ?.glosses[0];
+
+  it("opens on the reading people use (usualReadings)", () => {
+    assert.strictEqual(first("私", "私は学生だ。"), "I");
+    assert.strictEqual(first("一昨日", "一昨日会った。"), "the day before");
+  });
+
+  it("opens on the reading the analyzer gives a word half in kana (日にち)", () => {
+    assert.strictEqual(first("日にち", "日にちを決めた。"), "date");
+  });
+
+  it("keeps a grammar line however the word is read (米)", () => {
+    assert.strictEqual(first("米", "米を食べる。"), "rice");
+  });
+});
+
+describe("a word that is two parts of speech to the analyzer", () => {
+  const db = dictionary([
+    ["が", "PART", [], ["who does it"], "grammar"],
+    ["が", "SCONJ", [], ["but"], "grammar"],
+    ["から", "PART", [], ["from"], "grammar"],
+    ["から", "SCONJ", [], ["because"], "grammar"],
+    ["高い", "ADJ", [], ["expensive"]],
+    ["駅", "NOUN", [], ["station"]],
+    ["時々", "ADV", [], ["sometimes"], "adv"],
+    ["時々", "NOUN", [], ["the seasons"], "noun"],
+  ]);
+  const open = opens(db);
+
+  it("opens a particle after a clause on its use as a conjunction", () => {
+    assert.strictEqual(open("が", "高いが、買う。"), "が SCONJ");
+    assert.strictEqual(open("が", "駅が高い。"), "が PART");
+    assert.strictEqual(open("から", "高いから、買わない。"), "から SCONJ");
+    assert.strictEqual(open("から", "駅から歩く。"), "から PART");
+  });
+
+  it("keeps the dictionary's order of a noun that may be an adverb (ranksAlike)", () => {
+    assert.strictEqual(open("時々", "時々行く。"), "時々 ADV");
+  });
+});

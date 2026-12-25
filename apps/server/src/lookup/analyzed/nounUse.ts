@@ -1,8 +1,9 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import type { UdPos } from "@dict/core/schema";
-import type { LookupEntry, LookupResult } from "../common/entries.ts";
+import type { LookupResult } from "../common/entries.ts";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import type { Click } from "./click.ts";
+import { segmentsOf, swapped } from "./entryOrder.ts";
 import { hasPos, type Settings } from "./words.ts";
 
 /**
@@ -50,50 +51,17 @@ const putFirst = (
     const group = marks(morphemes[i + 1], m) ? used : others;
     for (const base of m.bases) group.add(lookupKey(base));
   });
-  // The segments each entry is in: entries trade places only within them.
-  const inSegments = (i: number) =>
-    (result.segments ?? [])
-      .flatMap((s, n) => ((s.entries ?? []).includes(i) ? [n] : []))
-      .join();
+  const inSegments = segmentsOf(result);
   let entries = result.entries;
   for (const key of used) {
     if (!others.has(key))
-      entries = swapped(entries, key, inSegments, first, second);
+      entries = swapped(
+        entries,
+        key,
+        inSegments,
+        ({ pos }) => pos === first,
+        ({ pos }) => pos === second,
+      );
   }
   return entries === result.entries ? result : { ...result, entries };
-};
-
-/**
- * `entries` with those of lemma `key` of part of speech `first` before those
- * of `second`, in the places those held, when one of `second` comes first
- * and all are in the same segments. An entry of a longer run (`match`) is
- * another word and stays.
- */
-const swapped = (
-  entries: ReadonlyArray<LookupEntry>,
-  key: string,
-  inSegments: (i: number) => string,
-  first: UdPos,
-  second: UdPos,
-): ReadonlyArray<LookupEntry> => {
-  const slots = entries.flatMap((entry, i) =>
-    lookupKey(entry.lemma) === key &&
-    entry.match === undefined &&
-    (entry.pos === first || entry.pos === second)
-      ? [i]
-      : [],
-  );
-  const top = slots[0];
-  if (top === undefined || entries[top]!.pos !== second) return entries;
-  if (!slots.some((i) => entries[i]!.pos === first)) return entries;
-  if (slots.some((i) => inSegments(i) !== inSegments(top))) return entries;
-  const moved = [
-    ...slots.filter((i) => entries[i]!.pos === first),
-    ...slots.filter((i) => entries[i]!.pos === second),
-  ].map((i) => entries[i]!);
-  const out = [...entries];
-  slots.forEach((slot, n) => {
-    out[slot] = moved[n]!;
-  });
-  return out;
 };

@@ -58,7 +58,7 @@ literalPhrases = ["もの", "事による", "事とする", "位する", "今日
 # Phrases that say so only where a clause starts: なんだ "what!" (そうなんだ
 # "I see"), ところで "by the way" (今のところで), いいか "listen!" (行っても
 # いいかな).
-startPhrases = ["だから", "なんだ", "何だ", "ところで", "いいか", "いいから", "といって"]
+startPhrases = ["だから", "なんだ", "何だ", "ところで", "いいか", "いいから", "といって", "でも", "では"]
 
 [context.analyzer]
 # Japanese writes no spaces, and Intl.Segmenter (Chromium's and Bun's ICU)
@@ -140,6 +140,25 @@ phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spell
 # morpheme with the conjugation form 仮定形-融合: 行きゃ (行けば), できゃ
 # (ていけば), どきゃ (ておけば). Its entries are labelled, as the て form's.
 formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
+
+# Words UniDic gives a formal or written reading, or cuts so that no reading
+# tells its entries apart (一昨|日), by the one people use.
+[context.analyzer.usualReadings]
+"私" = "わたし"
+"日本" = "にほん"
+"明日" = "あした"
+"明後日" = "あさって"
+"一昨日" = "おととい"
+"一昨年" = "おととし"
+"二十歳" = "はたち"
+"連中" = "れんちゅう"
+"土器" = "どき"
+"鶏肉" = "とりにく"
+"値" = "ね"
+"抱く" = "だく"
+"心から" = "こころから"
+"何と" = "なんと"
+"音楽会" = "おんがくかい"
 
 # A number and the counter after it that the dictionary has no word for
 # (3匹, 2026年, 1センチ) are read by rule: the number by its numerals, the
