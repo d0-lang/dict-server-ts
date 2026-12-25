@@ -255,8 +255,8 @@ describe("importWiktextract", () => {
       );
       // `lubić` and `lubić się` alike.
       assert.deepStrictEqual(lubiła, [
-        "=3rd person, =past",
-        "=3rd person, =past",
+        "=3rd person f, =past",
+        "=3rd person f, =past",
       ]);
       assert.deepStrictEqual(lubię, ["=1st person", "=1st person"]);
     }),

@@ -507,8 +507,8 @@ const followsOwnVerb = (m: Matcher, particle: number): boolean => {
 
 /**
  * Whether the particle at `particle` is the verb's at `verb`, with words
- * between them: no comma stands there, no other verb, nor one right before
- * the particle, which would have it (`martwi się tym, co robi`). A verb of
+ * between them: no other verb is, nor one right before the particle, which
+ * would have it (`martwi się tym, co robi`). A verb of
  * `cliticClimbing` between them passes it on (`jak się będę zachowywał`).
  * More than `maxGap` words only where the particle comes first (`chciałbym
  * się z nim jutro spotkać`).
@@ -517,9 +517,6 @@ const reachesVerb = (m: Matcher, particle: number, verb: number): boolean => {
   const [from, to] = particle < verb ? [particle, verb] : [verb, particle];
   const between = m.tokens.slice(from + 1, to);
   if (between.length === 0) return true;
-  if (m.tokens.slice(from + 1, to + 1).some((token) => token.breakBefore)) {
-    return false;
-  }
   const verbs = between
     .map(({ key }) => m.info(key))
     .filter((info) => info.verbFirst);

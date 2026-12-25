@@ -155,7 +155,7 @@ export const polish = dictionary([
   ["boja", "NOUN", ["boję"], ["buoy"]],
   ["spotkać", "VERB", ["spotkam"], ["to meet"]],
   ["spotkać się", "VERB", ["spotkać", "spotkam"], ["to meet up"]],
-  ["miąć się", "VERB", ["mnie"], ["to crumple"]],
+  ["miąć się", "VERB", ["miąć", "mnie"], ["to crumple"]],
   ["chcieć", "VERB", ["chcę", "chciałbym"]],
   ["będę", "AUX", [], ["I will be"]],
   ["z", "ADP"],

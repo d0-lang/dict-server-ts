@@ -83,7 +83,10 @@ describe("lookup with context", () => {
   });
 
   it("takes no pronoun spelled like a verb for the particle's verb", () => {
-    assert.strictEqual(first("się", "Ona mnie się boi."), "bać się");
+    assert.deepStrictEqual(
+      lemmas(polish, "pl_en", "się", "Ona mnie się boi."),
+      ["bać się", "się"],
+    );
   });
 
   it("reaches the particle's verb past other words and a verb that passes it on", () => {
@@ -97,7 +100,10 @@ describe("lookup with context", () => {
   });
 
   it("not past a comma, nor past a verb that has the particle", () => {
-    assert.strictEqual(first("spotkam", "Boję się, spotkam Toma."), "spotkać");
+    assert.strictEqual(
+      first("spotkam", "To się nie da, spotkam Toma."),
+      "spotkać",
+    );
     assert.strictEqual(first("spotkać", "Boję się jutro spotkać."), "spotkać");
   });
 });

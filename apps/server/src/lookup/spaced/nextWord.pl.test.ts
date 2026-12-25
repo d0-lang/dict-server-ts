@@ -11,6 +11,7 @@ describe("words spelled alike, by where they stand", () => {
   it("reads czy as a question, whether, or or", () => {
     assert.strictEqual(first("czy", "Czy ma dom?"), "asks");
     assert.strictEqual(first("czy", "Tom nie wie, czy ma dom."), "whether");
+    assert.strictEqual(first("czy", "To dobrze, czy ma dom."), "whether");
     assert.strictEqual(first("czy", "To dom czy stół?"), "or");
   });
 
