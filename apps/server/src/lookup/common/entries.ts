@@ -69,7 +69,7 @@ export type Audio = {
   readonly source?: string;
 };
 
-type LookupSense = LookupEntry["senses"][number];
+export type LookupSense = LookupEntry["senses"][number];
 
 /** "synonym of x" with nothing else to read: no meaning in brackets, no parent. */
 const isBareSynonym = (sense: LookupSense): boolean =>
@@ -855,6 +855,7 @@ type SenseRow = {
   readonly glosses: string;
   readonly see: string | null;
   readonly examples: string | null;
+  readonly takes: string | null;
 };
 type PronRow = {
   readonly entryId: number;
@@ -891,8 +892,20 @@ const entryIds = new WeakMap<LookupEntry, number>();
 export const entryIdOf = (entry: LookupEntry): number | undefined =>
   entryIds.get(entry);
 
+const senseTakes = new WeakMap<LookupSense, ReadonlyArray<string>>();
+
+/**
+ * The prepositions after the word that say a sense `loadEntries` gave is
+ * meant (`senses.takes`: `za+acc`). Kept off the sense, as `entryIdOf` is.
+ */
+export const takenBy = (sense: LookupSense): ReadonlyArray<string> =>
+  senseTakes.get(sense) ?? [];
+
 /** `copy`, an altered copy of `entry`, read from the same row. */
-const sameEntry = (entry: LookupEntry, copy: LookupEntry): LookupEntry => {
+export const sameEntry = (
+  entry: LookupEntry,
+  copy: LookupEntry,
+): LookupEntry => {
   const id = entryIds.get(entry);
   if (id !== undefined) entryIds.set(copy, id);
   return copy;
@@ -914,7 +927,7 @@ export const loadEntries = (
   const senseRows = byEntry(
     db.$client
       .query<SenseRow, [string]>(
-        `SELECT entry_id AS entryId, glosses, see, examples FROM senses
+        `SELECT entry_id AS entryId, glosses, see, examples, takes FROM senses
          WHERE entry_id IN (SELECT value FROM json_each(?1)) ORDER BY entry_id, idx`,
       )
       .all(list),
@@ -972,13 +985,17 @@ export const loadEntries = (
           s.examples === null
             ? []
             : (JSON.parse(s.examples) as ReadonlyArray<SenseExample>);
-        return {
+        const sense: LookupSense = {
           glosses: JSON.parse(s.glosses) as ReadonlyArray<string>,
           ...(s.see !== null
             ? { see: JSON.parse(s.see) as ReadonlyArray<string> }
             : {}),
           ...(examples.length > 0 ? { examples } : {}),
         };
+        if (s.takes !== null) {
+          senseTakes.set(sense, JSON.parse(s.takes) as ReadonlyArray<string>);
+        }
+        return sense;
       }),
     };
     entryIds.set(entry, id);

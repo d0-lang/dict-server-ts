@@ -254,7 +254,7 @@ export const polish = dictionary([
  * The person pronouns in the cases the cards' slots take, as grammar.tsv has
  * them (the short forms first).
  */
-const pronouns: ReadonlyArray<Word> = [
+export const pronouns: ReadonlyArray<Word> = [
   line("mi", "PRON", "ja:dat"),
   line("mnie", "PRON", "ja:gen, ja:acc, ja:dat, ja:loc"),
   line("cię", "PRON", "ty:gen, ty:acc"),

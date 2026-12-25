@@ -72,7 +72,7 @@ export const prepositionBefore = (
 };
 
 /** The cases the word at `i` takes as a preposition (`у`: `gen`). */
-const takes = (
+export const takes = (
   db: DictionaryDb,
   numbers: ReadonlySet<string>,
   tokens: ReadonlyArray<Token>,
@@ -218,7 +218,7 @@ const MAX_AFTER = MAX_BETWEEN + 2;
  * where the words say none (`в Бостоне`, a name the dictionary lacks).
  * `wanted` are the cases the preposition takes.
  */
-const casesAfter = (
+export const casesAfter = (
   db: DictionaryDb,
   language: Language,
   numbers: ReadonlySet<string>,

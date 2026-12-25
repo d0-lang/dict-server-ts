@@ -14,6 +14,7 @@ Corpus: `../corpus/pl`. Written texts are mostly Wikipedia; news and blogs would
 - **Who does it:** Polish leaves the pronoun out, so a verb's form says it (`robię`: `1st person`), with the gender in the past (`była`: `3rd person f, past`). wiktextract loses the first and second person of the tables, so the ending gives them back (`formGrammar.endingTags`).
 - **The infinitive, participles, `robiąc` and nouns made from verbs** (`nie do wytrzymania`) are labelled too: a bare "to do" would read as "they do".
 - **First senses** (`firstSenses.tsv`): from the 4,000 commonest words with several senses. A model proposed them, each line was read.
+- **A preposition says which sense** (`firstSenses.tsv`, fourth column): `wyszła za kolegę` opens on "to get married", Wiktionary's 23rd sense of `wyjść`, `gra na gitarze` on the instrument. Wiktionary notes about 1,250 such senses; the lines are those of the 770 on common words where the preposition decides nearly every time. All of them as a rule made more worse than better.
 - **A preposition has a line per case**, and opens on the case of the noun after it (`na stole` "on", `na stół` "onto").
 - **`się` goes with its verb:** `chciałbym się z nim jutro spotkać` opens on `spotkać się`, past a verb that passes it on (`cliticClimbing`), not past a comma or a verb that has it. `bać`, which the dictionary has only as `bać się`, is found too.
 - **One spelling, two words,** told apart by where it stands (`nextWord`): `czy`, `może` (maybe where no infinitive follows), `je` (eats where the clause has no other verb), `ich`, `tak`, `droga`, `który`.
@@ -59,4 +60,5 @@ Corpus: `../corpus/pl`. Written texts are mostly Wikipedia; news and blogs would
 - **Common grammar words miss the 97.5% gate** (95.2%, was 94.5% on the same items): fillers (`ale no`, `nie wiem`), and words with a use no line has.
 - `będę` + past form (`będę mówił`) is labelled `past`, though it is the future.
 - The declined noun of a verb opens on the verb's first sense (`nawyk palenia` "to burn", not "smoking").
+- `wyszedł za drzwi` "walked out the door" opens on "to get married": the case is the same.
 - `my z Tomem` "Tom and I" and names spelled like a word (`Tom`, "volume") aren't recognised.

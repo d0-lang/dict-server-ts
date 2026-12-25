@@ -182,6 +182,8 @@ type Found = {
   /** The pieces of its words, and those with its verb. */
   readonly words: ReadonlyArray<number>;
   readonly covered: ReadonlyArray<number>;
+  /** The pieces of all its parts, those around it too (`(grać*) na [gitarze]`). */
+  readonly all: ReadonlyArray<number>;
   /** What its own verb says of who does it (`voy a`: `=1st person`); or empty. */
   readonly grammar: string;
   /** How many parts it has, and how far apart the outer ones are. */
@@ -197,6 +199,42 @@ const isBetter = (a: Found, b: Found): boolean =>
       ? a.parts > b.parts
       : a.length < b.length;
 
+/** The constructions the clicked word is in, and the pieces they are found among. */
+type OfWord = {
+  readonly pieces: ReadonlyArray<TaggedPiece>;
+  readonly best?: Found | undefined;
+  /** The best of those the clicked word was not clicked for. */
+  readonly beside?: Found | undefined;
+};
+
+/** The words of the sentence the pieces `at` are in. */
+const tokensOf = (
+  s: Sentence,
+  pieces: ReadonlyArray<TaggedPiece>,
+  at: ReadonlyArray<number>,
+): ReadonlySet<number> =>
+  new Set(
+    at
+      .map((i) =>
+        s.tokens.findIndex(
+          ({ start, end }) =>
+            pieces[i]!.start >= start && pieces[i]!.start < end,
+        ),
+      )
+      .filter((i) => i >= 0),
+  );
+
+/**
+ * The words of the clicked word's construction, those around it too (`na` of
+ * `gra na gitarze`: the verb as well); undefined when it is in none.
+ */
+export const constructionAround = (
+  s: Sentence,
+): ReadonlySet<number> | undefined => {
+  const { pieces, best } = constructionsOf(s);
+  return best && tokensOf(s, pieces, best.all);
+};
+
 /**
  * The card of the clicked word's construction; the best one when it is in
  * several (`ne … plus que`, not `ne … plus`). The verb a construction takes
@@ -206,10 +244,32 @@ const isBetter = (a: Found, b: Found): boolean =>
  * n'ai jamais vu`).
  */
 export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
+  const { pieces, best, beside } = constructionsOf(s);
+  const hitsOf = (
+    found: Found | undefined,
+    after: boolean,
+  ): ReadonlyArray<ContextHit> =>
+    found === undefined
+      ? []
+      : cardEntryIds(s.db, found.key).map((id) => ({
+          id,
+          tokens: [...tokensOf(s, pieces, found.covered)],
+          spans: found.covered.map((i): readonly [number, number] => [
+            pieces[i]!.start,
+            pieces[i]!.start + pieces[i]!.length,
+          ]),
+          construction: tokensOf(s, pieces, found.words),
+          ...(found.grammar === "" ? {} : { grammar: found.grammar }),
+          ...(after ? { after } : {}),
+        }));
+  return [...hitsOf(best, false), ...hitsOf(beside, true)];
+};
+
+const constructionsOf = (s: Sentence): OfWord => {
   // A word the grammar file has as the construction itself (`c'è`) says it already.
   const own = lookupKey(patternKey({ headword: s.word }));
   const patterns = patternsOf(s.language.code);
-  if (patterns.all.length === 0) return [];
+  if (patterns.all.length === 0) return { pieces: [] };
   const pieces = taggedPieces(s) ?? dictionaryPieces(s);
   const clickedTokens = s.clicked.map((i) => s.tokens[i]!);
   const clicked = new Set(
@@ -225,7 +285,6 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
   const keys = new Set(pieces.map((piece) => piece.key));
   const verbs = verbsOf(s, pieces);
   let best: Found | undefined;
-  /** The best of those the clicked word was not clicked for. */
   let beside: Found | undefined;
   for (const { key, parts } of possible(patterns, keys)) {
     if (key === own) continue;
@@ -242,6 +301,7 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
         key,
         words,
         covered,
+        all: at,
         grammar:
           verb < 0
             ? ""
@@ -261,33 +321,5 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
       }
     }
   }
-  const tokensOf = (at: ReadonlyArray<number>) =>
-    new Set(
-      at
-        .map((i) =>
-          s.tokens.findIndex(
-            ({ start, end }) =>
-              pieces[i]!.start >= start && pieces[i]!.start < end,
-          ),
-        )
-        .filter((i) => i >= 0),
-    );
-  const hitsOf = (
-    found: Found | undefined,
-    after: boolean,
-  ): ReadonlyArray<ContextHit> =>
-    found === undefined
-      ? []
-      : cardEntryIds(s.db, found.key).map((id) => ({
-          id,
-          tokens: [...tokensOf(found.covered)],
-          spans: found.covered.map((i): readonly [number, number] => [
-            pieces[i]!.start,
-            pieces[i]!.start + pieces[i]!.length,
-          ]),
-          construction: tokensOf(found.words),
-          ...(found.grammar === "" ? {} : { grammar: found.grammar }),
-          ...(after ? { after } : {}),
-        }));
-  return [...hitsOf(best, false), ...hitsOf(beside, true)];
+  return { pieces, best, beside };
 };

@@ -515,7 +515,7 @@ glosses = ["until, by, a time: until five (do piątej)"]
 
 [[pattern]]
 headword = "po + language"
-pattern = ["po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]"]
+pattern = ["po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]", "(mówić*|rozmawiać*|pogadać*|gadać*|pisać*|napisać*|czytać*|śpiewać*|powiedzieć*) … po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]"]
 glosses = ["in, a language: in Polish (po polsku), do you speak English? (mówisz po angielsku?)"]
 
 [[pattern]]
@@ -651,3 +651,8 @@ glosses = ["as, what one takes someone or something for: I consider him a friend
 headword = "myśleć nad"
 pattern = ["(zastanawiać*|myśleć*|pomyśleć*) … nad"]
 glosses = ["about, what one thinks over: think about an answer (zastanawiać się nad odpowiedzią)"]
+
+[[pattern]]
+headword = "wyjść za"
+pattern = ["(wyjść*|wychodzić*) … za [mnie|ciebie|niego|nią|kogo|kogoś|nikogo|siebie|PROPN|kolegę|mężczyznę|faceta|chłopaka|człowieka|przyjaciela|sąsiada|lekarza|aktora|żołnierza|policjanta|nauczyciela|księcia|króla|milionera|bogacza|kuzyna|brata|syna|cudzoziemca|obcokrajowca|Polaka|Anglika|Amerykanina|Niemca|Francuza]", "(wyjść*|wychodzić*) … za [ADJ|DET] [mnie|ciebie|niego|nią|kogo|kogoś|nikogo|siebie|PROPN|kolegę|mężczyznę|faceta|chłopaka|człowieka|przyjaciela|sąsiada|lekarza|aktora|żołnierza|policjanta|nauczyciela|księcia|króla|milionera|bogacza|kuzyna|brata|syna|cudzoziemca|obcokrajowca|Polaka|Anglika|Amerykanina|Niemca|Francuza]"]
+glosses = ["whom a woman marries: she married a colleague (wyszła za kolegę)"]

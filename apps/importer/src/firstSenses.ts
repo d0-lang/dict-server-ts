@@ -15,6 +15,15 @@ import { UD_POS, type UdPos } from "@dict/core/schema";
  *
  *     fête	NOUN	party, celebration
  *
+ * A fourth column names the prepositions that say it is meant, each with
+ * the case after it where that decides, split by `|`:
+ *
+ *     wyjść	VERB	to get married	za+acc
+ *
+ * Such a line moves nothing in the file: a lookup puts the sense first where
+ * the sentence has one of them after the word (`wyszła za kolegę`). A word
+ * may have one line without prepositions, and one for each it takes.
+ *
  * A sense written whole goes before one that only starts so (`toilet`, not
  * `toilet bowl`). `#` starts a comment line. The other senses keep their order after it. A
  * line whose sense the dump no longer has is counted (`firstSensesUnmatched`)
@@ -25,7 +34,12 @@ export type FirstSense = {
   readonly pos: UdPos;
   /** How the sense's glosses start, joined with `; `. */
   readonly gloss: string;
+  /** The prepositions that say it is meant (`za+acc`); without them it always comes first. */
+  readonly takes?: ReadonlyArray<string>;
 };
+
+/** A preposition, and the case after it where that decides. */
+const PREPOSITION = /^[\p{L}\p{M}]+(?:\+[a-z]+)?$/u;
 
 const POS: ReadonlySet<string> = new Set(UD_POS);
 
@@ -39,10 +53,20 @@ export const parseFirstSenses = (
     if (line.trim() === "" || line.trimStart().startsWith("#")) return [];
     const where = `${file}:${i + 1}`;
     const columns = line.split("\t");
-    if (columns.length !== 3) {
-      throw new Error(`${where}: expected 3 tab-separated columns`);
+    if (columns.length !== 3 && columns.length !== 4) {
+      throw new Error(`${where}: expected 3 or 4 tab-separated columns`);
     }
-    const [word, pos, sense] = columns as [string, string, string];
+    const [word, pos, sense, prepositions] = columns as [
+      string,
+      string,
+      string,
+      string?,
+    ];
+    const takes = prepositions?.split("|").map((one) => one.trim());
+    const wrong = takes?.find((one) => !PREPOSITION.test(one));
+    if (wrong !== undefined) {
+      throw new Error(`${where}: not a preposition: "${wrong}"`);
+    }
     const lemma = cleanWord(word);
     const gloss = sense.trim();
     if (lemma === "" || gloss === "") {
@@ -50,12 +74,23 @@ export const parseFirstSenses = (
     }
     if (!POS.has(pos))
       throw new Error(`${where}: unknown part of speech ${pos}`);
-    const key = `${lemma}\u0000${pos}`;
-    if (seen.has(key)) {
-      throw new Error(`${where}: ${lemma} ${pos} is listed twice`);
+    for (const taken of takes ?? [""]) {
+      const key = `${lemma}\u0000${pos}\u0000${taken}`;
+      if (seen.has(key)) {
+        throw new Error(
+          `${where}: ${[lemma, pos, taken].join(" ").trim()} is listed twice`,
+        );
+      }
+      seen.add(key);
     }
-    seen.add(key);
-    return [{ lemma, pos: pos as UdPos, gloss }];
+    return [
+      {
+        lemma,
+        pos: pos as UdPos,
+        gloss,
+        ...(takes === undefined ? {} : { takes }),
+      },
+    ];
   });
 };
 
