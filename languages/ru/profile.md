@@ -58,7 +58,8 @@ Checked with a reader that can't know Russian: every word ciphered, only the pop
 ## Compounds
 
 - **On** (user decision): formal text makes up new compounds. Modifiers are combining forms, stems plus `о`/`е`, or spelled-out numbers.
-- **Never split:** capitalised words, 3 or more parts, word-forming prefixes, words that end like a verb.
+- **Suffixes before compounds** (`compounds.suffixes`): `нудноватой` is `нудный` + `-оватый`, not `вата` "cotton wool", which was the commonest wrong head. Also `-енький`, `-ейший` and `-ость` (`светлость` is "lightness": the title comes from it, and it is the colour term; user decision). Only after a known adjective: a noun with the stem is mostly another word (`рановато` isn't `рана`), so `вороватый` finds nothing.
+- **Never split as compounds:** capitalised words, 3 or more parts, word-forming prefixes, words that end like a verb.
 - **Rejected:** the linker `и` (misread `дож|и|мать`) and prefix splitting (user).
 
 ## Phrase types
