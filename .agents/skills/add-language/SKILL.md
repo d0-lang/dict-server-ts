@@ -269,6 +269,10 @@ There are no absolute targets yet. Record per-type recall, false positives and s
 
 Common words English Wiktionary lacks get grammar-file lines; name the other gaps under the profile's known limits. Never file anything with Wiktionary or wiktextract based on models alone.
 
+## After the tiers: beginners
+
+The judge knows the language, so a language can pass every gate and still open its commonest words on a rare meaning. The `improve-for-learners` skill (`../improve-for-learners/SKILL.md`) works on what a beginner sees first.
+
 ## Calibration and support tiers
 
 Benchmarks built by models are only as good as the models' knowledge of the language. So:
