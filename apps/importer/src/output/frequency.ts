@@ -65,9 +65,12 @@ export const addFrequencies = (
   // period, nor a form another entry shows).
   const byForm = new Map<string, Array<number>>();
   const byEntry = new Map<number, Array<string>>();
+  // Those the entry's own table lists, not an entry elsewhere ("obsolete
+  // spelling of thing").
+  const listed = new Map<number, Set<string>>();
   for (const row of sqlite
-    .query<{ form: string; id: number }, []>(
-      `SELECT form, entry_id AS id FROM forms
+    .query<{ form: string; id: number; source: FormSource }, []>(
+      `SELECT form, entry_id AS id, source FROM forms
        WHERE source NOT IN (${FormSource.Abbreviation}, ${FormSource.Spelled})`,
     )
     .all()) {
@@ -78,6 +81,10 @@ export const addFrequencies = (
     let forms = byEntry.get(row.id);
     if (forms === undefined) byEntry.set(row.id, (forms = []));
     forms.push(row.form);
+    if (row.source !== FormSource.Inflection) continue;
+    let table = listed.get(row.id);
+    if (table === undefined) listed.set(row.id, (table = new Set()));
+    table.add(row.form);
   }
 
   const isOwn = (entry: Entry, form: string) =>
@@ -97,6 +104,10 @@ export const addFrequencies = (
   const ownCounts = new Map<number, number>();
   const own = new Map<number, number>();
   const shared = new Map<number, ReadonlyArray<string>>();
+  // Entries whose table lists only forms other entries have too: what they
+  // have to themselves is old spellings (the noun `thing` has only `thynge`
+  // and the like, and shares `things`).
+  const oldSpellings = new Set<number>();
   // Entries with a form to themselves, even one that never occurs.
   const ownForm = new Set<number>();
   for (const entry of entries.values()) {
@@ -116,18 +127,31 @@ export const addFrequencies = (
     // its cases.
     ownCounts.set(entry.id, ownCount);
     const ownForms = (byEntry.get(entry.id)?.length ?? 0) - rest.length;
+    const table = listed.get(entry.id);
+    const tableIsShared =
+      table !== undefined &&
+      rest.filter((f) => table.has(f)).length === table.size;
     if (ownCount > 0 && ownForms > rest.length) own.set(entry.id, ownCount);
+    if (tableIsShared) oldSpellings.add(entry.id);
     shared.set(entry.id, rest);
   }
   // An entry's evidence for its share of a shared form: its own forms'
   // count, else its headword's (+1, so a form no entry has evidence for is
   // split evenly). The counts are lowercased, so a capitalised headword a
   // lowercase word also has counts that word (the name `Jung` is `jung`).
-  const evidence = (id: number) => {
+  // Old spellings are no evidence against another word: by them `thing` would
+  // go to `ting`, an entry it is a spelling of too.
+  const evidence = (id: number, form: string) => {
     const entry = entries.get(id)!;
     const headword =
       entry.lower || !lowercase.has(entry.key) ? count(entry.key) : 0;
-    return (own.get(id) ?? headword) + 1;
+    const ownCount =
+      oldSpellings.has(id) &&
+      form === entry.key &&
+      byForm.get(form)!.some((other) => entries.get(other)!.key !== form)
+        ? undefined
+        : own.get(id);
+    return (ownCount ?? headword) + 1;
   };
 
   const update = sqlite.prepare<void, [number, number | null, number]>(
@@ -137,7 +161,7 @@ export const addFrequencies = (
   const total = (form: string) => {
     let sum = totals.get(form);
     if (sum === undefined) {
-      sum = byForm.get(form)!.reduce((s, id) => s + evidence(id), 0);
+      sum = byForm.get(form)!.reduce((s, id) => s + evidence(id, form), 0);
       totals.set(form, sum);
     }
     return sum;
@@ -146,7 +170,7 @@ export const addFrequencies = (
     for (const entry of entries.values()) {
       let frequency = ownCounts.get(entry.id)!;
       for (const form of shared.get(entry.id)!) {
-        frequency += (count(form) * evidence(entry.id)) / total(form);
+        frequency += (count(form) * evidence(entry.id, form)) / total(form);
       }
       // A word with no form of its own has only a guess (the golf `par`
       // is the preposition `par` to the counts): no form count.
