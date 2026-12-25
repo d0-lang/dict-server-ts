@@ -77,6 +77,9 @@ const readingOf = (entry: ImportEntry): string =>
  * most common (`priority`) takes it, and an entry no list has adds nothing
  * to a part of speech another took: ない is 無い "nonexistent", not the
  * suffix of 切ない "emphatic suffix", whichever JMdict lists first.
+ *
+ * `orders` are the entries each word of an item got, in the order of the
+ * item's senses, for `putInSenseOrder`.
  */
 export const supplementFirst = (
   store: EntryStore,
@@ -84,6 +87,7 @@ export const supplementFirst = (
 ): {
   readonly rest: ReadonlyArray<SupplementEntry>;
   readonly tally: SupplementFirstTally;
+  readonly orders: ReadonlyArray<ReadonlyArray<number>>;
 } => {
   const { sqlite } = store;
   const tally: SupplementFirstTally = { replaced: 0, added: 0 };
@@ -318,6 +322,7 @@ export const supplementFirst = (
   };
 
   const used = new Set<SupplementEntry>();
+  const orders: Array<ReadonlyArray<number>> = [];
   // The most common first, so it takes the word (sort is stable: then in
   // the file's order).
   const byPriority = supplement
@@ -362,6 +367,10 @@ export const supplementFirst = (
         tookAny = true;
         // Entries another's shared row already placed.
         const done = new Set<ImportEntry>();
+        // The word's entries by headword, in the order of its senses.
+        const placed = new Map<string, Array<number>>();
+        const place = (lemma: string, id: number) =>
+          placed.set(lemma, [...(placed.get(lemma) ?? []), id]);
         for (const entry of entries) {
           if (done.has(entry)) continue;
           // Only rows its own spellings reach (a sense of 甲字 alone is
@@ -432,6 +441,7 @@ export const supplementFirst = (
               store.insertForm.run(form, own.id, FormSource.Inflection);
             }
             taken.set(own.id, item);
+            if (common.length > 0) place(own.lemma, own.id);
             takenAs.set(own.id, readingOf(entry));
             reorderReadings(own.id, readingOf(entry));
             tally.replaced++;
@@ -472,22 +482,24 @@ export const supplementFirst = (
           // Under its word's headword, with the pronunciations of an entry
           // read only as it is (上手 read うわて takes none of じょうず's).
           const head = mine[0];
-          if (head === undefined) insert(item, entry, entry.lemma);
-          else {
+          if (head === undefined) {
+            place(entry.lemma, insert(item, entry, entry.lemma));
+          } else {
             const reading = readingOf(entry);
             const same = mine.find((row) =>
               (row.readings?.split("\t") ?? [reading]).every(
                 (r) => r === reading,
               ),
             );
-            insert(item, entry, head.lemma, same?.id);
+            place(head.lemma, insert(item, entry, head.lemma, same?.id));
           }
         }
+        for (const ids of placed.values()) if (ids.length > 1) orders.push(ids);
       }
       if (tookAny) used.add(item);
     }
   })();
   // In the file's order, as the supplement writes them.
   const rest = supplement.filter((item) => !used.has(item));
-  return { rest, tally };
+  return { rest, tally, orders };
 };

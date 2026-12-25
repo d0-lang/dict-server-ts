@@ -1,11 +1,11 @@
-import { hasKanji, isKana } from "@dict/core/kana";
+import { hasKanji, hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
-import { becameWord, counterRank, posRank } from "./parts/pos.ts";
+import { becameWord, counterRank, INFLECTING, posRank } from "./parts/pos.ts";
 import { wholeIds } from "./parts/whole.ts";
 
 /**
@@ -70,21 +70,42 @@ export const singleWord = (c: Click): Answer => {
   // part of speech none of its own entries has (`もの` the noun is `物`,
   // and `もの` has only particle entries): that lemma's entries of that
   // part of speech first. Not `ちょっと`, an adverb with an adverb entry,
-  // before `一寸`, a unit of length.
+  // before `一寸`, a unit of length. An entry the dictionary doesn't count
+  // among the common words gives way to a lemma it does: `いく` is `行く`,
+  // before `生く` "to come back to life". And a stem in kanji spelled as
+  // another word is its verb or adjective (`重` of `重すぎる`: `重い`).
   const lemma = found[0]!.bases.at(-1);
   const upos = c.uposOf(found[0]!);
-  const own =
+  const ofLemma =
     lemma !== undefined &&
     upos.size > 0 &&
-    isKana(word) &&
     hasKanji(lemma) &&
-    !c.rows(word).some((row) => upos.has(row.pos))
+    (isKana(word) || [...upos].some((tag) => INFLECTING.has(tag)))
       ? c
           .rows(lemma)
           .filter(
             (row) =>
               lookupKey(row.lemma) === lookupKey(lemma) && upos.has(row.pos),
           )
+      : [];
+  const stem = !isKana(word) && !found[0]!.bases.includes(word);
+  const fitting = c
+    .rows(word)
+    .filter(
+      (row) =>
+        upos.has(row.pos) &&
+        (!stem ||
+          found[0]!.bases.map(lookupKey).includes(lookupKey(row.lemma))),
+    );
+  const own =
+    fitting.length === 0 ||
+    (isKana(word) &&
+      !fitting.some(
+        ({ id, sourcePos }) =>
+          sourcePos === GRAMMAR_SOURCE_POS || c.infoOf(id).counted,
+      ) &&
+      ofLemma.some(({ id }) => c.infoOf(id).counted))
+      ? ofLemma
       : [];
   // Written in kana, the word is its reading: the lemma's entries read so
   // come first (`ところ` is `所` ところ "place", before `所` しょ), of the
@@ -152,17 +173,61 @@ const byPos = (c: Click, upos: ReadonlySet<string>): Answer => {
   if (upos.size === 0) return PLAIN;
   const ids = [...new Set(c.rows(c.word).map((row) => row.id))];
   const counts = counterRank(c, c.found[0]!);
+  const read = new Set(readAsAnalyzed(c, ids));
   const ranked = ids
     .map((id, i) => ({
       id,
       i,
       counts: counts(id),
+      misread: read.has(id) ? 0 : 1,
       rank: posRank(c, upos, c.infoOf(id).pos),
     }))
-    .sort((a, b) => a.counts - b.counts || a.rank - b.rank || a.i - b.i)
+    .sort(
+      (a, b) =>
+        a.counts - b.counts ||
+        a.misread - b.misread ||
+        a.rank - b.rank ||
+        a.i - b.i,
+    )
     .map(({ id }) => id);
   if (ranked[0] === ids[0]) return PLAIN;
   return { entries: loadEntries(c.db, ranked) };
+};
+
+/**
+ * The entries read as the analyzer reads the word (`彼` かれ, not か; `事`
+ * こと, not じ), with those that give no reading; all when it gives none, or
+ * none is read so. A verb the analyzer takes for a form of another (`読める`
+ * of `読む`) is read with that one's stem: not `弾ける` はじける of `弾く`.
+ */
+const readAsAnalyzed = (
+  c: Click,
+  ids: ReadonlyArray<number>,
+): ReadonlyArray<number> => {
+  const reading = c.found[0]!.reading;
+  if (reading === undefined || !hasKanji(c.word)) return ids;
+  const wanted = hiragana(reading);
+  const rows = c.rows(c.word);
+  // A kana lemma is its own reading (`こと`, which `事` reaches).
+  const lemmas = new Map(rows.map((row) => [row.id, row.lemma]));
+  const readings = (id: number) => {
+    const lemma = lemmas.get(id) ?? "";
+    return isKana(lemma) ? [hiragana(lemma)] : c.infoOf(id).readings;
+  };
+  const stem = wanted.slice(0, -1);
+  const derived = (id: number) =>
+    stem !== "" &&
+    c.found[0]!.bases.at(-1) !== c.word &&
+    rows.some(
+      (row) => row.id === id && lookupKey(row.lemma) === lookupKey(c.word),
+    ) &&
+    c.infoOf(id).pos === "VERB" &&
+    readings(id).some((read) => read.startsWith(stem));
+  if (!ids.some((id) => readings(id).includes(wanted))) return ids;
+  return ids.filter(
+    (id) =>
+      readings(id).length === 0 || readings(id).includes(wanted) || derived(id),
+  );
 };
 
 const stemNounLast = (c: Click, upos: ReadonlySet<string>): Answer => {

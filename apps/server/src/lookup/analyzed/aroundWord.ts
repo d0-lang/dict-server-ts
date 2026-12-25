@@ -1,6 +1,8 @@
 import { lookupKey } from "@dict/core/lookupKey";
+import { FormSource } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
 import { grammarIds } from "../common/forms.ts";
+import type { Morpheme } from "./analyzer/morpheme.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
@@ -30,8 +32,17 @@ export const aroundWord = (c: Click): Answer => {
   const match = c.matchOf(startOf(found), endOf(found));
   const wholeEntries = loadEntries(c.db, whole);
   // A word the grammar file lists as a whole (`します`, "polite する"): its
-  // line first, then the word's entries, as one piece.
-  const spelled = found.length > 1 ? grammarIds(c.db, lookupKey(c.text)) : [];
+  // line first, then the word's entries, as one piece. Not a line for a word
+  // in kana that this one, in kanji, is only spelled like (`行けない` "can't
+  // go", for `いけない` "must not").
+  const spelled =
+    found.length > 1
+      ? grammarIds(
+          c.db,
+          lookupKey(c.text),
+          (_, source) => source !== FormSource.Redirect,
+        )
+      : [];
   if (spelled.length > 0) {
     return {
       entries: [
@@ -53,20 +64,24 @@ export const aroundWord = (c: Click): Answer => {
     return PLAIN;
   }
   // A word shown by its parts (`電化|製品`) opens on the clicked one.
-  const parts = derived ? clickedFirst(c, split) : split;
+  // So does a word on one of its auxiliary verbs or adjectives (`ほしい` of
+  // `来て|ほしい`, `たがって` of `行き|たがって`), which look like words.
+  const auxiliary = !derived && onAuxiliary(c, split, wholeEntries);
+  const parts = derived || auxiliary ? clickedFirst(c, split) : split;
   // The word's entries are its head's, not the whole word's, when a form
   // ending closes the head (`並んで`: `並ぶ` [て form]) or the head has none
   // of its own (`飲ま` of `飲ませて`, `電流` of `過電流`): the client opens on
   // the part of the first entry in one, and can't pick a part without
   // entries.
-  const head = parts.find((part) => part.main === true);
+  const head = split.find((part) => part.main === true);
   if (
     head !== undefined &&
     whole.length > 0 &&
-    (head.form !== undefined || head.ids.length === 0)
+    (head.form !== undefined || head.ids.length === 0 || auxiliary)
   ) {
-    const moved = parts.map((part) =>
-      part === head
+    const at = split.indexOf(head);
+    const moved = parts.map((part, k) =>
+      k === at
         ? {
             ...part,
             ids: [...whole, ...part.ids],
@@ -88,6 +103,57 @@ export const aroundWord = (c: Click): Answer => {
   }
   return splitResult(c.db, wholeEntries, parts, match);
 };
+
+/**
+ * Whether the piece is inside an auxiliary verb or adjective after the head,
+ * or what follows a verb or adjective whole as the dictionary writes it
+ * (`らしい` of `来る|らしい`), in a language without spaces. A particle or an
+ * ending of the verb (`ました`, `ない`) isn't one: the word itself is what a
+ * click on it asks for. Nor is a verb that the word's own entry has in it
+ * (`する` of `勉強|する`).
+ */
+const onAuxiliary = (
+  c: Click,
+  parts: ReadonlyArray<Part>,
+  whole: ReadonlyArray<{ readonly lemma: string }>,
+): boolean => {
+  if (c.settings.spacedWords) return false;
+  let at = startOf(c.found);
+  let afterHead = false;
+  let wholeHead = false;
+  for (const part of parts) {
+    const from = at;
+    at += part.text.length;
+    if (afterHead && c.piece.start >= from && c.piece.start < at) {
+      const first = c.found.find((m) => m.start >= from);
+      const before = c.context.slice(startOf(c.found), from);
+      const lemmas = new Set(
+        first?.bases.map((base) => lookupKey(before + base)),
+      );
+      if (whole.some((entry) => lemmas.has(lookupKey(entry.lemma)))) {
+        return false;
+      }
+      return (
+        part.ids.length > 0 &&
+        first !== undefined &&
+        first.start === from &&
+        (wholeHead || inflects(c, first))
+      );
+    }
+    if (part.main === true) {
+      const last = c.found.find((m) => m.end === at);
+      afterHead = true;
+      wholeHead =
+        last !== undefined &&
+        inflects(c, last) &&
+        last.bases.includes(c.textOf([last]));
+    }
+  }
+  return false;
+};
+
+const inflects = (c: Click, m: Morpheme): boolean =>
+  ["VERB", "ADJ"].some((tag) => c.uposOf(m).has(tag));
 
 /**
  * `parts` with the one that holds most of the clicked piece as `main`

@@ -169,6 +169,13 @@ export const Context = doc(
       ),
       [],
     ),
+    startPhrases: orDefault(
+      doc(
+        strings,
+        'With `context.analyzer`: headwords of several words that mean something else after other words of the clause: Japanese `なんだ` "what!" (`そうなんだ` "I see"), `ところで` "by the way" (`今のところで`). In a sentence they show only where a clause starts.',
+      ),
+      [],
+    ),
     interjectionsInside: orDefault(
       doc(
         Schema.Boolean,

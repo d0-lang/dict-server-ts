@@ -1,8 +1,9 @@
-import { hiragana } from "@dict/core/kana";
+import { hasKanji, hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { loadEntries } from "../common/entries.ts";
 import type { FormRow } from "../common/forms.ts";
+import type { Morpheme } from "./analyzer/morpheme.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { followsRule } from "./grammarAfter.ts";
 import { morphemeParts } from "./parts/morphemeParts.ts";
@@ -18,6 +19,50 @@ import {
   startOf,
   type Word,
 } from "./words.ts";
+
+/** Parts of speech of a word that does a job in the sentence and doesn't inflect: `といった` "such as". */
+const FUNCTION_PHRASE = new Set(["ADP", "CCONJ", "SCONJ", "DET", "PART", "X"]);
+
+/**
+ * Whether the text over `morphemes` is the phrase `row` and not other words
+ * spelled or read like it. Without spaces only, where a phrase is found by
+ * its letters.
+ *
+ * - Written in kana, it is made of the phrase's own words: `どちらかと言えば`
+ *   holds no `過渡する`, nor `ついて` after は a `発意`. An adverb whose
+ *   kana spelling points at it (`じきに`, a `Redirect` to `直に`) is found.
+ * - Written with a verb in kanji that a function word's headword writes in
+ *   kana, it is the verb: `早く帰ったと言った` has no `といった` "such as",
+ *   nor `動物園に連れて` a `につれて`.
+ * - A grammar-file line that doesn't inflect stands only as written: `と|言い`
+ *   is no form of `という` "called".
+ */
+const isPhraseOf = (
+  c: Click,
+  row: FormRow,
+  written: string,
+  morphemes: ReadonlyArray<Morpheme>,
+  base: boolean,
+): boolean => {
+  if (c.settings.spacedWords || dictionaryWords(c.settings)) return true;
+  const { pos, sourcePos } = c.infoOf(row.id);
+  const grammar = sourcePos === GRAMMAR_SOURCE_POS;
+  const function_ = FUNCTION_PHRASE.has(pos);
+  if (grammar) return !(base && function_ && pos !== "X");
+  if (function_ && !hasKanji(row.lemma) && hasKanji(written)) return false;
+  if (!isKana(written) || !hasKanji(row.lemma)) return true;
+  if (row.source === FormSource.Redirect && pos === "ADV") return true;
+  const analyzed = c.analyze(row.lemma);
+  const words = new Set(analyzed.flatMap((m) => m.bases));
+  return (
+    morphemes.every((m) => m.bases.some((b) => words.has(b))) ||
+    // Cut alike, each morpheme of the same kind: `ふりをする`, whose noun the
+    // analyzer spells 風, is `振りをする`.
+    (analyzed.length > 1 &&
+      analyzed.length <= morphemes.length &&
+      analyzed.every((m, k) => m.pos[0] === morphemes[k]!.pos[0]))
+  );
+};
 
 /** Most words a phrase may span. */
 const MAX_PHRASE_WORDS = 4;
@@ -393,9 +438,16 @@ const findPhrase = (
     !otherName(row) &&
     (!grammarOnly || grammar(row) || construction(row)) &&
     !(particle && row.pos === "X") &&
-    followsRule(c, row, start);
+    followsRule(c, row, start) &&
+    !literal(c, row, start);
   for (const { form, written, base } of forms) {
-    const phrase = c.rows(form).filter(fits);
+    const covered = morphemes.filter((m) => m.start < start + written.length);
+    const phrase = c
+      .rows(form)
+      .filter(
+        (row) =>
+          fits(row) && isPhraseOf(c, row, written, covered, base === true),
+      );
     if (phrase.length === 0) continue;
     // The phrase is just the clicked piece (`日本語`, `日本|語` to the
     // analyzer): the plain lookup answers, if it has the piece.
@@ -420,6 +472,18 @@ const findPhrase = (
   }
   return undefined;
 };
+
+/**
+ * Whether the sentence writes the phrase literally: always
+ * (`literalPhrases`: `時に` of `話す時に` is no "sometimes"), or after other
+ * words of its clause (`startPhrases`: `そうなんだ` holds no `なんだ`
+ * "what!").
+ */
+const literal = (c: Click, row: FormRow, start: number): boolean =>
+  (c.literalPhrases.has(lookupKey(row.lemma)) ||
+    (c.startPhrases.has(lookupKey(row.lemma)) &&
+      /[\p{L}\p{N}]\s*$/u.test(c.context.slice(0, start)))) &&
+  c.infoOf(row.id).sourcePos !== GRAMMAR_SOURCE_POS;
 
 /** A phrase `findPhrase` found: its entries, and the text they cover from `start`. */
 type Found = {

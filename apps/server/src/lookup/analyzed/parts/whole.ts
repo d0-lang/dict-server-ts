@@ -1,4 +1,4 @@
-import { hiragana, isKana } from "@dict/core/kana";
+import { hasKanji, hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { FormRow } from "../../common/forms.ts";
@@ -12,6 +12,7 @@ import {
 } from "../words.ts";
 import {
   becameWord,
+  CONTENT_UPOS,
   counterRank,
   LEXICALIZED,
   notForms,
@@ -207,6 +208,21 @@ export const wholeIds = (
             INFLECTING.has(row.pos)),
       );
     if (cutStem) continue;
+    // Without spaces, a content word written in kana whose entries are all
+    // other parts of speech (`ほう` "oh" for the noun 方): its lemma in kanji.
+    const otherWord =
+      !c.settings.spacedWords &&
+      w.length === 1 &&
+      form === written &&
+      isKana(written) &&
+      [...headPos].some((tag) => CONTENT_UPOS.has(tag)) &&
+      fitting.length === 0 &&
+      !found.some((row) => row.sourcePos === GRAMMAR_SOURCE_POS) &&
+      head.bases.some(
+        (base) =>
+          hasKanji(base) && c.rows(base).some((row) => headPos.has(row.pos)),
+      );
+    if (otherWord) continue;
     const read = spelledAlike ? fitting : found;
     // An adjective's form (`普通に`) is of an adjective entry: not a verb's
     // that the spelling also reaches (`風` is `振りする`'s too, for `風に`
@@ -243,6 +259,16 @@ export const wholeIds = (
     // (`別に` べつに, against `別` べつ).
     const misread = (row: FormRow) => {
       if (own(row)) return 0;
+      // A kana headword spelled as the word is the word (`だろう` of `だ`).
+      if (
+        !c.settings.spacedWords &&
+        form === written &&
+        isKana(row.lemma) &&
+        headPos.has(row.pos) &&
+        lookupKey(row.lemma) === lookupKey(written)
+      ) {
+        return 0;
+      }
       const readings = [
         ...c.infoOf(row.id).readings,
         ...(isKana(row.lemma) ? [hiragana(row.lemma)] : []),

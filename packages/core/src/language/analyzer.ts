@@ -1,6 +1,17 @@
 import { Schema } from "effect";
 import { strings, doc, orDefault } from "./fields.ts";
 
+/** A morpheme next to a word, as `nounUse` and `adjectiveUse` name one. */
+const Neighbour = Schema.Struct({
+  pos: doc(strings, "Its parts of speech, as in `join`."),
+  surface: Schema.optionalKey(
+    doc(strings, "Only these spellings of it (`が`, `を`)."),
+  ),
+  base: Schema.optionalKey(
+    doc(strings, "Only these base forms of it (`する`)."),
+  ),
+});
+
 /** The `context.analyzer` table: a morphological analyzer, for a script without spaces. */
 export const Analyzer = doc(
   Schema.Struct({
@@ -439,21 +450,26 @@ export const Analyzer = doc(
             "Parts of speech of a noun, as in `join` (`名詞`).",
           ),
           before: doc(
-            Schema.Array(
-              Schema.Struct({
-                pos: doc(strings, "Its parts of speech, as in `join`."),
-                surface: Schema.optionalKey(
-                  doc(strings, "Only these spellings of it (`が`, `を`)."),
-                ),
-                base: Schema.optionalKey(
-                  doc(strings, "Only these base forms of it (`する`)."),
-                ),
-              }),
-            ),
+            Schema.Array(Neighbour),
             "What makes the noun before it a noun: a particle that marks one (`が`, `を`, `は`, `も`) or `する`, which makes it a verb's noun (`満足した`), not one that may make an adverb (`に`) or a modifier (`の`).",
           ),
         }),
         'A noun the dictionary also has as an adjective (`危険` "danger", "dangerous"): before one of `before`, its noun entries come before its adjective entries (`危険も` "danger"); elsewhere they keep their order (`危険な`, `異常に高い`).',
+      ),
+    ),
+    adjectiveUse: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pos: doc(
+            strings,
+            "Parts of speech of a noun that may be an adjective, as in `join` (`名詞-普通名詞-形状詞可能`).",
+          ),
+          before: doc(
+            Schema.Array(Neighbour),
+            "What makes the noun before it an adjective: the copula (`な`, `だ`, `じゃ`).",
+          ),
+        }),
+        'The other way round from `nounUse`: before one of `before`, its adjective entries come before its noun entries (`馬鹿な` "stupid", not "idiot"; `暇だ` "free").',
       ),
     ),
     prefixes: orDefault(
@@ -515,9 +531,16 @@ export const Analyzer = doc(
     ranksByPos: orDefault(
       doc(
         Schema.Boolean,
-        'A word\'s or part\'s entries of the parts of speech `upos` gives the analyzer\'s reading come before its others, which keep their order (Korean `우리` the pronoun "we" before `우리` "cage"; the particle `-는` before the ending). Off for Japanese, whose kana words are ranked by reading instead.',
+        'A word\'s or part\'s entries of the parts of speech `upos` gives the analyzer\'s reading come before its others, which keep their order (Korean `우리` the pronoun "we" before `우리` "cage"; the particle `-는` before the ending). A word written in kanji is ranked by the analyzer\'s reading of it first, where it gives one (`彼` かれ "he", not か "that").',
       ),
       false,
+    ),
+    ranksAlike: orDefault(
+      doc(
+        Schema.Array(strings),
+        'Groups of UD tags that `ranksByPos` doesn\'t tell apart where `upos` gives a reading several of them: UniDic tags `時々` a noun that may be an adverb, and whether "sometimes" or "seasonal" comes first is the dictionary\'s order.',
+      ),
+      [],
     ),
     upos: orDefault(
       doc(

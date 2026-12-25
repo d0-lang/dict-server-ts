@@ -50,6 +50,16 @@ supplements = ["jmdict"]
 [headword]
 labels = ["VerbClass", "Subcat", "AdjClass"]
 
+[context]
+# Phrases that nearly always only mean their words: 話す時に "when talking",
+# not "by the way"; 箱の上に "on the box", not "in addition"; 同じものを "the
+# same thing", not "although"; 今日は "today", not the greeting (こんにちは).
+literalPhrases = ["もの", "今日は", "時に", "上に", "ものを", "ものか", "本の", "この花", "ただの", "足が早い", "いいこと", "誰が", "誰の", "その結果", "これ以上", "にして"]
+# Phrases that say so only where a clause starts: なんだ "what!" (そうなんだ
+# "I see"), ところで "by the way" (今のところで), いいか "listen!" (行っても
+# いいかな).
+startPhrases = ["なんだ", "何だ", "ところで", "いいか", "いいから", "といって"]
+
 [context.analyzer]
 # Japanese writes no spaces, and Intl.Segmenter (Chromium's and Bun's ICU)
 # cuts inflected words short: 食べました -> 食|べ|ま|した, 行った -> 行|っ|た.
@@ -85,8 +95,10 @@ fullWidth = ["%"]
 # UniDic's parts of speech as UD tags, to tell when a kana word's own entries
 # miss the analyzer's reading (もの the noun, with only particle entries).
 # A noun that may be an adverb (ほとんど, 今日) or a な-adjective (無茶苦茶,
-# 安心) is both.
-upos = { "名詞" = ["NOUN", "PROPN", "NUM"], "名詞-普通名詞-副詞可能" = ["ADV"], "名詞-普通名詞-形状詞可能" = ["ADJ"], "名詞-普通名詞-サ変形状詞可能" = ["ADJ"], "代名詞" = ["PRON"], "動詞" = ["VERB"], "形容詞" = ["ADJ"], "形状詞" = ["ADJ"], "副詞" = ["ADV"], "連体詞" = ["DET", "ADJ"], "接続詞" = ["CCONJ", "SCONJ"], "感動詞" = ["INTJ"], "助動詞" = ["AUX"], "助詞" = ["PART", "ADP", "CCONJ", "SCONJ"] }
+# 安心) is both, and the order the dictionary gives its entries decides.
+ranksByPos = true
+ranksAlike = [["NOUN", "ADV", "ADJ"]]
+upos = { "名詞-固有名詞" = ["PROPN"], "名詞-数詞" = ["NUM", "X"], "形状詞-助動詞語幹" = ["AUX"], "名詞" = ["NOUN", "PROPN", "NUM"], "名詞-普通名詞-副詞可能" = ["ADV"], "名詞-普通名詞-形状詞可能" = ["ADJ"], "名詞-普通名詞-サ変形状詞可能" = ["ADJ"], "代名詞" = ["PRON"], "動詞" = ["VERB"], "形容詞" = ["ADJ"], "形状詞" = ["ADJ"], "副詞" = ["ADV"], "連体詞" = ["DET", "ADJ"], "接続詞" = ["CCONJ", "SCONJ"], "感動詞" = ["INTJ"], "助動詞" = ["AUX"], "助詞" = ["PART", "ADP", "CCONJ", "SCONJ"] }
 # Morphemes are short units (食べ|まし|た); these make words of them, as a
 # reader takes a word. Particles stay words of their own.
 prefixes = ["接頭辞"]
@@ -118,6 +130,9 @@ grammarAfter = [{ lines = ["うちに"], pos = ["動詞", "形容詞", "助動�
 # Not before に, と or で, which may make an adverb of it or be だ (異常に
 # 高い, 一般に, 邪魔で), nor の (別の場所 "a different place").
 nounUse = { pos = ["名詞"], before = [{ pos = ["助詞-格助詞"], surface = ["が", "を", "から", "へ", "より"] }, { pos = ["助詞-係助詞"], surface = ["は", "も"] }, { pos = ["動詞"], base = ["する"] }] }
+# Before the copula it is the adjective: 馬鹿な "stupid", not "idiot", 暇だ
+# "free".
+adjectiveUse = { pos = ["名詞-普通名詞-形状詞可能", "名詞-普通名詞-サ変形状詞可能"], before = [{ pos = ["助動詞"], base = ["だ", "です"] }] }
 # は and も take the place of が and を in a phrase the dictionary writes with
 # them: 手はある is 手がある "there is a way", 気もする is 気がする.
 phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spelled = ["が", "を"] }]

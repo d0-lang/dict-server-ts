@@ -1,0 +1,9 @@
+# The sense a word opens on where the first one of JMdict or Wiktionary isn't
+# what a learner meets. One line per word: word <TAB> part of speech <TAB> how
+# the sense starts. The others keep their order after it. From the 1,000
+# commonest words of the learner texts and the corpus.
+彼	PRON	third person pronoun: he, she
+早い	ADJ	early
+大変	ADJ	difficult
+すごい	ADJ	amazing
+ひどい	ADJ	very bad

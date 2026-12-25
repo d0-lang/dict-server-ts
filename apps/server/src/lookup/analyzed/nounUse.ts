@@ -1,18 +1,35 @@
 import { lookupKey } from "@dict/core/lookupKey";
+import type { UdPos } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import type { Click } from "./click.ts";
-import { hasPos } from "./words.ts";
+import { hasPos, type Settings } from "./words.ts";
 
 /**
- * A noun the dictionary also has as an adjective (`nounUse`: 危険 "danger",
- * "dangerous"), used as a noun: a particle that marks one comes right after
- * it, or する (危険も, 満足した; not 危険な, 異常に). Its noun entries take
+ * A noun the dictionary also has as an adjective (危険 "danger",
+ * "dangerous"), by what comes right after it. Used as a noun (`nounUse`: a
+ * particle that marks one, or する: 危険も, 満足した), its noun entries take
  * the places of its adjective entries before them, whichever step answered,
- * so the popover says "danger" before "dangerous".
+ * so the popover says "danger" before "dangerous". Used as an adjective
+ * (`adjectiveUse`: the copula, 馬鹿な, 暇だ), the other way round.
  */
-export const withNounUse = (c: Click, result: LookupResult): LookupResult => {
-  const rule = c.settings.nounUse;
+export const withNounUse = (c: Click, result: LookupResult): LookupResult =>
+  putFirst(
+    c,
+    putFirst(c, result, c.settings.nounUse, "NOUN", "ADJ"),
+    c.settings.adjectiveUse,
+    "ADJ",
+    "NOUN",
+  );
+
+/** `result` with the entries of part of speech `first` before those of `second`, of each clicked word `rule` finds used so. */
+const putFirst = (
+  c: Click,
+  result: LookupResult,
+  rule: Settings["nounUse"],
+  first: UdPos,
+  second: UdPos,
+): LookupResult => {
   if (rule === undefined) return result;
   const morphemes = c.words.flat();
   const clicked = new Set([...c.found, ...c.touched.flat()]);
@@ -26,12 +43,12 @@ export const withNounUse = (c: Click, result: LookupResult): LookupResult => {
         (before.base === undefined ||
           m.bases.some((base) => before.base!.includes(base))),
     );
-  const nouns = new Set<string>();
+  const used = new Set<string>();
   const others = new Set<string>();
   morphemes.forEach((m, i) => {
     if (!clicked.has(m) || !hasPos(m.pos, rule.pos)) return;
-    const used = marks(morphemes[i + 1], m) ? nouns : others;
-    for (const base of m.bases) used.add(lookupKey(base));
+    const group = marks(morphemes[i + 1], m) ? used : others;
+    for (const base of m.bases) group.add(lookupKey(base));
   });
   // The segments each entry is in: entries trade places only within them.
   const inSegments = (i: number) =>
@@ -39,37 +56,40 @@ export const withNounUse = (c: Click, result: LookupResult): LookupResult => {
       .flatMap((s, n) => ((s.entries ?? []).includes(i) ? [n] : []))
       .join();
   let entries = result.entries;
-  for (const key of nouns) {
-    if (!others.has(key)) entries = nounsFirst(entries, key, inSegments);
+  for (const key of used) {
+    if (!others.has(key))
+      entries = swapped(entries, key, inSegments, first, second);
   }
   return entries === result.entries ? result : { ...result, entries };
 };
 
 /**
- * `entries` with those of lemma `key` that are nouns before those that are
- * adjectives, in the places those held, when an adjective comes first and
- * all are in the same segments. An entry of a longer run (`match`) is
+ * `entries` with those of lemma `key` of part of speech `first` before those
+ * of `second`, in the places those held, when one of `second` comes first
+ * and all are in the same segments. An entry of a longer run (`match`) is
  * another word and stays.
  */
-const nounsFirst = (
+const swapped = (
   entries: ReadonlyArray<LookupEntry>,
   key: string,
   inSegments: (i: number) => string,
+  first: UdPos,
+  second: UdPos,
 ): ReadonlyArray<LookupEntry> => {
   const slots = entries.flatMap((entry, i) =>
     lookupKey(entry.lemma) === key &&
     entry.match === undefined &&
-    (entry.pos === "NOUN" || entry.pos === "ADJ")
+    (entry.pos === first || entry.pos === second)
       ? [i]
       : [],
   );
-  const first = slots[0];
-  if (first === undefined || entries[first]!.pos !== "ADJ") return entries;
-  if (!slots.some((i) => entries[i]!.pos === "NOUN")) return entries;
-  if (slots.some((i) => inSegments(i) !== inSegments(first))) return entries;
+  const top = slots[0];
+  if (top === undefined || entries[top]!.pos !== second) return entries;
+  if (!slots.some((i) => entries[i]!.pos === first)) return entries;
+  if (slots.some((i) => inSegments(i) !== inSegments(top))) return entries;
   const moved = [
-    ...slots.filter((i) => entries[i]!.pos === "NOUN"),
-    ...slots.filter((i) => entries[i]!.pos === "ADJ"),
+    ...slots.filter((i) => entries[i]!.pos === first),
+    ...slots.filter((i) => entries[i]!.pos === second),
   ].map((i) => entries[i]!);
   const out = [...entries];
   slots.forEach((slot, n) => {

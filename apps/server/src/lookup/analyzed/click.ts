@@ -28,11 +28,12 @@ import {
 export const PLAIN = "plain";
 export type Answer = LookupResult | typeof PLAIN | undefined;
 
-/** An entry's part of speech, Wiktionary's part of speech, and its readings in hiragana. */
+/** An entry's part of speech, Wiktionary's part of speech, its readings in hiragana, and whether the word is a counted one (`entries.frequency`). */
 export type EntryInfo = {
   readonly pos: string;
   readonly sourcePos: string;
   readonly readings: ReadonlyArray<string>;
+  readonly counted: boolean;
 };
 
 export type Click = {
@@ -43,6 +44,9 @@ export type Click = {
   readonly target: string;
   readonly settings: Settings;
   readonly analyze: Analyzer;
+  /** `context.literalPhrases` and `context.startPhrases`, by `lookupKey`. */
+  readonly literalPhrases: ReadonlySet<string>;
+  readonly startPhrases: ReadonlySet<string>;
   /** Where the clicked piece is in `context`. */
   readonly piece: { readonly start: number; readonly end: number };
   readonly words: ReadonlyArray<Word>;
@@ -89,6 +93,15 @@ export type Click = {
   readonly readingOf: (text: string) => string | undefined;
   /** An entry whose lemma is itself several words: a phrase. */
   readonly severalWords: (row: FormRow) => boolean;
+};
+
+const keySets = new WeakMap<ReadonlyArray<string>, ReadonlySet<string>>();
+
+/** `words` by `lookupKey`, kept per list: a language's settings don't change. */
+const keySet = (words: ReadonlyArray<string>): ReadonlySet<string> => {
+  const kept = keySets.get(words) ?? new Set(words.map(lookupKey));
+  keySets.set(words, kept);
+  return kept;
 };
 
 /** Where the only copy of `word` in `context` starts, or -1 when there is none or more than one. */
@@ -199,10 +212,15 @@ export const clickOf = (
     if (info === undefined) {
       const found = db.$client
         .query<
-          { pos: string; sourcePos: string; reading: string | null },
+          {
+            pos: string;
+            sourcePos: string;
+            frequency: number | null;
+            reading: string | null;
+          },
           [number]
         >(
-          `SELECT e.pos AS pos, e.source_pos AS sourcePos, p.value AS reading FROM entries e
+          `SELECT e.pos AS pos, e.source_pos AS sourcePos, e.frequency AS frequency, p.value AS reading FROM entries e
            LEFT JOIN pronunciations p ON p.entry_id = e.id AND p.kind = 'reading'
            WHERE e.id = ?1`,
         )
@@ -213,6 +231,7 @@ export const clickOf = (
         readings: found.flatMap((row) =>
           row.reading === null ? [] : [hiragana(row.reading)],
         ),
+        counted: (found[0]?.frequency ?? null) !== null,
       };
       infos.set(id, info);
     }
@@ -236,6 +255,8 @@ export const clickOf = (
     target: language.target,
     settings,
     analyze,
+    literalPhrases: keySet(language.context.literalPhrases),
+    startPhrases: keySet(language.context.startPhrases),
     piece,
     words,
     found,

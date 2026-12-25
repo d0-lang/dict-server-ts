@@ -12,6 +12,43 @@ const ENTRY_TABLES = [
   "senses",
 ];
 
+/** Gives entry `from` the id `to`, which no entry may have, everywhere. */
+const renumberer = (sqlite: WriterContext["sqlite"]) => {
+  const moves = [
+    sqlite.prepare("UPDATE entries SET id = ?2 WHERE id = ?1"),
+    ...ENTRY_TABLES.map((table) =>
+      sqlite.prepare(`UPDATE ${table} SET entry_id = ?2 WHERE entry_id = ?1`),
+    ),
+  ];
+  return (from: number, to: number) => {
+    for (const move of moves) move.run(from, to);
+  };
+};
+
+/**
+ * Entries of one word by the order the supplement gives its senses, the
+ * commonest first, whatever their part of speech (`supplementFirst`'s
+ * `orders`): `今` "now", the noun, before "another; more", the adverb, though
+ * Wiktionary lists the adverb first. They trade ids among themselves, which
+ * rank a word's entries. Run as `putFirstSenses` is, before it.
+ */
+export const putInSenseOrder = (
+  { sqlite }: WriterContext,
+  orders: ReadonlyArray<ReadonlyArray<number>>,
+) => {
+  const exists = sqlite.query<{ id: number }, [number]>(
+    "SELECT id FROM entries WHERE id = ?",
+  );
+  const renumber = renumberer(sqlite);
+  for (const order of orders) {
+    const ids = order.filter((id) => exists.get(id) !== null);
+    const slots = [...ids].sort((a, b) => a - b);
+    if (slots.every((id, i) => id === ids[i])) continue;
+    ids.forEach((id, i) => renumber(id, -1 - i));
+    ids.forEach((_, i) => renumber(-1 - i, slots[i]!));
+  }
+};
+
 /**
  * Puts the sense a line of `firstSenses.tsv` names first: in its entry, and,
  * where the word has several of that part of speech (`droite` "straight line"
@@ -42,15 +79,7 @@ export const putFirstSenses = (
     `UPDATE senses SET idx = CASE WHEN idx = -1 - ?2 THEN 0 ELSE -idx END
      WHERE entry_id = ?1 AND idx < 0`,
   );
-  const moves = [
-    sqlite.prepare("UPDATE entries SET id = ?2 WHERE id = ?1"),
-    ...ENTRY_TABLES.map((table) =>
-      sqlite.prepare(`UPDATE ${table} SET entry_id = ?2 WHERE entry_id = ?1`),
-    ),
-  ];
-  const renumber = (from: number, to: number) => {
-    for (const move of moves) move.run(from, to);
-  };
+  const renumber = renumberer(sqlite);
   for (const { lemma, pos, gloss } of lines) {
     const rows = senses.all(lookupKey(lemma), lemma, pos);
     const texts = rows.map((row) =>
