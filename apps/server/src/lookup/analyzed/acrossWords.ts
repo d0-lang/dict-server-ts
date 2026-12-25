@@ -81,9 +81,13 @@ export const acrossWords = (c: Click): Answer => {
     }));
   });
   // The client opens the word that was clicked, by these numbers. Not for a
-  // piece that is a word itself (`なる|ほど`), nor with spaces, where the
+  // piece that is a word itself (`なる|ほど`), nor one with a mark in it, a
+  // number the analyzer cuts there (`1|,|234円`), nor with spaces, where the
   // client cuts no word and the parts are a word and its endings.
-  const numbered = own.length === 0 && !c.settings.spacedWords;
+  const numbered =
+    own.length === 0 &&
+    !c.settings.spacedWords &&
+    touched.every((w) => /[\p{L}\p{N}]/u.test(c.textOf(w)));
   const parts = byWord
     .filter((ofWord) => ofWord.length > 0)
     .flatMap((ofWord, wordNumber) =>

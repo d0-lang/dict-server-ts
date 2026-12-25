@@ -135,6 +135,8 @@ describe("segments of several words", () => {
     ["成程", "INTJ", ["なるほど"], ["I see!"]],
     ["成る", "VERB", ["なる"], ["to become"]],
     ["ほど", "PART", [], ["as much as"]],
+    ["円", "NOUN", [], ["yen"]],
+    ["キロ", "NOUN", [], ["kilo"]],
   ]);
   const language = languageOf("ja_en");
   const numbers = (word: string, context: string) =>
@@ -163,6 +165,16 @@ describe("segments of several words", () => {
     for (const found of [
       numbers("食べ", "昨日食べました。"),
       numbers("なるほど", "結構ありますなるほど。"),
+    ]) {
+      assert.isAbove(found!.length, 1);
+      assert.isTrue(found!.every(([, word]) => word === undefined));
+    }
+  });
+
+  it("leaves a number whole that the analyzer cuts at its mark", () => {
+    for (const found of [
+      numbers("1,234", "これは1,234円です。"),
+      numbers("3.5", "荷物は3.5キロです。"),
     ]) {
       assert.isAbove(found!.length, 1);
       assert.isTrue(found!.every(([, word]) => word === undefined));
