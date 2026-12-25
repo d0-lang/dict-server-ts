@@ -41,6 +41,8 @@ export type WriterContext = {
   readonly joinedLabels: ReadonlySet<string>;
   /** Whether `key` is the lemma of an entry that isn't out of use. */
   readonly hasEntry: (key: string) => boolean;
+  /** Each reflexive entry's verb, a lookup key (`creerse` -> `creer`). */
+  readonly reflexiveVerbs: ReadonlyMap<number, string>;
   readonly verbalNouns: ReadonlyArray<{ form: string; entryId: number }>;
   /** Declined participles, indexed only where no other entry has the form. */
   readonly participleForms: ReadonlyArray<{ form: string; entryId: number }>;

@@ -26,17 +26,60 @@ export const MAX_FEATURES = 32;
 /** The parts of speech the dictionary gives a lowercased word, sorted and joined (`NOUN/VERB`); empty when it has none. */
 export type DictionaryTags = (word: string) => string;
 
-const hash = (text: string): number => {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
+/** A feature's hash so far, with `text` from `from` on. */
+const feed = (h: number, text: string, from = 0): number => {
+  for (let i = from; i < text.length; i++) {
     h ^= text.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
+  return h;
+};
+
+const SPACE = 32;
+
+/** The hash with `text` after a space. */
+const word = (h: number, text: string, from = 0): number =>
+  feed(Math.imul(h ^ SPACE, 16777619), text, from);
+
+/** The row of a finished hash. */
+const rowOf = (h: number): number => {
   h ^= h >>> 15;
   h = Math.imul(h, 0x85ebca6b);
   h ^= h >>> 13;
   return (h >>> 0) & (ROWS - 1);
 };
+
+/**
+ * Each feature is hashed as the text `<name> <word> <word> …`, a character at
+ * a time: writing the texts took longer than all the scoring.
+ */
+const name = (text: string): number => feed(2166136261 | 0, text);
+
+const BIAS = name("bias");
+const WORD = name("word");
+const END3 = name("end3");
+const END2 = name("end2");
+const START = name("start");
+const SHAPE = name("shape");
+const KNOWN = name("known");
+const PREVIOUS = name("previous");
+const NEXT = name("next");
+const PREVIOUS_WORD = name("previous word");
+const WORD_NEXT = name("word next");
+const PREVIOUS2 = name("previous2");
+const NEXT2 = name("next2");
+const TAG = name("tag");
+const TAGS = name("tags");
+const TAG_WORD = name("tag word");
+const TAG_KNOWN = name("tag known");
+const TAGS_KNOWN = name("tags known");
+const KNOWN_NEXT = name("known next");
+const TAG_KNOWN_NEXT = name("tag known next");
+const NEXT_KNOWN = name("next known");
+const KNOWN_NEXT_END = name("known next end");
+const PREVIOUS_END_KNOWN = name("previous end known");
+const PREVIOUS_KNOWN = name("previous known");
+const NEXT_WORD_KNOWN = name("next word known");
 
 const shape = (word: string): string => {
   if (/^\p{Lu}/u.test(word)) {
@@ -69,7 +112,7 @@ export const features = (
   before2: string,
   out: Int32Array,
 ): number => {
-  const word = lower[i]!;
+  const own = lower[i]!;
   const previous = lower[i - 1] ?? "<s>";
   const previous2 = lower[i - 2] ?? "<s>";
   const next = lower[i + 1] ?? "</s>";
@@ -77,34 +120,35 @@ export const features = (
   const tags = known[i]!;
   const nextTags = known[i + 1] ?? "";
   let count = 0;
-  const add = (feature: string) => {
-    out[count++] = hash(feature);
+  const add = (h: number) => {
+    out[count++] = rowOf(h);
   };
-  add("bias");
-  add(`word ${word}`);
-  add(`end3 ${word.slice(-3)}`);
-  add(`end2 ${word.slice(-2)}`);
-  add(`start ${word.slice(0, 2)}`);
-  add(`shape ${shape(words[i]!)} ${i === 0}`);
-  add(`known ${tags}`);
-  add(`previous ${previous}`);
-  add(`next ${next}`);
-  add(`previous word ${previous} ${word}`);
-  add(`word next ${word} ${next}`);
-  add(`previous2 ${previous2} ${previous}`);
-  add(`next2 ${next} ${next2}`);
-  add(`tag ${before}`);
-  add(`tags ${before2} ${before}`);
-  add(`tag word ${before} ${word}`);
-  add(`tag known ${before} ${tags}`);
-  add(`tags known ${before2} ${before} ${tags}`);
-  add(`known next ${tags} ${nextTags}`);
-  add(`tag known next ${before} ${tags} ${nextTags}`);
-  add(`next known ${nextTags}`);
-  add(`known next end ${tags} ${next.slice(-3)}`);
-  add(`previous end known ${previous.slice(-3)} ${tags}`);
-  add(`previous known ${previous} ${tags}`);
-  add(`next word known ${next} ${tags}`);
+  const last3 = (text: string) => Math.max(0, text.length - 3);
+  add(BIAS);
+  add(word(WORD, own));
+  add(word(END3, own, last3(own)));
+  add(word(END2, own, Math.max(0, own.length - 2)));
+  add(word(START, own.slice(0, 2)));
+  add(word(word(SHAPE, shape(words[i]!)), i === 0 ? "true" : "false"));
+  add(word(KNOWN, tags));
+  add(word(PREVIOUS, previous));
+  add(word(NEXT, next));
+  add(word(word(PREVIOUS_WORD, previous), own));
+  add(word(word(WORD_NEXT, own), next));
+  add(word(word(PREVIOUS2, previous2), previous));
+  add(word(word(NEXT2, next), next2));
+  add(word(TAG, before));
+  add(word(word(TAGS, before2), before));
+  add(word(word(TAG_WORD, before), own));
+  add(word(word(TAG_KNOWN, before), tags));
+  add(word(word(word(TAGS_KNOWN, before2), before), tags));
+  add(word(word(KNOWN_NEXT, tags), nextTags));
+  add(word(word(word(TAG_KNOWN_NEXT, before), tags), nextTags));
+  add(word(NEXT_KNOWN, nextTags));
+  add(word(word(KNOWN_NEXT_END, tags), next, last3(next)));
+  add(word(word(PREVIOUS_END_KNOWN, previous.slice(-3)), tags));
+  add(word(word(PREVIOUS_KNOWN, previous), tags));
+  add(word(word(NEXT_WORD_KNOWN, next), tags));
   return count;
 };
 

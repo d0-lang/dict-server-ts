@@ -169,6 +169,31 @@ const LINES = [
       },
     ],
   },
+  // Only a reflexive sense, and the noun is spelled alike.
+  {
+    word: "souvenir",
+    pos: "noun",
+    tags: ["masculine"],
+    senses: [{ glosses: ["memory"] }],
+  },
+  {
+    word: "souvenir",
+    pos: "verb",
+    senses: [
+      { glosses: ["to remember"], raw_glosses: ["(reflexive) to remember"] },
+    ],
+  },
+  {
+    word: "souvenait",
+    pos: "verb",
+    senses: [
+      {
+        glosses: ["third-person singular imperfect indicative of souvenir"],
+        form_of: [{ word: "souvenir" }],
+        tags: ["form-of"],
+      },
+    ],
+  },
 ].map((line) => JSON.stringify({ lang_code: "fr", ...line }));
 
 /** Lines for two irregular forms, each pointing at its verb, and `est`. */
@@ -236,6 +261,15 @@ describe("French nouns in h", () => {
           "héritière apparente Gender=Fem",
         ]);
       }).pipe(Effect.scoped),
+  );
+});
+
+describe("a form of a verb with only reflexive senses", () => {
+  it.effect("is its reflexive's, not a noun's spelled like the verb", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      assert.deepStrictEqual(entriesOf(db, "souvenait"), ["se souvenir VERB"]);
+    }).pipe(Effect.scoped),
   );
 });
 

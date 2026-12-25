@@ -250,6 +250,7 @@ export const makeWriter = (
       ),
     ),
     hasEntry: store.hasEntry,
+    reflexiveVerbs: store.reflexiveVerbs,
     verbalNouns: store.verbalNouns,
     participleForms: store.participleForms,
     participlesSharedWithOwn:

@@ -373,6 +373,20 @@ describe("reflexive senses labelled only `reflexive`", () => {
     assert.isUndefined(reflexives(transformEntry(fr, refroidir)));
   });
 
+  it("leave the verb its only sense where that is labelled intransitive too", () => {
+    const aparecer = transformEntry(
+      es,
+      verb("es", "aparecer", [["intransitive, reflexive", "to appear"]]),
+    );
+    assert.strictEqual(aparecer.entry?.lemma, "aparecer");
+    assert.isUndefined(reflexives(aparecer));
+    // Not one that names no valency.
+    const adueñar = verb("es", "adueñar", [["pronominal", "to take over"]]);
+    assert.deepStrictEqual(reflexives(transformEntry(es, adueñar)), [
+      ["adueñarse", ["to take over"]],
+    ]);
+  });
+
   it("take a sense labelled pronominal, which says the same", () => {
     const labelled = (lang: string, word: string) =>
       verb(lang, word, [
