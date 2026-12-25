@@ -394,9 +394,11 @@ export const presentResult = (
     const indexes = language.headword.otherSpellings
       ? remapped.sort((a, b) => a - b)
       : remapped;
-    return indexes.length > 0
-      ? { text: segment.text, entries: indexes }
-      : { text: segment.text };
+    return {
+      text: segment.text,
+      ...(indexes.length > 0 ? { entries: indexes } : {}),
+      ...(segment.word !== undefined ? { word: segment.word } : {}),
+    };
   });
   return { entries, ...(segments !== undefined ? { segments } : {}) };
 };

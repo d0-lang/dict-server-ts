@@ -1095,6 +1095,8 @@ export type Segment = {
   readonly text: string;
   /** Indexes into the result's `entries`. */
   readonly entries?: ReadonlyArray<number>;
+  /** The word it belongs to, when the split covers several words: the second is 1. None is 0. */
+  readonly word?: number;
 };
 
 export type LookupResult = {

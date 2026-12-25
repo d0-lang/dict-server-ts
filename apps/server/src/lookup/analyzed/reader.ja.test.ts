@@ -504,7 +504,7 @@ describe("words found by the analyzer, in a script without spaces", () => {
     );
     assert.deepStrictEqual(segments, [
       { text: "よ", entries: [0] },
-      { text: "ね", entries: [1] },
+      { text: "ね", entries: [1], word: 1 },
     ]);
     // a piece the dictionary spells as a word is left to the plain lookup
     assert.strictEqual(
@@ -607,7 +607,7 @@ describe("words found by the analyzer, in a script without spaces", () => {
     assert.deepStrictEqual(segments, [
       { text: "思っ", entries: [1] },
       { text: "た", entries: [2] },
-      { text: "より", entries: [0] },
+      { text: "より", entries: [0], word: 1 },
     ]);
   });
 
