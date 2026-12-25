@@ -369,9 +369,7 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(grammar("предлагается"), [
           "=3rd person, =passive",
         ]);
-        assert.deepStrictEqual(grammar("предлагаться"), [
-          "=inf, =passive",
-        ]);
+        assert.deepStrictEqual(grammar("предлагаться"), ["=inf, =passive"]);
       }),
   );
 });
