@@ -14,6 +14,23 @@ Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда.
 - No `optionalLetters`: the dump has no ё.
 - `standardPronNotes`: a few entries mark the standard IPA "Standard Ukrainian" beside regional ones.
 
+## For learners
+
+Every popover should open on what the word means in the sentence. A learner's round on 2026-12-25, on Tatoeba and the learner videos; the figures are at the end of the file.
+
+- **First senses** (`firstSenses.tsv`): proposed by a model, each line read. Some move a sense only before a preposition (fourth column), after the plain meaning.
+- **One spelling, two words.** Ukrainian has many, told apart in three ways:
+  - `usualWords`: one of them is nearly always meant (`стала` "became", not steel). The stress says which entry (`сім'я` "family", "seed").
+  - `nextWord`: the neighbours say it. `його` before a noun is "his", else "him"; `може` with no infinitive after it is "maybe"; `мати` is mother or "to have"; `друга`, `чи`, `як`, `так`, `поки`, `рада`.
+  - **`що`** is "that" after a verb of saying or thinking and a comma, "what" in a question or before `сталося` and `робити`. `про те, що` is "that" unless a verb of happening follows; `те, що` is "what".
+- **A made word says what it means**, not how it is made: `знайдений` is "found", not "past passive participle of знайти"; the note stands last. So do `новіший` "newer" and `тестування` "testing" (`meaningsFirst`).
+- **Cards** (`constructions.toml`) as in Russian: `у мене є`, `мені подобається`, `мені вдалося`. `у` with a noun takes people only (`у сестри є`), or "in the city there is" would read "the city has"; people are Wiktionary's categories (`import.people`).
+- **Patterns** for words that mean something only together, and a verb's preposition where English has another (`чекати на` "for").
+- `literalPhrases` and `clausePhrases`: `то є`, `я не знаю` have entries, but in a longer sentence say only their words.
+- **Labels say who, how many and when** (`1st person`), explained in `labels.toml`.
+- **No tagger:** the treebank (UD Ukrainian-IU) is non-commercial. The rules read parts of speech off the dictionary.
+- **Dropped:** "the word before is `те`" as the whole rule for `що`: it made `про те, що він хворий` "what".
+
 ## Import
 
 - **`untrustedFormTags = ["error-unrecognized-form"]`:** the periphrastic future and conditional, written as heading plus phrase.
@@ -32,7 +49,6 @@ Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда.
 
 - As in Russian: nouns keep their table's case and number, shown as labels last (`братові`: `dat sg`, `loc sg`), narrowed by a preposition before (`при братові`: `loc sg`). Animacy picks the accusative only for the few nouns whose table gives both.
 - **Vocative** (`voc sg`) only where it is a form of its own (`брате!`, `мамо!`): every nominative plural is one too (`onlyUnlikeNominative`).
-- No construction cards.
 
 ## With the sentence and compounds
 
@@ -42,7 +58,7 @@ Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда.
 
 ## Known limits
 
-- Homographs rank by dump order (`стане`, `діє`).
+- Homographs without a line in `usualWords` or a `nextWord` rule rank by how common the word is.
 - Where a participle is used verbally, the adjective still leads (`зафіксована`).
-- English Wiktionary lacks common words (`класно`, `максимально`, `реально`, `смачно`, `акумулятор`).
+- English Wiktionary lacks common words (`максимально`, `акумулятор`).
 - Adverbs in `-о` from adjectives in `-ий` have no entry; deriving them would also turn the Russian `конечно` into `конечний` "finite".

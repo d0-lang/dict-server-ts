@@ -97,6 +97,13 @@ export const Language = doc(
         "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's.",
       ),
     ),
+    verbPrefixes: orDefault(
+      doc(
+        strings,
+        "Prefixes written onto a verb to say how or how long it is done, mostly to make it perfective (Ukrainian `почитати` \"to read for a while\", from `читати`), for which Wiktionary has few pages. A word without an entry that is one of these, the first that fits, and a form of a verb is shown by its two parts, with a segment each: the verb's entries first, as perfective, then the prefix's (`по-`).",
+      ),
+      [],
+    ),
     attached: Schema.optionalKey(Attached),
     declinedEndings: orDefault(
       doc(
@@ -165,9 +172,16 @@ export const Language = doc(
               doc(Schema.Boolean, "Only at the end of the word."),
               false,
             ),
+            atStart: orDefault(
+              doc(
+                Schema.Boolean,
+                "Only at the start of the word, before at least two letters.",
+              ),
+              false,
+            ),
           }),
         ),
-        "Letters people often write in place of others by mistake. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`), unless its capital says it is a name.",
+        "Letters people often write in place of others, by mistake or as the word's other spelling. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`; Ukrainian `утратив` is `втратив`, `прогулялась` is `прогулялася`), unless its capital says it is a name.",
       ),
       [],
     ),

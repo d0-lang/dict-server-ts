@@ -544,11 +544,12 @@ export const copyDerivedMeanings = ({
 };
 
 /** A note and the meaning after it in one gloss: `singulative of تُفَّاح (tuffāḥ): apple`. */
-const NOTE_AND_MEANING = /^(.+? of (?:[^():]+ \([^()]*\))+): (.+)$/u;
+const NOTE_AND_MEANING =
+  /^((?:.+? of (?:[^():]+ \([^()]*\))+)|(?:[^():]+? of [^():]+)): (.+)$/u;
 
 /** A note with the meaning of the word it is made from, which has the same: not `elative`, whose word is "good" for "better". */
 const NOTE_QUOTING =
-  /^(?:female equivalent|singulative) of [^()]+ \([^()“”]*“([^“”]+)”\)$/iu;
+  /^(?:female equivalent|singulative|synonym|(?:[a-z]+ ){0,2}diminutive|(?:most )?endearing form|augmentative) of [^()]+ \([^()“”]*“([^“”]+)”\)$/iu;
 
 /**
  * A sense that starts by saying what the word is made from says it after what
@@ -560,6 +561,7 @@ const NOTE_QUOTING =
  */
 export const noteLast = (
   glosses: ReadonlyArray<string>,
+  { perfective = false }: { readonly perfective?: boolean } = {},
 ): ReadonlyArray<string> => {
   const [note, ...meanings] = glosses;
   if (note === undefined || !isDerivationNote(note)) return glosses;
@@ -573,7 +575,7 @@ export const noteLast = (
   if (only === undefined || meaning === undefined) return glosses;
   // The other word's meaning, which `copyDerivedMeanings` wrote, isn't this
   // one's: "passive of використо́вувати: to use" is "to be used".
-  const made = madeMeaning(only, meaning);
+  const made = madeMeaning(only, meaning, perfective);
   return made === undefined ? [meaning, only] : [made, note];
 };
 
@@ -583,14 +585,21 @@ export const putNotesLast = ({ sqlite }: WriterContext) => {
     "UPDATE senses SET glosses = ? WHERE entry_id = ? AND idx = ?",
   );
   const rows = sqlite
-    .query<{ id: number; idx: number; glosses: string }, []>(
-      "SELECT entry_id AS id, idx, glosses FROM senses WHERE glosses LIKE '% of %'",
+    .query<
+      { id: number; idx: number; glosses: string; features: string | null },
+      []
+    >(
+      `SELECT s.entry_id AS id, s.idx, s.glosses, e.features
+       FROM senses s JOIN entries e ON e.id = s.entry_id
+       WHERE s.glosses LIKE '% of %'`,
     )
     .all();
   sqlite.transaction(() => {
-    for (const { id, idx, glosses } of rows) {
+    for (const { id, idx, glosses, features } of rows) {
       const before = JSON.parse(glosses) as ReadonlyArray<string>;
-      const after = noteLast(before);
+      const aspect = parseFeatures(features).Aspect ?? [];
+      const perfective = aspect.length === 1 && aspect[0] === "Perf";
+      const after = noteLast(before, { perfective });
       if (after !== before) update.run(JSON.stringify(after), id, idx);
     }
   })();

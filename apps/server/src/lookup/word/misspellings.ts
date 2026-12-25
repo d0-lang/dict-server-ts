@@ -3,8 +3,9 @@ import { lookupKey } from "@dict/core/lookupKey";
 import type { LookupResult } from "../common/entries.ts";
 
 /**
- * A word written with a common mistake (`misspellings`): Arabic `إنتظر` finds
- * `انتظر`, the letter being right in other words (`إلى`). A reader asks it
+ * A word written with a common mistake, or in its other spelling
+ * (`misspellings`): Arabic `إنتظر` finds `انتظر`, the letter being right in
+ * other words (`إلى`), and Ukrainian `утратив` `втратив`. A reader asks it
  * last, for a word nothing else finds. `find` looks a spelling up. The parts
  * of a split word are given as the text spells them.
  *
@@ -17,9 +18,14 @@ export const misspelledResult = (
 ): LookupResult | undefined => {
   if (rules.length === 0) return undefined;
   const key = lookupKey(word);
-  for (const { written, meant, atEnd } of rules) {
-    const at = atEnd ? key.length - written.length : key.indexOf(written);
+  for (const { written, meant, atEnd, atStart } of rules) {
+    const at = atStart
+      ? 0
+      : atEnd
+        ? key.length - written.length
+        : key.indexOf(written);
     if (at < 0 || !key.startsWith(written, at)) continue;
+    if (atStart && key.length < written.length + 2) continue;
     const spelling = key.slice(0, at) + meant + key.slice(at + written.length);
     const found = find(spelling);
     if (found.entries.length === 0) continue;

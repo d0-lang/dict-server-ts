@@ -2,8 +2,9 @@
  * What a word made from another means, in English, for glosses that only name
  * the other (`import.meaningsFirst`): "past passive participle of
  * використа́ти: to use" is "used", "comparative degree of нови́й: new" is
- * "newer", "verbal noun of чита́ти: to read" is "reading". A reader who doesn't know the language's grammar reads "to use"
- * or "new" there.
+ * "newer", "verbal noun of чита́ти: to read" is "reading", "adverb of
+ * гучни́й: loud" is "loudly". A reader who doesn't know the language's grammar
+ * reads "to use" or "new" there.
  */
 
 /** Past participles that aren't the verb with `-ed`; one word may stand in several verbs (`set off`). */
@@ -287,15 +288,73 @@ const degrees = (
     .join(", ");
 };
 
+/** Adjectives whose adverb isn't the adjective with `-ly`. */
+const ADVERBS: ReadonlyMap<string, string> = new Map([
+  ["good", "well"],
+  ["fast", "fast"],
+  ["hard", "hard"],
+  ["early", "early"],
+  ["late", "late"],
+  ["long", "for a long time"],
+  ["far", "far"],
+  ["near", "near"],
+  ["high", "high"],
+  ["low", "low"],
+  ["straight", "straight"],
+  ["little", "a little"],
+  ["much", "much"],
+  ["daily", "daily"],
+  ["weekly", "weekly"],
+  ["monthly", "monthly"],
+  ["yearly", "yearly"],
+  ["public", "publicly"],
+  ["whole", "wholly"],
+  ["difficult", "with difficulty"],
+  ["maximum", "at most"],
+  ["minimum", "at least"],
+  ["detailed", "in detail"],
+]);
+
+/** `loud` → `loudly`, `funny` → `funnily`, `friendly` → `in a friendly way`. */
+const adverb = (adjective: string): string => {
+  const known = ADVERBS.get(adjective);
+  if (known !== undefined) return known;
+  if (/(?:ly|ing|like|ish|ed)$/u.test(adjective)) {
+    return `in ${/^[aeiou]/u.test(adjective) ? "an" : "a"} ${adjective} way`;
+  }
+  if (/[^aeiou]y$/u.test(adjective)) return `${adjective.slice(0, -1)}ily`;
+  if (/[^aeiou]le$/u.test(adjective)) return `${adjective.slice(0, -1)}y`;
+  if (/ic$/u.test(adjective)) return `${adjective}ally`;
+  if (/ll$/u.test(adjective)) return `${adjective}y`;
+  if (/ue$/u.test(adjective)) return `${adjective.slice(0, -1)}ly`;
+  return `${adjective}ly`;
+};
+
+/** `loud, noisy` → `loudly, noisily`: of the meanings that are one word. */
+const adverbs = (meanings: string): string | undefined => {
+  const made = meanings
+    .replace(/\([^()]*\)/gu, "")
+    .split(/[,;]/u)
+    .map((part) => part.trim())
+    .filter((part) => /^[a-z]+(?:-[a-z]+)?$/u.test(part))
+    .slice(0, SAID)
+    .map(adverb);
+  return made.length === 0 ? undefined : made.join(", ");
+};
+
 /**
  * The meaning of a word whose gloss opens with `opening` ("passive of
  * використо́вувати"), from the `meanings` of the word it names; undefined
  * where the kind or the meanings give none, or they are its own already ("to
- * be used").
+ * be used"). A `perfective` verb's reflexive is mostly the verb done to
+ * oneself or by itself (`припаркуватися` "to park"), so it says the verb's
+ * meanings; an imperfective one's, of things, is a passive (`згадується`
+ * "is mentioned").
  */
 export const madeMeaning = (
   opening: string,
   meanings: string,
+  perfective = false,
 ): string | undefined => {
   const kind = /^(.*?) of\s/iu.exec(opening)?.[1]?.toLowerCase();
   if (kind === undefined) return undefined;
@@ -309,11 +368,14 @@ export const madeMeaning = (
     const doing = eachVerb(meanings, gerund);
     return doing.length === 0 ? undefined : doing.join(", ");
   }
+  if (kind === "adverb") return adverbs(meanings);
   const words = kind.split(" ");
-  if (!words.includes("passive")) return undefined;
+  const reflexive = kind === "reflexive" && !perfective;
+  if (!words.includes("passive") && !reflexive) return undefined;
   const done = participles(meanings);
   if (done.length === 0) return undefined;
-  if (kind === "passive") return done.map((one) => `to be ${one}`).join(", ");
+  if (kind === "passive" || reflexive)
+    return done.map((one) => `to be ${one}`).join(", ");
   if (!words.includes("participle")) return undefined;
   // `зро́блено`: said of nobody, it is the sentence's verb.
   return words.includes("impersonal")

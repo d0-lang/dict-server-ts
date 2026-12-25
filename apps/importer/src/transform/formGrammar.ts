@@ -183,7 +183,20 @@ export const taggedReadings = (
       })),
     ];
   });
-  return sets.flatMap((set) => setReadings(set, spelled, lemmaKey, forms));
+  const bothAspects = rawForms.some(
+    ({ tags = [] }) =>
+      tags.includes("canonical") &&
+      tags.includes("imperfective") &&
+      tags.includes("perfective"),
+  );
+  return sets.flatMap((set) => {
+    const readings = setReadings(set, spelled, lemmaKey, forms);
+    return bothAspects && set.notBothAspects.length > 0
+      ? readings.filter(
+          ({ reading }) => !set.notBothAspects.includes(reading.slice(1)),
+        )
+      : readings;
+  });
 };
 
 /** A table row: its tags, its cell (the tags as one), and what it spells. */
