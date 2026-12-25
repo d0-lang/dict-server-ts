@@ -85,8 +85,8 @@ endings = ["", "а", "о", "ы"]
 [[compounds.suffixes]]
 lemma = "-енький"
 stem = "еньк"
-# The adverb (`быстренько`); these have no short forms.
-endings = ["о"]
+# The adverb and the short plural: `быстренько`, `здоровеньки`.
+endings = ["о", "и"]
 
 # `-енький` after г, к, х (`тихонький`).
 [[compounds.suffixes]]
@@ -94,10 +94,11 @@ lemma = "-онький"
 stem = "оньк"
 endings = ["о"]
 
-# No short forms or adverb.
 [[compounds.suffixes]]
 lemma = "-ейший"
 stem = "ейш"
+# The adverb: `покорнейше`.
+endings = ["е"]
 
 [[compounds.suffixes]]
 lemma = "-ость"

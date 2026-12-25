@@ -201,20 +201,25 @@ const MAX_STEM_ENTRIES = 3;
  * linker (`лес|о|насаждение`, `нефт|е|газовый`), or a number form joined
  * plainly (`двух|этажный`). The head is a content-word form as written.
  * An adjective with a suffix (`нудн|оватая`) is read before any of these.
+ * `asName`: the word is written like a name inside its sentence.
  */
 export const stemCompound = (
   db: DictionaryDb,
   word: string,
   rules: CompoundRules,
+  asName = false,
 ): CompoundSplit | undefined => {
   const key = lookupKey(word);
   const index = stemIndex(db, rules);
   const suffix = suffixOf(key, rules);
+  // Capitalised inside a sentence, an adjective is mostly a name (`Витенькой`
+  // isn't `витой` "twisted"); a noun may be a title (`Ваша Светлость`).
   const suffixed =
-    suffix &&
-    suffixedAdjective(db, suffix, rules.adjectiveEndings ?? [], (stem) =>
-      loadEntries(db, index.get(stem) ?? []),
-    );
+    suffix === undefined || (asName && suffix.adjective)
+      ? undefined
+      : suffixedAdjective(db, suffix, rules.adjectiveEndings ?? [], (stem) =>
+          loadEntries(db, index.get(stem) ?? []),
+        );
   if (suffixed !== undefined) return suffixed;
   // Capitalised words without an entry are mostly names (`Руденко` isn't
   // `руда` + `НКО`); a compound at a sentence start is the rarer loss.

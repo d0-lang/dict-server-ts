@@ -54,10 +54,41 @@ describe("segments", () => {
       ["нудностью", "нудный", "-ость"],
       // Not `меж-` + `партийность`.
       ["межпартийности", "межпартийный", "-ость"],
+      ["тихонько", "тихий", "-онький"],
+      ["живучести", "живучий", "-есть"],
+      ["бежеватой", "беж", "-еватый"],
       ["важнейшего", "важный", "-ейший"],
     ] as const) {
       assert.deepStrictEqual(lemmas(russian, "ru_en", word), [lemma, suffix]);
     }
+  });
+
+  it("puts the grammar file's line for a suffix first", () => {
+    const { entries } = lookupWord(russian, languageOf("ru_en"), "важнейшего");
+    assert.deepStrictEqual(
+      entries[1]!.senses.map((sense) => sense.glosses),
+      [["most, very"], ["(Wiktionary)"]],
+    );
+  });
+
+  it("doesn't read a name as an adjective with a suffix", () => {
+    const found = (word: string, context: string) =>
+      lookupWord(russian, languageOf("ru_en"), word, context).entries.map(
+        (entry) => entry.lemma,
+      );
+    assert.deepStrictEqual(found("Витенькой", "Я говорил с Витенькой."), []);
+    assert.deepStrictEqual(found("Светлость", "Да, Ваша Светлость."), [
+      "светлый",
+      "-ость",
+    ]);
+    assert.deepStrictEqual(found("Тихонько", "Тихонько!"), [
+      "тихий",
+      "-онький",
+    ]);
+  });
+
+  it("gives a noun's suffix no adjective endings", () => {
+    assert.deepStrictEqual(lemmas(russian, "ru_en", "нудностый"), []);
   });
 
   it("doesn't read a suffix after a noun, nor a word inside it", () => {

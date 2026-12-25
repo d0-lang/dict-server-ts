@@ -55,6 +55,7 @@ export const findEntriesWithCompounds = (
   word: string,
   rules: CompoundRules | undefined,
   capitals: {
+    readonly asName?: boolean;
     readonly capitalInside?: boolean;
     readonly capitalNext?: boolean;
     readonly nominalized?: boolean;
@@ -67,7 +68,13 @@ export const findEntriesWithCompounds = (
   }
   // A word whose entries are all archaic still splits, when each of its
   // parts is a word in use.
-  const split = splitEntries(db, word, rules, archaic.length > 0);
+  const split = splitEntries(
+    db,
+    word,
+    rules,
+    archaic.length > 0,
+    capitals.asName,
+  );
   return split.entries.length > 0 ? split : { entries: archaic };
 };
 
@@ -80,6 +87,7 @@ const splitEntries = (
   word: string,
   rules: CompoundRules,
   everyPart: boolean,
+  asName?: boolean,
 ): LookupResult => {
   // Tables don't list a name's genitive (`Dortmunds`), which would split
   // into nonsense (`Dort` + `Mund`).
@@ -91,17 +99,22 @@ const splitEntries = (
     }).filter((entry) => entry.pos === "PROPN");
     if (names.length > 0) return { entries: names };
   }
-  const split = compoundSplit(db, word, rules);
+  const split = compoundSplit(db, word, rules, asName);
   return split === undefined ||
     (everyPart && split.perPart.some((entries) => entries.length === 0))
     ? { entries: [] }
     : compoundResult(word, split.pieces, split.perPart);
 };
 
-const compoundSplit = (db: DictionaryDb, word: string, rules: CompoundRules) =>
+const compoundSplit = (
+  db: DictionaryDb,
+  word: string,
+  rules: CompoundRules,
+  asName?: boolean,
+) =>
   rules.stemEndings === undefined
     ? wordCompound(db, word, rules)
-    : stemCompound(db, word, rules);
+    : stemCompound(db, word, rules, asName);
 
 /**
  * The parts of `word` as a compound, with their entries and segments, whether
