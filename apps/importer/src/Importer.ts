@@ -447,7 +447,9 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
         options.grammar ?? (rules.grammarFiles ? loadGrammar(rules.code) : []),
         rules.formGrammar,
       );
-      return rules.grammarExamples ? withLineExamples(lines) : lines;
+      return rules.grammarExamples
+        ? withLineExamples(lines, rules.code === rules.target)
+        : lines;
     },
     catch: importFailure("cannot read the grammar file"),
   });
@@ -484,9 +486,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
                 })),
               ),
             ),
-            ...verbFormEntries(file),
-            ...patternEntries(file).map((card) =>
-              rules.grammarExamples ? withCardExamples(card) : card,
+            ...[...verbFormEntries(file), ...patternEntries(file)].map(
+              (card) =>
+                rules.grammarExamples
+                  ? withCardExamples(card, rules.code === rules.target)
+                  : card,
             ),
           ];
     },

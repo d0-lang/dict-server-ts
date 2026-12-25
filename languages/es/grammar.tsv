@@ -21,7 +21,7 @@
 # A form names its base word, which links it: "form of tener: has → tener".
 
 ## Articles, and the contractions of a and de with el
-el	DET	the, for a masculine noun; also before a feminine noun starting with a stressed a: the water (el agua)
+el	DET	the, for a masculine noun; also before a feminine noun starting with a stressed a: the book (el libro), the water (el agua)
 la	DET	the, for a feminine noun
 la	PRON	her, it: I see her (la veo)
 los	DET	the, before a masculine or mixed plural noun: the books (los libros)
@@ -138,7 +138,7 @@ hemos	AUX	form of haber: we have, making the past: we have said (hemos dicho) �
 había	AUX	form of haber: had, making the past: had said (había dicho) → haber | there was, there were: there were a lot of people (había mucha gente)
 del revés	ADV	upside down, inside out, the wrong way round
 habían	AUX	form of haber: they had, making the past: they had said (habían dicho) → haber
-haya	AUX	form of haber after que: has: that he has said (que haya dicho) → haber | that there be (que haya)
+haya	AUX	form of haber after que: has: that he has said (que haya dicho) → haber | that there be, that there is: I hope there's time (espero que haya tiempo)
 hubo	AUX	past of haber: there was, there were → haber | (literary) had, making the past
 hubiera/hubiese	AUX	form of haber for what didn't happen: had: if I had known (si hubiera sabido) → haber | would have: I would have done it (lo hubiera hecho) | there were: if there were time (si hubiera tiempo)
 habría	AUX	form of haber: I, he, she or it would have: would have said (habría dicho) → haber | there would be
@@ -164,7 +164,7 @@ podría	AUX	form of poder: could, might: it might rain (podría llover) → pode
 puede	AUX	form of poder: can, may: he can come (puede venir), it may be (puede ser) → poder
 pueden	AUX	form of poder: they can, they may: they can come (pueden venir) → poder
 vas	AUX	form of ir: you go, you're going → ir | vas a: you're going to: you'll see (vas a ver)
-vaya	AUX	form of ir after que: good luck (que te vaya bien) → ir | wow, what a, in surprise: wow! (¡vaya!), what a day (vaya día)
+vaya	AUX	form of ir after que: I hope it goes well for you (que te vaya bien) → ir | wow, what a, in surprise: wow! (¡vaya!), what a day (vaya día)
 puedo	AUX	form of poder: I can, I may: I can't (no puedo) → poder
 puedes	AUX	form of poder: you can, you may: can you help me? (¿puedes ayudarme?) → poder
 podrá	AUX	future of poder: will be able to: he'll be able to come (podrá venir) → poder
@@ -182,7 +182,7 @@ tengo	VERB	form of tener: I have; Spanish also has cold, hunger and years: I'm c
 tienen	VERB	form of tener: they have → tener | tienen que: they have to
 tienes	VERB	form of tener: you have → tener | tienes que: you have to: you have to see it (tienes que verlo)
 tuvo	VERB	past of tener: had: she had a son (tuvo un hijo) → tener | tuvo que: had to
-tenga	VERB	form of tener after que: that he have (que tenga) → tener | here you are, handing something over (tenga)
+tenga	VERB	form of tener after que: that he have (que tenga) → tener | here you are, handing something over
 tendría	VERB	form of tener: I, he, she or it would have → tener | tendría que: would have to, should
 hace	VERB	form of hacer: does, makes: he makes dinner (hace la cena) → hacer | is, talking about the weather: it's cold (hace frío)
 hace	ADP	ago: two years ago (hace dos años) | for, until now: I haven't seen him for a long time (hace mucho que no lo veo)
@@ -280,7 +280,7 @@ nm	SYM	nanometre, nanometres
 ml	SYM	millilitre, millilitres
 
 ## What readers without the language misread (2026-12-23).
-ponerse	VERB+	to put on, to wear: put on your coat (ponte el abrigo) | to become, to get: he gets nervous (se pone nervioso)
+ponerse	VERB+	to put on, to wear: to put on a coat (ponerse el abrigo) | to become, to get: he gets nervous (se pone nervioso)
 meterse	VERB+	to get into, to put oneself: to get into bed (meterse en la cama)
 puesto	NOUN+	stall, stand, at a market: a fruit stall (un puesto de fruta) | job, position: a permanent job (un puesto fijo)
 flores	NOUN	form of flor: flowers → flor

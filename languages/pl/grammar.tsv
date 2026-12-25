@@ -56,10 +56,10 @@ im	PRON	them, to them: give them (daj im)	oni: dat; one: dat
 nimi	PRON	them: with them (z nimi)	oni: ins; one: ins
 
 ## Reflexive
-się	PRON	the action goes back to the one doing it: washes (myje się) | each other: they know each other (znają się) | part of many verbs, not translated: I'm afraid (boję się); or makes the verb general: people say (mówi się)
+się	PRON	the action goes back to the one doing it: washes (myje się) | each other: they know each other (znają się) | part of many verbs, not translated: I'm afraid (boję się) | makes the verb general: people say (mówi się)
 siebie	PRON	oneself, each other: for oneself (dla siebie) | home, one's own place: at home (u siebie), home (do siebie)	gen, acc
 sobie	PRON	for or to yourself: I bought myself (kupiłem sobie) | about or around yourself: about oneself (o sobie) | (casual) makes it relaxed, done at one's own pace: strolls along (idzie sobie)	dat, loc
-sobą	PRON	oneself: in front of oneself (przed sobą); pociągać za sobą: to bring with it, to entail | each other: among themselves (między sobą)	ins
+sobą	PRON	oneself: in front of oneself (przed sobą) | pociągać za sobą: to bring with it, to entail | each other: among themselves (między sobą)	ins
 
 ## Possessives
 mój	DET	my, mine
@@ -247,11 +247,11 @@ samo	DET	alone, by itself | to samo: the same thing
 w	ADP	where something is: in, at: in the house (w domu), in May (w maju) | where something goes: into, to: into the forest (w las), to the mountains (w góry) | a day or a time span: on Monday (w poniedziałek), within an hour (w godzinę) | a state or a way: all right (w porządku), in a hurry (w pośpiechu) | a pattern: checked (w kratkę)	+loc, +acc
 we	ADP	w, spelled we before some groups of consonants: in Wrocław (we Wrocławiu), in me (we mnie) → w	+loc, +acc
 na	ADP	where something is, on a surface or at a place or event: on the table (na stole), at a concert (na koncercie) | where something goes, onto or to: onto the table (na stół), to the post office (na pocztę) | how long, planned ahead: for a week (na tydzień) | what it is for: medicine for the flu (lek na grypę), a sonata for piano (sonata na fortepian) | per, a: once a week (raz na tydzień) | what you wait for or look at: wait for (czekać na), look at (patrzeć na) | how something is done: by heart (na pamięć)	+loc, +acc
-z	ADP	together with: with a friend (z przyjacielem), coffee with milk (kawa z mlekiem) | out of or off a place: from home (z domu), off the table (ze stołu) | what something is made of: made of wood (z drewna) | one out of a group: one of us (jeden z nas) | the cause: out of fear (ze strachu)	+gen, +ins
+z	ADP	together with: with a friend (z przyjacielem), coffee with milk (kawa z mlekiem) | out of or off a place: from home (z domu), off the table (ze stołu) | what something is made of: made of wood (z drewna) | one out of a group: one of us (jeden z nas) | the cause: out of boredom (z nudów)	+gen, +ins
 z	PART	about, roughly, before an amount: about five apples (z pięć jabłek)
 ze	ADP	z, spelled ze before some groups of consonants: with me (ze mną), from school (ze szkoły), one of her children (jedno ze swoich dzieci) → z	+gen, +ins
 do	ADP	where something goes, to or into: to Warsaw (do Warszawy), into the house (do domu) | until: until morning (do rana) | what something is for: a tea cup (filiżanka do herbaty) | who you speak or write to: a letter to mom (list do mamy) | up to, with numbers: up to ten (do dziesięciu) | by a deadline: by Friday (do piątku)	+gen
-od	ADP	away from: from a friend (od przyjaciela), far from (daleko od) | since, starting from a time: since Monday (od poniedziałku) | for how long, until now: for a year (od roku) | what something belongs to: the door key (klucz od drzwi) | than, comparing: older than me (starszy ode mnie)	+gen
+od	ADP	away from: from a friend (od przyjaciela), far from (daleko od) | since, starting from a time: since Monday (od poniedziałku) | for how long, until now: for a year (od roku) | what something belongs to: the door key (klucz od drzwi) | than, comparing: older than his brother (starszy od brata)	+gen
 ode	ADP	od, spelled ode before mnie: than me (ode mnie) → od	+gen
 u	ADP	at someone's or by someone: at grandma's (u babci), at the doctor's (u lekarza) | belonging to something: the door handle (klamka u drzwi) | in someone, in their case: common in children (częste u dzieci)	+gen
 o	ADP	about: about the book (o książce) | at, telling the time: at five (o piątej) | with, describing: a man with blue eyes (mężczyzna o niebieskich oczach) | against, hitting: against the wall (o ścianę) | what you ask or fight for: ask for help (prosić o pomoc) | by, a difference: by two years (o dwa lata)	+loc, +acc
@@ -341,11 +341,11 @@ mógł	VERB	past of móc: could, was able to: he couldn't sleep (nie mógł spa�
 mogła	VERB	past of móc: could, was able to → móc
 mogli	VERB	past of móc: could, were able to → móc
 mam	VERB	form of mieć: I have: I have a cat (mam kota) → mieć | I am to, I should: what should I do? (co mam zrobić?)
-masz	VERB	form of mieć: you have: have you got time? (masz czas?) → mieć | here you are, handing something over (masz)
+masz	VERB	form of mieć: you have: have you got time? (masz czas?) → mieć | here you are, handing something over
 ma	VERB	form of mieć: has; Polish gives your age with mieć: she is two years old (ona ma dwa lata) → mieć | is to, is supposed to: he's supposed to come (ma przyjść)
 mamy	VERB	form of mieć: we have → mieć
 mają	VERB	form of mieć: they have → mieć
-chcę	VERB	form of chcieć: I want: I'm thirsty (chcę pić) → chcieć
+chcę	VERB	form of chcieć: I want: I want to go home (chcę iść do domu) → chcieć
 chcesz	VERB	form of chcieć: you want: do you want some coffee? (chcesz kawy?) → chcieć
 chce	VERB	form of chcieć: wants → chcieć | chce się: feel like it: I'm thirsty (chce mi się pić)
 chcemy	VERB	form of chcieć: we want → chcieć
@@ -364,10 +364,10 @@ czyli	PART	that is, in other words: two, i.e. a pair (dwa, czyli para) | so, whi
 w tym	ADP	in this, in that: this year (w tym roku) | including: five people, including children (pięć osób, w tym dzieci)
 w sensie	PART	in the sense of, as in | (colloquial) I mean, like: I mean ... (w sensie, że ...)
 mega	ADV	(colloquial) very, really: very low (mega niskie) | (colloquial) awesome, as a reply
-super	ADV	(colloquial) very, really: super-modern (super nowoczesny) | (colloquial) great, as a reply (Super!)
+super	ADV	(colloquial) very, really: super-modern (super nowoczesny) | (colloquial) great, as a reply
 
 ## Units and abbreviations
-m	NOUN	metre: ten metres (10 m); m kw.: square metres
+m	NOUN	metre: ten metres (10 m) | m kw.: square metres
 cm	NOUN	centimetre
 g	NOUN	gram: 100 grams (100 g)
 kg	NOUN	kilogram

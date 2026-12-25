@@ -193,3 +193,5 @@ tags = { plural = "plural" }
 # A short example with its English: easier than a definition ("strike (cessation
 # of work)") for a reader whose own language isn't English.
 examples = true
+# Examples of the grammar file's lines and of the cards stand beside the meaning, not in it.
+grammarExamples = true

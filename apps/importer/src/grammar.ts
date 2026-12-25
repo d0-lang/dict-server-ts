@@ -244,10 +244,80 @@ const EXAMPLE = /([^()]+) \(([^()]+)\)(?:, |$)/gu;
 /** What a line may say after its examples: `you can: can you come? (ты можешь прийти?); a form of мочь`. */
 const AFTER_EXAMPLES = /(?<=\))(; [^():]+)$/u;
 
-/** A sense's text without the examples it ends with, and those: after its last colon, each the English and the phrase in brackets, in another script. */
+/** Whether `text` has one of `words` in it: itself, in a longer word (`zrobiłbym` has `bym`), or in another form (`gewählt`, `gewählte`). */
+const hasWord = (text: string, words: ReadonlyArray<string>): boolean =>
+  wordsOf(text).some((given) =>
+    words.some(
+      (word) =>
+        given === word ||
+        (word.length > 2 && (given.startsWith(word) || given.endsWith(word))) ||
+        (word.length > 3 && given.startsWith(word.slice(0, 4))),
+    ),
+  );
+
+const wordsOf = (text: string): ReadonlyArray<string> =>
+  lookupKey(text).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+
+type IsExample = (text: string) => boolean;
+
+/**
+ * An example has the line's word, or is in another script than its English; a
+ * note (`it (neuter)`) is neither.
+ */
+const isExampleOf = ({ lemma, forms = [] }: GrammarEntry): IsExample => {
+  const words = [lemma, ...forms].flatMap(wordsOf);
+  return (text) =>
+    /[^\p{Script=Latin}\P{L}]/u.test(text) || hasWord(text, words);
+};
+
+/** `at home (집에), on Monday (월요일에)` as examples: the English, then the phrase in brackets. */
+const translatedExamples = (
+  rest: string,
+  isExample: IsExample,
+): ReadonlyArray<SenseExample> => {
+  if (!EXAMPLES.test(rest)) return [];
+  const examples = [...rest.matchAll(EXAMPLE)].map(([, english, text]) => ({
+    text: text!,
+    translation: english!,
+  }));
+  return examples.some(({ text }) => isExample(text)) ? examples : [];
+};
+
+/**
+ * `the man who called, my sister, who lives in Spain` as examples, in a
+ * dictionary of a language in itself: each has the word, so a part without it
+ * belongs to the next, or at the end to the one before. What is in brackets
+ * after one says it in other words: `John's here (John is here)`.
+ */
+const plainExamples = (
+  rest: string,
+  isExample: IsExample,
+): ReadonlyArray<SenseExample> => {
+  const texts: Array<string> = [];
+  let waiting = "";
+  for (const part of rest.split(/, (?![^(]*\))/u)) {
+    waiting = waiting === "" ? part : `${waiting}, ${part}`;
+    if (!isExample(part)) continue;
+    texts.push(waiting);
+    waiting = "";
+  }
+  if (texts.length === 0) return [];
+  if (waiting !== "") texts.push(`${texts.pop()}, ${waiting}`);
+  return texts.map((given) => {
+    const [, text, translation] = /^(.+?)(?: \(([^()]+)\))?$/u.exec(given)!;
+    return translation === undefined
+      ? { text: text! }
+      : { text: text!, translation };
+  });
+};
+
+/** A sense's text without the examples it ends with, after its last colon, and those. */
 const lineExamples = (
   line: string,
+  isExample: IsExample,
+  ownLanguage: boolean,
 ): { readonly sense: string; readonly examples: Array<SenseExample> } => {
+  const read = ownLanguage ? plainExamples : translatedExamples;
   const after = AFTER_EXAMPLES.exec(line)?.[1] ?? "";
   const sense = line.slice(0, line.length - after.length);
   for (
@@ -255,20 +325,13 @@ const lineExamples = (
     at > 0;
     at = sense.lastIndexOf(": ", at - 1)
   ) {
-    const rest = sense.slice(at + 2);
-    if (!EXAMPLES.test(rest)) continue;
-    const examples = [...rest.matchAll(EXAMPLE)].map(([, english, text]) => ({
-      text: text!,
-      translation: english!,
-    }));
-    // `(neuter)` is a note: it has no letter of the language's own script.
-    if (!examples.every(({ text }) => /[^\p{Script=Latin}\P{L}]/u.test(text))) {
-      continue;
+    const examples = read(sense.slice(at + 2), isExample);
+    if (examples.length > 0) {
+      return {
+        sense: sense.slice(0, at) + after,
+        examples: examples.slice(0, MAX_EXAMPLES),
+      };
     }
-    return {
-      sense: sense.slice(0, at) + after,
-      examples: examples.slice(0, MAX_EXAMPLES),
-    };
   }
   return { sense: line, examples: [] };
 };
@@ -276,13 +339,18 @@ const lineExamples = (
 /**
  * The entries with each sense's examples taken out of its text
  * (`Pair.grammarExamples`): `if: a condition: if it rains (비가 오면)` is `if: a
- * condition`, with the example `비가 오면` "if it rains".
+ * condition`, with the example `비가 오면` "if it rains". `ownLanguage`: the
+ * senses are in the language itself, so the examples have no translation.
  */
 export const withLineExamples = (
   entries: ReadonlyArray<GrammarEntry>,
+  ownLanguage = false,
 ): ReadonlyArray<GrammarEntry> =>
   entries.map((entry) => {
-    const split = entry.senses.map(lineExamples);
+    const isExample = isExampleOf(entry);
+    const split = entry.senses.map((sense) =>
+      lineExamples(sense, isExample, ownLanguage),
+    );
     return split.some(({ examples }) => examples.length > 0)
       ? {
           ...entry,
@@ -292,13 +360,22 @@ export const withLineExamples = (
       : entry;
   });
 
-/** A `[[pattern]]` card the same way: its glosses are written as grammar lines are. */
+/**
+ * A `[[pattern]]` or `[[verbForm]]` card the same way: its glosses are written
+ * as grammar lines are, but have no notes in brackets, and its verb is there in
+ * any form (`être` in `c'est vendu partout`).
+ */
 export const withCardExamples = (
   card: ConstructionEntry,
+  ownLanguage = false,
 ): ConstructionEntry => ({
   ...card,
   senses: card.senses.map((given) => {
-    const { sense, examples } = lineExamples(given.glosses[0]!);
+    const { sense, examples } = lineExamples(
+      given.glosses[0]!,
+      () => true,
+      ownLanguage,
+    );
     return examples.length === 0 ? given : { glosses: [sense], examples };
   }),
 });

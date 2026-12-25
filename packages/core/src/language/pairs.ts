@@ -45,7 +45,7 @@ export const Pair = doc(
     grammarExamples: orDefault(
       doc(
         Schema.Boolean,
-        "A grammar-file line's examples are shown as the sense's examples, not in its gloss: `if: a condition: if it rains (비가 오면)` is the gloss `if: a condition` and the example `비가 오면` \"if it rains\". For a language in another script than its translations, by which the two are told apart.",
+        "A grammar-file line's examples are shown as the sense's examples, not in its gloss: `if: a condition: if it rains (비가 오면)` is the gloss `if: a condition` and the example `비가 오면` \"if it rains\". An example has the line's word or another script than its English, so a note (`it (neuter)`) stays in the gloss. In a dictionary of a language in itself, the examples are what follows the last colon.",
       ),
       false,
     ),
