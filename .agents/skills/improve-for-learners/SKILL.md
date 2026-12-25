@@ -128,12 +128,12 @@ A new source (a treebank, translations that ship, word counts) is also a legal c
 
 ## What a language needs first
 
-Checked against the code on 2026-12-24. Russian and Japanese haven't had the round.
+Checked against the code on 2026-12-24; Japanese on 2026-12-25.
 
 | Language | Is there | Has to be made or decided |
 |---|---|---|
 | Russian | Cards, case labels, learner texts, a spaced reader: every setting above works | A Cyrillic cipher. No `firstSenses.tsv`, no examples yet. The past tense shows gender, not person, so a label for who does it only helps in the present and future |
-| Japanese | Learner texts, `constructions` of the analyzer, phrase lines | `literalPhrases`, `clausePhrases`, the tagger and `constructions.toml` belong to the spaced reader, so patterns go in `grammar.tsv` and `context.analyzer`. A cipher that gives a kanji the same sign everywhere, since a learner sees that too. Verbs don't say who: look at what the endings say (politeness, tense, wish) |
+| Japanese | Round done 2026-12-25 without the hidden reader: grammar lines, `firstSenses.tsv`, `startPhrases` and `literalPhrases` in the analyzed reader, `usualReadings`, a cipher by script | The hidden reader's runs and the gates. Words read two ways by context only (`種` たね or しゅ). No examples yet |
 | Korean | Round done 2026-12-24 (43 → 59% of unread sentences right): grammar lines, `firstSenses.tsv`, `reread` and `finalEndings` in `context.analyzer`, words written without their space, a cipher by syllable | Words spelled alike that only context tells apart (`차` car or tea). No examples yet |
 
 `firstSenses.tsv` runs after the supplements are merged in, so it orders JMdict's and KRDict's senses too. `examples` are Wiktionary's own: count first how many of the senses shown would have one.
