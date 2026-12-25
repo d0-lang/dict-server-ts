@@ -67,6 +67,53 @@ adjectiveEndings = [
   "ыми", "ими",
 ]
 
+# Suffixes almost any adjective takes, so Wiktionary has few of
+# them. Read before compounds, where `нудноватой` was `нудный` + `вата` "cotton
+# wool".
+[[compounds.suffixes]]
+lemma = "-оватый"
+stem = "оват"
+# Short forms and the adverb: `скучноват`, `скучновато`.
+endings = ["", "а", "о", "ы"]
+
+# `-оватый` after a soft consonant, ц or a hushing one (`синеватый`).
+[[compounds.suffixes]]
+lemma = "-еватый"
+stem = "еват"
+endings = ["", "а", "о", "ы"]
+
+[[compounds.suffixes]]
+lemma = "-енький"
+stem = "еньк"
+# The adverb and the short plural: `быстренько`, `здоровеньки`.
+endings = ["о", "и"]
+
+# `-енький` after г, к, х (`тихонький`).
+[[compounds.suffixes]]
+lemma = "-онький"
+stem = "оньк"
+endings = ["о"]
+
+[[compounds.suffixes]]
+lemma = "-ейший"
+stem = "ейш"
+# The adverb: `покорнейше`.
+endings = ["е"]
+
+[[compounds.suffixes]]
+lemma = "-ость"
+stem = "ост"
+# A noun, so its own case endings.
+adjective = false
+endings = ["ь", "и", "ью", "ей", "ям", "ями", "ях"]
+
+# `-ость` after a hushing consonant (`живучесть`).
+[[compounds.suffixes]]
+lemma = "-есть"
+stem = "ест"
+adjective = false
+endings = ["ь", "и", "ью", "ей", "ям", "ями", "ях"]
+
 [formGrammar]
 # Case and number on a noun's forms, shown as labels (`dat sg`, `gen pl`; `pl`
 # alone is a noun with no singular), and the case

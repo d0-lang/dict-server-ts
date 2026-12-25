@@ -30,16 +30,16 @@ export const sentenceOf = (query: SentenceQuery): Sentence => {
 };
 
 /**
- * What the sentence says of the clicked word's capitals, in a language that
- * capitalises nouns (`context.capitalNouns`): a capital inside the sentence
+ * What the sentence says of the clicked word's capitals. In a language that
+ * capitalises nouns (`context.capitalNouns`), a capital inside the sentence
  * makes it a noun, before another capital maybe a name, after a nominalizer
- * (`das Laufen`) a nominalized verb.
+ * (`das Laufen`) a nominalized verb; in others, a name (`asName`).
  */
 export const capitalsOf = (s: Sentence): Capitals => {
-  const capitalInside =
-    s.language.context.capitalNouns &&
-    capitalisedInside(s.context, s.tokens, s.clicked);
+  const inside = capitalisedInside(s.context, s.tokens, s.clicked);
+  const capitalInside = s.language.context.capitalNouns && inside;
   return {
+    asName: inside && !capitalInside,
     capitalInside,
     capitalNext: capitalInside && capitalisedNext(s.tokens, s.clicked),
     nominalized:

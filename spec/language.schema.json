@@ -2593,6 +2593,39 @@
             "type": "string"
           },
           "description": "With `stemEndings`: endings of adjective forms, which a verb form needs to be a compound's head."
+        },
+        "suffixes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lemma": {
+                "type": "string",
+                "description": "The suffix's own entry, shown for it (`-оватый`)."
+              },
+              "stem": {
+                "type": "string",
+                "description": "The suffix without an ending (`оват`)."
+              },
+              "adjective": {
+                "type": "boolean",
+                "description": "Whether the word it makes is an adjective, so `adjectiveEndings` may follow it. `false` for a noun's (`-ость`)."
+              },
+              "endings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Other endings that may follow it: those of short forms and adverbs (\"\", `а`, `о`, `ы`: `скучноват`, `скучновато`), or of a noun."
+              }
+            },
+            "required": [
+              "lemma",
+              "stem"
+            ],
+            "additionalProperties": false
+          },
+          "description": "With `stemEndings`: suffixes added to an adjective (Russian `-оватый` \"-ish\", `-ость` \"-ness\"). A word without an entry that is an adjective's stem and one of these is shown by the two, with a segment each: `нудноватой` is `нудный` and `-оватый`, not a compound with `вата` \"cotton wool\". No compound is read with a head inside the suffix."
         }
       },
       "required": [
