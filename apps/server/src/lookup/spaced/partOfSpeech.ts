@@ -107,7 +107,7 @@ const PARTICIPLE_LABEL = /\bptcp\b/u;
  * The sentence's pieces with the tag the dictionary gives each word alone, for
  * `pattern` cards in a language without a tagger (Polish, whose treebanks
  * aren't free to learn from): its first entry's part of speech, `VERB:Inf` for
- * an infinitive, `VERB:Part` for what can be a participle. Good enough to say
+ * an infinitive, `VERB:Part` for what can be a participle, `NUM` for digits. Good enough to say
  * "an infinitive follows"; it orders no entries.
  */
 export const dictionaryPieces = ({
@@ -132,7 +132,7 @@ export const dictionaryPieces = ({
                 row.sourcePos !== GRAMMAR_SOURCE_POS,
             ) && kindOf(rows[0]!.pos) === "VERB"
           ? INFINITIVE
-          : (rows[0]?.pos ?? "X");
+          : (rows[0]?.pos ?? (/^\p{Nd}+$/u.test(text) ? "NUM" : "X"));
       return { key, start, length: text.length, tag, scores: NO_SCORES };
     },
   );

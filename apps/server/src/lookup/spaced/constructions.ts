@@ -372,6 +372,12 @@ export const constructionHits = (
             ? beforeSlot(tokens, keys, run, slot[0]!)
             : undefined);
         if (found === undefined) return;
+        if (
+          card.with !== undefined &&
+          !stands(tokens, keys, fold(card.with), [...slot, ...found.run])
+        ) {
+          return;
+        }
         const next = found.end;
         const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
         // After the match, past `between` words (`нельзя было не`, `всё
@@ -604,6 +610,24 @@ const after = (
     if (card.notBetween?.includes(keys[at]!)) return undefined;
   }
   return undefined;
+};
+
+/** `word` stands among the words at `at` or right beside them, in their clause. */
+const stands = (
+  tokens: ReadonlyArray<Token>,
+  keys: ReadonlyArray<string>,
+  word: string,
+  at: ReadonlyArray<number>,
+): boolean => {
+  const first = Math.min(...at);
+  const last = Math.max(...at);
+  return keys.some(
+    (key, i) =>
+      key === word &&
+      i >= first - 1 &&
+      i <= last + 1 &&
+      tokens[i]!.clause === tokens[first]!.clause,
+  );
 };
 
 /** The card's words right before the slot, which starts at `start` (`есть у тебя`). */

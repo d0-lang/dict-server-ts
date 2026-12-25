@@ -485,7 +485,7 @@ const isOthersParticle = (m: Matcher, verb: number): boolean => {
   if (![...info.lemmas].some((lemma) => m.cliticClimbing.has(lemma))) {
     return false;
   }
-  for (let i = verb; !endsClause(m.tokens, i, NO_CONJUNCTIONS); ) {
+  for (let i = verb; !endsClause(m.tokens, i, NO_CONJUNCTIONS);) {
     if (m.info(m.tokens[++i]!.key).infinitive) return true;
   }
   return false;
@@ -494,14 +494,27 @@ const isOthersParticle = (m: Matcher, verb: number): boolean => {
 /** Most words between a reflexive particle and its verb after it. */
 const MAX_PARTICLE_GAP = 4;
 
+/** The word right before the particle is a verb it belongs to, not one of `cliticClimbing`. */
+const followsOwnVerb = (m: Matcher, particle: number): boolean => {
+  const before = m.tokens[particle - 1];
+  if (before === undefined || m.tokens[particle]!.breakBefore) return false;
+  const info = m.info(before.key);
+  return (
+    info.verbFirst &&
+    ![...info.lemmas].some((lemma) => m.cliticClimbing.has(lemma))
+  );
+};
+
 /**
  * Whether the particle at `particle` is the verb's at `verb` though more than
  * `maxGap` words stand between: it comes early in its clause and its verb
- * after it, no other verb between (`chciałbym się z nim jutro spotkać`).
+ * after it, no other verb between (`chciałbym się z nim jutro spotkać`). A
+ * particle right after another verb is that one's (`martwi się tym, co robi`).
  */
 const reachesVerb = (m: Matcher, particle: number, verb: number): boolean =>
   verb > particle &&
   verb - particle - 1 <= MAX_PARTICLE_GAP &&
+  !followsOwnVerb(m, particle) &&
   !m.tokens
     .slice(particle + 1, verb)
     .some(({ key }) => m.info(key).verbFirst || m.info(key).conjunction);

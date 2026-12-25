@@ -1595,9 +1595,21 @@
                     "type": "boolean",
                     "description": "It opens a sentence that doesn't end in a question mark."
                   },
+                  "opensSentence": {
+                    "type": "boolean",
+                    "description": "It opens a sentence."
+                  },
+                  "opensClause": {
+                    "type": "boolean",
+                    "description": "It opens a sentence, or follows punctuation (Polish `nie wiem, czy`)."
+                  },
                   "endsClause": {
                     "type": "boolean",
                     "description": "No word of its clause follows it."
+                  },
+                  "alone": {
+                    "type": "boolean",
+                    "description": "It is a clause of its own (Polish `Tak, wiem`)."
                   },
                   "after": {
                     "type": "array",
@@ -2726,6 +2738,41 @@
             "type": "string"
           },
           "description": "Cases (keys of `cases`) a form isn't labelled with where it is the nominative of the same number too: Polish `psy` \"dogs\" is the vocative plural as well, as every nominative plural is, which tells a reader nothing; `kobieto` \"woman!\" stays `voc sg`."
+        },
+        "endingTags": {
+          "type": "object",
+          "properties": {
+            "pos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unless": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Rows with one of these tags get none."
+            },
+            "endings": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": "The tag, and the endings of the forms that get it."
+            }
+          },
+          "required": [
+            "pos",
+            "unless",
+            "endings"
+          ],
+          "additionalProperties": false,
+          "description": "A tag wiktextract loses from a language's tables, read from how the row's form ends, for `tagged`: Polish verb tables tag the third person only, and `piszesz` and `pisałaś` are the second by their endings."
         },
         "tagged": {
           "type": "array",

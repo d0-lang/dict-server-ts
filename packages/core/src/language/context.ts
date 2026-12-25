@@ -337,8 +337,26 @@ export const Context = doc(
                     ),
                     false,
                   ),
+                  opensSentence: orDefault(
+                    doc(Schema.Boolean, "It opens a sentence."),
+                    false,
+                  ),
+                  opensClause: orDefault(
+                    doc(
+                      Schema.Boolean,
+                      "It opens a sentence, or follows punctuation (Polish `nie wiem, czy`).",
+                    ),
+                    false,
+                  ),
                   endsClause: orDefault(
                     doc(Schema.Boolean, "No word of its clause follows it."),
+                    false,
+                  ),
+                  alone: orDefault(
+                    doc(
+                      Schema.Boolean,
+                      "It is a clause of its own (Polish `Tak, wiem`).",
+                    ),
                     false,
                   ),
                   after: orDefault(

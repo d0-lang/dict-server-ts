@@ -81,6 +81,12 @@ const Card = Schema.Struct({
   numbers: Schema.optionalKey(Schema.Boolean),
   /** Words that, right after the match, make it something else (`нельзя не`). */
   except: Schema.optionalKey(Words),
+  /**
+   * A word that has to stand between the slot and the words or right beside
+   * them, where the words alone say something else: `się` of `chce mi się`
+   * (`Tom chce mi pomóc`, "wants to help me").
+   */
+  with: Schema.optionalKey(Text),
   /** Of `between`, words that make it something else (`не всё равно`). */
   notBetween: Schema.optionalKey(Words),
   /**

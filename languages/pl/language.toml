@@ -36,6 +36,163 @@ negation = "nie"
 # A reflexive verb's particle (bawić się) often stands before the verb, and
 # apart from it: "Dobrze się bawię", "Bardzo się dziś bawiliśmy".
 reflexiveParticles = ["się", "sobie"]
+# Verbs an infinitive follows: a `się` beside them is the infinitive's
+# (`chciałam się bawić`, `przestań się śmiać`).
+cliticClimbing = [
+  "chcieć", "zechcieć", "móc", "musieć", "lubić", "woleć", "umieć", "potrafić",
+  "powinien", "powinna", "powinno", "powinni", "mieć", "zaczynać", "zacząć",
+  "przestać", "przestawać", "próbować", "spróbować", "zamierzać", "planować",
+  "kazać", "pozwolić", "pozwalać", "zdążyć", "należeć", "trzeba", "można",
+  "warto", "wolno", "należy", "kończyć", "skończyć", "iść", "pójść", "pomóc",
+  "pomagać", "postanowić", "obiecać", "być", "nienawidzić", "kochać",
+  "zapomnieć",
+]
+# Nearly always what their words say; Wiktionary has them for something else
+# ("to understand", "quietly").
+literalPhrases = [
+  "być w domu", "do tego", "za to", "a to", "nie powiem", "bardzo dobry",
+  "te sprawy", "zrobić dobrze", "zrobić dobrze sobie", "po angielsku",
+  "na nogach", "w duchu", "ale to", "to jest", "robić dzieci",
+]
+# A sentence of their own; before more words they say what the words do
+# (`dlaczego nie przyszedłeś`).
+clausePhrases = [
+  "dlaczego nie", "czemu nie", "raczej nie", "chyba nie", "chyba tak",
+  "jak tam", "co to jest", "jak to", "nie wiem", "nie tak", "nie mów", "to nic",
+  "co nie",
+]
+
+# `ich ojciec` is "their"; `widzę ich` is "them".
+[[context.nextWord]]
+words = ["ich"]
+opens = "ich"
+pos = "DET"
+next = "notVerb"
+notBefore = [
+  "nie", "w", "we", "na", "z", "ze", "do", "od", "o", "po", "za", "przed",
+  "pod", "nad", "przez", "dla", "bez", "u", "i", "a", "ale", "że", "czy", "jak",
+  "tu", "tutaj", "tam", "już", "jeszcze", "też", "teraz", "tak", "bardzo",
+  "nigdy", "zawsze", "wszystkich", "wczoraj", "dziś", "dzisiaj", "jutro",
+  "tylko", "się", "sobie", "było", "dużo", "codziennie", "często", "wszędzie", "więcej", "tyle", "ile",
+]
+
+[[context.nextWord]]
+words = ["jego"]
+opens = "jego"
+pos = "PRON"
+stands = { endsClause = true }
+
+# `Czy wiesz?` asks, `nie wiem, czy ...` is "whether", `kawa czy herbata` "or".
+[[context.nextWord]]
+words = ["czy"]
+opens = "czy"
+pos = "PART"
+stands = { opensSentence = true, after = ["a", "ale", "no", "tylko", "więc", "to"] }
+
+[[context.nextWord]]
+words = ["czy"]
+opens = "czy"
+pos = "SCONJ"
+stands = { opensClause = true, earlier = [
+  "wiem", "wiesz", "wie", "wiemy", "wiedzieć", "wiedział", "wiedziała",
+  "sprawdź", "sprawdzić", "sprawdzę", "zapytaj", "zapytać", "zapytał",
+  "zapytała", "pytał", "pytała", "pytam", "zastanawiam", "zastanawiał",
+  "zastanawiała", "ciekawe", "ciekaw", "pewien", "pewna", "zobaczyć", "zobacz",
+] }
+
+# `Tak, wiem` is "yes", `tak duży` "so".
+[[context.nextWord]]
+words = ["tak"]
+opens = "tak"
+pos = "PART"
+stands = { alone = true }
+
+[[context.nextWord]]
+words = ["dobra"]
+opens = "dobra"
+pos = "PART"
+stands = { alone = true, after = ["no"] }
+
+# `jestem pewien` is "sure", `pewien człowiek` "a certain".
+[[context.nextWord]]
+words = ["pewien"]
+opens = "pewien"
+pos = "ADJ"
+stands = { endsClause = true, after = [
+  "jestem", "jesteś", "jest", "był", "byłem", "byłeś", "będę", "będzie",
+  "całkiem", "zupełnie", "absolutnie", "tak", "taki", "nie", "bardzo",
+] }
+
+[[context.nextWord]]
+words = ["pewna"]
+opens = "pewna"
+pos = "ADJ"
+stands = { endsClause = true, after = [
+  "jestem", "jesteś", "jest", "była", "byłam", "byłaś", "będę", "będzie",
+  "całkiem", "zupełnie", "absolutnie", "tak", "taka", "nie", "bardzo",
+] }
+
+# `ta gra` is a game, `on gra` plays.
+[[context.nextWord]]
+words = ["gra"]
+opens = "gra"
+pos = "NOUN"
+stands = { after = [
+  "ta", "jaka", "moja", "twoja", "nowa", "ulubiona", "każda", "jakaś", "dobra",
+  "to", "nasza", "taka", "fajna", "świetna", "pierwsza", "ostatnia",
+] }
+
+# `kieliszek wina`, "a glass of wine", not "guilt".
+[[context.nextWord]]
+words = ["wina"]
+opens = "wino"
+stands = { after = [
+  "kieliszek", "kieliszka", "kieliszki", "kieliszków", "butelka", "butelkę",
+  "butelki", "butelek", "szklankę", "lampkę", "lampka", "litr", "dużo", "trochę",
+  "więcej", "czerwonego", "białego", "dobrego", "tego",
+] }
+
+# `co roku`, "every year".
+[[context.nextWord]]
+words = ["co"]
+opens = "co"
+pos = "ADP"
+nextWords = [
+  "roku", "rok", "tydzień", "miesiąc", "dzień", "noc", "wieczór", "rano",
+  "godzinę", "chwilę", "minutę", "sobotę", "niedzielę", "poniedziałek",
+  "piątek", "drugi", "drugą", "drugie", "trzeci", "jakiś", "dwa", "trzy", "kilka",
+]
+
+# `dwa lata temu`, "two years ago".
+[[context.nextWord]]
+words = ["temu"]
+opens = "temu"
+pos = "ADP"
+stands = { after = [
+  "rok", "roku", "lat", "lata", "miesiąc", "miesiące", "miesięcy", "tydzień",
+  "tygodnie", "tygodni", "dzień", "dni", "godzinę", "godziny", "godzin",
+  "minutę", "minuty", "minut", "chwilę", "chwili", "sekund", "sekundy",
+  "wieków", "dawno", "czasu",
+] }
+
+# `Który dom?` asks; elsewhere który joins a description to a noun.
+[[context.nextWord]]
+words = ["który"]
+opens = "który"
+pos = "DET"
+opensQuestion = true
+
+[[context.nextWord]]
+words = ["która"]
+opens = "która"
+pos = "DET"
+opensQuestion = true
+
+[[context.nextWord]]
+words = ["które"]
+opens = "które"
+pos = "DET"
+opensQuestion = true
 
 [formGrammar]
 # Case and number on a noun's forms, shown as labels (`dat sg`). Pronouns and
@@ -65,7 +222,7 @@ onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
 skip = ["imperative", "participle"]
 tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
 
-# Some imperatives are spelled as another form (`myśli`).
+# Some imperatives are spelled as another form of the verb.
 [[formGrammar.tagged]]
 pos = ["verb"]
 partly = "or "

@@ -223,21 +223,31 @@ const casesAfter = (
 ): ReadonlySet<string> | undefined => {
   const { genitive, accusative } = language.formGrammar!.cases;
   let counted = false;
+  /** Those of a determiner no noun follows (`za to, że`). */
+  let alone: ReadonlySet<string> | undefined;
   for (let i = at + 1; i <= at + MAX_AFTER && i < tokens.length; i++) {
-    if (tokens[i]!.breakBefore) return undefined;
+    if (tokens[i]!.breakBefore) return alone;
     const { key } = tokens[i]!;
     if (DIGITS.test(key)) {
       counted ||= decidesCase(key);
       continue;
     }
     const rows = formRows(db, key);
-    const cases = new Set(
-      rows.flatMap((row) =>
-        parseReadings(row.grammar, numbers).flatMap((r) =>
-          r.case === undefined ? [] : [r.case],
+    const casesOf = (some: typeof rows) =>
+      new Set(
+        some.flatMap((row) =>
+          parseReadings(row.grammar, numbers).flatMap((r) =>
+            r.case === undefined ? [] : [r.case],
+          ),
         ),
-      ),
-    );
+      );
+    // A noun that comes first is meant, not a rarer one spelled the same
+    // (Polish `na stole`, "on the table", not the plural of `stola`).
+    const ofFirst =
+      rows[0]?.pos === "NOUN"
+        ? casesOf(rows.filter((row) => row.id === rows[0]!.id))
+        : new Set<string>();
+    const cases = ofFirst.size > 0 ? ofFirst : casesOf(rows);
     // `её` is a pronoun first, but after a preposition a determiner (`о её
     // работе`): the pronoun is `неё` there.
     const between =
@@ -251,10 +261,11 @@ const casesAfter = (
         ? new Set([accusative])
         : cases;
     }
-    if (!between) return undefined;
+    if (!between) return alone;
+    if (cases.size > 0 && rows[0]!.pos !== "NUM") alone ??= cases;
     counted ||= rows[0]!.pos === "NUM";
   }
-  return undefined;
+  return alone;
 };
 
 /**

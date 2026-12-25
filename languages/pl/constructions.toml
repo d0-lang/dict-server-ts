@@ -31,24 +31,489 @@ maxBetween = 2
 [[card]]
 id = "managed"
 slot = "dat"
-words = ["udało", "udaje", "uda", "udawało"]
+words = ["udało"]
 headword = "się udało"
 slotAfter = true
+with = "się"
 glosses = ["I managed to", "you managed to", "he managed to", "she managed to", "we managed to", "you managed to", "they managed to"]
-explanation = "Someone managed to, literally “it succeeded for someone”. Alone, udało mi się! is I did it!"
+explanation = "Someone manages to do something, literally “it succeeds for someone”. Alone, udało mi się! is I did it!"
 examples = [
   { text = "Wreszcie udało nam się znaleźć mieszkanie.", translation = "We finally managed to find a flat." },
+]
+
+[[card]]
+id = "manage"
+slot = "dat"
+words = ["udaje", "udawało"]
+headword = "się udaje"
+slotAfter = true
+with = "się"
+glosses = ["I manage to", "you manage to", "he manages to", "she manages to", "we manage to", "you manage to", "they manage to"]
+explanation = "Someone manages to do something, literally “it succeeds for someone”. Alone, udało mi się! is I did it!"
+examples = [
   { text = "Rzadko jej się udaje wyjść z pracy na czas.", translation = "She rarely manages to leave work on time." },
+]
+
+[[card]]
+id = "willmanage"
+slot = "dat"
+words = ["uda"]
+headword = "się uda"
+slotAfter = true
+with = "się"
+glosses = ["I will manage to", "you will manage to", "he will manage to", "she will manage to", "we will manage to", "you will manage to", "they will manage to"]
+explanation = "Someone manages to do something, literally “it succeeds for someone”. Alone, udało mi się! is I did it!"
+examples = [
+  { text = "Może uda mi się przyjść wcześniej.", translation = "Maybe I'll manage to come earlier." },
 ]
 
 [[card]]
 id = "miss"
 slot = "dat"
-words = ["brakuje", "brakowało", "zabraknie", "zabrakło"]
+words = ["brakuje"]
 slotAfter = true
-glosses = ["I miss", "you miss", "he misses", "she misses", "we miss", "you miss", "they miss"]
+glosses = ["I miss, I'm short of", "you miss, you're short of", "he misses, he's short of", "she misses, she's short of", "we miss, we're short of", "you miss, you're short of", "they miss, they're short of"]
 explanation = "Someone misses something or is short of it, literally “something is lacking to someone”: brakuje mi ciebie, I miss you; brakuje mi czasu, I'm short of time."
 examples = [
   { text = "Bardzo mi brakuje domu.", translation = "I really miss home." },
+]
+
+[[card]]
+id = "missed"
+slot = "dat"
+words = ["brakowało", "zabrakło"]
+slotAfter = true
+glosses = ["I missed, I was short of", "you missed, you were short of", "he missed, he was short of", "she missed, she was short of", "we missed, we were short of", "you missed, you were short of", "they missed, they were short of"]
+explanation = "Someone misses something or is short of it, literally “something is lacking to someone”: brakuje mi ciebie, I miss you; brakuje mi czasu, I'm short of time."
+examples = [
   { text = "Zabrakło nam pieniędzy na bilety.", translation = "We ran out of money for the tickets." },
 ]
+
+[[card]]
+id = "willmiss"
+slot = "dat"
+words = ["zabraknie"]
+slotAfter = true
+glosses = ["I will be short of", "you will be short of", "he will be short of", "she will be short of", "we will be short of", "you will be short of", "they will be short of"]
+explanation = "Someone misses something or is short of it, literally “something is lacking to someone”: brakuje mi ciebie, I miss you; brakuje mi czasu, I'm short of time."
+examples = [
+  { text = "Zabraknie ci czasu.", translation = "You'll run out of time." },
+]
+
+[[card]]
+id = "like"
+slot = "dat"
+words = ["podoba", "podobają"]
+headword = "się podoba"
+slotAfter = true
+with = "się"
+glosses = ["I like", "you like", "he likes", "she likes", "we like", "you like", "they like"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb goes with the thing liked: podobają mi się te buty, I like these shoes."
+examples = [
+  { text = "Podoba ci się ta piosenka?", translation = "Do you like this song?" },
+]
+
+[[card]]
+id = "liked"
+slot = "dat"
+words = ["podobał", "podobała", "podobało", "podobały", "podobali", "spodobał", "spodobała", "spodobało", "spodobały"]
+headword = "się podobał"
+slotAfter = true
+with = "się"
+glosses = ["I liked", "you liked", "he liked", "she liked", "we liked", "you liked", "they liked"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb goes with the thing liked: podobają mi się te buty, I like these shoes."
+examples = [
+  { text = "Bardzo mi się podobał ten film.", translation = "I really liked that film." },
+]
+
+[[card]]
+id = "willlike"
+slot = "dat"
+words = ["spodoba", "spodobają"]
+headword = "się spodoba"
+slotAfter = true
+with = "się"
+glosses = ["I will like", "you will like", "he will like", "she will like", "we will like", "you will like", "they will like"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb goes with the thing liked: podobają mi się te buty, I like these shoes."
+examples = [
+  { text = "Na pewno ci się spodoba.", translation = "I'm sure you'll like it." },
+]
+
+[[card]]
+id = "feellike"
+slot = "dat"
+words = ["chce"]
+headword = "się chce"
+slotAfter = true
+with = "się"
+glosses = ["I feel like", "you feel like", "he feels like", "she feels like", "we feel like", "you feel like", "they feel like"]
+explanation = "Someone feels like doing something, literally “it wants itself to someone”. Softer than chcę, I want: chce mi się pić, I'm thirsty."
+examples = [
+  { text = "Nie chce mi się dziś gotować.", translation = "I don't feel like cooking today." },
+]
+
+[[card]]
+id = "feltlike"
+slot = "dat"
+words = ["chciało", "zachciało"]
+headword = "się chciało"
+slotAfter = true
+with = "się"
+glosses = ["I felt like", "you felt like", "he felt like", "she felt like", "we felt like", "you felt like", "they felt like"]
+explanation = "Someone feels like doing something, literally “it wants itself to someone”. Softer than chcę, I want: chce mi się pić, I'm thirsty."
+examples = [
+  { text = "Chciało nam się spać.", translation = "We were sleepy." },
+]
+
+[[card]]
+id = "seem"
+slot = "dat"
+words = ["wydaje"]
+headword = "się wydaje"
+slotAfter = true
+with = "się"
+glosses = ["it seems to me, I think", "it seems to you, you think", "it seems to him, he thinks", "it seems to her, she thinks", "it seems to us, we think", "it seems to you, you think", "it seems to them, they think"]
+explanation = "What someone thinks without being sure, literally “it seems to someone”: wydaje mi się, że …, I think that …"
+examples = [
+  { text = "Wydaje mi się, że ona ma rację.", translation = "I think she's right." },
+]
+
+[[card]]
+id = "seemed"
+slot = "dat"
+words = ["wydawało", "wydało"]
+headword = "się wydawało"
+slotAfter = true
+with = "się"
+glosses = ["it seemed to me, I thought", "it seemed to you, you thought", "it seemed to him, he thought", "it seemed to her, she thought", "it seemed to us, we thought", "it seemed to you, you thought", "it seemed to them, they thought"]
+explanation = "What someone thinks without being sure, literally “it seems to someone”: wydaje mi się, że …, I think that …"
+examples = [
+  { text = "Wydawało mu się, że ktoś puka.", translation = "He thought someone was knocking." },
+]
+
+[[card]]
+id = "hurt"
+slot = "acc"
+words = ["boli", "bolą"]
+slotAfter = true
+glosses = ["my … hurt(s)", "your … hurt(s)", "his … hurt(s)", "her … hurt(s)", "our … hurt(s)", "your … hurt(s)", "their … hurt(s)"]
+explanation = "Something hurts someone; in Polish the person is the object, literally “the head hurts me”. For more than one: bolą mnie nogi, my legs hurt."
+examples = [
+  { text = "Boli mnie głowa.", translation = "My head hurts." },
+]
+
+[[card]]
+id = "hurtpast"
+slot = "acc"
+words = ["bolał", "bolała", "bolało", "bolały"]
+slotAfter = true
+glosses = ["my … hurt", "your … hurt", "his … hurt", "her … hurt", "our … hurt", "your … hurt", "their … hurt"]
+explanation = "Something hurts someone; in Polish the person is the object, literally “the head hurts me”. For more than one: bolą mnie nogi, my legs hurt."
+examples = [
+  { text = "Wczoraj bolał ją ząb.", translation = "Her tooth hurt yesterday." },
+]
+
+[[card]]
+id = "bored"
+slot = "dat"
+words = ["nudzi"]
+headword = "się nudzi"
+slotAfter = true
+with = "się"
+glosses = ["I'm bored", "you're bored", "he's bored", "she's bored", "we're bored", "you're bored", "they're bored"]
+explanation = "Someone is bored, literally “it bores itself to someone”."
+examples = [
+  { text = "Nudzi mi się w domu.", translation = "I'm bored at home." },
+]
+
+[[card]]
+id = "wasbored"
+slot = "dat"
+words = ["nudziło"]
+headword = "się nudziło"
+slotAfter = true
+with = "się"
+glosses = ["I was bored", "you were bored", "he was bored", "she was bored", "we were bored", "you were bored", "they were bored"]
+explanation = "Someone is bored, literally “it bores itself to someone”."
+examples = [
+  { text = "Dzieciom się nudziło.", translation = "The children were bored." },
+]
+
+[[card]]
+id = "hurry"
+slot = "dat"
+words = ["spieszy", "śpieszy"]
+headword = "się spieszy"
+slotAfter = true
+with = "się"
+glosses = ["I'm in a hurry", "you're in a hurry", "he's in a hurry", "she's in a hurry", "we're in a hurry", "you're in a hurry", "they're in a hurry"]
+explanation = "Someone is in a hurry, literally “it hurries itself to someone”."
+examples = [
+  { text = "Przepraszam, spieszy mi się.", translation = "Sorry, I'm in a hurry." },
+]
+
+[[card]]
+id = "care"
+slot = "dat"
+words = ["zależy"]
+slotAfter = true
+glosses = ["I care about", "you care about", "he cares about", "she cares about", "we care about", "you care about", "they care about"]
+explanation = "Something matters to someone, literally “it depends to someone on”. With na: zależy mi na tobie, I care about you."
+examples = [
+  { text = "Zależy nam na czasie.", translation = "Time matters to us." },
+]
+
+[[card]]
+id = "cared"
+slot = "dat"
+words = ["zależało"]
+slotAfter = true
+glosses = ["I cared about", "you cared about", "he cared about", "she cared about", "we cared about", "you cared about", "they cared about"]
+explanation = "Something matters to someone, literally “it depends to someone on”. With na: zależy mi na tobie, I care about you."
+examples = [
+  { text = "Bardzo jej na tym zależało.", translation = "She cared about it a lot." },
+]
+
+[[card]]
+id = "mean"
+slot = "dat"
+words = ["chodzi"]
+slotAfter = true
+glosses = ["I mean", "you mean", "he means", "she means", "we mean", "you mean", "they mean"]
+explanation = "What someone means or is after, literally “it goes to someone about”. With o: chodzi mi o to, że …, I mean that …; o co ci chodzi?, what do you mean?"
+examples = [
+  { text = "Nie o to mi chodziło, chodzi mi o coś innego.", translation = "That's not what I meant, I mean something else." },
+]
+
+[[card]]
+id = "meant"
+slot = "dat"
+words = ["chodziło"]
+slotAfter = true
+glosses = ["I meant", "you meant", "he meant", "she meant", "we meant", "you meant", "they meant"]
+explanation = "What someone means or is after, literally “it goes to someone about”. With o: chodzi mi o to, że …, I mean that …; o co ci chodzi?, what do you mean?"
+examples = [
+  { text = "Nie o to mi chodziło.", translation = "That's not what I meant." },
+]
+
+[[card]]
+id = "dreamt"
+slot = "dat"
+words = ["śnił", "śniła", "śniło", "śniły", "przyśnił", "przyśniła", "przyśniło"]
+headword = "się śniło"
+slotAfter = true
+with = "się"
+glosses = ["I dreamt", "you dreamt", "he dreamt", "she dreamt", "we dreamt", "you dreamt", "they dreamt"]
+explanation = "What someone sees in a dream, literally “it dreamt itself to someone”."
+examples = [
+  { text = "Śnił mi się dziwny sen.", translation = "I had a strange dream." },
+]
+
+[[card]]
+id = "taste"
+slot = "dat"
+words = ["smakuje", "smakują"]
+slotAfter = true
+glosses = ["I like (the taste of)", "you like (the taste of)", "he likes (the taste of)", "she likes (the taste of)", "we like (the taste of)", "you like (the taste of)", "they like (the taste of)"]
+explanation = "Someone likes a food or a drink, literally “it tastes to someone”."
+examples = [
+  { text = "Smakuje ci zupa?", translation = "Do you like the soup?" },
+]
+
+[[card]]
+id = "tasted"
+slot = "dat"
+words = ["smakował", "smakowała", "smakowało", "smakowały"]
+slotAfter = true
+glosses = ["I liked (the taste of)", "you liked (the taste of)", "he liked (the taste of)", "she liked (the taste of)", "we liked (the taste of)", "you liked (the taste of)", "they liked (the taste of)"]
+explanation = "Someone likes a food or a drink, literally “it tastes to someone”."
+examples = [
+  { text = "Bardzo nam smakowało.", translation = "We really liked it." },
+]
+
+[[card]]
+id = "mayi"
+slot = "dat"
+words = ["wolno"]
+slotAfter = true
+glosses = ["I'm allowed to", "you're allowed to", "he's allowed to", "she's allowed to", "we're allowed to", "you're allowed to", "they're allowed to"]
+explanation = "Someone is allowed to, literally “it's allowed for someone”. With nie: nie wolno ci palić, you mustn't smoke."
+examples = [
+  { text = "Nie wolno mu tam wchodzić.", translation = "He isn't allowed to go in there." },
+]
+
+[[card]]
+id = "needed"
+slot = "dat"
+words = ["potrzebny", "potrzebna", "potrzebne", "potrzebni"]
+slotAfter = true
+glosses = ["I need", "you need", "he needs", "she needs", "we need", "you need", "they need"]
+explanation = "Someone needs something, literally “something is needed by someone”."
+examples = [
+  { text = "Potrzebna mi twoja pomoc.", translation = "I need your help." },
+]
+
+[[card]]
+id = "feel"
+slot = "dat"
+words = [
+  "zimno",
+  "gorąco",
+  "ciepło",
+  "smutno",
+  "wesoło",
+  "przykro",
+  "głupio",
+  "wstyd",
+  "dobrze",
+  "źle",
+  "niedobrze",
+  "słabo",
+  "wygodnie",
+  "trudno",
+  "ciężko",
+  "łatwo",
+  "duszno",
+  "żal",
+  "szkoda",
+]
+slotAfter = true
+notBeforeVerb = true
+# {literal} is the word's own literal reading, {others} three other words.
+explanation = "How someone feels{literal}. Other feelings work the same way: {others}."
+others = ["zimno", "smutno", "gorąco", "głupio"]
+examples = [
+  { text = "Zamknij okno, zimno mi.", translation = "Close the window, I'm cold." },
+  { text = "Było jej przykro.", translation = "She felt bad about it." },
+]
+
+[card.meanings]
+"zimno" = { gloss = "I'm cold", literal = "it's cold for someone" }
+"gorąco" = { gloss = "I'm hot", literal = "it's hot for someone" }
+"ciepło" = { gloss = "I'm warm", literal = "it's warm for someone" }
+"smutno" = { gloss = "I'm sad", literal = "it's sad for someone" }
+"wesoło" = { gloss = "I'm cheerful", literal = "it's merry for someone" }
+"przykro" = { gloss = "I'm sorry, I feel bad", literal = "it's unpleasant for someone" }
+"głupio" = { gloss = "I feel silly", literal = "it's silly for someone" }
+"wstyd" = { gloss = "I'm ashamed", literal = "it's a shame for someone" }
+"dobrze" = { gloss = "I feel good", literal = "it's good for someone" }
+"źle" = { gloss = "I feel bad", literal = "it's bad for someone" }
+"niedobrze" = { gloss = "I feel sick", literal = "it's not good for someone" }
+"słabo" = { gloss = "I feel faint", literal = "it's weak for someone" }
+"wygodnie" = { gloss = "I'm comfortable", literal = "it's comfortable for someone" }
+"trudno" = "it's hard for me"
+"ciężko" = { gloss = "it's hard for me", literal = "it's heavy for someone" }
+"łatwo" = "it's easy for me"
+"duszno" = { gloss = "I can't breathe, it's stuffy", literal = "it's stuffy for someone" }
+"żal" = { gloss = "I feel sorry for", literal = "it's a pity for someone" }
+"szkoda" = { gloss = "I feel sorry for", literal = "it's a pity for someone" }
+
+# What is said only with several words together; `[x]` is underlined but opens
+# on itself (packages/core/src/constructions.ts). Parts of speech come from the
+# dictionary: Polish has no tagger.
+
+[[pattern]]
+headword = "zostać + done"
+pattern = ["został|została|zostało|zostały|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy|zostanie|zostaną|zostanę|zostaniesz|zostać … [VERB:Part]"]
+glosses = ["was, were, got, with what was done to it: the house was sold (dom został sprzedany)"]
+
+[[pattern]]
+headword = "zostać + noun"
+pattern = ["został|została|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy|zostanie|zostanę|zostaniesz|zostać [NOUN]"]
+glosses = ["became, become, with what someone becomes: he became a doctor (został lekarzem)"]
+
+[[pattern]]
+headword = "nie da się"
+pattern = ["nie da|dało się", "się nie da|dało"]
+glosses = ["it can't be done, one can't: it can't be repaired (nie da się tego naprawić)"]
+
+[[pattern]]
+headword = "da się"
+pattern = ["da|dało się", "się da|dało"]
+glosses = ["it can be done, one can: it can be repaired (da się to naprawić)"]
+
+# Not mam ochotę iść, mam prawo wiedzieć, nie mam co robić.
+[[pattern]]
+headword = "mieć + verb"
+pattern = ["mieć* …!ochotę|ochoty|czas|czasu|pojęcia|pieniędzy|powód|powodu|problem|problemu|problemy|trudności|kłopot|nic|coś|zwyczaj|szczęście|zaszczyt|przyjemność|tendencję|nadziei|gdzieś|niż|prawo|prawa|nadzieję|zamiar|zamiaru|okazję|okazji|możliwość|możliwości|szansę|szansy|co|gdzie|kogo|komu|kiedy|jak|siłę|siły|odwagę|odwagi|obowiązek|to|dość|dosyć|pozwolenie|i|a|ale [VERB:Inf]"]
+glosses = ["be supposed to, should: what should I do? (co mam zrobić?), he was supposed to come (miał przyjść)"]
+
+[[pattern]]
+headword = "… lat"
+pattern = ["mieć* [NUM] lat|lata|rok|roku", "mieć* …!nie [ile] lat", "[ile] mieć* … lat"]
+glosses = ["be … years old: I'm twenty (mam dwadzieścia lat), how old are you? (ile masz lat?)"]
+
+[[pattern]]
+headword = "niech pan + verb"
+pattern = ["niech pan|pani|państwo …!się [VERB]", "niech pan|pani|państwo się [VERB]"]
+glosses = ["please …, asking a stranger: please sit down (niech pan usiądzie)"]
+
+[[pattern]]
+headword = "im …, tym …"
+pattern = ["tym lepiej|gorzej|więcej|mniej|bardziej|szybciej|częściej|bliżej|łatwiej|trudniej|głośniej|taniej|drożej|lepszy|lepsza|lepsze|gorszy|gorsza|gorsze|większy|większa|większe|mniejszy|mniejsza|mniejsze", "im lepiej|gorzej|więcej|mniej|bardziej|szybciej|częściej|bliżej|łatwiej|trudniej|głośniej|taniej|drożej|lepszy|lepsza|lepsze|gorszy|gorsza|gorsze|większy|większa|większe|mniejszy|mniejsza|mniejsze|dłużej|wcześniej|później|dalej|wyżej"]
+glosses = ["the more …, the more …: the more, the better (im więcej, tym lepiej)"]
+
+[[pattern]]
+headword = "coraz + more"
+pattern = ["coraz [ADV|ADJ]"]
+glosses = ["more and more, -er and -er: it's getting better and better (jest coraz lepiej)"]
+
+[[pattern]]
+headword = "w + day"
+pattern = ["w|we [poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę|weekend|południe]", "w [zeszły|przyszły|każdy|ten|tę|ostatni|zeszłą|przyszłą|każdą|następny|następną] [poniedziałek|wtorek|środę|czwartek|piątek|sobotę|niedzielę|weekend|południe]"]
+glosses = ["on, a day: on Monday (w poniedziałek), last Friday (w zeszły piątek)"]
+
+[[pattern]]
+headword = "na + length of time"
+pattern = ["na [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "na [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "na [kilka|parę|długo|zawsze]"]
+glosses = ["for, a length of time: for a week (na tydzień), for two days (na dwa dni)"]
+
+[[pattern]]
+headword = "za + time"
+pattern = ["za [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "za [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "za [kilka|parę] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "za [pół] [godziny|roku]"]
+glosses = ["in, from now: in an hour (za godzinę), in five minutes (za pięć minut)"]
+
+[[pattern]]
+headword = "przez + length of time"
+pattern = ["przez [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "przez [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "przez [kilka|parę|wiele] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "przez [cały|całą|całe] [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend|życie|czas|lato|zimę]"]
+glosses = ["for, a length of time: for an hour (przez godzinę), all day (przez cały dzień)"]
+
+[[pattern]]
+headword = "done przez"
+pattern = ["([VERB:Part]) przez"]
+glosses = ["by, who did it: written by a child (napisany przez dziecko)"]
+
+[[pattern]]
+headword = "o + hour"
+pattern = ["o [pierwszej|drugiej|trzeciej|czwartej|piątej|szóstej|siódmej|ósmej|dziewiątej|dziesiątej|jedenastej|dwunastej|trzynastej|czternastej|piętnastej|szesnastej|siedemnastej|osiemnastej|dziewiętnastej|dwudziestej]", "o [NUM]"]
+glosses = ["at, a time: at five (o piątej), at seven o'clock (o siódmej)"]
+
+[[pattern]]
+headword = "wpół do + hour"
+pattern = ["wpół do [pierwszej|drugiej|trzeciej|czwartej|piątej|szóstej|siódmej|ósmej|dziewiątej|dziesiątej|jedenastej|dwunastej|trzynastej|czternastej|piętnastej|szesnastej|siedemnastej|osiemnastej|dziewiętnastej|dwudziestej]"]
+glosses = ["half past, the hour before: half past nine (wpół do dziesiątej)"]
+
+[[pattern]]
+headword = "do + hour"
+pattern = ["do [pierwszej|drugiej|trzeciej|czwartej|piątej|szóstej|siódmej|ósmej|dziewiątej|dziesiątej|jedenastej|dwunastej|trzynastej|czternastej|piętnastej|szesnastej|siedemnastej|osiemnastej|dziewiętnastej|dwudziestej]"]
+glosses = ["until, by, a time: until five (do piątej)"]
+
+[[pattern]]
+headword = "po + language"
+pattern = ["po [polsku|angielsku|francusku|niemiecku|hiszpańsku|rosyjsku|japońsku|włosku|chińsku|ukraińsku|koreańsku|arabsku|portugalsku|czesku|szwedzku|łacinie]"]
+glosses = ["in, a language: in Polish (po polsku), do you speak English? (mówisz po angielsku?)"]
+
+[[pattern]]
+headword = "na + instrument"
+pattern = ["(grać*|zagrać*) … na [gitarze|pianinie|fortepianie|skrzypcach|perkusji|bębnie|flecie|trąbce|saksofonie|akordeonie|organach|klarnecie|wiolonczeli|harfie|ukulele|instrumencie]"]
+glosses = ["what one plays: play the guitar (grać na gitarze)"]
+
+[[pattern]]
+headword = "grać w"
+pattern = ["(grać*|zagrać*) … w [piłkę|tenisa|karty|szachy|pokera|koszykówkę|siatkówkę|golfa|gry|grę|hokeja|bejsbola|baseball|pasjansa|rugby|futbol|brydża|bilard|kości|badmintona|gierki|warcaby|chowanego|ping]"]
+glosses = ["what one plays, a game or a sport: play football (grać w piłkę)"]
+
+[[pattern]]
+headword = "starszy od"
+pattern = ["lepszy|lepsza|lepsze|gorszy|gorsza|starszy|starsza|młodszy|młodsza|większy|większa|większe|mniejszy|mniejsza|mniejsze|wyższy|wyższa|niższy|niższa|szybszy|szybsza|więcej|mniej|lepiej|silniejszy|droższy|tańszy od"]
+glosses = ["… than: he is older than me (jest starszy ode mnie), better than you (lepszy od ciebie)"]

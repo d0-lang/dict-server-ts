@@ -52,9 +52,12 @@ const standsAt = (
   if (stands.opensStatement && opensSentence(s, i) && !inQuestion(s, i)) {
     return true;
   }
-  if (stands.endsClause && (next === undefined || next.breakBefore)) {
-    return true;
-  }
+  const opens = i === 0 || token.breakBefore;
+  const ends = next === undefined || next.breakBefore;
+  if (stands.opensSentence && opensSentence(s, i)) return true;
+  if (stands.opensClause && opens) return true;
+  if (stands.endsClause && ends) return true;
+  if (stands.alone && opens && ends) return true;
   if (
     i > 0 &&
     !token.breakBefore &&
