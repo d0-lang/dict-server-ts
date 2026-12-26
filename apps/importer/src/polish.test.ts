@@ -4,7 +4,10 @@ import { Effect } from "effect";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readLanguage } from "@dict/core/language";
 import { importWiktextract } from "./Importer.ts";
+import { importRules } from "./transform/languages.ts";
+import { transformEntry } from "./transform/transform.ts";
 
 const noun = (
   word: string,
@@ -66,4 +69,42 @@ describe("people in a Polish dictionary (`import.people`)", () => {
       assert.isTrue(rows.includes("chłopiec Animacy=Inan|Gender=Masc"));
     }),
   );
+});
+
+describe("the forms of a Polish verb's table", () => {
+  const rules = importRules(readLanguage("pl"));
+  const formsOf = (word: string, forms: ReadonlyArray<ReadonlyArray<string>>) =>
+    transformEntry(rules, {
+      lang_code: "pl",
+      word,
+      pos: "verb",
+      senses: [{ glosses: [word] }],
+      forms: forms.map(([form, ...tags]) => ({
+        form: form!,
+        tags,
+        source: "conjugation",
+      })),
+    }).entry;
+
+  it("say let's of the plural, a command of zrozum too", () => {
+    const labels = formsOf("zrozumieć", [
+      ["zrozum", "imperative", "singular"],
+      ["zrozummy", "imperative", "plural"],
+    ])?.formReadings;
+    const labelsOf = (word: string) =>
+      (labels ?? []).flatMap(({ form, reading }) =>
+        form === word ? [reading] : [],
+      );
+    assert.include(labelsOf("zrozum"), "=command");
+    assert.notInclude(labelsOf("zrozum"), "=let's");
+    assert.include(labelsOf("zrozummy"), "=let's");
+  });
+
+  it("have no declined verbal noun of a historical stage", () => {
+    const declined = (...tags: ReadonlyArray<string>) =>
+      formsOf("pisać", [["pisanie", "noun-from-verb", ...tags]])
+        ?.participleForms;
+    assert.deepStrictEqual(declined(), ["pisania", "pisaniu", "pisaniem"]);
+    assert.isUndefined(declined("Middle", "Polish"));
+  });
 });

@@ -35,6 +35,8 @@ maxBetween = 2
 # Verbs of going, looking and putting, and what one goes behind (за двері, "out
 # the door"). After other verbs за is mostly "for" (заплатив за дім).
 go = [
+  # Entries of their own in Wiktionary, not forms of піти.
+  "пішов", "пішла", "пішли",
   "іти́*", "йти*", "піти́*", "прийти́*", "прихо́дити*", "ви́йти*", "вихо́дити*",
   "увійти́*", "вхо́дити*", "зайти́*", "захо́дити*", "бі́гти*", "побі́гти*",
   "ви́бігти*", "ходи́ти*", "ї́хати*", "пої́хати*", "ви́їхати*", "зверну́ти*",
@@ -46,7 +48,7 @@ go = [
   "відвести́*", "провести́*", "ступи́ти*", "ви́скочити*",
 ]
 places = [
-  "двері", "дім", "будинок", "ріг", "дерево", "дерева", "паркан", "стіну", "спину",
+  "двері", "вікно", "дім", "будинок", "ріг", "дерево", "дерева", "паркан", "стіну", "спину",
   "ворота", "ширму", "штору", "шафу", "диван", "крісло", "пагорб", "гору", "гори",
   "річку", "хмару", "хмари", "кущі", "кущ", "скелю", "камінь", "колону", "будівлю",
   "сарай", "огорожу", "лінію", "вухо", "поріг",
@@ -1120,8 +1122,8 @@ glosses = ["for, a price: for ten hryvnias (за десять гривень)"]
 id = "за + place, where to"
 headword = "за"
 pattern = [
-  "($go) … за [$places]",
-  "($go) … за [ADJ|DET] [$places]",
+  "($go) …!VERB за [$places]",
+  "($go) …!VERB за [ADJ|DET] [$places]",
   "за [ріг|горизонт|обрій|лаштунки|межі|рамки|ґрати|борт]",
 ]
 glosses = ["behind, beyond, out of: out the door (за двері), behind a tree (за дерево), around the corner (за ріг)"]
@@ -1138,7 +1140,7 @@ glosses = ["at, where one sits down: at the table (сісти за стіл), be
 
 [[pattern]]
 headword = "що … за"
-pattern = ["що це|то за (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)", "що це|то там|ще|взагалі|таке за (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)"]
+pattern = ["що це|то за (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)", "що це|то там|ще|взагалі|таке за (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)", "що за [дурниця|дурниці|маячня|нісенітниця|нісенітниці|людина|люди|біс|жах|питання]"]
 glosses = ["what, what kind of: what kind of stone is that? (що це за камінь?), what town is this? (що це за місто?)"]
 
 [[pattern]]
@@ -1149,7 +1151,15 @@ pattern = [
   "за [NUM] [години|годин|хвилини|хвилин|секунд|секунди|дні|днів|тижні|тижнів|місяці|місяців|роки|років]",
   "за [кілька|декілька] [годин|хвилин|секунд|днів|тижнів|місяців|років]",
 ]
-glosses = ["in, how long it takes: he read it in an hour (він прочитав її за годину)"]
+glosses = ["in, how long it takes or how soon: he read it in an hour (він прочитав її за годину), he'll be back in an hour (він повернеться за годину)"]
+
+[[pattern]]
+headword = "за … до"
+pattern = [
+  "за [годину|хвилину|секунду|тиждень|місяць|рік|ніч|день] до",
+  "за [NUM|кілька|декілька|пару] [години|годин|хвилини|хвилин|секунд|секунди|дні|днів|тижні|тижнів|місяці|місяців|роки|років] до",
+]
+glosses = ["before, how long before something: two days before Christmas (за два дні до Різдва)"]
 
 [[pattern]]
 id = "за + what one holds"

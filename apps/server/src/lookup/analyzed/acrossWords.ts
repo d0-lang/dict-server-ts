@@ -35,7 +35,7 @@ const NAMING = new Set(["NOUN", "PROPN", "VERB", "ADJ"]);
  * nothing for the word that holds most of the piece: then the analyzer's cut
  * is no better, and the plain lookup answers (`でも` in `横ばえで|も`,
  * `ちゃんと` in `スマホちゃん|と`). A piece at a clause's edge puts its own
- * entries first (`clauseEdgeIds`).
+ * entries first (`clauseEdgeIds`). The segments say which word each is of.
  */
 export const acrossWords = (c: Click): Answer => {
   if (!c.wider) return undefined;
@@ -48,7 +48,7 @@ export const acrossWords = (c: Click): Answer => {
     ...new Set([...writtenTogether(c, touched), ...clauseEdgeIds(c)]),
   ];
   const shown = new Set(own);
-  const parts = touched.flatMap((w, at): ReadonlyArray<Part> => {
+  const byWord = touched.map((w, at): ReadonlyArray<Part> => {
     if (!derivedWord(c, w)) {
       // Each word by its own parts (`接続|して|しまった`), a grammar
       // phrase that starts with it first (`わけです` for `わけ`).
@@ -80,6 +80,19 @@ export const acrossWords = (c: Click): Answer => {
       main: w === found && w[i]!.start < piece.end && w[i]!.end > piece.start,
     }));
   });
+  // The client opens the word that was clicked, by these numbers. Not for a
+  // piece that is a word itself (`なる|ほど`), nor one with a mark in it, a
+  // number the analyzer cuts there (`1|,|234円`), nor with spaces, where the
+  // client cuts no word and the parts are a word and its endings.
+  const numbered =
+    own.length === 0 &&
+    !c.settings.spacedWords &&
+    touched.every((w) => /[\p{L}\p{N}]/u.test(c.textOf(w)));
+  const parts = byWord
+    .filter((ofWord) => ofWord.length > 0)
+    .flatMap((ofWord, wordNumber) =>
+      numbered ? ofWord.map((part) => ({ ...part, wordNumber })) : ofWord,
+    );
   if (own.length === 0 && parts.every((part) => part.ids.length === 0)) {
     return PLAIN;
   }

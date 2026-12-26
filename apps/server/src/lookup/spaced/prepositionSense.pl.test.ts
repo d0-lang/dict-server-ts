@@ -81,6 +81,18 @@ const polish = withConstructions(
         { gloss: "to turn to", takes: ["do"] },
       ],
     ],
+    [
+      "wniosek",
+      "NOUN",
+      [],
+      [
+        "conclusion",
+        {
+          gloss: "motion [with o (+ accusative) ‘what’]",
+          takes: ["o+acc"],
+        },
+      ],
+    ],
     ["zły", "ADJ", [], ["bad", "evil", { gloss: "angry", takes: ["na+acc"] }]],
     grammarLine("za", "ADP", "+acc"),
     grammarLine("za", "ADP", "+ins"),
@@ -120,7 +132,7 @@ const opens = (lemma: string, word: string, context?: string) =>
     .map(({ glosses }) => glosses[0]);
 
 const WALK_OUT = ["to walk out", "to end a stay"];
-const MARRY = ["to walk out", "to get married"];
+const MARRY = ["to walk out", "to get married (with za + someone)"];
 
 describe("the sense a preposition after the word says is meant", () => {
   const wyszła = (context?: string) => opens("wyjść", "wyszła", context);
@@ -134,6 +146,13 @@ describe("the sense a preposition after the word says is meant", () => {
     assert.deepStrictEqual(wyszła(), WALK_OUT);
   });
 
+  it("doesn't name a preposition Wiktionary's own note names", () => {
+    assert.deepStrictEqual(opens("wniosek", "wniosek", "Wniosek o pomoc."), [
+      "conclusion",
+      "motion [with o (+ accusative) ‘what’]",
+    ]);
+  });
+
   it("only with a noun the line names", () => {
     // Out the door, not a husband.
     assert.deepStrictEqual(wyszedł("Wyszedł za drzwi."), WALK_OUT);
@@ -141,15 +160,15 @@ describe("the sense a preposition after the word says is meant", () => {
     assert.deepStrictEqual(wyszła("Wyszła za muzyka."), MARRY);
     assert.deepStrictEqual(opens("wpaść", "wpadł", "Wpadł na pomysł."), [
       "to fall in",
-      "to hit upon",
+      "to hit upon (with na + something)",
     ]);
     assert.deepStrictEqual(opens("wpaść", "wpadł", "Wpadł na kolegę."), [
       "to fall in",
-      "to run into",
+      "to run into (with na)",
     ]);
     assert.deepStrictEqual(opens("głuchy", "głuchy", "Głuchy na prośby."), [
       "unable to hear",
-      "not responding",
+      "not responding (with na)",
     ]);
     assert.deepStrictEqual(opens("głuchy", "głuchy", "Głuchy na ucho."), [
       "unable to hear",
@@ -166,7 +185,7 @@ describe("the sense a preposition after the word says is meant", () => {
     assert.deepStrictEqual(wyszła("Za kogo ona wyszła?"), MARRY);
     assert.deepStrictEqual(opens("zły", "zły", "Na kogo jesteś zły?"), [
       "bad",
-      "angry",
+      "angry (with na)",
     ]);
     assert.deepStrictEqual(wyszła("Za kogo wróciła i wyszła?"), WALK_OUT);
   });
@@ -181,7 +200,7 @@ describe("the sense a preposition after the word says is meant", () => {
   it("not after an adjective's noun", () => {
     assert.deepStrictEqual(opens("zły", "zły", "Jest zły na dzieci."), [
       "bad",
-      "angry",
+      "angry (with na)",
     ]);
     assert.deepStrictEqual(opens("zły", "zły", "Ma zły wpływ na dzieci."), [
       "bad",
@@ -194,11 +213,16 @@ describe("the sense a preposition after the word says is meant", () => {
       opens("zwrócić się", "zwrócił", context);
     assert.deepStrictEqual(zwrócił("Zwrócił się do szefa o pomoc."), [
       "to be returned",
-      "to turn to",
+      "to turn to (with do)",
     ]);
     assert.deepStrictEqual(zwrócił("Zwrócił się o pomoc."), [
       "to be returned",
-      "to request",
+      "to request (with o)",
+    ]);
+    // Returned something to the boss: no `się`, so not what `zwrócić się do` means.
+    assert.deepStrictEqual(zwrócił("Zwrócił pomysł do szefa."), [
+      "to be returned",
+      "to pay off",
     ]);
   });
 });

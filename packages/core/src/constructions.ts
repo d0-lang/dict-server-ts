@@ -97,6 +97,8 @@ const Card = Schema.Struct({
   /**
    * A verb right after the words, other than an infinitive, makes it something
    * else: `ему хорошо ответили` is "they answered him well".
+   * So does any in the clause where the slot's pronoun can be its object:
+   * Polish `nie zrozum mnie źle`, "don't get me wrong", not "I feel bad".
    */
   notBeforeVerb: Schema.optionalKey(Schema.Boolean),
   /**
@@ -194,7 +196,9 @@ const PatternCard = Schema.Struct({
    * - `plus`, `pas|point`: the word, or one of them, and `$ne` one of the
    *   file's `sets`. An elided word is a word (`n'`, `qu'`).
    * - `venir*`: any form of the verb.
-   * - `…`: up to `MAX_GAP` words of the same clause, or none; `…!pas|$que` none of these.
+   * - `…`: up to `MAX_GAP` words of the same clause, or none; `…!pas|$que` none
+   *   of these, nor of a part of speech (`…!VERB`).
+   * - `!w|NOUN`, at the end: the next word is none of these.
    * - `VERB!venir*|parler*`: any verb but these.
    * - `(x)`: has to stand there, but is no part of the construction.
    * - `[x]`: is part of it, but a click on it shows the word itself first: the
@@ -205,7 +209,9 @@ const PatternCard = Schema.Struct({
    * person or an animal in the accusative for sure (Polish `za [SOMEONE:Acc]`:
    * `za kolegę`, not `za drzwi`, nor `za nią`, which is instrumental too), or
    * `SOMEONE:Ins` or `SOMEONE:Gen`, in the instrumental or the genitive (`za
-   * kolegą`, `za nią`; Ukrainian `спитай у мами`; `import.people`). Pronouns and adverbs may stand before a verb (`il vient de se lever`).
+   * kolegą`, `za nią`; Ukrainian `спитай у мами`; `import.people`), or
+   * `NOUN:Ins`, a noun that can be in the instrumental (`został lekarzem`).
+   * Pronouns and adverbs may stand before a verb (`il vient de se lever`).
    */
   pattern: Words,
   /** Its senses. */
@@ -245,9 +251,15 @@ export type PatternPart = {
   /** Verbs none of whose forms it is. */
   readonly not: ReadonlySet<string>;
   /** Words that may stand before it: any but `not`, up to `MAX_GAP`; undefined when it follows at once. */
-  readonly gap?: {
-    readonly not: ReadonlySet<string>;
-  };
+  readonly gap?: { readonly not: Unwanted };
+  /** What may not follow it at once. */
+  readonly notBefore?: Unwanted;
+};
+
+/** Words, as keys, and parts of speech that may not stand somewhere. */
+export type Unwanted = {
+  readonly words: ReadonlySet<string>;
+  readonly tags: ReadonlyArray<string>;
 };
 
 /** Most words a `…` stands for. */
@@ -265,12 +277,21 @@ export const parsePattern = (
       if (set === undefined) throw new Error(`there is no set ${one}`);
       return set;
     });
+  const isTag = (one: string) => /^\p{Lu}{3,}(?::\p{L}+)?$/u.test(one);
+  const unwanted = (text: string): Unwanted => {
+    const all = text === "" ? [] : expand(text);
+    return {
+      words: new Set(all.filter((one) => !isTag(one)).map(lookupKey)),
+      tags: all.filter(isTag),
+    };
+  };
   const parts: Array<PatternPart> = [];
   let gap: PatternPart["gap"];
-  for (const text of pattern.trim().split(/\s+/u)) {
+  const texts = pattern.trim().split(/\s+/u);
+  const end = texts.at(-1)!.startsWith("!") ? texts.pop()!.slice(1) : undefined;
+  for (const text of texts) {
     if (text.startsWith("…")) {
-      const not = text.slice(1).replace(/^!/u, "");
-      gap = { not: new Set(not === "" ? [] : expand(not).map(lookupKey)) };
+      gap = { not: unwanted(text.slice(1).replace(/^!/u, "")) };
       continue;
     }
     const role = text.startsWith("(")
@@ -286,7 +307,6 @@ export const parsePattern = (
     if (none.some((one) => !one.endsWith("*"))) {
       throw new Error(`${text}: only verbs (venir*) can follow !`);
     }
-    const isTag = (one: string) => /^\p{Lu}{3,}(?::\p{L}+)?$/u.test(one);
     parts.push({
       role,
       words: new Set(
@@ -303,6 +323,9 @@ export const parsePattern = (
   }
   if (!parts.some((part) => part.role === "word") || gap !== undefined) {
     throw new Error(`${pattern} needs a word, and no … at its end`);
+  }
+  if (end !== undefined) {
+    parts.push({ ...parts.pop()!, notBefore: unwanted(end) });
   }
   return parts;
 };
@@ -343,11 +366,17 @@ export const readConstructions = (
   if (parsed.card.length > 0 && persons === 0) {
     fail("the cards' slots need persons");
   }
+  // As lookups find them, whatever their capitals: two alike would both answer.
   const ids = new Set<string>();
+  const isNew = (id: string) => {
+    const key = lookupKey(id);
+    if (ids.has(key)) return false;
+    ids.add(key);
+    return true;
+  };
   for (const { id, headword, pattern } of parsed.pattern) {
     const name = id ?? headword;
-    if (ids.has(name)) fail(`pattern ${name} is listed twice`);
-    ids.add(name);
+    if (!isNew(name)) fail(`pattern ${name} is listed twice`);
     for (const one of pattern) {
       try {
         parsePattern(one, parsed.sets);
@@ -357,16 +386,14 @@ export const readConstructions = (
     }
   }
   for (const card of parsed.verbForm) {
-    if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
-    ids.add(card.id);
+    if (!isNew(card.id)) fail(`card ${card.id} is listed twice`);
     const kinds = [card.ending, card.notEndings, card.particle];
     if (kinds.filter((kind) => kind !== undefined).length !== 1) {
       fail(`card ${card.id}: give one of ending, notEndings and particle`);
     }
   }
   for (const card of parsed.card) {
-    if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
-    ids.add(card.id);
+    if (!isNew(card.id)) fail(`card ${card.id} is listed twice`);
     if ((card.glosses === undefined) === (card.meanings === undefined)) {
       fail(`card ${card.id}: give glosses or meanings, not both`);
     }

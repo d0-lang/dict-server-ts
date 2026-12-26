@@ -342,6 +342,44 @@ export const constructionHits = (
     };
   };
 
+  /**
+   * The pronoun at `s` can be an object, and something governs it: a verb of
+   * its clause besides the card's words at `run` (Polish `nie zrozum mnie
+   * źle`, "don't get me wrong", not `mnie jest źle`, "I feel bad"), or a
+   * preposition before it (`dla mnie za ciepło`). An auxiliary takes none, nor
+   * does a reflexive verb, whose object is its particle (`zrobiło jej się źle`,
+   * "she began to feel sick").
+   */
+  const particles = new Set(
+    (language.context.reflexiveParticles ?? []).map(lookupKey),
+  );
+  const isReflexive = (clause: number): boolean =>
+    tokens.some((token) => token.clause === clause && particles.has(token.key));
+  const { accusative, genitive } = language.formGrammar?.cases ?? {};
+  const isObject = (s: number, run: ReadonlyArray<number>): boolean =>
+    readingsAt(s).pronoun.some(
+      (r) =>
+        r.case !== undefined && (r.case === accusative || r.case === genitive),
+    ) &&
+    (prepositionBefore(db, tokens, s, anyPreposition, false) !== undefined ||
+      (!isReflexive(tokens[s]!.clause) &&
+        tokens.some((token, i) => {
+          if (
+            token.clause !== tokens[s]!.clause ||
+            i === s ||
+            run.includes(i) ||
+            between.has(keys[i]!)
+          ) {
+            return false;
+          }
+          const { words, infinitive } = info(token.key);
+          return (
+            !infinitive &&
+            words.some((row) => row.pos === "VERB") &&
+            !words.some((row) => row.pos === "AUX")
+          );
+        })));
+
   const present = new Set(keys);
   for (const { card, before, except, words } of ready.cards) {
     // Most sentences have none of a card's words: then no slot is looked for.
@@ -387,6 +425,7 @@ export const constructionHits = (
                 ...found.run,
               ]);
         if (card.with !== undefined && beside === undefined) return;
+        if (card.notBeforeVerb === true && isObject(s, found.run)) return;
         const next = found.end;
         const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
         // After the match, past `between` words (`нельзя было не`, `всё

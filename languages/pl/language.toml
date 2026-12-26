@@ -165,6 +165,39 @@ nextWords = [
   "szybka", "wolny", "wolna", "głupi", "głupia", "miły", "miła",
 ]
 
+# Neuter and plural adjectives are spelled the same in the accusative (`za
+# duże pieniądze`), so only after "to be" (`to jest za drogie`, `buty są za
+# małe`).
+[[context.nextWord]]
+words = ["za"]
+opens = "za"
+pos = "PART"
+stands = { after = [
+  "jest", "są", "było", "były", "będzie", "będą", "trochę", "zbyt", "chyba",
+  "nie", "to", "mnie", "ciebie", "niego", "niej", "nas", "nich",
+] }
+nextWords = [
+  "duże", "małe", "drogie", "tanie", "stare", "młode", "grube", "wysokie",
+  "niskie", "długie", "krótkie", "ciężkie", "lekkie", "słabe", "trudne", "łatwe",
+  "gorące", "zimne", "ciepłe", "słone", "słodkie", "ostre", "głośne", "ciasne",
+  "szerokie", "wąskie", "luźne", "szybkie", "wolne", "głupie", "ciemne", "mocne",
+  "proste", "niebezpieczne", "skomplikowane", "piękne", "dobre",
+]
+
+# `Te panie`, `panie i panowie` are ladies; `panie Nowak!` calls a man.
+[[context.nextWord]]
+words = ["panie"]
+opens = "pani"
+nextWords = ["i"]
+
+[[context.nextWord]]
+words = ["panie"]
+opens = "pani"
+stands = { after = [
+  "te", "dwie", "trzy", "cztery", "obie", "wszystkie", "starsze", "młode",
+  "miłe", "są", "czy", "mogą", "witamy", "zapraszam", "zapraszamy",
+] }
+
 # `Szkoda, że ...`, `jaka szkoda!` is a pity; `szkoda` with a verb is damage.
 [[context.nextWord]]
 words = ["szkoda"]
@@ -350,12 +383,13 @@ onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
 skip = ["imperative", "participle"]
 tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "masculine third-person singular" = "3rd person m", "feminine third-person singular" = "3rd person f", "neuter third-person singular" = "3rd person n", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
 
-# Some imperatives are spelled as another form of the verb.
+# Some imperatives are spelled as another form of the verb. "let's" is the
+# plural's: `zrozum` ends as a first person does (`endingTags`).
 [[formGrammar.tagged]]
 pos = ["verb"]
 partly = "or "
 skip = ["imperative third-person"]
-tags = { imperative = "command", "imperative first-person" = "let's" }
+tags = { imperative = "command", "imperative first-person plural" = "let's" }
 
 # A perfective verb's present forms speak of the future (`zrobię`, "I will
 # do"), and its table says so. The infinitive is labelled too: beside forms

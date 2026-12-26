@@ -18,7 +18,7 @@ import {
   type LookupEntry,
   type LookupResult,
 } from "../common/entries.ts";
-import { formRows } from "../common/forms.ts";
+import { formRows, tokenInfos } from "../common/forms.ts";
 import { capitalisedInside, segmenterFor } from "../common/tokenize.ts";
 import type { Ordered } from "./neighbours.ts";
 import type { Sentence } from "./sentence.ts";
@@ -138,30 +138,34 @@ export const dictionaryPieces = ({
   db,
   language,
   context,
-}: Pick<Sentence, "db" | "language" | "context">): ReadonlyArray<TaggedPiece> =>
-  piecesOf(segmenterFor(language.code).segment(context), () => false).map(
-    ({ text, start }) => {
-      const key = lookupKey(text);
-      const rows = formRows(db, key);
-      const verb = rows.filter((row) => kindOf(row.pos) === "VERB");
-      const tag = verb.some((row) =>
-        parseReadings(row.grammar, new Set()).some(
-          ({ label }) => label !== undefined && PARTICIPLE_LABEL.test(label),
-        ),
-      )
-        ? PARTICIPLE
-        : verb.some(
-              (row) =>
-                lookupKey(row.lemma) === key &&
-                row.sourcePos !== GRAMMAR_SOURCE_POS,
-            ) && kindOf(rows[0]!.pos) === "VERB"
-          ? INFINITIVE
-          : inAccusative(rows, language)
-            ? ACCUSATIVE_NOUN
-            : (rows[0]?.pos ?? (/^\p{Nd}+$/u.test(text) ? "NUM" : "X"));
-      return { key, start, length: text.length, tag, scores: NO_SCORES };
-    },
-  );
+}: Pick<
+  Sentence,
+  "db" | "language" | "context"
+>): ReadonlyArray<TaggedPiece> => {
+  // Of `bać się` too, which has no entry without its particle.
+  const info = tokenInfos(db, language.context.reflexiveParticles);
+  return piecesOf(
+    segmenterFor(language.code).segment(context),
+    () => false,
+  ).map(({ text, start }) => {
+    const key = lookupKey(text);
+    const rows = formRows(db, key);
+    const { infinitive } = info(key);
+    const verb = rows.filter((row) => kindOf(row.pos) === "VERB");
+    const tag = verb.some((row) =>
+      parseReadings(row.grammar, new Set()).some(
+        ({ label }) => label !== undefined && PARTICIPLE_LABEL.test(label),
+      ),
+    )
+      ? PARTICIPLE
+      : infinitive && kindOf(rows[0]!.pos) === "VERB"
+        ? INFINITIVE
+        : inAccusative(rows, language)
+          ? ACCUSATIVE_NOUN
+          : (rows[0]?.pos ?? (/^\p{Nd}+$/u.test(text) ? "NUM" : "X"));
+    return { key, start, length: text.length, tag, scores: NO_SCORES };
+  });
+};
 
 /**
  * Parts of speech a dictionary and a treebank tell apart differently, with

@@ -7,7 +7,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import type { UdPos } from "@dict/core/schema";
 import type { LanguageRules } from "./languages.ts";
 import { withoutInnerStress } from "./stress.ts";
-import { isVerbalNounForm, keepForm, type Degree } from "./rules.ts";
+import { keepForm, keepVerbalNoun, type Degree } from "./rules.ts";
 import {
   categoryNames,
   type WiktextractEntry,
@@ -403,7 +403,7 @@ export const readForms = (
     rules.verbalNounDeclension === undefined
       ? []
       : rawForms
-          .filter(isVerbalNounForm)
+          .filter((form) => keepVerbalNoun(rules, lemma, form, raw.pos))
           .map((form) => [form, lookupKey(form.form)] as const),
   );
   const nounForms = [...nouns].flatMap(([{ tags }, key]) =>

@@ -29,6 +29,18 @@ describe("Polish constructions of words", () => {
     );
   });
 
+  it("tell the hour from the third of something", () => {
+    assert.strictEqual(
+      card("trzecia", "Jest trzecia."),
+      "trzecia: three o'clock",
+    );
+    assert.strictEqual(
+      card("trzecia", "Jest trzecia godzina."),
+      "trzecia: three o'clock",
+    );
+    assert.isUndefined(card("trzecia", "To jest trzecia książka."));
+  });
+
   it("take digits for a number", () => {
     assert.strictEqual(card("mam", "Mam 5 lat."), "… lat: be … years old");
   });
@@ -39,6 +51,13 @@ describe("Polish constructions of words", () => {
       "stać się: become",
     );
     assert.isUndefined(card("stało", "Co się stało Tomowi?"));
+    assert.strictEqual(
+      card("stał", "Tom stał się lekarzem."),
+      "stać się: become",
+    );
+    // A miracle happened; a year is left.
+    assert.isUndefined(card("stał", "Stał się cud."));
+    assert.isUndefined(card("został", "Został rok."));
   });
 
   it("tell a noun in the accusative from one that can't be", () => {
@@ -48,5 +67,7 @@ describe("Polish constructions of words", () => {
 
   it("know a verb that is only reflexive without its particle", () => {
     assert.strictEqual(card("z", "Śmieję się z Toma."), "z: at");
+    // Its infinitive too.
+    assert.strictEqual(card("mam", "Mam się śmiać."), "mieć: be supposed to");
   });
 });

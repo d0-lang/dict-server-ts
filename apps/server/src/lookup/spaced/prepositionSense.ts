@@ -3,6 +3,7 @@ import { parseTaken, type Taken } from "@dict/core/takes";
 import {
   type LookupEntry,
   type LookupResult,
+  type LookupSense,
   sameEntry,
   takenBy,
 } from "../common/entries.ts";
@@ -18,7 +19,9 @@ import { isSomeone } from "./someone.ts";
  * a wrong guess leaves in place: Polish `wyjść` is "to walk out", and in
  * `wyszła za kolegę` "to get married". `firstSenses.tsv` names the senses and their prepositions
  * (`senses.takes`), with the noun after them where that decides: `wyszedł za
- * drzwi` is "out the door", and `wyszedł za nią` can be "after her".
+ * drzwi` is "out the door", and `wyszedł za nią` can be "after her". The
+ * sense says which preposition it is with, or a reader can't tell why it is
+ * so far from the plain one: "to get married (with za + someone)".
  */
 
 /** The lines of a sense, read. */
@@ -102,14 +105,73 @@ const isOfAnother = (s: Sentence, i: number): boolean =>
     s.clicked[0]!,
   ) === false;
 
+/** A reflexive verb without its particle in the clause (`wziąć się` "to come from", in `wziął łyk z puszki`). */
+const lacksParticle = (s: Sentence, { lemma }: LookupEntry): boolean => {
+  const { clause } = s.tokens[s.clicked[0]!]!;
+  return s.language.context.reflexiveParticles.some(
+    (particle) =>
+      lemma.endsWith(` ${particle}`) &&
+      !s.tokens.some(
+        (token) => token.clause === clause && token.key === lookupKey(particle),
+      ),
+  );
+};
+
+/** The note's words in the languages glosses are written in; one without them gets no note. */
+const NOTE: Readonly<
+  Record<
+    string,
+    {
+      readonly with: string;
+      readonly someone: string;
+      readonly something: string;
+    }
+  >
+> = { en: { with: "with", someone: "someone", something: "something" } };
+
+/**
+ * `sense` with a note of the preposition `line` found, unless Wiktionary's own
+ * names it (`[with o (+ accusative) ‘what’]`). Where the line names the noun
+ * after it, the note says whether that is someone or something: `wpadł na
+ * kolegę` is "to run into (with na + someone)", `wpadł na pomysł` "to hit upon
+ * (with na + something)".
+ */
+const withNote = (
+  sense: LookupSense,
+  preposition: string,
+  line: Taken | undefined,
+  target: string,
+): LookupSense => {
+  const last = sense.glosses.at(-1)!;
+  const words = NOTE[target];
+  const named = [
+    ...sense.glosses.join(" ").matchAll(/\[with ([^\]]*)\]/g),
+  ].some(([, note]) => note!.split(/[^\p{L}\p{M}]+/u).includes(preposition));
+  if (words === undefined || named) return sense;
+  const object = line?.object;
+  const noun =
+    object === undefined || object.not
+      ? ""
+      : ` + ${object.someone ? words.someone : words.something}`;
+  return {
+    ...sense,
+    glosses: [
+      ...sense.glosses.slice(0, -1),
+      `${last} (${words.with} ${preposition}${noun})`,
+    ],
+  };
+};
+
 export const sensesByPreposition = (
   s: Sentence,
   result: LookupResult,
 ): LookupResult => {
   if (s.clicked.length !== 1) return result;
+  const sensesOf = (entry: LookupEntry) =>
+    lacksParticle(s, entry) ? [] : entry.senses;
   const taken = [
     ...new Set(
-      result.entries.flatMap((entry) => entry.senses.flatMap(takenBy)),
+      result.entries.flatMap((entry) => sensesOf(entry).flatMap(takenBy)),
     ),
   ].map(takenOf);
   if (taken.length === 0) return result;
@@ -152,24 +214,30 @@ export const sensesByPreposition = (
   );
   if (found === undefined) return result;
   const ordered = (entry: LookupEntry): LookupEntry => {
+    if (lacksParticle(s, entry)) return entry;
     // One that names the noun before one that takes any (`zrywać z kimś`,
     // "break up with", `zrywać z nałogiem`, "quit").
     const scores = entry.senses.map((sense) =>
       best(takenBy(sense).map(takenOf), found),
     );
     const most = Math.max(0, ...scores);
-    const at = most === 0 ? 0 : scores.indexOf(most);
-    return at <= 1
-      ? entry
-      : sameEntry(entry, {
-          ...entry,
-          senses: [
-            entry.senses[0]!,
-            entry.senses[at]!,
-            ...entry.senses.slice(1, at),
-            ...entry.senses.slice(at + 1),
-          ],
-        });
+    if (most === 0) return entry;
+    const at = scores.indexOf(most);
+    const line = takenBy(entry.senses[at]!)
+      .map(takenOf)
+      .find((one) => fits(one, found) === most);
+    const sense = withNote(
+      entry.senses[at]!,
+      s.tokens[found]!.key,
+      line,
+      s.language.target,
+    );
+    const others = entry.senses.filter((_, i) => i !== at);
+    return sameEntry(entry, {
+      ...entry,
+      senses:
+        at === 0 ? [sense, ...others] : [others[0]!, sense, ...others.slice(1)],
+    });
   };
   return { ...result, entries: result.entries.map(ordered) };
 };

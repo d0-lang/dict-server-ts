@@ -31,6 +31,8 @@ const db = withConstructions(
     ["стол", "NOUN"],
     ["рука́", "NOUN", ["руку"]],
     ["камень", "NOUN"],
+    ["час", "NOUN"],
+    ["до", "ADP"],
   ]),
   "ru",
 );
@@ -56,8 +58,12 @@ describe("Russian constructions of words", () => {
     assert.strictEqual(card("за", "Он вышел за дверь."), "за");
     assert.strictEqual(gloss("Он вышел за дверь."), "behind");
     assert.isUndefined(gloss("Он заплатил за дверь."));
+    // The verb nearest to it says which.
+    assert.isUndefined(gloss("Он вышел заплатить за дверь."));
     assert.strictEqual(gloss("Он сел за стол."), "at");
     assert.strictEqual(gloss("Он взял её за руку."), "by");
+    assert.strictEqual(gloss("Он пришёл за час."), "in");
+    assert.strictEqual(card("за", "Он пришёл за час до школы."), "за … до");
     assert.strictEqual(card("за", "Что это за камень?"), "что … за");
     assert.isUndefined(card("за", "Что это за собой ведёт?"));
   });

@@ -2,6 +2,7 @@ import {
   MAX_GAP,
   parsePattern,
   type PatternPart,
+  type Unwanted,
   patternKey,
   readConstructions,
 } from "@dict/core/constructions";
@@ -109,15 +110,22 @@ const isHyphenated = ({ context }: Sentence, piece: TaggedPiece): boolean =>
   /[-\u2010\u2011]$/u.test(context.slice(0, piece.start));
 
 /**
- * Tags of ours: a person or an animal in a case. In the accusative for sure:
- * `za kolegę`, not `za nią`, which is the instrumental too ("after her").
+ * Tags of ours: a person or an animal in a case, in the accusative for sure
+ * (`za kolegę`, not `za nią`, which is the instrumental too, "after her"), and
+ * a noun that can be in the instrumental (`został lekarzem`, "became a
+ * doctor", not `został rok`, "a year is left").
  */
-const SOMEONE = ["SOMEONE:Acc", "SOMEONE:Ins", "SOMEONE:Gen"] as const;
+const IN_CASE = [
+  "SOMEONE:Acc",
+  "SOMEONE:Ins",
+  "SOMEONE:Gen",
+  "NOUN:Ins",
+] as const;
 
-const isSomeoneAs = (
+const isInCase = (
   { db, language: { formGrammar } }: Sentence,
   key: string,
-  tag: (typeof SOMEONE)[number],
+  tag: (typeof IN_CASE)[number],
 ): boolean => {
   if (formGrammar === undefined) return false;
   const { accusative, instrumental, genitive } = formGrammar.cases;
@@ -125,8 +133,20 @@ const isSomeoneAs = (
     "SOMEONE:Acc": accusative,
     "SOMEONE:Ins": instrumental,
     "SOMEONE:Gen": genitive,
+    "NOUN:Ins": instrumental,
   }[tag];
   const numbers = new Set(Object.values(formGrammar.numbers));
+  if (tag === "NOUN:Ins") {
+    const rows = formRows(db, key);
+    return (
+      rows[0]?.pos === "NOUN" &&
+      rows.some(
+        (row) =>
+          row.pos === "NOUN" &&
+          parseReadings(row.grammar, numbers).some((r) => r.case === kase),
+      )
+    );
+  }
   if (kase === undefined || !isSomeone(db, numbers, key, kase)) return false;
   return (
     kase !== accusative ||
@@ -135,6 +155,14 @@ const isSomeoneAs = (
     )
   );
 };
+
+const isTagged = (tag: string, one: string): boolean =>
+  tag === one || tag.startsWith(`${one}:`);
+
+const isUnwanted = (
+  { key, tag }: TaggedPiece,
+  { words, tags }: Unwanted,
+): boolean => words.has(key) || tags.some((one) => isTagged(tag, one));
 
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
@@ -179,9 +207,8 @@ const matchFrom = (
       part.words.has(key) ||
       part.tags.some(
         (one) =>
-          tag === one ||
-          tag.startsWith(`${one}:`) ||
-          SOMEONE.some((tag) => tag === one && isSomeoneAs(s, key, tag)),
+          isTagged(tag, one) ||
+          IN_CASE.some((tag) => tag === one && isInCase(s, key, tag)),
       ) ||
       isFormOf(part.lemmas, i)
     );
@@ -193,9 +220,11 @@ const matchFrom = (
     const last = part.gap === undefined ? i : i + MAX_GAP;
     const beforeVerb = part.tags.some(isVerb);
     while (pieces[i] !== undefined && !fits(part, i)) {
-      const { key, tag } = pieces[i]!;
-      if (isBreak(pieces[i]!) || part.gap?.not.has(key)) return undefined;
-      if (i >= last && !(beforeVerb && /^(?:PRON|ADV)$/u.test(tag))) {
+      const piece = pieces[i]!;
+      if (isBreak(piece) || (part.gap && isUnwanted(piece, part.gap.not))) {
+        return undefined;
+      }
+      if (i >= last && !(beforeVerb && /^(?:PRON|ADV)$/u.test(piece.tag))) {
         return undefined;
       }
       i++;
@@ -209,6 +238,9 @@ const matchFrom = (
     }
     at.push(i);
   }
+  const next = pieces[at.at(-1)! + 1];
+  const { notBefore } = parts.at(-1)!;
+  if (next && notBefore && isUnwanted(next, notBefore)) return undefined;
   return at;
 };
 

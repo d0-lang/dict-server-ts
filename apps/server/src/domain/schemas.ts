@@ -84,10 +84,14 @@ export const LookupEntry = Schema.Struct({
 });
 export type LookupEntry = typeof LookupEntry.Type;
 
-/** A piece of the word as sent; `entries` index the response's `entries`. */
+/**
+ * A piece of the word as sent; `entries` index the response's `entries`.
+ * `word` numbers the word it belongs to in a split over several; none is 0.
+ */
 export const LookupSegment = Schema.Struct({
   text: Schema.String,
   entries: Schema.optionalKey(Schema.Array(Schema.Number)),
+  word: Schema.optionalKey(Schema.Number),
 });
 
 /** What a lookup finds: the fields of `LookupResponse`. */
