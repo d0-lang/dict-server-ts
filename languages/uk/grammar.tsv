@@ -27,40 +27,33 @@
 я	PRON	I	я: nom
 мене́	PRON	me: you see me (бачиш мене), for me (для мене) | у мене: I have, at my place	я: gen, acc
 мені́	PRON	me, to me: give me (дай мені) | how I feel, said with мені: I like it (мені подобається), I'm cold (мені холодно) | me: on me (на мені)	я: dat, loc
-мно́ю	PRON	me: with me (зі мною)	я: ins
 ти	PRON	you, to one person you know well; strangers get ви → ви	ти: nom
 тебе́	PRON	you: I love you (люблю тебе) | у тебе: you have	ти: gen, acc
 тобі́	PRON	you, to you: you like it (тобі подобається) | you: on you (на тобі)	ти: dat, loc
-тобо́ю	PRON	you: with you (з тобою)	ти: ins
 він	PRON	he | it, for a masculine noun: Ukrainian nouns keep their gender, so a table is він	він: nom
 вона́	PRON	she | it, for a feminine noun	вона: nom
 воно́	PRON	it, for a neuter noun	воно: nom
 ми	PRON	we	ми: nom
 нас	PRON	us: for us (для нас), about us (про нас) | у нас: we have, at our place, in our country	ми: gen, acc, loc
 нам	PRON	us, to us: it's time for us to go (нам пора)	ми: dat
-на́ми	PRON	us: with us (з нами)	ми: ins
 ви	PRON	you, to several people, or politely to one; people you know well get ти → ти	ви: nom
 вас	PRON	you: for you (для вас) | у вас: you have	ви: gen, acc, loc
 вам	PRON	you, to you	ви: dat
-ва́ми	PRON	you: with you (з вами)	ви: ins
 вони́	PRON	they	вони: nom
 його́	PRON	him, it: I see him (бачу його), he isn't here (немає його)	він: gen, acc; воно: gen, acc
 його́	DET	his, its; the same form whatever follows: his brother (його брат)
 ньо́го	PRON	him, it: його after a preposition: he has (у нього), for him (для нього) → його	він: gen, acc; воно: gen, acc	after-prep
 йому́	PRON	him, to him, to it: give him (дай йому), he liked it (йому сподобалось)	він: dat; воно: dat
-ним	PRON	him, it: with him (з ним)	він: ins; воно: ins
 ньо́му	PRON	him, it: in it (у ньому), on him (на ньому)	він: loc; воно: loc	after-prep
 її́	PRON	her, it: I see her (бачу її)	вона: gen, acc
 її́	DET	her, hers, its; the same form whatever follows: her mother (її мама)
 не́ї	PRON	her, it: її after a preposition: she has (у неї), for her (для неї) → її	вона: gen, acc	after-prep
 їй	PRON	her, to her, to it: give her (дай їй)	вона: dat
-не́ю	PRON	her, it: with her (з нею)	вона: ins
 ній	PRON	her, it: in her, in it (у ній), on her (на ній)	вона: loc	after-prep
 їх	PRON	them: I see them (бачу їх)	вони: gen, acc
 їх	DET	(colloquial) their, for їхній: their house (їх дім) → їхній
 них	PRON	them: їх after a preposition: they have (у них), one of them (один з них) → їх	вони: gen, acc, loc	after-prep
 їм	PRON	them, to them: tell them (скажи їм)	вони: dat
-ни́ми	PRON	them: with them (з ними), between them (між ними)	вони: ins
 
 ## Reflexive
 себе́	PRON	oneself: myself, yourself, himself, herself, ourselves, themselves: the action goes back to whoever does it | до себе: home, to one's place; у себе: at one's place	gen, acc
@@ -147,7 +140,6 @@
 як	CCONJ	as, like: as always (як завжди), like me (як я) | than: more than (більше як) | when, if: when you come (як прийдеш) | як ..., так і ...: both ... and ...
 як	ADV	how: how are you? (як справи?) | how, in surprise: how beautiful! (як гарно!)
 хоча́	SCONJ	although, even though: although it was late (хоча було пізно) | хоча б: at least: at least once (хоча б раз)
-ж	PART	puts weight on the word before: after all, surely: it's true, isn't it (це ж правда) | the same, very: the same (такий же), the same year (того ж року)
 же	PART	puts weight on the word before: after all, surely: I told you so (я же казав) | the same, very: the same (такий же)
 ну	PART	well, um: a pause before a remark: well, like (ну, типу) | come on: urging: come on (ну давай) | well, yes, agreeing: well, yes (ну так)
 ось	PART	here is, there is, pointing at it: here's the book (ось книга) | that's: that's why (ось чому), like this (ось так)
@@ -203,7 +195,6 @@
 # Each line replaces Wiktionary's adverb entry for the word, so it keeps its senses too.
 тут	ADV	here | at this point, suddenly: and then, suddenly (і тут), what matters here (тут важливо)
 там	ADV	there | a filler that makes it vague: some kind of (якийсь там)
-сього́дні	ADV	today | nowadays, these days: few people nowadays (сьогодні мало хто)
 десь	ADV	somewhere | about, roughly, with numbers: about 90 km (десь 90 км) | sometime
 то́чно	ADV	exactly, precisely | definitely, for sure: will definitely be (точно буде)
 пря́мо	ADV	straight, directly | right: right now (прямо зараз), right here (прямо тут) | (colloquial) really, literally: really surprised (прямо здивував) | openly, bluntly: say it openly (кажи прямо)
@@ -312,7 +303,7 @@
 для	ADP	for, meant for: for you (для тебе), for children (для дітей)	+gen
 че́рез	ADP	because of: because of the rain (через дощ) | in, from now: in an hour (через годину) | through, across: through the forest (через ліс), across the street (через дорогу) | by way of, via	+acc
 без	ADP	without: without sugar (без цукру) | to, telling the time: five to three (без п'яти три)	+gen
-при	ADP	at, by, near | with someone there: in front of everyone (при всіх) | on you, with you: I have no money on me (не маю при собі грошей) | under someone, in their time: under Stalin (при Сталіні) | given, if there is: if you wish (при бажанні)	+loc
+при	ADP	at, by, near | with someone there: in front of everyone (при всіх) | when, while doing something: when buying (при купівлі) | on you, with you: I have no money on me (не маю при собі грошей) | under someone, in their time: under Stalin (при Сталіні) | given, if there is: if you wish (при бажанні)	+loc
 між	ADP	between, among: between us (між нами), among friends (між друзями)	+ins
 пі́сля	ADP	after: after lunch (після обіду)	+gen
 пе́ред	ADP	in front of, before: in front of the house (перед будинком), before lunch (перед обідом) | to, in front of someone: apologize to her (вибачитися перед нею)	+ins
@@ -598,6 +589,51 @@
 закріпитися	VERB+	to gain a foothold; to be fixed
 викинутися	VERB+	to throw oneself out
 
+# Meanings the corpus judge found missing, or in the wrong place.
+ж	PART	puts weight on the word before: after all, surely: it's true, isn't it (це ж правда) | while, but, setting two things apart: he is young, while she isn't (він молодий, вона ж ні) | the same, very: the same (такий же), the same year (того ж року)
+ним	PRON	him, it: with him (з ним) | by him, by it, who does it: written by him (написаний ним)	він: ins; воно: ins
+не́ю	PRON	her, it: with her (з нею) | by her, by it, who does it: written by her (написаний нею)	вона: ins
+ни́ми	PRON	them: with them (з ними), between them (між ними) | by them, who does it: built by them (збудований ними)	вони: ins
+мно́ю	PRON	me: with me (зі мною) | by me, who does it: written by me (написаний мною)	я: ins
+тобо́ю	PRON	you: with you (з тобою) | by you, who does it: written by you (написаний тобою)	ти: ins
+на́ми	PRON	us: with us (з нами) | by us, who does it: built by us (збудований нами)	ми: ins
+ва́ми	PRON	you: with you (з вами) | by you, who does it: written by you (написаний вами)	ви: ins
+сього́дні	ADV	today; tonight: where are we sleeping tonight? (де ми сьогодні ночуємо?) | nowadays, these days: few people nowadays (сьогодні мало хто)
+оце́	PRON	this, this here: what is this? (що оце?), all this (оце все)
+аж	ADV+	all the way, even: all the way to Kyiv (аж до Києва) | so much that
+ви́ще	ADV+	higher; above: above the clouds (вище хмар)
+ни́жче	ADV+	lower; below: see below (дивись нижче)
+коро́тше	ADV+	shorter, more briefly; in short, to open a sentence
+ви́дно	ADJ+	visible, can be seen; clear, obvious: it's clear that he is tired (видно, що він втомлений)
+лі́нія	NOUN+	line: a phone line (телефонна лінія)
+ни́зка	NOUN+	a number of, a series of: a number of problems (низка проблем); a string, of beads
+тонки́й	ADJ+	thin; fine, delicate
+норма́льний	ADJ+	normal; decent, good enough
+студе́нт	NOUN+	student, at university
+кузе́н	NOUN+	cousin
+росія́нин	NOUN+	Russian; in the plural, Russians
+кита́єць	NOUN+	Chinese person
+грек	NOUN+	Greek
+медбра́т	NOUN+	nurse, a man
+чех	NOUN+	Czech
+ара́б	NOUN+	Arab
+близню́к	NOUN+	twin
+кіт	NOUN+	cat
+сліпи́й	NOUN+	blind person
+передбача́ти	VERB+	to foresee; to involve, to include
+проєктува́ння	NOUN+	design, designing
+до смаку́	ADV	to one's liking; to taste: add salt to taste (посоліть до смаку)
+у ві́дповідь	ADV	in response, in return
+в ві́дповідь	ADV	in response, in return
+мо́жна бу́де	X	it will be possible to, you will be able to
+не мо́жна бу́де	X	it won't be possible to, you won't be able to
+ну що ж	INTJ	well then
+по́ле зо́ру	NOUN	field of view, sight
+худо́жня літерату́ра	NOUN	fiction, literature
+охоро́на здоро́в'я	NOUN	healthcare
+гарантовано	ADV	for certain, guaranteed
+ма́сово	ADV+	on a large scale, in large numbers
+
 ## Pronouns missing above
 мій	DET	my, mine: my brother (мій брат)
 моя́	DET	my, mine: my sister (моя сестра)
@@ -670,7 +706,7 @@
 самі́	DET	themselves, by themselves, alone: they live alone (вони живуть самі) | ourselves, yourselves, no one else: do it yourselves (зробіть це самі) | the same: the same people (ті самі люди)
 само́го	DET	himself, itself: the president himself (самого президента) | alone: leave him alone (залиш його самого) | the very: from the very start (з самого початку)
 само́му	DET	oneself, alone, by oneself: go alone (йти самому) | the very: at the very centre (в самому центрі)
-саму́	DET	herself, alone: leave her alone (залиш її саму) | the same: the same book (ту саму книгу)
+саму́	DET	herself, alone: leave her alone (залиш її саму) | itself, the very: the war itself (саму війну) | the same: the same book (ту саму книгу)
 самі́й	DET	herself, alone, by herself | the very
 сами́х	DET	themselves, alone: leave them alone (залиш їх самих) | the same
 са́мий	DET	the very: the very end (самий кінець) | the same: the same man (той самий чоловік)
@@ -743,7 +779,7 @@
 кого́сь	PRON	someone, anyone: are you waiting for someone? (ти когось чекаєш?)	gen, acc
 кому́сь	PRON	someone, to someone	dat, loc
 ки́мось	PRON	someone	ins
-яки́йсь	DET	some, a, some kind of: some man (якийсь чоловік)
+яки́йсь	DET	some, a, some kind of: some man (якийсь чоловік) | after не, any: there are no problems of any kind (немає якихось проблем)
 яка́сь	DET	some, a, some kind of: some woman (якась жінка)
 яке́сь	DET	some, a, some kind of
 які́сь	DET	some, any: any questions? (якісь питання?)
@@ -895,7 +931,7 @@
 хіба́	PART	really?, surely not: don't you know? (хіба ти не знаєш?) | only, except, unless
 невже́	PART	really?, is it possible?: is it really true? (невже це правда?)
 і	CCONJ	and: you and I (ти і я) | too, even: he knows it too (він і це знає) | twice, both … and
-й	CCONJ	and; і after a vowel: you and I (ти й я) → і
+й	CCONJ	and; і after a vowel: you and I (ти й я) → і | also, even: even colder (й холодніше)
 а	CCONJ	and, but, while: puts two things side by side: I work and you sleep (я працюю, а ти спиш), and you? (а ти?)
 але́	CCONJ	but: I want to, but I can't (хочу, але не можу)
 або́	CCONJ	or: today or tomorrow (сьогодні або завтра)
@@ -918,7 +954,7 @@
 би	PART	would: I would like (я хотів би) | could, might, with a verb in the past form
 б	PART	would; би after a vowel: I would go (я пішла б) → би
 так	PART	yes: yes, I know (так, я знаю)
-так	ADV	so, this way, like that: so much (так багато), do it like this (роби так)
+так	ADV	so, this way, like that: so much (так багато), do it like this (роби так) | as well as, after як: both warm and cold (як теплий, так і холодний)
 тож	CCONJ	so, therefore: so, let's begin (тож почнемо)
 о́тже	ADV	so, therefore, thus
 тако́ж	ADV	also, too, as well: I also know (я також знаю)
@@ -1271,7 +1307,7 @@
 в той час як	SCONJ	while, whereas
 в той же час	ADV	at the same time
 у той же час	ADV	at the same time
-водно́час	ADV	at the same time
+водно́час	ADV	at the same time | yet, on the other hand
 перш за все	ADV	first of all, above all
 перш ніж	SCONJ	before: think before you speak (подумай, перш ніж говорити)
 пе́ред тим	ADV	before that
