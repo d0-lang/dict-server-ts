@@ -18,10 +18,12 @@ negationPrefix = "не"
 
 # Nearly any verb takes these, and Wiktionary has pages for few: `почитати` is
 # `по-` + `читати`. Longest first; the apostrophe is spelling (`з'їздити`).
+# Not `с-`, `о-`, `у-`: what they split was Russian (`остановити`) or a noun
+# (`оклади`).
 verbPrefixes = [
   "пере", "попо", "недо", "під'", "роз'", "від'", "під", "роз", "від", "при",
   "про", "об'", "над", "обі", "віді", "піді", "розі", "за", "на", "по", "до",
-  "ви", "з'", "об", "зі", "ді", "у", "в", "с", "з", "о",
+  "ви", "з'", "об", "зі", "в", "з",
 ]
 
 # Forms that are nearly always one of the words they are spelled as; the other
@@ -174,12 +176,12 @@ pos = "ADJ"
 gloss = "past passive participle of"
 
 # `гучно` "loudly". Not from participles (`-ений`: `зроблено` is the verb's),
-# nor `конечно`, which is Russian "of course".
+# nor `конечно`, which is Russian "of course", nor after `щ ш` (`краще`).
 [[import.derivedWords]]
 kind = "adverb"
 of = "ADJ"
 ending = "ий"
-unlessEnding = ["ський", "цький", "зький", "ений", "єний", "аний", "яний", "конечний"]
+unlessEnding = ["ський", "цький", "зький", "ений", "єний", "аний", "яний", "конечний", "минулий", "щий", "ший"]
 lemma = "о"
 endings = []
 pos = "ADV"
@@ -281,6 +283,16 @@ atStart = true
 written = "і"
 meant = "й"
 atStart = true
+
+# Latin letters typed for the Ukrainian ones they look like (`вiд`): common
+# where the keyboard had no `і`.
+[[misspellings]]
+written = "i"
+meant = "і"
+
+[[misspellings]]
+written = "ï"
+meant = "ї"
 
 
 [context]

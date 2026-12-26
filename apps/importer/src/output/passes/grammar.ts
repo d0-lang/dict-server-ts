@@ -121,7 +121,8 @@ export const replaceGrammarWords = ({
 
 /**
  * A `+` line's senses (`spēle NOUN+` "game") go on Wiktionary's entry of the
- * same word and part of speech, the first it has, before the entry's own; so
+ * same word and part of speech, the first it has (one stressed alike before
+ * another), before the entry's own; so
  * do the line's other spellings. A line without such an entry stays one.
  * `lines` are the entries of the `+` lines.
  */
@@ -134,9 +135,10 @@ export const addGrammarSenses = (
      JOIN forms gf ON gf.entry_id = g.id AND gf.source = ${FormSource.Lemma}
      JOIN forms f ON f.form = gf.form AND f.source = ${FormSource.Lemma}
      JOIN entries e ON e.id = f.entry_id
-     WHERE g.id = ? AND e.lemma = g.lemma AND e.pos = g.pos
+     WHERE g.id = ? AND e.pos = g.pos
+       AND ${unstressed("e.lemma")} = ${unstressed("g.lemma")}
        AND e.source_pos NOT IN ('${GRAMMAR_SOURCE_POS}', '${NUMERAL_SOURCE_POS}')
-     ORDER BY e.id LIMIT 1`,
+     ORDER BY e.lemma <> g.lemma, e.id LIMIT 1`,
   );
   // By way of negative numbers, so no two senses have one number on the way.
   const makeRoom = sqlite.prepare(

@@ -191,7 +191,7 @@ export const isMadeFromGloss = (gloss: string): boolean =>
  * فَضِيل`, then "better; best"): with `meaningsFirst` a sense says it after.
  */
 export const isDerivationNote = (gloss: string): boolean =>
-  /^(?:elative degree|female equivalent|singulative|(?:comparative|superlative)(?: degree)?|passive|(?:[a-z]+ ){0,4}participle|verbal noun|adverb|reflexive|synonym|(?:[a-z]+ ){0,2}diminutive|(?:most )?endearing form|augmentative) of\b/i.test(
+  /^(?:elative degree|female equivalent|singulative|(?:comparative|superlative)(?: degree)?|passive|(?:[a-z]+ ){0,4}participle|verbal noun|adverb|reflexive(?: form)?|synonym|(?:[a-z]+ ){0,2}diminutive|(?:most )?endearing form|augmentative) of\b/i.test(
     gloss,
   );
 

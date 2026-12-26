@@ -6,7 +6,9 @@ import type { LookupResult } from "../common/entries.ts";
  * A word written with a common mistake, or in its other spelling
  * (`misspellings`): Arabic `إنتظر` finds `انتظر`, the letter being right in
  * other words (`إلى`), and Ukrainian `утратив` `втратив`. A reader asks it
- * last, for a word nothing else finds. `find` looks a spelling up. The parts
+ * last, for a word nothing else finds. `find` looks a spelling up. A letter
+ * typed for another one (Latin `i` in `вiдповiсти`) is it throughout the word.
+ * The parts
  * of a split word are given as the text spells them.
  *
  * Undefined when no rule finds a word.
@@ -26,7 +28,11 @@ export const misspelledResult = (
         : key.indexOf(written);
     if (at < 0 || !key.startsWith(written, at)) continue;
     if (atStart && key.length < written.length + 2) continue;
-    const spelling = key.slice(0, at) + meant + key.slice(at + written.length);
+    const anywhere = atStart !== true && atEnd !== true;
+    const spelling =
+      anywhere && meant.length === written.length
+        ? key.replaceAll(written, meant)
+        : key.slice(0, at) + meant + key.slice(at + written.length);
     const found = find(spelling);
     if (found.entries.length === 0) continue;
     return found.segments === undefined

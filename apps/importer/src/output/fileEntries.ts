@@ -2,6 +2,7 @@ import {
   CONSTRUCTION_SOURCE_POS,
   type ConstructionEntry,
 } from "@dict/core/constructions";
+import { formatFeatures } from "@dict/core/features";
 import { formatReadings } from "@dict/core/formGrammar";
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
 import {
@@ -9,7 +10,7 @@ import {
   GRAMMAR_SOURCE_POS,
   NUMERAL_SOURCE_POS,
 } from "@dict/core/schema";
-import type { GrammarEntry } from "../grammar.ts";
+import type { GrammarEntry, LikeWord } from "../grammar.ts";
 import type { FirstSense } from "../firstSenses.ts";
 import type { NumeralEntry } from "../numerals.ts";
 import type { EntryStore } from "./store.ts";
@@ -31,13 +32,16 @@ export type LanguageFiles = {
  * come first in import order, and never merged with Wiktionary's lines.
  * `otherScript`: the language is written in two scripts, so a grammar line's
  * other spelling is a lemma. Gives the entries of the `+` lines, for
- * `addGrammarSenses`.
+ * `addGrammarSenses`, and of the words like another, for `inflectLike`.
  */
 export const writeFileEntries = (
   store: EntryStore,
   files: LanguageFiles,
   otherScript: boolean,
-): ReadonlyArray<number> => {
+): {
+  readonly adding: ReadonlyArray<number>;
+  readonly likeWords: ReadonlyArray<readonly [number, LikeWord]>;
+} => {
   const {
     sqlite,
     counts,
@@ -49,6 +53,7 @@ export const writeFileEntries = (
   } = store;
   const { grammar, numerals, constructions } = files;
   const adding: Array<number> = [];
+  const likeWords: Array<readonly [number, LikeWord]> = [];
   /** Grammar-file entries are not merged with Wiktionary lines. */
   sqlite.transaction(() => {
     for (const entry of grammar) {
@@ -60,10 +65,13 @@ export const writeFileEntries = (
         GRAMMAR_SOURCE_POS,
         0,
         caseClass(entry.lemma),
-        null,
+        entry.like?.aspect === undefined
+          ? null
+          : formatFeatures({ Aspect: [entry.like.aspect] })!,
         null,
       );
       if (entry.adds === true) adding.push(id);
+      if (entry.like !== undefined) likeWords.push([id, entry.like]);
       insertForm.run(lookupKey(entry.lemma), id, FormSource.Lemma);
       const reading = formatReadings(entry.readings ?? []);
       store.addReadings(
@@ -161,5 +169,5 @@ export const writeFileEntries = (
       counts.entries++;
     }
   })();
-  return adding;
+  return { adding, likeWords };
 };

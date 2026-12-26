@@ -115,3 +115,25 @@ export const ukrainianReadings = dictionary([
   ["сі́м'я", "NOUN", [], ["seed"]],
   ["сім'я", "NOUN", [], ["family"]],
 ]);
+
+/** Words for what is split or respelled when nothing has it as written. */
+export const ukrainianVerbs = dictionary([
+  [
+    "чита́ти",
+    "VERB",
+    ["читаю", "читав"],
+    ["to read"],
+    "verb",
+    "Aspect=Imp",
+    undefined,
+    { читати: "=inf", читаю: "=1st person", читав: "=past" },
+  ],
+  ["поба́чити", "VERB", ["побачив"], ["to see"]],
+  ["ба́чити", "VERB", ["бачив"], ["to see (often)"]],
+  ["спів", "NOUN", ["співи"], ["singing"]],
+  ["по-", "X", [], ["for a while"], "prefix"],
+  ["вве́чері", "ADV", [], ["in the evening"]],
+  ["прогуля́тися", "VERB", ["прогулялася"], ["to go for a walk"]],
+  ["відповісти́", "VERB", [], ["to answer"]],
+  ["від", "ADP", [], ["from"]],
+]);

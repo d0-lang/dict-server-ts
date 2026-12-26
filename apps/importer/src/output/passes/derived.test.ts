@@ -169,6 +169,22 @@ describe("nameBase", () => {
 });
 
 describe("noteLast", () => {
+  it("compares what the other word opens on, not the first sense the note quotes", () => {
+    const opensOn = (word: string) =>
+      new Map([
+        ["розу́мний", "clever, smart"],
+        ["га́рний", "beautiful"],
+      ]).get(word);
+    const smarter = "comparative degree of розу́мний (rozúmnyj): reasonable";
+    expect(noteLast([smarter], { opensOn })).toEqual([
+      "cleverer, smarter",
+      smarter,
+    ]);
+    // The note says itself what the word means.
+    const best = "superlative degree of га́рний (hárnyj): best";
+    expect(noteLast([best], { opensOn })[0]).toBe("best");
+  });
+
   it("says what a word is made from after what it means", () => {
     expect(
       noteLast(["elative degree of فَضِيل (faḍīl)", "better; best"]),

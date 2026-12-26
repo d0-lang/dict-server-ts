@@ -59,6 +59,9 @@ export type ImportStats = {
   readonly firstSensesUnmatched: number;
   /** Reflexive verbs spelled from a verb's table (`reflexiveSuffix`: `sākties`). */
   readonly suffixReflexives: number;
+  /** Words of the grammar file given another word's forms (`like`), and those whose model has none. */
+  readonly likeWords: number;
+  readonly likeWordsUnmatched: number;
   /** Words spelled from another by a rule (`derivedWords`: `runāšana`, `zupiņa`). */
   readonly derivedWords: number;
   /** Abbreviations also reachable without their period (`bzw` -> `bzw.`). */

@@ -775,6 +775,8 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     grammarReplaced: writer.counts.grammarReplaced,
     firstSensesUnmatched: writer.counts.firstSensesUnmatched,
     suffixReflexives: writer.counts.suffixReflexives,
+    likeWords: writer.counts.likeWords,
+    likeWordsUnmatched: writer.counts.likeWordsUnmatched,
     derivedWords: writer.counts.derivedWords,
     abbreviations: writer.counts.abbreviations,
     letterVariants: writer.counts.letterVariants,

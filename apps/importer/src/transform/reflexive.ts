@@ -374,7 +374,7 @@ export const suffixReflexive = (
     if (rule === undefined) return [];
     const written =
       word.slice(0, word.length - rule.ending.length) + rule.reflexive;
-    rows.push({ form: written, tags });
+    rows.push({ form: written, tags, source: form.source });
     const reflexive = lookupKey(written);
     if (rule.keepsShared === true) shared.push(reflexive);
     return [reflexive];
