@@ -1,8 +1,12 @@
 # Ukrainian (uk_en)
 
-Tier: **Model only, unreviewed.** No reader of Ukrainian has checked the profile, the grammar file or a sample. No context benchmark, no tier-2 work.
+Tier: **Model only, unreviewed.** No reader of Ukrainian has checked the profile, the grammar file or a sample. The learner round is done (2026-12-26); no person has read it. No context benchmark, no tier-2 work.
 
-Gates (tier 1, run `r6`, 2026-11-07): grammar 99.7%, content 96.2%, **random 80.6%, fails** (93.8% without missing words). The failure is data: English Wiktionary's Ukrainian is thin.
+Gates (2026-12-26, before the round → after):
+
+- **Common grammar words 94.5% → 96.1%, fails** (97.5%). Three runs on new sentences gave 96.1, 96.1 and 95.9 (95.2 on the items no earlier run had). What fails is a long tail of set phrases and rare uses, few of them twice.
+- Common content words 96.1% → 98.4%, passes; 97.2 and 97.3 in the later runs.
+- **Random words 79.4% → 85.0%, fails** (87.5%); 85.9% on other words. Without missing words 95.1%: English Wiktionary's Ukrainian is thin.
 
 Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда. No gaming or podcasts.
 
@@ -16,7 +20,7 @@ Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда.
 
 ## For learners
 
-Every popover should open on what the word means in the sentence. A learner's round on 2026-12-25 and 26, on Tatoeba and the learner videos; the figures are at the end of the file.
+Every popover should open on what the word means in the sentence. A learner's round on 2026-12-25 and 26, on Tatoeba and the learner videos. A reader that can't know the language (Haiku, every word ciphered, 250 unread Tatoeba sentences, 3 runs) went from 67.7% to 82.9% right (95% interval of the gain: 10.8 to 19.7 points).
 
 - **First senses** (`firstSenses.tsv`): proposed by a model, each line read. Some move a sense only before a preposition (fourth column), after the plain meaning.
 - **One spelling, two words.** Ukrainian has many, told apart in three ways:
@@ -26,6 +30,7 @@ Every popover should open on what the word means in the sentence. A learner's ro
 - **A made word says what it means**, not how it is made: `знайдений` is "found", not "past passive participle of знайти"; the note stands last. So do `новіший` "newer", `тестування` "testing" and `гучно` "loudly" (`meaningsFirst`). A degree or an adverb is made of what its adjective opens on (`розумніший` "smarter"), and of adjectives only: `віконно` stays "window".
 - **Cards** (`constructions.toml`) as in Russian: `у мене є`, `мені подобається`, `мені вдалося`. `у` with a noun takes people only (`у сестри є`), or "in the city there is" would read "the city has"; people are Wiktionary's categories (`import.people`).
 - **Patterns** for words that mean something only together, and a verb's preposition where English has another (`чекати на` "for").
+- **Set phrases** that mean more than their words have lines (`а то` "or else", `швидше за все` "most likely"), with both `у` and `в`. Not `до цього`, `на місяць`, `і так`: they mostly say their words ("to this train", "look at the moon"). A farewell is `X`, not `INTJ`, which fires only as a clause of its own (`дякую і до зустрічі`).
 - `literalPhrases` and `clausePhrases`: `то є`, `я не знаю` have entries, but in a longer sentence say only their words.
 - **Labels say who, how many and when** (`1st person`), explained in `labels.toml`.
 - **No tagger:** the treebank (UD Ukrainian-IU) is non-commercial. The rules read parts of speech off the dictionary.

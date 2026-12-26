@@ -162,7 +162,7 @@
 бу́демо	AUX	future of бути: we will be → бути | with a verb, we will | let's: let's hope (будемо сподіватися)
 бу́дете	AUX	future of бути: you will be → бути | with a verb, you will
 бу́дуть	AUX	future of бути: they will be → бути | with a verb, they will: they will work (будуть працювати)
-будь	AUX	form of бути: be!: be careful (будь обережний) → бути | будь ласка: please
+будь	AUX	form of бути: be!: be careful (будь обережний) → бути | будь ласка: please | in будь який, any: any question (будь яке питання)
 мо́же	AUX	form of могти: can, may: he can come (він може прийти) → могти | on its own, maybe: maybe tomorrow (може, завтра), it may be (може бути)
 міг	AUX	past of могти: could, was able to: he couldn't sleep (він не міг спати) → могти | міг би: could, might
 могла́	AUX	past of могти: could, was able to → могти
@@ -638,15 +638,15 @@
 до́брий ра́нок	INTJ	good morning
 до́брого ра́нку	INTJ	good morning
 до́брий ве́чір	INTJ	good evening
-до́брого дня	INTJ	hello, good afternoon
+до́брого дня	X	hello, good afternoon
 до́брого ве́чора	INTJ	good evening
-до поба́чення	INTJ	goodbye
-до зу́стрічі	INTJ	see you, until we meet again
+до поба́чення	X	goodbye
+до зу́стрічі	X	see you, until we meet again | until the meeting, before the meeting
 до за́втра	INTJ	see you tomorrow | until tomorrow: wait until tomorrow (почекай до завтра)
 всього́ найкра́щого	INTJ	all the best
-бо́же мій	INTJ	oh my God, my goodness
-сла́ва бо́гу	INTJ	thank God
-зара́ди бо́га	INTJ	for God's sake
+бо́же мій	X	oh my God, my goodness
+сла́ва бо́гу	X	thank God
+зара́ди бо́га	X	for God's sake
 нічо́го собі́	INTJ	wow!, for surprise: wow, what a car! (нічого собі машина!)
 що ста́лося	X	what happened, what's the matter
 що з тобо́ю	X	what's wrong with you, what's the matter
@@ -921,6 +921,29 @@
 ім'я́	NOUN+	name | імені with someone's name after it, named after: Taras Shevchenko University (університет імені Тараса Шевченка)
 спеціа́льно	ADV+	specially; on purpose, deliberately: he did it on purpose (він зробив це спеціально)
 тим бі́льше	ADV	all the more, especially so | after чим ..., the more: the more you read, the more you know (чим більше читаєш, тим більше знаєш)
+на цьому́ все	X	that's all, at the end of a talk or a letter
+от на цьому́ все	X	that's all
+до то́го що	SCONJ	to the fact that: he is used to people helping him (він звик до того, що йому допомагають) | to the point that, so much that
+бага́то хто	PRON	many people: many people think so (багато хто так думає)
+ма́ло хто	PRON	few people: few people know this (мало хто це знає)
+де́хто	PRON+	some people, someone
+в наш час	ADV	nowadays, in our time
+у наш час	ADV	nowadays, in our time
+з по́гляду	ADP	from the point of view of, in terms of: in terms of quality (з погляду якості)
+поста́вити під су́мнів	VERB	to call into question, to doubt
+ста́вити під су́мнів	VERB	to call into question, to doubt
+на рі́вному мі́сці	ADV	for no reason, out of nowhere; on level ground
+прийти́ до себе́	VERB	to come to, to come round; to get over something
+прихо́дити до себе́	VERB	to come to, to come round; to get over something
+під себе́	ADV	to suit oneself, to one's own taste: he did it to suit himself (він зробив це під себе) | under oneself
+оце́ так	X	wow, now that's something!: what a surprise! (оце так сюрприз!)
+в протиле́жний бік	ADV	in the opposite direction
+у протиле́жний бік	ADV	in the opposite direction
+в і́нший бік	ADV	the other way, in another direction
+у і́нший бік	ADV	the other way, in another direction
+в цей бік	ADV	this way, in this direction
+у цей бік	ADV	this way, in this direction
+бік	NOUN+	side; direction, way: in this direction (в цей бік)
 
 ## Pronouns missing above
 мій	DET	my, mine: my brother (мій брат)
@@ -1553,7 +1576,6 @@
 ні в яко́му ра́зі	ADV	by no means, under no circumstances
 у жо́дному ра́зі	ADV	by no means, under no circumstances
 в жо́дному ра́зі	ADV	by no means, under no circumstances
-на цьому́ все	INTJ	that's all, at the end of a talk or a letter
 от і все	INTJ	that's all, that's it
 ось і все	INTJ	that's all, that's it
 от і до́бре	INTJ	good, that settles it
@@ -1601,7 +1623,6 @@
 пе́ред тим	ADV	before that
 пі́сля цього́	ADV	after that, then
 пі́сля то́го	ADV	after that
-до то́го	ADV	before that; to the point
 від поча́тку	ADV	from the start
 з само́го поча́тку	ADV	from the very beginning
 з пе́ршого по́гляду	ADV	at first sight: love at first sight (кохання з першого погляду)
