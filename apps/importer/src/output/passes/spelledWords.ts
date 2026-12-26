@@ -9,9 +9,15 @@ import type { Later } from "./context.ts";
  * Words the importer spells itself, written after the dump where the word
  * has no entry: reflexives spelled with a suffix (`sākties`) and words
  * spelled from another (`derivedWords`: `runāšana`). The passes share what
- * they took from their bases, so they are made together.
+ * they took from their bases, so they are made together. A `+` line of the
+ * grammar file (`addingLines`) is no entry of the word yet: it adds to the one
+ * made here.
  */
-export const spelledWordPasses = (store: EntryStore, later: Later) => {
+export const spelledWordPasses = (
+  store: EntryStore,
+  later: Later,
+  addingLines: ReadonlyArray<number>,
+) => {
   const {
     sqlite,
     counts,
@@ -109,17 +115,19 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       )
       .all(lookupKey(base), FormSource.Lemma, pos)
       .map((row) => row.id);
-  /** Whether an entry other than `ids` has the form. */
   // A name (`Kaķītis`, a lake) is another word: it keeps no word spelled in
   // lower case (`kaķītis` "kitten") from being written, nor from its forms.
+  const adding = new Set(addingLines);
   const hasWord = (key: string): boolean =>
     sqlite
-      .query<{ n: number }, [string, number, number]>(
-        `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
+      .query<{ id: number }, [string, number, number]>(
+        `SELECT e.id FROM forms f JOIN entries e ON e.id = f.entry_id
          WHERE f.form = ? AND f.source = ? AND e.case_class = ?
            AND e.id NOT IN (SELECT id FROM out_of_use)`,
       )
-      .get(key, FormSource.Lemma, CaseClass.Lower)!.n > 0;
+      .all(key, FormSource.Lemma, CaseClass.Lower)
+      .some(({ id }) => !adding.has(id));
+  /** Whether an entry other than `ids` has the form. */
   const hasFormBesides = (form: string, ids: ReadonlyArray<number>): boolean =>
     sqlite
       .query<{ id: number }, [string, number]>(

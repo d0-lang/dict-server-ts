@@ -121,7 +121,12 @@ const isHyphenated = ({ context }: Sentence, piece: TaggedPiece): boolean =>
  * a noun that can be in the instrumental (`został lekarzem`, "became a
  * doctor", not `został rok`, "a year is left").
  */
-const IN_CASE = ["SOMEONE:Acc", "SOMEONE:Ins", "NOUN:Ins"] as const;
+const IN_CASE = [
+  "SOMEONE:Acc",
+  "SOMEONE:Ins",
+  "SOMEONE:Gen",
+  "NOUN:Ins",
+] as const;
 
 const isInCase = (
   { db, language: { formGrammar } }: Sentence,
@@ -129,8 +134,13 @@ const isInCase = (
   tag: (typeof IN_CASE)[number],
 ): boolean => {
   if (formGrammar === undefined) return false;
-  const { accusative, instrumental } = formGrammar.cases;
-  const kase = tag === "SOMEONE:Acc" ? accusative : instrumental;
+  const { accusative, instrumental, genitive } = formGrammar.cases;
+  const kase = {
+    "SOMEONE:Acc": accusative,
+    "SOMEONE:Ins": instrumental,
+    "SOMEONE:Gen": genitive,
+    "NOUN:Ins": instrumental,
+  }[tag];
   const numbers = new Set(Object.values(formGrammar.numbers));
   if (tag === "NOUN:Ins") {
     const rows = formRows(db, key);
@@ -145,7 +155,7 @@ const isInCase = (
   }
   if (kase === undefined || !isSomeone(db, numbers, key, kase)) return false;
   return (
-    kase === instrumental ||
+    kase !== accusative ||
     !formRows(db, key).some((row) =>
       parseReadings(row.grammar, numbers).some((r) => r.case === instrumental),
     )

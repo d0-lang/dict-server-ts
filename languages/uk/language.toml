@@ -13,6 +13,142 @@ target = "en"
 # (`реґламент`). See profile.md.
 optionalLetters = []
 
+# `невеликий`, `не` + `великий`: Wiktionary has few words with it written on.
+negationPrefix = "не"
+
+# Nearly any verb takes these, and Wiktionary has pages for few: `почитати` is
+# `по-` + `читати`. Longest first; the apostrophe is spelling (`з'їздити`).
+# Not `с-`, `о-`, `у-`: what they split was Russian (`остановити`) or a noun
+# (`оклади`).
+verbPrefixes = [
+  "пере", "попо", "недо", "під'", "роз'", "від'", "під", "роз", "від", "при",
+  "про", "об'", "над", "обі", "віді", "піді", "розі", "за", "на", "по", "до",
+  "ви", "з'", "об", "зі", "в", "з",
+]
+
+# Forms that are nearly always one of the words they are spelled as; the other
+# is rarer in every text: `стала` "became" (steel), `жила` "lived" (vein).
+[usualWords]
+"роботи" = "робота"
+"роботу" = "робота"
+"роботі" = "робота"
+"роботою" = "робота"
+"тату" = "тато"
+"жила" = "жити"
+"жили" = "жити"
+"добра" = "добрий"
+"добрі" = "добрий"
+"добру" = "добрий"
+"гості" = "гість"
+"гостей" = "гість"
+"гостям" = "гість"
+"свята" = "свято"
+"свято" = "свято"
+"справжнє" = "справжній"
+"адресу" = "адреса"
+"забрала" = "забрати"
+"молоді" = "молодий"
+"молода" = "молодий"
+"хвора" = "хворий"
+"хворі" = "хворий"
+"винна" = "винний"
+"сів" = "сісти"
+"сіла" = "сісти"
+"пив" = "пити"
+"пила" = "пити"
+"діє" = "діяти"
+"шляху" = "шлях"
+"шляхи" = "шлях"
+"копи" = "коп"
+"копа" = "коп"
+"зникла" = "зникнути"
+"город" = "горо́д"
+"зрозумів" = "зрозуміти"
+"зрозуміла" = "зрозуміти"
+"правила" = "правило"
+"шкода" = "шкода ADJ"
+"жаль" = "жаль ADJ"
+"привіт" = "привіт INTJ"
+"гаразд" = "гаразд ADV"
+"молодець" = "молодець INTJ"
+"дружина" = "дружина NOUN"
+"можна" = "можна ADJ"
+"слід" = "слід ADJ"
+"мила" = "милий"
+"досить" = "досить ADV"
+"сім'я" = "сім'я"
+"вихідні" = "вихідні NOUN"
+"вчений" = "вчений NOUN"
+"комах" = "комаха"
+"комахи" = "комаха"
+"є" = "є AUX"
+"щоб" = "щоб SCONJ"
+"держав" = "держава"
+"стелі" = "стеля"
+"творів" = "твір"
+"твори" = "твір"
+"виплати" = "виплата"
+"заміни" = "заміна"
+"кола" = "коло NOUN"
+"мило" = "мило ADV"
+"львові" = "Львів"
+"так" = "так ADV"
+"все" = "все PRON"
+"усе" = "усе PRON"
+"всі" = "всі PRON"
+"усі" = "усі PRON"
+"треба" = "треба ADJ"
+"важко" = "важко ADJ"
+"легко" = "легко ADJ"
+"тяжко" = "тяжко ADJ"
+"дивно" = "дивно ADJ"
+"холодно" = "холодно ADJ"
+"спекотно" = "спекотно ADJ"
+"страшно" = "страшно ADJ"
+"безпечно" = "безпечно ADJ"
+"смішно" = "смішно ADJ"
+"сумно" = "сумно ADJ"
+"тепло" = "тепло ADJ"
+"жарко" = "жарко ADJ"
+"малоймовірно" = "малоймовірно ADJ"
+"неможливо" = "неможливо ADJ"
+"нормально" = "нормально ADJ"
+"цікаво" = "цікаво ADJ"
+"тому" = "тому ADV"
+"звичайно" = "звичайно INTJ"
+"круто" = "круто INTJ"
+"маю" = "мати"
+"їдь" = "їхати"
+"рада" = "радий"
+"став" = "стати"
+"стала" = "стати"
+"стало" = "стати"
+"стали" = "стати"
+"певен" = "певний"
+"потрібен" = "потрібний"
+"згоден" = "згодний"
+"сіло" = "сісти"
+"поїхали" = "поїхати"
+"вміння" = "уміння"
+"вихідних" = "вихідні NOUN"
+"вихідними" = "вихідні NOUN"
+"впертий" = "упертий"
+"проклятий" = "прокля́тий"
+"вбити" = "убити"
+"вбив" = "убити"
+"вбила" = "убити"
+"вбили" = "убити"
+"вбило" = "убити"
+"вб'ю" = "убити"
+"вб'є" = "убити"
+"вб'ють" = "убити"
+"вбивати" = "убивати"
+"вбиває" = "убивати"
+"вбивають" = "убивати"
+"вбивав" = "убивати"
+"вбивала" = "убивати"
+"вбивали" = "убивати"
+
 [import]
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
@@ -41,6 +177,173 @@ stressedLemmas = true
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first.
 supplements = ["frequencywords"]
+# "to be found" before "passive of знаходити".
+meaningsFirst = true
+
+# Nouns and names for people: `вийшла заміж за друга`, `у сестри є`.
+[import.people]
+tag = "person"
+categories = [
+  "Ukrainian personal nouns", "uk:Female people", "uk:Female family members",
+  "uk:Family members", "uk:Children",
+  "Ukrainian female equivalent nouns", "Ukrainian female given names",
+  "Ukrainian male given names", "Ukrainian given names", "Ukrainian surnames",
+]
+
+# Words made by rule from ones Wiktionary has, which it has few pages for
+# (about 2 in 100 words of a text): each says what it means, then how it is made
+# (`meaningsFirst`).
+
+# Before the adverbs: `заборонено` is "was forbidden".
+[[import.derivedWords]]
+kind = "impersonal"
+of = "VERB"
+row = ["passive", "past"]
+ending = "ний"
+lemma = "но"
+endings = []
+pos = "VERB"
+gloss = "impersonal past passive participle of"
+
+[[import.derivedWords]]
+kind = "impersonal"
+of = "VERB"
+row = ["passive", "past"]
+ending = "тий"
+lemma = "то"
+endings = []
+pos = "VERB"
+gloss = "impersonal past passive participle of"
+
+# `зламана` "broken", of which tables list the masculine only.
+[[import.derivedWords]]
+kind = "participle"
+of = "VERB"
+row = ["passive", "past"]
+ending = "ий"
+endings = ["ий", "ого", "ому", "им", "ім", "а", "ої", "ій", "у", "ою", "е", "і", "их", "ими"]
+pos = "ADJ"
+gloss = "past passive participle of"
+
+# `гучно` "loudly". Not from participles (`-ений`: `зроблено` is the verb's),
+# nor `конечно`, which is Russian "of course", nor after `щ ш` (`краще`).
+[[import.derivedWords]]
+kind = "adverb"
+of = "ADJ"
+ending = "ий"
+unlessEnding = ["ський", "цький", "зький", "ений", "єний", "аний", "яний", "конечний", "минулий", "щий", "ший"]
+lemma = "о"
+endings = []
+pos = "ADV"
+gloss = "adverb of"
+
+# `тихіший` "quieter", and `тихіше`, the adverb too.
+[[import.derivedWords]]
+kind = "comparative"
+of = "ADJ"
+ending = "ий"
+unlessEnding = ["ський", "цький", "зький", "іший", "ший"]
+lemma = "іший"
+endings = ["іший", "ішого", "ішому", "ішим", "ішім", "іша", "ішої", "ішій", "ішу", "ішою", "іше", "іші", "іших", "ішими", "іше"]
+pos = "ADJ"
+gloss = "comparative degree of"
+
+[[import.derivedWords]]
+kind = "superlative"
+of = "ADJ"
+ending = "ий"
+unlessEnding = ["ський", "цький", "зький", "іший", "ший"]
+prefix = "най"
+lemma = "іший"
+endings = ["іший", "ішого", "ішому", "ішим", "ішім", "іша", "ішої", "ішій", "ішу", "ішою", "іше", "іші", "іших", "ішими", "іше"]
+pos = "ADJ"
+gloss = "superlative degree of"
+
+# `читання` "reading"; `-ити` changes the consonant before it (`носити`,
+# `ношення`).
+[[import.derivedWords]]
+kind = "verbal noun"
+of = "VERB"
+ending = "ати"
+lemma = "ання"
+endings = ["ання", "анню", "анням", "анні", "ань", "аннями", "аннях"]
+pos = "NOUN"
+features = { Gender = "Neut" }
+gloss = "verbal noun of"
+
+[[import.derivedWords]]
+kind = "verbal noun"
+of = "VERB"
+ending = "яти"
+lemma = "яння"
+endings = ["яння", "янню", "янням", "янні", "янь", "яннями", "яннях"]
+pos = "NOUN"
+features = { Gender = "Neut" }
+gloss = "verbal noun of"
+
+[[import.derivedWords]]
+kind = "verbal noun"
+of = "VERB"
+ending = "ити"
+shifts = [
+  ["ст", "щ"], ["зд", "ждж"], ["д", "дж"], ["т", "ч"], ["с", "ш"], ["з", "ж"],
+  ["б", "бл"], ["п", "пл"], ["в", "вл"], ["м", "мл"], ["ф", "фл"],
+]
+lemma = "ення"
+endings = ["ення", "енню", "енням", "енні", "ень", "еннями", "еннях"]
+pos = "NOUN"
+features = { Gender = "Neut" }
+gloss = "verbal noun of"
+
+# `згадується` "is mentioned", `помиється`: a verb with -ся, which nearly every
+# one takes. After a vowel -сь is another spelling (`misspellings`).
+[import.reflexiveSuffix]
+infinitive = { ending = "ти", reflexive = "тися" }
+rules = [
+  { tags = ["third-person", "singular"], ending = "є", reflexive = "ється" },
+  { tags = ["third-person", "singular"], ending = "е", reflexive = "еться" },
+  { tags = ["third-person"], ending = "", reflexive = "ся" },
+  { tags = ["first-person"], ending = "", reflexive = "ся" },
+  { tags = ["second-person"], ending = "", reflexive = "ся" },
+  { tags = ["masculine", "past", "singular"], ending = "в", reflexive = "вся" },
+  { tags = ["masculine", "past", "singular"], ending = "", reflexive = "ся" },
+  { tags = ["feminine", "past"], ending = "", reflexive = "ся" },
+  { tags = ["neuter", "past"], ending = "", reflexive = "ся" },
+  { tags = ["adverbial"], ending = "", reflexive = "сь" },
+]
+
+# A verb's -ся after a vowel, and в after a consonant or a pause: both have two
+# spellings, by sound (`прогулялась`, `утратив`), and Wiktionary often one.
+[[misspellings]]
+written = "сь"
+meant = "ся"
+atEnd = true
+
+[[misspellings]]
+written = "у"
+meant = "в"
+atStart = true
+
+[[misspellings]]
+written = "в"
+meant = "у"
+atStart = true
+
+[[misspellings]]
+written = "і"
+meant = "й"
+atStart = true
+
+# Latin letters typed for the Ukrainian ones they look like (`вiд`): common
+# where the keyboard had no `і`.
+[[misspellings]]
+written = "i"
+meant = "і"
+
+[[misspellings]]
+written = "ï"
+meant = "ї"
+
 
 [context]
 # Hyphen-joined words (`будь-який`, `по-українськи`, `хто-небудь`): 290 such
@@ -55,6 +358,322 @@ maxGap = 2
 # A word that may stand before an abbreviation as part of it (`і т. д.`,
 # `у т. ч.`; Ukrainian writes `і` where Russian writes `и`).
 abbreviationLeads = ["і", "у", "в"]
+# Nearly always what their words say; Wiktionary has them for something else.
+literalPhrases = [
+  "то є", "я з", "у списку", "в руках", "мати місце",
+]
+# A sentence of their own; before more words they say what the words do.
+clausePhrases = ["я не знаю", "чому ні", "що це", "як так"]
+
+
+# `їх батько` is "their"; `бачу їх` is "them".
+[[context.nextWord]]
+words = ["їх"]
+opens = "їх"
+pos = "DET"
+next = "nominal"
+
+# `бачу його.` is the pronoun, `його брат` the possessive.
+[[context.nextWord]]
+words = ["його"]
+opens = "його́"
+pos = "DET"
+next = "nominal"
+
+# `бачу її.` is the pronoun, `її брат` the possessive.
+[[context.nextWord]]
+words = ["її"]
+opens = "її́"
+pos = "DET"
+next = "nominal"
+
+# `Може Том прийде` is "maybe", `Том може прийти` "can". Only where a clause
+# opens: the dictionary lacks too many infinitives to tell inside one.
+[[context.nextWord]]
+words = ["може"]
+opens = "мо́же"
+pos = "PART"
+next = "noInfinitive"
+nextWords = ["краще", "варто", "треба"]
+stands = { opensClause = true, after = ["а", "або", "але", "чи"] }
+
+# `Може, він прийде`, `Може бути, він хворий`.
+[[context.nextWord]]
+words = ["може"]
+opens = "мо́же"
+pos = "PART"
+stands = { alone = true }
+
+[[context.nextWord]]
+words = ["може"]
+opens = "мо́же"
+pos = "PART"
+nextWords = ["бути", "й", "і"]
+stands = { opensSentence = true }
+
+# `Чи знаєш?` asks, `не знаю, чи …` is "whether", `чай чи кава` "or".
+[[context.nextWord]]
+words = ["чи"]
+opens = "чи"
+pos = "PART"
+stands = { opensSentence = true, after = ["а", "але", "ну", "то", "та", "і"] }
+
+# After a verb of asking or not knowing.
+[[context.nextWord]]
+words = ["чи"]
+opens = "чи"
+pos = "SCONJ"
+stands = { opensClause = true, earlier = ["знаю", "знаєш", "знає", "знаємо", "знати", "знав", "знала", "перевір", "перевірити", "перевірю", "запитай", "спитай", "запитати", "спитати", "запитав", "запитала", "спитав", "спитала", "питав", "питала", "питаю", "цікаво", "впевнений", "впевнена", "певен", "певна", "побачити", "подивитися", "подивись", "подивлюся", "сказати", "скажи", "скажіть", "зрозуміти", "сумніваюся"] }
+
+# `Так, знаю` is "yes", `так багато` "so".
+[[context.nextWord]]
+words = ["так"]
+opens = "так"
+pos = "PART"
+stands = { alone = true }
+
+# `Поки!` is "bye", `поки ти спав` "while".
+[[context.nextWord]]
+words = ["поки"]
+opens = "по́ки"
+pos = "ADV"
+stands = { alone = true, endsClause = true }
+
+# `Друга година` is "second", `мого друга` a friend.
+[[context.nextWord]]
+words = ["друга"]
+opens = "дру́гий"
+nextWords = ["година", "половина", "частина", "спроба", "світова", "зміна", "рука", "ніч", "серія", "книга", "жінка", "дружина", "дитина", "особа", "думка", "дівчина"]
+
+# `Моя мати` is mother.
+[[context.nextWord]]
+words = ["мати"]
+opens = "ма́ти"
+pos = "NOUN"
+stands = { after = ["моя", "твоя", "його", "її", "їх", "їхня", "наша", "ваша", "своя", "мою", "твою", "свою", "вашу", "рідна", "стара", "добра", "справжня", "чия", "ця", "та"] }
+
+# `Мати хоче` is mother, too in `хочу, щоб мати прийшла`.
+[[context.nextWord]]
+words = ["мати"]
+opens = "ма́ти"
+pos = "NOUN"
+next = "onlyVerb"
+notAfter = ["можу", "можеш", "може", "можемо", "можете", "можуть", "хочу", "хочеш", "хоче", "хочемо", "хочете", "хочуть", "буду", "будеш", "буде", "будемо", "будете", "будуть", "повинен", "повинна", "повинні", "треба", "варто", "добре"]
+
+# `Хочу мати собаку`, `важко мати справу`: an infinitive after what takes one.
+[[context.nextWord]]
+words = ["мати"]
+opens = "ма́ти"
+pos = "VERB"
+stands = { after = ["щоб", "завжди", "б", "би"], earlier = [
+  "можу", "можеш", "може", "можемо", "можете", "можуть", "міг", "могла", "могло", "могли", "зможу", "зможеш", "зможе", "зможуть",
+  "хочу", "хочеш", "хоче", "хочемо", "хочете", "хочуть", "хотів", "хотіла", "хотіло", "хотіли", "хотілося", "хотілось", "хочеться", "бажаю", "бажає", "бажав", "бажала",
+  "буду", "будеш", "буде", "будемо", "будете", "будуть", "повинен", "повинна", "повинно", "повинні", "мушу", "мусиш", "мусить", "мусимо", "мусять",
+  "треба", "потрібно", "необхідно", "варто", "слід", "можна", "неможливо", "добре", "краще", "важко", "приємно", "цікаво", "пощастило", "вдалося",
+  "планую", "плануєш", "планує", "плануємо", "плануєте", "планують", "намагаюся", "намагається", "люблю", "любить", "обожнюю", "мрію", "мріє", "мріяв", "мріяла", "бійся", "звик", "звикла", "звикли", "дозволяє", "дозволяють", "дозволяємо", "рекомендуємо", "коштує", "сенс", "означає",
+] }
+
+# `Рада безпеки` is a council; `я рада` is glad.
+[[context.nextWord]]
+words = ["рада"]
+opens = "ра́да"
+pos = "NOUN"
+nextWords = ["безпеки", "міністрів", "директорів", "європи", "оборони", "старійшин"]
+
+# `Який день!`, `Котрий?`: asks or joins.
+[[context.nextWord]]
+words = ["як"]
+opens = "як"
+pos = "ADV"
+opensQuestion = true
+
+# `Знаю, як це зробити` is "how".
+[[context.nextWord]]
+words = ["як"]
+opens = "як"
+pos = "ADV"
+stands = { after = ["а", "ось", "знаю", "знаєш", "знає", "не"], earlier = ["знаю", "знаєш", "знає", "знаємо", "знати", "покажи", "показати", "поясни", "пояснити", "розкажи", "розповісти", "забув", "забула", "забути", "навчи", "навчити", "зрозуміти", "розумію", "уявити"] }
+
+# `Не знаю, що робити` is "what".
+[[context.nextWord]]
+words = ["що"]
+opens = "що"
+pos = "PRON"
+nextWords = ["сталося", "трапилося", "відбувається", "відбувалося", "відбулося", "діється", "коїться", "робити", "казати", "сказати", "думати", "відповісти", "відповідати", "їсти", "пити", "вдягнути", "одягнути", "купити", "подарувати", "трапиться", "станеться", "далі"]
+
+# `Знаєш, що він прийде?` is "that"; so is `про те, що він прийшов`.
+[[context.nextWord]]
+words = ["що"]
+opens = "що"
+pos = "SCONJ"
+stands = { afterComma = ["думаю", "думаєш", "думає", "думаємо", "думаєте", "думають", "думав", "думала", "думали", "певен", "певна", "певні", "певний", "впевнений", "впевнена", "впевнені", "переконаний", "переконана", "правда", "неправда", "чув", "чула", "чули", "чуєш", "кажеш", "каже", "кажуть", "кажете", "казав", "казала", "казали", "сказав", "сказала", "сказали", "скажи", "скажіть", "вважаю", "вважаєш", "вважає", "вважаєте", "вважають", "вважав", "вважала", "гадаю", "гадаєш", "гадає", "гадаєте", "знаю", "знаєш", "знає", "знаємо", "знаєте", "знають", "знав", "знала", "знали", "бачу", "бачиш", "бачить", "бачите", "бачив", "бачила", "шкода", "жаль", "рад", "рада", "раді", "радий", "добре", "погано", "дивно", "боюся", "боюсь", "боїться", "сподіваюся", "сподіваюсь", "сподівається", "здається", "здавалося", "ясно", "зрозуміло", "зрозумів", "зрозуміла", "вірю", "віриш", "вірите", "вірить", "забув", "забула", "пам'ятаю", "пам'ятаєш", "пам'ятаєте", "помітив", "помітила", "обіцяю", "обіцяєш", "обіцяв", "обіцяла", "видно", "можливо", "напевно", "означає", "означало", "такий", "така", "таке", "такі", "тим", "тому", "тім", "того", "цьому"] }
+
+# `Про те, що сталося` is "what", `про те, що він хворий` "that".
+[[context.nextWord]]
+words = ["що"]
+opens = "що"
+pos = "SCONJ"
+next = "notVerb"
+stands = { afterComma = ["про те", "за те", "через те", "на те", "в те", "у те"] }
+
+# `Що сталося`, `те, що ти кажеш`.
+[[context.nextWord]]
+words = ["що"]
+opens = "що"
+pos = "PRON"
+stands = { opensSentence = true, endsClause = true, after = ["про", "на", "за", "до", "в", "у", "з", "по", "від", "через", "а", "і", "ну"], afterComma = ["те"] }
+
+# `Отже, що ти робиш?`
+[[context.nextWord]]
+words = ["що"]
+opens = "що"
+pos = "PRON"
+opensQuestion = true
+
+# `Хочу, щоб ти прийшов` is "that", `прийшов, щоб допомогти` "to".
+[[context.nextWord]]
+words = ["щоб"]
+opens = "щоб"
+pos = "CCONJ"
+stands = { afterComma = ["сказав", "сказала", "сказали", "скажи", "скажіть", "потрібно", "треба", "важливо", "чекаю", "чекає", "чекав", "вимагає", "вимагав", "вимагаю", "наполягаю", "наполягає", "порадив", "порадила", "пропоную", "переконайся", "переконайтеся", "необхідно", "мрію", "мріє", "краще", "бажаю"], earlier = ["хочу", "хочеш", "хоче", "хочемо", "хочете", "хочуть", "хотів", "хотіла", "хотіли", "хотілося", "хотілось", "хочеться", "прошу", "просить", "просив", "просила", "просили", "попросив", "попросила", "попросили", "попроси", "попросіть", "попросити", "просити"] }
+
+# `У місті є парк` is "there is", `він є вчителем` "is".
+[[context.nextWord]]
+words = ["є"]
+opens = "є"
+pos = "VERB"
+stands = { opensClause = true, endsClause = true, after = ["тут", "там", "ще", "також", "теж", "де", "чи", "вже", "завжди"] }
+
+# `Гострий ніж` is a knife, `старший, ніж я` "than".
+[[context.nextWord]]
+words = ["ніж"]
+opens = "ніж"
+pos = "NOUN"
+stands = { endsClause = true, after = ["гострий", "мій", "твій", "свій", "його", "її", "цей", "той", "кухонний", "цим", "складаний", "великий"] }
+
+# `Пляшка вина` is wine.
+[[context.nextWord]]
+words = ["вина"]
+opens = "вино́"
+stands = { after = ["пляшка", "пляшку", "пляшки", "пляшок", "келих", "келихи", "склянку", "склянка", "трохи", "багато", "червоного", "білого", "більше", "доброго", "смачного", "дешевого", "ящик", "літр", "бокал"] }
+
+# `Коли ти прийдеш?` asks; `коли я був малим` joins.
+[[context.nextWord]]
+words = ["коли"]
+opens = "коли́"
+pos = "ADV"
+opensQuestion = true
+
+# `Не хочу цього.` is a pronoun, `цього року` "this".
+[[context.nextWord]]
+words = ["цього"]
+opens = "цього́"
+pos = "PRON"
+stands = { endsClause = true, alone = true }
+
+# `Не хочу цьому.` is a pronoun, `цьому року` "this".
+[[context.nextWord]]
+words = ["цьому"]
+opens = "цьому́"
+pos = "PRON"
+stands = { endsClause = true, alone = true }
+
+# `все життя` is "all", `все добре` "everything".
+[[context.nextWord]]
+words = ["все"]
+opens = "все"
+pos = "DET"
+nextWords = ["життя", "місто", "місце", "тіло", "село", "літо", "майно", "населення", "подвір'я", "обличчя", "небо"]
+
+# `усе життя` is "all", `усе добре` "everything".
+[[context.nextWord]]
+words = ["усе"]
+opens = "усе́"
+pos = "DET"
+nextWords = ["життя", "місто", "місце", "тіло", "село", "літо", "майно", "населення", "подвір'я", "обличчя", "небо"]
+
+# `Наша мила` and names aside: `пара слів`.
+[[context.nextWord]]
+words = ["пара"]
+opens = "па́ра"
+nextWords = ["слів", "хвилин", "днів", "годин", "тижнів", "років", "людей"]
+
+# `Він став` is "became"; a pond comes after `у`, `біля`.
+[[context.nextWord]]
+words = ["став"]
+opens = "став"
+pos = "NOUN"
+stands = { after = ["у", "в", "біля", "через", "цей", "великий", "глибокий", "старий", "наш"] }
+
+# `Два роки тому` is "ago"; `в тому домі` "that".
+[[context.nextWord]]
+words = ["тому"]
+opens = "тому́"
+pos = "DET"
+stands = { after = ["в", "у", "на", "по", "при"] }
+
+# `Мало часу` is "little"; `Це мало допомогти` "was to".
+[[context.nextWord]]
+words = ["мало"]
+opens = "ма́ти"
+next = "verb"
+
+# `Якщо хочеш, то йди` is "then", `то була помилка` "that".
+[[context.nextWord]]
+words = ["то"]
+opens = "то"
+pos = "CCONJ"
+stands = { earlier = ["якщо", "якби", "коли"] }
+
+# `та жінка` is "that", `мама та тато` "and".
+[[context.nextWord]]
+words = ["та"]
+opens = "та"
+pos = "DET"
+stands = { after = ["в", "у", "на", "за", "про", "ця"] }
+
+# `Та жінка` opening a sentence; `Та що ти!` is "but".
+[[context.nextWord]]
+words = ["та"]
+opens = "та"
+pos = "DET"
+next = "nominal"
+stands = { opensSentence = true }
+
+# `Це мій брат` is "this is"; before a noun `це місто` "this city".
+[[context.nextWord]]
+words = ["це"]
+opens = "це"
+pos = "PRON"
+stands = { alone = true, endsClause = true }
+
+# `Досить!` and `досить балакати` are "enough".
+[[context.nextWord]]
+words = ["досить"]
+opens = "до́сить"
+pos = "INTJ"
+stands = { alone = true }
+
+# `Досить балакати!`
+[[context.nextWord]]
+words = ["досить"]
+opens = "до́сить"
+pos = "ADJ"
+next = "onlyVerb"
+stands = { opensSentence = true }
+
+# `Слід залишився` is a trace.
+[[context.nextWord]]
+words = ["слід"]
+opens = "слід"
+pos = "NOUN"
+stands = { after = ["цей", "його", "її", "їх", "свій", "мій", "твій", "один", "кривавий", "старий", "свіжий"] }
+
+# `У мене жаль`.
+[[context.nextWord]]
+words = ["молоді"]
+opens = "мо́лодь"
+stands = { after = ["для", "серед", "нашої", "сучасної", "української", "цієї"] }
 
 [compounds]
 # As Russian: `о` (`вод|о|постачання`), `е` (`земл|е|трус`); not `и`, which
@@ -86,16 +705,58 @@ onlyUnlikeNominative = ["vocative"]
 # The noun after one is a genitive the preposition didn't ask for (`за кілька хвилин`).
 quantifiers = ["кілька", "декілька", "багато", "мало", "скільки", "стільки"]
 
-# A past-tense verb form is labelled (`зробив` is `past` of `зробити`).
-# Present and future aren't labelled: a perfective verb's present forms
-# speak of the future (`зроблю` "I will do"), which its `pf` label explains.
-# Participles, active, passive and adverbial, are tagged past too, and have
-# their own entries.
+# A verb's form says who does it and when, and Ukrainian often leaves the
+# pronoun out (`візьму`, "I will take"): a reader who doesn't know the endings
+# takes a bare "to take" for a past or a command. Named as grammars do. The past
+# has no person: its ending shows the gender.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { past = "past" }
-skip = ["participle", "active", "passive", "adverbial"]
+joined = true
+onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
+skip = ["imperative", "participle"]
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
+
+# `робіть` "do!", `ходімо` "let's go"; some are spelled as another form.
+[[formGrammar.tagged]]
+pos = ["verb"]
+partly = "or "
+skip = ["imperative first-person"]
+tags = { imperative = "command" }
+
+[[formGrammar.tagged]]
+pos = ["verb"]
+partly = "or "
+tags = { "imperative first-person" = "let's" }
+
+# A perfective verb's present forms speak of the future (`зроблю` "I will do"),
+# and imperfective ones have a future of their own (`робитиму`). The infinitive
+# is labelled too: beside forms that say who does it, a bare `робити` would read
+# as "they do". Participles are tagged past too, and have their own entries,
+# whose tables are an adjective's (the cases).
+[[formGrammar.tagged]]
+pos = ["verb"]
+lemma = "inf"
+tags = { past = "past", future = "future" }
+# `рекомендую` is "I recommend" too.
+notBothAspects = ["future"]
+skip = [
+  "participle", "active", "passive", "adverbial", "nominative", "genitive",
+  "dative", "accusative", "instrumental", "locative", "vocative",
+]
+
+# `читаючи` "while reading": a bare "to read" doesn't say so.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { adverbial = "gerund" }
+
+# Said of several: a noun after it is plural too, though its form may be
+# another case as well (`нових книжок`; `agreement.ts`).
+[[formGrammar.tagged]]
+pos = ["adj"]
+tags = { plural = "plural" }
 
 [pairs.en]
+# A short example with its English, where Wiktionary has one.
+examples = true
 # Examples of the grammar file's lines stand beside the meaning, not in it.
 grammarExamples = true

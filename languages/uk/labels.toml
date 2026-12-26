@@ -56,3 +56,58 @@ text = "Calling someone: брате!, мамо!, пане Іване!"
 
 ["form:past"]
 text = "The word you clicked is a past-tense form: зробив is \"did\" (зробити). Its ending shows the gender and number of who did it, not the person: він зробив, вона зробила, вони зробили."
+
+["form:future"]
+text = "The word you clicked speaks of the future: зроблю is \"I will do\" (зробити). Verbs marked pf say it with their present endings, impf ones with -му, -меш, -ме: робитиму, or with буду: буду робити."
+
+["form:inf"]
+name = "infinitive (to do)"
+text = "The basic form, \"to do\": читати is \"to read\". It doesn't say who does it or when. Often after another verb (хочу читати, \"I want to read\") or a word like можна, треба (треба чекати, \"one has to wait\")."
+
+["form:1st person"]
+name = "1st person (I)"
+text = "Said of \"I\": роблю is \"I do\" (робити). The ending says who does it, so я is often left out."
+
+["form:2nd person"]
+name = "2nd person (you)"
+text = "Said to one person you call ти: робиш is \"you do\" (робити). The ending says who does it, so ти is often left out."
+
+["form:3rd person"]
+name = "3rd person (he, she, it)"
+text = "Said of he, she or it: робить is \"he or she does\" (робити)."
+
+["form:1st person plural"]
+name = "1st person plural (we)"
+text = "Said of \"we\": робимо is \"we do\" (робити)."
+
+["form:2nd person plural"]
+name = "2nd person plural (you)"
+text = "Said to several people, or politely to one: робите is \"you do\" (робити)."
+
+["form:3rd person plural"]
+name = "3rd person plural (they)"
+text = "Said of \"they\": роблять is \"they do\" (робити). Without anyone named it can mean people in general: кажуть, people say."
+
+["form:command"]
+name = "a command"
+text = "Used to tell someone to do it: чекай! or чекайте! \"wait!\", не бійся \"don't be afraid\". The form in -те is for several people, or polite."
+
+["form:let's"]
+name = "let's"
+text = "A command that includes the one who says it: ходімо! \"let's go!\"."
+
+["form:or let's"]
+name = "also let's"
+text = "The form is also a command that includes the one who says it."
+
+["form:or command"]
+name = "also a command"
+text = "The form is also used to tell someone to do it."
+
+["form:gerund"]
+name = "gerund (while doing)"
+text = "What the same person does along with it: читаючи is \"while reading\" (читати). From a pf verb, what they did before it: прочитавши, \"having read\"."
+
+["form:plural"]
+name = "plural"
+text = "Said of several: нові книжки, \"new books\" (новий)."

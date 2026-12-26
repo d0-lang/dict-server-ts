@@ -954,13 +954,17 @@ describe("transformEntry", () => {
             glosses: ["old dative of prosty"],
             links: [["prosty", "prosty#Polish"]],
           },
+          {
+            glosses: ["genitive/dative singular of duch m inan (“spirit”)"],
+            links: [["duch", "duch#Polish"]],
+          },
         ],
       }),
     );
     assert.strictEqual(result.entry, undefined);
     assert.deepStrictEqual(
       result.formOf.map((l) => l.lemma),
-      ["sens", "prosty"],
+      ["sens", "prosty", "duch"],
     );
     // A verb form, which wiktextract doesn't read when it names two.
     const verb = transformEntry(

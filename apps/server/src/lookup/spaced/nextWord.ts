@@ -14,6 +14,13 @@ const NOMINAL: ReadonlySet<LookupEntry["pos"]> = new Set([
   "ADJ",
 ]);
 
+/** What may open a noun with its words (`його нова машина`). */
+const NOUN_PHRASE: ReadonlySet<LookupEntry["pos"]> = new Set([
+  ...NOMINAL,
+  "NUM",
+  "DET",
+]);
+
 /** How many of a word's first entries say what it may be: the ones after are rare. */
 const FIRST_ENTRIES = 3;
 
@@ -42,6 +49,13 @@ const inQuestion = (s: Sentence, i: number): boolean => {
 const opensQuestion = (s: Sentence, i: number): boolean =>
   (i === 0 || s.tokens[i]!.breakBefore) && inQuestion(s, i);
 
+/** The words of `words` (`про те`) are the ones right before the word at `i`. */
+const endsAt = (s: Sentence, words: string, i: number): boolean => {
+  const keys = words.split(" ").map(lookupKey);
+  const from = i - keys.length;
+  return from >= 0 && keys.every((key, k) => s.tokens[from + k]!.key === key);
+};
+
 /** The word at `i` stands where the rule asks (`stands`). */
 const standsAt = (
   s: Sentence,
@@ -63,6 +77,12 @@ const standsAt = (
     i > 0 &&
     !token.breakBefore &&
     includes(stands.after, s.tokens[i - 1]!.key)
+  ) {
+    return true;
+  }
+  if (
+    token.breakBefore &&
+    stands.afterComma.some((words) => endsAt(s, words, i))
   ) {
     return true;
   }
@@ -144,6 +164,8 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
       );
     case "notVerb":
       return !verb;
+    case "nominal":
+      return entries[0] !== undefined && NOUN_PHRASE.has(entries[0].pos);
   }
 };
 

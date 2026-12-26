@@ -83,6 +83,7 @@ import {
   type ImportStats,
   type Tally,
 } from "./stats.ts";
+import { unmatchedReadings } from "./output/unmatchedReadings.ts";
 import {
   languageCodes,
   pairLanguage,
@@ -699,6 +700,12 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     jmdict === undefined
       ? 0
       : rankKanaSpellings(db.$client, jmdict.kanaUsual, jmdict.priorities);
+  const readings = yield* pairLanguage(languagePair(rules)).pipe(
+    Effect.map((language) => unmatchedReadings(db.$client, language)),
+    Effect.mapError(
+      (e) => new ImportError({ message: `${e.file}: ${e.message}` }),
+    ),
+  );
   const forms = countForms(db.$client);
   finalizeDatabase(db.$client, {
     schema_version: String(SCHEMA_VERSION),
@@ -774,6 +781,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     grammarUnmatched: writer.counts.grammarUnmatched,
     grammarReplaced: writer.counts.grammarReplaced,
     firstSensesUnmatched: writer.counts.firstSensesUnmatched,
+    readingsUnmatched: readings,
     suffixReflexives: writer.counts.suffixReflexives,
     derivedWords: writer.counts.derivedWords,
     abbreviations: writer.counts.abbreviations,

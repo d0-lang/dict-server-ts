@@ -66,24 +66,137 @@ id = "have"
 slot = "gen"
 before = "у"
 alsoBefore = ["в"]
-words = ["є", "був", "була", "було", "були", "буде", "будуть"]
+words = ["є"]
+onlySomeone = true
 slotAfter = true
 glosses = ["I have", "you have", "he has", "she has", "we have", "you have", "they have"]
 explanation = "Someone has something, literally “by someone there is something”: the everyday way to say “have”, next to мати. In the past: у мене був собака, I had a dog."
 examples = [
   { text = "У мене є сьогодні трохи вільного часу.", translation = "I have a bit of free time today." },
+]
+
+[[card]]
+id = "had"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["був", "була", "було", "були"]
+onlySomeone = true
+glosses = ["I had", "you had", "he had", "she had", "we had", "you had", "they had"]
+explanation = "Someone has something, literally “by someone there is something”: the everyday way to say “have”, next to мати. In the past: у мене був собака, I had a dog."
+examples = [
   { text = "У дитинстві в нас був великий пес.", translation = "We had a big dog when we were kids." },
+]
+
+[[card]]
+id = "willhave"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["буде", "будуть"]
+onlySomeone = true
+slotAfter = true
+glosses = ["I will have", "you will have", "he will have", "she will have", "we will have", "you will have", "they will have"]
+explanation = "Someone has something, literally “by someone there is something”: the everyday way to say “have”, next to мати. In the past: у мене був собака, I had a dog."
+examples = [
+  { text = "Завтра в мене буде час.", translation = "I'll have time tomorrow." },
+]
+
+[[card]]
+id = "havenot"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["немає", "нема"]
+onlySomeone = true
+slotAfter = true
+glosses = ["I don't have", "you don't have", "he doesn't have", "she doesn't have", "we don't have", "you don't have", "they don't have"]
+explanation = "Someone doesn't have something, literally “by someone there is none”. What is missing changes its ending: у мене є час → у мене немає часу. Past: не було, future: не буде."
+examples = [
+  { text = "Вибач, у мене зараз немає грошей.", translation = "Sorry, I don't have any money right now." },
+]
+
+[[card]]
+id = "hadnot"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["не було"]
+onlySomeone = true
+slotAfter = true
+glosses = ["I didn't have", "you didn't have", "he didn't have", "she didn't have", "we didn't have", "you didn't have", "they didn't have"]
+explanation = "Someone doesn't have something, literally “by someone there is none”. What is missing changes its ending: у мене є час → у мене немає часу. Past: не було, future: не буде."
+examples = [
+  { text = "У нас не було вибору.", translation = "We had no choice." },
+]
+
+[[card]]
+id = "willnothave"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["не буде"]
+onlySomeone = true
+slotAfter = true
+glosses = ["I won't have", "you won't have", "he won't have", "she won't have", "we won't have", "you won't have", "they won't have"]
+explanation = "Someone doesn't have something, literally “by someone there is none”. What is missing changes its ending: у мене є час → у мене немає часу. Past: не було, future: не буде."
+examples = [
+  { text = "Завтра в неї не буде часу.", translation = "She won't have time tomorrow." },
 ]
 
 [[card]]
 id = "name"
 slot = "acc"
-words = ["звати", "звали"]
-glosses = ["my name is", "your name is", "his name is", "her name is", "our names are", "your name is", "their names are"]
-explanation = "Someone's name is …, literally “to call someone …”. Past: його звали Сашко, his name was Sashko."
+words = ["звати", "звуть"]
+slotAfter = true
+glosses = ["my name is", "your name is", "his name is", "her name is", "our name is", "your name is", "their name is"]
+explanation = "Someone's name is …, literally “(they) call someone …”. Past: його звали Сашко, his name was Sashko."
 examples = [
   { text = "Як тебе звати? — Мене звати Оля.", translation = "What's your name? — My name is Olya." },
+]
+
+[[card]]
+id = "wasnamed"
+slot = "acc"
+words = ["звали"]
+slotAfter = true
+glosses = ["my name was", "your name was", "his name was", "her name was", "our name was", "your name was", "their name was"]
+explanation = "Someone's name is …, literally “(they) call someone …”. Past: його звали Сашко, his name was Sashko."
+examples = [
   { text = "Нашу першу кішку звали Мурка.", translation = "Our first cat was called Murka." },
+]
+
+[[card]]
+id = "like"
+slot = "dat"
+words = ["подобається", "подобаються"]
+slotAfter = true
+glosses = ["I like", "you like", "he likes", "she likes", "we like", "you like", "they like"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb goes with the thing liked: мені подобаються ці туфлі, I like these shoes."
+examples = [
+  { text = "Тобі подобається ця пісня?", translation = "Do you like this song?" },
+]
+
+[[card]]
+id = "liked"
+slot = "dat"
+words = ["подобався", "подобалась", "подобалася", "подобалось", "подобалося", "подобались", "подобалися", "сподобався", "сподобалась", "сподобалася", "сподобалось", "сподобалося", "сподобались", "сподобалися"]
+slotAfter = true
+glosses = ["I liked", "you liked", "he liked", "she liked", "we liked", "you liked", "they liked"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb goes with the thing liked: мені подобаються ці туфлі, I like these shoes."
+examples = [
+  { text = "Мені дуже сподобався цей фільм.", translation = "I really liked this film." },
+]
+
+[[card]]
+id = "willlike"
+slot = "dat"
+words = ["сподобається", "сподобаються"]
+slotAfter = true
+glosses = ["I will like", "you will like", "he will like", "she will like", "we will like", "you will like", "they will like"]
+explanation = "Someone likes something, literally “something pleases someone”. So the verb goes with the thing liked: мені подобаються ці туфлі, I like these shoes."
+examples = [
+  { text = "Я певен, що тобі сподобається.", translation = "I'm sure you'll like it." },
 ]
 
 [[card]]
@@ -98,7 +211,919 @@ examples = [
   { text = "Йому терміново потрібна твоя допомога.", translation = "He needs your help urgently." },
 ]
 
-## Words that mean something else with some nouns
+[[card]]
+id = "should"
+slot = "dat"
+words = ["слід", "варто"]
+glosses = ["I should", "you should", "he should", "she should", "we should", "you should", "they should"]
+explanation = "What someone should do, literally “it's fitting for someone”, with a verb after it."
+examples = [
+  { text = "Тобі слід більше відпочивати.", translation = "You should rest more." },
+]
+
+[[card]]
+id = "may"
+slot = "dat"
+words = ["можна"]
+slotAfter = true
+glosses = ["I'm allowed to", "you're allowed to", "he's allowed to", "she's allowed to", "we're allowed to", "you're allowed to", "they're allowed to"]
+explanation = "Someone is allowed to, literally “it's possible for someone”. Asking: можна мені …?, may I …?"
+examples = [
+  { text = "Дітям можна подивитися ще один мультик?", translation = "Can the kids watch one more cartoon?" },
+]
+
+[[card]]
+id = "mustnt"
+slot = "dat"
+words = ["не можна"]
+slotAfter = true
+glosses = ["I mustn't", "you mustn't", "he mustn't", "she mustn't", "we mustn't", "you mustn't", "they mustn't"]
+explanation = "Someone isn't allowed to, literally “it's not possible for someone”."
+examples = [
+  { text = "Тобі не можна піднімати важке.", translation = "You mustn't lift heavy things." },
+]
+
+[[card]]
+id = "age"
+slot = "dat"
+words = ["років", "рік", "роки"]
+numbers = true
+except = ["тому"]
+headword = "… років"
+glosses = ["I'm … years old", "you're … years old", "he's … years old", "she's … years old", "we're … years old", "you're … years old", "they're … years old"]
+explanation = "How old someone is, literally “to someone there are … years”. Asking: скільки тобі років?, how old are you?"
+examples = [
+  { text = "Моєму братові скоро буде п'ять років.", translation = "My brother will be five soon." },
+]
+
+[[card]]
+id = "hurt"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["болить", "болять"]
+slotAfter = true
+glosses = ["my … hurts", "your … hurts", "his … hurts", "her … hurts", "our … hurts", "your … hurts", "their … hurts"]
+explanation = "Something hurts someone, literally “by someone the head hurts”. For more than one: у мене болять ноги, my legs hurt."
+examples = [
+  { text = "У тебе ще болить горло?", translation = "Does your throat still hurt?" },
+]
+
+[[card]]
+id = "hurtpast"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["болів", "боліла", "боліло", "боліли", "заболіла", "заболіло", "заболіли"]
+slotAfter = true
+glosses = ["my … hurt", "your … hurt", "his … hurt", "her … hurt", "our … hurt", "your … hurt", "their … hurt"]
+explanation = "Something hurts someone, literally “by someone the head hurts”. For more than one: у мене болять ноги, my legs hurt."
+examples = [
+  { text = "Після прогулянки в нас боліли ноги.", translation = "Our legs hurt after the walk." },
+]
+
+[[card]]
+id = "hurtdat"
+slot = "dat"
+words = ["болить", "болять"]
+slotAfter = true
+glosses = ["my … hurts", "your … hurts", "his … hurts", "her … hurts", "our … hurts", "your … hurts", "their … hurts"]
+explanation = "Something hurts someone, literally “to someone the head hurts”. The other way to say it: у мене болить голова."
+examples = [
+  { text = "Мені болить голова.", translation = "My head hurts." },
+]
+
+[[card]]
+id = "want"
+slot = "dat"
+words = ["хочеться"]
+slotAfter = true
+glosses = ["I feel like", "you feel like", "he feels like", "she feels like", "we feel like", "you feel like", "they feel like"]
+explanation = "Someone feels like something or like doing it, literally “it wants itself to someone”. Softer than хочу, I want: мені хочеться пити, I'm thirsty."
+examples = [
+  { text = "Після обіду мені завжди хочеться спати.", translation = "I always feel sleepy after lunch." },
+]
+
+[[card]]
+id = "wanted"
+slot = "dat"
+words = ["хотілося", "хотілось", "захотілося", "захотілось"]
+slotAfter = true
+glosses = ["I felt like", "you felt like", "he felt like", "she felt like", "we felt like", "you felt like", "they felt like"]
+explanation = "Someone feels like something or like doing it, literally “it wants itself to someone”. Softer than хочу, I want: мені хочеться пити, I'm thirsty."
+examples = [
+  { text = "Їй раптом захотілося на море.", translation = "She suddenly felt like going to the sea." },
+]
+
+[[card]]
+id = "time"
+slot = "dat"
+words = ["пора"]
+slotAfter = true
+glosses = ["it's time for me to", "it's time for you to", "it's time for him to", "it's time for her to", "it's time for us to", "it's time for you to", "it's time for them to"]
+explanation = "It's time for someone to do something, or to go."
+examples = [
+  { text = "Вибач, мені вже пора.", translation = "Sorry, I have to go." },
+]
+
+[[card]]
+id = "sorry"
+slot = "dat"
+onlySomeone = true
+words = ["шкода", "жаль"]
+slotAfter = true
+glosses = ["I'm sorry, I feel sorry for", "you're sorry, you feel sorry for", "he's sorry, he feels sorry for", "she's sorry, she feels sorry for", "we're sorry, we feel sorry for", "you're sorry, you feel sorry for", "they're sorry, they feel sorry for"]
+explanation = "Someone is sorry about something or for someone, literally “it's a pity for someone”: мені шкода його, I feel sorry for him."
+examples = [
+  { text = "Мені дуже шкода, що я запізнився.", translation = "I'm very sorry I was late." },
+]
+
+[[card]]
+id = "seem"
+slot = "dat"
+words = ["здається"]
+slotAfter = true
+glosses = ["it seems to me, I think", "it seems to you, you think", "it seems to him, he thinks", "it seems to her, she thinks", "it seems to us, we think", "it seems to you, you think", "it seems to them, they think"]
+explanation = "What someone thinks without being sure, literally “it seems to someone”: мені здається, що …, I think that …"
+examples = [
+  { text = "Мені здається, ми заблукали.", translation = "I think we're lost." },
+]
+
+[[card]]
+id = "seemed"
+slot = "dat"
+words = ["здавалося", "здавалось", "здалося", "здалось"]
+slotAfter = true
+glosses = ["it seemed to me, I thought", "it seemed to you, you thought", "it seemed to him, he thought", "it seemed to her, she thought", "it seemed to us, we thought", "it seemed to you, you thought", "it seemed to them, they thought"]
+explanation = "What someone thinks without being sure, literally “it seems to someone”: мені здається, що …, I think that …"
+examples = [
+  { text = "Йому здалося, що хтось постукав.", translation = "He thought someone knocked." },
+]
+
+[[card]]
+id = "managed"
+slot = "dat"
+words = ["вдалося", "вдалось", "удалося", "удалось", "вдавалося", "вдавалось"]
+slotAfter = true
+glosses = ["I managed to", "you managed to", "he managed to", "she managed to", "we managed to", "you managed to", "they managed to"]
+explanation = "Someone manages to do something, literally “it succeeds for someone”. Alone, мені вдалося! is I did it!"
+examples = [
+  { text = "Нам нарешті вдалося знайти квартиру.", translation = "We finally managed to find a flat." },
+]
+
+[[card]]
+id = "manages"
+slot = "dat"
+words = ["вдається", "удається"]
+slotAfter = true
+glosses = ["I manage to", "you manage to", "he manages to", "she manages to", "we manage to", "you manage to", "they manage to"]
+explanation = "Someone manages to do something, literally “it succeeds for someone”. Alone, мені вдалося! is I did it!"
+examples = [
+  { text = "Їй рідко вдається піти з роботи вчасно.", translation = "She rarely manages to leave work on time." },
+]
+
+[[card]]
+id = "willmanage"
+slot = "dat"
+words = ["вдасться", "удасться"]
+slotAfter = true
+glosses = ["I will manage to", "you will manage to", "he will manage to", "she will manage to", "we will manage to", "you will manage to", "they will manage to"]
+explanation = "Someone manages to do something, literally “it succeeds for someone”. Alone, мені вдалося! is I did it!"
+examples = [
+  { text = "Може, мені вдасться прийти раніше.", translation = "Maybe I'll manage to come earlier." },
+]
+
+[[card]]
+id = "hadto"
+slot = "dat"
+words = ["довелося", "довелось", "доводилося", "доводилось"]
+slotAfter = true
+glosses = ["I had to", "you had to", "he had to", "she had to", "we had to", "you had to", "they had to"]
+explanation = "Someone has to do something, though they'd rather not, literally “it falls to someone”."
+examples = [
+  { text = "Почався дощ, і нам довелося повернутися.", translation = "It started raining and we had to turn back." },
+]
+
+[[card]]
+id = "hasto"
+slot = "dat"
+words = ["доводиться"]
+slotAfter = true
+glosses = ["I have to", "you have to", "he has to", "she has to", "we have to", "you have to", "they have to"]
+explanation = "Someone has to do something, though they'd rather not, literally “it falls to someone”."
+examples = [
+  { text = "Мені доводиться рано вставати.", translation = "I have to get up early." },
+]
+
+[[card]]
+id = "willhaveto"
+slot = "dat"
+words = ["доведеться"]
+slotAfter = true
+glosses = ["I will have to", "you will have to", "he will have to", "she will have to", "we will have to", "you will have to", "they will have to"]
+explanation = "Someone has to do something, though they'd rather not, literally “it falls to someone”."
+examples = [
+  { text = "Завтра тобі доведеться встати раніше.", translation = "You'll have to get up earlier tomorrow." },
+]
+
+[[card]]
+id = "hadbetter"
+slot = "dat"
+words = ["краще"]
+slotAfter = true
+glosses = ["I'd better, or I feel better", "you'd better, or you feel better", "he'd better, or he feels better", "she'd better, or she feels better", "we'd better, or we feel better", "you'd better, or you feel better", "they'd better, or they feel better"]
+explanation = "With a verb, what someone had better do: тобі краще піти, you'd better go. Alone, how someone feels: мені краще, I feel better."
+examples = [
+  { text = "Тобі краще відпочити.", translation = "You'd better rest." },
+]
+
+[[card]]
+id = "lucky"
+slot = "dat"
+words = ["пощастило", "щастило"]
+slotAfter = true
+glosses = ["I was lucky", "you were lucky", "he was lucky", "she was lucky", "we were lucky", "you were lucky", "they were lucky"]
+explanation = "Someone is lucky, literally “it is lucky for someone”."
+examples = [
+  { text = "Тобі пощастило, що ти встиг на автобус.", translation = "You were lucky to catch the bus." },
+]
+
+[[card]]
+id = "islucky"
+slot = "dat"
+words = ["щастить"]
+slotAfter = true
+glosses = ["I'm lucky", "you're lucky", "he's lucky", "she's lucky", "we're lucky", "you're lucky", "they're lucky"]
+explanation = "Someone is lucky, literally “it is lucky for someone”."
+examples = [
+  { text = "Йому завжди щастить у картах.", translation = "He's always lucky at cards." },
+]
+
+[[card]]
+id = "willbelucky"
+slot = "dat"
+words = ["пощастить"]
+slotAfter = true
+glosses = ["I will be lucky", "you will be lucky", "he will be lucky", "she will be lucky", "we will be lucky", "you will be lucky", "they will be lucky"]
+explanation = "Someone is lucky, literally “it is lucky for someone”."
+examples = [
+  { text = "Може, завтра нам пощастить.", translation = "Maybe we'll be lucky tomorrow." },
+]
+
+[[card]]
+id = "works"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["виходить"]
+slotAfter = true
+glosses = ["it works out for me, I can do it", "it works out for you, you can do it", "it works out for him, he can do it", "it works out for her, she can do it", "it works out for us, we can do it", "it works out for you, you can do it", "it works out for them, they can do it"]
+explanation = "Something works out for someone, literally “it comes out by someone”: у мене вийшло!, I did it!"
+examples = [
+  { text = "У неї все виходить.", translation = "Everything works out for her." },
+]
+
+[[card]]
+id = "worked"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["вийшло"]
+slotAfter = true
+glosses = ["it worked out for me, I did it", "it worked out for you, you did it", "it worked out for him, he did it", "it worked out for her, she did it", "it worked out for us, we did it", "it worked out for you, you did it", "it worked out for them, they did it"]
+explanation = "Something works out for someone, literally “it comes out by someone”: у мене вийшло!, I did it!"
+examples = [
+  { text = "Дивись, у мене вийшло!", translation = "Look, I did it!" },
+]
+
+[[card]]
+id = "willwork"
+slot = "gen"
+before = "у"
+alsoBefore = ["в"]
+words = ["вийде"]
+slotAfter = true
+glosses = ["it will work out for me, I will do it", "it will work out for you, you will do it", "it will work out for him, he will do it", "it will work out for her, she will do it", "it will work out for us, we will do it", "it will work out for you, you will do it", "it will work out for them, they will do it"]
+explanation = "Something works out for someone, literally “it comes out by someone”: у мене вийшло!, I did it!"
+examples = [
+  { text = "Не хвилюйся, у тебе все вийде.", translation = "Don't worry, it'll all work out for you." },
+]
+
+[[card]]
+id = "suits"
+slot = "dat"
+words = ["личить", "личать", "пасує", "пасують"]
+slotAfter = true
+glosses = ["it suits me", "it suits you", "it suits him", "it suits her", "it suits us", "it suits you", "it suits them"]
+explanation = "What someone looks good in, literally “it becomes someone”. For more than one: тобі пасують ці туфлі."
+examples = [
+  { text = "Тобі дуже личить цей светр.", translation = "That sweater really suits you." },
+]
+
+[[card]]
+id = "care"
+slot = "dat"
+words = ["все одно", "усе одно", "байдуже", "однаково"]
+slotAfter = true
+notBeforeVerb = true
+notBetween = ["не"]
+glosses = ["I don't care", "you don't care", "he doesn't care", "she doesn't care", "we don't care", "you don't care", "they don't care"]
+explanation = "Someone doesn't care or doesn't mind, literally “it's all the same to someone”."
+examples = [
+  { text = "Чай чи кава? — Мені все одно.", translation = "Tea or coffee? — I don't mind." },
+]
+
+[[card]]
+id = "lazy"
+slot = "dat"
+words = ["лінь", "ліньки"]
+slotAfter = true
+glosses = ["I can't be bothered to", "you can't be bothered to", "he can't be bothered to", "she can't be bothered to", "we can't be bothered to", "you can't be bothered to", "they can't be bothered to"]
+explanation = "Someone is too lazy to do something, literally “it's laziness for someone”."
+examples = [
+  { text = "Сьогодні мені ліньки готувати.", translation = "I can't be bothered to cook today." },
+]
+
+[[card]]
+id = "dream"
+slot = "dat"
+words = ["сниться", "сняться"]
+slotAfter = true
+glosses = ["I dream of", "you dream of", "he dreams of", "she dreams of", "we dream of", "you dream of", "they dream of"]
+explanation = "What someone sees in a dream, literally “it dreams itself to someone”."
+examples = [
+  { text = "Йому часто сниться рідне місто.", translation = "He often dreams of his home town." },
+]
+
+[[card]]
+id = "dreamt"
+slot = "dat"
+words = ["снився", "снилася", "снилась", "снилося", "снилось", "снилися", "снились", "наснився", "наснилася", "наснилась", "наснилося", "наснилось", "приснився", "приснилася", "приснилась", "приснилося", "приснилось"]
+slotAfter = true
+glosses = ["I dreamt of", "you dreamt of", "he dreamt of", "she dreamt of", "we dreamt of", "you dreamt of", "they dreamt of"]
+explanation = "What someone sees in a dream, literally “it dreams itself to someone”."
+examples = [
+  { text = "Мені наснився дивний сон.", translation = "I had a strange dream." },
+]
+
+[[card]]
+id = "miss"
+slot = "dat"
+words = ["бракує", "не вистачає"]
+slotAfter = true
+glosses = ["I miss, I'm short of", "you miss, you're short of", "he misses, he's short of", "she misses, she's short of", "we miss, we're short of", "you miss, you're short of", "they miss, they're short of"]
+explanation = "Someone misses something or is short of it, literally “something is lacking to someone”: мені бракує тебе, I miss you; мені бракує часу, I'm short of time."
+examples = [
+  { text = "Мені дуже бракує дому.", translation = "I really miss home." },
+]
+
+[[card]]
+id = "missed"
+slot = "dat"
+words = ["бракувало", "забракло", "не вистачало"]
+slotAfter = true
+glosses = ["I missed, I was short of", "you missed, you were short of", "he missed, he was short of", "she missed, she was short of", "we missed, we were short of", "you missed, you were short of", "they missed, they were short of"]
+explanation = "Someone misses something or is short of it, literally “something is lacking to someone”: мені бракує тебе, I miss you; мені бракує часу, I'm short of time."
+examples = [
+  { text = "Нам забракло грошей на квитки.", translation = "We ran out of money for the tickets." },
+]
+
+[[card]]
+id = "feel"
+slot = "dat"
+words = ["холодно", "жарко", "тепло", "добре", "погано", "зле", "гірше", "весело", "сумно", "нудно", "цікаво", "страшно", "боляче", "важко", "тяжко", "складно", "легко", "зручно", "незручно", "приємно", "неприємно", "соромно", "прикро", "смішно", "дивно", "самотньо", "ніяково", "душно"]
+slotAfter = true
+notBeforeVerb = true
+# {literal} is the word's own literal reading, {others} three other words.
+explanation = "How someone feels{literal}. Other feelings work the same way: {others}."
+others = ["холодно", "нудно", "страшно", "сумно"]
+examples = [
+  { text = "Зачини вікно, мені холодно.", translation = "Close the window, I'm cold." },
+]
+
+[card.meanings]
+"холодно" = { gloss = "I'm cold", literal = "it's cold for someone" }
+"жарко" = { gloss = "I'm hot", literal = "it's hot for someone" }
+"тепло" = { gloss = "I'm warm", literal = "it's warm for someone" }
+"добре" = { gloss = "I feel good", literal = "it's good for someone" }
+"погано" = { gloss = "I feel bad, unwell", literal = "it's bad for someone" }
+"зле" = { gloss = "I feel unwell", literal = "it's bad for someone" }
+"гірше" = { gloss = "I feel worse", literal = "it's worse for someone" }
+"весело" = { gloss = "I'm having fun", literal = "it's fun for someone" }
+"сумно" = { gloss = "I'm sad", literal = "it's sad for someone" }
+"нудно" = { gloss = "I'm bored", literal = "it's boring for someone" }
+"цікаво" = { gloss = "I'm curious, I wonder", literal = "it's interesting for someone" }
+"страшно" = { gloss = "I'm scared", literal = "it's scary for someone" }
+"боляче" = { gloss = "it hurts me", literal = "it's painful for someone" }
+"важко" = "it's hard for me"
+"тяжко" = "it's hard for me"
+"складно" = "it's hard for me"
+"легко" = "it's easy for me"
+"зручно" = { gloss = "I'm comfortable, it suits me", literal = "it's convenient for someone" }
+"незручно" = { gloss = "I feel awkward", literal = "it's inconvenient for someone" }
+"приємно" = { gloss = "I'm pleased", literal = "it's pleasant for someone" }
+"неприємно" = { gloss = "I don't like it", literal = "it's unpleasant for someone" }
+"соромно" = { gloss = "I'm ashamed", literal = "it's shameful for someone" }
+"прикро" = { gloss = "I'm sorry, I feel bad", literal = "it's annoying for someone" }
+"смішно" = { gloss = "I find it funny", literal = "it's funny to someone" }
+"дивно" = { gloss = "I find it strange", literal = "it's strange to someone" }
+"самотньо" = { gloss = "I feel lonely", literal = "it's lonely for someone" }
+"ніяково" = { gloss = "I feel awkward", literal = "it's awkward for someone" }
+"душно" = { gloss = "I can't breathe, it's stuffy", literal = "it's stuffy for someone" }
+
+# What is said only with several words together; `[x]` is underlined but opens
+# on itself (packages/core/src/constructions.ts). Parts of speech come from the
+# dictionary: Ukrainian has no tagger.
+
+[[pattern]]
+id = "буду + verb"
+headword = "буду"
+pattern = ["буду … [VERB:Inf|AUX:Inf]", "[VERB:Inf|AUX:Inf] буду"]
+glosses = ["I will, with a verb: I will wait (я буду чекати)"]
+
+[[pattern]]
+id = "будеш + verb"
+headword = "будеш"
+pattern = ["будеш … [VERB:Inf|AUX:Inf]", "[VERB:Inf|AUX:Inf] будеш"]
+glosses = ["you will, with a verb: what will you do? (що ти будеш робити?)"]
+
+[[pattern]]
+id = "буде + verb"
+headword = "буде"
+pattern = ["буде … [VERB:Inf|AUX:Inf]", "[VERB:Inf|AUX:Inf] буде"]
+glosses = ["will, with a verb: he will work (він буде працювати)"]
+
+[[pattern]]
+id = "будемо + verb"
+headword = "будемо"
+pattern = ["будемо … [VERB:Inf|AUX:Inf]", "[VERB:Inf|AUX:Inf] будемо"]
+glosses = ["we will, with a verb: we will wait (ми будемо чекати)"]
+
+[[pattern]]
+id = "будете + verb"
+headword = "будете"
+pattern = ["будете … [VERB:Inf|AUX:Inf]", "[VERB:Inf|AUX:Inf] будете"]
+glosses = ["you will, with a verb: what will you drink? (що ви будете пити?)"]
+
+[[pattern]]
+id = "будуть + verb"
+headword = "будуть"
+pattern = ["будуть … [VERB:Inf|AUX:Inf]", "[VERB:Inf|AUX:Inf] будуть"]
+glosses = ["they will, with a verb: they will play (вони будуть грати)"]
+
+# Next to each other only: `маю час читати` is having time.
+[[pattern]]
+id = "мати + verb"
+headword = "маю"
+pattern = ["маю|маєш|має|маємо|маєте|мають [VERB:Inf|AUX:Inf]"]
+glosses = ["have to, be supposed to, should: you have to know this (ти маєш це знати)"]
+
+[[pattern]]
+id = "мав + verb"
+headword = "мав"
+pattern = ["мав|мала|мало|мали [VERB:Inf|AUX:Inf]"]
+glosses = ["was supposed to, had to: he was supposed to call (він мав подзвонити)"]
+
+[[pattern]]
+id = "стати + verb"
+headword = "став"
+pattern = ["став|стала|стало|стали|стану|станеш|стане|станемо|станете|стануть [VERB:Inf]"]
+glosses = ["start, begin to: she started to cry (вона стала плакати); with не, won't: I won't argue (я не стану сперечатися)"]
+
+[[pattern]]
+id = "кинути + verb"
+headword = "кинути"
+pattern = ["кинув|кинула|кинули|кинути|кинь|кину|кидай|кидати|кидаю [курити|палити|пити]"]
+glosses = ["quit, give up: he quit smoking (він кинув курити)"]
+
+[[pattern]]
+headword = "хотів би"
+pattern = ["хотів|хотіла|хотіло|хотіли|хотілося|хотілось б|би"]
+glosses = ["would like: I'd like to ask (я хотів би запитати)"]
+
+[[pattern]]
+headword = "міг би"
+pattern = ["міг|могла|могло|могли б|би", "б|би … міг|могла|могло|могли"]
+glosses = ["could, might: could you help me? (ти міг би мені допомогти?)"]
+
+[[pattern]]
+headword = "один одного"
+pattern = [
+  "один|одна|одне (ADP) одного|одному|одним|одну|одній|одною",
+  "один|одна|одне одного|одному|одним|одну",
+]
+glosses = ["each other, one another: they help each other (вони допомагають один одному), with each other (один з одним)"]
+
+[[pattern]]
+headword = "поки … не"
+pattern = ["поки|доки …!ще|що не [VERB]", "поки|доки не пізно"]
+glosses = ["until, before: wait until he comes (чекай, поки він не прийде), before it's too late (поки не пізно)"]
+
+[[pattern]]
+headword = "… б … не"
+pattern = ["хто|що|кого|чого|чим|як|де|куди|коли|скільки|який|яка|яке|які б|би … не [VERB|AUX]"]
+glosses = ["whatever, whoever, however, no matter what: whatever happens (що б не сталося)"]
+
+[[pattern]]
+headword = "вже не"
+pattern = ["вже|уже не", "не … вже|уже"]
+glosses = ["no longer, not any more: he doesn't live here any more (він тут уже не живе)"]
+
+[[pattern]]
+headword = "ще не"
+pattern = ["ще не|ні", "ще [ніхто|нічого|ніколи|нікого|ніде|жодного|жодної|жоден] … не"]
+glosses = ["not yet: he hasn't come yet (він ще не прийшов)"]
+
+[[pattern]]
+headword = "більше не"
+pattern = ["більше … не|ні", "не … [VERB] … більше"]
+glosses = ["no longer, not any more: I don't smoke any more (я більше не курю)"]
+
+[[pattern]]
+headword = "чим …, тим …"
+pattern = [
+  "чим більше|менше|краще|гірше|швидше|частіше|рідше|довше|далі|ближче|вище|нижче|легше|важче|складніше|простіше|дорожче|дешевше|раніше|пізніше|сильніше|цікавіше|голосніше|тихіше|темніше|холодніше|тепліше … тим більше|менше|краще|гірше|швидше|частіше|рідше|довше|далі|ближче|вище|нижче|легше|важче|складніше|простіше|дорожче|дешевше|раніше|пізніше|сильніше|цікавіше|голосніше|тихіше|темніше|холодніше|тепліше",
+  "тим менше|краще|гірше|швидше|частіше|рідше|довше|далі|ближче|вище|нижче|легше|важче|складніше|простіше|дорожче|дешевше|раніше|пізніше|сильніше|цікавіше|голосніше|тихіше|темніше|холодніше|тепліше",
+  "чим більше|менше|краще|гірше|швидше|частіше|рідше|довше|далі|ближче|вище|нижче|легше|важче|складніше|простіше|дорожче|дешевше|раніше|пізніше|сильніше|цікавіше|голосніше|тихіше|темніше|холодніше|тепліше",
+]
+glosses = ["the more …, the more …: the more, the better (чим більше, тим краще)"]
+
+[[pattern]]
+id = "все + more"
+headword = "все"
+pattern = [
+  "все|усе [більше|краще|гірше|частіше|рідше|далі|ближче|вище|нижче|важче|сильніше|гучніше|голосніше|темніше|холодніше|тепліше|дорожче]",
+]
+glosses = ["more and more, -er and -er: better and better (все краще), more and more often (все частіше)"]
+
+[[pattern]]
+id = "якомога + more"
+headword = "якомога"
+pattern = [
+  "якомога [швидше|скоріше|краще|більше|менше|довше|далі|ближче|раніше|пізніше|частіше|точніше|простіше]",
+]
+glosses = ["as … as possible: as soon as possible (якомога швидше)"]
+
+[[pattern]]
+id = "як + most"
+headword = "як"
+pattern = [
+  "як [найшвидше|найскоріше|найкраще|найбільше|найменше|найдовше|найдалі|найближче|найраніше|найпізніше|найчастіше|найточніше|найпростіше]",
+]
+glosses = ["as … as possible: as fast as possible (як найшвидше)"]
+
+[[pattern]]
+id = "в + day"
+headword = "в"
+pattern = [
+  "в|у [понеділок|вівторок|середу|четвер|п'ятницю|суботу|неділю]",
+  "в|у [цей|той|наступний|минулий|перший|останній|кожний|кожен|неділю] [понеділок|вівторок|четвер|день|вечір|раз|момент|час]",
+  "в|у [цю|ту|наступну|минулу|першу|останню|кожну] [середу|п'ятницю|суботу|неділю|мить|хвилину|ніч]",
+]
+glosses = ["on, at, a day or a time: on Monday (в понеділок), at that moment (в той момент)"]
+
+[[pattern]]
+id = "о + hour"
+headword = "о"
+pattern = [
+  "о|об [першій|другій|третій|четвертій|п'ятій|шостій|сьомій|восьмій|дев'ятій|десятій|одинадцятій|дванадцятій|тринадцятій|чотирнадцятій|п'ятнадцятій|шістнадцятій|сімнадцятій|вісімнадцятій|дев'ятнадцятій|двадцятій|котрій]",
+  "о|об [NUM]",
+]
+glosses = ["at, a time: at five o'clock (о п'ятій)"]
+
+[[pattern]]
+id = "hour + годині"
+headword = "годині"
+pattern = [
+  "(о|об|на|по) [котрій|першій|другій|третій|четвертій|п'ятій|шостій|сьомій|восьмій|дев'ятій|десятій|одинадцятій|дванадцятій] годині",
+]
+glosses = ["o'clock: at five o'clock (о п'ятій годині)"]
+
+[[pattern]]
+id = "hour + година"
+headword = "година"
+pattern = [
+  "[перша|друга|третя|четверта|п'ята|шоста|сьома|восьма|дев'ята|десята|одинадцята|дванадцята] година",
+]
+glosses = ["o'clock: it's three o'clock (третя година)"]
+
+[[pattern]]
+headword = "котра година"
+pattern = ["котра година"]
+glosses = ["what time is it?"]
+
+[[pattern]]
+id = "до + hour"
+headword = "до"
+pattern = [
+  "до [першої|другої|третьої|четвертої|п'ятої|шостої|сьомої|восьмої|дев'ятої|десятої|одинадцятої|дванадцятої]",
+]
+glosses = ["until, by, a time: until five (до п'ятої)"]
+
+[[pattern]]
+id = "на + length of time"
+headword = "на"
+pattern = [
+  "на [секунду|секундочку|хвилину|хвилинку|хвилиночку|годину|день|ніч|тиждень|місяць|рік|мить|вихідні]",
+  "на [NUM] [секунд|секунди|хвилин|хвилини|годин|години|дні|днів|ночей|тижні|тижнів|місяці|місяців|роки|років]",
+  "на [кілька|декілька] [секунд|секунди|хвилин|хвилини|годин|години|дні|днів|ночей|тижні|тижнів|місяці|місяців|роки|років]",
+  "на [цілий|цілу] [день|ніч|рік|тиждень|годину]",
+  "на [довго|завжди]",
+]
+glosses = ["for, a length of time: for a week (на тиждень), for two days (на два дні)"]
+
+[[pattern]]
+id = "через + time"
+headword = "через"
+pattern = [
+  "через [секунду|секундочку|хвилину|хвилинку|хвилиночку|годину|день|ніч|тиждень|місяць|рік|мить|вихідні|півгодини|півроку]",
+  "через [NUM] [секунд|секунди|хвилин|хвилини|годин|години|дні|днів|ночей|тижні|тижнів|місяці|місяців|роки|років]",
+  "через [кілька|декілька|пару] [секунд|секунди|хвилин|хвилини|годин|години|дні|днів|ночей|тижні|тижнів|місяці|місяців|роки|років]",
+]
+glosses = ["in, from now; later: in an hour (через годину), a year later (через рік)"]
+
+[[pattern]]
+id = "через + place"
+headword = "через"
+pattern = [
+  "через … [дорогу|вулицю|міст|річку|ліс|парк|поле|кордон|місто|двері|вікно|паркан|стіну|море|океан|гори|площу|тунель|ріку|пустелю]",
+]
+glosses = ["through, across: across the street (через вулицю), through the window (через вікно)"]
+
+[[pattern]]
+id = "… тому"
+headword = "тому"
+pattern = [
+  "[рік|роки|років|місяць|місяці|місяців|тиждень|тижні|тижнів|день|дні|днів|годину|години|годин|хвилину|хвилини|хвилин|секунду|секунд|століть|давно] тому",
+]
+glosses = ["ago: two years ago (два роки тому)"]
+
+[[pattern]]
+id = "з + time"
+headword = "з"
+pattern = [
+  "з|із|зі|від [вчора|учора|понеділка|вівторка|середи|четверга|п'ятниці|суботи|неділі|ранку|дитинства|початку|народження|вечора|минулого|січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня|весни|літа|осені|зими|першого|самого|сьогодні|завтра]",
+  "з|від [NUM] [року|років]",
+]
+glosses = ["since, from, a time on: since Monday (з понеділка), from the start (з самого початку)"]
+
+[[pattern]]
+id = "з + feeling"
+headword = "з"
+pattern = [
+  "з|із|зі [любові|ревнощів|нудьги|страху|цікавості|злості|помсти|жалю|радості|відчаю|звички|ввічливості|вдячності|голоду|холоду|поваги|заздрості]",
+]
+glosses = ["out of, because of: out of boredom (з нудьги)"]
+
+[[pattern]]
+id = "чекати на"
+headword = "на"
+pattern = [
+  "(чека́ти*|че́кати*|почека́ти*|зачека́ти*|очі́кувати*) … на [NOUN:Acc|PROPN|мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе]",
+  "(чека́ти*|че́кати*|почека́ти*|зачека́ти*|очі́кувати*) … на [ADJ|DET|NUM] [NOUN:Acc]",
+  "на [мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе] … (чека́ти*|че́кати*|почека́ти*|зачека́ти*|очі́кувати*)",
+]
+glosses = ["for, who or what one waits for: wait for me (чекай на мене)"]
+
+[[pattern]]
+id = "дивитися на"
+headword = "на"
+pattern = [
+  "(диви́тися*|подиви́тися*|гля́нути*|погля́нути*|гляді́ти*|погляда́ти*) … на [NOUN:Acc|PROPN|мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе]",
+  "(диви́тися*|подиви́тися*|гля́нути*|погля́нути*|гляді́ти*|погляда́ти*) … на [ADJ|DET|NUM] [NOUN:Acc]",
+  "на [мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе] … (диви́тися*|подиви́тися*|гля́нути*|погля́нути*|гляді́ти*|погляда́ти*)",
+]
+glosses = ["at, who or what one looks at: look at me (подивися на мене)"]
+
+[[pattern]]
+id = "відповісти на"
+headword = "на"
+pattern = [
+  "(відповісти́*|відповіда́ти*|відповідь|відповіді) … на [NOUN:Acc|PROPN|мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе]",
+  "(відповісти́*|відповіда́ти*|відповідь|відповіді) … на [ADJ|DET|NUM] [NOUN:Acc]",
+  "на [мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе] … (відповісти́*|відповіда́ти*|відповідь|відповіді)",
+]
+glosses = ["to, what one answers: answer the question (відповісти на питання)"]
+
+[[pattern]]
+id = "злий на"
+headword = "на"
+pattern = [
+  "(зли́тися*|розсе́рдитися*|се́рдитися*|обра́зитися*|обража́тися*|крича́ти*|гні́ватися*|злий|зла|злі|сердитий|сердита) … на [NOUN:Acc|PROPN|мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе]",
+  "(зли́тися*|розсе́рдитися*|се́рдитися*|обра́зитися*|обража́тися*|крича́ти*|гні́ватися*|злий|зла|злі|сердитий|сердита) … на [ADJ|DET|NUM] [NOUN:Acc]",
+  "на [мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе] … (зли́тися*|розсе́рдитися*|се́рдитися*|обра́зитися*|обража́тися*|крича́ти*|гні́ватися*|злий|зла|злі|сердитий|сердита)",
+]
+glosses = ["at, with, who one is angry at: angry with me (злий на мене), shout at the dog (кричати на собаку)"]
+
+[[pattern]]
+id = "скаржитися на"
+headword = "на"
+pattern = [
+  "(ска́ржитися*|поска́ржитися*) … на [NOUN:Acc|PROPN|мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе]",
+  "(ска́ржитися*|поска́ржитися*) … на [ADJ|DET|NUM] [NOUN:Acc]",
+  "на [мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе] … (ска́ржитися*|поска́ржитися*)",
+]
+glosses = ["about, what one complains about: complain about the weather (скаржитися на погоду)"]
+
+[[pattern]]
+id = "хворий на"
+headword = "на"
+pattern = [
+  "(хворі́ти*|захворі́ти*|хворий|хвора|хворі) … на [NOUN:Acc|PROPN|мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе]",
+  "(хворі́ти*|захворі́ти*|хворий|хвора|хворі) … на [ADJ|DET|NUM] [NOUN:Acc]",
+  "на [мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе] … (хворі́ти*|захворі́ти*|хворий|хвора|хворі)",
+]
+glosses = ["with, of, an illness: ill with flu (хворий на грип)"]
+
+[[pattern]]
+id = "сподіватися на"
+headword = "на"
+pattern = [
+  "(сподіва́тися*|розрахо́вувати*|покла́стися*|поклада́тися*) … на [NOUN:Acc|PROPN|мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе]",
+  "(сподіва́тися*|розрахо́вувати*|покла́стися*|поклада́тися*) … на [ADJ|DET|NUM] [NOUN:Acc]",
+  "на [мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе] … (сподіва́тися*|розрахо́вувати*|покла́стися*|поклада́тися*)",
+]
+glosses = ["on, for, what one counts on or hopes for: count on me (розраховуй на мене)"]
+
+[[pattern]]
+id = "перетворити на"
+headword = "на"
+pattern = [
+  "(перетвори́тися*|перетвори́ти*|перетво́рюватися*|перетво́рювати*) … на [NOUN:Acc|PROPN|мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе]",
+  "(перетвори́тися*|перетвори́ти*|перетво́рюватися*|перетво́рювати*) … на [ADJ|DET|NUM] [NOUN:Acc]",
+  "на [мене|тебе|нього|неї|нас|вас|них|себе|це|щось|когось|що|кого|все|тебе] … (перетвори́тися*|перетвори́ти*|перетво́рюватися*|перетво́рювати*)",
+]
+glosses = ["into, what it turns into: turn into ice (перетворитися на лід)"]
+
+[[pattern]]
+headword = "схожий на"
+pattern = ["схожий|схожа|схоже|схожі … на"]
+glosses = ["like, similar to: she looks like her mother (вона схожа на маму)"]
+
+[[pattern]]
+id = "квиток на"
+headword = "на"
+pattern = [
+  "(квиток|квитки|квитка|час|часу|гроші|грошей|шанс|шанси|надія|надію|право|права|дозвіл|відповідь|попит) на [NOUN:Acc|PROPN|мене|тебе|нас|вас|це|щось]",
+]
+glosses = ["for, what it is for: a ticket for the train (квиток на поїзд), time for a coffee (час на каву)"]
+
+[[pattern]]
+id = "на + instrument"
+headword = "на"
+pattern = [
+  "(гра́ти*|зігра́ти*) … на [гітарі|піаніно|скрипці|фортепіано|барабанах|флейті|трубі|саксофоні|акордеоні|органі|кларнеті|віолончелі|арфі|бандурі|роялі|інструменті]",
+]
+glosses = ["on, the instrument one plays: play the guitar (грати на гітарі)"]
+
+[[pattern]]
+id = "грати в"
+headword = "в"
+pattern = [
+  "(гра́ти*|зігра́ти*) … в|у [футбол|теніс|карти|шахи|покер|баскетбол|волейбол|гольф|ігри|гру|хокей|бейсбол|шашки|хованки|більярд|доміно|бадмінтон|регбі]",
+  "в|у [футбол|теніс|карти|шахи|покер|баскетбол|волейбол|гольф|ігри|гру|хокей|бейсбол|шашки|хованки|більярд|доміно|бадмінтон|регбі] … (гра́ти*|зігра́ти*)",
+]
+glosses = ["at, a game or a sport one plays: play football (грати в футбол)"]
+
+[[pattern]]
+id = "на + transport"
+headword = "на"
+pattern = [
+  "на [автобусі|потязі|поїзді|метро|машині|автомобілі|таксі|велосипеді|літаку|трамваї|тролейбусі|мотоциклі|човні|коні|кораблі]",
+]
+glosses = ["by, on, what one travels on: by bus (на автобусі)"]
+
+[[pattern]]
+id = "залежати від"
+headword = "від"
+pattern = ["(зале́жати*|залежний|залежна) … від"]
+glosses = ["on, what it depends on: it depends on the weather (це залежить від погоди)"]
+
+[[pattern]]
+id = "старший за"
+headword = "за"
+pattern = [
+  "(кращий|краща|краще|кращі|гірший|гірша|гірше|старший|старша|старші|молодший|молодша|молодші|більший|більша|більше|менший|менша|менше|вищий|вища|вище|нижчий|нижча|швидший|швидша|швидше|сильніший|сильніша|дорожчий|дорожча|дорожче|дешевший|дешевша|розумніший|розумніша|важливіше|важливіший|важливіша|гарніша|гарніший) за [мене|тебе|нього|неї|нас|вас|них|себе|всіх|усіх|все|усе|NOUN:Acc|PROPN]",
+  "(кращий|краща|краще|кращі|гірший|гірша|гірше|старший|старша|старші|молодший|молодша|молодші|більший|більша|більше|менший|менша|менше|вищий|вища|вище|нижчий|нижча|швидший|швидша|швидше|сильніший|сильніша|дорожчий|дорожча|дорожче|дешевший|дешевша|розумніший|розумніша|важливіше|важливіший|важливіша|гарніша|гарніший) за [DET|ADJ] [NOUN:Acc]",
+]
+glosses = ["than: he is older than me (він старший за мене)"]
+
+[[pattern]]
+id = "старший від"
+headword = "від"
+pattern = [
+  "(кращий|краща|краще|кращі|гірший|гірша|гірше|старший|старша|старші|молодший|молодша|молодші|більший|більша|більше|менший|менша|менше|вищий|вища|вище|нижчий|нижча|швидший|швидша|швидше|сильніший|сильніша|дорожчий|дорожча|дорожче|дешевший|дешевша|розумніший|розумніша|важливіше|важливіший|важливіша|гарніша|гарніший) від",
+]
+glosses = ["than: he is older than me (він старший від мене)"]
+
+[[pattern]]
+id = "сміятися з"
+headword = "з"
+pattern = [
+  "(смія́тися*|глузува́ти*|насміха́тися*|жартува́ти*|пожартува́ти*) … з|із|зі [мене|тебе|нього|неї|нас|вас|них|себе|цього|чого|NOUN:Gen]",
+  "з|із|зі [мене|тебе|нього|неї|нас|вас|них|себе|цього|чого] … (смія́тися*|глузува́ти*|насміха́тися*)",
+]
+glosses = ["at, about, what one laughs at: laugh at me (сміятися з мене)"]
+
+[[pattern]]
+id = "складатися з"
+headword = "з"
+pattern = ["(склада́тися*) … з|із|зі"]
+glosses = ["of, what it is made up of: it consists of two parts (складається з двох частин)"]
+
+[[pattern]]
+headword = "одружитися з"
+pattern = ["одружи́тися*|одру́жуватися* … з|із|зі", "одружений|одружена … з|із|зі"]
+glosses = ["to marry, to be married to: he married a doctor (він одружився з лікаркою)"]
+
+[[pattern]]
+headword = "вийти заміж за"
+pattern = ["(ви́йти*|вихо́дити*|ви́ходити*) … заміж за"]
+glosses = ["to marry, of a woman: she married a colleague (вона вийшла заміж за колегу)"]
+
+[[pattern]]
+id = "звикнути до"
+headword = "до"
+pattern = [
+  "(зви́кнути*|звика́ти*|готува́тися*|підготува́тися*|ста́витися*|готовий|готова|готові|подібний|подібна) … до",
+]
+glosses = ["to, for, with these words: get used to the noise (звикнути до шуму), get ready for the exam (готуватися до іспиту)"]
+
+[[pattern]]
+id = "взяти у"
+headword = "у"
+pattern = [
+  "(взя́ти*|бра́ти*|забра́ти*|забира́ти*|купи́ти*|купува́ти*|пози́чити*|позича́ти*|спита́ти*|пита́ти*|запита́ти*|проси́ти*|попроси́ти*|вкра́сти*|кра́сти*|відібра́ти*|вчи́тися*|навчи́тися*|дізна́тися*) … у|в [мене|тебе|нього|неї|нас|вас|них|кого|когось|SOMEONE:Gen]",
+]
+glosses = ["from, of, who one takes from or asks: ask your mum (спитай у мами), he took a book from me (він узяв у мене книгу)"]
+
+[[pattern]]
+headword = "йде дощ"
+pattern = [
+  "йде|іде|йшов|ішов|йтиме|пішов|піде … [дощ|сніг|град]",
+  "[дощ|сніг|град] … йде|іде|йшов|ішов|пішов",
+]
+glosses = ["it's raining or snowing; Ukrainian rain “goes”: it's raining (йде дощ), it snowed (йшов сніг)"]
+
+[[pattern]]
+id = "ходити по"
+headword = "по"
+pattern = ["(ходи́ти*|гуля́ти*|подорожува́ти*|ї́здити*|бі́гати*|блука́ти*|мандрува́ти*) … по"]
+glosses = ["around, along, all over: walk around the city (гуляти по місту)"]
+
+[[pattern]]
+id = "по + days"
+headword = "по"
+pattern = [
+  "по [понеділках|вівторках|середах|четвергах|п'ятницях|суботах|неділях|вихідних|вечорах|ранках|ночах]",
+]
+glosses = ["on, in, every time: on Saturdays (по суботах)"]
+
+[[pattern]]
+id = "з + amount"
+headword = "з"
+pattern = ["з [тиждень|місяць|рік|годину|десяток|сотню|кілометр]"]
+glosses = ["about, roughly: about a week (з тиждень)"]
+
+[[pattern]]
+id = "вірити в"
+headword = "в"
+pattern = [
+  "(ві́рити*|пові́рити*|закоха́тися*|зако́хуватися*|закоханий|закохана|закохані) … в|у [SOMEONE:Gen|NOUN|PROPN|PRON|DET]",
+]
+glosses = ["in, with, who or what one believes in or falls in love with: believe in God (вірити в Бога), in love with her (закоханий у неї)"]
+
+[[pattern]]
+id = "у + someone"
+headword = "у"
+pattern = ["у|в [SOMEONE:Gen]"]
+glosses = ["by someone, who has it or whose place it is: my brother has a new car (у брата нова машина), at the doctor's (у лікаря)"]
+
+[[pattern]]
+id = "в … є"
+headword = "є"
+pattern = ["[у|в] … є"]
+glosses = ["there is, there are; with a person, they have: there is a fountain in the city (в місті є фонтан), Tom has a knife (у Тома є ніж)"]
+
+[[pattern]]
+id = "не мати рації"
+headword = "мати рацію"
+pattern = ["не [ма́ти*] рації"]
+glosses = ["to be right, after не: you're wrong (ти не маєш рації)"]
+
+[[pattern]]
+headword = "ставити запитання"
+pattern = ["[ста́вити*|поста́вити*] … запитання|запитань|питання|питань"]
+glosses = ["to ask a question: he asked me a question (він поставив мені запитання)"]
+
+[[pattern]]
+id = "за + price"
+headword = "за"
+pattern = [
+  "за [NUM] [гривень|гривні|гривню|доларів|долари|долар|євро|копійок|тисяч|тисячі|тисячу|мільйон|мільйонів|фунтів|рублів|єн]",
+  "за [NUM] [NUM] [гривень|гривні|гривню|доларів|долари|долар|євро|копійок|тисяч|тисячі|тисячу|мільйон|мільйонів|фунтів|рублів|єн]",
+]
+glosses = ["for, a price: for ten hryvnias (за десять гривень)"]
 
 [[pattern]]
 id = "за + place, where to"

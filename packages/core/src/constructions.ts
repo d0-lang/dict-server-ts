@@ -75,6 +75,11 @@ const Card = Schema.Struct({
    * three other than the word itself (`мне скучно, I'm bored; ...`).
    */
   others: Schema.optionalKey(Words),
+  /**
+   * A noun in the slot has to be a person or an animal (`import.people`): `у
+   * брата є` is "my brother has", `у місті є` "in the city there is".
+   */
+  onlySomeone: Schema.optionalKey(Schema.Boolean),
   /** The slot may also stand right after the words (`есть у тебя`). */
   slotAfter: Schema.optionalKey(Schema.Boolean),
   /** Numbers may stand between the slot and the words (`мне двадцать лет`). */
@@ -204,9 +209,10 @@ const PatternCard = Schema.Struct({
    * (`context.partOfSpeech`: `VERB:Inf`, `NOUN|PRON`), or `SOMEONE:Acc`: a
    * person or an animal in the accusative for sure (Polish `za [SOMEONE:Acc]`:
    * `za kolegę`, not `za drzwi`, nor `za nią`, which is instrumental too), or
-   * `SOMEONE:Ins`, in the instrumental (`za kolegą`, `za nią`;
-   * `import.people`), or `NOUN:Ins`, a noun that can be in it (`został
-   * lekarzem`). Pronouns and adverbs may stand before a verb (`il vient de se lever`).
+   * `SOMEONE:Ins` or `SOMEONE:Gen`, in the instrumental or the genitive (`za
+   * kolegą`, `za nią`; Ukrainian `спитай у мами`; `import.people`), or
+   * `NOUN:Ins`, a noun that can be in the instrumental (`został lekarzem`).
+   * Pronouns and adverbs may stand before a verb (`il vient de se lever`).
    */
   pattern: Words,
   /**

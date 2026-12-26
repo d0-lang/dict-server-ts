@@ -1,0 +1,33 @@
+import { lookupKey } from "@dict/core/lookupKey";
+import type { LookupResult } from "../common/entries.ts";
+
+/**
+ * The entries of a form several words share, with the one it nearly always is
+ * first (`usualWords`): `жила` opens on `жити` "to live", not on `жила`
+ * "vein", though the vein is spelled so in the dictionary. A split word keeps
+ * its order.
+ */
+export const usualFirst = (
+  usual: Readonly<Record<string, string>>,
+  word: string,
+  own: LookupResult,
+): LookupResult => {
+  const named = usual[lookupKey(word)];
+  if (named === undefined || own.segments !== undefined) return own;
+  const [lemma, pos] = named.split(" ");
+  const find = (same: (headword: string) => boolean) =>
+    own.entries.findIndex(
+      (entry) => same(entry.lemma) && (pos === undefined || entry.pos === pos),
+    );
+  // `сі́м'я` "seed" and `сім'я` "family" differ in their stress only.
+  const exact = find((headword) => headword === lemma);
+  const at =
+    exact >= 0
+      ? exact
+      : find((headword) => lookupKey(headword) === lookupKey(lemma!));
+  if (at <= 0) return own;
+  return {
+    ...own,
+    entries: [own.entries[at]!, ...own.entries.filter((_, i) => i !== at)],
+  };
+};

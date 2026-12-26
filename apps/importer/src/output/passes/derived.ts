@@ -10,6 +10,7 @@ import {
 } from "../../transform/rules.ts";
 import type { WriterContext } from "./context.ts";
 import { MAX_CHAIN_STEPS } from "./context.ts";
+import { madeMeaning } from "./madeWords.ts";
 
 /** Most short meanings a derived sense shows, and most words in each. */
 const BRIEF_MEANINGS = 3;
@@ -543,21 +544,29 @@ export const copyDerivedMeanings = ({
 };
 
 /** A note and the meaning after it in one gloss: `singulative of تُفَّاح (tuffāḥ): apple`. */
-const NOTE_AND_MEANING = /^(.+? of [^():]+ \([^()]*\)): (.+)$/u;
+const NOTE_AND_MEANING =
+  /^((?:.+? of (?:[^():]+ \([^()]*\))+)|(?:[^():]+? of [^():]+)): (.+)$/u;
+
+const DEGREE_OR_ADVERB_OF =
+  /^(?:(?:comparative|superlative)(?: degree)?|adverb) of ([^()]+?)(?: \(|$)/iu;
 
 /** A note with the meaning of the word it is made from, which has the same: not `elative`, whose word is "good" for "better". */
 const NOTE_QUOTING =
-  /^(?:female equivalent|singulative) of [^()]+ \([^()“”]*“([^“”]+)”\)$/iu;
+  /^(?:female equivalent|singulative|synonym|(?:[a-z]+ ){0,2}diminutive|(?:most )?endearing form|augmentative) of [^()]+ \([^()“”]*“([^“”]+)”\)$/iu;
 
 /**
  * A sense that starts by saying what the word is made from says it after what
  * the word means (`import.meaningsFirst`): Arabic `أَفْضَل` is "better; best",
  * then "elative degree of فَضِيل". One with nothing else says what the
  * other word means first (`بُرْتُقَالَة`: "orange", then "singulative of
- * بُرْتُقَال"), and keeps its note where that isn't said.
+ * بُرْتُقَال"), and keeps its note where that isn't said. A comparative, a
+ * passive or a participle says what it means itself (`madeMeaning`), a degree
+ * or an adverb of what the other word opens on (`opensOn`), which may be
+ * another of its senses than the note quotes.
  */
 export const noteLast = (
   glosses: ReadonlyArray<string>,
+  opensOn: (word: string) => string | undefined = () => undefined,
 ): ReadonlyArray<string> => {
   const [note, ...meanings] = glosses;
   if (note === undefined || !isDerivationNote(note)) return glosses;
@@ -568,9 +577,18 @@ export const noteLast = (
     return [quoted.replace(/^male /iu, ""), note];
   }
   const [, only, meaning] = NOTE_AND_MEANING.exec(note) ?? [];
-  return only === undefined || meaning === undefined
-    ? glosses
-    : [meaning, only];
+  if (only === undefined || meaning === undefined) return glosses;
+  // The other word's meaning, which `copyDerivedMeanings` wrote, isn't this
+  // one's: "passive of використо́вувати: to use" is "to be used".
+  const word = DEGREE_OR_ADVERB_OF.exec(only)?.[1];
+  const first = word === undefined ? undefined : opensOn(word);
+  // Nothing is made of a meaning the note says itself ("best").
+  const quotedMade = madeMeaning(only, meaning);
+  const made =
+    (quotedMade === undefined || first === undefined
+      ? undefined
+      : madeMeaning(only, first)) ?? quotedMade;
+  return made === undefined ? [meaning, only] : [made, note];
 };
 
 /** `noteLast` on every sense. */
@@ -583,10 +601,22 @@ export const putNotesLast = ({ sqlite }: WriterContext) => {
       "SELECT entry_id AS id, idx, glosses FROM senses WHERE glosses LIKE '% of %'",
     )
     .all();
+  // What each adjective and adverb opens on, by its spelling with the marks.
+  const first = new Map(
+    sqlite
+      .query<{ lemma: string; gloss: string }, []>(
+        `SELECT e.lemma, s.glosses ->> 0 AS gloss
+         FROM entries e JOIN senses s ON s.entry_id = e.id AND s.idx = 0
+         WHERE e.pos IN ('ADJ', 'ADV') ORDER BY e.id DESC`,
+      )
+      .all()
+      .map(({ lemma, gloss }) => [lemma, gloss]),
+  );
+  const opensOn = (word: string) => first.get(word);
   sqlite.transaction(() => {
     for (const { id, idx, glosses } of rows) {
       const before = JSON.parse(glosses) as ReadonlyArray<string>;
-      const after = noteLast(before);
+      const after = noteLast(before, opensOn);
       if (after !== before) update.run(JSON.stringify(after), id, idx);
     }
   })();

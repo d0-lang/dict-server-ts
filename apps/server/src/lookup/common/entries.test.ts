@@ -519,6 +519,15 @@ describe("findEntriesByForm with word counts", () => {
     );
   });
 
+  it("doesn't take a verb for a split one because its page has no stress marks", () => {
+    // The page of `чу́ти` is `чути`: `чула` is "heard" before "sensitive".
+    const words = [
+      ["чу́лий", "ADJ", 2, 9, [["чула", Inflection]]],
+      ["чу́ти", "VERB", 3160, 30, [["чула", Inflection]], "чути"],
+    ] as const;
+    assert.deepStrictEqual(counted(words, "чула"), ["чу́ти VERB", "чу́лий ADJ"]);
+  });
+
   it("puts a clearly more common word first", () => {
     assert.deepStrictEqual(
       counted(

@@ -74,6 +74,13 @@ export const FormGrammar = doc(
               ),
               [],
             ),
+            notBothAspects: orDefault(
+              doc(
+                strings,
+                "Labels a verb of both aspects doesn't get: its table has its present forms once, tagged as the perfective's future, and they are the present too (Ukrainian `рекомендую` \"I recommend\").",
+              ),
+              [],
+            ),
             rather: orDefault(
               doc(
                 strings,
