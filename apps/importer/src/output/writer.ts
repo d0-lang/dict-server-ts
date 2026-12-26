@@ -263,7 +263,7 @@ export const makeWriter = (
     derivedByEntry: store.derivedByEntry,
     degreeFormsByEntry: store.degreeFormsByEntry,
   };
-  const spelled = spelledWordPasses(store, later);
+  const spelled = spelledWordPasses(store, later, addingLines);
 
   /**
    * Everything that needs the whole dump, in order. Call once, after the last

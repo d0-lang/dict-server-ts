@@ -658,6 +658,9 @@ const usualWordFirst = (
   return out;
 };
 
+/** A form's stored label that says it is a participle: `=pass ptcp`. */
+const PARTICIPLE_LABEL = /\bptcp\b/;
+
 /** `byWordFrequency` within one group of rows: its words in order, each with its rows. */
 const weighed = (
   db: DictionaryDb,
@@ -673,7 +676,15 @@ const weighed = (
   const splitRows: Array<RankedRow> = [];
   const tierRows: Array<RankedRow> = [];
   for (const row of groupRows) {
-    if (row.splitFrom !== null && lemmas.has(lookupKey(row.splitFrom))) {
+    // A verb's own page has its headword without the stress marks (`чути` of
+    // `чу́ти`), which is no other word's: only its participle goes after an
+    // adjective of its own (`разрушенный` "ruined").
+    if (
+      row.splitFrom !== null &&
+      lemmas.has(lookupKey(row.splitFrom)) &&
+      (lookupKey(row.splitFrom) !== lookupKey(row.lemma) ||
+        PARTICIPLE_LABEL.test(row.grammar ?? ""))
+    ) {
       splitRows.push(row);
       continue;
     }

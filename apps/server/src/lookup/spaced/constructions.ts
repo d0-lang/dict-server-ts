@@ -22,6 +22,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { type FormRow, formRows, tokenInfos } from "../common/forms.ts";
 import { prepositionBefore } from "./prepositionCase.ts";
+import { isSomeone } from "./someone.ts";
 import {
   type ContextHit,
   positionsOf,
@@ -315,6 +316,12 @@ export const constructionHits = (
     if (pronoun.length > 0) return undefined;
     const filled = noun.find(({ reading }) => reading.case === card.slot);
     if (filled === undefined) return undefined;
+    if (
+      card.onlySomeone &&
+      !isSomeone(db, ready.numbers, tokens[s]!.key, card.slot)
+    ) {
+      return undefined;
+    }
     // Without the card's preposition, a noun is the slot only when nothing
     // else can govern it and it can be in no other case: not `по итогам
     // года`, nor `партии` (also `gen sg`, `acc pl`) in `выигрывать партии

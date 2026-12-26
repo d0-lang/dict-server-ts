@@ -84,6 +84,25 @@ describe("firstSenses.tsv", () => {
     ]);
   });
 
+  it("finds what a made word means after how it is made", () => {
+    const sqlite = file([
+      [
+        "кращий",
+        "ADJ",
+        [
+          "comparative degree of красивий: beautiful",
+          "comparative degree of добрий: better",
+        ],
+      ],
+    ]);
+    assert.deepStrictEqual(run(sqlite, "кращий\tADJ\tbetter"), {
+      unmatched: 0,
+      senses: [
+        "кращий ADJ: comparative degree of добрий: better | comparative degree of красивий: beautiful",
+      ],
+    });
+  });
+
   it("counts a line whose sense is gone", () => {
     const sqlite = file([["pie", "NOUN", ["pie"]]]);
     assert.deepStrictEqual(run(sqlite, "pie\tNOUN\tfoot"), {

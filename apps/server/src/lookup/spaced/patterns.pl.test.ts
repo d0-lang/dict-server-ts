@@ -1,6 +1,8 @@
 import { assert, describe, it } from "@effect/vitest";
-import { firstCard, useCard } from "../testing/dictionary.ts";
+import { firstCard, languageOf, useCard } from "../testing/dictionary.ts";
 import { polishPatterns } from "../testing/polish.ts";
+import { constructionAround } from "./patterns.ts";
+import { sentenceOf } from "./sentence.ts";
 
 const show = (found: ReturnType<typeof firstCard>) =>
   found && `${found.lemma}: ${found.gloss?.split(/[,:]/)[0]}`;
@@ -76,5 +78,18 @@ describe("Polish constructions of words", () => {
     assert.strictEqual(use("z", "Śmieję się z Toma."), "z: at");
     // Its infinitive too.
     assert.strictEqual(card("mam", "Mam się śmiać."), "mieć: be supposed to");
+  });
+
+  it("hold a preposition's card too, shown second, so no other word takes it", () => {
+    const around = constructionAround(
+      sentenceOf({
+        db: polishPatterns,
+        language: languageOf("pl_en"),
+        word: "na",
+        context: "Czekam na pociąg.",
+        at: undefined,
+      }),
+    );
+    assert.deepStrictEqual([...(around ?? [])], [0, 1, 2]);
   });
 });

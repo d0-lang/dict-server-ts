@@ -299,10 +299,11 @@ export const Context = doc(
                   "verb",
                   "onlyVerb",
                   "notVerb",
+                  "nominal",
                   "noInfinitive",
                   "noVerb",
                 ]),
-                'What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, "maybe", beside `Tom może przyjść`, "can"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, "eats", beside `kupiłem je`, "them").',
+                'What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), anything else (`notVerb`), or a noun, name, adjective, determiner or number (`nominal`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, "maybe", beside `Tom może przyjść`, "can"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, "eats", beside `kupiłem je`, "them").',
               ),
             ),
             begins: orDefault(
@@ -381,6 +382,13 @@ export const Context = doc(
                   ),
                   after: orDefault(
                     doc(strings, "It comes right after one of these."),
+                    [],
+                  ),
+                  afterComma: orDefault(
+                    doc(
+                      strings,
+                      "One of these ends right before it, with punctuation between; a longer one is several words (Ukrainian `про те, що`).",
+                    ),
                     [],
                   ),
                   earlier: orDefault(

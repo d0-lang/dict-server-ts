@@ -100,6 +100,37 @@
       "type": "string",
       "description": "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's."
     },
+    "verbPrefix": {
+      "type": "object",
+      "properties": {
+        "prefixes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The prefixes, in the order they are tried: the first that fits a word splits it, so a longer one goes before the one it starts with."
+        },
+        "eitherAspect": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Verbs that a prefix leaves imperfective in some words (Ukrainian `виходити` \"to go out\", from `ходити`) and not in others (`походити` \"to walk for a while\"): with one, the word is shown without an aspect."
+        },
+        "unless": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "How words start that mean something else than their parts say: Ukrainian `пропав` is \"disappeared\", not `про-` and \"to fall\". They find nothing."
+        }
+      },
+      "required": [
+        "prefixes"
+      ],
+      "additionalProperties": false,
+      "description": "Prefixes written onto a verb to say how or how long it is done, mostly to make it perfective (Ukrainian `почитати` \"to read for a while\", from `читати`), for which Wiktionary has few pages. A word without an entry that is one of these and a form of a verb is shown by its two parts, with a segment each: the verb's entries first, as perfective, then the prefix's (`по-`)."
+    },
     "attached": {
       "type": "object",
       "properties": {
@@ -384,6 +415,10 @@
           "atEnd": {
             "type": "boolean",
             "description": "Only at the end of the word."
+          },
+          "atStart": {
+            "type": "boolean",
+            "description": "Only at the start of the word, before at least two letters."
           }
         },
         "required": [
@@ -392,7 +427,14 @@
         ],
         "additionalProperties": false
       },
-      "description": "Letters people often write in place of others by mistake. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`), unless its capital says it is a name."
+      "description": "Letters people often write in place of others, by mistake or as the word's other spelling. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`; Ukrainian `утратив` is `втратив`, `прогулялась` is `прогулялася`), unless its capital says it is a name."
+    },
+    "usualWords": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Forms several words share that are nearly always one of them, each with that word as it is spelled in the dictionary (stress marks may be left out), and its part of speech where another entry is spelled so (Ukrainian `жила` is `жити`, not `жила` \"vein\"; `жаль` is `жаль VERB`). It comes first, whatever the counts say. A rule of `context.nextWord` still decides after it. Not for a form whose readings are both common: that takes such a rule."
     },
     "katakanaWords": {
       "type": "boolean",
@@ -777,6 +819,23 @@
                   "type": "string"
                 },
                 "description": "Tags of the base's line, any of which keeps the rule from fitting: a Latvian adverb that is `not-comparable` (`ļoti` \"very\") has no comparative."
+              },
+              "unlessFormOf": {
+                "type": "object",
+                "properties": {
+                  "pos": {
+                    "type": "string"
+                  },
+                  "feature": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pos",
+                  "feature"
+                ],
+                "additionalProperties": false,
+                "description": "The word isn't written where its spelling is a form of a word of this part of speech with this feature (`Aspect=Perf`): Ukrainian `померло` is \"died\", not an adverb of `померлий` \"dead\"."
               },
               "lastRow": {
                 "type": "boolean",
@@ -1606,10 +1665,11 @@
                   "verb",
                   "onlyVerb",
                   "notVerb",
+                  "nominal",
                   "noInfinitive",
                   "noVerb"
                 ],
-                "description": "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, \"maybe\", beside `Tom może przyjść`, \"can\"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, \"eats\", beside `kupiłem je`, \"them\")."
+                "description": "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), anything else (`notVerb`), or a noun, name, adjective, determiner or number (`nominal`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, \"maybe\", beside `Tom może przyjść`, \"can\"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, \"eats\", beside `kupiłem je`, \"them\")."
               },
               "begins": {
                 "type": "array",
@@ -1683,6 +1743,13 @@
                       "type": "string"
                     },
                     "description": "It comes right after one of these."
+                  },
+                  "afterComma": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "One of these ends right before it, with punctuation between; a longer one is several words (Ukrainian `про те, що`)."
                   },
                   "earlier": {
                     "type": "array",
@@ -2906,6 +2973,13 @@
                   "type": "string"
                 },
                 "description": "Tags whose rows are left out, as if the table had no such row: Russian `participle`, as `сде́ланный` is a past participle, not the past (`сде́лал`)."
+              },
+              "notBothAspects": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Labels a verb of both aspects doesn't get: its table has its present forms once, tagged as the perfective's future, and they are the present too (Ukrainian `рекомендую` \"I recommend\")."
               },
               "rather": {
                 "type": "array",

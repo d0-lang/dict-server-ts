@@ -35,7 +35,7 @@ type Prepared = {
   /** Its title is one word: the card is that word's, not a phrase's. */
   readonly isOneWord: boolean;
   /** The word's own meaning comes before the card's. */
-  readonly coreFirst: boolean;
+  readonly coreFirst: boolean | undefined;
   /** The words of each part that is nothing else: a sentence without one of them has no match. */
   readonly needs: ReadonlyArray<ReadonlySet<string>>;
 };
@@ -93,7 +93,7 @@ const patternsOf = (code: string): Patterns => {
           key: lookupKey(patternKey(card)),
           parts,
           isOneWord: !/[ …]/u.test(card.headword),
-          coreFirst: card.coreFirst === true,
+          coreFirst: card.coreFirst,
           needs: parts
             .filter((part) => part.tags.length === 0 && part.lemmas.size === 0)
             .map((part) => part.words),
@@ -119,9 +119,16 @@ const isHyphenated = ({ context }: Sentence, piece: TaggedPiece): boolean =>
  * Tags of ours: a person or an animal in a case, in the accusative for sure
  * (`za kolegę`, not `za nią`, which is the instrumental too, "after her"), and
  * a noun that can be in the instrumental (`został lekarzem`, "became a
- * doctor", not `został rok`, "a year is left").
+ * doctor", not `został rok`, "a year is left") or the genitive (`сміється з
+ * брата`, "laughs at", not `сміється з братом`, "with").
  */
-const IN_CASE = ["SOMEONE:Acc", "SOMEONE:Ins", "NOUN:Ins"] as const;
+const IN_CASE = [
+  "SOMEONE:Acc",
+  "SOMEONE:Ins",
+  "SOMEONE:Gen",
+  "NOUN:Ins",
+  "NOUN:Gen",
+] as const;
 
 const isInCase = (
   { db, language: { formGrammar } }: Sentence,
@@ -129,10 +136,16 @@ const isInCase = (
   tag: (typeof IN_CASE)[number],
 ): boolean => {
   if (formGrammar === undefined) return false;
-  const { accusative, instrumental } = formGrammar.cases;
-  const kase = tag === "SOMEONE:Acc" ? accusative : instrumental;
+  const { accusative, instrumental, genitive } = formGrammar.cases;
+  const kase = {
+    "SOMEONE:Acc": accusative,
+    "SOMEONE:Ins": instrumental,
+    "SOMEONE:Gen": genitive,
+    "NOUN:Ins": instrumental,
+    "NOUN:Gen": genitive,
+  }[tag];
   const numbers = new Set(Object.values(formGrammar.numbers));
-  if (tag === "NOUN:Ins") {
+  if (tag.startsWith("NOUN:")) {
     const rows = formRows(db, key);
     return (
       rows[0]?.pos === "NOUN" &&
@@ -145,7 +158,7 @@ const isInCase = (
   }
   if (kase === undefined || !isSomeone(db, numbers, key, kase)) return false;
   return (
-    kase === instrumental ||
+    kase !== accusative ||
     !formRows(db, key).some((row) =>
       parseReadings(row.grammar, numbers).some((r) => r.case === instrumental),
     )
@@ -248,6 +261,8 @@ type Found = {
   /** How many parts it has, and how far apart the outer ones are. */
   readonly parts: number;
   readonly length: number;
+  /** A preposition's own card: of two, only the better is shown. */
+  readonly isPreposition: boolean;
 };
 
 /** Whether `a` says more than `b`: more words, then more around them (`il faut` with a verb), then closer together. */
@@ -292,8 +307,12 @@ const tokensOf = (
 export const constructionAround = (
   s: Sentence,
 ): ReadonlySet<number> | undefined => {
-  const { pieces, best } = constructionsOf(s);
-  return best && tokensOf(s, pieces, best.all);
+  const { pieces, best, second } = constructionsOf(s);
+  const found =
+    best !== undefined && second !== undefined && isBetter(second, best)
+      ? second
+      : (best ?? second);
+  return found && tokensOf(s, pieces, found.all);
 };
 
 /**
@@ -380,14 +399,14 @@ const constructionsOf = (s: Sentence): OfWord => {
               ) ?? ""),
         parts: parts.length,
         length: at.at(-1)! - at[0]!,
+        isPreposition: isOneWord && pieces[words[0]!]!.tag.startsWith("ADP"),
       };
       const clickedForItself =
         !words.includes(host) &&
         (hostIsContent || !words.some((i) => clicked.has(i)));
       // A preposition's card names one of its uses, and its core meaning is
       // right too (`za rok` "for", then "in, from now").
-      const isUse =
-        coreFirst || (isOneWord && pieces[words[0]!]!.tag.startsWith("ADP"));
+      const isUse = coreFirst ?? found.isPreposition;
       if (!clickedForItself && isUse) {
         if (second === undefined || isBetter(found, second)) second = found;
       } else if (clickedForItself) {
@@ -396,6 +415,11 @@ const constructionsOf = (s: Sentence): OfWord => {
         best = found;
       }
     }
+  }
+  // `вірю в тебе` is "believe in", not `у тебе` "at your place".
+  if (best?.isPreposition && second !== undefined) {
+    if (isBetter(second, best)) best = undefined;
+    else second = undefined;
   }
   return { pieces, best, second, beside };
 };
