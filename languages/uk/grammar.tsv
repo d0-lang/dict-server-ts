@@ -259,13 +259,11 @@
 тим не менш	ADV	nevertheless, nonetheless, all the same
 тим не ме́нше	ADV	nevertheless, nonetheless, all the same
 бі́льше того́	ADV	moreover, what's more, furthermore
-при цьо́му	ADV	at the same time, and yet: and yet the price didn't change (при цьому ціна не змінилася)
 у свою́ чергу́	ADV	in turn, for one's part
 в свою́ чергу́	ADV	in turn, for one's part
 у ці́лому	ADV	on the whole, overall, in general
 в при́нципі	ADV	in principle, basically, generally speaking
 як мі́німум	ADV	at least
-тим бі́льше	ADV	all the more, especially, the more so
 все ж	ADV	still, all the same: all the same (все ж таки)
 хоча́ б	ADV	at least: at least once (хоча б раз)
 ледь не	ADV	almost, nearly: almost fell (ледь не впав)
@@ -634,6 +632,296 @@
 гарантовано	ADV	for certain, guaranteed
 ма́сово	ADV+	on a large scale, in large numbers
 
+# Set phrases, the common ones that mean more than their words.
+# `тим більше` is all the more; the чим card has it only right after чим (cons.py).
+до́брий день	INTJ	hello, good afternoon
+до́брий ра́нок	INTJ	good morning
+до́брого ра́нку	INTJ	good morning
+до́брий ве́чір	INTJ	good evening
+до́брого дня	INTJ	hello, good afternoon
+до́брого ве́чора	INTJ	good evening
+до поба́чення	INTJ	goodbye
+до зу́стрічі	INTJ	see you, until we meet again
+до за́втра	INTJ	see you tomorrow | until tomorrow: wait until tomorrow (почекай до завтра)
+всього́ найкра́щого	INTJ	all the best
+бо́же мій	INTJ	oh my God, my goodness
+сла́ва бо́гу	INTJ	thank God
+зара́ди бо́га	INTJ	for God's sake
+нічо́го собі́	INTJ	wow!, for surprise: wow, what a car! (нічого собі машина!)
+що ста́лося	X	what happened, what's the matter
+що з тобо́ю	X	what's wrong with you, what's the matter
+в чому́ спра́ва	X	what's the matter, what is it about
+у чому́ спра́ва	X	what's the matter, what is it about
+ну гара́зд	INTJ	well, all right
+да ну	INTJ	come on, no way, not believing it
+ну так	INTJ	well, yes
+ну от	INTJ	well then, there: well, that's it (ну от і все)
+а як же	X	what about, but what about: what about me? (а як же я?) | of course, alone as an answer
+а що якщо́	X	what if
+мо́же бу́ти	X	may be, can be: it may be dangerous (це може бути небезпечно) | maybe, perhaps, alone or between commas
+не мо́же бу́ти	X	can't be: it can't be true (це не може бути правдою) | no way!, impossible!, alone
+хто зна́є	X	who knows
+нема́є се́нсу	X	there is no point, it makes no sense: there's no point in waiting (немає сенсу чекати)
+само́ собо́ю	ADV	by itself, on its own | of course, it goes without saying
+а то	CCONJ	or else, otherwise: hurry up, or we'll be late (поспішай, а то запізнимося) | because, or: come in, it's cold out (заходь, а то холодно)
+ма́ло то́го	ADV	what's more, on top of that
+ма́ло то́го що	CCONJ	not only: not only is he late, he also ... (мало того, що він запізнився, він ще й ...)
+шви́дше за все	ADV	most likely, probably: he's most likely at home (швидше за все, він удома)
+скорі́ше за все	ADV	most likely, probably
+скорі́ш за все	ADV	most likely, probably
+як таки́й	ADV	as such: there is no plan as such (плану як такого немає)
+як тако́го	ADV	as such: there is no plan as such (плану як такого немає)
+як тако́ї	ADV	as such
+на сього́днішній день	ADV	as of today, at present
+на да́ний моме́нт	ADV	at the moment, at present
+на цей моме́нт	ADV	at this point, at present
+на той моме́нт	ADV	at that point, by then
+знов-таки́	ADV	then again, again, once more
+зно́ву-таки́	ADV	then again, again, once more
+знов таки́	ADV	then again, again, once more
+зно́ву таки́	ADV	then again, again, once more
+хоч як	SCONJ	however, no matter how: however hard he tried (хоч як він старався)
+хоч і	SCONJ	although, even if: small but strong (хоч і малий, але сильний)
+хоча́ і	SCONJ	although, even if
+хоча́ й	SCONJ	although, even if
+в зв'я́зку зі	ADP	in connection with, because of
+у зв'я́зку зі	ADP	in connection with, because of
+в зв'я́зку із	ADP	in connection with, because of
+у зв'я́зку із	ADP	in connection with, because of
+в зв'я́зку з	ADP	in connection with, because of
+в зв'я́зку з цим	ADV	because of this, in this connection
+у зв'я́зку з цим	ADV	because of this, in this connection
+своє́ю че́ргою	ADV	in turn, for one's part
+тим сами́м	ADV	with that same: on the same train (тим самим поїздом) | thereby, by doing so: thereby helping others (тим самим допомагаючи іншим)
+ра́зом з тим	ADV	at the same time, still
+ра́зом із тим	ADV	at the same time, still
+в сере́дньому	ADV	on average
+у сере́дньому	ADV	on average
+в я́кості	ADP	as, in the role of: as a gift (в якості подарунка)
+у я́кості	ADP	as, in the role of: as a gift (в якості подарунка)
+за умо́ви	ADP	on condition of, provided there is
+за умо́ви що	SCONJ	provided that, on condition that
+в ви́падку	ADP	in case of, in the case of: in case of fire (в випадку пожежі)
+у ви́падку	ADP	in case of, in the case of: in case of fire (у випадку пожежі)
+в ви́падку якщо́	SCONJ	in case, if
+у ви́падку якщо́	SCONJ	in case, if
+в ра́зі	ADP	in case of, if there is: if necessary (в разі потреби)
+на ви́падок	ADP	in case of: in case of rain (на випадок дощу)
+на ви́падок якщо́	SCONJ	in case, if
+в тако́му ви́падку	ADV	in that case
+у тако́му ви́падку	ADV	in that case
+в цьому́ ви́падку	ADV	in this case
+у цьому́ ви́падку	ADV	in this case
+в бі́льшості ви́падків	ADV	in most cases, mostly
+у бі́льшості ви́падків	ADV	in most cases, mostly
+з бо́ку	ADP	on the part of, from: pressure from the government (тиск з боку влади) | from the side
+по відно́шенню до	ADP	towards, in relation to
+в зале́жності від	ADP	depending on
+у зале́жності від	ADP	depending on
+почина́ючи з	ADP	starting from, since: since 2014 (починаючи з 2014 року)
+почина́ючи від	ADP	starting from
+що стосу́ється	ADP	as for, when it comes to: as for the price (що стосується ціни) | that concerns, of a thing
+аж до	ADP	all the way to, right up to: right up to the end (аж до кінця)
+в ході́	ADP	during, in the course of: during the talks (у ході переговорів)
+у ході́	ADP	during, in the course of: during the talks (у ході переговорів)
+за у́частю	ADP	with, featuring, with someone taking part
+за у́часті	ADP	with, featuring, with someone taking part
+на ба́зі	ADP	on the basis of, based on
+на осно́ві	ADP	on the basis of, based on
+на підста́ві	ADP	on the grounds of, on the basis of
+на кори́сть	ADP	in favour of, for the benefit of
+на рі́вні з	ADP	on a par with, equally with
+нарівні з	ADP	on a par with, equally with
+з при́воду	ADP	about, regarding, on the occasion of
+з цього́ при́воду	ADV	about this, on this matter
+в о́бмін на	ADP	in exchange for
+у о́бмін на	ADP	in exchange for
+на зразо́к	ADP	like, such as, similar to
+на кшталт	ADP	like, such as, similar to: something like this (щось на кшталт цього)
+в порівня́нні із	ADP	compared with
+у порівня́нні із	ADP	compared with
+в порівня́нні зі	ADP	compared with
+у порівня́нні зі	ADP	compared with
+порі́вняно зі	ADP	compared with
+порі́вняно із	ADP	compared with
+згі́дно зі	ADP	according to
+згі́дно із	ADP	according to
+не ди́влячись на	ADP	in spite of
+по́при це	ADV	in spite of this, still
+по́при все	ADV	in spite of everything
+якщо́ що	ADV	if anything, just in case: call me if anything (якщо що, дзвони)
+якщо́ не	SCONJ	if not, unless
+хіба́ що	ADV	except maybe, unless, only perhaps
+як за́вжди	ADV	as always, as usual
+як відо́мо	ADV	as is known, as everyone knows
+як слід	ADV	properly, as one should
+як ніко́ли	ADV	more than ever, as never before
+як не ди́вно	ADV	oddly enough, strange as it may seem
+як і рані́ше	ADV	as before, still
+як раз	ADV	just, exactly, right then
+так сказа́ти	ADV	so to speak
+таки́й собі́	DET	so-so, nothing special; a kind of, a certain
+таки́й же	DET	the same, just as: just as big (такий же великий)
+така́ ж	DET	the same, just as: just as big (така ж велика)
+таке́ ж	DET	the same, just as
+такі́ ж	DET	the same, just as
+таки́й са́мий	DET	the same, exactly like
+така́ сама́	DET	the same, exactly like
+таке́ саме́	DET	the same, exactly like
+такі́ самі́	DET	the same, exactly like
+тут же	ADV	right here; right away, there and then
+там же	ADV	in the same place
+тоді́ ж	ADV	at the same time, just then
+тоді́ як	SCONJ	while, whereas
+тому́ й	ADV	that's why, and so
+тому́ і	ADV	that's why, and so
+че́рез те	ADV	because of that, that's why
+че́рез це	ADV	because of this
+до сих пір	ADV	until now, still
+до цього́ ча́су	ADV	until now, still
+з то́го ча́су	ADV	since then
+при тому́	ADV	at that, and besides, and yet
+пі́сля чого́	ADV	after which, and then
+завдяки́ чому́	ADV	thanks to which, and so
+вна́слідок чого́	ADV	as a result of which, and so
+в пі́дсумку	ADV	in the end, as a result
+у пі́дсумку	ADV	in the end, as a result
+за пі́дсумками	ADP	following, based on the results of
+на заве́ршення	ADV	in conclusion, to finish
+для поча́тку	ADV	to begin with, for a start
+під кіне́ць	ADV	towards the end
+з ча́сом	ADV	with time, over time
+ци́ми дня́ми	ADV	these days, one of these days
+на днях	ADV	the other day; one of these days
+одного́ дня	ADV	one day, once
+цього́ ра́зу	ADV	this time
+то́го ра́зу	ADV	that time
+насту́пного ра́зу	ADV	next time
+мину́лого ра́зу	ADV	last time
+і́ншим ра́зом	ADV	another time
+з пе́ршого ра́зу	ADV	on the first try
+за раз	ADV	at once, in one go
+в рази́	ADV	many times over, several times: many times more (у рази більше)
+у рази́	ADV	many times over, several times: many times more (у рази більше)
+по че́рзі	ADV	in turn, one after another
+по доро́зі	ADV	on the way
+по фа́кту	ADV	in fact, actually; after the fact
+за можли́вості	ADV	if possible
+по можли́вості	ADV	if possible
+одни́м сло́вом	ADV	in a word, in short
+до слова́	ADV	by the way
+в общем	ADV	in general, basically, a Russian word
+у общем	ADV	in general, basically, a Russian word
+головни́м чи́ном	ADV	mainly, mostly
+яки́м чи́ном	ADV	how, in what way
+поді́бним чи́ном	ADV	in a similar way
+жо́дним чи́ном	ADV	in no way, not at all
+пе́вним чи́ном	ADV	in a certain way
+значно́ю мі́рою	ADV	largely, to a large extent
+вели́кою мі́рою	ADV	largely, to a large extent
+пе́вною мі́рою	ADV	to some extent
+по́вною мі́рою	ADV	fully, to the full
+само́ по собі́	ADV	by itself, on its own
+сама́ по собі́	ADV	by itself, on its own
+самі́ по собі́	ADV	by themselves, on their own
+між собо́ю	ADV	with each other, among themselves
+між на́ми	ADV	between us | between you and me, in secret
+між і́ншим	ADV	by the way
+під руко́ю	ADV	at hand, close by
+на по́вну	ADV	at full power, to the full
+на ви́гляд	ADV	to look at, by its looks
+на світа́нку	ADV	at dawn
+на оча́х	ADV	before one's eyes, visibly; in the eyes: tears in the eyes (сльози на очах)
+без су́мніву	ADV	without doubt, undoubtedly
+бі́льше ніж	ADV	more than
+більш ніж	ADV	more than
+ме́нше ніж	ADV	less than, fewer than
+не бі́льше	ADV	no more, at most
+не ме́нше	ADV	no less, at least
+не ме́нше ніж	ADV	no less than, at least
+не бі́льше ніж	ADV	no more than, at most
+бі́льша части́на	NOUN	most, the greater part: most of the city (більша частина міста)
+не те щоб	ADV	not that, not exactly: not that I mind (не те щоб я був проти)
+не ка́жучи вже	ADV	not to mention, let alone
+не ка́жучи про	ADP	not to mention, let alone
+не ка́жучи вже про	ADP	not to mention, let alone
+не зо́всім	ADV	not quite, not entirely
+не до кінця́	ADV	not completely, not fully
+до кінця́	ADV	to the end, until the end: until the end of the day (до кінця дня) | completely, fully: I don't fully understand (я не до кінця розумію)
+ні про що	ADV	about nothing | no use at all, worthless, colloquially
+ні за що	ADV	for nothing; not for anything, no way
+ні до чого́	ADV	of no use, beside the point
+ні при чому́	ADV	nothing to do with it: I have nothing to do with it (я тут ні при чому)
+на́віть не	ADV	not even: he didn't even call (він навіть не подзвонив)
+але́ ж	CCONJ	but, but surely: but you know that (але ж ти це знаєш)
+але́ й	CCONJ	but also, after не тільки: not only here but also there (не тільки тут, але й там)
+а й	CCONJ	but also, after не тільки: not only here but also there (не тільки тут, а й там)
+і навпаки́	ADV	and vice versa, and the other way round
+і все	ADV	and that's all: just this, and that's all (тільки це, і все) | and everything
+і все-таки́	ADV	and still, and yet
+і все ж	ADV	and still, and yet
+та все ж	ADV	and still, and yet
+лише́ б	PART	if only, let it only
+аби́ лише́	SCONJ	if only, so long as
+аби́ ті́льки	SCONJ	if only, so long as
+аби́ як	ADV	any old way, carelessly
+все бі́льше й бі́льше	ADV	more and more
+все бі́льше і бі́льше	ADV	more and more
+крок за кро́ком	ADV	step by step
+оди́н за одни́м	ADV	one after another, one by one
+одна́ за одно́ю	ADV	one after another, one by one
+одне́ за одни́м	ADV	one after another, one by one
+одне́ на одного́	PRON	at each other, on each other
+оди́н до одного́	PRON	to each other
+друг дру́га	PRON	each other, a Russian phrase
+і́нша спра́ва	NOUN	another matter, a different story
+річ у тім	X	the thing is, the point is
+річ у тому́	X	the thing is, the point is
+річ у тім що	X	the thing is that, the point is that
+спра́ва в тому́	X	the thing is, the point is
+спра́ва в тому́ що	X	the thing is that, the point is that
+мо́ва йде	X	it is about, we are talking about
+мо́ва йде про	X	it is about, we are talking about
+йде́ться про	X	it is about: this is about money (йдеться про гроші)
+іде́ться про	X	it is about
+прийма́ти рі́шення	VERB	to make a decision
+прийня́ти рі́шення	VERB	to make a decision
+брати́ до ува́ги	VERB	to take into account
+взя́ти до ува́ги	VERB	to take into account
+роби́ти ви́сновок	VERB	to conclude, to draw a conclusion
+зроби́ти ви́сновок	VERB	to conclude, to draw a conclusion
+роби́ти ви́гляд	VERB	to pretend
+зроби́ти ви́гляд	VERB	to pretend
+ма́ти ви́гляд	VERB	to look, to look like
+ма́ти сенс	VERB	to make sense
+ма́ти мі́сце	VERB	to take place, to occur
+ма́ти змо́гу	VERB	to be able to, to have the chance
+ма́ти можли́вість	VERB	to be able to, to have the chance
+ма́ти стосу́нок	VERB	to have to do with
+дава́ти змо́гу	VERB	to allow, to make it possible
+да́ти змо́гу	VERB	to allow, to make it possible
+да́ти зна́ти	VERB	to let someone know
+дава́ти зна́ти	VERB	to let someone know
+дозво́лити собі́	VERB	to afford; to allow oneself
+дозволя́ти собі́	VERB	to afford; to allow oneself
+ста́вити пита́ння	VERB	to ask questions, to raise a question
+гра́ти роль	VERB	to play a role
+відіграва́ти роль	VERB	to play a role, to matter
+відігра́ти роль	VERB	to play a role, to matter
+приверну́ти ува́гу	VERB	to draw attention
+приверта́ти ува́гу	VERB	to draw attention
+впа́сти в о́ко	VERB	to catch someone's eye
+впада́ти в о́ко	VERB	to stand out, to catch the eye
+набра́ти чи́нності	VERB	to come into force, of a law
+набира́ти чи́нності	VERB	to come into force, of a law
+набу́ти чи́нності	VERB	to come into force, of a law
+ви́йти з ла́ду	VERB	to break down, to stop working
+взя́ти себе́ в ру́ки	VERB	to pull oneself together
+при цьому́	ADV	at the same time, and yet: and yet the price didn't change (при цьому ціна не змінилася) | moreover, in addition
+ім'я́	NOUN+	name | імені with someone's name after it, named after: Taras Shevchenko University (університет імені Тараса Шевченка)
+спеціа́льно	ADV+	specially; on purpose, deliberately: he did it on purpose (він зробив це спеціально)
+тим бі́льше	ADV	all the more, especially so | after чим ..., the more: the more you read, the more you know (чим більше читаєш, тим більше знаєш)
+
 ## Pronouns missing above
 мій	DET	my, mine: my brother (мій брат)
 моя́	DET	my, mine: my sister (моя сестра)
@@ -701,9 +989,9 @@
 таки́х	DET	such, like these
 таки́ми	DET	such, like these
 сам	DET	oneself, by oneself, alone: he lives alone (він живе сам) | himself, myself, yourself, no one else: I did it myself (я сам це зробив) | itself, the very: the world itself (сам світ)
-сама́	DET	oneself, by oneself, alone: she lives alone (вона живе сама) | herself, myself, yourself, no one else: she did it herself (вона сама це зробила) | the same: the same woman (та сама жінка)
-само́	DET	itself, by itself: it works by itself (воно працює само) | the same: the same thing (те саме)
-самі́	DET	themselves, by themselves, alone: they live alone (вони живуть самі) | ourselves, yourselves, no one else: do it yourselves (зробіть це самі) | the same: the same people (ті самі люди)
+сама́	DET	oneself, by oneself, alone: she lives alone (вона живе сама) | herself, myself, yourself, no one else: she did it herself (вона сама це зробила) | the same: the same woman (та сама жінка) | itself, the very: the attempt itself (сама спроба)
+само́	DET	itself, by itself: it works by itself (воно працює само) | the same: the same thing (те саме) | itself, the very: the word itself (само слово)
+самі́	DET	themselves, by themselves, alone: they live alone (вони живуть самі) | ourselves, yourselves, no one else: do it yourselves (зробіть це самі) | the same: the same people (ті самі люди) | themselves, the very: the words themselves (самі слова)
 само́го	DET	himself, itself: the president himself (самого президента) | alone: leave him alone (залиш його самого) | the very: from the very start (з самого початку)
 само́му	DET	oneself, alone, by oneself: go alone (йти самому) | the very: at the very centre (в самому центрі)
 саму́	DET	herself, alone: leave her alone (залиш її саму) | itself, the very: the war itself (саму війну) | the same: the same book (ту саму книгу)
@@ -712,7 +1000,7 @@
 са́мий	DET	the very: the very end (самий кінець) | the same: the same man (той самий чоловік)
 са́ме	PART	exactly, just: that's exactly what I need (саме це мені потрібно), just then (саме тоді)
 саме́	DET	the same: the same thing (те саме) | itself, by itself
-само́ю	DET	herself, alone, by herself
+само́ю	DET	herself, alone, by herself | itself, the very: with the war itself (самою війною)
 сами́м	DET	himself, alone, by himself | the very, itself: with the place itself (самим місцем)
 ко́жен	DET	every, each: every day (кожен день)
 ко́жен	PRON	everyone, everybody, each one: everyone knows (кожен знає)
@@ -761,9 +1049,9 @@
 всіх	DET	all, of all: of all people (всіх людей)
 усі́х	PRON	everyone, all: for everyone (для усіх)
 усі́х	DET	all, of all: of all people (усіх людей)
-всім	PRON	everyone, to everyone: hi everyone (всім привіт)
+всім	PRON	everyone, to everyone: hi everyone (всім привіт) | everything, with everything: he is happy with everything (він всім задоволений)
 всім	DET	all, to all: to all people (всім людям)
-усі́м	PRON	everyone, to everyone
+усі́м	PRON	everyone, to everyone | everything, with everything: he is happy with everything (він усім задоволений)
 усі́м	DET	all, to all
 всіма́	PRON	everyone, all: with everyone (з усіма)
 всіма́	DET	all
@@ -963,8 +1251,8 @@
 
 ## Little words
 ще	ADV	still: he is still asleep (він ще спить) | with не, not yet: not yet (ще ні) | more, another: one more coffee (ще одна кава) | even, with a comparison: even better (ще краще)
-вже	ADV	already: he is already here (він вже тут) | with не, no longer, not any more: he doesn't live here any more (він тут вже не живе) | now, right away: I'm coming (вже йду)
-уже́	ADV	already: he is already here (він уже тут) | with не, no longer, not any more: he doesn't live here any more (він тут уже не живе) | now, right away: I'm coming (уже йду)
+вже	ADV	already: he is already here (він вже тут) | with не, no longer, not any more: he doesn't live here any more (він тут вже не живе) | now, right away: I'm coming (вже йду) | only, after a time or an event: only later (вже потім)
+уже́	ADV	already: he is already here (він уже тут) | with не, no longer, not any more: he doesn't live here any more (він тут уже не живе) | now, right away: I'm coming (уже йду) | only, after a time or an event: only later (уже потім)
 лише́	PART	only, just: only you (лише ти)
 ті́льки	PART	only, just: only you (тільки ти) | just now: he's just come (він тільки прийшов)
 лиш	PART	only, just; a shorter лише → лише
