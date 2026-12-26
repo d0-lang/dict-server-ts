@@ -76,8 +76,17 @@ export const singleWord = (c: Click): Answer => {
   // among the common words gives way to a lemma it does: `いく` is `行く`,
   // before `生く` "to come back to life". And a stem in kanji spelled as
   // another word is its verb or adjective (`重` of `重すぎる`: `重い`).
-  const lemma = found[0]!.bases.at(-1);
+  // The lemma written with the word's own kanji, where there is one (`帰ろ`
+  // is `帰る`, which UniDic files under `返る`).
+  const kanji = word.match(/\p{Script=Han}/gu) ?? [];
+  const { bases } = found[0]!;
+  const lemma =
+    kanji.length === 0
+      ? bases.at(-1)
+      : (bases.findLast((base) => kanji.every((k) => base.includes(k))) ??
+        bases.at(-1));
   const upos = c.uposOf(found[0]!);
+  if (nounBeforeNoun(c, upos)) return PLAIN;
   const ownLemma =
     lemma !== undefined &&
     upos.size > 0 &&
@@ -237,6 +246,28 @@ const byPos = (c: Click, upos: ReadonlySet<string>): Answer => {
     .map(({ id }) => id);
   if (ranked[0] === ids[0]) return PLAIN;
   return { entries: loadEntries(c.db, ranked) };
+};
+
+/**
+ * Without spaces, whether the verb's stem the analyzer reads is the noun the
+ * dictionary has under that spelling, joined to the noun after it
+ * (`持ち帰り寿司` "takeaway sushi"). Not after を, which the verb takes.
+ */
+const nounBeforeNoun = (c: Click, upos: ReadonlySet<string>): boolean => {
+  if (c.settings.spacedWords || !upos.has("VERB") || !hasKanji(c.word)) {
+    return false;
+  }
+  const next = c.words[c.index + 1]?.[0];
+  const before = c.words[c.index - 1]?.at(-1);
+  const [first] = c.rows(c.word);
+  return (
+    first?.pos === "NOUN" &&
+    first.source === FormSource.Lemma &&
+    lookupKey(first.lemma) === lookupKey(c.word) &&
+    next?.start === endOf(c.found) &&
+    c.uposOf(next).has("NOUN") &&
+    !(before?.end === startOf(c.found) && c.uposOf(before).has("ADP"))
+  );
 };
 
 /**

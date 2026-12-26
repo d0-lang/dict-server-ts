@@ -54,7 +54,7 @@ labels = ["VerbClass", "Subcat", "AdjClass"]
 # Phrases that nearly always only mean their words: 話す時に "when talking",
 # not "by the way"; 箱の上に "on the box", not "in addition"; 同じものを "the
 # same thing", not "although"; 今日は "today", not the greeting (こんにちは).
-literalPhrases = ["もの", "事による", "事とする", "位する", "今日は", "時に", "上に", "ものを", "ものか", "本の", "この花", "ただの", "足が早い", "いいこと", "誰が", "誰の", "その結果", "これ以上", "にして"]
+literalPhrases = ["もの", "がな", "事による", "事とする", "位する", "今日は", "時に", "上に", "ものを", "ものか", "本の", "この花", "ただの", "足が早い", "いいこと", "誰が", "誰の", "その結果", "これ以上", "にして"]
 # Phrases that say so only where a clause starts: なんだ "what!" (そうなんだ
 # "I see"), ところで "by the way" (今のところで), いいか "listen!" (行っても
 # いいかな).
@@ -76,8 +76,8 @@ baseFields = [10, 7]
 # apart by context (人 as ニン after a number, ヒト alone; 5 as ゴ, not いつ).
 readingField = 6
 # UniDic reads the けして of ご迷惑をおかけして申し訳ありません as 決して "never",
-# and おか as 置く.
-cuts = ["おかけ|して"]
+# and おか as 置く, and a sentence-final がな (ありがてえがな) as 仮名 "kana".
+cuts = ["おかけ|して", "が|な"]
 # UniDic files the verbs in じる under their older form in ずる (信じる as
 # 信ずる, 命じる, 論じる), which the dictionary has too, as a word of its own.
 baseEndings = { "ずる" = "じる" }
@@ -138,7 +138,7 @@ grammarAfter = [{ lines = ["うちに"], pos = ["動詞", "形容詞", "助動�
 grammarNotAfter = [{ lines = ["いけない"], pos = ["助詞-接続助詞"], surface = ["て", "で"] }]
 # A noun that may be an adverb is one with nothing after it that marks a
 # noun: 万一失敗したら "if by some chance", 万一に備えて "for an emergency".
-adverbUse = { pos = ["名詞-普通名詞-副詞可能"], notBefore = ["助詞", "助動詞", "接尾辞", "名詞-普通名詞-助数詞可能"], except = ["今", "いま", "もと"] }
+adverbUse = { pos = ["名詞-普通名詞-副詞可能"], notBefore = ["助詞", "助動詞", "接尾辞", "名詞-普通名詞-助数詞可能"], except = ["今", "いま", "もと", "一人", "近く", "あと", "後"] }
 # A noun the dictionary also has as a な-adjective (危険 "danger",
 # "dangerous") is a noun before a particle that marks one (危険も, 安全を)
 # or before する (満足した "satisfied"): its noun entries come first there.
@@ -284,6 +284,13 @@ line = "そう"
 pos = "AUX"
 sense = "I hear"
 itself = ["名詞-助動詞語幹"]
+
+# あと before a number is "more" (あと三日).
+[[context.analyzer.senseUse]]
+line = "あと"
+pos = "NOUN"
+sense = "more, still to go"
+before = [{ pos = ["名詞-数詞"] }, { pos = ["名詞-普通名詞-副詞可能"], base = ["一人", "何分"] }, { pos = ["代名詞"], base = ["何"] }, { pos = ["副詞"], base = ["少し", "ちょっと"] }]
 
 # うち after の counts among some (三つのうち二つ); alone it is home.
 [[context.analyzer.senseUse]]

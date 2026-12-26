@@ -411,3 +411,57 @@ describe("the pieces the two browsers cut", () => {
     same("いい ADJ: good", ["この車は[いい]ね。", "行けば[いい]んだ。"]);
   });
 });
+
+describe("spellings that only look like another word", () => {
+  const open = opener(
+    [
+      noun("一人", "ひとり", "one person"),
+      ["一人", "ADV", [], ["just; only"], "adv", undefined, "ひとり"],
+      ["がか", "PROPN", [], ["Song of Songs"], "name"],
+      ["にし", "PRON", [], ["you (dialect)"], "pron"],
+      noun("仮名", "かな", "kana"),
+      line("が", "PART", "who does it"),
+      line("が", "SCONJ", "but"),
+      line("な", "PART", "a feeling"),
+      line("か", "PART", "a question"),
+      line("に", "PART", "to"),
+      line("あと", "NOUN", "after: 食べたあと", "more, still to go: あと三日"),
+      noun("寿司", "すし", "sushi"),
+      noun("持ち帰り", "もちかえり", "takeaway"),
+      ["持ち帰る", "VERB", ["持ち帰り"], ["to take home"], "verb"],
+      verb("返る", "かえる", "to come back"),
+      verb("帰る", "かえる", "to go home"),
+    ],
+    ["返る", "帰る"],
+  );
+
+  it("counts a person as a noun (一人), not the adverb", () => {
+    assert.strictEqual(open("妹が[一人]いる。"), "一人 NOUN: one person");
+  });
+
+  it("reads particles as particles (議論が|か, 待つ|に|し, ひでえ|が|な)", () => {
+    assert.strictEqual(open("味の議論[が]か？"), "が PART: who does it");
+    assert.strictEqual(open("待つ[に]した。"), "に PART: to");
+    assert.strictEqual(open("ひでえ[が]な。"), "が SCONJ: but");
+  });
+
+  it("opens a verb's stem as the noun before a noun (持ち帰り寿司)", () => {
+    assert.strictEqual(
+      open("[持ち帰り]寿司を買う。"),
+      "持ち帰り NOUN: takeaway",
+    );
+    assert.strictEqual(
+      open("寿司を[持ち帰り]ます。"),
+      "持ち帰る VERB: to take home",
+    );
+  });
+
+  it("goes by the kanji written (帰ろ is 帰る, not 返る)", () => {
+    assert.strictEqual(open("もう[帰ろ]"), "帰る VERB: to go home");
+  });
+
+  it("opens あと before a number on what is still to go (senseUse)", () => {
+    assert.include(open("[あと]三日で終わる。"), "more, still to go");
+    assert.include(open("食べた[あと]、寝る。"), "after");
+  });
+});

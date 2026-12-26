@@ -88,10 +88,13 @@ const isPhraseOf = (
   );
 };
 
+/** What `chanceNoun` may be: nouns, names and pronouns, and verbs made of a noun. */
+const NAMES = new Set(["NOUN", "PROPN", "PRON", "VERB"]);
+
 /**
  * Whether `morphemes` only happen to spell the noun in kana `row`, or a verb
  * made of one: they start with a particle or an ending (`も|ふく` holds no
- * もふく "mourning dress"), or are an adjective and a particle (`いい|ん|だ`
+ * もふく "mourning dress", `議論が|か` no がか "Song of Songs"), or are an adjective and a particle (`いい|ん|だ`
  * no いいん "committee member", `いい|ね` no いいねする "to like"). Not
  * `どちら|か` "either".
  */
@@ -104,7 +107,7 @@ const chanceNoun = (
   const last = morphemes.at(-1);
   if (first === undefined || last === undefined) return false;
   const { pos } = c.infoOf(row.id);
-  if (pos !== "NOUN" && pos !== "VERB") return false;
+  if (!NAMES.has(pos)) return false;
   return (
     (!isContent(c.settings, first) &&
       !hasPos(first.pos, c.settings.prefixes)) ||
