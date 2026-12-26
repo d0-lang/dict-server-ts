@@ -1,6 +1,17 @@
 import { Schema } from "effect";
 import { strings, doc, orDefault } from "./fields.ts";
 
+/** A morpheme next to a word, as `senseUse` names one. */
+const Neighbour = Schema.Struct({
+  pos: doc(strings, "Its parts of speech, as in `join`."),
+  surface: Schema.optionalKey(
+    doc(strings, "Only these spellings of it (`が`, `を`)."),
+  ),
+  base: Schema.optionalKey(
+    doc(strings, "Only these base forms of it (`する`)."),
+  ),
+});
+
 /** The `context.analyzer` table: a morphological analyzer, for a script without spaces. */
 export const Analyzer = doc(
   Schema.Struct({
@@ -54,6 +65,13 @@ export const Analyzer = doc(
       ),
       {},
     ),
+    baseEndings: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        "Endings of base forms the analyzer files a word under that the text doesn't write, with the ending people use, in hiragana (UniDic files `信じる` under its older form `信ずる`: `ずる` is `じる`). The reading ends so too. A morpheme written with the older ending (`信ずる`, `信ず`) keeps it.",
+      ),
+      {},
+    ),
     stemSuffixes: orDefault(
       doc(
         strings,
@@ -66,6 +84,13 @@ export const Analyzer = doc(
         Schema.Int,
         "Which detail field holds the reading of a morpheme's lemma (UniDic: 6, `ニン` for `人` after a number). Entries with that reading rank first among those the morpheme finds (`人` as にん, not ひと). Katakana and hiragana compare alike.",
       ),
+    ),
+    usualReadings: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        "Everyday words the analyzer always reads formally, by base form, with the reading people say, in hiragana (UniDic reads `私` わたくし: `わたし`).",
+      ),
+      {},
     ),
     numbers: orDefault(
       doc(
@@ -229,6 +254,13 @@ export const Analyzer = doc(
       ),
       false,
     ),
+    cuts: orDefault(
+      doc(
+        strings,
+        "Runs the analyzer cuts wrong wherever they stand, each with `|` where a morpheme ends (UniDic cuts `おか|けして`, 決して: `おかけ|して`). The parts are read apart; what is around them keeps its reading.",
+      ),
+      [],
+    ),
     kanaVerbs: Schema.optionalKey(
       doc(
         Schema.Struct({
@@ -388,6 +420,32 @@ export const Analyzer = doc(
       ),
       {},
     ),
+    derivedLabels: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            lemma: doc(
+              Schema.Int,
+              "The detail field of the verb it is made from (UniDic: 7, `読む`).",
+            ),
+            base: doc(
+              Schema.Int,
+              "The detail field of its own base form (UniDic: 10, `読める`).",
+            ),
+            endings: doc(
+              strings,
+              "How the one's ending becomes the other's (`む|める`).",
+            ),
+            label: doc(
+              Schema.String,
+              "The label, explained in the language's `labels.toml`.",
+            ),
+          }),
+        ),
+        "Verbs the analyzer files under the verb they are made from, whose ending adds a meaning: the entries get `label` (`読めない`: `読む` [can]).",
+      ),
+      [],
+    ),
     formLabels: orDefault(
       doc(
         Schema.Array(
@@ -399,6 +457,12 @@ export const Analyzer = doc(
             values: doc(
               strings,
               "Its values that give the label (`仮定形-融合`, the fused conditional).",
+            ),
+            pos: Schema.optionalKey(
+              doc(
+                strings,
+                "Only morphemes of these parts of speech (`作ろう`, not `だろう`).",
+              ),
             ),
             label: doc(
               Schema.String,
@@ -431,6 +495,81 @@ export const Analyzer = doc(
       ),
       [],
     ),
+    grammarNotAfter: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            lines: doc(
+              strings,
+              "Grammar-file words, as written in the file (`いけない`).",
+            ),
+            pos: doc(
+              strings,
+              "Parts of speech of the morpheme right before, as in `join`.",
+            ),
+            surface: Schema.optionalKey(
+              doc(strings, "Only these spellings of it (`て`)."),
+            ),
+          }),
+        ),
+        'Grammar-file words that are other words right after one of these, though spelled alike: `いけない` "must not" after `は` (`行ってはいけない`), but after the て form `いけ` is `行く` (`ついて|いけない` "can\'t keep up").',
+      ),
+      [],
+    ),
+    senseUse: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            line: doc(
+              Schema.String,
+              "The grammar-file word, as written in the file (`な`).",
+            ),
+            pos: doc(Schema.String, "The line's part of speech in the file."),
+            sense: doc(
+              Schema.String,
+              "How the sense starts, which then comes first; the others keep their order.",
+            ),
+            itself: Schema.optionalKey(
+              doc(
+                strings,
+                "Only where the analyzer reads the word, or the first morpheme of it, as one of these parts of speech.",
+              ),
+            ),
+            clauseStart: Schema.optionalKey(
+              doc(
+                Schema.Boolean,
+                "Only where the word starts a sentence or clause.",
+              ),
+            ),
+            after: Schema.optionalKey(
+              doc(
+                Schema.Array(Neighbour),
+                "Only right after one of these morphemes.",
+              ),
+            ),
+            before: Schema.optionalKey(
+              doc(
+                Schema.Array(Neighbour),
+                "Only right before one of these morphemes.",
+              ),
+            ),
+          }),
+        ),
+        'The sense a grammar-file word opens on where its neighbours tell which one it is: `な` after an adjective, たい or だ is a feeling (`いいな`), not "don\'t" (`行くな`); `ない` after an adjective is "not" (`高くない`), not "there isn\'t". The first rule that fits decides.',
+      ),
+      [],
+    ),
+    linesAlone: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          verbs: doc(
+            Schema.Array(Schema.String),
+            'Parts of speech of verbs that are only grammar inside a longer line: the `なり` of `なければなりません` isn\'t shown as なる "to become".',
+          ),
+        }),
+        "Where the analyzer reads only particles and auxiliaries and the grammar file has a line for them, only the lines show: Japanese `で` has no entry for the verb `出る`, nor for the Kansai `や`, whose table lists `で`.",
+      ),
+    ),
     nounUse: Schema.optionalKey(
       doc(
         Schema.Struct({
@@ -439,21 +578,26 @@ export const Analyzer = doc(
             "Parts of speech of a noun, as in `join` (`名詞`).",
           ),
           before: doc(
-            Schema.Array(
-              Schema.Struct({
-                pos: doc(strings, "Its parts of speech, as in `join`."),
-                surface: Schema.optionalKey(
-                  doc(strings, "Only these spellings of it (`が`, `を`)."),
-                ),
-                base: Schema.optionalKey(
-                  doc(strings, "Only these base forms of it (`する`)."),
-                ),
-              }),
-            ),
+            Schema.Array(Neighbour),
             "What makes the noun before it a noun: a particle that marks one (`が`, `を`, `は`, `も`) or `する`, which makes it a verb's noun (`満足した`), not one that may make an adverb (`に`) or a modifier (`の`).",
           ),
         }),
         'A noun the dictionary also has as an adjective (`危険` "danger", "dangerous"): before one of `before`, its noun entries come before its adjective entries (`危険も` "danger"); elsewhere they keep their order (`危険な`, `異常に高い`).',
+      ),
+    ),
+    adjectiveUse: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pos: doc(
+            strings,
+            "Parts of speech of a noun that may be an adjective, as in `join` (`名詞-普通名詞-形状詞可能`).",
+          ),
+          before: doc(
+            Schema.Array(Neighbour),
+            "What makes the noun before it an adjective: the copula (`な`, `だ`, `じゃ`).",
+          ),
+        }),
+        'The other way round from `nounUse`: before one of `before`, its adjective entries come before its noun entries (`馬鹿な` "stupid", not "idiot"; `暇だ` "free").',
       ),
     ),
     prefixes: orDefault(
@@ -515,9 +659,16 @@ export const Analyzer = doc(
     ranksByPos: orDefault(
       doc(
         Schema.Boolean,
-        'A word\'s or part\'s entries of the parts of speech `upos` gives the analyzer\'s reading come before its others, which keep their order (Korean `우리` the pronoun "we" before `우리` "cage"; the particle `-는` before the ending). Off for Japanese, whose kana words are ranked by reading instead.',
+        'A word\'s or part\'s entries of the parts of speech `upos` gives the analyzer\'s reading come before its others, which keep their order (Korean `우리` the pronoun "we" before `우리` "cage"; the particle `-는` before the ending). A word written in kanji is ranked by the analyzer\'s reading of it first, where it gives one (`彼` かれ "he", not か "that").',
       ),
       false,
+    ),
+    ranksAlike: orDefault(
+      doc(
+        Schema.Array(strings),
+        'Groups of UD tags that `ranksByPos` doesn\'t tell apart where `upos` gives a reading several of them: UniDic tags `時々` a noun that may be an adverb, and whether "sometimes" or "seasonal" comes first is the dictionary\'s order.',
+      ),
+      [],
     ),
     upos: orDefault(
       doc(

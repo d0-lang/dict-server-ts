@@ -2,6 +2,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import { grammarIds } from "../../common/forms.ts";
 import type { Click } from "../click.ts";
+import { otherWordAfter } from "../grammarAfter.ts";
 import type { Word } from "../words.ts";
 
 /** Runs of morphemes shown as one part: endings the grammar file lists together, and words the dictionary has. */
@@ -32,12 +33,23 @@ export const endingGroup = (
       ...new Set([run[0]!.surface, ...run[0]!.bases].map((f) => f + rest)),
     ];
     const last = run.at(-1)!;
+    const endings = run.every((m) => {
+      const upos = [...c.uposOf(m)];
+      return upos.length > 0 && upos.every((tag) => tag === "AUX");
+    });
     const bases = last.bases.filter(
       (base) => last.surface === base || !last.surface.startsWith(base),
     );
     for (const before of befores) {
       for (const form of [last.surface, ...bases].map((f) => before + f)) {
-        const ids = grammarIds(c.db, lookupKey(form));
+        if (otherWordAfter(c, form, run[0]!.start)) continue;
+        // Endings alone are no noun: `た|じゃ` (`食べた|じゃない`) is not a
+        // form of `ただ` "just".
+        const ids = grammarIds(
+          c.db,
+          lookupKey(form),
+          (id) => !endings || c.infoOf(id).pos !== "NOUN",
+        );
         if (ids.length > 0) return { end, ids };
       }
     }

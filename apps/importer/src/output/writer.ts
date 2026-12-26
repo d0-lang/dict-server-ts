@@ -35,7 +35,7 @@ import {
   resolveRedirectedLinks,
 } from "./passes/links.ts";
 import { separateSingleItems } from "./passes/singleItems.ts";
-import { putFirstSenses } from "./passes/firstSenses.ts";
+import { putFirstSenses, putInSenseOrder } from "./passes/firstSenses.ts";
 import { replaceNumerals } from "./passes/numerals.ts";
 import {
   restoreHistoricalEntries,
@@ -323,11 +323,13 @@ export const makeWriter = (
     // the split `取る`, not `とる` with every spelling's senses); before a
     // supplement checks which words have an entry.
     if (!otherScript && formOfFallback) added += resolveRedirectedLinks(ctx);
+    let orders: ReadonlyArray<ReadonlyArray<number>> = [];
     if (supplement.length > 0) {
       if (rules.supplementFirst === true) {
         snapshotForms(store);
         const first = supplementFirst(store, supplement);
         counts.supplementFirst = first.tally;
+        orders = first.orders;
         writeSupplement(store, first.rest);
       } else if (rules.supplementSenses === true) {
         snapshotForms(store);
@@ -371,7 +373,10 @@ export const makeWriter = (
       writeOldSenses(store, later.outOfUseEntries);
     }
     // Every other pass is done with the entries' ids.
-    sqlite.transaction(() => putFirstSenses(ctx, files.firstSenses ?? []))();
+    sqlite.transaction(() => {
+      putInSenseOrder(ctx, orders);
+      putFirstSenses(ctx, files.firstSenses ?? []);
+    })();
     // After it, as its lines name a sense by how Wiktionary starts it.
     if (rules.meaningsFirst === true) putNotesLast(ctx);
     sqlite.run("DROP TABLE form_of_pending");

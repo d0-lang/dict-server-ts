@@ -23,6 +23,8 @@ const file = (words: ReadonlyArray<Word>) => {
       i + 1,
       FormSource.Lemma,
     ]);
+    // A word in kana is its own reading.
+    if (reading === lemma) return;
     db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
       reading,
       i + 1,
@@ -57,6 +59,37 @@ describe("addPriorityFrequencies", () => {
         { frequency: null, formCount: null },
       ],
     );
+  });
+});
+
+describe("addPriorityFrequencies of a word in kana", () => {
+  /** The count `とる` gets with these senses. */
+  const counted = (...glosses: ReadonlyArray<string>) => {
+    const sqlite = file([["とる", "VERB", "とる", FormSource.Lemma]]);
+    glosses.forEach((gloss, i) =>
+      sqlite.run(
+        "INSERT INTO senses (entry_id, idx, glosses) VALUES (1, ?, ?)",
+        [i, JSON.stringify([gloss])],
+      ),
+    );
+    addPriorityFrequencies(
+      sqlite,
+      new Map([
+        ["取る", [{ readings: ["とる"], count: 5 }]],
+        ["採る", [{ readings: ["とる"], count: 2 }]],
+      ]),
+    );
+    return sqlite
+      .query<{ frequency: number | null }, []>("SELECT frequency FROM entries")
+      .get()!.frequency;
+  };
+
+  it("takes the commonest of the kanji spellings its senses name", () => {
+    assert.strictEqual(counted("採る: to adopt", "取る, 採る: to take"), 5);
+  });
+
+  it("is not counted by its spellings when a sense names none", () => {
+    assert.strictEqual(counted("取る: to take", "to be brief"), null);
   });
 });
 

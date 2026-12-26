@@ -1,4 +1,4 @@
-import { hiragana, isKana } from "@dict/core/kana";
+import { hasKanji, hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import {
   FormSource,
@@ -128,6 +128,23 @@ export const addRedirects = ({
      JOIN entries e ON e.id = f.entry_id AND e.pos <> 'PROPN'
      WHERE f.form = ?1 AND f.source = ?2`,
   );
+  /** The spellings and inflected forms each entry with a headword in kana lists. */
+  const listedForms = new Map<number, Array<string>>();
+  if (redirects.some(({ targets }) => targets.some(isKana))) {
+    for (const row of sqlite
+      .query<{ id: number; lemma: string; form: string }, [number]>(
+        `SELECT f.entry_id AS id, e.lemma AS lemma, f.form AS form
+         FROM forms f JOIN entries e ON e.id = f.entry_id WHERE f.source = ?1`,
+      )
+      .iterate(FormSource.Inflection)) {
+      if (!isKana(row.lemma)) continue;
+      const forms = listedForms.get(row.id);
+      if (forms === undefined) listedForms.set(row.id, [row.form]);
+      else forms.push(row.form);
+    }
+  }
+  const spellings = (id: number): ReadonlyArray<string> =>
+    listedForms.get(id) ?? [];
   // Names too: `美国` is `美國`.
   const anyLemmaOf = sqlite.query<{ id: number }, [string, number]>(
     `SELECT DISTINCT entry_id AS id FROM forms WHERE form = ?1 AND source = ?2`,
@@ -180,10 +197,25 @@ export const addRedirects = ({
         const kanaVariant =
           isKana(form) && isKana(key) && hiragana(form) === hiragana(key);
         if (own && !kanaVariant) continue;
-        const ids =
+        const all =
           isKana(form) && !isKana(key)
             ? readAs.all(key, FormSource.Lemma, form)
             : lemmaOf.all(key, FormSource.Lemma);
+        // A page in kana holds a word per etymology, each with its spellings:
+        // `持ち帰る` is もちかえる "to take home", whose entry lists it, not
+        // もちかえる (`持ち替える`) "to shift from one hand to the other".
+        // An entry that lists none (どこ of `何処`) may be the word.
+        const listed =
+          !isKana(form) &&
+          isKana(key) &&
+          all.some(({ id }) => spellings(id).includes(form));
+        const ids = listed
+          ? all.filter(
+              ({ id }) =>
+                spellings(id).includes(form) ||
+                spellings(id).every((spelling) => !hasKanji(spelling)),
+            )
+          : all;
         for (const { id } of ids) {
           counts.redirectForms += insertForm.run(
             form,

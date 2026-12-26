@@ -1431,6 +1431,13 @@
           },
           "description": "Headwords that are a sentence of their own, and mean something else before more words: Spanish `ya está` \"that's it\" (`ya está en casa`), `dónde está` \"where are you?\" (`¿dónde está el baño?`). In a sentence they show only where the clause ends after them."
         },
+        "startPhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "With `context.analyzer`: headwords of several words that mean something else after other words of the clause: Japanese `なんだ` \"what!\" (`そうなんだ` \"I see\"), `ところで` \"by the way\" (`今のところで`). In a sentence they show only where a clause starts. One the grammar file has as a conjunction and as a particle (`でも` \"but\", \"even\") opens on the conjunction there and on the particle elsewhere (`子供でも`)."
+        },
         "interjectionsInside": {
           "type": "boolean",
           "description": "Interjections of several words show inside a sentence too: Arabic `أراك غدا إن شاء الله` (\"God willing\"), `صباح الخير يا أمي`. Elsewhere they show only as a clause of their own, since Polish `Może być.` is \"that will do\" and `nie może być gorzki` is literal."
@@ -1768,6 +1775,13 @@
               },
               "description": "Letters the analyzer writes in base forms otherwise than the dictionary, replaced in them: Kiwi writes a final consonant ending with the jamo that ends a syllable (`ᆯ` in `가` + `ᆯ`), Wiktionary with the letter (`-ㄹ`)."
             },
+            "baseEndings": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Endings of base forms the analyzer files a word under that the text doesn't write, with the ending people use, in hiragana (UniDic files `信じる` under its older form `信ずる`: `ずる` is `じる`). The reading ends so too. A morpheme written with the older ending (`信ずる`, `信ず`) keeps it."
+            },
             "stemSuffixes": {
               "type": "array",
               "items": {
@@ -1780,6 +1794,13 @@
               "minimum": -9007199254740991,
               "maximum": 9007199254740991,
               "description": "Which detail field holds the reading of a morpheme's lemma (UniDic: 6, `ニン` for `人` after a number). Entries with that reading rank first among those the morpheme finds (`人` as にん, not ひと). Katakana and hiragana compare alike."
+            },
+            "usualReadings": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Everyday words the analyzer always reads formally, by base form, with the reading people say, in hiragana (UniDic reads `私` わたくし: `わたし`)."
             },
             "numbers": {
               "type": "array",
@@ -1993,6 +2014,13 @@
             "katakanaAsHiragana": {
               "type": "boolean",
               "description": "Katakana written onto hiragana is also read as hiragana, as `stretchMarks` are, where that leaves fewer letters unread: a casual word spelled half in katakana (`ヤベえ` is `やべえ`, `やばい`), which the analyzer doesn't know so. Katakana words it reads (`クロムが`) stay as written."
+            },
+            "cuts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Runs the analyzer cuts wrong wherever they stand, each with `|` where a morpheme ends (UniDic cuts `おか|けして`, 決して: `おかけ|して`). The parts are read apart; what is around them keeps its reading."
             },
             "kanaVerbs": {
               "type": "object",
@@ -2253,6 +2281,45 @@
               },
               "description": "An ending that starts a construction over words a space apart (`spacedWords`), as the analyzer writes it, and the other spellings the dictionary may write that construction with: Korean `-ㄹ` after a vowel is `-을` after a consonant, and a dictionary often lists only one of them (`될 것이다` finds `-을 것이다`)."
             },
+            "derivedLabels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lemma": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "description": "The detail field of the verb it is made from (UniDic: 7, `読む`)."
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "description": "The detail field of its own base form (UniDic: 10, `読める`)."
+                  },
+                  "endings": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "How the one's ending becomes the other's (`む|める`)."
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "The label, explained in the language's `labels.toml`."
+                  }
+                },
+                "required": [
+                  "lemma",
+                  "base",
+                  "endings",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Verbs the analyzer files under the verb they are made from, whose ending adds a meaning: the entries get `label` (`読めない`: `読む` [can])."
+            },
             "formLabels": {
               "type": "array",
               "items": {
@@ -2270,6 +2337,13 @@
                       "type": "string"
                     },
                     "description": "Its values that give the label (`仮定形-融合`, the fused conditional)."
+                  },
+                  "pos": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Only morphemes of these parts of speech (`作ろう`, not `だろう`)."
                   },
                   "label": {
                     "type": "string",
@@ -2319,6 +2393,164 @@
                 "additionalProperties": false
               },
               "description": "Grammar-file phrases found over several words only right after one of these: `うちに` \"while\" after a verb, an adjective, an ending or `の` (`若いうちに`, `今日のうちに`), not `うち` \"home\" and `に` at the start of a clause (`うちに帰る`). A phrase in several rules is found after any of them."
+            },
+            "grammarNotAfter": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Grammar-file words, as written in the file (`いけない`)."
+                  },
+                  "pos": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Parts of speech of the morpheme right before, as in `join`."
+                  },
+                  "surface": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Only these spellings of it (`て`)."
+                  }
+                },
+                "required": [
+                  "lines",
+                  "pos"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Grammar-file words that are other words right after one of these, though spelled alike: `いけない` \"must not\" after `は` (`行ってはいけない`), but after the て form `いけ` is `行く` (`ついて|いけない` \"can't keep up\")."
+            },
+            "senseUse": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "line": {
+                    "type": "string",
+                    "description": "The grammar-file word, as written in the file (`な`)."
+                  },
+                  "pos": {
+                    "type": "string",
+                    "description": "The line's part of speech in the file."
+                  },
+                  "sense": {
+                    "type": "string",
+                    "description": "How the sense starts, which then comes first; the others keep their order."
+                  },
+                  "itself": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Only where the analyzer reads the word, or the first morpheme of it, as one of these parts of speech."
+                  },
+                  "clauseStart": {
+                    "type": "boolean",
+                    "description": "Only where the word starts a sentence or clause."
+                  },
+                  "after": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pos": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Its parts of speech, as in `join`."
+                        },
+                        "surface": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Only these spellings of it (`が`, `を`)."
+                        },
+                        "base": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Only these base forms of it (`する`)."
+                        }
+                      },
+                      "required": [
+                        "pos"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Only right after one of these morphemes."
+                  },
+                  "before": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pos": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Its parts of speech, as in `join`."
+                        },
+                        "surface": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Only these spellings of it (`が`, `を`)."
+                        },
+                        "base": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Only these base forms of it (`する`)."
+                        }
+                      },
+                      "required": [
+                        "pos"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Only right before one of these morphemes."
+                  }
+                },
+                "required": [
+                  "line",
+                  "pos",
+                  "sense"
+                ],
+                "additionalProperties": false
+              },
+              "description": "The sense a grammar-file word opens on where its neighbours tell which one it is: `な` after an adjective, たい or だ is a feeling (`いいな`), not \"don't\" (`行くな`); `ない` after an adjective is \"not\" (`高くない`), not \"there isn't\". The first rule that fits decides."
+            },
+            "linesAlone": {
+              "type": "object",
+              "properties": {
+                "verbs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech of verbs that are only grammar inside a longer line: the `なり` of `なければなりません` isn't shown as なる \"to become\"."
+                }
+              },
+              "required": [
+                "verbs"
+              ],
+              "additionalProperties": false,
+              "description": "Where the analyzer reads only particles and auxiliaries and the grammar file has a line for them, only the lines show: Japanese `で` has no entry for the verb `出る`, nor for the Kansai `や`, whose table lists `で`."
             },
             "nounUse": {
               "type": "object",
@@ -2371,6 +2603,58 @@
               ],
               "additionalProperties": false,
               "description": "A noun the dictionary also has as an adjective (`危険` \"danger\", \"dangerous\"): before one of `before`, its noun entries come before its adjective entries (`危険も` \"danger\"); elsewhere they keep their order (`危険な`, `異常に高い`)."
+            },
+            "adjectiveUse": {
+              "type": "object",
+              "properties": {
+                "pos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech of a noun that may be an adjective, as in `join` (`名詞-普通名詞-形状詞可能`)."
+                },
+                "before": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pos": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Its parts of speech, as in `join`."
+                      },
+                      "surface": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Only these spellings of it (`が`, `を`)."
+                      },
+                      "base": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Only these base forms of it (`する`)."
+                      }
+                    },
+                    "required": [
+                      "pos"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "What makes the noun before it an adjective: the copula (`な`, `だ`, `じゃ`)."
+                }
+              },
+              "required": [
+                "pos",
+                "before"
+              ],
+              "additionalProperties": false,
+              "description": "The other way round from `nounUse`: before one of `before`, its adjective entries come before its noun entries (`馬鹿な` \"stupid\", not \"idiot\"; `暇だ` \"free\")."
             },
             "prefixes": {
               "type": "array",
@@ -2426,7 +2710,17 @@
             },
             "ranksByPos": {
               "type": "boolean",
-              "description": "A word's or part's entries of the parts of speech `upos` gives the analyzer's reading come before its others, which keep their order (Korean `우리` the pronoun \"we\" before `우리` \"cage\"; the particle `-는` before the ending). Off for Japanese, whose kana words are ranked by reading instead."
+              "description": "A word's or part's entries of the parts of speech `upos` gives the analyzer's reading come before its others, which keep their order (Korean `우리` the pronoun \"we\" before `우리` \"cage\"; the particle `-는` before the ending). A word written in kanji is ranked by the analyzer's reading of it first, where it gives one (`彼` かれ \"he\", not か \"that\")."
+            },
+            "ranksAlike": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": "Groups of UD tags that `ranksByPos` doesn't tell apart where `upos` gives a reading several of them: UniDic tags `時々` a noun that may be an adverb, and whether \"sometimes\" or \"seasonal\" comes first is the dictionary's order."
             },
             "upos": {
               "type": "object",

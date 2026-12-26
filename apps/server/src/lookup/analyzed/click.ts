@@ -28,21 +28,26 @@ import {
 export const PLAIN = "plain";
 export type Answer = LookupResult | typeof PLAIN | undefined;
 
-/** An entry's part of speech, Wiktionary's part of speech, and its readings in hiragana. */
+/** An entry's part of speech, Wiktionary's part of speech, its readings in hiragana, and whether the word is a counted one (`entries.frequency`). */
 export type EntryInfo = {
   readonly pos: string;
   readonly sourcePos: string;
   readonly readings: ReadonlyArray<string>;
+  readonly counted: boolean;
 };
 
 export type Click = {
   readonly db: DictionaryDb;
+  readonly language: Language;
   readonly word: string;
   readonly context: string;
   /** The language the senses are written in. */
   readonly target: string;
   readonly settings: Settings;
   readonly analyze: Analyzer;
+  /** `context.literalPhrases` and `context.startPhrases`, by `lookupKey`. */
+  readonly literalPhrases: ReadonlySet<string>;
+  readonly startPhrases: ReadonlySet<string>;
   /** Where the clicked piece is in `context`. */
   readonly piece: { readonly start: number; readonly end: number };
   readonly words: ReadonlyArray<Word>;
@@ -89,6 +94,33 @@ export type Click = {
   readonly readingOf: (text: string) => string | undefined;
   /** An entry whose lemma is itself several words: a phrase. */
   readonly severalWords: (row: FormRow) => boolean;
+};
+
+const keySets = new WeakMap<ReadonlyArray<string>, ReadonlySet<string>>();
+
+/** `words` by `lookupKey`, kept per list: a language's settings don't change. */
+const keySet = (words: ReadonlyArray<string>): ReadonlySet<string> => {
+  const kept = keySets.get(words) ?? new Set(words.map(lookupKey));
+  keySets.set(words, kept);
+  return kept;
+};
+
+/**
+ * UD's open classes: content words. A morpheme the language maps to none of
+ * them (a particle, an auxiliary, a conjunction) is a function word.
+ */
+const CONTENT = ["NOUN", "PROPN", "VERB", "ADJ", "ADV", "INTJ", "PRON", "DET"];
+
+const uposOf = (settings: Settings, m: Morpheme): ReadonlySet<string> =>
+  new Set(
+    Object.entries(settings.upos).flatMap(([tag, tags]) =>
+      hasPos(m.pos, [tag]) ? tags : [],
+    ),
+  );
+
+export const isContent = (settings: Settings, m: Morpheme): boolean => {
+  const tags = uposOf(settings, m);
+  return CONTENT.some((tag) => tags.has(tag));
 };
 
 /** Where the only copy of `word` in `context` starts, or -1 when there is none or more than one. */
@@ -174,6 +206,20 @@ export const clickOf = (
     });
   }
   if (index < 0) return undefined;
+  // A piece the browser cuts after a particle and into the word after it
+  // (Firefox's `はま|だ`, `がた|くさん`) is on that word: the particle is
+  // the start of it only in letters.
+  const last = words.findLastIndex((w) => overlap(w) > 0);
+  if (
+    settings.spacedWords !== true &&
+    settings.dictionary !== "words" &&
+    last > index &&
+    endOf(words[last]!) > piece.end &&
+    !words[index]!.some((m) => isContent(settings, m)) &&
+    words[last]!.some((m) => isContent(settings, m))
+  ) {
+    index = last;
+  }
   const found = words[index]!;
   if (sign && !found.some((m) => hasPos(m.pos, settings.numbers))) {
     return undefined;
@@ -199,10 +245,15 @@ export const clickOf = (
     if (info === undefined) {
       const found = db.$client
         .query<
-          { pos: string; sourcePos: string; reading: string | null },
+          {
+            pos: string;
+            sourcePos: string;
+            frequency: number | null;
+            reading: string | null;
+          },
           [number]
         >(
-          `SELECT e.pos AS pos, e.source_pos AS sourcePos, p.value AS reading FROM entries e
+          `SELECT e.pos AS pos, e.source_pos AS sourcePos, e.frequency AS frequency, p.value AS reading FROM entries e
            LEFT JOIN pronunciations p ON p.entry_id = e.id AND p.kind = 'reading'
            WHERE e.id = ?1`,
         )
@@ -213,6 +264,7 @@ export const clickOf = (
         readings: found.flatMap((row) =>
           row.reading === null ? [] : [hiragana(row.reading)],
         ),
+        counted: (found[0]?.frequency ?? null) !== null,
       };
       infos.set(id, info);
     }
@@ -231,11 +283,14 @@ export const clickOf = (
 
   return {
     db,
+    language,
     word,
     context,
     target: language.target,
     settings,
     analyze,
+    literalPhrases: keySet(language.context.literalPhrases),
+    startPhrases: keySet(language.context.startPhrases),
     piece,
     words,
     found,
@@ -258,12 +313,7 @@ export const clickOf = (
       lookupKey(row.lemma) === lookupKey(form) ||
       (language.import.otherScriptTags.length > 0 &&
         row.source === FormSource.Lemma),
-    uposOf: (m) =>
-      new Set(
-        Object.entries(settings.upos).flatMap(([tag, tags]) =>
-          hasPos(m.pos, [tag]) ? tags : [],
-        ),
-      ),
+    uposOf: (m) => uposOf(settings, m),
     infoOf,
     byReading: (ids, readings, preferred = () => 0) => {
       const score = (id: number) =>
@@ -285,5 +335,25 @@ export const clickOf = (
       settings.spacedWords
         ? /\s/u.test(row.lemma.trim())
         : wordsOf(analyze(row.lemma), settings).length > 1,
+  };
+};
+
+/** Whether the place `start` in `context` comes after other words of its clause. */
+export const afterWord = (context: string, start: number): boolean =>
+  /[\p{L}\p{N}]\s*$/u.test(context.slice(0, start));
+
+/** `c` with the word at `index` clicked. */
+export const clickOn = (c: Click, index: number): Click => {
+  const found = c.words[index]!;
+  const text = c.textOf(found);
+  return {
+    ...c,
+    word: text,
+    piece: { start: startOf(found), end: endOf(found) },
+    found,
+    index,
+    text,
+    touched: [found],
+    wider: false,
   };
 };

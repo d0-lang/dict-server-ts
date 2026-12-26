@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import type { AnalyzerSettings, Piece } from "./morpheme.ts";
+import {
+  type AnalyzerSettings,
+  type Derived,
+  hasPos,
+  type Piece,
+} from "./morpheme.ts";
 
 /**
  * Lindera, compiled to WebAssembly with its dictionary inside (`unidic`,
@@ -93,6 +98,27 @@ const linderaBases = (
     .filter((base) => base !== "" && base !== "*")
     .map((base) => ({ base, pos }));
 
+/** What its base form adds to its lemma, when an ending of the rules says so (`読む`, `読める`). */
+const derivedOf = (
+  settings: AnalyzerSettings,
+  details: ReadonlyArray<string>,
+): Derived | undefined => {
+  for (const rule of settings.derivedLabels) {
+    const lemma = details[rule.lemma] ?? "";
+    const own = details[rule.base] ?? "";
+    for (const ending of rule.endings) {
+      const [plain, changed] = ending.split("|") as [string, string];
+      // The lemma may be spelled otherwise (`返る` for `帰れる`), so only the
+      // endings count.
+      if (lemma.endsWith(plain) && own.endsWith(changed)) {
+        const from = own.slice(0, -changed.length) + plain;
+        return { label: rule.label, own, from };
+      }
+    }
+  }
+  return undefined;
+};
+
 /** Lindera's tokens of `text` as pieces, placed from `from`, read as `settings` says. */
 export const linderaPieces = (
   settings: AnalyzerSettings,
@@ -112,13 +138,18 @@ export const linderaPieces = (
         ? undefined
         : details[settings.readingField];
     const labels = settings.formLabels.flatMap((rule) =>
-      rule.values.includes(details[rule.field] ?? "") ? [rule.label] : [],
+      rule.values.includes(details[rule.field] ?? "") &&
+      (rule.pos === undefined || hasPos(pos, rule.pos))
+        ? [rule.label]
+        : [],
     );
+    const derived = derivedOf(settings, details);
     const piece: Piece = {
       ...(reading !== undefined && reading !== "" && reading !== "*"
         ? { reading }
         : {}),
       ...(labels.length > 0 ? { labels } : {}),
+      ...(derived !== undefined ? { derived } : {}),
       surface: token.surface,
       start: from + (offsets.get(token.byte_start) ?? 0),
       end: from + (offsets.get(token.byte_end) ?? text.length),

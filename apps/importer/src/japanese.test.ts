@@ -158,6 +158,25 @@ const LINES = [
   },
   // A word spelled alike keeps its entry beside the verb's form.
   { word: "上げ", pos: "noun", senses: [{ glosses: ["a raise"] }] },
+  // One kana page for two verbs, each with its own kanji.
+  {
+    word: "もちかえる",
+    pos: "verb",
+    etymology_number: 1,
+    forms: [{ form: "持ち替える", tags: ["alternative", "kanji"] }],
+    senses: [{ glosses: ["to shift from one hand to the other"] }],
+  },
+  {
+    word: "もちかえる",
+    pos: "verb",
+    etymology_number: 2,
+    forms: [{ form: "持ち帰る", tags: ["alternative", "kanji"] }],
+    senses: [{ glosses: ["to take home"] }],
+  },
+  { word: "持ち帰る", pos: "soft-redirect", redirects: ["もちかえる"] },
+  // A page in kana that lists no kanji.
+  { word: "どこ", pos: "pron", senses: [{ glosses: ["where"] }] },
+  { word: "何処", pos: "soft-redirect", redirects: ["どこ"] },
   // A form of a spelling the notes of a kana page give an entry (取る of とる).
   { word: "取る", pos: "soft-redirect", redirects: ["とる"] },
   {
@@ -579,6 +598,22 @@ describe("Japanese import", () => {
           .map((row) => JSON.parse(row.glosses).join(" | "));
         assert.notInclude(senses, "to photograph");
       }).pipe(Effect.scoped),
+  );
+
+  it.effect("opens the verb that lists the spelling (持ち帰る)", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      const glosses = (form: string) =>
+        db
+          .query<{ glosses: string }, [string]>(
+            `SELECT DISTINCT s.glosses FROM forms f
+             JOIN senses s ON s.entry_id = f.entry_id WHERE f.form = ?`,
+          )
+          .all(form)
+          .map((row) => JSON.parse(row.glosses).join(" | "));
+      assert.deepStrictEqual(glosses("持ち帰る"), ["to take home"]);
+      assert.deepStrictEqual(glosses("何処"), ["where"]);
+    }).pipe(Effect.scoped),
   );
 
   it.effect("drops table forms that leave out the word (し of カール)", () =>

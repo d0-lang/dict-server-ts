@@ -203,6 +203,69 @@ describe("words found by the analyzer, in a script without spaces", () => {
     assert.deepStrictEqual(labelled("食べ", "食べなきゃ"), []);
   });
 
+  it("labels a verb's can, will and command (使えません, 見つけよう, 行け)", () => {
+    const db = dictionary([
+      ["使う", "VERB", [], ["to use"]],
+      ["見つける", "VERB", [], ["to find"]],
+      ["行く", "VERB", [], ["to go"]],
+      ["だ", "AUX", ["だろう"], ["is"], "grammar"],
+      ["食べる", "VERB", ["食べ"], ["to eat"]],
+    ]);
+    const labels = (word: string, context: string) =>
+      lookupWord(db, languageOf("ja_en"), word, context, 1).entries[0]!
+        .labels ?? [];
+    // UniDic: 使え is 使える, filed under 使う.
+    assert.include(labels("使え", "お湯が使えません。"), "can");
+    assert.notInclude(labels("使", "お湯を使います。"), "can");
+    assert.include(labels("見つけよう", "駅を見つけよう。"), "I'll, let's");
+    assert.include(labels("行け", "早く行け。"), "do it!");
+    // An ending's own form says nothing of the verb (だろう).
+    assert.notInclude(labels("だろう", "犬だろう。"), "I'll, let's");
+  });
+
+  it("labels can on the verb as the text spells it, not on the verb made from it", () => {
+    const db = dictionary([
+      ["帰る", "VERB", ["帰れる"], ["to go home"]],
+      ["返る", "VERB", ["返れる"], ["to come back"]],
+      ["使う", "VERB", ["使える"], ["to use"]],
+      ["使える", "VERB", [], ["to be usable"]],
+    ]);
+    const labels = (word: string, context: string) =>
+      lookupWord(db, languageOf("ja_en"), word, context, 1).entries.map(
+        ({ lemma, labels }) => [lemma, labels?.includes("can") === true],
+      );
+    // UniDic: 帰れる is 返る. One piece, so the plain entries answer.
+    assert.deepStrictEqual(labels("帰れる", "早く帰れるわ。"), [
+      ["帰る", true],
+    ]);
+    assert.deepStrictEqual(
+      new Map(labels("使える", "まだ使える。") as Array<[string, boolean]>),
+      new Map([
+        ["使う", true],
+        ["使える", false],
+      ]),
+    );
+  });
+
+  it("shows a suffix's own line, not the particle's (高さ), and no noun for た + じゃ", () => {
+    const db = dictionary([
+      ["高い", "ADJ", [], ["high"]],
+      ["さ", "PART", [], ["you know"], "grammar"],
+      ["さ", "X", [], ["-ness"], "grammar"],
+      ["食べる", "VERB", [], ["to eat"]],
+      ["た", "AUX", [], ["past"], "grammar"],
+      ["じゃない", "AUX", [], ["isn't it?"], "grammar"],
+      ["ただ", "NOUN", ["たじゃ"], ["just"], "grammar"],
+    ]);
+    const lemmas = (word: string, context: string) =>
+      lookupWord(db, languageOf("ja_en"), word, context, 1).entries.map(
+        ({ lemma, pos }) => `${lemma} ${pos}`,
+      );
+    assert.deepStrictEqual(lemmas("さ", "高さがある。"), ["高い ADJ", "さ X"]);
+    assert.deepStrictEqual(lemmas("さ", "昨日さ、見たよ。")[0], "さ PART");
+    assert.notInclude(lemmas("た", "もう食べたじゃないの。"), "ただ NOUN");
+  });
+
   it("joins に to a な-adjective as its adverb, and leaves いい after it a word of its own", () => {
     const db = dictionary([
       ["普通", "ADJ", ["普通に"], ["ordinary"]],
@@ -264,9 +327,9 @@ describe("words found by the analyzer, in a script without spaces", () => {
     );
     // After an auxiliary, ない still joins: やり|たく|ない.
     assert.deepStrictEqual(look("ない", "やりたくない。"), [
+      "ない AUX",
       "やる VERB",
       "たい AUX",
-      "ない AUX",
     ]);
   });
 

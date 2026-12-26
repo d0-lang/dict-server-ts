@@ -215,7 +215,7 @@ export const tokenInfos = (db: DictionaryDb) => {
 export const grammarIds = (
   db: DictionaryDb,
   form: string,
-  keep: (id: number) => boolean = () => true,
+  keep: (id: number, source: number) => boolean = () => true,
 ): ReadonlyArray<number> => {
   const rows = db.$client
     .query<{ id: number; source: number }, [string]>(
@@ -223,7 +223,7 @@ export const grammarIds = (
        WHERE f.form = ?1 AND e.source_pos = '${GRAMMAR_SOURCE_POS}' ORDER BY e.id`,
     )
     .all(form)
-    .filter((row) => keep(row.id));
+    .filter((row) => keep(row.id, row.source));
   const own = rows.filter((row) => row.source === FormSource.Lemma);
   return (own.length > 0 ? own : rows).map((row) => row.id);
 };
