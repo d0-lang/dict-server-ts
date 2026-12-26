@@ -119,7 +119,7 @@
 を	PART	marks what the action is done to: eat bread (パンを食べる) | the place you go through or leave: walk through the park (公園を歩く), leave home (家を出る)
 に	PART	to, in, at, on: where something goes or is, or when: go to Tokyo (東京に行く), be at home (家にいる), at seven (七時に) | to someone: give it to a friend (友達にあげる) | by someone, or from someone: be scolded by the teacher (先生に叱られる) | to do something, after a verb of going: go to see (見に行く) | what something becomes: become a doctor (医者になる) | at, because of: what causes a feeling: be startled by the noise (音に驚く)
 へ	PART	to, towards: go to Japan (日本へ行く) | to someone: a letter to my mother (母への手紙)
-より	PART	than: bigger than a dog (犬より大きい) | from, at the end of a letter: from Tom (トムより)
+より	PART	than: bigger than a dog (犬より大きい) | from, formally: from three o'clock (三時より), from Tom, at the end of a letter (トムより)
 で	PART	in, at: where something is done: eat at home (家で食べる) | with, by: what you use: go by bus (バスで行く) | because of: missed work because of a cold (風邪で休む) | makes a total or a limit: the two of us (二人で), in an hour (一時間で)
 で	AUX	is ... and: です or だ in the middle of a sentence: he's a doctor and she's a teacher (彼は医者で彼女は先生だ), quiet and nice (静かでいい) → だ
 な	AUX	joins a な-adjective to its noun: a quiet room (静かな部屋) | is, before の, ので and のに: because it's quiet (静かなので)
@@ -130,7 +130,7 @@
 から	SCONJ	because, so: it's cold, so I'm not going (寒いから行かない)
 から	PART	from, since: from Tokyo (東京から) | after て, once it's done: sleep after eating (食べてから寝る)
 よ	PART	tells the listener something they may not know, or urges them: it's good, you know (おいしいよ)
-ね	PART	asks the listener to agree: isn't it?, right?: it's hot, isn't it? (暑いね)
+ね	PART	asks the listener to agree: isn't it?, right?: it's hot, isn't it? (暑いね) | in the middle or after a reason, keeps the listener with you: you know: I, you know, ... (私ね)
 よね	PART	checks what you think you both know: right?: it's tomorrow, right? (明日だよね)
 さ	PART	you know: a casual filler, or a light push at the end: so yesterday, you know (昨日さ)
 ぞ	PART	I'm telling you!: strong and rough, mostly men: let's go! (行くぞ)
@@ -161,7 +161,7 @@
 のに	PART	even though: she doesn't buy it even though it's cheap (安いのに買わない) | for doing something: it takes time to make (作るのに時間がかかる) | at the end, a regret: if only: if only you had come (来ればよかったのに)
 ので	PART	because, so: it's raining, so I'm not going (雨なので行かない)
 とは	PART	what something is, or what it means: what is love? (愛とは何か) | と with は: I don't think so (そうとは思わない) → と
-には	PART	に with は: in, at, to, for: in Tokyo there is ... (東京には), for me it's too hard (私には難しい) → に
+には	PART	に with は: in, at, to, for: in Tokyo there is ... (東京には), for me it's too hard (私には難しい) → に | after a verb, in order to: to win, you must practise (勝つには練習が必要だ)
 じゃ	PART	(casual form of では) in, at, with: this isn't enough (これじゃ足りない) | (casual form of では) before ない, is not: isn't a cat (猫じゃない) → では
 じゃ	CCONJ	(casual form of では) well then, at the start: well then, see you (じゃ、また) → では
 では	PART	で with は: in, at, with: in Japan, people ... (日本では), this one isn't enough (これでは足りない) | in ではない: is not → ではない
@@ -316,7 +316,7 @@
 ちゃだめ/じゃだめ/ちゃダメ/じゃダメ/てはだめ/ではだめ/てはダメ/ではダメ	AUX	(casual form of てはいけない) must not, don't: you mustn't look (見ちゃだめ) → てはいけない
 わけにはいかない	AUX	can't, because it wouldn't be right, though nothing stops you: I can't very well take the day off (休むわけにはいかない)
 わけだ/わけです	AUX	a conclusion that makes sense of things: so that's why, no wonder: so that's why he was late (だから遅れたわけだ) | explains how things stand: this is how it is (こういうわけです)
-ものだ/ものです	AUX	that's how it is, as a rule: children cry (子供は泣くものだ) | is something that: it's something that helps (助けになるものだ)
+ものだ/ものです/もんだ/もんです	AUX	that's how it is, as a rule: children cry (子供は泣くものだ) | is something that: it's something that helps (助けになるものだ)
 ようなものだ/ようなものです	AUX	is like, is much the same as: it's like a dream (夢のようなものだ)
 わけではない/わけじゃない	AUX	it's not that, not necessarily: it's not that I dislike it (嫌いなわけではない)
 わけがない/わけない	AUX	there's no way, it can't be: no way (そんなわけがない)
@@ -372,3 +372,7 @@
 もん	NOUN	(casual form of もの) thing: strange things (変なもん)
 こと/こたぁ	NOUN	thing, matter: something important (大事なこと) | doing it, the fact that: makes a noun of what comes before: I like singing (歌うことが好き) | an order or a rule, at the end: be quiet (静かにすること)
 ねば	AUX	if not: must, with ならない left out: I must go (行かねば)
+における	ADP	in, at, in formal writing: education in Japan (日本における教育)
+にかけて	ADP	through, up to: from winter through spring (冬から春にかけて)
+とともに/と共に	ADP	together with: live with one's family (家族とともに暮らす) | as one thing goes, so does the other: with age (年とともに)
+でございます	AUX	is: です at its most polite, in shops and announcements: this is the second floor (二階でございます) → です

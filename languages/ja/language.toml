@@ -54,11 +54,11 @@ labels = ["VerbClass", "Subcat", "AdjClass"]
 # Phrases that nearly always only mean their words: 話す時に "when talking",
 # not "by the way"; 箱の上に "on the box", not "in addition"; 同じものを "the
 # same thing", not "although"; 今日は "today", not the greeting (こんにちは).
-literalPhrases = ["もの", "がな", "事による", "事とする", "位する", "今日は", "時に", "上に", "ものを", "ものか", "本の", "この花", "ただの", "足が早い", "いいこと", "誰が", "誰の", "その結果", "これ以上", "にして"]
+literalPhrases = ["もの", "がな", "事による", "事とする", "位する", "今日は", "時に", "上に", "ものを", "ものか", "本の", "この花", "ただの", "足が早い", "いいこと", "誰が", "誰の", "その結果", "これ以上", "にして", "だけに"]
 # Phrases that say so only where a clause starts: なんだ "what!" (そうなんだ
 # "I see"), ところで "by the way" (今のところで), いいか "listen!" (行っても
 # いいかな).
-startPhrases = ["だから", "なんだ", "何だ", "ところで", "いいか", "いいから", "といって", "でも", "では", "ときには", "時には"]
+startPhrases = ["だから", "なんだ", "何だ", "ところで", "いいか", "いいから", "といって", "でも", "では", "ときには", "時には", "そうですね"]
 
 [context.analyzer]
 # Japanese writes no spaces, and Intl.Segmenter (Chromium's and Bun's ICU)
