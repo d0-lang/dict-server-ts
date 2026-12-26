@@ -37,6 +37,16 @@ export const fitsParticle = (upos: ReadonlySet<string>, pos: string): boolean =>
   PARTICLE_UPOS.has(pos);
 
 /**
+ * Whether a grammar line of part of speech `pos`, found by how the morpheme
+ * is written, may stand for a verb: only a line for a verb or an auxiliary
+ * (`し` of `べんきょうした` is する, not the particle of `安いし`; `さ` of
+ * `される` not the "-ness" of `高さ`).
+ */
+export const fitsVerb = (upos: ReadonlySet<string>, pos: string): boolean =>
+  !(upos.size === 1 && upos.has("VERB")) ||
+  !(pos === "X" || PARTICLE_UPOS.has(pos));
+
+/**
  * Parts of speech a verb's form becomes a word of its own as (`하지만`
  * "but", `다른` "other", `어떻게` "how"): no noun spelled alike (`하지`
  * "summer solstice"), nor a letter or a suffix (`가` "first syllable").
@@ -90,7 +100,9 @@ export const SET_PHRASE_SOURCE_POS = new Set(["phrase"]);
  * Where an entry of `pos` ranks among a word's entries by the analyzer's
  * reading (`ranksByPos`): by its place among the UD tags the language maps
  * the reading to (a counter's `X` before `NOUN`: `년` "year" before `년`
- * "bitch"), after them when it is none; 0 for all without `ranksByPos`.
+ * "bitch"), after them when it is none; 0 for all without `ranksByPos`. Tags
+ * of one `ranksAlike` group share the first one's place: a noun that may be
+ * an adverb (`時々`) keeps the order the dictionary gives its entries.
  */
 export const posRank = (
   c: Click,
@@ -98,7 +110,10 @@ export const posRank = (
   pos: string,
 ): number => {
   if (!c.settings.ranksByPos) return 0;
-  const at = [...upos].indexOf(pos);
+  const alike = c.settings.ranksAlike.find((group) => group.includes(pos));
+  const at = [...upos].findIndex(
+    (tag) => tag === pos || (upos.has(pos) && alike?.includes(tag) === true),
+  );
   return at < 0 ? upos.size : at;
 };
 

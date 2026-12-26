@@ -37,8 +37,20 @@ export type Morpheme = {
   readonly reading?: string;
   /** Labels for a form read inside it (`formLabels`: `ば form` for `行きゃ`). */
   readonly labels?: ReadonlyArray<string>;
+  /** What it says when it is a verb made from another (`derivedLabels`). */
+  readonly derived?: Derived;
   /** Its stem and its ending apart (`Piece.cut`), which take its place once it is reread. */
   readonly cut?: readonly [Morpheme, Morpheme];
+};
+
+/**
+ * A verb the analyzer files under the one it is made from: `帰れる` (`own`)
+ * is `帰る` (`from`), spelled as the text does, and its ending says `label`.
+ */
+export type Derived = {
+  readonly label: string;
+  readonly own: string;
+  readonly from: string;
 };
 
 export type Analyzer = (text: string) => ReadonlyArray<Morpheme>;
@@ -72,6 +84,7 @@ export type Piece = {
   }>;
   readonly reading?: string;
   readonly labels?: ReadonlyArray<string>;
+  readonly derived?: Derived;
   /**
    * The same run as two pieces, when an ending that starts in the stem's last
    * syllable goes on after it: `만날|까요` (`만나` + `ᆯ까요`), `좋아해|요`.

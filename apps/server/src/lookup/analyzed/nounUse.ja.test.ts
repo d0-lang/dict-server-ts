@@ -11,6 +11,8 @@ const db = dictionary([
   ["満足する", "VERB", ["満足した", "満足し"], ["to be satisfied"]],
   ["仕事", "NOUN", [], ["work"]],
   ["伴う", "VERB", [], ["to accompany"]],
+  ["馬鹿", "NOUN", [], ["idiot"]],
+  ["馬鹿", "ADJ", [], ["stupid"]],
   ["も", "PART", [], ["also"]],
   ["する", "VERB", ["し"], ["to do"]],
   ["だ", "AUX", [], ["is"], "grammar"],
@@ -59,5 +61,16 @@ describe("a noun also an adjective, by its use", () => {
       "満足 ADJ",
     ]);
     assert.deepStrictEqual(segments?.[0], "満足: 満足 NOUN, 満足 ADJ");
+  });
+
+  it("shows the adjective first before the copula (馬鹿な)", () => {
+    assert.deepStrictEqual(look("馬鹿", "馬鹿なことを言うな。").entries, [
+      "馬鹿 ADJ",
+      "馬鹿 NOUN",
+    ]);
+    assert.deepStrictEqual(look("馬鹿", "馬鹿が来た。").entries, [
+      "馬鹿 NOUN",
+      "馬鹿 ADJ",
+    ]);
   });
 });

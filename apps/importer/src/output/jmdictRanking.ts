@@ -9,14 +9,27 @@ import { countOf, type Priority } from "../source/jmdictPriority.ts";
  * as its `reading`, JMdict tags gets that `frequency`, over one form (the
  * count is of the word, not spread over its forms). Lookups then rank words
  * read alike by it. Returns how many entries got one.
+ *
+ * A kana entry whose every sense names its kanji (`生く: to be alive`, on
+ * `いく`) is those words, and gets their count: the count of `いく` is 行く's.
  */
 export const addPriorityFrequencies = (
   sqlite: Database,
   priorities: ReadonlyMap<string, ReadonlyArray<Priority>>,
 ): number => {
   const rows = sqlite
-    .query<{ id: number; lemma: string; reading: string | null }, []>(
+    .query<
+      {
+        id: number;
+        lemma: string;
+        reading: string | null;
+        glosses: string | null;
+      },
+      []
+    >(
       `SELECT e.id, e.lemma,
+         (SELECT group_concat(json_extract(s.glosses, '$[0]'), char(10))
+          FROM senses s WHERE s.entry_id = e.id) AS glosses,
          (SELECT p.value FROM pronunciations p
           WHERE p.entry_id = e.id AND p.kind = 'reading'
           ORDER BY p.idx LIMIT 1) AS reading
@@ -29,13 +42,37 @@ export const addPriorityFrequencies = (
   let added = 0;
   sqlite.transaction(() => {
     for (const row of rows) {
-      const count = countOf(priorities, row.lemma, row.reading ?? undefined);
+      const spelled = hasKanji(row.lemma)
+        ? undefined
+        : spellingsNamed(row.glosses ?? "");
+      const counts = (spelled ?? [row.lemma]).flatMap((spelling) => {
+        const count = countOf(
+          priorities,
+          spelling,
+          spelled === undefined ? (row.reading ?? undefined) : row.lemma,
+        );
+        return count === undefined ? [] : [count];
+      });
+      const count = counts.length === 0 ? undefined : Math.max(...counts);
       if (count === undefined) continue;
       set.run(count, row.id);
       added++;
     }
   })();
   return added;
+};
+
+/** The kanji spellings the senses name, one per line (`採る, 取る: to adopt`), or undefined when one names none. */
+const spellingsNamed = (senses: string): ReadonlyArray<string> | undefined => {
+  const named = senses.split("\n").map((sense) => {
+    const note = /^([^:]{1,40}): /u.exec(sense)?.[1]?.split(", ") ?? [];
+    return note.every(
+      (word) => hasKanji(word) && !/[\s\p{Script=Latin}]/u.test(word),
+    )
+      ? note
+      : [];
+  });
+  return named.every((words) => words.length > 0) ? named.flat() : undefined;
 };
 
 /**

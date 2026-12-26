@@ -12,6 +12,7 @@ import {
   INFLECTING,
   counterRank,
   fitsParticle,
+  fitsVerb,
   linesOfPos,
   notForms,
   posRank,
@@ -150,7 +151,11 @@ export const morphemeParts = (
     const bySpelling =
       morpheme.respelled === true
         ? []
-        : grammarIds(c.db, lookupKey(morpheme.surface), lineFits);
+        : grammarIds(
+            c.db,
+            lookupKey(morpheme.surface),
+            (id) => lineFits(id) && fitsVerb(upos, c.infoOf(id).pos),
+          );
     const byWord =
       bySpelling.length > 0
         ? bySpelling
@@ -165,7 +170,13 @@ export const morphemeParts = (
         : morpheme.bases.flatMap((base) =>
             grammarIds(c.db, `-${lookupKey(base)}`, lineFits),
           );
-    const grammar = linesOfPos(c, upos, joined.length > 0 ? joined : byWord);
+    const lines = linesOfPos(c, upos, joined.length > 0 ? joined : byWord);
+    // A suffix by its line as an ending (`X`), when it has one: `さ` of `高さ`
+    // is "-ness", not the particle.
+    const suffixLines = hasPos(morpheme.pos, c.settings.suffixes)
+      ? lines.filter((id) => c.infoOf(id).pos === "X")
+      : [];
+    const grammar = suffixLines.length > 0 ? suffixLines : lines;
     const isHead = i === head;
     // One morpheme fused of a stem and its endings (`한`: `하다` + `-ㄴ`).
     const stemFused =
@@ -242,11 +253,26 @@ export const morphemeParts = (
     // particle `-는`, before the ending).
     const fits = (row: FormRow) => posRank(c, upos, row.pos);
     const counts = counterRank(c, morpheme);
+    // Without spaces, of those the ones read as the analyzer reads the part
+    // (`何` of `何階` なん, not the prefix ど).
+    const reading =
+      c.settings.spacedWords || morpheme.reading === undefined
+        ? undefined
+        : hiragana(morpheme.reading);
+    const misread = (row: FormRow) => {
+      const { readings } = c.infoOf(row.id);
+      return reading === undefined ||
+        readings.length === 0 ||
+        readings.includes(reading)
+        ? 0
+        : 1;
+    };
     const ranked = [...notForms(c, upos, own)].sort(
       (a, b) =>
         (head >= 0 && i < head ? rank(a) - rank(b) : 0) ||
         counts(a.id) - counts(b.id) ||
-        fits(a) - fits(b),
+        fits(a) - fits(b) ||
+        misread(a) - misread(b),
     );
     // The stem carries the word's meaning, so its entries rank first, even
     // with a prefix written before it (`お|送り`, `お|名前`): the client
@@ -286,11 +312,11 @@ export const morphemeParts = (
             .slice(1)
             .flatMap((base) => grammarIds(c.db, copula + base.slice(1)))
         : [];
-    const lines = fusedParts.filter((b) => b.line).flatMap((b) => b.ids);
+    const fusedLines = fusedParts.filter((b) => b.line).flatMap((b) => b.ids);
     const fusedIds = [
       ...new Set([
         ...whole,
-        ...lines,
+        ...fusedLines,
         ...fusedParts.filter((b) => !b.line).flatMap((b) => b.ids),
       ]),
     ];

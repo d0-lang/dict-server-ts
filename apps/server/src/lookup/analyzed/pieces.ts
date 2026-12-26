@@ -208,6 +208,7 @@ export const withVerbParts = (
           ...(secondRead !== undefined ? { reading: secondRead } : {}),
           // The form is the last verb's (`住み|着きゃ`: 着く [ば form]).
           ...(m.labels !== undefined ? { labels: m.labels } : {}),
+          ...(m.derived !== undefined ? { derived: m.derived } : {}),
         },
       ];
     }

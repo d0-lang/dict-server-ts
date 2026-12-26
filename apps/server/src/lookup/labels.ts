@@ -70,11 +70,14 @@ export const pairLabels = (
         ).labels,
     ),
   );
-  // Labels the lookup adds to a form (`て form`, `ば form`).
+  // Labels the lookup adds to a form (`て form`, `ば form`, `can`).
   for (const ending of language.context.analyzer?.formEndings ?? []) {
     shown.add(ending.label);
   }
   for (const rule of language.context.analyzer?.formLabels ?? []) {
+    shown.add(rule.label);
+  }
+  for (const rule of language.context.analyzer?.derivedLabels ?? []) {
     shown.add(rule.label);
   }
   // To a plain verb whose reflexive's form opens with `se` (`se vende`).

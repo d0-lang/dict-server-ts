@@ -556,13 +556,26 @@ const convert = (entry: JmdictEntry): SupplementEntry | undefined => {
       readonly alsoPos: Array<ReadonlyArray<string>>;
     };
     // By reading too: a sense limited to one reading is an entry of it.
+    // One for every reading is each entry's (明日 "tomorrow", read あした
+    // and あす, which is also "near future").
     const groups = new Map<string, Group>();
-    for (const i of signature.split("|")[0]!.split(",").map(Number)) {
-      const { sense, sourcePos, alsoPos, gloss } = kept[i]!;
-      const reading =
+    const members = signature.split("|")[0]!.split(",").map(Number);
+    const limitedTo = members.flatMap((i) => {
+      const { stagr } = kept[i]!.sense;
+      return stagr.length === 0 ? [] : [readingOf(own, stagr)];
+    });
+    const placed = members.flatMap((i) => {
+      const { sense } = kept[i]!;
+      const readings =
         head === undefined
-          ? undefined
-          : (readingOf(own, sense.stagr) ?? readingOf(own));
+          ? [undefined]
+          : sense.stagr.length > 0
+            ? [readingOf(own, sense.stagr) ?? readingOf(own)]
+            : [readingOf(own), ...limitedTo];
+      return [...new Set(readings)].map((reading) => ({ i, reading }));
+    });
+    for (const { i, reading } of placed) {
+      const { sense, sourcePos, alsoPos, gloss } = kept[i]!;
       const key = `${reading ?? ""}\u0000${sourcePos}`;
       const group = groups.get(key) ?? {
         reading,
