@@ -176,13 +176,13 @@ describe("noteLast", () => {
         ["га́рний", "beautiful"],
       ]).get(word);
     const smarter = "comparative degree of розу́мний (rozúmnyj): reasonable";
-    expect(noteLast([smarter], { opensOn })).toEqual([
+    expect(noteLast([smarter], opensOn)).toEqual([
       "cleverer, smarter",
       smarter,
     ]);
     // The note says itself what the word means.
     const best = "superlative degree of га́рний (hárnyj): best";
-    expect(noteLast([best], { opensOn })[0]).toBe("best");
+    expect(noteLast([best], opensOn)[0]).toBe("best");
   });
 
   it("says what a word is made from after what it means", () => {

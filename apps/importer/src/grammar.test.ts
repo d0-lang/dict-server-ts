@@ -44,23 +44,6 @@ describe("parseGrammarFile", () => {
     );
   });
 
-  it("reads the word a line's forms are spelled like", () => {
-    const read = (line: string) => parseGrammarFile(line, "t.tsv")[0]?.like;
-    assert.deepStrictEqual(
-      read("пропа́сти\tVERB\tto disappear\tlike па́сти (пав)\tperf"),
-      { lemma: "па́сти", form: "пав", aspect: "Perf" },
-    );
-    assert.deepStrictEqual(read("фла́шка\tNOUN\tUSB stick\tlike пля́шка"), {
-      lemma: "пля́шка",
-    });
-    const fails = (line: string, message: RegExp) =>
-      assert.throws(() => parseGrammarFile(line, "t.tsv"), message);
-    fails("сейф\tNOUN\tsafe\tlike стіл", /doesn't end like/u);
-    fails("пропа́сти\tVERB\tto x\tlike па́сти\tpf", /unknown aspect/u);
-    fails("мені\tPRON\tme\tlike тобі ні", /like no other/u);
-    fails("пропа́сти\tVERB+\tto x\tlike па́сти", /its entry's forms/u);
-  });
-
   it("reads other spellings after a slash", () => {
     assert.deepStrictEqual(
       parseGrammarFile("ようとする/うとする\tAUX\ttry to\n", "t.tsv"),

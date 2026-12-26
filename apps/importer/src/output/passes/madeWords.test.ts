@@ -38,13 +38,10 @@ describe("madeMeaning", () => {
     );
   });
 
-  it("says what a reflexive does by its aspect", () => {
-    const reflexive = (perfective: boolean) =>
-      madeMeaning("reflexive of паркува́ти", "to park", perfective);
-    assert.strictEqual(reflexive(false), "to be parked");
-    assert.strictEqual(reflexive(true), undefined);
+  it("leaves a reflexive to say what it is made of", () => {
+    // "to be scolded" would be a guess: `ла́ятися` is "to swear".
     assert.strictEqual(
-      madeMeaning("reflexive form of горі́ти", "to burn"),
+      madeMeaning("reflexive of ла́яти", "to scold"),
       undefined,
     );
   });

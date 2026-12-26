@@ -320,6 +320,7 @@ examples = [
 [[card]]
 id = "sorry"
 slot = "dat"
+onlySomeone = true
 words = ["шкода", "жаль"]
 slotAfter = true
 glosses = ["I'm sorry, I feel sorry for", "you're sorry, you feel sorry for", "he's sorry, he feels sorry for", "she's sorry, she feels sorry for", "we're sorry, we feel sorry for", "you're sorry, you feel sorry for", "they're sorry, they feel sorry for"]

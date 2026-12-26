@@ -92,11 +92,7 @@ const LINES = [
 );
 
 const GRAMMAR = parseGrammarFile(
-  [
-    "спа́дати\tVERB\tto drop\tlike па́дати\tperf",
-    "пропа́сти\tVERB\tto disappear\tlike па́сти (пав)\tperf",
-    "лаятися\tVERB+\tto swear, to curse",
-  ].join("\n"),
+  ["лаятися\tVERB+\tto swear, to curse"].join("\n"),
   "t.tsv",
 );
 
@@ -140,28 +136,6 @@ const read = (db: Database, form: string) =>
     }));
 
 describe("Ukrainian words Wiktionary has no page for", () => {
-  it.effect("gives a line the forms of the word it is like", () =>
-    Effect.gen(function* () {
-      const db = yield* imported;
-      assert.deepStrictEqual(read(db, "спадав"), [
-        { lemma: "спа́дати", grammar: "=past", gloss: "to drop" },
-      ]);
-      // The present of a perfective speaks of the future, and an
-      // imperfective's own future is no form of it.
-      assert.deepStrictEqual(read(db, "спадає"), [
-        {
-          lemma: "спа́дати",
-          grammar: "=3rd person, =future",
-          gloss: "to drop",
-        },
-      ]);
-      assert.deepStrictEqual(read(db, "спадатиме"), []);
-      // The bracketed form says which of the two verbs.
-      assert.strictEqual(read(db, "пропав")[0]?.gloss, "to disappear");
-      assert.deepStrictEqual(read(db, "пропас"), []);
-    }),
-  );
-
   it.effect("adds a + line to a verb with -ся made by rule", () =>
     Effect.gen(function* () {
       const db = yield* imported;
@@ -178,8 +152,7 @@ describe("Ukrainian words Wiktionary has no page for", () => {
   it.effect("says what a verb with -ся made by rule means", () =>
     Effect.gen(function* () {
       const db = yield* imported;
-      assert.strictEqual(read(db, "миється")[0]?.gloss, "to be washed");
-      // Nothing is done to anyone: "to be fallen" says nothing.
+      assert.strictEqual(read(db, "миється")[0]?.gloss, "to wash");
       assert.strictEqual(read(db, "падається")[0]?.gloss, "to fall");
       assert.strictEqual(read(db, "гучно")[0]?.gloss, "loudly, noisily");
       assert.strictEqual(read(db, "гучніший")[0]?.gloss, "louder, noisier");

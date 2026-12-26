@@ -50,9 +50,6 @@ export type WriterCounts = {
   firstSensesUnmatched: number;
   /** reflexive verbs spelled from a verb's table (`reflexiveSuffix`) */
   suffixReflexives: number;
-  /** Grammar lines `like` another word: those given its forms, and those whose model has none. */
-  likeWords: number;
-  likeWordsUnmatched: number;
   /** words spelled from another by a rule (`derivedWords`) */
   derivedWords: number;
   /** abbreviations also reachable without their period */
@@ -223,8 +220,6 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     grammarReplaced: 0,
     firstSensesUnmatched: 0,
     suffixReflexives: 0,
-    likeWords: 0,
-    likeWordsUnmatched: 0,
     derivedWords: 0,
     abbreviations: 0,
     letterVariants: 0,

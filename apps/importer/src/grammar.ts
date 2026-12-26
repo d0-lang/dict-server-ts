@@ -55,23 +55,7 @@ import { type SenseExample, UD_POS, type UdPos } from "@dict/core/schema";
  * words' forms.
  *
  *     мои	DET	my: my friends (мои друзья)	=plural
- *
- * A word Wiktionary has no page for, `like` one it has of the same part of
- * speech: the line gets that word's forms and their labels, with its own
- * beginning in place of what the two don't share (`пропав` from `пав`,
- * `розсмішу` from `грішу`). A form in brackets says which of two words spelled
- * alike, and the fifth column a verb's own aspect, `perf` or `imp`.
- *
- *     пропа́сти	VERB	to disappear	like па́сти (пав)	perf
  */
-
-/** The word a line's forms are spelled like (`like па́сти (пав)`). */
-export type LikeWord = {
-  readonly lemma: string;
-  /** A form that word has, to tell it from another spelled alike. */
-  readonly form?: string;
-  readonly aspect?: "Perf" | "Imp";
-};
 
 export type GrammarEntry = {
   readonly lemma: string;
@@ -87,51 +71,6 @@ export type GrammarEntry = {
   readonly examples?: ReadonlyArray<ReadonlyArray<SenseExample>>;
   /** What the word is in the grammar (the fourth and fifth columns). */
   readonly readings?: ReadonlyArray<Reading>;
-  readonly like?: LikeWord;
-};
-
-/** Fewest letters a word and the one it is `like` end in: `-ка`. */
-const MIN_SHARED = 2;
-
-/** The letters two words end in alike. */
-export const sharedEnding = (a: string, b: string): string => {
-  let shared = 0;
-  while (
-    shared < Math.min(a.length, b.length) &&
-    a.at(-1 - shared) === b.at(-1 - shared)
-  ) {
-    shared++;
-  }
-  return shared === 0 ? "" : a.slice(-shared);
-};
-
-const LIKE = /^like ([^()]+?)(?: \(([^()]+)\))?$/u;
-const ASPECTS = { perf: "Perf", imp: "Imp" } as const;
-
-/** The fourth and fifth columns of a word inflected `like` another. */
-const parseLike = (
-  word: string,
-  grammar: string,
-  tags: string,
-  where: string,
-): LikeWord | undefined => {
-  const like = LIKE.exec(grammar.trim());
-  if (like === null) return undefined;
-  const [, lemma = "", form] = like;
-  if (sharedEnding(lookupKey(word), lookupKey(lemma)).length < MIN_SHARED) {
-    throw new Error(`${where}: ${word} doesn't end like ${lemma}`);
-  }
-  const aspect = tags.trim();
-  if (aspect !== "" && !(aspect in ASPECTS)) {
-    throw new Error(`${where}: unknown aspect ${aspect}`);
-  }
-  return {
-    lemma: cleanWord(lemma),
-    ...(form === undefined ? {} : { form: cleanWord(form) }),
-    ...(aspect === ""
-      ? {}
-      : { aspect: ASPECTS[aspect as keyof typeof ASPECTS] }),
-  };
 };
 
 /** The fourth and fifth columns as readings: `я: dat, prep`, `+gen`, `=plural`. */
@@ -205,23 +144,14 @@ export const parseGrammarFile = (
     if (grammar.trim() === "" && tags.trim() !== "") {
       throw new Error(`${where}: tags without grammar`);
     }
-    const like = parseLike(word, grammar, tags, where);
     const readings =
-      grammar.trim() === "" || like !== undefined
-        ? []
-        : parseReadingColumns(grammar, tags, where);
+      grammar.trim() === "" ? [] : parseReadingColumns(grammar, tags, where);
     const [lemma = "", ...forms] = word.split("/").map(cleanWord);
     if (lemma === "" || forms.includes("")) {
       throw new Error(`${where}: empty word`);
     }
     const adds = posColumn.endsWith("+");
     const pos = adds ? posColumn.slice(0, -1) : posColumn;
-    if (like !== undefined && GRAMMAR_POS.has(pos as UdPos)) {
-      throw new Error(`${where}: a grammar word is like no other`);
-    }
-    if (adds && like !== undefined) {
-      throw new Error(`${where}: a + line has its entry's forms`);
-    }
     if (adds && readings.length > 0) {
       throw new Error(`${where}: a + line takes no grammar`);
     }
@@ -265,7 +195,6 @@ export const parseGrammarFile = (
         ...(forms.length > 0 ? { forms } : {}),
         ...(see.some((words) => words.length > 0) ? { see } : {}),
         ...(readings.length > 0 ? { readings } : {}),
-        ...(like === undefined ? {} : { like }),
       },
     ];
   });

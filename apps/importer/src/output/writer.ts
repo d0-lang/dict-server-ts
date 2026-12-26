@@ -34,7 +34,6 @@ import {
   resolveFormOf,
   resolveRedirectedLinks,
 } from "./passes/links.ts";
-import { inflectLike } from "./passes/likeWords.ts";
 import { separateSingleItems } from "./passes/singleItems.ts";
 import { putFirstSenses } from "./passes/firstSenses.ts";
 import { replaceNumerals } from "./passes/numerals.ts";
@@ -158,11 +157,7 @@ export const makeWriter = (
            OR grammar IS NOT excluded.grammar))`,
   );
 
-  const { adding: addingLines, likeWords } = writeFileEntries(
-    store,
-    files,
-    otherScript,
-  );
+  const addingLines = writeFileEntries(store, files, otherScript);
 
   const later: Later = {
     historicalEntries: [],
@@ -359,8 +354,6 @@ export const makeWriter = (
       addUnspacedAbbreviations(ctx);
       addAbbreviations(ctx);
       store.writeFormGrammar();
-      // After it: a word like another takes its labels too.
-      inflectLike(ctx, likeWords);
       // Before the variants, which are made of the forms.
       if (rules.singleItems !== undefined) {
         separateSingleItems(ctx, rules.singleItems);

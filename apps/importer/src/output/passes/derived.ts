@@ -566,13 +566,7 @@ const NOTE_QUOTING =
  */
 export const noteLast = (
   glosses: ReadonlyArray<string>,
-  {
-    perfective = false,
-    opensOn = () => undefined,
-  }: {
-    readonly perfective?: boolean;
-    readonly opensOn?: (word: string) => string | undefined;
-  } = {},
+  opensOn: (word: string) => string | undefined = () => undefined,
 ): ReadonlyArray<string> => {
   const [note, ...meanings] = glosses;
   if (note === undefined || !isDerivationNote(note)) return glosses;
@@ -589,7 +583,7 @@ export const noteLast = (
   const word = DEGREE_OR_ADVERB_OF.exec(only)?.[1];
   const first = word === undefined ? undefined : opensOn(word);
   // Nothing is made of a meaning the note says itself ("best").
-  const quotedMade = madeMeaning(only, meaning, perfective);
+  const quotedMade = madeMeaning(only, meaning);
   const made =
     (quotedMade === undefined || first === undefined
       ? undefined
@@ -603,13 +597,8 @@ export const putNotesLast = ({ sqlite }: WriterContext) => {
     "UPDATE senses SET glosses = ? WHERE entry_id = ? AND idx = ?",
   );
   const rows = sqlite
-    .query<
-      { id: number; idx: number; glosses: string; features: string | null },
-      []
-    >(
-      `SELECT s.entry_id AS id, s.idx, s.glosses, e.features
-       FROM senses s JOIN entries e ON e.id = s.entry_id
-       WHERE s.glosses LIKE '% of %'`,
+    .query<{ id: number; idx: number; glosses: string }, []>(
+      "SELECT entry_id AS id, idx, glosses FROM senses WHERE glosses LIKE '% of %'",
     )
     .all();
   // What each adjective and adverb opens on, by its spelling with the marks.
@@ -625,11 +614,9 @@ export const putNotesLast = ({ sqlite }: WriterContext) => {
   );
   const opensOn = (word: string) => first.get(word);
   sqlite.transaction(() => {
-    for (const { id, idx, glosses, features } of rows) {
+    for (const { id, idx, glosses } of rows) {
       const before = JSON.parse(glosses) as ReadonlyArray<string>;
-      const aspect = parseFeatures(features).Aspect ?? [];
-      const perfective = aspect.length === 1 && aspect[0] === "Perf";
-      const after = noteLast(before, { perfective, opensOn });
+      const after = noteLast(before, opensOn);
       if (after !== before) update.run(JSON.stringify(after), id, idx);
     }
   })();

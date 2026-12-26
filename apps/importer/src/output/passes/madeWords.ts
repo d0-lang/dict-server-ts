@@ -435,15 +435,12 @@ const adverbs = (meanings: string): string | undefined =>
  * The meaning of a word whose gloss opens with `opening` ("passive of
  * використо́вувати"), from the `meanings` of the word it names; undefined
  * where the kind or the meanings give none, or they are its own already ("to
- * be used"). A `perfective` verb's reflexive is mostly the verb done to
- * oneself or by itself (`припаркуватися` "to park"), so it says the verb's
- * meanings; an imperfective one's, of things, is a passive (`згадується`
- * "is mentioned").
+ * be used"). None for a reflexive, which may be a passive, the verb done to
+ * oneself or a meaning of its own (`ла́ятися` "to swear", from "to scold").
  */
 export const madeMeaning = (
   opening: string,
   meanings: string,
-  perfective = false,
 ): string | undefined => {
   const kind = /^(.*?) of\s/iu.exec(opening)?.[1]?.toLowerCase();
   if (kind === undefined) return undefined;
@@ -459,12 +456,10 @@ export const madeMeaning = (
   }
   if (kind === "adverb") return adverbs(meanings);
   const words = kind.split(" ");
-  const reflexive = kind === "reflexive" && !perfective;
-  if (!words.includes("passive") && !reflexive) return undefined;
+  if (!words.includes("passive")) return undefined;
   const done = participles(meanings);
   if (done.length === 0) return undefined;
-  if (kind === "passive" || reflexive)
-    return done.map((one) => `to be ${one}`).join(", ");
+  if (kind === "passive") return done.map((one) => `to be ${one}`).join(", ");
   if (!words.includes("participle")) return undefined;
   // `зро́блено`: said of nobody, it is the sentence's verb.
   return words.includes("impersonal")
