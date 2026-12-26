@@ -53,7 +53,8 @@ Join rules, rereads and constructions are explained in `language.toml`.
 - **Words UniDic files elsewhere:** `信じる` under `信ずる` (`baseEndings`).
 - **Cuts UniDic gets wrong** (`cuts`): `おかけして` is かける, not 決して; `がな` is two particles, not 仮名.
 - **What comes first is told by grammar, not by word lists.** A noun or its な-adjective by the particle or copula after it (`危険を`, `暇だ`), and the use of a grammar line by its neighbours (`senseUse`: `あと三日`). Tried and dropped 2026-12-26: `辛い` つらい or からい and `下` もと by lists of words (20 of 30 unread `辛い` right, as many as UniDic alone), a noun or its adverb (`最近`, which needed a list of exceptions), `うち` after の ("among", but `わたしのうち` is home). Both meanings show, and the sentence tells.
-- **A line with several jobs** opens on the one its neighbours tell (`senseUse`): `な`, `ない`, `なんて`, `そう`, `うち`.
+- **A line with several jobs** opens on the one its neighbours tell (`senseUse`): `な`, `ない`, `なんて`, `そう`, `あと`.
+- **A particle or an auxiliary shows its grammar lines and nothing else** (`linesAlone`). Wiktionary's tables put `で` under the Kansai や and じゃ and under 出る, `に` under 似る, the `ん` of `見たんだ` under れ "the wind". One click in five loses such entries (33,400 entries on 6,000 sentences). So a particle's line must cover every use of it: `や`, `じゃ`, `へ`, `より`, `など`, `さえ` and `たがる` got theirs with this rule.
 
 ## Chromium and Firefox
 

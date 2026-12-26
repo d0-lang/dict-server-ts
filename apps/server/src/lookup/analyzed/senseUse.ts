@@ -39,7 +39,8 @@ export const withSenseUse = (c: Click, result: LookupResult): LookupResult => {
   return changed ? { ...result, entries } : result;
 };
 
-const isLine = (c: Click, entry: LookupEntry): boolean =>
+/** Whether `entry` is a line of the grammar file. */
+export const isLine = (c: Click, entry: LookupEntry): boolean =>
   c
     .rows(entry.lemma)
     .some(

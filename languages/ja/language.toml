@@ -145,6 +145,9 @@ nounUse = { pos = ["名詞"], before = [{ pos = ["助詞-格助詞"], surface = 
 # Before the copula it is the adjective: 馬鹿な "stupid", not "idiot", 暇だ
 # "free".
 adjectiveUse = { pos = ["名詞-普通名詞-形状詞可能", "名詞-普通名詞-サ変形状詞可能"], before = [{ pos = ["助動詞"], base = ["だ", "です"] }] }
+# A particle or an auxiliary shows its lines in grammar.tsv and nothing else:
+# Wiktionary's tables list で under the Kansai や and じゃ, and に under 似る.
+linesAlone = true
 # は and も take the place of が and を in a phrase the dictionary writes with
 # them: 手はある is 手がある "there is a way", 気もする is 気がする.
 phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spelled = ["が", "を"] }]

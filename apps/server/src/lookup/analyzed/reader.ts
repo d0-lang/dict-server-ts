@@ -11,6 +11,7 @@ import { constructionLookup } from "./constructions.ts";
 import { withFusedEndings } from "./fusedEndings.ts";
 import { numberLookup } from "./numbers.ts";
 import { withClauseStart } from "./firstEntry.ts";
+import { withLinesAlone } from "./linesAlone.ts";
 import { withNounUse } from "./nounUse.ts";
 import { INFLECTING, LEXICALIZED } from "./parts/pos.ts";
 import { withLines } from "./parts/whole.ts";
@@ -90,9 +91,12 @@ export const analyzedLookup = (
       const plain = result ?? ownEntries(db, language, word);
       const ended = withSenseUse(
         click,
-        withClauseStart(
+        withLinesAlone(
           click,
-          withNounUse(click, withFusedEndings(click, plain)),
+          withClauseStart(
+            click,
+            withNounUse(click, withFusedEndings(click, plain)),
+          ),
         ),
       );
       if (result === undefined && ended === plain) return undefined;

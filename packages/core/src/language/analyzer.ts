@@ -527,6 +527,13 @@ export const Analyzer = doc(
       ),
       [],
     ),
+    linesAlone: orDefault(
+      doc(
+        Schema.Boolean,
+        "Where the analyzer reads only particles and auxiliaries and the grammar file has a line for them, only the lines show: Japanese `で` has no entry for the verb `出る`, nor for the Kansai `や`, whose table lists `で`.",
+      ),
+      false,
+    ),
     nounUse: Schema.optionalKey(
       doc(
         Schema.Struct({

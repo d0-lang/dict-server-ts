@@ -35,6 +35,7 @@
 ん/ぬ	AUX	(casual form of ない; ぬ in old or set phrases) not: I don't know (知らん), I don't get it (わからん), without anyone knowing (誰も知らぬ間に) → ない | ねば: must, have to (literally "if not"): I must go (行かねば)
 ず	AUX	(written form of ない) not, without doing it: left without eating (食べずに出た), without a word (何も言わず) → ない | ずにはいられない: can't help doing it: couldn't help laughing (笑わずにはいられなかった)
 たい	AUX	want to, of yourself; for others Japanese uses たがる: I want to eat (食べたい)
+たがる	AUX	want to, of someone else, as they show it; for yourself Japanese uses たい: the child wants to play (子供が遊びたがる) → たい
 ちゃう	AUX	(casual form of てしまう) happened against your will, often with regret: I forgot (忘れちゃった) → てしまう | done completely, nothing left: ate it all up (食べちゃった)
 じゃう	AUX	ちゃう after verbs whose て form ends in で: read it all (読んじゃった) → ちゃう
 ちゃ	PART	(casual form of ては) doing it would be bad: you mustn't eat it (食べちゃだめ) → ては | なくちゃ: have to: I have to go (行かなくちゃ) → なくちゃ
@@ -104,6 +105,10 @@
 かな	PART	wondering aloud: I wonder if I can go (行けるかな) | with ない, a wish: I wish he'd come soon (早く来ないかな) | (literary) in haiku, marks wonder or admiration
 ぐらい	PART	about, around, with an amount: about three hours (三時間ぐらい) | so much that: so painful you could cry (泣くぐらい痛い) | at least, just: a small amount taken as the minimum: at least this much (これぐらい)
 くらい	PART	about, around, with an amount: about three hours (三時間くらい) | so much that: so painful you could cry (泣くくらい痛い) | at least, just: a small amount taken as the minimum: at least this much (これくらい)
+など	PART	and so on, such as: dogs, cats and so on (犬や猫など) | makes light of it: I wouldn't tell a lie (嘘など言わない)
+のみ	PART	(formal for だけ) only: women only (女性のみ) → だけ
+きり	PART	just, only: just the two of us (二人きり) | since then, and never again: he went out and hasn't been back (出かけたきり帰らない)
+やら	PART	I don't know: after a question word: I don't know what it is (何やら) | what with this and that: what with the crying and the laughing (泣くやら笑うやら)
 
 # Said plainly: Wiktionary gives these as "case particle", "genitive case
 # marker" or "distal demonstrative", which a learner can't use.
@@ -112,6 +117,8 @@
 が	PART	marks who or what does it, or is so: the cat is sleeping (猫が寝ている) | what you like, want, understand or can do: I like cats (猫が好き) | but: it's expensive, but good (高いがいい)
 を	PART	marks what the action is done to: eat bread (パンを食べる) | the place you go through or leave: walk through the park (公園を歩く), leave home (家を出る)
 に	PART	to, in, at, on: where something goes or is, or when: go to Tokyo (東京に行く), be at home (家にいる), at seven (七時に) | to someone: give it to a friend (友達にあげる) | by someone, or from someone: be scolded by the teacher (先生に叱られる) | to do something, after a verb of going: go to see (見に行く) | what something becomes: become a doctor (医者になる)
+へ	PART	to, towards: go to Japan (日本へ行く) | to someone: a letter to my mother (母への手紙)
+より	PART	than: bigger than a dog (犬より大きい) | from, at the end of a letter: from Tom (トムより)
 で	PART	in, at: where something is done: eat at home (家で食べる) | with, by: what you use: go by bus (バスで行く) | because of: missed work because of a cold (風邪で休む) | makes a total or a limit: the two of us (二人で), in an hour (一時間で)
 で	AUX	is ... and: です or だ in the middle of a sentence: he's a doctor and she's a teacher (彼は医者で彼女は先生だ), quiet and nice (静かでいい) → だ
 な	AUX	joins a な-adjective to its noun: a quiet room (静かな部屋) | is, before の, ので and のに: because it's quiet (静かなので)
@@ -134,9 +141,12 @@
 しか	PART	only, nothing but, always with a negative verb: I only have 100 yen (百円しかない)
 ほど	PART	as ... as, to the point that: not as cold as yesterday (昨日ほど寒くない) | the more ..., the more: the cheaper the better (安ければ安いほどいい) | about, with an amount: about an hour (一時間ほど)
 し	PART	and, what's more: lists reasons: it's cheap and it's good (安いしおいしい)
+や	PART	and, among others: names a few things of a kind, unlike と, which names them all: books, magazines and so on (本や雑誌) → と
 とか	PART	things like, or something: apples, bananas and so on (りんごとかバナナとか)
 ても	PART	even if, even though: I don't gain weight even if I eat (食べても太らない)
 でも	PART	even: even a child knows it (子供でも知っている) | or something, a light offer: shall we have tea or something? (お茶でも飲もうか) | even if, after a verb: even if I drink it (飲んでも)
+さえ	PART	even: he can't even read (字さえ読めない) | さえ and ば, if only: if only I had money (お金さえあれば)
+すら	PART	(formal for さえ) even: he doesn't even know the name (名前すら知らない) → さえ
 でも	CCONJ	but, at the start of a sentence: but it's expensive (でも高い)
 では	CCONJ	well then: well then, let's begin (では、始めましょう)
 なら	CCONJ	if so, in that case: in that case, I'll go too (なら、私も行く)
@@ -151,8 +161,11 @@
 ので	PART	because, so: it's raining, so I'm not going (雨なので行かない)
 とは	PART	what something is, or what it means: what is love? (愛とは何か) | と with は: I don't think so (そうとは思わない) → と
 には	PART	に with は: in, at, to, for: in Tokyo there is ... (東京には), for me it's too hard (私には難しい) → に
+じゃ	PART	(casual form of では) in, at, with: this isn't enough (これじゃ足りない) | (casual form of では) before ない, is not: isn't a cat (猫じゃない) → では
+じゃ	CCONJ	(casual form of では) well then, at the start: well then, see you (じゃ、また) → では
 では	PART	で with は: in, at, with: in Japan, people ... (日本では), this one isn't enough (これでは足りない) | in ではない: is not → ではない
 であった	AUX	was: である in the past: was a teacher (先生であった) → である | happened at, was at a place, or met: で + あった: an earthquake in Tokyo (東京であった地震)
+や	AUX	(Kansai form of だ) is: it's nice weather (ええ天気や) → だ
 である	AUX	is, in writing and speeches: I am a cat (吾輩は猫である)
 でもある	AUX	is also: a teacher and also a writer (先生であり作家でもある)
 ではありません	AUX	is not, politely: I'm not a student (学生ではありません)

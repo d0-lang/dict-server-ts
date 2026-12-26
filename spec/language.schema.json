@@ -2489,6 +2489,10 @@
               },
               "description": "The sense a grammar-file word opens on where its neighbours tell which one it is: `な` after an adjective, たい or だ is a feeling (`いいな`), not \"don't\" (`行くな`); `ない` after an adjective is \"not\" (`高くない`), not \"there isn't\". The first rule that fits decides."
             },
+            "linesAlone": {
+              "type": "boolean",
+              "description": "Where the analyzer reads only particles and auxiliaries and the grammar file has a line for them, only the lines show: Japanese `で` has no entry for the verb `出る`, nor for the Kansai `や`, whose table lists `で`."
+            },
             "nounUse": {
               "type": "object",
               "properties": {
