@@ -13,7 +13,7 @@ apps/server         /v1/lookup        ->  entries, from that file
 ```
 lookup.ts       a headword with its article?  ->  reader.alone / reader.inSentence  ->  headwords (headword.ts)
 reader.ts       which reader a language takes: analyzed/ if language.toml names an analyzer, else spaced/
-word/           a word's own entries, no sentence: forms, compounds, declined endings, elision, a negation prefix, pronouns written onto a verb (both readers start here)
+word/           a word's own entries, no sentence: forms, compounds, declined endings, elision, a negation prefix, a verb's prefix, pronouns written onto a verb, the word a form nearly always is (both readers start here)
 spaced/         the reader of languages written with spaces
 analyzed/       the reader of scripts without spaces (ja, ko, zh)
 common/         what both use: loading entries, forms, tokenizing, the Reader type
@@ -24,7 +24,7 @@ A reader (`common/reader.ts`) reads a word alone and in its sentence. The two ne
 **`spaced/reader.ts`**, in order:
 
 1. `sentence.ts`: the sentence cut into words once, and which one was clicked.
-2. The word's own entries (`word/`), as its capitals there say.
+2. The word's own entries (`word/`), as its capitals there say, with the word a form nearly always is first (`usualWords.ts`: `жила` "lived", not "vein"). A verb no page has is its prefix and the verb (`verbPrefix.ts`: `почитати`).
 3. `OWN_STEPS`: the words around it reorder them (`neighbours.ts`: `je passe` opens on `passer`; then `partOfSpeech.ts`, a tagger: `une belle maison` opens on `beau`; then `verbFirst.ts`: `طلب المدير` opens on "to ask", not "a request", where the verb opens the sentence; then `nextWord.ts`, by the word after it or where it stands: `من يعمل` opens on "who", not "from", `لم يصل بعد` on "yet"; then `attachedReflexives.ts`: `voy a sentarme` opens on `sentarse`) or narrow their case (`prepositionCase.ts`: `у брата`) and number (`agreement.ts`: `новые книги`), and a preposition with a line per case opens on its noun's (`в школу`, "to").
 4. `hits.ts`: the features that find entries the sentence adds, in the order they show: construction cards, what a word means before a verb's form (`verbForms.ts`: `is sleeping`), constructions whose words stand apart (`patterns.ts`: `ne … plus`, `n'a plus qu'à attendre`), phrases, abbreviations, hyphen-joined words, separable verbs. An entry an earlier feature found is not found again; a phrase of only a construction's words is left out, one that has them all and more goes before it.
 5. `place.ts`: those go before the own entries (or after them, for an impersonal reflexive, a phrase that mostly means what its words say, `context.phrasesAfterWord`, or a name written in lowercase), and duplicates go. A verb of several words says who does it, as its verb's form does (`who.ts`: `ci troviamo` is `who: we` on `trovarsi`). In a word with segments, a card goes inside one, since a client shows entries outside them first.

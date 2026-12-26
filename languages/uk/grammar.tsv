@@ -460,7 +460,7 @@
 цей	DET	this: this man (цей чоловік)
 ця	DET	this: this woman (ця жінка)
 цю	DET	this: this book (цю книгу)
-ціє́ї	DET	this, of this: this week (цього тижня)
+ціє́ї	DET	this, of this: after this night (після цієї ночі)
 цій	DET	this: in this room (в цій кімнаті)
 ціє́ю	DET	this: with this woman (з цією жінкою)
 цього́	DET	this, of this: this year (цього року)
@@ -606,9 +606,9 @@
 
 ## Question words and joining words
 коли́	SCONJ	when: when I was little (коли я був малим) | if
+чи	CCONJ	or: tea or coffee? (чай чи кава?)
 чи	PART	opens a yes-or-no question, like "do" or "is": do you know? (чи ти знаєш?)
 чи	SCONJ	whether, if: I don't know if he'll come (не знаю, чи він прийде)
-чи	CCONJ	or: tea or coffee? (чай чи кава?)
 хіба́	PART	really?, surely not: don't you know? (хіба ти не знаєш?) | only, except, unless
 невже́	PART	really?, is it possible?: is it really true? (невже це правда?)
 і	CCONJ	and: you and I (ти і я) | too, even: he knows it too (він і це знає) | twice, both … and
@@ -677,8 +677,8 @@
 ## Set phrases
 а ось	CCONJ	but, whereas, for what is different: but yesterday it was cold (а ось учора було холодно)
 а от	CCONJ	but, whereas, for what is different: but yesterday it was cold (а от учора було холодно)
-ще оди́н	DET	one more, another: another coffee, please (ще один кофе, будь ласка)
-ще одна́	DET	one more, another: another question (ще одна проблема)
+ще оди́н	DET	one more, another: one more day (ще один день)
+ще одна́	DET	one more, another: another problem (ще одна проблема)
 ще одне́	DET	one more, another: another question (ще одне питання)
 ще одну́	DET	one more, another: I'll have another cup (вип'ю ще одну чашку)
 ще одного́	DET	one more, another: I have another brother (маю ще одного брата)

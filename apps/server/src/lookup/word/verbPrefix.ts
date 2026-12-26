@@ -1,4 +1,5 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import type { VerbPrefix } from "@dict/core/language";
 import { formatFeatures, parseFeatures } from "@dict/core/features";
 import { lookupKey } from "@dict/core/lookupKey";
 import {
@@ -14,11 +15,13 @@ const MIN_VERB = 4;
 
 /**
  * The verb's entry as the prefixed verb's: perfective, so its present forms
- * speak of the future (`почитаю` "I will read a little").
+ * speak of the future (`почитаю` "I will read a little"). Without an aspect
+ * where the prefix may leave it imperfective (`eitherAspect`).
  */
-const perfective = (entry: LookupEntry): LookupEntry => {
-  const features = parseFeatures(entry.features);
-  if (!features.Aspect?.includes("Imp")) return entry;
+const prefixed = (entry: LookupEntry, either: boolean): LookupEntry => {
+  const { Aspect, ...others } = parseFeatures(entry.features);
+  if (!Aspect?.includes("Imp")) return entry;
+  if (either) return { ...entry, features: formatFeatures(others) };
   const grammar = entry.formGrammar;
   const present =
     grammar !== undefined &&
@@ -26,30 +29,35 @@ const perfective = (entry: LookupEntry): LookupEntry => {
     !/=(?:future|past)\b/u.test(grammar);
   return {
     ...entry,
-    features: formatFeatures({ ...features, Aspect: ["Perf"] })!,
+    features: formatFeatures({ ...others, Aspect: ["Perf"] })!,
     ...(present ? { formGrammar: `${grammar}, =future` } : {}),
   };
 };
 
 /**
- * A word with no entry that is one of the language's `verbPrefixes` and a
- * form of a verb: Ukrainian `почитати` is `читати` "to read" and `по-` "for
+ * A word with no entry that is one of the language's prefixes and a form of
+ * a verb (`verbPrefix`): Ukrainian `почитати` is `читати` "to read" and `по-` "for
  * a while", with a segment each, the verb first. `lookupRest` looks the verb
  * up; its other readings (`співи` "singing") are left out.
  *
  * Undefined when the word has an entry of its own (`побачити`), when no
- * prefix fits, or when the rest is short or no verb.
+ * prefix fits, when the rest is short or no verb, or when the word means
+ * something else than its parts say (`unless`).
  */
 export const prefixedVerb = (
   db: DictionaryDb,
-  prefixes: ReadonlyArray<string>,
+  rule: VerbPrefix | undefined,
   word: string,
   whole: LookupResult,
   lookupRest: (rest: string) => LookupResult,
 ): LookupResult | undefined => {
-  if (prefixes.length === 0 || whole.entries.length > 0) return undefined;
+  if (rule === undefined || whole.entries.length > 0) return undefined;
   const key = lookupKey(word);
-  for (const prefix of prefixes) {
+  if (rule.unless.some((start) => key.startsWith(lookupKey(start)))) {
+    return undefined;
+  }
+  const either = new Set(rule.eitherAspect.map(lookupKey));
+  for (const prefix of rule.prefixes) {
     const prefixKey = lookupKey(prefix);
     if (prefixKey === "" || !key.startsWith(prefixKey)) continue;
     const slices = surfaceSlices(word, [
@@ -64,7 +72,7 @@ export const prefixedVerb = (
     if (found.segments !== undefined) continue;
     const verbs = found.entries
       .filter(({ pos }) => pos === "VERB")
-      .map(perfective);
+      .map((entry) => prefixed(entry, either.has(lookupKey(entry.lemma))));
     if (verbs.length === 0) continue;
     // In import order, which puts the grammar file's line first.
     const own = [

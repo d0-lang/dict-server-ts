@@ -137,6 +137,18 @@ export const spelledWordPasses = (
       )
       .all(form, CaseClass.Lower)
       .some((row) => !ids.includes(row.id));
+  /** Whether a word of this part of speech and with this feature has the form. */
+  const isFormOf = (
+    form: string,
+    { pos, feature }: { readonly pos: string; readonly feature: string },
+  ): boolean =>
+    sqlite
+      .query<{ features: string | null }, [string, string]>(
+        `SELECT e.features FROM forms f JOIN entries e ON e.id = f.entry_id
+         WHERE f.form = ? AND e.pos = ?`,
+      )
+      .all(form, pos)
+      .some(({ features }) => features?.split("|").includes(feature));
   const ownEntries = sqlite.query<
     { id: number; pos: string; features: string | null; glosses: string },
     [string, number]
@@ -240,6 +252,7 @@ export const spelledWordPasses = (
         relabel(entry, key);
         continue;
       }
+      if (from.unlessFormOf && isFormOf(key, from.unlessFormOf)) continue;
       const bases = baseIds(from.base, from.pos);
       const forms = entry.forms.filter((form) => !hasFormBesides(form, bases));
       if (entry.formsOnly === true && forms.length === 0) continue;

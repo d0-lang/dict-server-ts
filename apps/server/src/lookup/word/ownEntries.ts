@@ -60,14 +60,14 @@ export const ownEntries = (
     (negated !== undefined ? archaicLast(negated) : undefined) ??
     prefixedVerb(
       db,
-      language.verbPrefixes,
+      language.verbPrefix,
       word,
       // Another spelling is no prefix: `утратив` is `втратив`, not `тратив`.
-      misspelledResult(
-        language.verbPrefixes.length > 0 ? language.misspellings : [],
-        word,
-        (spelling) => ({ entries: findEntriesByForm(db, spelling) }),
-      ) ?? found,
+      (language.verbPrefix !== undefined && found.entries.length === 0
+        ? misspelledResult(language.misspellings, word, (spelling) => ({
+            entries: findEntriesByForm(db, spelling),
+          }))
+        : undefined) ?? found,
       (rest) => ownEntries(db, language, rest, capitals),
     ) ??
     katakanaResult(language.katakanaWords, word, found, (spelling) =>

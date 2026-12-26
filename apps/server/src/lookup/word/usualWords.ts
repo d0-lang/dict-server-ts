@@ -12,7 +12,9 @@ export const usualFirst = (
   word: string,
   own: LookupResult,
 ): LookupResult => {
-  const named = usual[lookupKey(word)];
+  const key = lookupKey(word);
+  // Not `constructor`, which every object has.
+  const named = Object.hasOwn(usual, key) ? usual[key] : undefined;
   if (named === undefined || own.segments !== undefined) return own;
   const [lemma, pos] = named.split(" ");
   const find = (same: (headword: string) => boolean) =>

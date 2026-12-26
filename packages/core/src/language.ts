@@ -9,6 +9,7 @@ import { FormGrammar } from "./language/formGrammar.ts";
 import { Headword } from "./language/headword.ts";
 import { Import } from "./language/import.ts";
 import { Pair } from "./language/pairs.ts";
+import { VerbPrefix } from "./language/verbPrefix.ts";
 
 /**
  * A language's settings, from `languages/<code>/language.toml`: what the
@@ -26,6 +27,7 @@ import { Pair } from "./language/pairs.ts";
 export { type Supplement, supplementFile } from "./language/import.ts";
 export type { Affix, Attached } from "./language/attached.ts";
 export { type Pair, PAIR_SOURCES, pairSourceFile } from "./language/pairs.ts";
+export type { VerbPrefix } from "./language/verbPrefix.ts";
 
 export const Language = doc(
   Schema.Struct({
@@ -97,13 +99,7 @@ export const Language = doc(
         "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's.",
       ),
     ),
-    verbPrefixes: orDefault(
-      doc(
-        strings,
-        "Prefixes written onto a verb to say how or how long it is done, mostly to make it perfective (Ukrainian `почитати` \"to read for a while\", from `читати`), for which Wiktionary has few pages. A word without an entry that is one of these, the first that fits, and a form of a verb is shown by its two parts, with a segment each: the verb's entries first, as perfective, then the prefix's (`по-`).",
-      ),
-      [],
-    ),
+    verbPrefix: Schema.optionalKey(VerbPrefix),
     attached: Schema.optionalKey(Attached),
     declinedEndings: orDefault(
       doc(

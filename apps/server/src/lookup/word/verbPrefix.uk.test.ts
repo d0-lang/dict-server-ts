@@ -26,6 +26,20 @@ describe("verbs with a prefix the dictionary has no page for", () => {
     assert.deepStrictEqual(labels("почитав"), ["pf", "past"]);
   });
 
+  it("says nothing of the aspect where the prefix may leave it as it was", () => {
+    assert.deepStrictEqual(read("ходжу").entries[0]?.labels, [
+      "impf",
+      "1st person",
+    ]);
+    assert.deepStrictEqual(read("походжу").entries[0]?.labels, ["1st person"]);
+  });
+
+  it("splits no word that means something else than its parts", () => {
+    assert.strictEqual(read("попадав").entries[0]?.lemma, "па́дати");
+    // "disappeared", not "fell"
+    assert.deepStrictEqual(read("пропадав").entries, []);
+  });
+
   it("splits no word with an entry, and nothing but verbs", () => {
     assert.strictEqual(read("побачив").entries[0]?.lemma, "поба́чити");
     assert.strictEqual(read("побачив").segments, undefined);

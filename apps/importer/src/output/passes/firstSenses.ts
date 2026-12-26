@@ -63,16 +63,22 @@ export const putFirstSenses = (
   };
   for (const { lemma, pos, gloss, takes } of lines) {
     const rows = senses.all(lookupKey(lemma), lemma, pos);
-    const texts = rows.map((row) =>
-      (JSON.parse(row.glosses) as ReadonlyArray<string>).join("; "),
+    const glosses = rows.map(
+      (row) => JSON.parse(row.glosses) as ReadonlyArray<string>,
     );
+    const texts = glosses.map((lines) => lines.join("; "));
     // The whole sense before one that only starts so: `toilet`, not
     // `toilet bowl`.
     const whole = texts.indexOf(gloss);
-    const named =
-      rows[
-        whole >= 0 ? whole : texts.findIndex((text) => text.startsWith(gloss))
-      ];
+    const start = texts.findIndex((text) => text.startsWith(gloss));
+    // What a made word means stands after how it is made here: `better` in
+    // "comparative degree of до́брий: better", or as a gloss of its own.
+    const later = glosses.findIndex((lines) =>
+      lines.some(
+        (line) => line.startsWith(gloss) || line.includes(`: ${gloss}`),
+      ),
+    );
+    const named = rows[[whole, start, later].find((i) => i >= 0) ?? -1];
     if (named === undefined) {
       counts.firstSensesUnmatched++;
       continue;

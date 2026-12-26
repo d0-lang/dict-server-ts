@@ -1045,7 +1045,7 @@ glosses = ["to, for, with these words: get used to the noise (звикнути �
 id = "взяти у"
 headword = "у"
 pattern = [
-  "(взя́ти*|бра́ти*|забра́ти*|забира́ти*|купи́ти*|купува́ти*|пози́чити*|позича́ти*|спита́ти*|пита́ти*|запита́ти*|проси́ти*|попроси́ти*|вкра́сти*|кра́сти*|відібра́ти*|вчи́тися*|навчи́тися*|дізна́тися*) … у|в [мене|тебе|нього|неї|нас|вас|них|кого|когось|SOMEONE:Gen]",
+  "(взя́ти*|бра́ти*|забра́ти*|забира́ти*|купи́ти*|купува́ти*|пози́чити*|позича́ти*|спита́ти*|пита́ти*|запита́ти*|проси́ти*|попроси́ти*|вкра́сти*|кра́сти*|відібра́ти*|вчи́тися*|навчи́тися*|дізна́тися*) … у|в [мене|тебе|нього|неї|нас|вас|них|кого|когось|SOMEONE:Gen!його|її|їх|гості|біса]",
 ]
 coreFirst = false
 glosses = ["from, of, who one takes from or asks: ask your mum (спитай у мами), he took a book from me (він узяв у мене книгу)"]
@@ -1089,7 +1089,8 @@ glosses = ["in, with, who or what one believes in or falls in love with: believe
 [[pattern]]
 id = "у + someone"
 headword = "у"
-pattern = ["у|в [SOMEONE:Gen]"]
+# Not `в його кімнаті` "in his room", `в гості` "on a visit".
+pattern = ["у|в [SOMEONE:Gen!його|її|їх|гості|біса]"]
 coreFirst = false
 glosses = ["by someone, who has it or whose place it is: my brother has a new car (у брата нова машина), at the doctor's (у лікаря)"]
 

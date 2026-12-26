@@ -71,6 +71,39 @@ const LINES = [
     ],
     senses: [{ glosses: ["to wash"], tags: ["imperfective", "transitive"] }],
   },
+  {
+    word: "померти",
+    pos: "verb",
+    forms: [
+      head("поме́рти", "canonical", "perfective"),
+      row("поме́рло", "neuter", "past", "singular"),
+    ],
+    senses: [{ glosses: ["to die"], tags: ["perfective", "intransitive"] }],
+  },
+  {
+    word: "померлий",
+    pos: "adj",
+    forms: [head("поме́рлий", "canonical")],
+    senses: [{ glosses: ["dead"] }],
+  },
+  {
+    word: "вбити",
+    pos: "verb",
+    forms: [
+      head("вби́ти", "canonical", "perfective"),
+      row("вби́тий", "participle", "passive", "past"),
+    ],
+    senses: [{ glosses: ["to hammer in"], tags: ["perfective"] }],
+  },
+  {
+    word: "убити",
+    pos: "verb",
+    forms: [
+      head("уби́ти", "canonical", "perfective"),
+      row("уби́тий", "participle", "passive", "past"),
+    ],
+    senses: [{ glosses: ["to kill"], tags: ["perfective"] }],
+  },
   // Both aspects in one: its present is its future too.
   {
     word: "рекомендувати",
@@ -163,6 +196,26 @@ describe("Ukrainian words Wiktionary has no page for", () => {
     Effect.gen(function* () {
       const db = yield* imported;
       assert.strictEqual(read(db, "рекомендує")[0]?.grammar, "=3rd person");
+    }),
+  );
+
+  it.effect("makes no adverb spelled as what someone did", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      assert.deepStrictEqual(
+        read(db, "померло").map(({ gloss }) => gloss),
+        ["to die"],
+      );
+    }),
+  );
+
+  it.effect("makes no participles of вбити, which read as killed", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      assert.deepStrictEqual(read(db, "вбито"), []);
+      assert.deepStrictEqual(read(db, "вбита"), []);
+      assert.strictEqual(read(db, "убито")[0]?.gloss, "was killed");
+      assert.strictEqual(read(db, "убита")[0]?.gloss, "killed");
     }),
   );
 });

@@ -36,7 +36,7 @@ Every popover should open on what the word means in the sentence. A learner's ro
 **No meaning is written by hand or by a model.** `grammar.tsv` is for grammar words (prepositions, pronouns, conjunctions, particles) and the lines `main` had. An ordinary word comes from Wiktionary, by a rule from a word it has, or not at all; what is missing needs a new source.
 
 - **Made by rule** (`import.derivedWords`, `reflexiveSuffix`, `negationPrefix`): adverbs, degrees, participles, verbal nouns, verbs with `-ся`. A verb with `-ся` shows its verb's meaning and "reflexive of ...", not a guess: `лаятися` is "to swear", not "to be scolded".
-- **`verbPrefixes`:** a verb with a prefix is shown as the verb and the prefix, a segment each. Not `с-`, `о-`, `у-`: they split Russian words and nouns.
+- **`verbPrefix`:** a verb with a prefix is shown as the verb and the prefix, a segment each. Not `с-`, `о-`, `у-`: they split Russian words and nouns. Its `unless` lists what means something else than its parts (`пропав` "disappeared", not "fell"), read off the 875 commonest verbs it split: those find nothing until a source has them.
 - **Other spellings** (`misspellings`): `утратив` for `втратив`, `прогулялась`, `йти` and `іти`, and Latin `i` typed for `і` (`вiд`).
 - Words without an entry (lower case): learner texts 1,530 → 925 of 79,000, corpus 5,267 → 3,900 of 86,952.
 - **Sources looked at:** the Ukrainian translations on English Wiktionary's English pages are good, but the import doesn't read them yet. Slovnyk (GPL) gives a word every English word it ever translated, in no order (`впіймати` "SHAG"). Wikidata has English meanings for 105 of its 16,317 Ukrainian lexemes.

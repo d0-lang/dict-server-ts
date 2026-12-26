@@ -269,6 +269,12 @@ export const Import = doc(
               ),
               [],
             ),
+            unlessFormOf: Schema.optionalKey(
+              doc(
+                Schema.Struct({ pos: Schema.String, feature: Schema.String }),
+                'The word isn\'t written where its spelling is a form of a word of this part of speech with this feature (`Aspect=Perf`): Ukrainian `померло` is "died", not an adverb of `померлий` "dead".',
+              ),
+            ),
             lastRow: orDefault(
               doc(
                 Schema.Boolean,

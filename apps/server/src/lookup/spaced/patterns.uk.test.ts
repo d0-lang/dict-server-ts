@@ -20,6 +20,17 @@ const db = withConstructions(
     ["нови́й", "ADJ"],
     ["день", "NOUN"],
     ["годи́на", "NOUN", ["годину"]],
+    ["кімна́та", "NOUN", ["кімнаті"]],
+    [
+      "гість",
+      "NOUN",
+      ["гості"],
+      ["guest"],
+      "noun",
+      "Animacy=Anim|Gender=Masc",
+      undefined,
+      { гості: "nom pl, acc pl" },
+    ],
     ["до", "ADP"],
     ["кермо́", "NOUN"],
     ["пішо́в", "VERB"],
@@ -76,6 +87,13 @@ describe("Ukrainian constructions of у", () => {
       gloss(firstCard(db, "uk_en", "у", "Це у мене.")),
       "by someone",
     );
+  });
+
+  it("reads no one's place in his room, nor on a visit", () => {
+    for (const context of ["Це у його кімнаті.", "Він пішов у гості."]) {
+      assert.isUndefined(firstCard(db, "uk_en", "у", context));
+      assert.isUndefined(useCard(db, "uk_en", "у", context));
+    }
   });
 
   it("shows only the closer of two: believe in, after the core meaning", () => {
