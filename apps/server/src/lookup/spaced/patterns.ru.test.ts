@@ -27,7 +27,18 @@ const db = withConstructions(
     ["за", "ADP"],
     ["это", "PRON"],
     ["себя́", "PRON", ["собой"]],
-    ["дверь", "NOUN"],
+    [
+      "дверь",
+      "NOUN",
+      ["дверью"],
+      ["door"],
+      "noun",
+      undefined,
+      undefined,
+      { дверь: "nom sg, acc sg", дверью: "ins sg" },
+    ],
+    ["держа́ться", "VERB", ["держался"]],
+    ["руль", "NOUN"],
     ["стол", "NOUN"],
     ["рука́", "NOUN", ["руку"]],
     ["камень", "NOUN"],
@@ -59,6 +70,9 @@ describe("Russian constructions of words", () => {
     assert.strictEqual(gloss("Он вышел за дверь."), "behind");
     assert.isUndefined(gloss("Он заплатил за дверь."));
     // The verb nearest to it says which.
+    assert.isUndefined(gloss("Он сел, вышел и заплатил за стол."));
+    assert.strictEqual(gloss("Он держался за руль."), "by");
+    assert.strictEqual(gloss("Он сел за руль."), "at");
     assert.isUndefined(gloss("Он вышел заплатить за дверь."));
     assert.strictEqual(gloss("Он сел за стол."), "at");
     assert.strictEqual(gloss("Он взял её за руку."), "by");
@@ -66,6 +80,7 @@ describe("Russian constructions of words", () => {
     assert.strictEqual(card("за", "Он пришёл за час до школы."), "за … до");
     assert.strictEqual(card("за", "Что это за камень?"), "что … за");
     assert.isUndefined(card("за", "Что это за собой ведёт?"));
+    assert.isUndefined(card("за", "Что это за дверью?"));
   });
 
   it("tell what something costs from where it stands", () => {

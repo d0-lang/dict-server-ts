@@ -1,8 +1,8 @@
 import {
+  type AnyOf,
   MAX_GAP,
   parsePattern,
   type PatternPart,
-  type Unwanted,
   patternKey,
   readConstructions,
 } from "@dict/core/constructions";
@@ -149,11 +149,6 @@ const isInCase = (
 const isTagged = (tag: string, one: string): boolean =>
   tag === one || tag.startsWith(`${one}:`);
 
-const isUnwanted = (
-  { key, tag }: TaggedPiece,
-  { words, tags }: Unwanted,
-): boolean => words.has(key) || tags.some((one) => isTagged(tag, one));
-
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
 /**
@@ -188,22 +183,23 @@ const matchFrom = (
   from: number,
   verbs: (i: number) => ReadonlyArray<string>,
 ): ReadonlyArray<number> | undefined => {
-  const isFormOf = (lemmas: ReadonlySet<string>, i: number): boolean =>
-    lemmas.size > 0 && verbs(i).some((lemma) => lemmas.has(lemma));
-  const fits = (part: PatternPart, i: number): boolean => {
+  const isAnyOf = ({ words, lemmas, tags }: AnyOf, i: number): boolean => {
     const { key, tag } = pieces[i]!;
-    if (isFormOf(part.not, i)) return false;
     return (
-      part.words.has(key) ||
-      part.tags.some(
+      words.has(key) ||
+      tags.some(
         (one) =>
           isTagged(tag, one) ||
           IN_CASE.some((tag) => tag === one && isInCase(s, key, tag)),
       ) ||
-      isFormOf(part.lemmas, i)
+      (lemmas.size > 0 && verbs(i).some((lemma) => lemmas.has(lemma)))
     );
   };
-  if (!fits(parts[0]!, from)) return undefined;
+  const fits = (part: PatternPart, i: number): boolean =>
+    isAnyOf(part, i) && !isAnyOf(part.not, i);
+  if (!fits(parts[0]!, from) || isHyphenated(s, pieces[from]!)) {
+    return undefined;
+  }
   const at = [from];
   for (const part of parts.slice(1)) {
     let i = at.at(-1)! + 1;
@@ -211,7 +207,7 @@ const matchFrom = (
     const beforeVerb = part.tags.some(isVerb);
     while (pieces[i] !== undefined && !fits(part, i)) {
       const piece = pieces[i]!;
-      if (isBreak(piece) || (part.gap && isUnwanted(piece, part.gap.not))) {
+      if (isBreak(piece) || (part.gap && isAnyOf(part.gap.not, i))) {
         return undefined;
       }
       if (i >= last && !(beforeVerb && /^(?:PRON|ADV)$/u.test(piece.tag))) {
@@ -228,9 +224,9 @@ const matchFrom = (
     }
     at.push(i);
   }
-  const next = pieces[at.at(-1)! + 1];
+  const next = at.at(-1)! + 1;
   const { notBefore } = parts.at(-1)!;
-  if (next && notBefore && isUnwanted(next, notBefore)) return undefined;
+  if (pieces[next] && notBefore && isAnyOf(notBefore, next)) return undefined;
   return at;
 };
 

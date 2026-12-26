@@ -194,7 +194,8 @@ const PatternCard = Schema.Struct({
    * - `…`: up to `MAX_GAP` words of the same clause, or none; `…!pas|$que` none
    *   of these, nor of a part of speech (`…!VERB`).
    * - `!w|NOUN`, at the end: the next word is none of these.
-   * - `VERB!venir*|parler*`: any verb but these.
+   * - `VERB!venir*|parler*`: any verb but these; `NOUN!NOUN:Ins` any noun but
+   *   one that can be in the instrumental.
    * - `(x)`: has to stand there, but is no part of the construction.
    * - `[x]`: is part of it, but a click on it shows the word itself first: the
    *   verb of `il va pleuvoir`.
@@ -238,21 +239,18 @@ export type Constructions = typeof File.Type;
 export type PatternPart = {
   /** `word` is what the card underlines and opens on, `verb` what it only underlines, `around` neither. */
   readonly role: "word" | "verb" | "around";
-  /** Any of these: words as keys, verbs whose form it is, tags. */
+  /** None of these, though `AnyOf` says so. */
+  readonly not: AnyOf;
+  /** Words that may stand before it: any but `not`, up to `MAX_GAP`; undefined when it follows at once. */
+  readonly gap?: { readonly not: AnyOf };
+  /** What may not follow it at once. */
+  readonly notBefore?: AnyOf;
+} & AnyOf;
+
+/** What a word may be: one of the words, as keys, a form of one of the verbs, or of a tag. */
+export type AnyOf = {
   readonly words: ReadonlySet<string>;
   readonly lemmas: ReadonlySet<string>;
-  readonly tags: ReadonlyArray<string>;
-  /** Verbs none of whose forms it is. */
-  readonly not: ReadonlySet<string>;
-  /** Words that may stand before it: any but `not`, up to `MAX_GAP`; undefined when it follows at once. */
-  readonly gap?: { readonly not: Unwanted };
-  /** What may not follow it at once. */
-  readonly notBefore?: Unwanted;
-};
-
-/** Words, as keys, and parts of speech that may not stand somewhere. */
-export type Unwanted = {
-  readonly words: ReadonlySet<string>;
   readonly tags: ReadonlyArray<string>;
 };
 
@@ -272,20 +270,30 @@ export const parsePattern = (
       return set;
     });
   const isTag = (one: string) => /^\p{Lu}{3,}(?::\p{L}+)?$/u.test(one);
-  const unwanted = (text: string): Unwanted => {
-    const all = text === "" ? [] : expand(text);
+  const anyOf = (text: string): AnyOf => {
+    if (text.includes("!") || text.split("|").includes("")) {
+      throw new Error(`${pattern}: nothing is named, or ! stands twice`);
+    }
+    const all = expand(text);
+    const isVerb = (one: string) => one.endsWith("*");
     return {
-      words: new Set(all.filter((one) => !isTag(one)).map(lookupKey)),
+      words: new Set(
+        all.filter((one) => !isTag(one) && !isVerb(one)).map(lookupKey),
+      ),
+      lemmas: new Set(all.filter(isVerb).map((one) => one.slice(0, -1))),
       tags: all.filter(isTag),
     };
   };
+  const nothing: AnyOf = { words: new Set(), lemmas: new Set(), tags: [] };
   const parts: Array<PatternPart> = [];
   let gap: PatternPart["gap"];
   const texts = pattern.trim().split(/\s+/u);
   const end = texts.at(-1)!.startsWith("!") ? texts.pop()!.slice(1) : undefined;
   for (const text of texts) {
     if (text.startsWith("…")) {
-      gap = { not: unwanted(text.slice(1).replace(/^!/u, "")) };
+      gap = {
+        not: text.startsWith("…!") ? anyOf(text.slice(2)) : nothing,
+      };
       continue;
     }
     const role = text.startsWith("(")
@@ -293,24 +301,12 @@ export const parsePattern = (
       : text.startsWith("[")
         ? "verb"
         : "word";
-    const [some = "", but = ""] = (
-      role === "word" ? text : text.slice(1, -1)
-    ).split("!");
-    const all = expand(some);
-    const none = but === "" ? [] : expand(but);
-    if (none.some((one) => !one.endsWith("*"))) {
-      throw new Error(`${text}: only verbs (venir*) can follow !`);
-    }
+    const inside = role === "word" ? text : text.slice(1, -1);
+    const but = inside.indexOf("!");
     parts.push({
       role,
-      words: new Set(
-        all.filter((one) => !isTag(one) && !one.endsWith("*")).map(lookupKey),
-      ),
-      lemmas: new Set(
-        all.filter((one) => one.endsWith("*")).map((one) => one.slice(0, -1)),
-      ),
-      tags: all.filter(isTag),
-      not: new Set(none.map((one) => one.slice(0, -1))),
+      ...anyOf(but < 0 ? inside : inside.slice(0, but)),
+      not: but < 0 ? nothing : anyOf(inside.slice(but + 1)),
       ...(gap === undefined ? {} : { gap }),
     });
     gap = undefined;
@@ -319,7 +315,7 @@ export const parsePattern = (
     throw new Error(`${pattern} needs a word, and no … at its end`);
   }
   if (end !== undefined) {
-    parts.push({ ...parts.pop()!, notBefore: unwanted(end) });
+    parts.push({ ...parts.pop()!, notBefore: anyOf(end) });
   }
   return parts;
 };
