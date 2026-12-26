@@ -23,8 +23,8 @@ tobie	PRON	to you, the long form, when the word is stressed | you: about you (o 
 tobą	PRON	you: with you (z tobą)	ty: ins
 on	PRON	he | it, for a masculine noun: Polish nouns keep their gender, so a table is on	on: nom
 go	PRON	him, it: the everyday short form of jego: I see him (widzę go) → jego	on: gen, acc; ono: gen
-jego	PRON	him, it: the long form of go, when the word is stressed: he isn't here (nie ma jego) → go	on: gen, acc; ono: gen
-jego	DET	his, its
+jego	DET	his, its: his house (jego dom)
+jego	PRON	form of go: him, it: the long form of go, when the word is stressed: he isn't here (nie ma jego) → go	on: gen, acc; ono: gen
 niego	PRON	him, it: jego after a preposition: for him (dla niego), to him (do niego) → jego	on: gen, acc; ono: gen	after-prep
 mu	PRON	to him, to it: the everyday short form of jemu: give him (daj mu) → jemu	on: dat; ono: dat
 jemu	PRON	to him, to it: the long form of mu, when the word is stressed → mu	on: dat; ono: dat
@@ -56,7 +56,7 @@ im	PRON	them, to them: give them (daj im)	oni: dat; one: dat
 nimi	PRON	them: with them (z nimi)	oni: ins; one: ins
 
 ## Reflexive
-się	PRON	the action goes back to the one doing it: washes (myje się) | each other: they know each other (znają się) | part of many verbs, not translated: I'm afraid (boję się) | makes the verb general: people say (mówi się)
+się	PRON	belongs to a verb, and often isn't translated: I'm afraid (boję się), learn (uczyć się) | oneself, the action goes back to the one doing it: washes himself (myje się) | each other: they know each other (znają się) | people in general do it: it's said (mówi się), how is it done? (jak to się robi?)
 siebie	PRON	oneself, each other: for oneself (dla siebie) | home, one's own place: at home (u siebie), home (do siebie)	gen, acc
 sobie	PRON	for or to yourself: I bought myself (kupiłem sobie) | about or around yourself: about oneself (o sobie) | (casual) makes it relaxed, done at one's own pace: strolls along (idzie sobie)	dat, loc
 sobą	PRON	oneself: in front of oneself (przed sobą) | pociągać za sobą: to bring with it, to entail | each other: among themselves (między sobą)	ins
@@ -123,26 +123,26 @@ ten	PRON	this one, that one
 ten	PART	(colloquial) um, like: a filler while you look for a word: well, um ... (no, ten ...)
 ta	DET	this, that
 ta	PRON	this one, that one
-to	DET	this, that
-to	PRON	this, that, it: this is good (to jest dobre) | stands for "is" between two things: Warsaw is the capital (Warszawa to stolica)
+to	PRON	this, that, it: this is good (to jest dobre), I know it (wiem to) | is, are, between two things: Warsaw is the capital (Warszawa to stolica)	nom, acc
+to	DET	this, that	nom, acc
 to	PART	so, then, well: moves things on: so are we going? (to idziemy?)
 pewnego dnia	ADV	one day, in a story: one day he left (pewnego dnia wyjechał)
-tego	DET	this, that
-tego	PRON	this, that, it: I don't know that (nie wiem tego)
-tej	DET	this, that
-temu	DET	this, that, to this
+tego	PRON	this, that, it: I don't know that (nie wiem tego)	gen, acc
+tego	DET	this, that	gen, acc
+tej	DET	this, that	gen, dat, loc
+temu	DET	this, that, to this	dat
 temu	PRON	to this, to that
 temu	ADP	ago, after a length of time: two years ago (dwa lata temu)
-tym	DET	this, that
-tym	PRON	this, that, it: about it (o tym), with that (z tym)
+tym	DET	this, that	ins, loc
+tym	PRON	this, that, it: about it (o tym), with that (z tym)	ins, loc
 tym	PART	the, with a comparison: all the better (tym lepiej), the more the better (im więcej, tym lepiej)
-tę	DET	this, that
-tą	DET	this, that
+tę	DET	this, that	acc
+tą	DET	this, that	ins
 te	DET	these, those, for women, children, animals or things
 te	PRON	these, those
-tych	DET	these, those
+tych	DET	these, those	gen, acc, loc
 tych	PRON	these, those
-tymi	DET	these, those
+tymi	DET	these, those	ins
 tamten	DET	that, over there; further away than ten
 tamta	DET	that, over there
 tamto	DET	that, over there
@@ -172,15 +172,15 @@ co	PRON	what | which, that: what you say (to, co mówisz)	nom, acc
 co	ADP	every, for regular repeats: every year (co roku), every moment (co chwilę)
 co	PART	what, how, in exclamations: what a day! (co za dzień!) | right?, eh?, at the end of a sentence: nice, right? (fajne, co?)
 czego	PRON	what: what are you looking for? (czego szukasz?) | (colloquial) why, what for: what are you staring at? (czego się gapisz?)	gen
+czemu	ADV	why: why not? (czemu nie?)
 czemu	PRON	to what	dat
-czemu	ADV	(colloquial) why: why not? (czemu nie?)
 czym	PRON	what, by what: how are you travelling? (czym jedziesz?), about what? (o czym?)	ins, loc
-który	DET	which, what
-który	PRON	who, which, that: joins a description to a noun
-która	DET	which, what
-która	PRON	who, which, that
-które	DET	which, what
-które	PRON	which, that
+który	PRON	who, which, that: joins a description to a noun: the man who (człowiek, który)
+który	DET	which, what: which one is yours? (który jest twój?)
+która	PRON	who, which, that: the woman who (kobieta, która)
+która	DET	which, what: which one is yours? (która jest twoja?)
+które	PRON	which, that, who: the houses that (domy, które)
+które	DET	which, what: which one is yours? (które jest twoje?)
 którego	PRON	whom, which, whose
 której	PRON	whom, which, whose
 któremu	PRON	to whom, to which
@@ -189,15 +189,15 @@ którą	PRON	whom, which
 którzy	PRON	who, for men or mixed groups
 których	PRON	whom, which, whose
 którymi	PRON	whom, which
-jaki	DET	what, what kind of, which | such as, like
-jaka	DET	what, what kind of, which
-jakie	DET	what, what kind of, which
+jaki	DET	what, what kind of, which | such as, like | which, that, after a noun
+jaka	DET	what, what kind of, which | which, that, after a noun
+jakie	DET	what, what kind of, which | which, that, after a noun
 jakiego	DET	what, what kind of
 jakiej	DET	what, what kind of
-jakim	DET	what, what kind of
-jaką	DET	what, what kind of
+jakim	DET	what, what kind of | which, that, after a noun
+jaką	DET	what, what kind of | which, that, after a noun
 jacy	DET	what, what kind of, for men or mixed groups
-jakich	DET	what, what kind of
+jakich	DET	what, what kind of | which, that, after a noun
 
 ## Quantifiers and indefinites
 każdy	DET	every, each
@@ -214,7 +214,7 @@ każdą	DET	every, each
 wszystko	PRON	everything, all
 wszystkiego	PRON	everything: all the best (wszystkiego najlepszego)
 wszystkiego	PART	in all, in total: ten people in all (wszystkiego dziesięć osób)
-wszystkim	PRON	everyone, to everyone | everything: about everything (o wszystkim)
+wszystkim	PRON	to everyone, everyone: known to everyone (znany wszystkim) | everything: about everything (o wszystkim)
 wszyscy	PRON	everyone, all, for men or mixed groups
 wszystkie	DET	all, for women, children, animals or things
 wszystkie	PRON	all of them
@@ -228,48 +228,62 @@ nikt	PRON	nobody, no one; the verb takes nie as well	nom
 nikogo	PRON	nobody, no one	gen, acc
 nikomu	PRON	nobody, to nobody	dat
 nikim	PRON	nobody	ins, loc
-coś	PRON	something, anything
+coś	PRON	something, anything	nom, acc
 coś	PART	(colloquial) somehow, for some reason: somehow it doesn't suit me (coś mi nie pasuje) | about, something like: about five o'clock (coś koło piątej)
-czegoś	PRON	something, anything: anything like that (czegoś takiego)
-czymś	PRON	something
-ktoś	PRON	someone, somebody
-kogoś	PRON	someone, somebody
-komuś	PRON	to someone
-kimś	PRON	someone
-sam	DET	alone, by oneself | himself, myself: stresses that no one else did it: I did it myself (sam to zrobiłem) | the very: the very middle (sam środek)
-sama	DET	alone, by herself | herself, myself: stresses that no one else did it | the very
-samo	DET	alone, by itself | to samo: the same thing
+czegoś	PRON	something, anything: anything like that (czegoś takiego)	gen
+czymś	PRON	something	ins, loc
+ktoś	PRON	someone, somebody	nom
+kogoś	PRON	someone, somebody	gen, acc
+komuś	PRON	to someone	dat
+kimś	PRON	someone	ins, loc
+sam	DET	alone, by oneself | himself, myself: stresses that no one else did it: I did it myself (sam to zrobiłem) | the same, after ten or taki: the same house (ten sam dom) | the very: the very middle (sam środek)
+sama	DET	alone, by herself | herself, myself: stresses that no one else did it | the same, after ta or taka | the very
+samo	DET	alone, by itself | the same, after to or takie: the same thing (to samo) | itself
 
 ## Prepositions
 # Each sense says what relation the preposition sets up; the noun's ending
 # shows the case, so the senses don't name it. The fourth column gives the
 # cases it takes, for case labels (`w domu`: loc sg).
-w	ADP	where something is: in, at: in the house (w domu), in May (w maju) | where something goes: into, to: into the forest (w las), to the mountains (w góry) | a day or a time span: on Monday (w poniedziałek), within an hour (w godzinę) | a state or a way: all right (w porządku), in a hurry (w pośpiechu) | a pattern: checked (w kratkę)	+loc, +acc
-we	ADP	w, spelled we before some groups of consonants: in Wrocław (we Wrocławiu), in me (we mnie) → w	+loc, +acc
-na	ADP	where something is, on a surface or at a place or event: on the table (na stole), at a concert (na koncercie) | where something goes, onto or to: onto the table (na stół), to the post office (na pocztę) | how long, planned ahead: for a week (na tydzień) | what it is for: medicine for the flu (lek na grypę), a sonata for piano (sonata na fortepian) | per, a: once a week (raz na tydzień) | what you wait for or look at: wait for (czekać na), look at (patrzeć na) | how something is done: by heart (na pamięć)	+loc, +acc
-z	ADP	together with: with a friend (z przyjacielem), coffee with milk (kawa z mlekiem) | out of or off a place: from home (z domu), off the table (ze stołu) | what something is made of: made of wood (z drewna) | one out of a group: one of us (jeden z nas) | the cause: out of boredom (z nudów)	+gen, +ins
+w	ADP	in, at, where something is: in the house (w domu), at school (w szkole) | in, a time: in May (w maju) | in, a state or a way: in a hurry (w pośpiechu)	+loc
+w	ADP	into, to, where something goes: into the forest (w las), to the mountains (w góry) | on, a day: on Monday (w poniedziałek) | in, how long it takes: in an hour (w godzinę) | at, what one plays or believes in: play football (grać w piłkę), believe in God (wierzyć w Boga) | a pattern: checked (w kratkę)	+acc
+we	ADP	in, at: in Wrocław (we Wrocławiu), in me (we mnie); w before some groups of consonants → w	+loc
+we	ADP	into, to, on: on Tuesday (we wtorek); w before some groups of consonants → w	+acc
+na	ADP	to, onto, where something goes: to the post office (na pocztę), onto the table (na stół) | at, for, what one looks at or waits for: look at me (patrz na mnie), wait for him (czekaj na niego) | for, what it is for: for lunch (na obiad), medicine for the flu (lek na grypę), a sonata for piano (sonata na fortepian) | for, how long, planned ahead: for a week (na tydzień) | a, per: once a week (raz na tydzień) | how something is done: by heart (na pamięć)	+acc
+na	ADP	on, at, where something is: on the table (na stole), at a concert (na koncercie) | what one plays or travels on: play the guitar (grać na gitarze)	+loc
+z	ADP	with: with a friend (z przyjacielem), coffee with milk (kawa z mlekiem)	+ins
+z	ADP	from, out of, off: from home (z domu), off the table (ze stołu) | of, one out of a group: one of us (jeden z nas) | of, what something is made of: made of wood (z drewna) | out of, the cause: out of boredom (z nudów)	+gen
 z	PART	about, roughly, before an amount: about five apples (z pięć jabłek)
-ze	ADP	z, spelled ze before some groups of consonants: with me (ze mną), from school (ze szkoły), one of her children (jedno ze swoich dzieci) → z	+gen, +ins
+ze	ADP	with: with me (ze mną); z before some groups of consonants → z	+ins
+ze	ADP	from, out of, of: from school (ze szkoły), one of her children (jedno ze swoich dzieci); z before some groups of consonants → z	+gen
 do	ADP	where something goes, to or into: to Warsaw (do Warszawy), into the house (do domu) | until: until morning (do rana) | what something is for: a tea cup (filiżanka do herbaty) | who you speak or write to: a letter to mom (list do mamy) | up to, with numbers: up to ten (do dziesięciu) | by a deadline: by Friday (do piątku)	+gen
 od	ADP	away from: from a friend (od przyjaciela), far from (daleko od) | since, starting from a time: since Monday (od poniedziałku) | for how long, until now: for a year (od roku) | what something belongs to: the door key (klucz od drzwi) | than, comparing: older than his brother (starszy od brata)	+gen
 ode	ADP	od, spelled ode before mnie: than me (ode mnie) → od	+gen
 u	ADP	at someone's or by someone: at grandma's (u babci), at the doctor's (u lekarza) | belonging to something: the door handle (klamka u drzwi) | in someone, in their case: common in children (częste u dzieci)	+gen
-o	ADP	about: about the book (o książce) | at, telling the time: at five (o piątej) | with, describing: a man with blue eyes (mężczyzna o niebieskich oczach) | against, hitting: against the wall (o ścianę) | what you ask or fight for: ask for help (prosić o pomoc) | by, a difference: by two years (o dwa lata)	+loc, +acc
+o	ADP	about: about the book (o książce) | at, telling the time: at five (o piątej) | with, describing: a man with blue eyes (mężczyzna o niebieskich oczach)	+loc
+o	ADP	for, what one asks or fights for: ask for help (prosić o pomoc) | about, what one cares or worries about: worry about the children (martwić się o dzieci) | by, a difference: by two years (o dwa lata) | against, hitting: against the wall (o ścianę)	+acc
 o	PART	calling on someone: O God! (o Boże!) | pointing something out: there, look (o, tam)
-po	ADP	after: after lunch (po obiedzie) | moving around or over: around the city (po mieście) | going to fetch: go for bread (iść po chleb) | up to: up to the knees (po kolana) | the way or language: in Polish (po polsku)	+loc, +acc
+po	ADP	after: after lunch (po obiedzie) | around, along, all over: around the city (po mieście)	+loc
+po	ADP	for, to fetch: go for bread (iść po chleb) | up to: up to the knees (po kolana) | each: two each (po dwa)	+acc
 przez	ADP	through, across: through the forest (przez las), across the street (przez ulicę) | by, who did it: written by (napisany przez) | because of: because of you (przez ciebie) | for how long: for an hour (przez godzinę) | by way of: by phone (przez telefon)	+acc
 przeze	ADP	przez, spelled przeze before mnie: because of me (przeze mnie) → przez	+acc
 dla	ADP	for, meant for: for you (dla ciebie), for children (dla dzieci) | for someone, in their eyes: it's important for me (dla mnie to ważne)	+gen
 bez	ADP	without: without sugar (bez cukru)	+gen
-przed	ADP	in front of: in front of the house (przed domem) | before: before lunch (przed obiadem) | going in front of: drove up to the house (podjechał przed dom) | from, guarding against: hide from (chować się przed) | facing someone: in court (przed sądem)	+ins, +acc
-przede	ADP	przed, spelled przede before mną and wszystkim: above all (przede wszystkim) → przed	+ins, +acc
-za	ADP	behind, beyond: behind the house (za domem) | going behind: went behind the house (poszedł za dom) | following, after: one after another (jeden za drugim) | for, in return or in favour: thanks for the help (dziękuję za pomoc) | in, from now: in an hour (za godzinę) | holding by: by the hand (za rękę) | in someone's time: in the old days (za dawnych czasów)	+ins, +acc, +gen
+przed	ADP	in front of: in front of the house (przed domem) | before: before lunch (przed obiadem) | ago: two years ago (przed dwoma laty) | from, what one hides or guards against: hide from him (chować się przed nim) | in front of someone, facing them: in court (przed sądem)	+ins
+przed	ADP	in front of, where something goes: drove up to the house (podjechał przed dom)	+acc
+przede	ADP	in front of, before: before me (przede mną), above all (przede wszystkim); przed before some groups of consonants → przed	+ins
+za	ADP	behind, beyond: behind the house (za domem) | after, following: one after another (jeden za drugim) | for, what one misses: miss home (tęsknić za domem)	+ins
+za	ADP	for, what one thanks, pays or answers for: thanks for the help (dziękuję za pomoc) | in, from now: in an hour (za godzinę) | behind, where something goes: went behind the house (poszedł za dom) | by, what one holds: by the hand (za rękę)	+acc
+za	ADP	in someone's time: in the old days (za dawnych czasów)	+gen
 za	PART	too, more than fits: too small (za mały), too late (za późno)
-pod	ADP	under: under the table (pod stołem) | going under: crawled under the table (wszedł pod stół) | near a town: near Kraków (pod Krakowem) | at an address or number: at this number (pod tym numerem) | under a name or title: published under the title (wydany pod tytułem) | up a slope: uphill (pod górę) | under someone's control: under control (pod kontrolą)	+ins, +acc
-pode	ADP	pod, spelled pode before mną: under me (pode mną) → pod	+ins, +acc
-nad	ADP	over, above: over the city (nad miastem) | by a sea, lake or river: by the sea (nad morzem) | going to the water: to the sea (nad morze) | what you work or think on: work on (pracować nad), think about (zastanawiać się nad)	+ins, +acc
-nade	ADP	nad, spelled nade before mną and wszystko: above all (nade wszystko) → nad	+ins, +acc
-między	ADP	between, among: between us (między nami), among friends (między przyjaciółmi) | going between: put it between the books (włożył między książki)	+ins, +acc
+pod	ADP	under: under the table (pod stołem) | near a town: near Kraków (pod Krakowem) | at an address or number: at this number (pod tym numerem) | under a name or title: published under the title (wydany pod tytułem) | under someone's control: under control (pod kontrolą)	+ins
+pod	ADP	under, where something goes: crawled under the table (wszedł pod stół) | up, a slope: uphill (pod górę) | toward a time: toward evening (pod wieczór)	+acc
+pode	ADP	under: under me (pode mną); pod before mną → pod	+ins
+nad	ADP	over, above: over the city (nad miastem) | by, a sea, lake or river: by the sea (nad morzem) | on, about, what one works or thinks on: work on the book (pracować nad książką)	+ins
+nad	ADP	to, a sea, lake or river: to the sea (nad morze) | over, where something goes	+acc
+nade	ADP	over, above: above me (nade mną); nad before mną and wszystko → nad	+ins
+nade	ADP	form of nad: above all (nade wszystko) → nad	+acc
+między	ADP	between, among: between us (między nami), among friends (między przyjaciółmi)	+ins
+między	ADP	between, where something goes: he put it between the books (włożył między książki)	+acc
 przy	ADP	by, next to: by the window (przy oknie), at the table (przy stole) | with someone there: in front of everyone (przy wszystkich) | at a level or speed: at a high temperature (przy wysokiej temperaturze) | while doing: at work (przy pracy) | on you, with you: I have no money on me (nie mam przy sobie pieniędzy)	+loc
 ku	ADP	toward: toward the sea (ku morzu) | what follows, a feeling or purpose: to my surprise (ku mojemu zdziwieniu)	+dat
 obok	ADP	next to, beside: next to the house (obok domu) | besides, apart from	+gen
@@ -285,8 +299,10 @@ wobec	ADP	toward, in relation to: fair toward others (uczciwy wobec innych) | in
 przeciwko	ADP	against: against the war (przeciwko wojnie)	+dat
 przeciw	ADP	against, a shorter przeciwko: drugs against the flu (leki przeciw grypie) → przeciwko	+dat
 koło	ADP	near, next to: near the house (koło domu) | about, roughly: about five o'clock (koło piątej)	+gen
-poza	ADP	outside, beyond: outside the city (poza miastem) | except, apart from: apart from that (poza tym) | going beyond: go beyond the limits (wyjść poza granice)	+ins, +acc
-ponad	ADP	more than: more than an hour (ponad godzinę) | over, above: above the clouds (ponad chmurami)	+acc, +ins
+poza	ADP	outside, beyond: outside the city (poza miastem) | except, apart from: apart from that (poza tym)	+ins
+poza	ADP	beyond, where something goes: go beyond the limits (wyjść poza granice)	+acc
+ponad	ADP	more than: more than an hour (ponad godzinę)	+acc
+ponad	ADP	over, above: above the clouds (ponad chmurami)	+ins
 spod	ADP	from under: from under the table (spod stołu) | from near a town: from near Kraków (spod Krakowa)	+gen
 zza	ADP	from behind: from behind the wall (zza ściany) | from beyond: from abroad (zza granicy)	+gen
 znad	ADP	from over, from by the water: from the sea (znad morza)	+gen
@@ -308,18 +324,18 @@ byście	PART	you would, to several people | so that you, in żebyście or abyśc
 # has no inflection tables.
 jestem	AUX	form of być: I am: I'm at home (jestem w domu) → być
 jesteś	AUX	form of być: you are → być
-jest	AUX	form of być: is: he is at home (on jest w domu) → być | there is: there's a problem (jest problem)
+jest	AUX	form of być: is; he, she or it is: he is at home (on jest w domu) → być | there is: there's a problem (jest problem)
 jesteśmy	AUX	form of być: we are → być
 jesteście	AUX	form of być: you are, to several people → być
 są	AUX	form of być: are: they are at home (oni są w domu) → być | there are
-był	AUX	past of być: was: he was at home (był w domu), was built (był zbudowany) → być | there was: there was a problem (był problem)
-była	AUX	past of być: was → być | there was
-było	AUX	past of być: was, it was: it was cold (było zimno) → być | there was, there were: there were many people (było dużo ludzi)
+był	AUX	past of być: was; he was: he was at home (był w domu), was built (był zbudowany) → być | there was: there was a problem (był problem)
+była	AUX	past of być: was; she was: she was at home (była w domu) → być | there was
+było	AUX	past of być: it was, was: it was cold (było zimno) → być | there was, there were: there were many people (było dużo ludzi)
 byli	AUX	past of być: were, for men or mixed groups → być
 były	AUX	past of być: were, for women, children, animals or things → być
 będę	AUX	future of być: I will be → być | with a verb, I will: I will read (będę czytać)
 będziesz	AUX	future of być: you will be → być | with a verb, you will
-będzie	AUX	future of być: will be: it will rain tomorrow (jutro będzie padać) → być | with a verb, will: he will work (będzie pracował) | there will be
+będzie	AUX	future of być: will be; he, she or it will be: it will be cold (będzie zimno) → być | with a verb, he, she or it will: he will work (będzie pracował) | there will be
 będziemy	AUX	future of być: we will be → być | with a verb, we will
 będziecie	AUX	future of być: you will be, to several people → być | with a verb, you will
 będą	AUX	future of być: they will be → być | with a verb, they will
@@ -333,30 +349,30 @@ będąc	AUX	form of być: being, while one was: being at home (będąc w domu) �
 ## Forms of móc, mieć, chcieć, wiedzieć, iść and dać
 mogę	VERB	form of móc: I can, I may: I can help (mogę pomóc), I can't (nie mogę) → móc
 możesz	VERB	form of móc: you can: can you help me? (możesz mi pomóc?) → móc
-może	VERB	form of móc: can, may: he can come (on może przyjść) → móc
+może	VERB	form of móc: can, may; he, she or it can: he can come (on może przyjść) → móc
 może	PART	maybe, perhaps: maybe tomorrow (może jutro) | how about, offering: how about some coffee? (może kawy?)
 możemy	VERB	form of móc: we can: we can go (możemy iść) → móc
 mogą	VERB	form of móc: they can, may → móc
-mógł	VERB	past of móc: could, was able to: he couldn't sleep (nie mógł spać) → móc | mógłby: could, might
-mogła	VERB	past of móc: could, was able to → móc
-mogli	VERB	past of móc: could, were able to → móc
+mógł	VERB	past of móc: he could, was able to: he couldn't sleep (nie mógł spać) → móc
+mogła	VERB	past of móc: she could, was able to → móc
+mogli	VERB	past of móc: they could, were able to → móc
 mam	VERB	form of mieć: I have: I have a cat (mam kota) → mieć | I am to, I should: what should I do? (co mam zrobić?)
 masz	VERB	form of mieć: you have: have you got time? (masz czas?) → mieć | here you are, handing something over
-ma	VERB	form of mieć: has; Polish gives your age with mieć: she is two years old (ona ma dwa lata) → mieć | is to, is supposed to: he's supposed to come (ma przyjść)
+ma	VERB	form of mieć: has; he, she or it has: she has a brother (ona ma brata) → mieć | is, with an age: she is two years old (ona ma dwa lata) | is to, is supposed to: he's supposed to come (ma przyjść)
 mamy	VERB	form of mieć: we have → mieć
 mają	VERB	form of mieć: they have → mieć
 chcę	VERB	form of chcieć: I want: I want to go home (chcę iść do domu) → chcieć
 chcesz	VERB	form of chcieć: you want: do you want some coffee? (chcesz kawy?) → chcieć
-chce	VERB	form of chcieć: wants → chcieć | chce się: feel like it: I'm thirsty (chce mi się pić)
+chce	VERB	form of chcieć: wants; he, she or it wants → chcieć | chce się: feel like it: I'm thirsty (chce mi się pić)
 chcemy	VERB	form of chcieć: we want → chcieć
 chcą	VERB	form of chcieć: they want → chcieć
 wiem	VERB	form of wiedzieć: I know: I don't know (nie wiem) → wiedzieć
 wiesz	VERB	form of wiedzieć: you know: you know what? (wiesz co?) → wiedzieć
-wie	VERB	form of wiedzieć: knows → wiedzieć
+wie	VERB	form of wiedzieć: knows; he, she or it knows → wiedzieć
 idę	VERB	form of iść: I go, I'm going, on foot: I'm going home (idę do domu) → iść
-idzie	VERB	form of iść: goes, is going → iść | is going, of how things go: how's it going? (jak idzie?)
+idzie	VERB	form of iść: goes, is going; he, she or it goes → iść | is going, of how things go: how's it going? (jak idzie?)
 idą	VERB	form of iść: they go, are going → iść
-szedł	VERB	past of iść: was going, was walking → iść
+szedł	VERB	past of iść: he was going, was walking → iść
 da	VERB	form of dać: will give → dać | da się: it can be done: it can't be done (nie da się)
 
 ## Connectives and intensifiers with a sense Wiktionary lacks
@@ -403,3 +419,395 @@ w związku z czym	ADV	therefore, for this reason
 zdaniem	ADP	in the opinion of: according to experts (zdaniem ekspertów), in my opinion (moim zdaniem)
 pewnie	ADV	(colloquial) probably, I suppose: he's probably at home (pewnie jest w domu) | surely, certainly | confidently, firmly
 teraz	ADV	now | then, by then, in a story told in the past: by then he knew (teraz już wiedział)
+
+
+## Polite you, and Mr and Mrs
+# "You" to a stranger is pan or pani with the verb of "he" or "she".
+pan	PRON	you, politely, to a man; before a name, Mr: do you know? (czy pan wie?); the verb is the one for "he" | Mr: Mr Nowak (pan Nowak) | the man, the gentleman: that man (ten pan)	pan: nom
+pana	PRON	form of pan: you, your, politely, to a man; before a name, Mr: for you (dla pana), your car (pana samochód) → pan | Mr: I know Mr Nowak (znam pana Nowaka)	pan: gen, acc
+panu	PRON	form of pan: you, to you, politely, to a man; before a name, Mr: thank you (dziękuję panu) → pan | Mr	pan: dat, loc
+panem	PRON	form of pan: you, politely, to a man; before a name, Mr: with you (z panem) → pan | Mr: with Mr Nowak (z panem Nowakiem)	pan: ins
+panie	PRON	form of pan: Mr, sir, calling a man: Mr Nowak! (panie Nowak!), doctor! (panie doktorze!) → pan | form of pani: you, politely, to several women → pani	pan: voc; panie: nom, acc
+panowie	PRON	form of pan: you, politely, to several men; gentlemen → pan	panowie: nom
+panów	PRON	form of pan: you, your, politely, to several men → pan	panowie: gen, acc
+pani	PRON	you, your, politely, to a woman; before a name, Mrs or Ms: do you know? (czy pani wie?), your car (pani samochód); the verb is the one for "she" | Mrs, Ms: Mrs Nowak (pani Nowak) | the woman, the lady: that lady (ta pani)	pani: nom, gen, dat, loc
+panią	PRON	form of pani: you, politely, to a woman; before a name, Mrs or Ms: I understand you (rozumiem panią) → pani | Mrs, Ms	pani: acc, ins
+pań	PRON	form of pani: you, your, politely, to several women; ladies → pani	panie: gen, acc
+państwo	PRON	you, politely, to a couple or a mixed group: do you know? (czy państwo wiedzą?) | Mr and Mrs: the Nowaks (państwo Nowakowie)	państwo: nom
+państwa	PRON	form of państwo: you, your, politely, to a couple or a mixed group: for you (dla państwa) → państwo	państwo: gen, acc
+państwu	PRON	form of państwo: you, to you, politely, to a couple or a mixed group: thank you (dziękuję państwu) → państwo	państwo: dat
+
+## Forms whose own page is a rarer word, or whose base word is far from them
+byłem	AUX	past of być: I was, said by a man → być
+byłam	AUX	past of być: I was, said by a woman → być
+byłeś	AUX	past of być: you were, to a man → być
+byłaś	AUX	past of być: you were, to a woman → być
+byliśmy	AUX	past of być: we were → być
+byłyśmy	AUX	past of być: we were, said by women → być
+byliście	AUX	past of być: you were, to several people → być
+byłbym	AUX	form of być: I would be, said by a man → być
+byłabym	AUX	form of być: I would be, said by a woman → być
+bądź	AUX	command of być: be: be careful (bądź ostrożny) → być | in bądź co bądź: after all
+miałem	VERB	past of mieć: I had, said by a man → mieć | I was supposed to
+miałam	VERB	past of mieć: I had, said by a woman → mieć | I was supposed to
+miałeś	VERB	past of mieć: you had, to a man → mieć | you were supposed to
+miałaś	VERB	past of mieć: you had, to a woman → mieć | you were supposed to
+miał	VERB	past of mieć: he had → mieć | was supposed to: he was supposed to come (miał przyjść)
+miała	VERB	past of mieć: she had → mieć | was supposed to
+miało	VERB	past of mieć: it had → mieć | was supposed to
+mieliśmy	VERB	past of mieć: we had → mieć | we were supposed to
+mieliście	VERB	past of mieć: you had, to several people → mieć | you were supposed to
+mieli	VERB	past of mieć: they had → mieć | were supposed to
+miały	VERB	past of mieć: they had, of women, children, animals or things → mieć | were supposed to
+macie	VERB	form of mieć: you have, to several people → mieć
+możecie	VERB	form of móc: you can, to several people → móc
+mogłem	VERB	past of móc: I could, said by a man → móc
+mogłam	VERB	past of móc: I could, said by a woman → móc
+mogłeś	VERB	past of móc: you could, to a man → móc
+mogłaś	VERB	past of móc: you could, to a woman → móc
+mogliśmy	VERB	past of móc: we could → móc
+mogło	VERB	past of móc: it could → móc
+mogły	VERB	past of móc: they could, of women, children, animals or things → móc
+mógłby	VERB	form of móc: he could, he might → móc
+mogłaby	VERB	form of móc: she could, she might → móc
+mogłoby	VERB	form of móc: it could, it might → móc
+mógłbym	VERB	form of móc: I could, said by a man: could I ask? (czy mógłbym zapytać?) → móc
+mogłabym	VERB	form of móc: I could, said by a woman: could I ask? (czy mogłabym zapytać?) → móc
+mógłbyś	VERB	form of móc: you could, to a man: could you help me? (mógłbyś mi pomóc?) → móc
+mogłabyś	VERB	form of móc: you could, to a woman: could you help me? (mogłabyś mi pomóc?) → móc
+chciałem	VERB	past of chcieć: I wanted, said by a man → chcieć
+chciałam	VERB	past of chcieć: I wanted, said by a woman → chcieć
+chciał	VERB	past of chcieć: he wanted → chcieć
+chciała	VERB	past of chcieć: she wanted → chcieć
+chcieli	VERB	past of chcieć: they wanted → chcieć
+chciałbym	VERB	form of chcieć: I would like, said by a man: I'd like a coffee (chciałbym kawę) → chcieć
+chciałabym	VERB	form of chcieć: I would like, said by a woman: I'd like a coffee (chciałabym kawę) → chcieć
+chciałbyś	VERB	form of chcieć: you would like, to a man → chcieć
+chciałabyś	VERB	form of chcieć: you would like, to a woman → chcieć
+chciałby	VERB	form of chcieć: he would like → chcieć
+chciałaby	VERB	form of chcieć: she would like → chcieć
+wiemy	VERB	form of wiedzieć: we know → wiedzieć
+wiecie	VERB	form of wiedzieć: you know, to several people → wiedzieć
+wiedzą	VERB	form of wiedzieć: they know → wiedzieć
+idziesz	VERB	form of iść: you go, are going, on foot → iść
+idziemy	VERB	form of iść: we go, are going, on foot → iść
+idź	VERB	command of iść: go → iść
+szła	VERB	past of iść: she was going, was walking → iść
+szli	VERB	past of iść: they were going, were walking → iść
+poszedł	VERB	past of pójść: he went: he went home (poszedł do domu) → pójść
+poszła	VERB	past of pójść: she went: she went home (poszła do domu) → pójść
+poszli	VERB	past of pójść: they went → pójść
+poszedłem	VERB	past of pójść: I went, said by a man → pójść
+poszłam	VERB	past of pójść: I went, said by a woman → pójść
+poszliśmy	VERB	past of pójść: we went → pójść
+chodź	VERB	form of chodzić: command: come, come here, come along: come with me (chodź ze mną) → chodzić
+chodźmy	VERB	form of chodzić: let's go: let's go home (chodźmy do domu) → chodzić
+musi	VERB	form of musieć: has to, must; he, she or it has to: he has to work (musi pracować) → musieć
+gra	VERB	form of grać: plays: he plays the guitar (gra na gitarze) → grać
+działa	VERB	form of działać: works, runs: the phone doesn't work (telefon nie działa) → działać
+znaczy	VERB	form of znaczyć: means: what does it mean? (co to znaczy?) → znaczyć | I mean, that is, a filler in speech
+pada	VERB	form of padać: it's raining, snowing: it's raining (pada deszcz) → padać
+stoi	VERB	form of stać: stands, is standing → stać
+dzieci	NOUN	plural of dziecko: children → dziecko
+ludzie	NOUN	form of człowiek: people → człowiek
+ludzi	NOUN	form of człowiek: people: many people (dużo ludzi) → człowiek
+lat	NOUN	form of rok: years, after a number: ten years (dziesięć lat) → rok
+lata	NOUN	form of rok: years: two years (dwa lata) → rok | form of lato: summer's, of summer → lato
+dnia	NOUN	form of dzień: day: every day (każdego dnia), a date: on the fifth of May (dnia piątego maja) → dzień
+książek	NOUN	form of książka: books: many books (dużo książek) → książka
+pochodzić	VERB	to come from: I come from Poland (pochodzę z Polski)
+znajdować się	VERB	to be, to be located: the hotel is in the centre (hotel znajduje się w centrum) | to find oneself somewhere, to end up
+
+## What one can, should or has to do: with a verb, and no one named
+trzeba	VERB	one has to, it's necessary: we have to go (trzeba iść) | is needed, with a thing: time is needed (trzeba czasu)
+można	VERB	one can, it's allowed: one can swim here (można tu pływać), may I? (czy można?)
+wolno	VERB	it's allowed, one may: smoking isn't allowed here (tu nie wolno palić)
+wolno	ADV	slowly: speak slowly (mów wolno)
+należy	VERB	one should, with a verb: one should remember (należy pamiętać) | form of należeć: belongs: it belongs to me (to należy do mnie) → należeć
+warto	VERB	it's worth, with a verb: it's worth trying (warto spróbować)
+wystarczy	VERB	form of wystarczyć: is enough: that's enough (to wystarczy), it's enough to ask (wystarczy zapytać) → wystarczyć
+powinien	VERB	he should, ought to: he should rest (powinien odpocząć)
+powinna	VERB	form of powinien: she should, ought to → powinien
+powinno	VERB	form of powinien: it should, ought to: it should work (powinno działać) → powinien
+powinni	VERB	form of powinien: they should, ought to → powinien
+powinny	VERB	form of powinien: they should, ought to, of women, children, animals or things → powinien
+powinienem	VERB	form of powinien: I should, said by a man: I should go (powinienem iść) → powinien
+powinnam	VERB	form of powinien: I should, said by a woman: I should go (powinnam iść) → powinien
+powinieneś	VERB	form of powinien: you should, to a man: you should rest (powinieneś odpocząć) → powinien
+powinnaś	VERB	form of powinien: you should, to a woman: you should rest (powinnaś odpocząć) → powinien
+powinniśmy	VERB	form of powinien: we should: we should go (powinniśmy iść) → powinien
+powinniście	VERB	form of powinien: you should, to several people → powinien
+
+## Joining words
+a	CCONJ	and, while: puts two things side by side: I work and you sleep (ja pracuję, a ty śpisz), and you? (a ty?)
+że	SCONJ	that: I know that you're here (wiem, że tu jesteś)
+czy	CCONJ	or: tea or coffee? (herbata czy kawa?)
+czy	SCONJ	whether, if: I don't know if he'll come (nie wiem, czy przyjdzie)
+czy	PART	opens a yes-or-no question, like "do" or "is": do you know? (czy wiesz?)
+żeby	SCONJ	to, so that, in order to: I came to help (przyszedłem, żeby pomóc) | that, for someone to, after wanting or asking: I want you to come (chcę, żebyś przyszedł)
+żebym	SCONJ	form of żeby: so that I, for me to: he wants me to come (chce, żebym przyszedł) → żeby
+żebyś	SCONJ	form of żeby: so that you, for you to: I want you to come (chcę, żebyś przyszedł) → żeby
+żebyśmy	SCONJ	form of żeby: so that we, for us to → żeby
+żebyście	SCONJ	form of żeby: so that you, for you to, to several people → żeby
+aby	SCONJ	to, in order to, so that: he left early to catch the train (wyszedł wcześnie, aby zdążyć na pociąg)
+jak	ADV	how: how are you? (jak się masz?), I know how to do it (wiem, jak to zrobić)
+jak	SCONJ	like, as: he runs like the wind (biega jak wiatr) | when, if: when I get back (jak wrócę) | than, after comparing with nie: no more than (nie więcej jak)
+kiedy	ADV	when: when will you come? (kiedy przyjdziesz?)
+kiedy	SCONJ	when, while: when I was a child (kiedy byłem dzieckiem)
+gdy	SCONJ	when: when he came in (gdy wszedł)
+gdyby	SCONJ	if, of something unreal: if I had time (gdybym miał czas)
+gdybym	SCONJ	form of gdyby: if I, of something unreal: if I had time (gdybym miał czas) → gdyby
+gdybyś	SCONJ	form of gdyby: if you, of something unreal: if you knew (gdybyś wiedział) → gdyby
+gdybyśmy	SCONJ	form of gdyby: if we, of something unreal → gdyby
+ponieważ	SCONJ	because
+jeśli	SCONJ	if: if you want (jeśli chcesz)
+jeżeli	SCONJ	if: if you want (jeżeli chcesz)
+skoro	SCONJ	since, seeing that: since you're here (skoro tu jesteś)
+zanim	SCONJ	before: before you go (zanim pójdziesz)
+bo	SCONJ	because: I'm not going, because I'm tired (nie idę, bo jestem zmęczony)
+więc	CCONJ	so, therefore: I'm tired, so I'm not going (jestem zmęczony, więc nie idę)
+albo	CCONJ	or; twice, either … or: either today or tomorrow (albo dziś, albo jutro)
+ani	CCONJ	neither, nor; twice, neither … nor: neither he nor she (ani on, ani ona) | not even: not a word (ani słowa)
+niż	SCONJ	than: older than me (starszy niż ja)
+choć	SCONJ	although, though
+chociaż	SCONJ	although, though: although it's late (chociaż jest późno) | at least: at least an hour (chociaż godzinę)
+odkąd	SCONJ	since, ever since: since I've known you (odkąd cię znam)
+odkąd	ADV	since when, from where
+dopóki	SCONJ	as long as; with nie, until: until he comes back (dopóki nie wróci)
+dlatego	ADV	that's why, so: that's why I came (dlatego przyszedłem) | with że or bo: because: because it's raining (dlatego, że pada)
+
+## Little words
+właśnie	PART	just, right now: I've just come back (właśnie wróciłem) | exactly, precisely: exactly this (właśnie to), that's right! (no właśnie!)
+jeszcze	PART	still: he is still asleep (jeszcze śpi) | with nie, not yet: not yet (jeszcze nie) | more, another: one more coffee (jeszcze jedna kawa) | even, with a comparison: even better (jeszcze lepiej) | also, what's more: and I also have a dog (i jeszcze mam psa)
+już	PART	already: he's already here (już jest) | now, right away: I'm coming (już idę) | with nie, no longer, not any more: he doesn't live here any more (już tu nie mieszka)
+trochę	ADV	a little, a bit, some: a bit tired (trochę zmęczony), some water (trochę wody)
+tylko	PART	only, just: only you (tylko ty) | but, only, joining: go, only don't be late (idź, tylko się nie spóźnij)
+chyba	PART	probably, I think: he's probably asleep (on chyba śpi) | chyba że: unless
+kilka	DET	a few, several: a few days (kilka dni)
+kilku	DET	form of kilka: a few, several: a few people (kilku ludzi) → kilka
+wiele	DET	many, much, a lot of: many people (wiele osób), much time (wiele czasu)
+wielu	DET	form of wiele: many: many people (wielu ludzi) → wiele
+dużo	DET	a lot of, many, much: a lot of work (dużo pracy)
+mało	DET	little, few, not enough: little time (mało czasu)
+ile	DET	how much, how many: how much does it cost? (ile to kosztuje?), how old are you? (ile masz lat?)
+tyle	DET	so much, so many: so many people (tyle ludzi) | tyle … ile: as much as
+parę	DET	a few, a couple of: a couple of days (parę dni)
+tak	ADV	so, this way, like that: so big (tak duży), it's like that (tak jest)
+tak	PART	yes: yes, I know (tak, wiem)
+dobrze	ADV	well: I'm fine (dobrze się czuję), he speaks well (dobrze mówi) | good, all right: that's good (to dobrze) | OK, alright, agreeing
+no	PART	well, come on, yeah: starts a reply or hurries someone: well yes (no tak), come on! (no chodź!)
+zbyt	ADV	too, more than it should be: too big (zbyt duży)
+bardzo	ADV	very: very good (bardzo dobry) | very much: I like it very much (bardzo mi się podoba)
+też	PART	too, also, as well: me too (ja też) | with nie, either: me neither (ja też nie)
+także	PART	also, too, as well
+nawet	PART	even: even he knows (nawet on wie)
+prawie	ADV	almost, nearly: almost everyone (prawie wszyscy)
+przecież	PART	after all, but you know: says that something is obvious: but I told you! (przecież ci mówiłem!)
+dopiero	PART	only, not until: only tomorrow (dopiero jutro) | just now: I've only just arrived (dopiero przyszedłem)
+niech	PART	let, may: tells what someone else should do: let him come (niech przyjdzie), please sit down (niech pan usiądzie)
+oto	PART	here is, this is: here's my house (oto mój dom)
+raz	NOUN	once, one time, time: once a week (raz na tydzień), this time (tym razem), the first time (pierwszy raz)
+razy	NOUN	form of raz: times: three times (trzy razy) → raz
+rano	ADV	in the morning: I get up early in the morning (rano wstaję)
+rano	NOUN	morning
+zwykle	ADV	usually
+ostatnio	ADV	recently, lately | last, the last time
+lepiej	ADV	better: I feel better (czuję się lepiej) | form of dobrze: had better: you'd better go (lepiej idź) → dobrze
+gorzej	ADV	form of źle: worse → źle
+bardziej	ADV	form of bardzo: more: more interesting (bardziej interesujący), I like it more (bardziej mi się podoba) → bardzo
+najbardziej	ADV	form of bardzo: most, the most: I like it most (najbardziej mi się podoba) → bardzo
+mniej	ADV	form of mało: less, fewer: less time (mniej czasu) → mało
+najmniej	ADV	form of mało: least, the least → mało
+więcej	ADV	form of dużo: more: more time (więcej czasu), no more (nigdy więcej) → dużo
+najwięcej	ADV	form of dużo: most, the most → dużo
+najlepiej	ADV	form of dobrze: best, the best way → dobrze
+wcześniej	ADV	form of wcześnie: earlier, before → wcześnie
+później	ADV	form of późno: later, afterwards: an hour later (godzinę później) → późno
+dalej	ADV	form of daleko: further, on, still: go on (idź dalej), he still sleeps (dalej śpi) → daleko
+dłużej	ADV	form of długo: longer, a longer time → długo
+szybciej	ADV	form of szybko: faster → szybko
+częściej	ADV	form of często: more often → często
+bliżej	ADV	form of blisko: closer, nearer → blisko
+łatwiej	ADV	form of łatwo: easier, more easily → łatwo
+wyżej	ADV	form of wysoko: higher; above → wysoko
+pewien	DET	a certain, some, one: a certain man (pewien człowiek), one day (pewnego dnia)
+pewien	ADJ	form of pewny: sure, certain: I'm sure (jestem pewien) → pewny
+pewna	ADJ	form of pewny: sure, certain: she's sure (jest pewna) → pewny
+pewna	DET	form of pewien: a certain, some, one: a certain woman (pewna kobieta) → pewien
+
+## More set phrases
+nie ma	VERB	there is no, isn't here: there's no time (nie ma czasu), he isn't here (nie ma go)
+nie było	VERB	there was no, wasn't here: there was no time (nie było czasu), he wasn't here (nie było go)
+nie będzie	VERB	there will be no, won't be here: there will be no time (nie będzie czasu) | won't: he won't come back (nie będzie wracał)
+to znaczy	PART	that is, I mean: explains what was just said
+chodzi o	VERB	it's about, the point is: what's it about? (o co chodzi?), it's about money (chodzi o pieniądze)
+od czasu do czasu	ADV	from time to time, now and then
+w zależności od	ADP	depending on: depending on the weather (w zależności od pogody)
+nie da rady	VERB	it can't be done, no way
+dać radę	VERB	to manage, to be able to do something: I'll manage (dam radę)
+na końcu	ADV	at the end: at the end of the street (na końcu ulicy)
+do końca	ADV	to the end, until the end: to the end of the film (do końca filmu) | completely: I'm not completely sure (nie jestem do końca pewny)
+do tyłu	ADV	back, backwards
+w domu	ADV	at home: I'm at home (jestem w domu)
+do domu	ADV	home, where one goes: I'm going home (idę do domu)
+po południu	ADV	in the afternoon
+po prostu	ADV	simply, just: I just don't know (po prostu nie wiem)
+po raz pierwszy	ADV	for the first time
+ani razu	ADV	not once, never
+tak samo	ADV	the same way, just as
+za chwilę	ADV	in a moment, soon
+na razie	ADV	for now, so far | bye, see you
+na pewno	ADV	for sure, certainly
+na zewnątrz	ADV	outside
+co najmniej	ADV	at least: at least an hour (co najmniej godzinę)
+przynajmniej	PART	at least
+mimo to	ADV	even so, nevertheless
+poza tym	ADV	besides, apart from that
+z powodu	ADP	because of: because of the rain (z powodu deszczu)	+gen
+w ciągu	ADP	within, during, in the course of: within a week (w ciągu tygodnia)	+gen
+na temat	ADP	about, on the subject of: about work (na temat pracy)	+gen
+w stronę	ADP	toward: toward the house (w stronę domu)	+gen
+bez względu na	ADP	regardless of, no matter: no matter what (bez względu na wszystko)
+co za	DET	what a: what a day! (co za dzień!) | what kind of: what is this? (co to za rzecz?)
+coraz	ADV	more and more: better and better (coraz lepiej)
+mieć na sobie	VERB	to wear, to have on: she's wearing a red dress (ma na sobie czerwoną sukienkę)
+mieć na imię	VERB	to be called: my name is Anna (mam na imię Anna)
+
+## Forms spelled as another word's page
+dobra	ADJ	form of dobry: good: a good book (dobra książka) → dobry
+dobra	PART	OK, all right, agreeing: OK, let's go (dobra, chodźmy)
+dobre	ADJ	form of dobry: good → dobry
+duże	ADJ	form of duży: big, large → duży
+pierwsza	ADJ	form of pierwszy: first → pierwszy
+druga	ADJ	form of drugi: second, other → drugi
+trzecia	ADJ	form of trzeci: third → trzeci
+pomocy	NOUN	form of pomoc: help: I need help (potrzebuję pomocy) → pomoc | a cry for help: help!
+miast	NOUN	form of miasto: cities, towns: many cities (wiele miast) → miasto
+woli	VERB	form of woleć: prefers: he prefers tea (woli herbatę) → woleć
+weź	VERB	command of wziąć: take: take this (weź to) → wziąć
+jedno	NUM	form of jeden: one: one thing (jedno) → jeden
+zmarła	VERB	past of umrzeć: she died → umrzeć
+zmarł	VERB	past of umrzeć: he died → umrzeć
+kurczę	INTJ	darn, damn, a mild swear word
+kiedyś	ADV	once, in the past: I used to live here (kiedyś tu mieszkałem) | some day, in the future: some day you'll understand (kiedyś zrozumiesz)
+najszybciej	ADV	form of szybko: fastest; jak najszybciej, as soon as possible → szybko
+w głębi	ADP	deep in, deep inside: deep down (w głębi serca)	+gen
+pomiędzy	ADP	between, among: between the houses (pomiędzy domami)	+ins
+pomiędzy	ADP	between, where something goes: he put it between the books (włożył pomiędzy książki)	+acc
+jakby	CCONJ	as if, like, as though: he looks as if he were ill (wygląda, jakby był chory) | if: if you had time (jakbyś miał czas) | sort of, as it were, a filler in speech
+natomiast	PART	but, while, on the other hand
+cześć	INTJ	hi, hello | bye, see you, to people one calls by first name
+w ogóle	PART	at all, with nie: I don't know him at all (w ogóle go nie znam) | in general, by the way: what are you even doing? (co ty w ogóle robisz?)
+ciężko	ADV	hard, difficult, with a verb: it's hard to say (ciężko powiedzieć) | hard: she works hard (ciężko pracuje) | heavily, seriously
+kiedy tylko	SCONJ	as soon as, whenever: whenever I can (kiedy tylko mogę)
+gdy tylko	SCONJ	as soon as, whenever: as soon as he came (gdy tylko przyszedł)
+jak dużo	DET	how much, how many: how much do you know? (jak dużo wiesz?)
+rząd	NOUN	government | row, line
+rządu	NOUN	form of rząd: government, of the government: the government's policy (polityka rządu) → rząd
+rządem	NOUN	form of rząd: government → rząd
+rządzie	NOUN	form of rząd: government → rząd
+rządy	NOUN	form of rząd: governments; rule, reign → rząd
+rządów	NOUN	form of rząd: governments, of the governments; rule, reign → rząd
+historie	NOUN	form of historia: stories: adventure stories (historie przygodowe) → historia
+a właśnie, że	PART	oh yes it is, oh yes you did: denies what was just said
+pochodzi	VERB	form of pochodzić: comes from; he, she or it comes from: he comes from Poland (on pochodzi z Polski) → pochodzić
+pochodzę	VERB	form of pochodzić: I come from: I come from Poland (pochodzę z Polski) → pochodzić
+pochodzisz	VERB	form of pochodzić: you come from: where do you come from? (skąd pochodzisz?) → pochodzić
+pochodzą	VERB	form of pochodzić: they come from → pochodzić
+pochodził	VERB	past of pochodzić: he came from → pochodzić
+pochodziła	VERB	past of pochodzić: she came from → pochodzić
+para	NOUN	pair, couple | steam
+pary	NOUN	form of para: pairs, couples; of a pair, of a couple → para | steam, of steam
+zła	ADJ	form of zły: bad; angry, of a woman → zły
+złe	ADJ	form of zły: bad → zły
+palenie	NOUN	smoking: no smoking (zakaz palenia) | burning
+uważaj	VERB	command of uważać: watch out, be careful: be careful! (uważaj!) → uważać
+uważajcie	VERB	command of uważać: watch out, be careful, to several people → uważać
+proszę bardzo	INTJ	here you are, you're welcome
+wszystko jedno	ADV	it's all the same, it doesn't matter
+wszystko mi jedno	ADV	I don't care, it's all the same to me
+dietę	NOUN	form of dieta: diet: go on a diet (przejść na dietę) → dieta
+diety	NOUN	form of dieta: diet, of a diet; diets → dieta
+diecie	NOUN	form of dieta: diet: on a diet (na diecie) → dieta
+dietą	NOUN	form of dieta: diet: with a diet (z dietą) → dieta
+to dlatego że	SCONJ	that's because
+tylko dlatego że	SCONJ	only because
+lepszy	ADJ+	better: a better idea (lepszy pomysł)
+gorszy	ADJ+	worse: worse weather (gorsza pogoda)
+większy	ADJ+	bigger, larger, greater: a bigger flat (większe mieszkanie)
+mniejszy	ADJ+	smaller: a smaller city (mniejsze miasto)
+starszy	ADJ+	older, elder: my older brother (mój starszy brat)
+młodszy	ADJ+	younger: my younger sister (moja młodsza siostra)
+wyższy	ADJ+	taller, higher: taller than his father (wyższy od ojca)
+niższy	ADJ+	shorter, lower: a lower price (niższa cena)
+droższy	ADJ+	dearer, more expensive: this one is more expensive (ten jest droższy)
+tańszy	ADJ+	cheaper: a cheaper hotel (tańszy hotel)
+ładniejszy	ADJ+	prettier, nicer: a nicer colour (ładniejszy kolor)
+szybszy	ADJ+	faster, quicker: a faster car (szybszy samochód)
+dłuższy	ADJ+	longer: a longer way (dłuższa droga)
+krótszy	ADJ+	shorter: shorter days (krótsze dni)
+nowszy	ADJ+	newer: a newer phone (nowszy telefon)
+ważniejszy	ADJ+	more important: more important things (ważniejsze sprawy)
+łatwiejszy	ADJ+	easier: an easier question (łatwiejsze pytanie)
+trudniejszy	ADJ+	harder, more difficult: a harder exam (trudniejszy egzamin)
+silniejszy	ADJ+	stronger: he is stronger than me (jest silniejszy ode mnie)
+bliższy	ADJ+	closer, nearer
+lżejszy	ADJ+	lighter: a lighter bag (lżejsza torba)
+cięższy	ADJ+	heavier, harder
+najlepszy	ADJ+	best, the best: my best friend (mój najlepszy przyjaciel)
+najgorszy	ADJ+	worst, the worst: the worst day (najgorszy dzień)
+największy	ADJ+	biggest, largest, greatest: the biggest city (największe miasto)
+najmniejszy	ADJ+	smallest, least: the smallest room (najmniejszy pokój)
+najstarszy	ADJ+	oldest, eldest
+najmłodszy	ADJ+	youngest
+najwyższy	ADJ+	tallest, highest: the highest mountain (najwyższa góra)
+najniższy	ADJ+	lowest, shortest
+najbliższy	ADJ+	nearest, closest; next, coming: the nearest pharmacy (najbliższa apteka), in the coming days (w najbliższych dniach)
+najdroższy	ADJ+	dearest, most expensive
+najtańszy	ADJ+	cheapest: the cheapest ticket (najtańszy bilet)
+najładniejszy	ADJ+	prettiest, nicest
+najszybszy	ADJ+	fastest, quickest
+najdłuższy	ADJ+	longest: the longest river (najdłuższa rzeka)
+najważniejszy	ADJ+	most important: the most important thing (najważniejsza rzecz)
+najtrudniejszy	ADJ+	hardest, most difficult
+najsilniejszy	ADJ+	strongest
+najnowszy	ADJ+	newest, latest: the latest news (najnowsze wiadomości)
+najpiękniejszy	ADJ+	most beautiful
+szkoda	VERB	it's a pity, a shame: it's a pity you're not here (szkoda, że cię nie ma), what a pity! (jaka szkoda!)
+starsza	ADJ	form of starszy: older, elder → starszy
+mniejsza	ADJ	form of mniejszy: smaller → mniejszy
+przy sobie	ADV	on one, with one: I have no money on me (nie mam przy sobie pieniędzy)
+poproszę	VERB	form of poprosić: I'd like …, please: a coffee, please (poproszę kawę) → poprosić
+o której godzinie	ADV	at what time
+która jest godzina	INTJ	what time is it?
+która godzina	INTJ	what time is it?
+miło	ADV	nice, nicely: nice to meet you (bardzo mi miło)
+bardzo mi miło	INTJ	nice to meet you
+miło mi	INTJ	nice to meet you
+wolniej	ADV	form of wolno: slower, more slowly → wolno
+głośniej	ADV	form of głośno: louder → głośno
+ciszej	ADV	form of cicho: quieter, more quietly → cicho
+trudniej	ADV	form of trudno: harder, with more difficulty → trudno
+taniej	ADV	form of tanio: cheaper → tanio
+drożej	ADV	form of drogo: dearer, for more money → drogo
+rzadziej	ADV	form of rzadko: less often → rzadko
+krócej	ADV	form of krótko: shorter, less time → krótko
+ładniej	ADV	form of ładnie: more nicely, prettier → ładnie
+niżej	ADV	form of nisko: lower; below → nisko
+mocniej	ADV	form of mocno: harder, more strongly → mocno
+na wsi	ADV	in the country, in the countryside
+na wieś	ADV	to the country, to the countryside
+od niedawna	ADV	for a short time now, since recently
+w czym mogę pomóc	INTJ	how can I help?
+w tej chwili	ADV	right now, at the moment | at once, immediately
+po raz kolejny	ADV	once again
+dawać radę	VERB	to manage, to cope: I can cope (daję radę)
+ładnie	ADV	nicely, beautifully | nice, of the weather or how things look: it's nice today (dziś jest ładnie)
+nie dać rady	VERB	not to manage, can't: I won't manage (nie dam rady)
+nie dawać rady	VERB	not to manage, not to cope: I can't cope (nie daję rady)
+nie mieć ochoty	VERB	not to feel like, not to want: I don't feel like dancing (nie mam ochoty tańczyć)
+nie mieć czasu	VERB	to have no time
+nie mieć pojęcia	VERB	to have no idea
+nie mieć racji	VERB	to be wrong
+nie mieć sensu	VERB	to make no sense, to be pointless: it makes no sense (to nie ma sensu)
+nie mieć znaczenia	VERB	not to matter: it doesn't matter (to nie ma znaczenia)

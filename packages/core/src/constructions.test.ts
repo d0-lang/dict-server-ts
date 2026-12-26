@@ -1,4 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parsePattern, readConstructions } from "./constructions.ts";
 
 const sets = { ne: ["ne", "n'"], neg: ["pas", "plus"] };
@@ -39,5 +42,25 @@ describe("a construction's pattern", () => {
     for (const code of ["fr", "es", "it"]) {
       assert.isAbove(readConstructions(code)!.pattern.length, 0, code);
     }
+  });
+
+  it("has an id no other has, whatever its capitals", () => {
+    const dir = mkdtempSync(join(tmpdir(), "constructions-"));
+    const read = (...ids: ReadonlyArray<string>) => {
+      writeFileSync(
+        join(dir, "pl", "constructions.toml"),
+        ids
+          .map(
+            (id) =>
+              `[[pattern]]\nid = "${id}"\nheadword = "za"\npattern = ["za"]\nglosses = ["for"]\n`,
+          )
+          .join("\n"),
+      );
+      return readConstructions("pl", dir);
+    };
+    mkdirSync(join(dir, "pl"));
+    assert.strictEqual(read("za + time", "za + price")!.pattern.length, 2);
+    assert.throws(() => read("za + time", "Za + time"), /listed twice/);
+    rmSync(dir, { recursive: true });
   });
 });

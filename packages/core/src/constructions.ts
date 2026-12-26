@@ -81,11 +81,19 @@ const Card = Schema.Struct({
   numbers: Schema.optionalKey(Schema.Boolean),
   /** Words that, right after the match, make it something else (`нельзя не`). */
   except: Schema.optionalKey(Words),
+  /**
+   * A word that has to stand between the slot and the words or right beside
+   * them, where the words alone say something else: `się` of `chce mi się`
+   * (`Tom chce mi pomóc`, "wants to help me").
+   */
+  with: Schema.optionalKey(Text),
   /** Of `between`, words that make it something else (`не всё равно`). */
   notBetween: Schema.optionalKey(Words),
   /**
    * A verb right after the words, other than an infinitive, makes it something
    * else: `ему хорошо ответили` is "they answered him well".
+   * So does any in the clause where the slot's pronoun can be its object:
+   * Polish `nie zrozum mnie źle`, "don't get me wrong", not "I feel bad".
    */
   notBeforeVerb: Schema.optionalKey(Schema.Boolean),
   /**
@@ -169,7 +177,9 @@ const VerbFormCard = Schema.Struct({
 export type VerbFormCard = typeof VerbFormCard.Type;
 
 const PatternCard = Schema.Struct({
-  /** What the card shows (`ne … plus`). */
+  /** Names the card in the file, where several show the same `headword` (`za + time`, `za + price`). Never shown. */
+  id: Schema.optionalKey(Text),
+  /** What the card shows: the words as they stand (`ne … plus`), or the word clicked (`za`). */
   headword: Text,
   /**
    * The words, each way they are put together. Of what stands between spaces:
@@ -184,8 +194,12 @@ const PatternCard = Schema.Struct({
    *   verb of `il va pleuvoir`.
    *
    * `x` is a word, a set, a verb or a part of speech the tagger gives
-   * (`context.partOfSpeech`: `VERB:Inf`, `NOUN|PRON`). Pronouns and adverbs may stand
-   * before a verb (`il vient de se lever`).
+   * (`context.partOfSpeech`: `VERB:Inf`, `NOUN|PRON`), or `SOMEONE:Acc`: a
+   * person or an animal in the accusative for sure (Polish `za [SOMEONE:Acc]`:
+   * `za kolegę`, not `za drzwi`, nor `za nią`, which is instrumental too), or
+   * `SOMEONE:Ins`, in the instrumental (`za kolegą`, `za nią`;
+   * `import.people`), or `NOUN:Ins`, a noun that can be in it (`został
+   * lekarzem`). Pronouns and adverbs may stand before a verb (`il vient de se lever`).
    */
   pattern: Words,
   /** Its senses. */
@@ -323,29 +337,34 @@ export const readConstructions = (
   if (parsed.card.length > 0 && persons === 0) {
     fail("the cards' slots need persons");
   }
+  // As lookups find them, whatever their capitals: two alike would both answer.
   const ids = new Set<string>();
-  for (const { headword, pattern } of parsed.pattern) {
-    if (ids.has(headword)) fail(`pattern ${headword} is listed twice`);
-    ids.add(headword);
+  const isNew = (id: string) => {
+    const key = lookupKey(id);
+    if (ids.has(key)) return false;
+    ids.add(key);
+    return true;
+  };
+  for (const { id, headword, pattern } of parsed.pattern) {
+    const name = id ?? headword;
+    if (!isNew(name)) fail(`pattern ${name} is listed twice`);
     for (const one of pattern) {
       try {
         parsePattern(one, parsed.sets);
       } catch (cause) {
-        fail(`pattern ${headword}: ${(cause as Error).message}`);
+        fail(`pattern ${name}: ${(cause as Error).message}`);
       }
     }
   }
   for (const card of parsed.verbForm) {
-    if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
-    ids.add(card.id);
+    if (!isNew(card.id)) fail(`card ${card.id} is listed twice`);
     const kinds = [card.ending, card.notEndings, card.particle];
     if (kinds.filter((kind) => kind !== undefined).length !== 1) {
       fail(`card ${card.id}: give one of ending, notEndings and particle`);
     }
   }
   for (const card of parsed.card) {
-    if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
-    ids.add(card.id);
+    if (!isNew(card.id)) fail(`card ${card.id} is listed twice`);
     if ((card.glosses === undefined) === (card.meanings === undefined)) {
       fail(`card ${card.id}: give glosses or meanings, not both`);
     }
@@ -589,8 +608,9 @@ export const verbFormEntries = (
   );
 
 /** What the entry of a `pattern` card is found by. */
-export const patternKey = (card: Pick<PatternCard, "headword">): string =>
-  `pattern: ${card.headword}`;
+export const patternKey = (
+  card: Pick<PatternCard, "id" | "headword">,
+): string => `pattern: ${card.id ?? card.headword}`;
 
 /** One entry per `pattern` card. */
 export const patternEntries = (

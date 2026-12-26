@@ -709,6 +709,33 @@
           "additionalProperties": false,
           "description": "Adjectival participles decline like adjectives, but verb tables list only one form (`wymagany`, `ausgelegt`). A participle row with all of `tags` that ends in `ending` also gets its stem with each of `endings` as forms of the verb (`wymaganego`, `wymaganej`; `ausgelegte`, `ausgelegten`)."
         },
+        "verbalNounDeclension": {
+          "type": "object",
+          "properties": {
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "ending": {
+              "type": "string"
+            },
+            "endings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "tags",
+            "ending",
+            "endings"
+          ],
+          "additionalProperties": false,
+          "description": "A verb table lists the noun made from the verb in one form (`wytrzymanie`), and Wiktionary has a page for few of them. A row with all of `tags` that ends in `ending` also gets its stem with each of `endings` as forms of the verb, where no other entry has the form (Polish `nie do wytrzymania`, \"unbearable\")."
+        },
         "derivedWords": {
           "type": "array",
           "items": {
@@ -1187,6 +1214,7 @@
                   "Participle",
                   "Derivation",
                   "Elision",
+                  "Referent",
                   "Style"
                 ]
               },
@@ -1225,6 +1253,7 @@
                   "Participle",
                   "Derivation",
                   "Elision",
+                  "Referent",
                   "Style"
                 ]
               },
@@ -1236,6 +1265,27 @@
             "minItems": 2
           },
           "description": "Wiktionary categories that give a noun a headword feature, where no tag does: French `French terms with aspirated h` = `[\"Elision\", \"NoElision\"]` (`le héros`)."
+        },
+        "people": {
+          "type": "object",
+          "properties": {
+            "tag": {
+              "type": "string",
+              "description": "The tag of a noun whose first sense is a person, where the grammar says so: Polish `person` (`kolega`, masculine personal)."
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Wiktionary categories of nouns and names that are people, for those without the tag: women, children, given names. One another word on the page may be in too (`pl:Male people`) doesn't belong here."
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false,
+          "description": "How to tell nouns and names for people (`Referent=Person`). `someone` in the fourth column of `firstSenses.tsv` and `SOMEONE` in a pattern of `constructions.toml` need it."
         },
         "lemmaSuffixes": {
           "type": "object",
@@ -1431,6 +1481,13 @@
           },
           "description": "Headwords that are a sentence of their own, and mean something else before more words: Spanish `ya está` \"that's it\" (`ya está en casa`), `dónde está` \"where are you?\" (`¿dónde está el baño?`). In a sentence they show only where the clause ends after them."
         },
+        "orderedPhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Verb phrases that mean only their words when the verb stands after the rest: Polish `mieć miejsce` \"to take place\" (`to miejsce ma duszę`, \"this place has a soul\"). Any other verb phrase is found in either order."
+        },
         "interjectionsInside": {
           "type": "boolean",
           "description": "Interjections of several words show inside a sentence too: Arabic `أراك غدا إن شاء الله` (\"God willing\"), `صباح الخير يا أمي`. Elsewhere they show only as a clause of their own, since Polish `Może być.` is \"that will do\" and `nie może być gorzki` is literal."
@@ -1548,9 +1605,11 @@
                 "enum": [
                   "verb",
                   "onlyVerb",
-                  "notVerb"
+                  "notVerb",
+                  "noInfinitive",
+                  "noVerb"
                 ],
-                "description": "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`)."
+                "description": "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, \"maybe\", beside `Tom może przyjść`, \"can\"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, \"eats\", beside `kupiłem je`, \"them\")."
               },
               "begins": {
                 "type": "array",
@@ -1584,6 +1643,13 @@
                 },
                 "description": "Next words the rule never holds before."
               },
+              "notAfter": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Words right before the clicked one that the rule never holds after."
+              },
               "pos": {
                 "type": "string",
                 "description": "The part of speech of the entry `opens` names, as a UD tag, where several share the headword (Arabic `حَتَّى`: \"until\" and \"even\")."
@@ -1595,9 +1661,21 @@
                     "type": "boolean",
                     "description": "It opens a sentence that doesn't end in a question mark."
                   },
+                  "opensSentence": {
+                    "type": "boolean",
+                    "description": "It opens a sentence."
+                  },
+                  "opensClause": {
+                    "type": "boolean",
+                    "description": "It opens a sentence, or follows punctuation (Polish `nie wiem, czy`)."
+                  },
                   "endsClause": {
                     "type": "boolean",
                     "description": "No word of its clause follows it."
+                  },
+                  "alone": {
+                    "type": "boolean",
+                    "description": "It is a clause of its own (Polish `Tak, wiem`)."
                   },
                   "after": {
                     "type": "array",
@@ -2578,6 +2656,7 @@
               "Participle",
               "Derivation",
               "Elision",
+              "Referent",
               "Style"
             ]
           },
@@ -2759,6 +2838,41 @@
             "type": "string"
           },
           "description": "Cases (keys of `cases`) a form isn't labelled with where it is the nominative of the same number too: Polish `psy` \"dogs\" is the vocative plural as well, as every nominative plural is, which tells a reader nothing; `kobieto` \"woman!\" stays `voc sg`."
+        },
+        "endingTags": {
+          "type": "object",
+          "properties": {
+            "pos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unless": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Rows with one of these tags get none."
+            },
+            "endings": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "description": "The tag, and the endings of the forms that get it."
+            }
+          },
+          "required": [
+            "pos",
+            "unless",
+            "endings"
+          ],
+          "additionalProperties": false,
+          "description": "A tag wiktextract loses from a language's tables, read from how the row's form ends, for `tagged`: Polish verb tables tag the third person only, and `piszesz` and `pisałaś` are the second by their endings."
         },
         "tagged": {
           "type": "array",

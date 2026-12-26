@@ -4,6 +4,7 @@ import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { WiktextractForm } from "../source/wiktextract.ts";
 import type { LanguageRules } from "./languages.ts";
+import { participleForms, verbalNounForms } from "./participles.ts";
 import { withoutInnerStress } from "./stress.ts";
 
 /** A form of an entry and one thing it is in the grammar (`gen sg`). */
@@ -103,6 +104,27 @@ export const tableReadings = (
   });
 };
 
+/** A row's tags, with the one its form's ending says it lacks (`formGrammar.endingTags`). */
+const tagsOf = (
+  rules: LanguageRules,
+  pos: string,
+  row: WiktextractForm,
+): ReadonlyArray<string> => {
+  const tags = row.tags ?? [];
+  const lost = rules.formGrammar?.endingTags;
+  if (
+    lost === undefined ||
+    !lost.pos.includes(pos) ||
+    lost.unless.some((tag) => tags.includes(tag))
+  ) {
+    return tags;
+  }
+  const found = Object.entries(lost.endings).find(([, endings]) =>
+    endings.some((ending) => row.form.endsWith(ending)),
+  );
+  return found === undefined ? tags : [...tags, found[0]];
+};
+
 /**
  * The labels with no case a part of speech's forms get (`formGrammar.tagged`),
  * each set's own: German `Kinder` is `=plural` of `Kind`, Spanish `hablaba`
@@ -143,13 +165,23 @@ export const taggedReadings = (
   const unmarked = (key: string) =>
     rules.unmarkedStressForms ? withoutInnerStress(key) : key;
   const lemmaKey = lookupKey(lemma);
-  const spelled = rows.map((row) => {
+  const spelled = rows.flatMap((row) => {
     const marked = lookupKey(row.form);
-    return {
-      tags: row.tags ?? [],
-      cell: [...(row.tags ?? [])].sort().join(" "),
-      keys: [...new Set([marked, unmarked(marked)])],
-    };
+    const tags = tagsOf(rules, pos, row);
+    const cell = [...tags].sort().join(" ");
+    return [
+      { tags, cell, keys: [...new Set([marked, unmarked(marked)])] },
+      // The declined forms of a participle or a verb's noun, which the table
+      // leaves out.
+      ...[
+        ...participleForms(rules, marked, tags),
+        ...verbalNounForms(rules, marked, tags),
+      ].map((form) => ({
+        tags,
+        cell: `${cell} ${form}`,
+        keys: [form],
+      })),
+    ];
   });
   return sets.flatMap((set) => setReadings(set, spelled, lemmaKey, forms));
 };

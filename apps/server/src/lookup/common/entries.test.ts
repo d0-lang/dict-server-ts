@@ -229,10 +229,10 @@ const counted = (
         formCount,
       ],
     );
-    db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL, NULL, NULL)", [
-      i + 1,
-      JSON.stringify([`${lemma} ${pos}`]),
-    ]);
+    db.$client.run(
+      "INSERT INTO senses VALUES (?, 0, ?, NULL, NULL, NULL, NULL)",
+      [i + 1, JSON.stringify([`${lemma} ${pos}`])],
+    );
     for (const [form, source] of forms) {
       db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
         form,
@@ -696,10 +696,10 @@ describe("a rare entry of the word's own", () => {
         ],
       );
     const sense = (id: number, text: string) =>
-      db.$client.run("INSERT INTO senses VALUES (?, 0, ?, NULL, NULL, NULL)", [
-        id,
-        JSON.stringify([text]),
-      ]);
+      db.$client.run(
+        "INSERT INTO senses VALUES (?, 0, ?, NULL, NULL, NULL, NULL)",
+        [id, JSON.stringify([text])],
+      );
     const form = (id: number, text: string, label: string | null) =>
       db.$client.run("INSERT INTO forms VALUES (?, ?, ?, ?)", [
         text,

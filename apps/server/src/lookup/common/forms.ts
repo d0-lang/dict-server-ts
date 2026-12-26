@@ -57,6 +57,8 @@ export type FormRow = {
   readonly source: number;
   /** `forms.grammar`: what the form is in the entry's grammar (`dat sg`). */
   readonly grammar: string | null;
+  /** `entries.features`: the headword's grammar (`Gender=Masc`). */
+  readonly features: string | null;
 };
 
 /**
@@ -122,7 +124,7 @@ const queryFormRows = (
 ): ReadonlyArray<FormRow> =>
   db.$client
     .query<FormRow, [string, number]>(
-      `SELECT e.id AS id, e.lemma AS lemma, e.pos AS pos, e.source_pos AS sourcePos, f.source AS source, f.grammar AS grammar FROM forms f JOIN entries e ON e.id = f.entry_id
+      `SELECT e.id AS id, e.lemma AS lemma, e.pos AS pos, e.source_pos AS sourcePos, f.source AS source, f.grammar AS grammar, e.features AS features FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND f.source <> ${FormSource.Abbreviation}
          AND ${notAnAcronym("?1", "?2", `o.source <> ${FormSource.Abbreviation}`)}
        ORDER BY
@@ -169,8 +171,29 @@ const lemmasOf = (
     rows.flatMap((row) => (row.pos === pos ? [lookupKey(row.lemma)] : [])),
   );
 
-/** `TokenInfo` per word and capitalisation, cached for one lookup. */
-export const tokenInfos = (db: DictionaryDb) => {
+/**
+ * `TokenInfo` per word and capitalisation, cached for one lookup. A verb the
+ * dictionary has only with one of `particles` (Polish `bać się`; there is no
+ * `bać`) counts as the verb without it, which the sentence's word is a form
+ * of (`boję się`).
+ */
+export const tokenInfos = (
+  db: DictionaryDb,
+  particles: ReadonlyArray<string> = [],
+) => {
+  const endings = particles.map((particle) => ` ${lookupKey(particle)}`);
+  const bare = (rows: ReadonlyArray<FormRow>): ReadonlyArray<FormRow> =>
+    endings.length === 0
+      ? rows
+      : rows.flatMap((row) => {
+          const ending =
+            row.pos === "VERB"
+              ? endings.find((one) => lookupKey(row.lemma).endsWith(one))
+              : undefined;
+          return ending === undefined
+            ? [row]
+            : [row, { ...row, lemma: row.lemma.slice(0, -ending.length) }];
+        });
   const cache = new Map<string, TokenInfo>();
   return (
     key: string,
@@ -179,7 +202,7 @@ export const tokenInfos = (db: DictionaryDb) => {
     const cacheKey = `${wordClass}${key}`;
     let info = cache.get(cacheKey);
     if (info === undefined) {
-      const rows = formRows(db, key, wordClass);
+      const rows = bare(formRows(db, key, wordClass));
       info = {
         words: rows,
         lemmas: new Set(rows.map((row) => lookupKey(row.lemma))),

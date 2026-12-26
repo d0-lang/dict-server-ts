@@ -54,9 +54,10 @@ Take the first row that fits. A rule or a card by topic beats a line for one wor
 | What is wrong | Fix |
 |---|---|
 | The right sense is there, but not first | `firstSenses.tsv`: word, part of speech, how the sense starts. It moves Wiktionary's sense and writes nothing |
+| The preposition after the word decides between its senses (`wyjść` "walk out", `wyjść za` + accusative "marry") | The same file with a fourth column, the preposition (`za+acc`), which puts the sense second: the plain meaning stays on top, so a wrong guess costs nothing. Ask of each line what else the same words can be: `wyszedł za drzwi` is out the door, `za kolegą` after a friend. Name the nouns (`za+acc!:someone`, `na+acc:-ucho`). Wiktionary's `+obj` notes in the dump (`info_templates`: `:za(acc)<whom>`) are the list to read. Never take them all: for Polish that made 306 translated sentences worse and 137 better (`iść do kina` is no special sense), the 140 lines read by hand 15 and 518 |
 | The right entry is there, but not first | An order rule in `[context]`: the neighbours (`verbAfter`, `noVerbAfter`), a tagger (`partOfSpeech`), a rare headword after the common word whose form it is |
 | The next word decides between two readings | A rule on it. Try this before asking for a tagger: Arabic `أن` is "to" before a verb and "that" elsewhere, which took 92 of 148 right to 143 |
-| A phrase that only means its words opens first | `literalPhrases`; `clausePhrases` if it means more only at the end of a clause |
+| A phrase that only means its words opens first | `literalPhrases`; `clausePhrases` if it means more only at the end of a clause; `orderedPhrases` if only with its verb first |
 | Words that mean something only together | Next to each other: a phrase line in `grammar.tsv`. With others between them, or for any verb: a card in `constructions.toml` |
 | The sense is missing or can't be understood | A line in `grammar.tsv`. Plain replaces Wiktionary's, `NOUN+` adds to it |
 | A heading stands as the first sense | The importer drops it (`isHeadingGloss`) |
@@ -67,7 +68,7 @@ What we learned the hard way:
 
 - **Labels:** grammar names (`1st person`), not made-up ones (`who: I`): 84 against 77 of 101 right, and a real reader found the made-up ones odd. No label for what the English already says ("negative").
 - **Keep lines like "form of avoir: I have".** They look redundant next to the label. Without them the reader got 113 of 240 right, with them 138.
-- **Name a card after the words in the sentence** (`hace calor`, not `hacer calor`), and say in it what goes with what (`me gusta`: the verb goes with the thing liked).
+- **Name a card after the words in the sentence** (`hace calor`, not `hacer calor`; `za`, not `za + place, where to`, which readers took for nonsense: that is the card's `id`), and say in it what goes with what (`me gusta`: the verb goes with the thing liked).
 - **A click on a content word shows that word first**, then the phrase around it (`de l'eau` opens on water).
 - **A rule that forces one reading hurts the other.** Arabic's `أن` forced a verb on the word after it, so "that the house" opened on "to spend the night". Test a rule on the words it should leave alone.
 - **Lists read by hand beat a blanket boost.** Let translations or a model propose the candidates, then read each one yourself.

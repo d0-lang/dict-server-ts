@@ -16,7 +16,8 @@ const ENTRY_TABLES = [
  * Puts the sense a line of `firstSenses.tsv` names first: in its entry, and,
  * where the word has several of that part of speech (`droite` "straight line"
  * and "right"), its entry in the place of the first, by trading their ids,
- * which rank a word's entries. Run while `forms_entry_tmp` finds an entry's
+ * which rank a word's entries. A line with prepositions only notes them on the
+ * sense (`senses.takes`), for lookups in a sentence that has one. Run while `forms_entry_tmp` finds an entry's
  * forms, after the last pass that remembers an entry by its id.
  */
 export const putFirstSenses = (
@@ -42,6 +43,15 @@ export const putFirstSenses = (
     `UPDATE senses SET idx = CASE WHEN idx = -1 - ?2 THEN 0 ELSE -idx END
      WHERE entry_id = ?1 AND idx < 0`,
   );
+  // A sense with several lines, one for each preposition, keeps them all.
+  const addTakes = sqlite.prepare(
+    `UPDATE senses SET takes = (
+       SELECT json_group_array(value) FROM (
+         SELECT value FROM json_each(COALESCE(senses.takes, '[]'))
+         UNION ALL SELECT value FROM json_each(?3)
+       )
+     ) WHERE entry_id = ?1 AND idx = ?2`,
+  );
   const moves = [
     sqlite.prepare("UPDATE entries SET id = ?2 WHERE id = ?1"),
     ...ENTRY_TABLES.map((table) =>
@@ -51,7 +61,7 @@ export const putFirstSenses = (
   const renumber = (from: number, to: number) => {
     for (const move of moves) move.run(from, to);
   };
-  for (const { lemma, pos, gloss } of lines) {
+  for (const { lemma, pos, gloss, takes } of lines) {
     const rows = senses.all(lookupKey(lemma), lemma, pos);
     const texts = rows.map((row) =>
       (JSON.parse(row.glosses) as ReadonlyArray<string>).join("; "),
@@ -65,6 +75,10 @@ export const putFirstSenses = (
       ];
     if (named === undefined) {
       counts.firstSensesUnmatched++;
+      continue;
+    }
+    if (takes !== undefined) {
+      addTakes.run(named.id, named.idx, JSON.stringify(takes));
       continue;
     }
     if (named.idx > 0) {

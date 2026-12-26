@@ -5,6 +5,10 @@ code = "pl"
 name = "Polish"
 target = "en"
 
+# `nie` is written onto adjectives and participles (`nieuczesane włosy`,
+# "uncombed hair"), and Wiktionary has the commonest of them only.
+negationPrefix = "nie"
+
 [import]
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
@@ -23,9 +27,24 @@ reflexive = "after"
 # wymagany also gives wymaganego, wymaganej, wymaganemu, wymaganym, wymaganymi,
 # wymaganych, wymaganą (-ący likewise: należącej, dominującą).
 participleDeclension = { ending = "y", endings = ["ego", "ej", "emu", "ym", "ymi", "ych", "ą"] }
+# The noun made from a verb too: wytrzymanie also gives wytrzymania (nie do
+# wytrzymania, "unbearable").
+verbalNounDeclension = { tags = ["noun-from-verb"], ending = "e", endings = ["a", "u", "em"] }
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first.
 supplements = ["frequencywords"]
+# People, for "wyjść za kogoś" in firstSenses.tsv: masculine nouns have a tag
+# (`m pers`), women, children and names a category. Not `pl:People`, which has
+# "head" and "illness" too, nor `Polish personal nouns`, which has every other
+# word on such a page.
+[import.people]
+tag = "person"
+categories = [
+  "pl:Female people", "pl:Female family members", "pl:Family members",
+  "pl:Children", "pl:Female children", "Polish female equivalent nouns",
+  "Polish female given names", "Polish male given names",
+  "Polish given names", "Polish surnames",
+]
 
 [context]
 # Negation puts the verb's object in the genitive (`mieć znaczenie` -> `nie ma
@@ -36,6 +55,305 @@ negation = "nie"
 # A reflexive verb's particle (bawić się) often stands before the verb, and
 # apart from it: "Dobrze się bawię", "Bardzo się dziś bawiliśmy".
 reflexiveParticles = ["się", "sobie"]
+# Verbs an infinitive follows: a `się` beside them is the infinitive's
+# (`chciałam się bawić`, `przestań się śmiać`).
+cliticClimbing = [
+  "chcieć", "zechcieć", "móc", "musieć", "lubić", "woleć", "umieć", "potrafić",
+  "powinien", "powinna", "powinno", "powinni", "mieć", "zaczynać", "zacząć",
+  "przestać", "przestawać", "próbować", "spróbować", "zamierzać", "planować",
+  "kazać", "pozwolić", "pozwalać", "zdążyć", "należeć", "trzeba", "można",
+  "warto", "wolno", "należy", "kończyć", "skończyć", "iść", "pójść", "pomóc",
+  "pomagać", "postanowić", "obiecać", "być", "nienawidzić", "kochać",
+  "zapomnieć",
+]
+# Nearly always what their words say; Wiktionary has them for something else
+# ("to understand", "quietly").
+literalPhrases = [
+  "tym samym", "z domu",
+  "być w domu", "do tego", "za to", "a to", "nie powiem", "bardzo dobry",
+  "te sprawy", "zrobić dobrze", "zrobić dobrze sobie", "po angielsku",
+  "na nogach", "w duchu", "ale to", "to jest", "robić dzieci", "na moje", "na moje oko", "w sytuacji",
+  "jestem z",
+  "na co",
+]
+# A sentence of their own; before more words they say what the words do
+# (`dlaczego nie przyszedłeś`).
+clausePhrases = [
+  "dlaczego nie", "czemu nie", "raczej nie", "chyba nie", "chyba tak",
+  "jak tam", "co to jest", "jak to", "nie wiem", "nie tak", "nie mów", "to nic",
+  "co nie",
+]
+
+# The other way round their noun is the subject, or another phrase's: `to
+# miejsce ma`, "this place has", `zegarek na rękę jest`, `oba zdania są`.
+# Other phrases stay themselves (`na imię mam Ken`, `ten na zimne dmucha`).
+orderedPhrases = [
+  "mieć miejsce", "być na rękę", "być zdania", "dawać życie",
+]
+
+# `ich ojciec` is "their"; `widzę ich` is "them".
+[[context.nextWord]]
+words = ["ich"]
+opens = "ich"
+pos = "DET"
+next = "notVerb"
+notBefore = [
+  "nie", "w", "we", "na", "z", "ze", "do", "od", "o", "po", "za", "przed",
+  "pod", "nad", "przez", "dla", "bez", "u", "i", "a", "ale", "że", "czy", "jak",
+  "tu", "tutaj", "tam", "już", "jeszcze", "też", "teraz", "tak", "bardzo",
+  "nigdy", "zawsze", "wszystkich", "wczoraj", "dziś", "dzisiaj", "jutro",
+  "tylko", "się", "sobie", "było", "dużo", "codziennie", "często", "wszędzie", "więcej", "tyle", "ile",
+]
+
+[[context.nextWord]]
+words = ["jego"]
+opens = "jego"
+pos = "PRON"
+stands = { endsClause = true }
+
+# `Może Tom przyjdzie` is "maybe", `Tom może przyjść` "can".
+[[context.nextWord]]
+words = ["może"]
+opens = "może"
+pos = "PART"
+next = "noInfinitive"
+nextWords = ["trzeba", "warto", "można", "lepiej"]
+notAfter = ["nie", "co", "kto", "jak", "ile"]
+
+# `Tom je obiad` eats, `kupiłem je` is "them": the clause has another verb.
+[[context.nextWord]]
+words = ["je"]
+opens = "jeść"
+next = "noVerb"
+
+# `Liście opadają` is leaves, `w liście` a letter, `na liście` a list.
+[[context.nextWord]]
+words = ["liście"]
+opens = "liść"
+stands = { opensSentence = true, after = [
+  "te", "żółte", "zielone", "suche", "opadłe", "jesienne", "zgrabić", "grabić",
+] }
+
+# `Rzecz jest droga` is dear: a noun after `jest` would be in the
+# instrumental (`jest drogą`).
+[[context.nextWord]]
+words = ["droga", "drogi"]
+opens = "drogi"
+pos = "ADJ"
+stands = { after = [
+  "jest", "była", "był", "będzie", "bardzo", "za", "zbyt", "tak", "taka",
+  "taki", "dość", "niezbyt", "nie",
+] }
+
+# `za późno`, `za mały` is "too": a noun after `za` would be in the accusative
+# (`za małą cenę`).
+[[context.nextWord]]
+words = ["za"]
+opens = "za"
+pos = "PART"
+nextWords = [
+  "mało", "dużo", "wiele", "późno", "wcześnie", "daleko", "blisko", "długo",
+  "krótko", "szybko", "wolno", "drogo", "głośno", "cicho", "ciężko", "trudno",
+  "łatwo", "zimno", "gorąco", "ciepło", "ciemno", "często", "rzadko", "wysoko",
+  "nisko", "bardzo", "dobrze", "słabo", "ostro",
+  "duży", "duża", "mały", "mała", "drogi", "droga", "stary", "stara", "młody",
+  "młoda", "gruby", "gruba", "wysoki", "wysoka", "niski", "niska", "długi",
+  "długa", "krótki", "krótka", "ciężki", "ciężka", "słaby", "słaba", "trudny",
+  "trudna", "łatwy", "gorący", "gorąca", "zimny", "zimna", "ciepła", "słony",
+  "słona", "słodki", "słodka", "ostry", "ostra", "głośny", "głośna", "dobra",
+  "zmęczony", "zmęczona", "leniwy", "leniwa", "ciasny", "ciasna", "szybki",
+  "szybka", "wolny", "wolna", "głupi", "głupia", "miły", "miła",
+]
+
+# Neuter and plural adjectives are spelled the same in the accusative (`za
+# duże pieniądze`), so only after "to be" (`to jest za drogie`, `buty są za
+# małe`).
+[[context.nextWord]]
+words = ["za"]
+opens = "za"
+pos = "PART"
+stands = { after = [
+  "jest", "są", "było", "były", "będzie", "będą", "trochę", "zbyt", "chyba",
+  "nie", "to", "mnie", "ciebie", "niego", "niej", "nas", "nich",
+] }
+nextWords = [
+  "duże", "małe", "drogie", "tanie", "stare", "młode", "grube", "wysokie",
+  "niskie", "długie", "krótkie", "ciężkie", "lekkie", "słabe", "trudne", "łatwe",
+  "gorące", "zimne", "ciepłe", "słone", "słodkie", "ostre", "głośne", "ciasne",
+  "szerokie", "wąskie", "luźne", "szybkie", "wolne", "głupie", "ciemne", "mocne",
+  "proste", "niebezpieczne", "skomplikowane", "piękne", "dobre",
+]
+
+# `Te panie`, `panie i panowie` are ladies; `panie Nowak!` calls a man.
+[[context.nextWord]]
+words = ["panie"]
+opens = "pani"
+nextWords = ["i"]
+
+[[context.nextWord]]
+words = ["panie"]
+opens = "pani"
+stands = { after = [
+  "te", "dwie", "trzy", "cztery", "obie", "wszystkie", "starsze", "młode",
+  "miłe", "są", "czy", "mogą", "witamy", "zapraszam", "zapraszamy",
+] }
+
+# `Szkoda, że ...`, `jaka szkoda!` is a pity; `szkoda` with a verb is damage.
+[[context.nextWord]]
+words = ["szkoda"]
+opens = "szkoda"
+pos = "VERB"
+nextWords = ["że", "by", "gdyby", "mi", "czasu", "pieniędzy", "słów"]
+
+[[context.nextWord]]
+words = ["szkoda"]
+opens = "szkoda"
+pos = "VERB"
+stands = { opensSentence = true, alone = true, endsClause = true, after = ["jaka", "wielka", "trochę", "no"] }
+
+# `dla mojej mamy` is mum, `mamy czas` "we have".
+[[context.nextWord]]
+words = ["mamy"]
+opens = "mama"
+stands = { after = [
+  "mojej", "twojej", "swojej", "naszej", "waszej", "jego", "jej", "ich", "do",
+  "od", "dla", "bez", "u", "obok", "koło",
+] }
+
+# `Czy wiesz?` asks, `nie wiem, czy ...` is "whether", `kawa czy herbata` "or".
+[[context.nextWord]]
+words = ["czy"]
+opens = "czy"
+pos = "PART"
+stands = { opensSentence = true, after = ["a", "ale", "no", "tylko", "więc", "to"] }
+
+[[context.nextWord]]
+words = ["czy"]
+opens = "czy"
+pos = "SCONJ"
+stands = { opensClause = true, earlier = [
+  "wiem", "wiesz", "wie", "wiemy", "wiedzieć", "wiedział", "wiedziała",
+  "sprawdź", "sprawdzić", "sprawdzę", "zapytaj", "zapytać", "zapytał",
+  "zapytała", "pytał", "pytała", "pytam", "zastanawiam", "zastanawiał",
+  "zastanawiała", "ciekawe", "ciekaw", "pewien", "pewna", "zobaczyć", "zobacz",
+] }
+
+# `Tak, wiem` is "yes", `tak duży` "so".
+[[context.nextWord]]
+words = ["tak"]
+opens = "tak"
+pos = "PART"
+stands = { alone = true }
+
+[[context.nextWord]]
+words = ["dobra"]
+opens = "dobra"
+pos = "PART"
+stands = { alone = true, after = ["no"] }
+
+# `książka jest warta przeczytania` is worth reading, `warta` a guard.
+[[context.nextWord]]
+words = ["warta"]
+opens = "wart"
+stands = { after = ["jest", "była", "będzie", "nie", "coś", "nic", "wiele", "tyle"] }
+
+# `jestem z Polski` is Poland, `język polski` Polish.
+[[context.nextWord]]
+words = ["Polski"]
+opens = "Polska"
+stands = { after = ["z", "do", "od", "dla", "całej", "naszej", "historii", "prezydent", "stolica", "stolicą", "część", "części", "mieszkańcy", "królem", "króla"] }
+
+# `dobre rady` is advice, not radium.
+[[context.nextWord]]
+words = ["rady"]
+opens = "rada"
+next = "noInfinitive"
+
+[[context.nextWord]]
+words = ["rady"]
+opens = "rada"
+stands = { endsClause = true }
+
+# `jestem pewien` is "sure", `pewien człowiek` "a certain".
+[[context.nextWord]]
+words = ["pewien"]
+opens = "pewien"
+pos = "ADJ"
+stands = { endsClause = true, after = [
+  "jestem", "jesteś", "jest", "był", "byłem", "byłeś", "będę", "będzie",
+  "całkiem", "zupełnie", "absolutnie", "tak", "taki", "nie", "bardzo",
+] }
+
+[[context.nextWord]]
+words = ["pewna"]
+opens = "pewna"
+pos = "ADJ"
+stands = { endsClause = true, after = [
+  "jestem", "jesteś", "jest", "była", "byłam", "byłaś", "będę", "będzie",
+  "całkiem", "zupełnie", "absolutnie", "tak", "taka", "nie", "bardzo",
+] }
+
+# `ta gra` is a game, `on gra` plays.
+[[context.nextWord]]
+words = ["gra"]
+opens = "gra"
+pos = "NOUN"
+stands = { after = [
+  "ta", "jaka", "moja", "twoja", "nowa", "ulubiona", "każda", "jakaś", "dobra",
+  "to", "nasza", "taka", "fajna", "świetna", "pierwsza", "ostatnia",
+] }
+
+# `kieliszek wina`, "a glass of wine", not "guilt".
+[[context.nextWord]]
+words = ["wina"]
+opens = "wino"
+stands = { after = [
+  "kieliszek", "kieliszka", "kieliszki", "kieliszków", "butelka", "butelkę",
+  "butelki", "butelek", "szklankę", "lampkę", "lampka", "litr", "dużo", "trochę",
+  "więcej", "czerwonego", "białego", "dobrego", "tego",
+] }
+
+# `co roku`, "every year".
+[[context.nextWord]]
+words = ["co"]
+opens = "co"
+pos = "ADP"
+nextWords = [
+  "roku", "rok", "tydzień", "miesiąc", "dzień", "noc", "wieczór", "rano",
+  "godzinę", "chwilę", "minutę", "sobotę", "niedzielę", "poniedziałek",
+  "piątek", "drugi", "drugą", "drugie", "trzeci", "jakiś", "dwa", "trzy", "kilka",
+]
+
+# `dwa lata temu`, "two years ago".
+[[context.nextWord]]
+words = ["temu"]
+opens = "temu"
+pos = "ADP"
+stands = { after = [
+  "rok", "roku", "lat", "lata", "miesiąc", "miesiące", "miesięcy", "tydzień",
+  "tygodnie", "tygodni", "dzień", "dni", "godzinę", "godziny", "godzin",
+  "minutę", "minuty", "minut", "chwilę", "chwili", "sekund", "sekundy",
+  "wieków", "dawno", "czasu",
+] }
+
+# `Który dom?` asks; elsewhere który joins a description to a noun.
+[[context.nextWord]]
+words = ["który"]
+opens = "który"
+pos = "DET"
+opensQuestion = true
+
+[[context.nextWord]]
+words = ["która"]
+opens = "która"
+pos = "DET"
+opensQuestion = true
+
+[[context.nextWord]]
+words = ["które"]
+opens = "które"
+pos = "DET"
+opensQuestion = true
 
 [formGrammar]
 # Case and number on a noun's forms, shown as labels (`dat sg`). Pronouns and
@@ -49,16 +367,59 @@ onlyAfterPreposition = ["locative"]
 # (`kobieto!`, `panie!`).
 onlyUnlikeNominative = ["vocative"]
 
-# A past-tense verb form is labelled (`byłam` is `past` of `być`): Polish
-# has no other past, and the label tells "I was" from "to be". Present and
-# future aren't labelled: a perfective verb's present forms speak of the
-# future (`zrobię` "I will do"), which its `pf` label explains. Participles
-# have their own entries.
+# Verb tables tag the third person only: the endings say the others.
+[formGrammar.endingTags]
+pos = ["verb"]
+unless = ["third-person", "infinitive", "impersonal", "participle", "noun-from-verb"]
+endings = { "first-person" = ["ę", "m", "my"], "second-person" = ["sz", "ś", "cie"] }
+
+# A verb's form says who does it, in the past too (`robiłem`, "I did"), and
+# Polish leaves the pronoun out: a reader who doesn't know the endings takes a
+# bare "to do" for a command or someone else.
 [[formGrammar.tagged]]
 pos = ["verb"]
-tags = { past = "past" }
+joined = true
+onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
+skip = ["imperative", "participle"]
+tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "masculine third-person singular" = "3rd person m", "feminine third-person singular" = "3rd person f", "neuter third-person singular" = "3rd person n", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
+
+# Some imperatives are spelled as another form of the verb. "let's" is the
+# plural's: `zrozum` ends as a first person does (`endingTags`).
+[[formGrammar.tagged]]
+pos = ["verb"]
+partly = "or "
+skip = ["imperative third-person"]
+tags = { imperative = "command", "imperative first-person plural" = "let's" }
+
+# A perfective verb's present forms speak of the future (`zrobię`, "I will
+# do"), and its table says so. The infinitive is labelled too: beside forms
+# that say who does it, a bare `robić` would read as "they do".
+[[formGrammar.tagged]]
+pos = ["verb"]
+lemma = "inf"
+tags = { past = "past", future = "future", conditional = "cond" }
 skip = ["participle"]
 
+# `zrobiony` "done", `robiąc` "while doing", `robienie` "doing": a bare "to
+# do" doesn't say so.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { "participle contemporary" = "gerund", "participle anterior" = "gerund", "participle passive" = "pass ptcp", "participle active" = "act ptcp", noun-from-verb = "verbal noun" }
+
+# `robiono`, `mówi się`: nobody named does it.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { "impersonal past" = "impersonal" }
+skip = ["participle"]
+
+# Said of several: a noun after it is plural too, though its form may be
+# another case as well (`nowych książek`; `agreement.ts`).
+[[formGrammar.tagged]]
+pos = ["adj"]
+tags = { plural = "plural" }
+
 [pairs.en]
+# A short example with its English, where Wiktionary has one.
+examples = true
 # Examples of the grammar file's lines stand beside the meaning, not in it.
 grammarExamples = true

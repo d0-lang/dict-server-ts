@@ -18,6 +18,7 @@ import {
   narrowedByPreposition,
   orderedByCaseAfter,
 } from "./prepositionCase.ts";
+import { sensesByPreposition } from "./prepositionSense.ts";
 import { capitalsOf, type Sentence, sentenceOf } from "./sentence.ts";
 import { orderVerbFirst } from "./verbFirst.ts";
 
@@ -106,7 +107,12 @@ export const spacedReader: Reader = {
       (result, step) => step(s, result),
       ownOrPhrase(s.db, s.language, s.word, capitalsOf(s), () => nounNext(s)),
     );
-    const found = hyphenWordSplit(s, placeHits(s, own, collectHits(s)));
+    // The preposition after it says which of its senses is meant (`wyszła za
+    // kolegę`: "to get married"), of a reflexive the sentence adds too.
+    const found = sensesByPreposition(
+      s,
+      hyphenWordSplit(s, placeHits(s, own, collectHits(s))),
+    );
     if (
       found.entries.length > 0 ||
       capitalisedInside(s.context, s.tokens, s.clicked)

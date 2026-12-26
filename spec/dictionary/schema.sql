@@ -33,6 +33,7 @@ CREATE TABLE senses (
   see      TEXT,
   examples TEXT,
   also_pos TEXT,
+  takes    TEXT,
   PRIMARY KEY (entry_id, idx)
 ) WITHOUT ROWID;
 

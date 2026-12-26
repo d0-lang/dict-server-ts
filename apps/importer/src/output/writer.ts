@@ -45,6 +45,7 @@ import {
   yieldToOtherEntries,
 } from "./passes/outOfUse.ts";
 import { elideAsFirstWord } from "./passes/elision.ts";
+import { markPeople } from "./passes/people.ts";
 import { addParticipleForms } from "./passes/participles.ts";
 import { addRedirects } from "./passes/redirects.ts";
 import { takeReflexiveOwnForms } from "./passes/reflexiveOwn.ts";
@@ -370,6 +371,7 @@ export const makeWriter = (
     if (rules.wordCompounds === true) {
       writeOldSenses(store, later.outOfUseEntries);
     }
+    markPeople(store);
     // Every other pass is done with the entries' ids.
     sqlite.transaction(() => putFirstSenses(ctx, files.firstSenses ?? []))();
     // After it, as its lines name a sense by how Wiktionary starts it.

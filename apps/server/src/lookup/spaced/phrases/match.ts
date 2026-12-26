@@ -465,6 +465,71 @@ const climbsToInfinitive = (
   return links.size > 0 && verbAfter(from, links, (info) => info.infinitive);
 };
 
+/** The phrase is a verb and its reflexive particle (`bawić się`, `context.reflexiveParticles`). */
+const isParticleVerb = (m: Matcher, phrase: Phrase): boolean =>
+  phrase.verb &&
+  phrase.tokens.length === 2 &&
+  m.reflexiveParticles.has(phrase.tokens[1]!);
+
+/**
+ * With `reflexiveParticles`, the particle is no part of the verb at context
+ * word `verb`: the word there is another one first (`mnie się`, "me", is no
+ * `miąć się`), or it is one of `cliticClimbing` with an infinitive after it in
+ * its clause, whose particle it is (`nie chciałam się bawić`, `przestań się
+ * śmiać`).
+ */
+const isOthersParticle = (m: Matcher, verb: number): boolean => {
+  const { key } = m.tokens[verb]!;
+  const info = m.info(key);
+  if (!info.verbFirst && !info.content) return true;
+  if (![...info.lemmas].some((lemma) => m.cliticClimbing.has(lemma))) {
+    return false;
+  }
+  for (let i = verb; !endsClause(m.tokens, i, NO_CONJUNCTIONS);) {
+    if (m.info(m.tokens[++i]!.key).infinitive) return true;
+  }
+  return false;
+};
+
+/** Most words between a reflexive particle and its verb after it. */
+const MAX_PARTICLE_GAP = 4;
+
+/** The word right before the particle is a verb it belongs to, not one of `cliticClimbing`. */
+const followsOwnVerb = (m: Matcher, particle: number): boolean => {
+  const before = m.tokens[particle - 1];
+  if (before === undefined || m.tokens[particle]!.breakBefore) return false;
+  const info = m.info(before.key);
+  return (
+    info.verbFirst &&
+    ![...info.lemmas].some((lemma) => m.cliticClimbing.has(lemma))
+  );
+};
+
+/**
+ * Whether the particle at `particle` is the verb's at `verb`, with words
+ * between them: no other verb is, nor one right before the particle, which
+ * would have it (`martwi się tym, co robi`). A verb of
+ * `cliticClimbing` between them passes it on (`jak się będę zachowywał`).
+ * More than `maxGap` words only where the particle comes first (`chciałbym
+ * się z nim jutro spotkać`).
+ */
+const reachesVerb = (m: Matcher, particle: number, verb: number): boolean => {
+  const [from, to] = particle < verb ? [particle, verb] : [verb, particle];
+  const between = m.tokens.slice(from + 1, to);
+  if (between.length === 0) return true;
+  const verbs = between
+    .map(({ key }) => m.info(key))
+    .filter((info) => info.verbFirst);
+  if (particle > verb) return verbs.length === 0 && between.length <= m.maxGap;
+  return (
+    between.length <= MAX_PARTICLE_GAP &&
+    !followsOwnVerb(m, particle) &&
+    verbs.every(({ lemmas }) =>
+      [...lemmas].some((lemma) => m.cliticClimbing.has(lemma)),
+    )
+  );
+};
+
 /** The context word at `i` is `impersonal.pronoun`, or it written onto the verb (`s'achète`). */
 const isImpersonalPronoun = (m: Matcher, i: number): boolean => {
   const rule = m.impersonal;
@@ -690,6 +755,7 @@ const placeWords = (
     const at = all.map((offset) => start + offset);
     // The noun of `turn the lights off` is no verb of `light off`.
     if (isPhrasal(m, phrase) && isNounPlace(m, start)) continue;
+    if (isParticleVerb(m, phrase) && isOthersParticle(m, start)) continue;
     // `Może być.` is "OK, that will do"; `nie może być gorzki` is literal.
     if (
       phrase.interjection &&
@@ -797,6 +863,13 @@ const placeWords = (
       if (m.bracket && onlyReflexive && !reflexiveNear(m, verbPlace, at[0]!)) {
         continue;
       }
+      // `To miejsce ma duszę` is "this place has": no `mieć miejsce`.
+      if (
+        phrase.ordered &&
+        (verb === 0 ? verbPlace > at[0]! : verbPlace < at.at(-1)!)
+      ) {
+        continue;
+      }
       // A rest of verbs alone keeps the phrase's order, the verb on its own
       // side: `va faire` is `aller` with an infinitive (the near future),
       // not `faire aller` "to fool" read backwards. A verb here is a verb's
@@ -826,7 +899,14 @@ const placeWords = (
       // Elsewhere only a few words come between (`miało to miejsce`,
       // `context.maxGap`), so `jest to się w dupie` isn't `być w dupie`.
       const gap = gapAt(verbPlace);
-      if (!m.bracket && gap > m.maxGap) continue;
+      const particleVerb = isParticleVerb(m, phrase);
+      if (
+        !m.bracket &&
+        (particleVerb ? !reachesVerb(m, at[0]!, verbPlace) : gap > m.maxGap)
+      ) {
+        continue;
+      }
+      if (particleVerb && isOthersParticle(m, verbPlace)) continue;
       const placed = all.map((p) =>
         p === verb ? verbPlace : at[rest.indexOf(p)]!,
       );
@@ -883,7 +963,7 @@ export const phraseEntryIds = (
   const positions = positionsOf(tokens, word, locale, { context, at });
   if (positions.length === 0) return [];
   const index = phraseIndex(db, language);
-  const info = tokenInfos(db);
+  const info = tokenInfos(db, language.context.reflexiveParticles);
   const available = new Set<string>();
   const rules = contextRules(language);
   // What a context word can be in a phrase: itself and its lemmas, the word

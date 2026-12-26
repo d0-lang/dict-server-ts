@@ -31,10 +31,16 @@ export const languageOf = (pair: string): Language => {
 
 /**
  * A sense: its gloss, and with the parts of speech it is besides its
- * entry's (`senses.also_pos`, JMdict's 番 "number (in a series)": `suffix`).
+ * entry's (`senses.also_pos`, JMdict's 番 "number (in a series)": `suffix`),
+ * or the prepositions that say it is meant (`senses.takes`: `za+acc`).
  */
 export type Sense =
-  string | { readonly gloss: string; readonly alsoPos: ReadonlyArray<string> };
+  | string
+  | {
+      readonly gloss: string;
+      readonly alsoPos?: ReadonlyArray<string>;
+      readonly takes?: ReadonlyArray<string>;
+    };
 
 export type Word = readonly [
   lemma: string,
@@ -110,14 +116,17 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
       }
       glosses.forEach((sense, idx) =>
         db.$client.run(
-          "INSERT INTO senses (entry_id, idx, glosses, also_pos) VALUES (?, ?, ?, ?)",
+          "INSERT INTO senses (entry_id, idx, glosses, also_pos, takes) VALUES (?, ?, ?, ?, ?)",
           typeof sense === "string"
-            ? [id, idx, JSON.stringify([sense]), null]
+            ? [id, idx, JSON.stringify([sense]), null, null]
             : [
                 id,
                 idx,
                 JSON.stringify([sense.gloss]),
-                JSON.stringify(sense.alsoPos),
+                sense.alsoPos === undefined
+                  ? null
+                  : JSON.stringify(sense.alsoPos),
+                sense.takes === undefined ? null : JSON.stringify(sense.takes),
               ],
         ),
       );

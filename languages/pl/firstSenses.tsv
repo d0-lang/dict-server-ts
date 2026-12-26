@@ -1,0 +1,630 @@
+# The sense a word opens on where Wiktionary's first one, often the oldest or
+# the literal one, isn't what a reader of Polish meets. One line per word: word <TAB>
+# part of speech <TAB> how the sense starts on Wiktionary. The others keep
+# their order after it. From the 4000 commonest words with several senses
+# (FrequencyWords); each line is read by hand.
+powiedzieć	VERB	to say; to go, to tell about
+robić	VERB	to do
+stać	VERB	to stand
+czuć	VERB	to feel (to experience or have a particular emotion)
+dzień	NOUN	day (24 hour period)
+ostatni	ADJ	last, most recent
+uważać	VERB	to think, to consider
+zadzwonić	VERB	to ring, call
+powód	NOUN	cause, reason
+dzwonić	VERB	to ring, to call (to contact by telephone)
+potrafić	VERB	to know how, to be able to, can
+ciągle	ADV	constantly, continuously
+gra	NOUN	game
+możliwy	ADJ	possible (capable of being done or achieved; feasible)
+oznaczać	VERB	to mean, to signify, to denote
+gadać	VERB	to talk
+więzienie	NOUN	jail, prison
+spędzić	VERB	to spend, to pass
+uwielbiać	VERB	to adore, to love
+wolny	ADJ	free
+niesamowity	ADJ	extraordinary, great, unbelievable
+kasa	NOUN	money
+badanie	NOUN	study
+różny	ADJ	different
+zwolnić	VERB	to dismiss, fire
+drużyna	NOUN	team, troop
+kamera	NOUN	video camera
+wymyślić	VERB	to think up; to make up; to invent
+bar	NOUN	bar, public house
+mistrz	NOUN	champion
+wypuścić	VERB	to release
+kręcić	VERB	to shoot, to film
+dołączyć	VERB	to join
+dawny	ADJ	old, previous, former; ex, erstwhile
+przedstawić	VERB	to introduce; to present, to put forward
+lud	NOUN	people (ordinary citizens of a country)
+język	NOUN	language, tongue
+lek	NOUN	medicine, drug
+komórka	NOUN	ellipsis of telefon komórkowy
+podjąć	VERB	to undertake, to engage in
+rola	NOUN	role, part
+południe	NOUN	south
+wóz	NOUN	car, automobile
+rozwiązać	VERB	to solve
+kosztować	VERB	to cost
+projekt	NOUN	project
+porwać	VERB	to kidnap, to abduct, to seize
+przeprowadzić	VERB	to lead, to conduct
+jednostka	NOUN	unit
+wspominać	VERB	to mention
+utrzymać	VERB	to keep, to maintain
+herbata	NOUN	tea (drink made from leaves of the tea plant); tea (cup of this drink)
+jazda	NOUN	drive, driving
+oddział	NOUN	department, branch
+zerwać	VERB	to break up
+wspomnieć	VERB	to mention
+źródło	NOUN	source
+halo	NOUN	halo (metaphorical aura of glory, veneration, or sentiment which surrounds an idealized en
+rozpocząć	VERB	to begin
+łapać	VERB	to catch, to get, to nab; to capture
+zajść	VERB	to occur, to happen, to take place
+spędzać	VERB	to spend, to pass
+trzeci	NOUN	third
+przesłuchanie	NOUN	interrogation
+zawieść	VERB	to let down
+fałszywy	ADJ	false
+podejrzany	ADJ	fishy, suspicious, shady, inspiring doubt
+jebać	VERB	to fuck; to have sex
+zamek	NOUN	castle
+odcinek	NOUN	episode, part
+stanowisko	NOUN	position
+strach	NOUN	fear
+zapewnić	VERB	to ensure, to provide, to guarantee
+zeznanie	NOUN	testimony
+obecny	ADJ	current
+znosić	VERB	to put up with
+taśma	NOUN	tape, adhesive tape, Scotch tape, sticky tape
+róg	NOUN	corner
+pełno	ADV	a lot
+postać	NOUN	character
+zdolny	ADJ	able, capable
+kurczak	NOUN	chicken
+zazdrosny	ADJ	jealous
+smakować	VERB	to taste (e.g., to taste good)
+żałosny	ADJ	pathetic, pitiful
+dorosnąć	VERB	to grow up, to come of age
+przedstawienie	NOUN	performance
+nocny	ADJ	night
+dorastać	VERB	to grow up, to come of age
+rozpoznać	VERB	to recognise
+sztuczka	NOUN	trick, device
+łeb	NOUN	nut, head
+padać	VERB	to rain, to snow, to hail
+zegarek	NOUN	watch
+południowy	ADJ	southern
+gruby	ADJ	fat, overweight, corpulent
+dopaść	VERB	to catch
+nastąpić	VERB	to follow, to ensue, to take place, to occur, to happen
+zachód	NOUN	west
+podróżować	VERB	to travel
+korzystać	VERB	to take advantage, to make useof, to use
+torebka	NOUN	handbag
+chłop	NOUN	guy, man; attaboy
+wskazówka	NOUN	tip, hint, clue, pointer
+głosować	VERB	to vote
+płyta	NOUN	disk, CD, CD-ROM, DVD, etc.
+przebywać	VERB	to stay, to reside, to sojourn
+genialny	ADJ	brilliant, magnificent, wonderful
+wysadzić	VERB	to blow up, to explode
+występować	VERB	to appear; to act; to work; to speak out
+ścieżka	NOUN	path
+koszulka	NOUN	T-shirt
+romantyczny	ADJ	romantic (concerned with, or conducive to, romance and love)
+wschód	NOUN	east
+walizka	NOUN	suitcase, valise
+własność	NOUN	property
+wariat	NOUN	madman
+rozdzielić	VERB	to split, to separate, to keep apart
+przełożyć	VERB	to reschedule
+wózek	NOUN	cart, trolley
+smak	NOUN	taste, flavor
+fantastyczny	ADJ	fantastic, fabulous, marvellous, super
+szafa	NOUN	wardrobe, closet
+uruchomić	VERB	to activate, to start, to launch, to boot
+kluczyk	NOUN	car key
+przyłączyć	VERB	to join, to link, to unite, to connect
+posłać	VERB	to send, to mail, to post
+wiecznie	ADV	constantly
+flota	NOUN	fleet
+dopuścić	VERB	to allow, to permit
+zyskać	VERB	to gain, to acquire, to win
+ciasteczko	NOUN	cookie, HTTP cookie
+sprawca	NOUN	culprit
+świadomy	ADJ	aware, conscious
+wzór	NOUN	pattern
+podejście	NOUN	approach, manner
+słoneczny	ADJ	sunny
+odprowadzić	VERB	to accompany, to escort
+zmęczyć	VERB	to tire, to fatigue, to wear out
+wnieść	VERB	to bring, to contribute
+środowisko	NOUN	environment (surroundings of, and influences on, a particular item of interest)
+dogadać	VERB	to agree on something
+zawodowy	ADJ	professional (not amateur)
+sądowy	ADJ	judicial
+pranie	NOUN	verbal noun of prać; washing
+zamach	NOUN	attack, assassination, sabotage
+metal	NOUN	metal (style of music)
+kopia	NOUN	copy
+przesadzać	VERB	to exaggerate
+śmieć	NOUN	rubbish, garbage, trash, waste, refuse, junk
+wpłynąć	VERB	to influence, to affect
+zawrócić	VERB	to turn back, to send back
+diler	NOUN	drug dealer
+zainteresowanie	NOUN	interest (great attention and concern from someone; attraction)
+zestaw	NOUN	set
+wywalić	VERB	to kick out, to throw out, to bounce, to give the bum's rush
+samotność	NOUN	loneliness
+krwawy	ADJ	bloody (involving bloodshed)
+morda	NOUN	mug
+zawalić	VERB	to fluff, to flub, to muck up
+klątwa	NOUN	curse
+dysk	NOUN	disc (any thin, flat, circular object resembling a disc)
+zaliczyć	VERB	to pass, to take
+kit	NOUN	lie
+blok	NOUN	apartment building, block, block of flats, tower block
+krążyć	VERB	to circulate
+niesamowicie	ADV	extraordinarily, greatly, unbelievably
+dostępny	ADJ	available
+mejl	NOUN	e-mail (message)
+istotny	ADJ	relevant
+instrukcja	NOUN	manual
+fantastycznie	ADV	fantastically, incredibly
+nawalić	VERB	to screw up, to fail, to fuck up
+fantazja	NOUN	fantasy, whim
+apartament	NOUN	suite, apartment
+e-mail	NOUN	e-mail (message)
+czar	NOUN	allure, charm
+oberwać	VERB	to get it, to get owned
+brązowy	ADJ	brown
+ciężar	NOUN	weight, load, burden
+zawracać	VERB	to turn back, to send back
+zwalniać	VERB	to dismiss, fire
+majtek	NOUN	briefs, pants, undies, underpants
+podłożyć	VERB	to plant, to place
+urok	NOUN	charm, appeal
+wyciąć	VERB	to cut (to remove and save in memory for later use)
+wpływać	VERB	to influence, to affect
+dywan	NOUN	carpet, rug
+polecić	VERB	to recommend
+rozwinąć	VERB	to develop
+garść	NOUN	fistful, handful
+rozgryźć	VERB	to crack, to solve, to suss
+braciszek	NOUN	kid brother
+zapis	NOUN	record, entry
+rozprawa	NOUN	hearing, trial
+nieszczęście	NOUN	affliction, misfortune
+satelita	NOUN	satellite
+perspektywa	NOUN	prospect
+wyznać	VERB	to confess, to reveal
+sałatka	NOUN	salad
+instynkt	NOUN	instinct, intuition
+pedał	NOUN	pedal
+spust	NOUN	trigger
+kieliszek	NOUN	shot glass
+ocenić	VERB	to mark, to grade
+polecać	VERB	to recommend
+rozpoczynać	VERB	to begin
+załapać	VERB	to catch on, to get the hang of
+niezależnie	ADV	regardless
+wstępny	ADJ	preliminary, initial
+przydzielić	VERB	to assign, to allot
+hrabstwo	NOUN	county, shire
+upić	VERB	to inebriate, to make drunk
+zabieg	NOUN	procedure
+obrączka	NOUN	ring, wedding ring
+dręczyć	VERB	to bother, to trouble, to distress
+zarządzać	VERB	to manage
+zjazd	NOUN	convention, congress, reunion
+przestrzegać	VERB	to observe, to adhere, to comply
+lokal	NOUN	spot
+zwiać	VERB	to skedaddle, to hightail it, to run for it
+przycisk	NOUN	button (on-screen control that can be selected as an activator of an attached function)
+pączek	NOUN	doughnut
+ciągły	ADJ	continuous, unbroken
+ropa	NOUN	crude oil, petroleum
+przyciągać	VERB	to attract, allure
+ucierpieć	VERB	to suffer
+turniej	NOUN	tournament
+guzik	NOUN	button
+urządzać	VERB	to throw, to organize
+warsztat	NOUN	workshop
+określenie	NOUN	definition, term
+dotąd	ADV	until now
+zlokalizować	VERB	to locate, to find
+czytanie	NOUN	verbal noun of czytać: to read
+zbić	VERB	to beat up, to batter, to beat
+specjalnie	ADV	specially, specifically, on purpose, intentionally
+szpiegować	VERB	to spy on, to shadow
+kluczowy	ADJ	key, important, fundamental
+zmywać	VERB	to do the dishes, to wash up
+sąsiedztwo	NOUN	neighbourhood (given local area)
+grzebać	VERB	to fiddle, to tinker, to meddle
+skupiać	VERB	to concentrate, to focus
+pysk	NOUN	mug, face
+aktualny	ADJ	current, modern, valid
+urazić	VERB	to offend, to hurt
+słonko	NOUN	dear, honey, sweetheart
+krytyczny	ADJ	critical, judgmental, exacting
+uprzedzić	VERB	to notify in advance
+oblać	VERB	to fail, to flunk
+obejmować	VERB	to encompass, to include
+przetrzymywać	VERB	to detain, to hold
+spanie	NOUN	verbal noun of spać: to sleep
+sikać	VERB	to piss
+nota	NOUN	note, remark
+dzwonek	NOUN	bell
+odegrać	VERB	to play (e.g. a role), to portray, to act
+pojemnik	NOUN	container
+blady	ADJ	pale (not intense)
+bryka	NOUN	car, automobile
+korek	NOUN	traffic jam
+krem	NOUN	cream
+luz	NOUN	free time, leisure
+ściśle	ADV	exactly
+łódka	NOUN	boat, dinghy
+rozwiązywać	VERB	to solve
+zaskoczenie	NOUN	surprise
+rączka	NOUN	handle
+babeczka	NOUN	cupcake
+siostrzyczka	NOUN	little sister, younger sister
+narodzić	VERB	to give birth
+powierzyć	VERB	to entrust
+dzienny	ADJ	day
+wymyślać	VERB	to think up; to make up; to invent
+tonąć	VERB	to drown
+wizerunek	NOUN	image, reputation
+lex	NOUN	synonym of ustawa
+obrazek	NOUN	picture
+nauczka	NOUN	lesson
+wylatywać	VERB	to take off, to depart by flying
+postawa	NOUN	posture; stance; attitude; bearing; demeanor
+pograć	VERB	to spend some time on a sports or social game
+dogadywać	VERB	to agree on something
+sztab	NOUN	staff
+wstrząsnąć	VERB	to shake
+wyczerpać	VERB	to exhaust, to deplete, to drain
+poćwiczyć	VERB	to exercise for some time
+sznurek	NOUN	string
+zlikwidować	VERB	to eliminate, to abolish
+przelać	VERB	to transfer, to wire
+wkraczać	VERB	to step in
+ogólny	ADJ	general (concerning all or many different things)
+młotek	NOUN	hammer
+chusteczka	NOUN	tissue
+odprawa	NOUN	check-in
+żal	VERB	to regret
+przeciętny	ADJ	average, typical
+angażować	VERB	to engage, to involve
+odtworzyć	VERB	to play
+wnosić	VERB	to bring, to contribute
+obstawiać	VERB	to back, to bet on
+drażnić	VERB	to irritate, to annoy
+sponsor	NOUN	sponsor (one that pays all or part of the cost of an event)
+czerpać	VERB	to derive
+bekon	NOUN	bacon (cured meat from the sides, belly, or back of a pig)
+rdzeń	NOUN	core
+niezręczny	ADJ	awkward, clumsy
+sprawny	ADJ	operative, functional, serviceable
+utwór	NOUN	song, music track
+horror	NOUN	horror movie
+cząstka	NOUN	particle
+przemiana	NOUN	transformation, transmutation
+zasrany	ADJ	shitty
+wyrzut	NOUN	reproach, reproof
+przeszczep	NOUN	transplant, graft
+odgrywać	VERB	to play (e.g. a role), to portray, to act
+odkładać	VERB	to put off
+ryj	NOUN	face
+nalot	NOUN	raid, bust
+ekstra	ADJ	awesome, great, cool
+ekstra	ADV	awesome, great, cool
+finałowy	ADJ	final (last round, game, or match in a contest, after which the winner is determined)
+zakręt	NOUN	turn
+przełom	NOUN	turning point, breakthrough, watershed
+mięczak	NOUN	wimp, pansy, wuss
+załamanie	NOUN	emotional or psychological breakdown, crisis
+lekarski	ADJ	medical
+pomijać	VERB	to skip, to bypass, to pass over
+utworzyć	VERB	to establish, to create
+owak	ADV	in the aforementioned manner
+następować	VERB	to follow, to ensue, to take place, to occur, to happen
+nowość	NOUN	novelty
+zaboleć	VERB	to sting, to hurt
+zachodzić	VERB	to occur, to happen, to take place
+używanie	NOUN	verbal noun of używać: to use, to employ, to apply
+służbowy	ADJ	business, company, official
+żarcie	NOUN	grub, chow; food
+przyjacielski	ADJ	collegial, friendly
+bicie	NOUN	verbal noun of bić: to beat; to beat out; to mint
+klimat	NOUN	climate, atmosphere, vibe
+podrywać	VERB	to court, to pick up, to pull
+ofiarować	VERB	to give, to gift, to bestow
+ponosić	VERB	to bear, to incur, to sustain
+mieścić	VERB	to hold
+delfin	NOUN	dolphin
+liczny	ADJ	numerous (occurring in large numbers)
+bzykać	VERB	to fuck, to shag, to nail
+maniak	NOUN	enthusiast, fanatic, nut
+granat	NOUN	grenade
+śmiertelnie	ADV	very, extremely, dead, deadly
+fatalny	ADJ	awful, dreaded, horrible, horrid, terrible
+przywalić	VERB	to hit, to thump, to slug, to wallop
+skręcać	VERB	to turn
+znaczek	NOUN	postage stamp
+zmrok	NOUN	dusk, nightfall
+pomieszać	VERB	to muddle, to jumble, to scramble, to mix up
+bydlak	NOUN	swine
+puchar	NOUN	cup (a contest for which a cup is awarded)
+idiotyczny	ADJ	idiotic
+zepchnąć	VERB	to push down, to push off
+przewodniczyć	VERB	to chair, to preside over
+dorzucić	VERB	to throw in, to add
+szach	NOUN	check
+haker	NOUN	hacker
+ambitny	ADJ	ambitious, aspirational
+energetyczny	ADJ	energetic (full of eneregy)
+naraz	ADV	suddenly
+ohyda	NOUN	abhorrence, disgust, revulsion
+aplikacja	NOUN	application, applique
+herbatka	NOUN	tea
+bariera	NOUN	barrier (an obstacle or impediment)
+poderwać	VERB	to court, to pick up, to pull
+obstawić	VERB	to back, to bet on
+poukładać	VERB	to organize, to arrange, to sort out
+uszkodzony	ADJ	damaged
+zarządzanie	NOUN	management
+rozdzielać	VERB	to split, to separate, to keep apart
+zawodzić	VERB	to let down
+włóczyć	VERB	to drag (to make someone go with one)
+zbir	NOUN	thug
+bańka	NOUN	bubble
+szumowina	NOUN	scum, lowlife, scoundrel
+fura	NOUN	car; ride; whip
+mianować	VERB	to name, to appoint
+powtórka	NOUN	review, revision
+cząsteczka	NOUN	molecule
+uliczka	NOUN	alley
+wypierdalać	VERB	to get out
+obrać	VERB	to choose, to decide on
+czekoladka	NOUN	chocolate
+przebadać	VERB	to examine thoroughly
+narzucać	VERB	to impose
+pompa	NOUN	glitz, pomp
+nieprawdopodobny	ADJ	incredible, jaw-dropping, unbelievable, unthinkable
+mdłość	NOUN	nausea
+antyk	NOUN	antique
+giełda	NOUN	stock exchange, bourse
+gazowy	ADJ	gas
+przełamać	VERB	to break down, to overcome
+niekoniecznie	ADV	not necessarily
+pajac	NOUN	clown
+rozgrywka	NOUN	game, match, tie
+druhna	NOUN	bridesmaid
+szeregowy	ADJ	rank-and-file
+pakiet	NOUN	package
+przeliczyć	VERB	to convert units
+odpad	NOUN	waste, dross, garbage, refuse
+polać	VERB	to pour a shot
+przypilnować	VERB	to keep an eye on someone to make sure they do not run away or that they do the right thing
+posiedzenie	NOUN	sitting; session, plenary
+łobuz	NOUN	scamp, rascal, imp
+nachodzić	VERB	to haunt, to importune, to pester
+klocek	NOUN	toy brick, building block
+żarówka	NOUN	light bulb
+serwetka	NOUN	serviette, napkin
+sądzić	VERB	to think; to suppose; to presume
+obchodzić	VERB	to be cared about, to matter to
+przyszły	ADJ	next
+palić	VERB	to smoke
+pieprzyć	VERB	to talk bullshit
+koleś	NOUN	friend, buddy
+ciężki	ADJ	heavy, hard
+stopień	NOUN	degree (the amount that an entity possesses a certain property; relative intensity, extent
+zadziałać	VERB	to start working, to start functioning correctly
+układ	NOUN	system
+znieść	VERB	to put up with
+dorwać	VERB	to get someone
+przespać	VERB	to oversleep something
+kartka	NOUN	leaf
+skręcić	VERB	to turn
+męczyć	VERB	to tire, to fatigue, to wear out
+przeprowadzać	VERB	to lead, to conduct
+bajka	NOUN	fairy tale
+kostka	NOUN	ankle
+płatek	NOUN	flake
+przesadzić	VERB	to exaggerate
+kombinować	VERB	to get creative, to finagle, to fainaigue, to wangle, to weasel
+obciąć	VERB	to cut
+dieta	NOUN	diet
+zadzierać	VERB	to hassle, to mess with
+przepadać	VERB	to be fond, to like
+budka	NOUN	booth, cabin
+skasować	VERB	to erase
+bramka	NOUN	goal
+niezręcznie	ADV	awkwardly, clumsily
+wycelować	VERB	to aim, to endeavor
+zniżka	NOUN	discount
+skuć	VERB	to cuff
+pętla	NOUN	loop
+widzieć się	VERB	to see (to meet with)
+zobaczyć się	VERB	to see; to see each other
+zastanawiać się	VERB	to wonder
+dać się	VERB	to be possible
+robić się	VERB	to get, to become
+lubić się	VERB	to like each other
+zająć się	VERB	to take care of
+zajmować się	VERB	to take care of
+skupić się	VERB	to concentrate
+zdawać się	VERB	to seem
+stawać się	VERB	to become
+prosić się	VERB	to ask for
+pisać się	VERB	to be written
+składać się	VERB	to be made up of
+elektron	NOUN	electron
+zrobić	VERB	to do
+stać się	VERB	to happen
+ciasto	NOUN	cake
+kosmos	NOUN	outer space
+mieć ochotę	VERB	to feel like
+wiać	VERB	to blow
+chodzić	VERB	to go, to frequent
+ciekawy	ADJ	curious, interesting
+wziąć się	VERB	to get to
+brać się	VERB	to get to
+bić się	VERB	to fight
+zwrócić się	VERB	to turn to (to begin speaking
+zwracać się	VERB	to turn to, to address
+zadawać się	VERB	to deal, to associate
+zadrzeć	VERB	to hassle, to mess with
+pokładać	VERB	to place hope
+zabiegać	VERB	to strive for, to court
+# With a preposition after the word, a sense further down is meant: wyjść "to
+# walk out", wyjść za kogoś "to get married". From Wiktionary's own notes
+# ("[with za (+ accusative) ‘whom’]"), of which these decide it nearly every
+# time. As a rule for all of them the notes make it worse: iść do kina is no
+# special sense of iść. Where the noun decides, the line names it: someone is
+# any person or animal, a - before the nouns means any but these, a ! only
+# where the form can be no other case. So wyszła za kolegę is "to get married",
+# and wyszedł za drzwi "out the door", za kolegą "after a friend", and za nią,
+# which can be "after her", are not.
+zrobić	VERB	to make (to cause someone to take on traits of something, to become something)	z+gen:-powód,okazja,droga,wzgląd|ze+gen:-wzgląd
+robić	VERB	to make (to cause someone to take on traits of something, to become something)	z+gen:-powód,okazja,droga,wzgląd|ze+gen:-wzgląd
+mówić	VERB	to speak	po:-prosty,co
+mówić	VERB	to speak	w+loc:język,narzecze,dialekt,gwara,żargon,esperanto,jidysz
+iść	VERB	to mean, to be on about; to have in mind	o+acc
+chodzić	VERB	to mean, to be on about; to have in mind	o+acc
+stać się	VERB	to happen to, to happen with	z+ins:-czas,wiek|ze+ins
+dobry	ADJ	good (having a high quality or skill at)	z+gen:-natura|ze+gen|w+loc:-smak|we+loc
+wyglądać	VERB	to peek out	przez:okno,okienko,szyba,dziura,dziurka,szpara,szparka,judasz,firanka,zasłona,drzwi,balkon,iluminator
+sprawa	NOUN	case	o+acc|przeciw|przeciwko
+czuć	VERB	to smell	od+gen:someone,kto,ktoś,kogoś,kimś|ode
+słyszeć	VERB	to hear (to find out about by hearing)	od|ode|o+loc
+żyć	VERB	to live (to make a living doing something; to maintain or support one's existence; to provide for oneself; to subsist)	z+gen:-kim|ze+gen
+żyć	VERB	to live with	z+ins|ze+ins
+żyć	VERB	to live, to breathe	dla
+zabrać	VERB	to take (to ensure that one has something with them when they depart)	z+ins|ze+ins
+zabrać	VERB	to take (to allow to join)	na+acc
+zabierać	VERB	to take (to ensure that one has something with them when they depart)	z+ins|ze+ins
+zabierać	VERB	to take (to allow to join)	na+acc
+wyjść	VERB	to get married	za+acc!:someone,kto,ktoś,kogoś,kimś,nikt,siebie
+wychodzić	VERB	to get married	za+acc!:someone,kto,ktoś,kogoś,kimś,nikt,siebie
+droga	NOUN	way; road	do
+uważać	VERB	to watch out, to take care, to look out	na+acc:-temat
+uważać	VERB	to consider, to regard, to take for	za+acc
+sądzić	VERB	to judge; to try	za+acc
+poznać	VERB	to recognize, to tell	po+loc:głos,akcent,oko,chód,krok,zapach,twarz,mina,ton,styl,owoc,ubranie,strój,wygląd,uśmiech,śmiech,włos,ruch,sposób,charakter,pismo,narzędzie,przyjaciel,czyn,mowa,nos,to
+pomyśleć	VERB	to think (to make something the subject of one's thoughts)	o+loc
+pokój	NOUN	peace	między+ins
+grać	VERB	to play (to produce music using a musical instrument)	na+loc:gitara,gitarka,pianino,fortepian,skrzypce,perkusja,bęben,bębenek,flet,trąbka,saksofon,akordeon,organy,organ,klarnet,wiolonczela,harfa,ukulele,instrument,puzon,obój,lutnia,mandolina,tuba,lira,kontrabas,altówka,keyboard,harmonijka,harmonia,ksylofon,bas,banjo,fagot,waltornia,cymbały,dudy,klawesyn,syntezator,bałałajka,cytra,róg
+zły	ADJ	angry, mad	na+acc
+znać się	VERB	to know one's way around something	na+loc
+przejść	VERB	to move on; to pass, to move up from	do+gen:-kuchnia,pokój,salon,sala,dom|na+acc:-strona,chodnik
+przechodzić	VERB	to move on; to pass, to move up from	do+gen:-kuchnia,pokój,salon,sala,dom|na+acc:-strona,chodnik
+prowadzić	VERB	to lead to	do
+napisać	VERB	to write (to convey a fact to someone via writing)	do|o+loc
+pisać	VERB	to write (to convey a fact to someone via writing)	do
+pisać	VERB	to write (to show (information, etc) in written form)	o+loc
+złapać	VERB	to catch, to get (to show that someone has done something that is illegal wrong)	na+loc:-ulica,lotnisko,dworzec,stacja,plaża,dwór,rynek,korytarz,schody,początek,koniec
+łapać	VERB	to catch, to get (to show that someone has done something that is illegal wrong)	na+loc:-ulica,lotnisko,dworzec,stacja,plaża,dwór,rynek,korytarz,schody,początek,koniec
+kochać się	VERB	to be in love with, to love (to strongly like)	w+loc:someone,siebie,kto,ktoś,kogoś,kimś|we+loc:someone
+kochać się	VERB	to love, to make love	z+ins|ze+ins
+wpaść	VERB	to run into, to come across	na+acc:someone,siebie,kto,ktoś,kogoś,kimś,nikt
+wpaść	VERB	to hit upon	na+acc:pomysł,rozwiązanie,plan,myśl,idea,koncepcja,sposób,trop,odpowiedź,to
+wpaść	VERB	to drop in	na+acc:kawa,herbata,herbatka,obiad,kolacja,śniadanie,ciasto,piwo,drink,jedzenie,chwila,chwilka,moment,minuta,poczta,impreza|do+gen:someone,siebie,kto,ktoś,kogoś,kimś
+wpadać	VERB	to run into, to come across	na+acc:someone,siebie,kto,ktoś,kogoś,kimś,nikt
+wpadać	VERB	to hit upon	na+acc:pomysł,rozwiązanie,plan,myśl,idea,koncepcja,sposób,trop,odpowiedź,to
+wpadać	VERB	to drop in	na+acc:kawa,herbata,herbatka,obiad,kolacja,śniadanie,ciasto,piwo,drink,jedzenie,chwila,chwilka,moment,minuta,poczta,impreza|do+gen:someone,siebie,kto,ktoś,kogoś,kimś
+działać	VERB	to work (to have a particular effect on)	na+acc:-odpowiedzialność
+odebrać	VERB	to pick up; to receive	od|ode|z+gen|ze+gen
+odbierać	VERB	to pick up; to receive	od|ode|z+gen|ze+gen
+liczyć	VERB	to count on	na+acc
+policzyć	VERB	to count on	na+acc
+zależeć	VERB	to care about	na+loc
+prawo	NOUN	right	do
+trafić	VERB	to reach, to get to	do|na+acc:dworzec,lotnisko,stacja,ulica,policja,uniwersytet,studia,szczyt,lista,oddział
+trafić	VERB	to come across, to find, to run into	na+acc:-dworzec,lotnisko,stacja,ulica,policja,uniwersytet,studia,szczyt,lista,oddział,pierwszy
+trafiać	VERB	to reach, to get to	do|na+acc:dworzec,lotnisko,stacja,ulica,policja,uniwersytet,studia,szczyt,lista,oddział
+trafiać	VERB	to come across, to find, to run into	na+acc:-dworzec,lotnisko,stacja,ulica,policja,uniwersytet,studia,szczyt,lista,oddział,pierwszy
+wolny	ADJ	free (without)	od|ode
+odpowiedzieć	VERB	to answer for; to answer to	za+acc
+odpowiadać	VERB	to answer for; to answer to	za+acc
+jasny	ADJ	clear (easy to understand)	dla
+postawić	VERB	to bet	na+acc:-stół,półka,podłoga,ziemia,kuchenka,ogień,gaz,noga,parapet,krzesło,głowa
+stawiać	VERB	to bet	na+acc:-stół,półka,podłoga,ziemia,kuchenka,ogień,gaz,noga,parapet,krzesło,głowa
+oczekiwać	VERB	to wait, to await	na+acc
+cierpieć	VERB	to suffer from	na+acc
+póki	CCONJ	until, till, before	nie
+proces	NOUN	trial	o+acc|przeciw
+bogaty	ADJ	rich; varied	w+acc|we+acc
+kolej	NOUN	turn	na+acc
+słaby	ADJ	weak; poor	w+loc|we+loc|z+gen|ze+gen
+mocny	ADJ	strong, capable, good	z+gen|ze+gen|w+loc|we+loc
+stopień	NOUN	mark, grade, score	z+gen|ze+gen
+ocena	NOUN	grade, mark	z+gen|ze+gen
+utrzymać	VERB	to keep (to cause someone or something to continue to be in a particular state)	w+loc|we+loc
+utrzymywać	VERB	to keep (to cause someone or something to continue to be in a particular state)	w+loc|we+loc
+układ	NOUN	pact, treaty, agreement	o+loc|między+ins|z+ins|ze+ins
+zamienić	VERB	to swap, to exchange	na+acc
+zamieniać	VERB	to swap, to exchange	na+acc
+dzielić	VERB	to divide	przez|przeze
+podejrzewać	VERB	to suspect (believe to be guilty)	o+acc
+zapewnić	VERB	to assure, to reassure	o+loc
+skorzystać	VERB	to take advantage, to use	z+gen|ze+gen
+zakład	NOUN	bet, wager	o+acc
+wniosek	NOUN	request, application	o+acc
+liczyć się	VERB	to account for	z+ins|ze+ins
+odpowiedzialność	NOUN	responsibility (duty, obligation or liability for which someone is held accountable)	za+acc
+odpowiedzialny	ADJ	responsible; answerable	za+acc
+przebrać	VERB	to dress up, to costume	za+acc
+przebrać się	VERB	to dress up, to costume oneself	za+acc
+przebierać	VERB	to dress up, to costume	za+acc
+oprzeć	VERB	to base	na+loc
+oprzeć się	VERB	to rely on, to be based on	na+loc
+opierać się	VERB	to rely on, to be based on	na+loc
+występować	VERB	to apply	o+acc
+wystąpić	VERB	to apply	o+acc
+panować	VERB	to be in control	nad+ins
+wzór	NOUN	formula	na+acc
+złożyć się	VERB	to be made up of, to constitute	z+gen|ze+gen
+bić się	VERB	to fight (to have a martial conflict, to fight during war)	o+acc
+palić się	VERB	to burn (to be very eager for something)	do
+zwrócić się	VERB	to turn to (to direct a request)	o+acc
+zwracać się	VERB	to turn to (to direct a request)	o+acc
+utrzymać się	VERB	to live off	z+gen|ze+gen
+utrzymywać się	VERB	to live off	z+gen|ze+gen
+mierzyć	VERB	to aim	do
+zamienić się	VERB	to change, to transform, to turn	w+acc|we+acc
+zamieniać się	VERB	to change, to transform, to turn	w+acc|we+acc
+ścigać się	VERB	to race (to compete against in such a race)	z+ins|ze+ins
+zrywać	VERB	to kick, to quit, to give up	z+ins|ze+ins
+zrywać	VERB	to break up	z+ins:someone,siebie,kto,ktoś,kogoś,kimś|ze+ins:someone
+zerwać	VERB	to kick	z+ins:nałóg,palenie,picie,alkohol,papieros,hazard,przeszłość,tradycja,zwyczaj,przyzwyczajenie
+głuchy	ADJ	deaf (not responding to anything said or shown to oneself)	na+acc:-ucho
+uchodzić	VERB	to pass for, to come across as	za+acc
+ujść	VERB	to pass for, to come across as	za+acc
+otwarty	ADJ	open (receptive)	na+acc:-oścież,noc,dzień,szczęście
+otwarty	ADJ	open (available or accessible)	dla
+przyprawiać	VERB	to bring on, to cause, to induce	o+acc
+zmierzyć się	VERB	to compete, to contend	z+ins|ze+ins
+wnioskować	VERB	to put forward a motion	o+acc
+podatny	ADJ	susceptible, liable	na+acc
+wzdychać	VERB	to carry a torch for, to thirst over	do
+wyzwać	VERB	to challenge, to dare	na+acc
+wyzywać	VERB	to challenge, to dare	na+acc
+wpakować się	VERB	to get oneself into	w+acc|we+acc
+pomówić	VERB	to allege, to impute	o+acc
+precz	INTJ	down with...!	z+ins|ze+ins
+donieść	VERB	to rat, to snitch, to grass	na+acc:someone,siebie,kto,ktoś,kogoś,kimś
+donosić	VERB	to rat, to snitch, to grass	na+acc:someone,siebie,kto,ktoś,kogoś,kimś
+pisać się	VERB	to sign up for, to be up for, to be down to, to be ready	na+acc
+uderzyć się	VERB	to hit (to strike against something)	o+acc
+zastanawiać się	VERB	to ponder; to dwell	nad+ins
+gotowy	ADJ	ready, prepared (having completed everything necessary in order to begin an activity)	do|na+acc
+brać się	VERB	to come from	z+gen|ze+gen|skąd
+wziąć się	VERB	to come from	z+gen|ze+gen|skąd
