@@ -165,7 +165,13 @@ export const morphemeParts = (
         : morpheme.bases.flatMap((base) =>
             grammarIds(c.db, `-${lookupKey(base)}`, lineFits),
           );
-    const grammar = linesOfPos(c, upos, joined.length > 0 ? joined : byWord);
+    const lines = linesOfPos(c, upos, joined.length > 0 ? joined : byWord);
+    // A suffix by its line as an ending (`X`), when it has one: `さ` of `高さ`
+    // is "-ness", not the particle.
+    const suffixLines = hasPos(morpheme.pos, c.settings.suffixes)
+      ? lines.filter((id) => c.infoOf(id).pos === "X")
+      : [];
+    const grammar = suffixLines.length > 0 ? suffixLines : lines;
     const isHead = i === head;
     // One morpheme fused of a stem and its endings (`한`: `하다` + `-ㄴ`).
     const stemFused =
@@ -301,11 +307,11 @@ export const morphemeParts = (
             .slice(1)
             .flatMap((base) => grammarIds(c.db, copula + base.slice(1)))
         : [];
-    const lines = fusedParts.filter((b) => b.line).flatMap((b) => b.ids);
+    const fusedLines = fusedParts.filter((b) => b.line).flatMap((b) => b.ids);
     const fusedIds = [
       ...new Set([
         ...whole,
-        ...lines,
+        ...fusedLines,
         ...fusedParts.filter((b) => !b.line).flatMap((b) => b.ids),
       ]),
     ];

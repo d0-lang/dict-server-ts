@@ -33,13 +33,23 @@ export const endingGroup = (
       ...new Set([run[0]!.surface, ...run[0]!.bases].map((f) => f + rest)),
     ];
     const last = run.at(-1)!;
+    const endings = run.every((m) => {
+      const upos = [...c.uposOf(m)];
+      return upos.length > 0 && upos.every((tag) => tag === "AUX");
+    });
     const bases = last.bases.filter(
       (base) => last.surface === base || !last.surface.startsWith(base),
     );
     for (const before of befores) {
       for (const form of [last.surface, ...bases].map((f) => before + f)) {
         if (otherWordAfter(c, form, run[0]!.start)) continue;
-        const ids = grammarIds(c.db, lookupKey(form));
+        // Endings alone are no noun: `た|じゃ` (`食べた|じゃない`) is not a
+        // form of `ただ` "just".
+        const ids = grammarIds(
+          c.db,
+          lookupKey(form),
+          (id) => !endings || c.infoOf(id).pos !== "NOUN",
+        );
         if (ids.length > 0) return { end, ids };
       }
     }

@@ -168,7 +168,12 @@ describe("a word with several readings", () => {
 describe("a grammar line's sense, by its neighbours (senseUse)", () => {
   const open = opener(
     [
-      line("な", "PART", "after the plain verb, don't", "elsewhere at the end"),
+      line(
+        "な",
+        "PART",
+        "after the plain verb, don't",
+        "at the end, a feeling",
+      ),
       line("ない", "ADJ", "there isn't", "not, after an adjective"),
       line(
         "なんて",
@@ -197,7 +202,7 @@ describe("a grammar line's sense, by its neighbours (senseUse)", () => {
     );
     assert.strictEqual(
       open("これはいい[な]。"),
-      "な PART: elsewhere at the end",
+      "な PART: at the end, a feeling",
     );
     assert.strictEqual(
       open("高く[ない]。"),

@@ -99,11 +99,9 @@ export const analyzedLookup = (
           ),
         ),
       );
-      if (result === undefined && ended === plain) return undefined;
-      return withWrittenHeadwords(
-        click,
-        inOnePiece(click, withFormLabels(click, ended)),
-      );
+      const labelled = withFormLabels(click, ended);
+      if (result === undefined && labelled === plain) return undefined;
+      return withWrittenHeadwords(click, inOnePiece(click, labelled));
     }
   }
   return undefined;
@@ -137,29 +135,43 @@ const inOnePiece = (c: Click, result: LookupResult): LookupResult => {
  * base forms that inflect, whichever step answered.
  */
 const withFormLabels = (c: Click, result: LookupResult): LookupResult => {
-  const formed = c.found.flatMap((m) =>
-    (m.labels ?? []).map((label) => ({
-      label,
-      bases: new Set(m.bases.map(lookupKey)),
-    })),
-  );
-  if (formed.length === 0) return result;
-  return {
-    ...result,
-    entries: result.entries.map((entry) => {
-      if (!INFLECTING.has(entry.pos)) return entry;
-      const labels = formed
-        .filter(
-          ({ label, bases }) =>
-            bases.has(lookupKey(entry.lemma)) &&
-            !(entry.labels ?? []).includes(label),
-        )
-        .map(({ label }) => label);
-      return labels.length > 0
-        ? { ...entry, labels: [...(entry.labels ?? []), ...labels] }
-        : entry;
-    }),
-  };
+  const formed = c.found.flatMap((m) => {
+    const bases = m.bases.map(lookupKey);
+    const { derived } = m;
+    return [
+      ...(m.labels ?? []).map((label) => ({ label, bases: new Set(bases) })),
+      // The verb it is made from, as spelled here too (帰る for 帰れる, whose
+      // lemma is 返る), not its own entry, which says it (使える "usable").
+      ...(derived === undefined
+        ? []
+        : [
+            {
+              label: derived.label,
+              bases: new Set(
+                [...bases, lookupKey(derived.from)].filter(
+                  (base) => base !== lookupKey(derived.own),
+                ),
+              ),
+            },
+          ]),
+    ];
+  });
+  const labelled = result.entries.map((entry) => {
+    if (!INFLECTING.has(entry.pos)) return entry;
+    const labels = formed
+      .filter(
+        ({ label, bases }) =>
+          bases.has(lookupKey(entry.lemma)) &&
+          !(entry.labels ?? []).includes(label),
+      )
+      .map(({ label }) => label);
+    return labels.length > 0
+      ? { ...entry, labels: [...(entry.labels ?? []), ...labels] }
+      : entry;
+  });
+  return labelled.some((entry, i) => entry !== result.entries[i])
+    ? { ...result, entries: labelled }
+    : result;
 };
 
 /**

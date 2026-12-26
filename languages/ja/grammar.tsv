@@ -117,13 +117,13 @@
 が	SCONJ	but: it's expensive, but I'll buy it (高いですが、買います) | leads up to a question or a request: excuse me, but ... (すみませんが)
 が	PART	marks who or what does it, or is so: the cat is sleeping (猫が寝ている) | what you like, want, understand or can do: I like cats (猫が好き) | but: it's expensive, but good (高いがいい)
 を	PART	marks what the action is done to: eat bread (パンを食べる) | the place you go through or leave: walk through the park (公園を歩く), leave home (家を出る)
-に	PART	to, in, at, on: where something goes or is, or when: go to Tokyo (東京に行く), be at home (家にいる), at seven (七時に) | to someone: give it to a friend (友達にあげる) | by someone, or from someone: be scolded by the teacher (先生に叱られる) | to do something, after a verb of going: go to see (見に行く) | what something becomes: become a doctor (医者になる)
+に	PART	to, in, at, on: where something goes or is, or when: go to Tokyo (東京に行く), be at home (家にいる), at seven (七時に) | to someone: give it to a friend (友達にあげる) | by someone, or from someone: be scolded by the teacher (先生に叱られる) | to do something, after a verb of going: go to see (見に行く) | what something becomes: become a doctor (医者になる) | at, because of: what causes a feeling: be startled by the noise (音に驚く)
 へ	PART	to, towards: go to Japan (日本へ行く) | to someone: a letter to my mother (母への手紙)
 より	PART	than: bigger than a dog (犬より大きい) | from, at the end of a letter: from Tom (トムより)
 で	PART	in, at: where something is done: eat at home (家で食べる) | with, by: what you use: go by bus (バスで行く) | because of: missed work because of a cold (風邪で休む) | makes a total or a limit: the two of us (二人で), in an hour (一時間で)
 で	AUX	is ... and: です or だ in the middle of a sentence: he's a doctor and she's a teacher (彼は医者で彼女は先生だ), quiet and nice (静かでいい) → だ
 な	AUX	joins a な-adjective to its noun: a quiet room (静かな部屋) | is, before の, ので and のに: because it's quiet (静かなので)
-な	PART	after the plain verb, don't: don't go (行くな) | elsewhere at the end, a feeling, or "isn't it?": that's nice, I wish I had one (いいな)
+な	PART	after the plain verb, don't: don't go (行くな) | at the end, a feeling, or "isn't it?": that's nice, I wish I had one (いいな)
 の	PART	's, of: links a noun to the noun it tells about: my book (私の本), a Japanese teacher (日本語の先生) | makes a thing of an action: I like swimming (泳ぐのが好き) | one, ones: the red one (赤いの) | at the end, asks or explains, softly: where are you going? (どこ行くの?)
 も	PART	too, also: me too (私も) | both ... and, or neither ... nor: neither meat nor fish (肉も魚も食べない) | even, as many as: as many as three (三つも)
 か	PART	makes a question: is it good? (おいしいですか) | or: tea or coffee (お茶かコーヒー) | after a question word, "some-": someone (誰か)
@@ -155,7 +155,7 @@
 まま	NOUN	as it is, unchanged: sleep with the light on (電気をつけたまま寝る), stay silent (黙ったまま)
 ため	NOUN	for, in order to: work to live (生きるために働く), for the family (家族のため) | because of: late because of the snow (雪のため遅れる)
 ために	CCONJ	for, in order to: work to live (生きるために働く), for the family (家族のために) | because of: late because of the accident (事故のために遅れた)
-はず	NOUN	should, supposed to be: what you expect from what you know: he should come (来るはず)
+はず	NOUN	should, supposed to be: what you expect from what you know: he should come (来るはず) | はずがない: can't be, there's no way: he can't come (来るはずがない)
 筈	NOUN	should, supposed to be: what you expect from what you know: he should come (来る筈)
 ばかり	PART	only, nothing but: does nothing but play (遊んでばかり) | after た, just now: I've just eaten (食べたばかり) | about, with an amount: about an hour (一時間ばかり)
 のに	PART	even though: she doesn't buy it even though it's cheap (安いのに買わない) | for doing something: it takes time to make (作るのに時間がかかる) | at the end, a regret: if only: if only you had come (来ればよかったのに)
@@ -187,7 +187,7 @@
 たばかり	AUX	have just done it: I've just eaten (食べたばかり)
 ところだ/ところです	AUX	is about to, is just now doing, or has just done, by the verb before it: about to eat (食べるところだ), in the middle of eating (食べているところだ)
 ないといけない/ないといけません/ないといけなかった/ないといけませんでした	AUX	must, have to: I have to go (行かないといけない)
-ねばならない/ねばなりません/ねばならなかった/ねばなりませんでした/ねばならぬ	AUX	(formal form of なければならない) must, have to: we must win (勝たねばならない) → なければならない
+ねばならない/ねばならん/ねばなりません/ねばならなかった/ねばなりませんでした/ねばならぬ	AUX	(formal form of なければならない) must, have to: we must win (勝たねばならない) → なければならない
 せいで	CCONJ	because of, blaming it: late because of the rain (雨のせいで遅れた)
 おかげで	CCONJ	thanks to: thanks to a friend, I made it (友達のおかげで助かった)
 おかげ	NOUN	thanks to: thanks to you (あなたのおかげ)
@@ -198,7 +198,7 @@
 わりに/割に	SCONJ	for, considering: good for the price (値段のわりにおいしい)
 にとっては	ADP	for, to: as far as someone is concerned: for children, at least (子供にとっては)
 にとっても	ADP	for someone too: important to me too (私にとっても大切)
-については/についても	ADP	about, as for: I know nothing about him (彼については何も知らない)
+については/についても	ADP	about, as for; with も, about that too: I know nothing about him (彼については何も知らない)
 について	ADP	about: talk about Japan (日本について話す)
 後について/あとについて	ADP	after, following: walk behind him (彼の後について歩く), repeat after me (後について言う)
 として	ADP	as: works as a teacher (教師として働く)
@@ -216,15 +216,15 @@
 らしい	AUX	it seems, I hear: I hear he's coming (来るらしい) | typical of: just like him (彼らしい)
 べき	AUX	should, ought to: you should apologise (謝るべきだ)
 まい	AUX	won't, probably not, in writing: I won't go again (もう行くまい)
-けど/けども	CCONJ	but: it's expensive, but I'll buy it (高いけど買う) | leads up to a question or a request: excuse me, but ... (すみませんけど)
+けど/けども	CCONJ	but: it's expensive, but I'll buy it (高いけど買う) | leads up to what comes next, with no "but" meant: excuse me, ... (すみませんけど)
 また	CCONJ	again: see you again (また会いましょう) | also, and: starts a new point
 ただ	NOUN	just, a mere: just a friend (ただの友達) | free, costing nothing: it's free (ただです)
 いけない	ADJ	must not, won't do: you mustn't go (行ってはいけない) | ないと, なきゃ or なければ before it: must: I have to go (行かないといけない) | bad
-あと	NOUN	after: after eating (食べたあと) | more, still to go: three more days (あと三日) | the rest: I'll do the rest (あとは私がやる)
+あと	NOUN	after: after eating (食べたあと) | more, still to go: three more days (あと三日) | the rest: I'll do the rest (あとは私がやる) | and also, adding one more thing: bread, eggs, oh, and milk (パン、卵、あと牛乳)
 うち	NOUN	home, my house, my family: go home (うちに帰る) | among, of: two of the three (三つのうち二つ) | while: while you're young (若いうちに)
 ほう	NOUN	the one of two, for comparing: the car is faster (車のほうが早い) | direction, way: this way (こちらのほう)
 これ以上	ADV	any more than this: I can't eat any more (これ以上食べられない)
-ない	ADJ	there isn't, don't have: no money (お金がない) | not, after an adjective or a noun: not expensive (高くない)
+ない	ADJ	there isn't, don't have: no money (お金がない) | not, after an adjective or a noun: not expensive (高くない) | asked, isn't it?: isn't it expensive? (高くない?)
 よく	ADV	often: I go often (よく行く) | well: slept well (よく眠れた), I don't really know (よく分からない)
 なかなか	ADV	quite, better than expected: quite good (なかなかいい) | not easily, with a negative: the bus just won't come (バスがなかなか来ない)
 さすが	ADV	as you'd expect, with praise: as you'd expect of a pro (さすがプロだ) | even, for all that, with a negative: even he can't (さすがに無理)
@@ -280,7 +280,7 @@
 なんです	AUX	んです after a noun: the thing is, I'm a student (学生なんです) → んです
 んだ	AUX	(casual form of んです) explains, or gives the background: I'm going, you see (行くんだ) → んです | んだって: passes on what you heard
 ように	SCONJ	as, the way: as I said before (前に言ったように) | so that: aiming at a result: so as to be in time (間に合うように) | ようにする: make a habit of, make sure to: make sure to go to bed early (早く寝るようにする) → ようにする | ようになる: come to, a change that happened little by little: became able to speak (話せるようになった) → ようになる
-そのため	CCONJ	therefore, for that reason: what follows is the result of what came before
+そのため	CCONJ	therefore, for that reason: what follows is the result of what came before | そのために: for that purpose: I came for that (そのために来た)
 それに	CCONJ	besides, on top of that: adds one more point: and besides, it's cheap (それに安い) | to that, on that: answer that (それに答える)
 それまで	ADV	until then: wait until then (それまで待つ) | that's all, the end of it
 それより	ADV	turns to what matters more: never mind that, more importantly (それより、どうする?) | than that: bigger than that (それより大きい)
@@ -294,7 +294,7 @@
 # Phrases Wiktionary lacks. A line here may start at an ending inside a word
 # (ようとする in 出よう|と|した), which a Wiktionary phrase may not.
 ことになる	AUX	it was decided, not by you, or it turns out: I'm to go (行くことになった)
-ことにする	AUX	decide to, by your own choice: I decided to go (行くことにした)
+ことにする/こととする	AUX	decide to, by your own choice: I decided to go (行くことにした)
 ことができる	AUX	can, more formally than the short form (泳げる): can swim (泳ぐことができる)
 ことがある	AUX	sometimes, it happens that: I sometimes go (行くことがある) | have done it before, at least once: have been there (行ったことがある) | there is something that: there's something I haven't said (言ってないことがある)
 ようとする/うとする	AUX	try to, or be just about to: tried to leave, was about to leave (出ようとした)
@@ -367,3 +367,8 @@
 もう	ADV	already, or with a negative, no longer: by now it's past that point: has already left (もう出た), it's already noon (もうお昼だ), I don't go any more (もう行かない) | any moment now, soon: he'll be here soon (もう来るよ) | another, more: one more time (もう一度)
 ある	VERB+	there is, is somewhere: of things, for people いる: there's a temple (お寺がある) → いる | have: have time (時間がある) | happen: there was an accident (事故があった)
 いる	VERB+	there is, is somewhere: of people and animals, for things ある: there's a cat (猫がいる) → ある | have, of people: have a brother (弟がいる) | stay: stay at home (家にいる)
+さ	X	-ness: makes a noun of an adjective: height (高さ), strength (強さ)
+で	CCONJ	so, and then: opens a sentence and goes on from the last one: so, what do we do? (で、どうする?)
+もん	NOUN	(casual form of もの) thing: strange things (変なもん)
+こと/こたぁ	NOUN	thing, matter: something important (大事なこと) | doing it, the fact that: makes a noun of what comes before: I like singing (歌うことが好き) | an order or a rule, at the end: be quiet (静かにすること)
+ねば	AUX	if not: must, with ならない left out: I must go (行かねば)

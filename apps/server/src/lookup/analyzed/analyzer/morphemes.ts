@@ -99,7 +99,7 @@ const toMorpheme = (settings: AnalyzerSettings, token: Piece): Morpheme => {
   const respelled = raw.some(({ pos }) =>
     settings.baseSpellings.some((rule) => hasPos(pos, rule.pos)),
   );
-  const { labels, cut } = token;
+  const { labels, derived, cut } = token;
   // A reading keeps its script otherwise: katakana tells a loanword counter.
   const read = token.reading === undefined ? "" : hiragana(token.reading);
   const usual = usualEnding(read, token.surface, settings);
@@ -109,6 +109,7 @@ const toMorpheme = (settings: AnalyzerSettings, token: Piece): Morpheme => {
   const morpheme: Morpheme = {
     ...(reading !== undefined ? { reading } : {}),
     ...(labels !== undefined ? { labels } : {}),
+    ...(derived !== undefined ? { derived } : {}),
     ...(respelled ? { respelled } : {}),
     ...(cut !== undefined
       ? {

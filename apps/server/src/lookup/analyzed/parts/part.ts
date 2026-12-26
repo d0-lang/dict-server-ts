@@ -33,7 +33,9 @@ export type Part = {
 /**
  * A form the analyzer reads inside `last`, the last morpheme of `text`
  * (`formLabels`: `できゃ`, ていく [ば form]): its label on those of `ids`
- * that inflect, not a line spelled as written (`なきゃ`).
+ * that inflect, not a line spelled as written (`なきゃ`). A verb made from
+ * another says so only at the end of a longer run (`ていけ`, ていく [can]):
+ * alone its entries are told apart by `withFormLabels`.
  */
 export const formRead = (
   c: Click,
@@ -41,7 +43,11 @@ export const formRead = (
   text: string,
   ids: ReadonlyArray<number>,
 ): Part["form"] => {
-  const label = last?.labels?.[0];
+  const label =
+    last?.labels?.[0] ??
+    (last !== undefined && text !== last.surface
+      ? last.derived?.label
+      : undefined);
   if (label === undefined) return undefined;
   const spelled = grammarIds(c.db, lookupKey(text));
   const formed = ids.filter(
