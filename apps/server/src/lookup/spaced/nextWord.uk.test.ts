@@ -24,6 +24,18 @@ describe("words spelled alike, by where they stand", () => {
     assert.strictEqual(first("його", "Знаю його."), "him");
   });
 
+  it("reads може as maybe where a clause opens, and мати as to have after wanting", () => {
+    const maybe = "maybe, perhaps";
+    assert.strictEqual(first("може", "Може, брат тут."), maybe);
+    assert.strictEqual(first("може", "Може брат тут."), maybe);
+    assert.strictEqual(first("може", "Він тут, а може ні."), maybe);
+    assert.strictEqual(first("може", "Може робити."), "can, may");
+    assert.strictEqual(first("може", "Брат може все."), "can, may");
+    assert.strictEqual(first("мати", "Хочу мати роботу."), "to have");
+    assert.strictEqual(first("мати", "Його мати тут."), "mother");
+    assert.strictEqual(first("мати", "Хочу, щоб мати робила це."), "mother");
+  });
+
   it("reads щоб as that after wanting", () => {
     assert.strictEqual(first("щоб", "Хочу, щоб брат був тут."), "that, for");
     assert.strictEqual(first("щоб", "Він тут, щоб робити."), "in order to");
