@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import {
   dictionary,
   firstCard,
+  useCard,
   withConstructions,
 } from "../testing/dictionary.ts";
 import { pronouns } from "../testing/russian.ts";
@@ -51,6 +52,10 @@ const db = withConstructions(
 const card = (word: string, context: string) =>
   firstCard(db, "ru_en", word, context)?.lemma;
 
+/** The card after the word's core meaning. */
+const use = (word: string, context: string) =>
+  useCard(db, "ru_en", word, context)?.gloss?.split(",")[0];
+
 describe("Russian constructions of words", () => {
   it("take the infinitive they ask for", () => {
     assert.strictEqual(card("чтобы", "Он пришёл, чтобы помочь."), "чтобы");
@@ -58,15 +63,14 @@ describe("Russian constructions of words", () => {
   });
 
   it("tell a time from a place, and leave a clicked noun its own meaning", () => {
-    assert.strictEqual(card("в", "Он пришёл в пятницу."), "в");
-    assert.isUndefined(card("в", "Он пришёл в школу."));
+    assert.isUndefined(card("в", "Он пришёл в пятницу."));
+    assert.strictEqual(use("в", "Он пришёл в пятницу."), "on");
+    assert.isUndefined(use("в", "Он пришёл в школу."));
     assert.isUndefined(card("пятницу", "Он пришёл в пятницу."));
   });
 
   it("tell the ways of за apart, all titled за", () => {
-    const gloss = (context: string) =>
-      firstCard(db, "ru_en", "за", context)?.gloss?.split(",")[0];
-    assert.strictEqual(card("за", "Он вышел за дверь."), "за");
+    const gloss = (context: string) => use("за", context);
     assert.strictEqual(gloss("Он вышел за дверь."), "behind");
     assert.isUndefined(gloss("Он заплатил за дверь."));
     // The verb nearest to it says which.
@@ -77,6 +81,8 @@ describe("Russian constructions of words", () => {
     assert.strictEqual(gloss("Он сел за стол."), "at");
     assert.strictEqual(gloss("Он взял её за руку."), "by");
     assert.strictEqual(gloss("Он пришёл за час."), "in");
+    // за itself comes first: right here, where the card isn't.
+    assert.isUndefined(card("за", "Он заплатил за час."));
     assert.strictEqual(card("за", "Он пришёл за час до школы."), "за … до");
     assert.strictEqual(card("за", "Что это за камень?"), "что … за");
     assert.isUndefined(card("за", "Что это за собой ведёт?"));

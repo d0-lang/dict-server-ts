@@ -2,6 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import {
   dictionary,
   firstCard,
+  useCard,
   withConstructions,
 } from "../testing/dictionary.ts";
 import { pronouns } from "../testing/ukrainian.ts";
@@ -35,16 +36,19 @@ const db = withConstructions(
   "uk",
 );
 
-const card = (context: string) => {
-  const found = firstCard(db, "uk_en", "за", context);
-  return found && `${found.lemma}: ${found.gloss?.split(",")[0]}`;
-};
+const show = (found: ReturnType<typeof firstCard>) =>
+  found && `${found.lemma}: ${found.gloss?.split(",")[0]}`;
+
+const card = (context: string) => show(firstCard(db, "uk_en", "за", context));
+
+/** The card after the core meaning of за. */
+const use = (context: string) => show(useCard(db, "uk_en", "за", context));
 
 describe("Ukrainian constructions of за", () => {
   it("tells where one goes, sits down and what one holds", () => {
-    assert.strictEqual(card("Він пішов за двері."), "за: behind");
-    assert.strictEqual(card("Він сів за кермо."), "за: at");
-    assert.strictEqual(card("Він тримався за кермо."), "за: by");
+    assert.strictEqual(use("Він пішов за двері."), "за: behind");
+    assert.strictEqual(use("Він сів за кермо."), "за: at");
+    assert.strictEqual(use("Він тримався за кермо."), "за: by");
   });
 
   it("asks what kind of, but not of what is behind something", () => {

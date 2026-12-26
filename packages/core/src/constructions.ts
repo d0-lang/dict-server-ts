@@ -209,6 +209,13 @@ const PatternCard = Schema.Struct({
    * lekarzem`). Pronouns and adverbs may stand before a verb (`il vient de se lever`).
    */
   pattern: Words,
+  /**
+   * The card says what is implied and the word's own meaning is right as well:
+   * its own comes first (`jest trzecia` "third", then "three o'clock"; not
+   * `został lekarzem` "became", where "stayed" is wrong). A preposition's card
+   * always comes so.
+   */
+  coreFirst: Schema.optionalKey(Schema.Boolean),
   /** Its senses. */
   glosses: Words,
 });
