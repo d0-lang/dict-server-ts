@@ -52,7 +52,7 @@ describe("Ukrainian constructions of за", () => {
     assert.strictEqual(card("Що за новий день!"), "що … за: what");
     assert.isUndefined(card("Що це за дверима?"));
     assert.isUndefined(card("Знаю, що за цим день."));
-    assert.isUndefined(card("Він будь-що за день."));
+    assert.isUndefined(card("Він будь-що за новий."));
   });
 
   it("says how long before something", () => {
