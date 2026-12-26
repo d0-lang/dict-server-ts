@@ -39,6 +39,13 @@ describe("Polish constructions of words", () => {
       "stać się: become",
     );
     assert.isUndefined(card("stało", "Co się stało Tomowi?"));
+    assert.strictEqual(
+      card("stał", "Tom stał się lekarzem."),
+      "stać się: become",
+    );
+    // A miracle happened; a year is left.
+    assert.isUndefined(card("stał", "Stał się cud."));
+    assert.isUndefined(card("został", "Został rok."));
   });
 
   it("tell a noun in the accusative from one that can't be", () => {
@@ -48,5 +55,7 @@ describe("Polish constructions of words", () => {
 
   it("know a verb that is only reflexive without its particle", () => {
     assert.strictEqual(card("z", "Śmieję się z Toma."), "z: at");
+    // Its infinitive too.
+    assert.strictEqual(card("mam", "Mam się śmiać."), "mieć: be supposed to");
   });
 });

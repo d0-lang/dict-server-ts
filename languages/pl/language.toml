@@ -383,12 +383,13 @@ onCards = ["1st person", "2nd person", "1st person plural", "2nd person plural"]
 skip = ["imperative", "participle"]
 tags = { "first-person singular" = "1st person", "second-person singular" = "2nd person", "third-person singular" = "3rd person", "masculine third-person singular" = "3rd person m", "feminine third-person singular" = "3rd person f", "neuter third-person singular" = "3rd person n", "first-person plural" = "1st person plural", "second-person plural" = "2nd person plural", "third-person plural" = "3rd person plural" }
 
-# Some imperatives are spelled as another form of the verb.
+# Some imperatives are spelled as another form of the verb. "let's" is the
+# plural's: `zrozum` ends as a first person does (`endingTags`).
 [[formGrammar.tagged]]
 pos = ["verb"]
 partly = "or "
 skip = ["imperative third-person"]
-tags = { imperative = "command", "imperative first-person" = "let's" }
+tags = { imperative = "command", "imperative first-person plural" = "let's" }
 
 # A perfective verb's present forms speak of the future (`zrobię`, "I will
 # do"), and its table says so. The infinitive is labelled too: beside forms

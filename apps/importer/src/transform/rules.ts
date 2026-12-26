@@ -400,12 +400,14 @@ export const isBareDerivedGloss = (
 
 const hasWhitespace = (text: string): boolean => /\s/.test(text);
 
+const VERBAL_NOUN_TAG = "noun-from-verb";
+
 /**
  * Conjugation tables list the verbal noun, which is a word of its own. It only
  * resolves to the verb when the dump has no line for it.
  */
 export const isVerbalNounForm = (form: WiktextractForm): boolean =>
-  form.tags?.includes("noun-from-verb") ?? false;
+  form.tags?.includes(VERBAL_NOUN_TAG) ?? false;
 
 /**
  * German verb tables list the perfect auxiliary (`haben`, `sein`) as a row, so
@@ -572,6 +574,25 @@ const GENDERS: ReadonlySet<string> = new Set([
   "feminine",
   "neuter",
 ]);
+
+/**
+ * Whether a table's verbal noun is one to answer for: a row like any other the
+ * verb keeps (not a historical stage's), but for being a noun.
+ */
+export const keepVerbalNoun = (
+  language: LanguageRules,
+  lemma: string,
+  form: WiktextractForm,
+  pos: string,
+): boolean =>
+  isVerbalNounForm(form) &&
+  keepForm(
+    language,
+    lemma,
+    { ...form, tags: form.tags!.filter((tag) => tag !== VERBAL_NOUN_TAG) },
+    false,
+    pos,
+  );
 
 /**
  * Parts of speech that agree with their noun in gender, so the genders their

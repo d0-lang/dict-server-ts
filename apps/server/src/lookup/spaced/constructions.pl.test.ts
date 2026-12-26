@@ -15,6 +15,10 @@ describe("Polish construction cards", () => {
       "we managed to",
     );
     assert.strictEqual(
+      card("udawało", "Udawało mi się.")?.gloss,
+      "I managed to",
+    );
+    assert.strictEqual(
       card("brakuje", "Brakuje mi domu.")?.gloss,
       "I miss, I'm short of",
     );
@@ -41,6 +45,11 @@ describe("Polish construction cards", () => {
     );
     // `mi` is never an object.
     assert.strictEqual(card("źle", "Zrobiło mi się źle.")?.gloss, "I feel bad");
+    // Nor is `jej` a reflexive verb's.
+    assert.strictEqual(
+      card("źle", "Zrobiło jej się źle.")?.gloss,
+      "she feels bad",
+    );
   });
 
   it("has the particle beside it, which is then no other verb's", () => {

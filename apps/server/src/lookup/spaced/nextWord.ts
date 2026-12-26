@@ -86,16 +86,16 @@ const otherVerb = (s: Sentence, i: number): boolean => {
 };
 
 const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
-  if (rule.stands !== undefined) {
-    if (!standsAt(s, rule.stands, i)) return false;
-    if (rule.next === undefined && rule.nextWords.length === 0) return true;
-  }
   if (
     i > 0 &&
     !s.tokens[i]!.breakBefore &&
     includes(rule.notAfter, s.tokens[i - 1]!.key)
   ) {
     return false;
+  }
+  if (rule.stands !== undefined) {
+    if (!standsAt(s, rule.stands, i)) return false;
+    if (rule.next === undefined && rule.nextWords.length === 0) return true;
   }
   let at = i + 1;
   const next = () => {
@@ -118,7 +118,7 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
     return false;
   }
   if (rule.next === "noInfinitive") {
-    const info = tokenInfos(s.db);
+    const info = tokenInfos(s.db, s.language.context.reflexiveParticles);
     for (
       let word: typeof token | undefined = token;
       word;

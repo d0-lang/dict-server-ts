@@ -30,6 +30,8 @@ describe("words spelled alike, by where they stand", () => {
     assert.strictEqual(first("może", "Tom może jutro przyjść."), "can");
     assert.strictEqual(first("może", "Tom może."), "can");
     assert.strictEqual(first("może", "Tom nie może dziś."), "can");
+    // `bać` is only in the dictionary with its particle.
+    assert.strictEqual(first("może", "Tom może bać się."), "can");
   });
 });
 

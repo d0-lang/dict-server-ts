@@ -109,20 +109,33 @@ const isHyphenated = ({ context }: Sentence, piece: TaggedPiece): boolean =>
   /[-\u2010\u2011]$/u.test(context.slice(0, piece.start));
 
 /**
- * Tags of ours: a person or an animal in a case. In the accusative for sure:
- * `za kolegę`, not `za nią`, which is the instrumental too ("after her").
+ * Tags of ours: a person or an animal in a case, in the accusative for sure
+ * (`za kolegę`, not `za nią`, which is the instrumental too, "after her"), and
+ * a noun that can be in the instrumental (`został lekarzem`, "became a
+ * doctor", not `został rok`, "a year is left").
  */
-const SOMEONE = ["SOMEONE:Acc", "SOMEONE:Ins"] as const;
+const IN_CASE = ["SOMEONE:Acc", "SOMEONE:Ins", "NOUN:Ins"] as const;
 
-const isSomeoneAs = (
+const isInCase = (
   { db, language: { formGrammar } }: Sentence,
   key: string,
-  tag: (typeof SOMEONE)[number],
+  tag: (typeof IN_CASE)[number],
 ): boolean => {
   if (formGrammar === undefined) return false;
   const { accusative, instrumental } = formGrammar.cases;
   const kase = tag === "SOMEONE:Acc" ? accusative : instrumental;
   const numbers = new Set(Object.values(formGrammar.numbers));
+  if (tag === "NOUN:Ins") {
+    const rows = formRows(db, key);
+    return (
+      rows[0]?.pos === "NOUN" &&
+      rows.some(
+        (row) =>
+          row.pos === "NOUN" &&
+          parseReadings(row.grammar, numbers).some((r) => r.case === kase),
+      )
+    );
+  }
   if (kase === undefined || !isSomeone(db, numbers, key, kase)) return false;
   return (
     kase === instrumental ||
@@ -177,7 +190,7 @@ const matchFrom = (
         (one) =>
           tag === one ||
           tag.startsWith(`${one}:`) ||
-          SOMEONE.some((tag) => tag === one && isSomeoneAs(s, key, tag)),
+          IN_CASE.some((tag) => tag === one && isInCase(s, key, tag)),
       ) ||
       isFormOf(part.lemmas, i)
     );

@@ -198,7 +198,8 @@ const PatternCard = Schema.Struct({
    * person or an animal in the accusative for sure (Polish `za [SOMEONE:Acc]`:
    * `za kolegę`, not `za drzwi`, nor `za nią`, which is instrumental too), or
    * `SOMEONE:Ins`, in the instrumental (`za kolegą`, `za nią`;
-   * `import.people`). Pronouns and adverbs may stand before a verb (`il vient de se lever`).
+   * `import.people`), or `NOUN:Ins`, a noun that can be in it (`został
+   * lekarzem`). Pronouns and adverbs may stand before a verb (`il vient de se lever`).
    */
   pattern: Words,
   /** Its senses. */
@@ -336,11 +337,17 @@ export const readConstructions = (
   if (parsed.card.length > 0 && persons === 0) {
     fail("the cards' slots need persons");
   }
+  // As lookups find them, whatever their capitals: two alike would both answer.
   const ids = new Set<string>();
+  const isNew = (id: string) => {
+    const key = lookupKey(id);
+    if (ids.has(key)) return false;
+    ids.add(key);
+    return true;
+  };
   for (const { id, headword, pattern } of parsed.pattern) {
     const name = id ?? headword;
-    if (ids.has(name)) fail(`pattern ${name} is listed twice`);
-    ids.add(name);
+    if (!isNew(name)) fail(`pattern ${name} is listed twice`);
     for (const one of pattern) {
       try {
         parsePattern(one, parsed.sets);
@@ -350,16 +357,14 @@ export const readConstructions = (
     }
   }
   for (const card of parsed.verbForm) {
-    if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
-    ids.add(card.id);
+    if (!isNew(card.id)) fail(`card ${card.id} is listed twice`);
     const kinds = [card.ending, card.notEndings, card.particle];
     if (kinds.filter((kind) => kind !== undefined).length !== 1) {
       fail(`card ${card.id}: give one of ending, notEndings and particle`);
     }
   }
   for (const card of parsed.card) {
-    if (ids.has(card.id)) fail(`card ${card.id} is listed twice`);
-    ids.add(card.id);
+    if (!isNew(card.id)) fail(`card ${card.id} is listed twice`);
     if ((card.glosses === undefined) === (card.meanings === undefined)) {
       fail(`card ${card.id}: give glosses or meanings, not both`);
     }

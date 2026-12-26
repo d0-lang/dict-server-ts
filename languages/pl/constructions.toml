@@ -70,7 +70,7 @@ money = [
 [[card]]
 id = "managed"
 slot = "dat"
-words = ["udało"]
+words = ["udało", "udawało"]
 headword = "się udało"
 slotAfter = true
 with = "się"
@@ -83,7 +83,7 @@ examples = [
 [[card]]
 id = "manage"
 slot = "dat"
-words = ["udaje", "udawało"]
+words = ["udaje"]
 headword = "się udaje"
 slotAfter = true
 with = "się"
@@ -472,25 +472,25 @@ glosses = ["to be, with what is done to it: the house has to be sold (dom musi z
 [[pattern]]
 id = "zostać + noun"
 headword = "zostać"
-pattern = ["został|została|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy [NOUN]"]
+pattern = ["został|została|zostali|zostałem|zostałam|zostałeś|zostałaś|zostaliśmy [NOUN:Ins]"]
 glosses = ["became, with what someone becomes: he became a doctor (został lekarzem)"]
 
 [[pattern]]
 id = "zostać + noun, future"
 headword = "zostać"
-pattern = ["zostanę|zostaniesz|zostanie|zostaniemy|zostaniecie|zostaną [NOUN]"]
+pattern = ["zostanę|zostaniesz|zostanie|zostaniemy|zostaniecie|zostaną [NOUN:Ins]"]
 glosses = ["will become, with what someone becomes: he will become a doctor (zostanie lekarzem)"]
 
 [[pattern]]
 id = "zostać + noun, infinitive"
 headword = "zostać"
-pattern = ["zostać [NOUN]"]
+pattern = ["zostać [NOUN:Ins]"]
 glosses = ["to become, with what someone becomes: he wants to become a doctor (chce zostać lekarzem)"]
 
 [[pattern]]
 id = "stać się + noun"
 headword = "stać się"
-pattern = ["stać|stał|stała|stało|stali|stały|stałem|stałam|stanie|stają|staje|stawał|stawała|stawali się [NOUN|ADJ]", "się stać [NOUN|ADJ]", "się stał|stała|stało|stali|stały|stanie|stają|staje|stawał|stawała|stawali [ADJ]"]
+pattern = ["stać|stał|stała|stało|stali|stały|stałem|stałam|stanie|stają|staje|stawał|stawała|stawali się [NOUN:Ins|ADJ]", "się stać [NOUN:Ins|ADJ]", "się stał|stała|stało|stali|stały|stanie|stają|staje|stawał|stawała|stawali [ADJ]"]
 glosses = ["become, became, with what someone or something becomes: she became famous (stała się sławna)"]
 
 [[pattern]]
