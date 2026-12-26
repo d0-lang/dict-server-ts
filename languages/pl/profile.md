@@ -21,7 +21,7 @@ Corpus: `../corpus/pl`. Written texts are mostly Wikipedia; news and blogs would
 - **Cards** for what Polish builds with a dative or accusative (`udało mi się`, `boli mnie`), and patterns (`mieć` + verb, `zostać` + noun, `jest trzecia`). A card has its `się`: in `nie chce mi się gotować` the verb is `gotować`, "to cook", not `gotować się`, "to boil".
 - **`za`** means six things, and what is around it says which: whom one marries, whom one follows (`wyszła za kolegą`), where one goes (`za drzwi`), what one misses, a price, what one holds (`za rękę`). Each has a pattern; the plain lines are the rest.
 - **A verb's preposition** that English says otherwise has a pattern of its own (`czekać na` "for", `zależeć od` "on", `śmiać się z` "at"), since a click on `na` alone gives "onto". The noun's case keeps `czekam na dworcu` out.
-- **`za` before an adjective or adverb is "too"** (`za późno`), from a list: `za małą kawę` is "for".
+- **`za` before an adjective or adverb is "too"** (`za późno`), from a list: `za małą kawę` is "for"; a neuter or plural one (`za drogie`), spelled as the accusative, only after "to be" and the like.
 - **Comparatives say "younger", not "comparative degree of młody"** (`ADJ+` lines, so every form has it).
 - **Commands in `-my`** are labelled `let's` (`chodźmy`), since "command" alone sounds like an order to someone else.
 - **No tagger:** the treebanks are non-commercial (PDB) or GPL (LFG). Patterns read parts of speech off the dictionary, which is enough for the ones here.

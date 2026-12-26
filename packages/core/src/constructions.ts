@@ -92,6 +92,8 @@ const Card = Schema.Struct({
   /**
    * A verb right after the words, other than an infinitive, makes it something
    * else: `ему хорошо ответили` is "they answered him well".
+   * So does any in the clause where the slot's pronoun can be its object:
+   * Polish `nie zrozum mnie źle`, "don't get me wrong", not "I feel bad".
    */
   notBeforeVerb: Schema.optionalKey(Schema.Boolean),
   /**

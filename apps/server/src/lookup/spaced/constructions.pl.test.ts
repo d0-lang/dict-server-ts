@@ -29,6 +29,20 @@ describe("Polish construction cards", () => {
     assert.strictEqual(lemma("udało", "Udało się."), undefined);
   });
 
+  it("is no feeling where the pronoun can be another verb's object", () => {
+    assert.strictEqual(card("zimno", "Mnie zimno.")?.gloss, "I'm cold");
+    assert.strictEqual(lemma("źle", "Nie zrozum mnie źle."), undefined);
+    assert.strictEqual(lemma("źle", "Nie zrozum jej źle."), undefined);
+    assert.strictEqual(lemma("ciepło", "Dla mnie ciepło."), undefined);
+    // An auxiliary's form is a verb's too (`być`).
+    assert.strictEqual(
+      card("trudno", "Byłoby jej trudno.")?.gloss,
+      "it's hard for her",
+    );
+    // `mi` is never an object.
+    assert.strictEqual(card("źle", "Zrobiło mi się źle.")?.gloss, "I feel bad");
+  });
+
   it("has the particle beside it, which is then no other verb's", () => {
     const first = (word: string, context: string, at?: number) =>
       lookupWord(polishCards, languageOf("pl_en"), word, context, at).entries[0]
