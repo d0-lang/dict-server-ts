@@ -8,8 +8,7 @@ import type { LookupResult } from "../common/entries.ts";
  * other words (`إلى`), and Ukrainian `утратив` `втратив`. A reader asks it
  * last, for a word nothing else finds. `find` looks a spelling up. A letter
  * typed for another one (Latin `i` in `вiдповiсти`) is it throughout the word.
- * The parts
- * of a split word are given as the text spells them.
+ * The parts of a split word are given as the text spells them.
  *
  * Undefined when no rule finds a word.
  */

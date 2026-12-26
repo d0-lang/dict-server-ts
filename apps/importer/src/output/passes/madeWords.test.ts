@@ -7,6 +7,7 @@ describe("madeMeaning", () => {
       madeMeaning("adverb of гучни́й", meanings);
     assert.strictEqual(adverb("loud, noisy"), "loudly, noisily");
     assert.strictEqual(adverb("vague"), "vaguely");
+    assert.strictEqual(adverb("patient"), "patiently");
     assert.strictEqual(adverb("friendly"), "in a friendly way");
     assert.strictEqual(adverb("historic, historical"), "historically");
     // Another sense is another meaning, unless the first makes none.
@@ -24,6 +25,24 @@ describe("madeMeaning", () => {
       madeMeaning("superlative degree of га́рний", "best"),
       undefined,
     );
+  });
+
+  it("spells what it makes", () => {
+    const doing = (meanings: string) =>
+      madeMeaning("verbal noun of чита́ти", meanings);
+    assert.strictEqual(
+      doing("to shelter, to forget; to stop"),
+      "sheltering, forgetting, stopping",
+    );
+    assert.strictEqual(
+      doing("to panic; to temporarily suspend"),
+      "panicking, temporarily suspending",
+    );
+    assert.strictEqual(
+      madeMeaning("passive of чита́ти", "to equip, to stand"),
+      "to be equipped, to be stood",
+    );
+    assert.isUndefined(madeMeaning("adverb of си́ній", "violet, eggplant"));
   });
 
   it("compares adjectives as English does", () => {

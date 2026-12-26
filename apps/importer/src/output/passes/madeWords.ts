@@ -38,6 +38,7 @@ const IRREGULAR: ReadonlyMap<string, string> = new Map(
     come: "come",
     cost: "cost",
     creep: "crept",
+    crosscut: "crosscut",
     cut: "cut",
     deal: "dealt",
     dig: "dug",
@@ -55,6 +56,7 @@ const IRREGULAR: ReadonlyMap<string, string> = new Map(
     fly: "flown",
     forbid: "forbidden",
     foresee: "foreseen",
+    foretell: "foretold",
     forget: "forgotten",
     forgive: "forgiven",
     freeze: "frozen",
@@ -83,6 +85,7 @@ const IRREGULAR: ReadonlyMap<string, string> = new Map(
     mean: "meant",
     meet: "met",
     mislead: "misled",
+    mistake: "mistaken",
     misunderstand: "misunderstood",
     overcome: "overcome",
     overtake: "overtaken",
@@ -92,6 +95,10 @@ const IRREGULAR: ReadonlyMap<string, string> = new Map(
     quit: "quit",
     read: "read",
     redo: "redone",
+    recut: "recut",
+    redraw: "redrawn",
+    reread: "reread",
+    reset: "reset",
     remake: "remade",
     repay: "repaid",
     rewrite: "rewritten",
@@ -115,6 +122,7 @@ const IRREGULAR: ReadonlyMap<string, string> = new Map(
     shrink: "shrunk",
     shut: "shut",
     sing: "sung",
+    sit: "sat",
     sink: "sunk",
     slay: "slain",
     sleep: "slept",
@@ -126,6 +134,7 @@ const IRREGULAR: ReadonlyMap<string, string> = new Map(
     spin: "spun",
     split: "split",
     spread: "spread",
+    stand: "stood",
     steal: "stolen",
     stick: "stuck",
     sting: "stung",
@@ -139,6 +148,8 @@ const IRREGULAR: ReadonlyMap<string, string> = new Map(
     swing: "swung",
     take: "taken",
     teach: "taught",
+    retell: "retold",
+    wake: "woken",
     tear: "torn",
     tell: "told",
     think: "thought",
@@ -158,25 +169,34 @@ const IRREGULAR: ReadonlyMap<string, string> = new Map(
     wind: "wound",
     withdraw: "withdrawn",
     withhold: "withheld",
+    withstand: "withstood",
     wring: "wrung",
     write: "written",
   }),
 );
 
-/** Verbs of more than one syllable stressed on the last, which double their final consonant too. */
-const DOUBLED = /(?:mit|fer|cur|pel|rol|fil|quip|bat|bet|ter|gin|get|tol)$/u;
-const NOT_DOUBLED =
-  /^(?:suffer|offer|differ|enter|alter|filter|master|foster|bolster|scatter|shatter|flatter|utter|matter|butter|limit|vomit|combat|acrobat|pilfer|administer|register|encounter|counter|plaster|cluster|muster|water|better|litter|barter|falter|halter|loiter|totter|fetter|pester|fester|minister|monitor|target|market|budget|profil|forget|ticket|blanket|picket|pocket)$/u;
+/** Verbs of more than one syllable that double their final consonant too: stressed on it, or made of a verb that does. */
+const DOUBLED: ReadonlySet<string> = new Set(
+  `
+  abet abhor abut acquit admit allot annul babysit befit beget begin bespit
+  commit compel confer control crosscut debug defer demob deter dispel distil
+  disinter embed emit enrol equip excel expel extol forbid forget fulfil impel incur infer instil
+  inter kidnap occur offset omit outbid outfit outrun outstrip outwit patrol
+  permit prefer propel rebel rebut recur recut refer refit regret reman remit
+  repel rerun reset submit transfer transmit transship typeset underpin
+  unplug unwrap unzip upset waterlog zigzag
+`
+    .trim()
+    .split(/\s+/u),
+);
 
-/** The verb with its last consonant twice, where an ending makes it so: `stop` → `stopp`. */
-const doubles = (verb: string): string => {
-  const oneSyllable = /^[^aeiou]*[aeiou][bdfgklmnprtvz]$/u.test(verb);
-  const doubled =
-    oneSyllable ||
-    (DOUBLED.test(verb) &&
-      !NOT_DOUBLED.test(verb) &&
-      /[^aeiou][aeiou][bcdfgklmnprtvz]$/u.test(verb));
-  return doubled ? `${verb}${verb.at(-1)}` : verb;
+/** The verb as `-ed` and `-ing` follow it: `stop` → `stopp`, `panic` → `panick`. */
+const beforeEnding = (verb: string): string => {
+  if (/[^aeiou]ic$/u.test(verb)) return `${verb}k`;
+  const oneSyllable = /^(?:[^aeiou]*|[^aeiou]*qu)[aeiou][bdfgklmnprtvz]$/u.test(
+    verb,
+  );
+  return oneSyllable || DOUBLED.has(verb) ? `${verb}${verb.at(-1)}` : verb;
 };
 
 /** The past participle of an English verb: `use` → `used`, `make` → `made`. */
@@ -185,18 +205,22 @@ export const pastParticiple = (verb: string): string => {
   if (irregular !== undefined) return irregular;
   if (/[^aeiou]y$/u.test(verb)) return `${verb.slice(0, -1)}ied`;
   if (verb.endsWith("e")) return `${verb}d`;
-  return `${doubles(verb)}ed`;
+  return `${beforeEnding(verb)}ed`;
 };
 
 /** `use` → `using`, `lie` → `lying`, `stop` → `stopping`. */
 export const gerund = (verb: string): string => {
   if (verb.endsWith("ie")) return `${verb.slice(0, -2)}ying`;
   if (/[^eoy]e$/u.test(verb) && verb !== "be") return `${verb.slice(0, -1)}ing`;
-  return `${doubles(verb)}ing`;
+  return `${beforeEnding(verb)}ing`;
 };
 
 /** How many of the other word's meanings are said. */
 const SAID = 2;
+
+/** Verbs in `-ly`; any other such word is an adverb before the verb (`to temporarily suspend`). */
+const VERBS_IN_LY =
+  /^(?:ally|apply|belly|bully|comply|dally|fly|imply|multiply|rally|rely|reply|sally|sully|supply|tally)$/u;
 
 /** `to use, to utilize (something)` → `used`, `utilized` with `pastParticiple`; nothing where one is no plain verb. */
 const eachVerb = (
@@ -209,7 +233,12 @@ const eachVerb = (
     .flatMap((part) => {
       const [, verb, rest = ""] =
         /^\s*to ([a-z]+)((?: [a-z'’-]+)*)\s*$/u.exec(part) ?? [];
-      return verb === undefined ? [] : [`${made(verb)}${rest}`];
+      if (verb === undefined) return [];
+      const [adverb, main, after = ""] =
+        /ly$/u.test(verb) && !VERBS_IN_LY.test(verb)
+          ? [`${verb} `, ...(/^ ([a-z]+)(.*)$/u.exec(rest)?.slice(1) ?? [])]
+          : ["", verb, rest];
+      return main === undefined ? [] : [`${adverb}${made(main)}${after}`];
     });
 
 /** "to be angry", "to get tired": nothing is done to anyone. */
@@ -243,7 +272,7 @@ const DEGREES: ReadonlyMap<string, readonly [string, string]> = new Map([
 ]);
 /** Words of one syllable compared with `more`. */
 const WITH_MORE =
-  /^(?:known|main|chief|real|right|wrong|just|fun|mere|nearby|pliable|like|prompt|apt|due|ill|dual|joint|moot|\w+(?:ed|ic|ing|ish|ent|ant|[^st]able|ible))$/u;
+  /^(?:known|main|chief|real|right|wrong|just|fun|mere|nearby|pliable|like|prompt|apt|due|ill|dual|joint|moot|sole|single|daily|only|\w+(?:ed|ic|ing|ish|ous|ent|ant|[^st]able|ible))$/u;
 /** One syllable (`old`, `close`), or two ending in `-y` (`happy`, not `quickly`). */
 const ENDS_IN_ER =
   /^(?:[^aeiou]*[aeiou]+[^aeiouy]*e?|(?:[^aeiou]*[aeiou]+[^aeiou]+|[^aeiou]+)y)$/u;
@@ -296,8 +325,7 @@ const PLAIN_ADJECTIVES: ReadonlySet<string> = new Set(
   hefty hidden high hoarse hollow holy honest hot huge humble humid hungry icy
   ideal idle ill immense immodest imprecise impure inanimate incomplete inept
   inert infinite inner innocent insane insecure insincere intact intense
-  intimate itchy joint juicy junior keen kind known lame large large-
-  scale late lavish lazy lean lengthy light little lively livid lofty lone
+  intimate itchy joint juicy junior keen kind known lame large late lavish lazy lean lengthy light little lively livid lofty lone
   lonely long loose loud lousy low loyal lucid lucky lush mad main manifest
   mature mean meek merry messy mighty mild minor minute misty modern modest
   moist moot morbid muddy murky mute naive naked narrow nasty naughty near
@@ -332,10 +360,11 @@ const ENDS_LIKE_ADJECTIVE =
   /(?:[^aeiou]al|ial|ual|ic|ous|ful|less|[ai]ble|ive|ent|ant|ary|ory|ish|ed|ing|ate|[ui]lar|ular|some|like|esque|ern|ane|ile|ese|ian|ly|worthy)$/u;
 /** Nouns and verbs that end like one. */
 const NO_ADJECTIVE =
-  /^(?:some|state|estate|plate|date|gate|rate|mate|debate|template|certificate|candidate|graduate|delegate|carbonate|anniversary|boundary|summary|diary|commentary|documentary|vocabulary|visionary|estuary|canary|spent|metal|animal|hospital|capital|crystal|journal|festival|signal|material|music|public|plastic|fabric|traffic|cement|parliament|government|garment|payment|department|equipment|experiment|student|parent|accident|event|cent|rent|talent|agent|client|plant|elephant|restaurant|giant|infant|merchant|tenant|olive|archive|detective|factory|history|memory|laboratory|territory|theory|story|victory|category|dictionary|library|secretary|january|february|salary|missionary|bed|seed|speed|wedding|building|king|ring|spring|string|wing|evening|morning|chocolate|climate|pirate|fish|dish|fly|only|reply|supply|belly|jelly|family|assembly|italy|textile|mobile|file|mile|missile|crane|plane|membrane|hurricane|table|cable|vegetable|bible|ceiling|sewing|cooking|swimming|singing|dancing|hunting|fishing|shopping|training|banking|marketing|advertising|engineering|printing|heating|lighting|planting|landing|parking|reading|writing|teaching)$/u;
+  /(?:[^aeiou]ment|plant|component|constituent)$|^(?:crocodile|jackal|carbohydrate|automobile|civilian|resident|nonresident|outpatient|trial|chant|some|state|estate|plate|date|gate|rate|mate|debate|template|certificate|candidate|graduate|delegate|carbonate|anniversary|boundary|summary|diary|commentary|documentary|vocabulary|visionary|estuary|canary|spent|metal|animal|hospital|capital|crystal|journal|festival|signal|material|music|public|plastic|fabric|traffic|cement|parliament|government|garment|payment|department|equipment|experiment|student|parent|accident|event|cent|rent|talent|agent|client|plant|elephant|restaurant|giant|infant|merchant|tenant|olive|archive|detective|factory|history|memory|laboratory|territory|theory|story|victory|category|dictionary|library|secretary|january|february|salary|missionary|bed|seed|speed|wedding|building|king|ring|spring|string|wing|evening|morning|chocolate|climate|pirate|fish|dish|fly|only|reply|supply|belly|jelly|family|assembly|italy|textile|mobile|file|mile|missile|crane|plane|membrane|hurricane|table|cable|vegetable|bible|ceiling|sewing|cooking|swimming|singing|dancing|hunting|fishing|shopping|training|banking|marketing|advertising|engineering|printing|heating|lighting|planting|landing|parking|reading|writing|teaching)$/u;
 
 /** Whether an adverb or a comparative can be made of a meaning: `loud`, `well known`, not `window`. */
 const isAdjective = (meaning: string): boolean => {
+  if (/-scale$/u.test(meaning)) return true;
   const last = meaning.split(/[ -]/u).at(-1) ?? "";
   return (
     /^(?!in |of |at |with )[a-z]+(?:[ -][a-z]+)*$/u.test(meaning) &&
@@ -405,17 +434,23 @@ const ADVERBS: ReadonlyMap<string, string> = new Map([
   ["minimum", "at least"],
   ["detailed", "in detail"],
   ["large-scale", "on a large scale"],
+  ["full-scale", "on a full scale"],
   ["average", "on average"],
   ["ill", "unwell"],
   ["true", "truly"],
   ["due", "duly"],
 ]);
 
+/** Adjectives no adverb in `-ly` is made of, colours mostly. */
+const NO_ADVERB =
+  /^(?:amber|blond|blonde|brown|chic|drunken|edible|elite|moot|navy|orange|pink|purple|tan|unwell|violet|wooden)$/u;
+
 /** `loud` → `loudly`, `funny` → `funnily`, `friendly` → `in a friendly way`. */
-const adverb = (adjective: string): string => {
+const adverb = (adjective: string): string | undefined => {
+  if (NO_ADVERB.test(adjective)) return undefined;
   const known = ADVERBS.get(adjective);
   if (known !== undefined) return known;
-  if (/(?:ly|ing|like|ish|ed)$/u.test(adjective)) {
+  if (/(?:-.*(?<!ic)|ly|ing|like|ish|ed|ern)$/u.test(adjective)) {
     return `in ${/^[aeiou]/u.test(adjective) ? "an" : "a"} ${adjective} way`;
   }
   if (/[^aeiou]y$/u.test(adjective)) return `${adjective.slice(0, -1)}ily`;
