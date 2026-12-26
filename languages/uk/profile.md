@@ -2,11 +2,7 @@
 
 Tier: **Model only, unreviewed.** No reader of Ukrainian has checked the profile, the grammar file or a sample. The learner round is done (2026-12-26); no person has read it. No context benchmark, no tier-2 work.
 
-Gates (2026-12-26, before the round → after):
-
-- **Common grammar words 94.5% → 96.1%, fails** (97.5%). Three runs on new sentences gave 96.1, 96.1 and 95.9 (95.2 on the items no earlier run had). What fails is a long tail of set phrases and rare uses, few of them twice.
-- Common content words 96.1% → 98.4%, passes; 97.2 and 97.3 in the later runs.
-- **Random words 79.4% → 85.0%, fails** (87.5%); 85.9% on other words. Without missing words 95.1%: English Wiktionary's Ukrainian is thin.
+Gates: **not run on the current files.** Before the round (`main`, 2026-12-26): grammar 94.5% (needs 97.5), content 96.1% (92.5), random 79.4% (87.5; 94.2% without missing words). English Wiktionary's Ukrainian is thin.
 
 Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда. No gaming or podcasts.
 
@@ -20,17 +16,16 @@ Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда.
 
 ## For learners
 
-Every popover should open on what the word means in the sentence. A learner's round on 2026-12-25 and 26, on Tatoeba and the learner videos. A reader that can't know the language (Haiku, every word ciphered, 250 unread Tatoeba sentences, 3 runs) went from 67.7% to 82.9% right (95% interval of the gain: 10.8 to 19.7 points).
+Every popover should open on what the word means in the sentence. A learner's round on 2026-12-25 and 26, on Tatoeba and the learner videos. A reader that can't know the language (Haiku, every word ciphered, 250 Tatoeba sentences, 3 runs) went from 68.0% to 78.7% right (95% interval of the gain: 6.5 to 14.9 points). With 2,270 lines written by a model it was 82.3%; they were taken out, being nobody's dictionary.
 
 - **First senses** (`firstSenses.tsv`): proposed by a model, each line read. Some move a sense only before a preposition (fourth column), after the plain meaning.
 - **One spelling, two words.** Ukrainian has many, told apart in three ways:
-  - `usualWords`: one of them is nearly always meant (`стала` "became", not steel). The stress says which entry (`сім'я` "family", "seed").
+  - `usualWords`: one of them is nearly always meant (`стала` "became", not steel; `треба` "one has to", not the rite). The stress says which entry (`сім'я` "family", "seed").
   - `nextWord`: the neighbours say it. `його` before a noun is "his", else "him"; `може` with no infinitive after it is "maybe"; `мати` is mother or "to have"; `друга`, `чи`, `як`, `так`, `поки`, `рада`.
   - **`що`** is "that" after a verb of saying or thinking and a comma, "what" in a question or before `сталося` and `робити`. `про те, що` is "that" unless a verb of happening follows; `те, що` is "what".
 - **A made word says what it means**, not how it is made: `знайдений` is "found", not "past passive participle of знайти"; the note stands last. So do `новіший` "newer", `тестування` "testing" and `гучно` "loudly" (`meaningsFirst`). A degree or an adverb is made of what its adjective opens on (`розумніший` "smarter"), and of adjectives only: `віконно` stays "window".
 - **Cards** (`constructions.toml`) as in Russian: `у мене є`, `мені подобається`, `мені вдалося`. `у` with a noun takes people only (`у сестри є`), or "in the city there is" would read "the city has"; people are Wiktionary's categories (`import.people`).
 - **Patterns** for words that mean something only together, and a verb's preposition where English has another (`чекати на` "for").
-- **Set phrases** that mean more than their words have lines (`а то` "or else", `швидше за все` "most likely"), with both `у` and `в`. Not `до цього`, `на місяць`, `і так`: they mostly say their words ("to this train", "look at the moon"). A farewell is `X`, not `INTJ`, which fires only as a clause of its own (`дякую і до зустрічі`).
 - `literalPhrases` and `clausePhrases`: `то є`, `я не знаю` have entries, but in a longer sentence say only their words.
 - **Labels say who, how many and when** (`1st person`), explained in `labels.toml`.
 - **No tagger:** the treebank (UD Ukrainian-IU) is non-commercial. The rules read parts of speech off the dictionary.
@@ -38,14 +33,13 @@ Every popover should open on what the word means in the sentence. A learner's ro
 
 ## Words Wiktionary has no page for
 
-About one word in 50 of a learner's text had no entry (names aside). Now it is one in 140, by:
+**No meaning is written by hand or by a model.** `grammar.tsv` is for grammar words (prepositions, pronouns, conjunctions, particles) and the lines `main` had. An ordinary word comes from Wiktionary, by a rule from a word it has, or not at all; what is missing needs a new source.
 
-- **Made by rule** (`import.derivedWords`, `reflexiveSuffix`, `negationPrefix`): adverbs, degrees, participles, verbal nouns, verbs with `-ся`. By rule an imperfective `-ся` verb is a passive (`згадується` "is mentioned"), which is wrong for many common ones, so about 400 have a `VERB+` line with what they mean (`вернутися` "to come back", not "to be turned").
-- **`like` lines:** some 670 verbs with a prefix (`пропа́сти` "to disappear", `like па́сти (пав)`) and 220 everyday words take the forms of a word Wiktionary has. A prefix often changes the meaning, so a verb is never read as its base where a line can say it.
-- **`verbPrefixes`:** what is left is shown as the verb and the prefix, a segment each. Not `с-`, `о-`, `у-`: they split Russian words and nouns.
+- **Made by rule** (`import.derivedWords`, `reflexiveSuffix`, `negationPrefix`): adverbs, degrees, participles, verbal nouns, verbs with `-ся`. A verb with `-ся` shows its verb's meaning and "reflexive of ...", not a guess: `лаятися` is "to swear", not "to be scolded".
+- **`verbPrefixes`:** a verb with a prefix is shown as the verb and the prefix, a segment each. Not `с-`, `о-`, `у-`: they split Russian words and nouns.
 - **Other spellings** (`misspellings`): `утратив` for `втратив`, `прогулялась`, `йти` and `іти`, and Latin `i` typed for `і` (`вiд`).
-- The lines were written by a model and read by it, not by a reader of Ukrainian.
-- **Don't take words from the subtitle counts unread:** much of `FrequencyWords-uk` is Russian.
+- Words without an entry (lower case): learner texts 1,530 → 925 of 79,000, corpus 5,267 → 3,900 of 86,952.
+- **Sources looked at:** the Ukrainian translations on English Wiktionary's English pages are good, but the import doesn't read them yet. Slovnyk (GPL) gives a word every English word it ever translated, in no order (`впіймати` "SHAG"). Wikidata has English meanings for 105 of its 16,317 Ukrainian lexemes.
 
 ## Import
 
