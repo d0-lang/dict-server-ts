@@ -211,7 +211,8 @@ const PatternCard = Schema.Struct({
    * `za kolegę`, not `za drzwi`, nor `za nią`, which is instrumental too), or
    * `SOMEONE:Ins` or `SOMEONE:Gen`, in the instrumental or the genitive (`za
    * kolegą`, `za nią`; Ukrainian `спитай у мами`; `import.people`), or
-   * `NOUN:Ins`, a noun that can be in the instrumental (`został lekarzem`).
+   * `NOUN:Ins` or `NOUN:Gen`, a noun that can be in that case (`został
+   * lekarzem`).
    * Pronouns and adverbs may stand before a verb (`il vient de se lever`).
    */
   pattern: Words,

@@ -15,6 +15,7 @@ describe("words spelled alike, by where they stand", () => {
     assert.strictEqual(first("що", "Роби те, що хочеш."), "what");
     assert.strictEqual(first("що", "Знаю, що робити."), "what");
     assert.strictEqual(first("що", "Що це?"), "what");
+    assert.strictEqual(first("що", "Знаю. Що це?"), "what");
   });
 
   it("reads його as his before a noun with its words, not before an adverb", () => {
@@ -34,6 +35,11 @@ describe("words spelled alike, by where they stand", () => {
     assert.strictEqual(first("мати", "Хочу мати роботу."), "to have");
     assert.strictEqual(first("мати", "Його мати тут."), "mother");
     assert.strictEqual(first("мати", "Хочу, щоб мати робила це."), "mother");
+    assert.strictEqual(
+      first("мати", "Хочу, щоб мати тут робила це."),
+      "mother",
+    );
+    assert.strictEqual(first("мати", "Він тут, щоб мати роботу."), "to have");
   });
 
   it("reads що as what after not knowing, unless he didn't know it", () => {

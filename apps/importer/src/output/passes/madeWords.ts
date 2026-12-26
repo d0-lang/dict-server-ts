@@ -213,10 +213,14 @@ export const pastParticiple = (verb: string): string => {
   return `${beforeEnding(verb)}ed`;
 };
 
+/** Verbs whose `-ing` form without the `e` is another verb's (`singing`), or reads as one. */
+const KEEPS_E = /^(?:binge|singe|swinge|tinge)$/u;
+
 /** `use` → `using`, `lie` → `lying`, `stop` → `stopping`. */
 export const gerund = (verb: string): string => {
   if (verb.endsWith("ie")) return `${verb.slice(0, -2)}ying`;
-  if (/[^eoy]e$/u.test(verb) && verb !== "be") return `${verb.slice(0, -1)}ing`;
+  if (/[^eoy]e$/u.test(verb) && verb !== "be" && !KEEPS_E.test(verb))
+    return `${verb.slice(0, -1)}ing`;
   return `${beforeEnding(verb)}ing`;
 };
 
@@ -450,9 +454,27 @@ const ADVERBS: ReadonlyMap<string, string> = new Map([
 const NO_ADVERB =
   /^(?:amber|blond|blonde|brown|chic|drunken|edible|elite|moot|navy|orange|pink|purple|tan|unwell|violet|wooden)$/u;
 
-/** `loud` → `loudly`, `funny` → `funnily`, `friendly` → `in a friendly way`. */
+/** Adjectives in `-ly` made of another adjective. */
+const ADJECTIVES_IN_LY =
+  /^(?:cleanly|deadly|elderly|kindly|likely|lively|lonely|lowly|poorly|sickly|unlikely)$/u;
+
+/** Whether a word in `-ly` is an adverb already: `loudly`, `happily`, `gently`, not `friendly`. */
+const isAdverb = (word: string): boolean =>
+  word.endsWith("ly") &&
+  !ADJECTIVES_IN_LY.test(word) &&
+  // `gentle`, not `bodile` of `bodily`, which only ends like an adjective.
+  (PLAIN_ADJECTIVES.has(word.replace(/ly$/u, "le")) ||
+    /[ai]bly$/u.test(word) ||
+    [
+      word.slice(0, -2),
+      word.replace(/ily$/u, "y"),
+      word.replace(/ally$/u, ""),
+    ].some((adjective) => adjective !== word && isAdjective(adjective)));
+
+/** `loud` → `loudly`, `funny` → `funnily`, `friendly` → `in a friendly way`; `loudly` stays. */
 const adverb = (adjective: string): string | undefined => {
   if (NO_ADVERB.test(adjective)) return undefined;
+  if (isAdverb(adjective)) return adjective;
   const known = ADVERBS.get(adjective);
   if (known !== undefined) return known;
   if (/(?:-.*(?<!ic)|ly|ing|like|ish|ed|ern)$/u.test(adjective)) {

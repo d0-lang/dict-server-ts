@@ -225,6 +225,7 @@ examples = [
 id = "may"
 slot = "dat"
 words = ["можна"]
+notBetween = ["не"]
 slotAfter = true
 glosses = ["I'm allowed to", "you're allowed to", "he's allowed to", "she's allowed to", "we're allowed to", "you're allowed to", "they're allowed to"]
 explanation = "Someone is allowed to, literally “it's possible for someone”. Asking: можна мені …?, may I …?"
@@ -236,6 +237,8 @@ examples = [
 id = "mustnt"
 slot = "dat"
 words = ["не можна"]
+# не можна не: "can't not", so "must".
+except = ["не"]
 slotAfter = true
 glosses = ["I mustn't", "you mustn't", "he mustn't", "she mustn't", "we mustn't", "you mustn't", "they mustn't"]
 explanation = "Someone isn't allowed to, literally “it's not possible for someone”."

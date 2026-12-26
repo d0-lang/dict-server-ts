@@ -10,6 +10,14 @@ describe("madeMeaning", () => {
     assert.strictEqual(adverb("patient"), "patiently");
     assert.strictEqual(adverb("friendly"), "in a friendly way");
     assert.strictEqual(adverb("historic, historical"), "historically");
+    assert.strictEqual(
+      adverb("deadly, holy"),
+      "in a deadly way, in a holy way",
+    );
+    assert.strictEqual(adverb("bodily"), "in a bodily way");
+    // Said by the note itself.
+    assert.strictEqual(adverb("loudly, happily"), "loudly, happily");
+    assert.strictEqual(adverb("physically, gently"), "physically, gently");
     // Another sense is another meaning, unless the first makes none.
     assert.strictEqual(adverb("free; spare"), "freely");
     assert.strictEqual(adverb("army; military"), "militarily");
@@ -37,6 +45,10 @@ describe("madeMeaning", () => {
     assert.strictEqual(
       doing("to panic; to temporarily suspend"),
       "panicking, temporarily suspending",
+    );
+    assert.strictEqual(
+      doing("to singe; to use; to sing"),
+      "singeing, using, singing",
     );
     assert.strictEqual(
       madeMeaning("passive of чита́ти", "to equip, to stand"),

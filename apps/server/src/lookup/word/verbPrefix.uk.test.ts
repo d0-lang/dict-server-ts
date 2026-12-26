@@ -40,6 +40,13 @@ describe("verbs with a prefix the dictionary has no page for", () => {
     assert.deepStrictEqual(read("пропадав").entries, []);
   });
 
+  it("takes one prefix, and gives up on a word of many at once", () => {
+    assert.deepStrictEqual(read("попрочитав").entries, []);
+    const start = performance.now();
+    assert.deepStrictEqual(read(`${"по".repeat(30)}жжжж`).entries, []);
+    assert.isBelow(performance.now() - start, 1000);
+  });
+
   it("splits no word with an entry, and nothing but verbs", () => {
     assert.strictEqual(read("побачив").entries[0]?.lemma, "поба́чити");
     assert.strictEqual(read("побачив").segments, undefined);

@@ -16,6 +16,8 @@ const db = withConstructions(
     ["що", "SCONJ"],
     ["це", "PRON"],
     ["за", "ADP"],
+    ["з", "ADP"],
+    ["смія́тися", "VERB", ["сміється"]],
     ["цей", "DET", ["цим"]],
     ["нови́й", "ADJ"],
     ["день", "NOUN"],
@@ -24,12 +26,12 @@ const db = withConstructions(
     [
       "гість",
       "NOUN",
-      ["гості"],
+      ["гості", "гостя", "гостем"],
       ["guest"],
       "noun",
       "Animacy=Anim|Gender=Masc",
       undefined,
-      { гості: "nom pl, acc pl" },
+      { гості: "nom pl, acc pl", гостя: "gen sg, acc sg", гостем: "ins sg" },
     ],
     ["до", "ADP"],
     ["кермо́", "NOUN"],
@@ -75,6 +77,14 @@ describe("Ukrainian constructions of за", () => {
 
   it("says how long before something", () => {
     assert.strictEqual(card("За годину до дверей."), "за … до: before");
+  });
+});
+
+describe("Ukrainian constructions of з", () => {
+  it("tells what one laughs at from who one laughs with", () => {
+    const at = (context: string) => show(useCard(db, "uk_en", "з", context));
+    assert.strictEqual(at("Він сміється з гостя."), "з: at");
+    assert.isUndefined(at("Він сміється з гостем."));
   });
 });
 

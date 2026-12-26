@@ -82,6 +82,7 @@ const standsAt = (
   }
   if (
     token.breakBefore &&
+    !opensSentence(s, i) &&
     stands.afterComma.some((words) => endsAt(s, words, i))
   ) {
     return true;

@@ -164,7 +164,13 @@ export const spelledWords = (
               rules,
               reflexive.lemma,
               raw.pos,
-              reflexive.rows,
+              // The headword's own row says a verb of both aspects is one.
+              [
+                ...(raw.forms ?? []).filter(({ tags = [] }) =>
+                  tags.includes("canonical"),
+                ),
+                ...reflexive.rows,
+              ],
               new Set(reflexive.forms),
               () => true,
             ),

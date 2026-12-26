@@ -29,6 +29,26 @@ export const spelledWordPasses = (
     derivedByEntry,
   } = store;
   const { suffixReflexives, spelledWords } = later;
+  /** What the forms of both say (`formReadings`), each once. */
+  const mergedReadings = (
+    first: ImportEntry,
+    entry: ImportEntry,
+  ): Pick<ImportEntry, "formReadings"> => {
+    const readings = [
+      ...(first.formReadings ?? []),
+      ...(entry.formReadings ?? []),
+    ];
+    return readings.length === 0
+      ? {}
+      : {
+          formReadings: [
+            ...new Map(
+              readings.map((one) => [JSON.stringify(one), one]),
+            ).values(),
+          ],
+        };
+  };
+
   /**
    * Spelled entries one per `keyOf`, with the forms of all: a verb split over
    * several dump lines gives one candidate per line, each with its own table
@@ -51,6 +71,7 @@ export const spelledWordPasses = (
       byLemma.set(key, {
         ...first,
         forms: [...new Set([...first.forms, ...entry.forms])],
+        ...mergedReadings(first, entry),
         sharedForms: [
           ...new Set([
             ...(first.sharedForms ?? []),
@@ -137,7 +158,10 @@ export const spelledWordPasses = (
       )
       .all(form, CaseClass.Lower)
       .some((row) => !ids.includes(row.id));
-  /** Whether a word of this part of speech and with this feature has the form. */
+  /**
+   * Whether a word of this part of speech and with this feature has the form,
+   * or a page links it to one (`form_of_pending`, which adds its forms later).
+   */
   const isFormOf = (
     form: string,
     { pos, feature }: { readonly pos: string; readonly feature: string },
@@ -145,7 +169,12 @@ export const spelledWordPasses = (
     sqlite
       .query<{ features: string | null }, [string, string]>(
         `SELECT e.features FROM forms f JOIN entries e ON e.id = f.entry_id
-         WHERE f.form = ? AND e.pos = ?`,
+         WHERE f.form = ?1 AND e.pos = ?2
+         UNION ALL
+         SELECT e.features FROM form_of_pending p
+         JOIN forms f ON f.form = p.lemma AND f.source = ${FormSource.Lemma}
+         JOIN entries e ON e.id = f.entry_id
+         WHERE p.form = ?1 AND e.pos = ?2`,
       )
       .all(form, pos)
       .some(({ features }) => features?.split("|").includes(feature));

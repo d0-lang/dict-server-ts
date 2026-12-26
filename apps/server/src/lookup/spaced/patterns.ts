@@ -119,13 +119,15 @@ const isHyphenated = ({ context }: Sentence, piece: TaggedPiece): boolean =>
  * Tags of ours: a person or an animal in a case, in the accusative for sure
  * (`za kolegę`, not `za nią`, which is the instrumental too, "after her"), and
  * a noun that can be in the instrumental (`został lekarzem`, "became a
- * doctor", not `został rok`, "a year is left").
+ * doctor", not `został rok`, "a year is left") or the genitive (`сміється з
+ * брата`, "laughs at", not `сміється з братом`, "with").
  */
 const IN_CASE = [
   "SOMEONE:Acc",
   "SOMEONE:Ins",
   "SOMEONE:Gen",
   "NOUN:Ins",
+  "NOUN:Gen",
 ] as const;
 
 const isInCase = (
@@ -140,9 +142,10 @@ const isInCase = (
     "SOMEONE:Ins": instrumental,
     "SOMEONE:Gen": genitive,
     "NOUN:Ins": instrumental,
+    "NOUN:Gen": genitive,
   }[tag];
   const numbers = new Set(Object.values(formGrammar.numbers));
-  if (tag === "NOUN:Ins") {
+  if (tag.startsWith("NOUN:")) {
     const rows = formRows(db, key);
     return (
       rows[0]?.pos === "NOUN" &&

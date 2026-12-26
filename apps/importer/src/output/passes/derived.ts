@@ -574,7 +574,8 @@ export const noteLast = (
   const quoted = NOTE_QUOTING.exec(note)?.[1];
   if (quoted !== undefined) {
     // `female equivalent of سَارِق (sāriq, “male thief”)`: "thief".
-    return [quoted.replace(/^male /iu, ""), note];
+    const isFemale = /^female equivalent /iu.test(note);
+    return [isFemale ? quoted.replace(/^male /iu, "") : quoted, note];
   }
   const [, only, meaning] = NOTE_AND_MEANING.exec(note) ?? [];
   if (only === undefined || meaning === undefined) return glosses;

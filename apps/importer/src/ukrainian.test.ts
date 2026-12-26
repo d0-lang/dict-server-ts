@@ -86,6 +86,50 @@ const LINES = [
     forms: [head("поме́рлий", "canonical")],
     senses: [{ glosses: ["dead"] }],
   },
+  // No table: the page of the form says whose it is.
+  {
+    word: "захворіти",
+    pos: "verb",
+    forms: [head("захворі́ти", "canonical", "perfective")],
+    senses: [{ glosses: ["to fall ill"], tags: ["perfective"] }],
+  },
+  {
+    word: "захворіло",
+    pos: "verb",
+    senses: [
+      {
+        glosses: ["neuter singular past of захворі́ти"],
+        tags: ["form-of", "neuter", "past", "singular"],
+        form_of: [{ word: "захворі́ти" }],
+      },
+    ],
+  },
+  {
+    word: "захворілий",
+    pos: "adj",
+    forms: [head("захворі́лий", "canonical")],
+    senses: [{ glosses: ["ill"] }],
+  },
+  // One verb on two lines, each with its own rows.
+  {
+    word: "ховати",
+    pos: "verb",
+    forms: [
+      head("хова́ти", "canonical", "imperfective"),
+      row("хова́є", "present", "singular", "third-person"),
+    ],
+    senses: [{ glosses: ["to hide"], tags: ["imperfective"] }],
+  },
+  {
+    word: "ховати",
+    pos: "verb",
+    etymology_number: 2,
+    forms: [
+      head("хова́ти", "canonical", "imperfective"),
+      row("хова́в", "masculine", "past", "singular"),
+    ],
+    senses: [{ glosses: ["to bury"], tags: ["imperfective"] }],
+  },
   {
     word: "вбити",
     pos: "verb",
@@ -196,6 +240,7 @@ describe("Ukrainian words Wiktionary has no page for", () => {
     Effect.gen(function* () {
       const db = yield* imported;
       assert.strictEqual(read(db, "рекомендує")[0]?.grammar, "=3rd person");
+      assert.strictEqual(read(db, "рекомендується")[0]?.grammar, "=3rd person");
     }),
   );
 
@@ -206,6 +251,18 @@ describe("Ukrainian words Wiktionary has no page for", () => {
         read(db, "померло").map(({ gloss }) => gloss),
         ["to die"],
       );
+      assert.deepStrictEqual(
+        read(db, "захворіло").map(({ gloss }) => gloss),
+        ["to fall ill"],
+      );
+    }),
+  );
+
+  it.effect("keeps what each line of a verb says of its -ся forms", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      assert.strictEqual(read(db, "ховається")[0]?.grammar, "=3rd person");
+      assert.strictEqual(read(db, "ховався")[0]?.grammar, "=past");
     }),
   );
 

@@ -18,6 +18,17 @@ import { negatedResult } from "./negationPrefix.ts";
 import { usualFirst } from "./usualWords.ts";
 import { prefixedVerb } from "./verbPrefix.ts";
 
+const withoutPrefix = new WeakMap<Language, Language>();
+
+/** The language with no `verbPrefix`; the same object each time, as others keep what they made of it. */
+const withoutVerbPrefix = (language: Language): Language => {
+  const known = withoutPrefix.get(language);
+  if (known !== undefined) return known;
+  const { verbPrefix: _verbPrefix, ...others } = language;
+  withoutPrefix.set(language, others);
+  return others;
+};
+
 /** What the sentence says of the word's capitals (`compounds/`), for a language that capitalises nouns. */
 export type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
 
@@ -68,7 +79,8 @@ export const ownEntries = (
             entries: findEntriesByForm(db, spelling),
           }))
         : undefined) ?? found,
-      (rest) => ownEntries(db, language, rest, capitals),
+      // One prefix: with more, each way to split `попопо…` would be tried.
+      (rest) => ownEntries(db, withoutVerbPrefix(language), rest, capitals),
     ) ??
     katakanaResult(language.katakanaWords, word, found, (spelling) =>
       ownEntries(db, language, spelling, capitals),

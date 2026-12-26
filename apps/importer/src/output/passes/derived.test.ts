@@ -198,6 +198,9 @@ describe("noteLast", () => {
   it("says first what the other word means, where the note alone says it", () => {
     const note = "singulative of بُرْتُقَال (burtuqāl, “orange”)";
     expect(noteLast([note])).toEqual(["orange", note]);
+    // Only a female equivalent drops the "male" of the word it quotes.
+    const brother = "diminutive of брат (brat, “male sibling”)";
+    expect(noteLast([brother])).toEqual(["male sibling", brother]);
     const thief = "female equivalent of سَارِق (sāriq, “male thief”)";
     expect(noteLast([thief])).toEqual(["thief", thief]);
     const better = "elative degree of جَيِّد (jayyid, “good”)";
