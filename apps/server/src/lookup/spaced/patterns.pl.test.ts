@@ -1,11 +1,16 @@
 import { assert, describe, it } from "@effect/vitest";
-import { firstCard } from "../testing/dictionary.ts";
+import { firstCard, useCard } from "../testing/dictionary.ts";
 import { polishPatterns } from "../testing/polish.ts";
 
-const card = (word: string, context: string) => {
-  const found = firstCard(polishPatterns, "pl_en", word, context);
-  return found && `${found.lemma}: ${found.gloss?.split(/[,:]/)[0]}`;
-};
+const show = (found: ReturnType<typeof firstCard>) =>
+  found && `${found.lemma}: ${found.gloss?.split(/[,:]/)[0]}`;
+
+const card = (word: string, context: string) =>
+  show(firstCard(polishPatterns, "pl_en", word, context));
+
+/** The card after the word's core meaning. */
+const use = (word: string, context: string) =>
+  show(useCard(polishPatterns, "pl_en", word, context));
 
 describe("Polish constructions of words", () => {
   it("read parts of speech off the dictionary, having no tagger", () => {
@@ -29,6 +34,20 @@ describe("Polish constructions of words", () => {
     );
   });
 
+  it("tell the hour from the third of something", () => {
+    assert.strictEqual(
+      use("trzecia", "Jest trzecia."),
+      "trzecia: three o'clock",
+    );
+    assert.strictEqual(
+      use("trzecia", "Jest trzecia godzina."),
+      "trzecia: three o'clock",
+    );
+    assert.isUndefined(use("trzecia", "To jest trzecia książka."));
+    // "Third" comes first: the hour is only implied.
+    assert.isUndefined(card("trzecia", "Jest trzecia."));
+  });
+
   it("take digits for a number", () => {
     assert.strictEqual(card("mam", "Mam 5 lat."), "… lat: be … years old");
   });
@@ -49,12 +68,12 @@ describe("Polish constructions of words", () => {
   });
 
   it("tell a noun in the accusative from one that can't be", () => {
-    assert.strictEqual(card("na", "Czekam na pociąg."), "na: for");
-    assert.isUndefined(card("na", "Czekam na dworcu."));
+    assert.strictEqual(use("na", "Czekam na pociąg."), "na: for");
+    assert.isUndefined(use("na", "Czekam na dworcu."));
   });
 
   it("know a verb that is only reflexive without its particle", () => {
-    assert.strictEqual(card("z", "Śmieję się z Toma."), "z: at");
+    assert.strictEqual(use("z", "Śmieję się z Toma."), "z: at");
     // Its infinitive too.
     assert.strictEqual(card("mam", "Mam się śmiać."), "mieć: be supposed to");
   });

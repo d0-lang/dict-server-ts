@@ -367,7 +367,7 @@ describe("withLineExamples", () => {
     // Its verb may be in another form than the headword's.
     assert.deepStrictEqual(
       withCardExamples({
-        lemma: "essere + past participle",
+        lemma: "essere",
         senses: [{ glosses: ["is done: it is sold (è venduto)"] }],
       }).senses,
       [

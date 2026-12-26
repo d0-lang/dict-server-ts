@@ -29,11 +29,29 @@ describe("a construction's pattern", () => {
     const [ne, pas] = parsePattern("$ne …!$neg pas", sets);
     assert.deepStrictEqual([...ne!.words], ["ne", "n'"]);
     assert.isUndefined(ne!.gap);
-    assert.deepStrictEqual([...pas!.gap!.not], ["pas", "plus"]);
+    assert.deepStrictEqual([...pas!.gap!.not.words], ["pas", "plus"]);
+    const [, za, door] = parsePattern(
+      "(go*) …!VERB|try* za [NOUN!NOUN:Ins] !NOUN|w",
+      sets,
+    );
+    assert.deepStrictEqual(za!.gap!.not.tags, ["VERB"]);
+    assert.deepStrictEqual([...za!.gap!.not.lemmas], ["try"]);
+    assert.deepStrictEqual(door!.not.tags, ["NOUN:Ins"]);
+    assert.deepStrictEqual(door!.notBefore!.tags, ["NOUN"]);
+    assert.deepStrictEqual([...door!.notBefore!.words], ["w"]);
   });
 
   it("is refused with an unknown set, without a word, or open at its end", () => {
-    for (const pattern of ["$nein pas", "(plus)", "ne …"]) {
+    for (const pattern of [
+      "$nein pas",
+      "(plus)",
+      "ne …",
+      "!pas",
+      "ne !",
+      "ne …! pas",
+      "ne …!VERB!pas plus",
+      "ne … !pas",
+    ]) {
       assert.throws(() => parsePattern(pattern, sets));
     }
   });

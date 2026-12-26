@@ -102,13 +102,15 @@ const FEATURES: ReadonlyArray<(s: Sentence) => ReadonlyArray<Hit>> = [
 ];
 
 /**
- * What the sentence adds: `first`, shown before the word's own entries, and
+ * What the sentence adds: `first`, shown before the word's own entries,
+ * `second`, after the first of them (a use of a preposition, `za rok`), and
  * `last`, after them (`after`: a reflexive used impersonally, `si ritiene
  * che`, or a reflexive separable verb whose pronoun doesn't agree, `er lässt
  * mich ... nieder`).
  */
 export type Hits = {
   readonly first: ReadonlyArray<Hit>;
+  readonly second: ReadonlyArray<Hit>;
   readonly last: ReadonlyArray<Hit>;
 };
 
@@ -135,18 +137,24 @@ const aroundConstruction = (
 /** Every feature's hits, in order; an entry an earlier feature shows first is not found again. */
 export const collectHits = (s: Sentence): Hits => {
   const first: Array<Hit> = [];
+  const second: Array<Hit> = [];
   const last: Array<Hit> = [];
   const shown = new Set<number>();
   for (const feature of FEATURES) {
     const found = feature(s).filter((hit) => !shown.has(hit.id));
-    for (const hit of found) (hit.after === true ? last : first).push(hit);
+    for (const hit of found) {
+      (hit.after === true ? last : hit.second === true ? second : first).push(
+        hit,
+      );
+    }
     for (const hit of found) if (hit.after !== true) shown.add(hit.id);
   }
-  const constructions = [...first, ...last].flatMap(
+  const constructions = [...first, ...second, ...last].flatMap(
     (hit) => hit.construction ?? [],
   );
   return {
     first: constructions.reduce<ReadonlyArray<Hit>>(aroundConstruction, first),
+    second,
     last,
   };
 };

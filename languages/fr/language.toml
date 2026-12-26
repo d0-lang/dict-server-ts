@@ -90,6 +90,9 @@ compound = { tags = ["participle", "past"], before = [
 ], endings = ["", "e", "s", "es"] }
 
 [context]
+# `Ce lieu a une âme` is "this place has", not `avoir lieu`.
+orderedPhrases = ["avoir lieu"]
+
 # `de la` is "some" only after a verb, where a card says so
 # (constructions.toml), and else `de` and `la`: `à cause de la grève`.
 # The others nearly always mean just their words: `pas de pain`, `et des

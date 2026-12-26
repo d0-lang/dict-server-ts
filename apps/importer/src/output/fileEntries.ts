@@ -130,7 +130,7 @@ export const writeFileEntries = (
   /**
    * Construction cards' entries (`@dict/core/constructions`), found by their
    * whole headword (`у тебя есть`), which the server builds from the match,
-   * or by the entry's `key` (`is: be + -ing`).
+   * or by the entry's `key` (`is: be-ing`).
    */
   const insertExampleSense = sqlite.prepare(
     "INSERT INTO senses (entry_id, idx, glosses, see, examples) VALUES (?, ?, ?, NULL, ?)",

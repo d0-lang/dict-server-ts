@@ -83,6 +83,8 @@ onlyAfterPreposition = ["locative"]
 # Every nominative plural is the vocative too (`брати`): only a vocative of
 # its own is labelled (`брате!`, `мамо!`).
 onlyUnlikeNominative = ["vocative"]
+# The noun after one is a genitive the preposition didn't ask for (`за кілька хвилин`).
+quantifiers = ["кілька", "декілька", "багато", "мало", "скільки", "стільки"]
 
 # A past-tense verb form is labelled (`зробив` is `past` of `зробити`).
 # Present and future aren't labelled: a perfective verb's present forms

@@ -59,47 +59,56 @@ di = ["di", "d'", "del", "dello", "della", "dei", "degli", "delle", "dell'"]
 ## Verbs with another verb
 
 [[pattern]]
-headword = "stare + -ndo"
+id = "stare + -ndo"
+headword = "stare"
 pattern = ["stare* [VERB:Ger|AUX:Ger]"]
 glosses = ["be doing it right now: she is eating (sta mangiando)"]
 
 [[pattern]]
-headword = "stare per + verb"
+id = "stare per + verb"
+headword = "stare per"
 pattern = ["stare* per [VERB:Inf|AUX:Inf]"]
 glosses = ["be about to: the train is about to leave (il treno sta per partire)"]
 
 [[pattern]]
-headword = "avere + past participle"
+id = "avere + past participle"
+headword = "avere"
 pattern = ["$avere [VERB:Part|AUX:Part]"]
 glosses = ["makes the past: he ate, he has eaten (ha mangiato)", "with aveva, had done: he had eaten (aveva mangiato)"]
 
 [[pattern]]
-headword = "essere + past participle"
+id = "essere + past participle"
+headword = "essere"
 pattern = ["essere* [$move]", "essere* (ADV) [$move]", "($si) essere* [VERB:Part|AUX:Part]"]
 glosses = ["makes the past of verbs of moving, and of verbs with si: she came (è venuta), he got up (si è alzato)"]
 
 [[pattern]]
-headword = "essere + participle, passive"
+id = "essere + participle, passive"
+headword = "essere"
 pattern = ["essere* [VERB:Part]"]
 glosses = ["is done, by someone or something: it is sold everywhere (è venduto ovunque)"]
 
 [[pattern]]
-headword = "venire + past participle"
+id = "venire + past participle"
+headword = "venire"
 pattern = ["venire* [VERB:Part]"]
 glosses = ["is done by someone: it is sold everywhere (viene venduto ovunque)"]
 
 [[pattern]]
-headword = "avere da + verb"
+id = "avere da + verb"
+headword = "avere da"
 pattern = ["$avere da [VERB:Inf|AUX:Inf]"]
 glosses = ["have to, have something to do: I have to work (ho da lavorare)"]
 
 [[pattern]]
-headword = "andare a + verb"
+id = "andare a + verb"
+headword = "andare a"
 pattern = ["andare* a [VERB:Inf|AUX:Inf]"]
 glosses = ["go and: go and see (va' a vedere)"]
 
 [[pattern]]
-headword = "fare + verb"
+id = "fare + verb"
+headword = "fare"
 pattern = ["fare* [VERB:Inf|AUX:Inf]"]
 glosses = ["make or have someone do it, get it done: she makes me laugh (mi fa ridere)"]
 
@@ -109,27 +118,32 @@ pattern = ["fare* sapere"]
 glosses = ["let someone know, tell them: let me know how it goes (fammi sapere come va)"]
 
 [[pattern]]
-headword = "lasciare + verb"
+id = "lasciare + verb"
+headword = "lasciare"
 pattern = ["lasciare* [VERB:Inf|AUX:Inf]"]
 glosses = ["let: let me sleep (lasciami dormire)"]
 
 [[pattern]]
-headword = "mettersi a + verb"
+id = "mettersi a + verb"
+headword = "mettersi a"
 pattern = ["$si mettere* a [VERB:Inf|AUX:Inf]", "$si essere* messo|messa|messi|messe a [VERB:Inf|AUX:Inf]"]
 glosses = ["start doing: she started to cry (si è messa a piangere)"]
 
 [[pattern]]
-headword = "finire per + verb"
+id = "finire per + verb"
+headword = "finire per"
 pattern = ["finire* per|col|con [VERB:Inf|AUX:Inf]"]
 glosses = ["end up doing: he ended up accepting (ha finito per accettare)"]
 
 [[pattern]]
-headword = "riuscire a + verb"
+id = "riuscire a + verb"
+headword = "riuscire a"
 pattern = ["riuscire* a [VERB:Inf|AUX:Inf]"]
 glosses = ["manage to, be able to: I can't sleep (non riesco a dormire)"]
 
 [[pattern]]
-headword = "servire a + verb"
+id = "servire a + verb"
+headword = "servire a"
 pattern = ["servire*|serve a|ad|per [VERB:Inf|AUX:Inf]", "servire*|serve (ADV) a|ad|per [VERB:Inf|AUX:Inf]"]
 glosses = ["be for doing something, what it is used for: this is for cutting bread (questo serve a tagliare il pane)"]
 
@@ -139,17 +153,20 @@ pattern = ["servire*|serve a niente|nulla", "servire*|serve (ADV) a niente|nulla
 glosses = ["be no use: it's no use waiting (non serve a niente aspettare)"]
 
 [[pattern]]
-headword = "tornare a + verb"
+id = "tornare a + verb"
+headword = "tornare a"
 pattern = ["tornare* a [VERB:Inf|AUX:Inf]"]
 glosses = ["do it again, or go back to do it: he started smoking again (è tornato a fumare)"]
 
 [[pattern]]
-headword = "sapere + verb"
+id = "sapere + verb"
+headword = "sapere"
 pattern = ["sapere* [VERB:Inf|AUX:Inf]"]
 glosses = ["know how to, can: she can swim (sa nuotare)"]
 
 [[pattern]]
-headword = "bisogna + verb"
+id = "bisogna + verb"
+headword = "bisogna"
 pattern = ["bisogna|bisognava|bisognerà|bisognerebbe [VERB:Inf|AUX:Inf]", "bisogna|bisognava|bisognerà|bisognerebbe che"]
 glosses = ["one must, you have to: you have to wait (bisogna aspettare)"]
 
@@ -270,44 +287,52 @@ pattern = ["fa|fare* brutto (tempo)", "fa|fare* brutto [tempo]"]
 glosses = ["the weather is bad"]
 
 [[pattern]]
-headword = "time + fa"
+id = "time + fa"
+headword = "fa"
 pattern = ["($time) fa"]
 glosses = ["ago: two years ago (due anni fa)"]
 
 [[pattern]]
-headword = "da + time"
+id = "da + time"
+headword = "da"
 pattern = ["da (NUM|DET|un|una|un'|qualche|molto|tanto|poco|ADV) ($time)", "da (molto|tanto|poco|sempre|allora|quando)", "da ($time)"]
 glosses = ["for, since, up to now: I've been waiting for an hour (aspetto da un'ora)"]
 
 [[pattern]]
-headword = "prima di + verb"
+id = "prima di + verb"
+headword = "prima di"
 pattern = ["prima di|d' [VERB:Inf|AUX:Inf]"]
 glosses = ["before doing: before leaving (prima di partire)"]
 
 [[pattern]]
-headword = "dopo aver + past participle"
+id = "dopo aver + past participle"
+headword = "dopo aver"
 pattern = ["dopo aver|avere|esser|essere|essersi|averlo|averla [VERB:Part]"]
 glosses = ["after doing: after eating (dopo aver mangiato)"]
 
 ## What for, without, instead of
 
 [[pattern]]
-headword = "da + verb"
+id = "da + verb"
+headword = "da"
 pattern = ["da [VERB:Inf]"]
 glosses = ["to do, that needs doing: something to eat (qualcosa da mangiare)"]
 
 [[pattern]]
-headword = "per + verb"
+id = "per + verb"
+headword = "per"
 pattern = ["per [VERB:Inf|AUX:Inf]"]
 glosses = ["to, in order to: to eat (per mangiare)"]
 
 [[pattern]]
-headword = "senza + verb"
+id = "senza + verb"
+headword = "senza"
 pattern = ["senza [VERB:Inf|AUX:Inf]"]
 glosses = ["without doing: without speaking (senza parlare)"]
 
 [[pattern]]
-headword = "invece di + verb"
+id = "invece di + verb"
+headword = "invece di"
 pattern = ["invece di|d' [VERB:Inf|AUX:Inf]"]
 glosses = ["instead of doing: instead of sleeping (invece di dormire)"]
 
@@ -339,7 +364,8 @@ pattern = ["così (ADJ|ADV|VERB:Part) che|da", "talmente … che|da", "tanto (AD
 glosses = ["so … that: so tired that he fell asleep (così stanco che si è addormentato)"]
 
 [[pattern]]
-headword = "il più + adjective"
+id = "il più + adjective"
+headword = "il più"
 pattern = ["il|la|i|gli|le più|meno (ADJ|ADV)", "il|la|i|gli|le|l' (NOUN) più|meno (ADJ)"]
 glosses = ["the most, the -est; with meno, the least: the tallest (il più alto), the longest street (la strada più lunga)"]
 
@@ -371,7 +397,8 @@ pattern = ["essere* (PRON|PROPN|ADV|io|tu|lui|lei|noi|voi|loro) che"]
 glosses = ["stresses what stands between: it's you who said it (sei tu che l'hai detto)"]
 
 [[pattern]]
-headword = "qualcosa di + adjective"
+id = "qualcosa di + adjective"
+headword = "qualcosa di"
 pattern = ["qualcosa|niente|nulla di (ADJ|VERB:Part|meglio)"]
 glosses = ["something or nothing …, di isn't translated: something good (qualcosa di buono)"]
 

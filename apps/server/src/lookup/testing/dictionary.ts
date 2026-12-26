@@ -14,6 +14,7 @@ import {
   readConstructions,
   verbFormEntries,
 } from "@dict/core/constructions";
+import type { LookupEntry } from "../common/entries.ts";
 import { pronounLines } from "../spaced/constructions.ts";
 import { lookupWord } from "../lookup.ts";
 
@@ -220,6 +221,15 @@ export const lemmas = (
     (entry) => entry.lemma,
   );
 
+const cardOf = (entry: LookupEntry | undefined) =>
+  entry?.match === undefined || entry.pos !== "X"
+    ? undefined
+    : {
+        lemma: entry.lemma,
+        gloss: entry.senses[0]!.glosses[0],
+        match: entry.match,
+      };
+
 /**
  * The construction card shown first for `word` in `context`, with its gloss
  * and match; undefined when the first entry isn't a card.
@@ -231,11 +241,21 @@ export const firstCard = (
   context: string,
 ) => {
   const [first] = lookupWord(db, languageOf(pair), word, context).entries;
-  return first?.match === undefined || first.pos !== "X"
-    ? undefined
-    : {
-        lemma: first.lemma,
-        gloss: first.senses[0]!.glosses[0],
-        match: first.match,
-      };
+  return cardOf(first);
+};
+
+/** The card shown second, after the word's own first entry: one of its uses. */
+export const useCard = (
+  db: DictionaryDb,
+  pair: string,
+  word: string,
+  context: string,
+) => {
+  const [first, second] = lookupWord(
+    db,
+    languageOf(pair),
+    word,
+    context,
+  ).entries;
+  return cardOf(first) === undefined ? cardOf(second) : undefined;
 };

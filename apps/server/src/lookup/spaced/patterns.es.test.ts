@@ -8,9 +8,9 @@ const card = (word: string, context: string) =>
 
 describe("Spanish constructions", () => {
   it("take the verb's form they ask for", () => {
-    assert.strictEqual(card("voy", "Hoy voy a comer."), "ir a + verb");
+    assert.strictEqual(card("voy", "Hoy voy a comer."), "ir a");
     assert.isUndefined(card("voy", "Hoy voy a casa."));
-    assert.strictEqual(card("está", "Bruno está comiendo."), "estar + -ndo");
+    assert.strictEqual(card("está", "Bruno está comiendo."), "estar");
   });
 
   it("say who does it, where the verb does and it is somebody", () => {
@@ -32,7 +32,7 @@ describe("Spanish constructions", () => {
       "voy",
       "No voy a comer.",
     ).entries;
-    assert.strictEqual(first?.lemma, "ir a + verb");
+    assert.strictEqual(first?.lemma, "ir a");
     assert.deepStrictEqual(first?.labels, ["construction", "1st person"]);
     assert.deepStrictEqual(first?.match, ["voy a comer"]);
   });
@@ -50,17 +50,14 @@ describe("Spanish constructions", () => {
         at?.map((i) => entries[i]!.lemma),
       ]),
       [
-        ["ver", ["ver", "ir a + verb"]],
+        ["ver", ["ver", "ir a"]],
         ["lo", ["lo"]],
       ],
     );
   });
 
   it("open from a word far from the other", () => {
-    assert.strictEqual(
-      card("Llevo", "Llevo una hora esperando."),
-      "llevar + time + -ndo",
-    );
+    assert.strictEqual(card("Llevo", "Llevo una hora esperando."), "llevar");
     assert.strictEqual(card("nada", "No veo nada."), "no … nada");
   });
 });

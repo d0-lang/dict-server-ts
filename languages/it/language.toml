@@ -159,6 +159,9 @@ before = "io(?!\\p{L})|(?!i[aeou]|ui|uad)h?[aeiouàáèéìíòóùú]"
 unsure = '(?-i:\p{Lu}{2})|h(?!otel|obby|andicap|ashtag|angar|arem|erpes|umus|amburger|abitat|ockey|ashish|ardware|interland)'
 
 [context]
+# `Questo luogo ha un'anima` is "this place has", not `avere luogo`.
+orderedPhrases = ["avere luogo"]
+
 # The tagger (partOfSpeech.model) reads what the lists below can't.
 partOfSpeech = true
 perfectAuxiliary = "avere"

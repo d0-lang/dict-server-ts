@@ -117,7 +117,7 @@ const WordList = orDefault(Schema.Array(Text), []);
 
 const VerbFormCard = Schema.Struct({
   id: Text,
-  /** The headword the card shows (`be + -ing`). */
+  /** The headword the card shows: the word the reader clicks (`be`). */
   headword: Text,
   /**
    * Which verbs the word takes, one of three: a form with this ending (`ing`),
@@ -179,7 +179,11 @@ export type VerbFormCard = typeof VerbFormCard.Type;
 const PatternCard = Schema.Struct({
   /** Names the card in the file, where several show the same `headword` (`za + time`, `za + price`). Never shown. */
   id: Schema.optionalKey(Text),
-  /** What the card shows: the words as they stand (`ne … plus`), or the word clicked (`za`). */
+  /**
+   * What the card shows: the words as they stand (`ne … plus`), or the word
+   * clicked (`za`). No pattern (`za + place`), which says nothing to a reader:
+   * that is the `id`.
+   */
   headword: Text,
   /**
    * The words, each way they are put together. Of what stands between spaces:
@@ -187,8 +191,11 @@ const PatternCard = Schema.Struct({
    * - `plus`, `pas|point`: the word, or one of them, and `$ne` one of the
    *   file's `sets`. An elided word is a word (`n'`, `qu'`).
    * - `venir*`: any form of the verb.
-   * - `…`: up to `MAX_GAP` words of the same clause, or none; `…!pas|$que` none of these.
-   * - `VERB!venir*|parler*`: any verb but these.
+   * - `…`: up to `MAX_GAP` words of the same clause, or none; `…!pas|$que` none
+   *   of these, nor of a part of speech (`…!VERB`).
+   * - `!w|NOUN`, at the end: the next word is none of these.
+   * - `VERB!venir*|parler*`: any verb but these; `NOUN!NOUN:Ins` any noun but
+   *   one that can be in the instrumental.
    * - `(x)`: has to stand there, but is no part of the construction.
    * - `[x]`: is part of it, but a click on it shows the word itself first: the
    *   verb of `il va pleuvoir`.
@@ -202,6 +209,13 @@ const PatternCard = Schema.Struct({
    * lekarzem`). Pronouns and adverbs may stand before a verb (`il vient de se lever`).
    */
   pattern: Words,
+  /**
+   * The card says what is implied and the word's own meaning is right as well:
+   * its own comes first (`jest trzecia` "third", then "three o'clock"; not
+   * `został lekarzem` "became", where "stayed" is wrong). A preposition's card
+   * always comes so.
+   */
+  coreFirst: Schema.optionalKey(Schema.Boolean),
   /** Its senses. */
   glosses: Words,
 });
@@ -232,16 +246,19 @@ export type Constructions = typeof File.Type;
 export type PatternPart = {
   /** `word` is what the card underlines and opens on, `verb` what it only underlines, `around` neither. */
   readonly role: "word" | "verb" | "around";
-  /** Any of these: words as keys, verbs whose form it is, tags. */
+  /** None of these, though `AnyOf` says so. */
+  readonly not: AnyOf;
+  /** Words that may stand before it: any but `not`, up to `MAX_GAP`; undefined when it follows at once. */
+  readonly gap?: { readonly not: AnyOf };
+  /** What may not follow it at once. */
+  readonly notBefore?: AnyOf;
+} & AnyOf;
+
+/** What a word may be: one of the words, as keys, a form of one of the verbs, or of a tag. */
+export type AnyOf = {
   readonly words: ReadonlySet<string>;
   readonly lemmas: ReadonlySet<string>;
   readonly tags: ReadonlyArray<string>;
-  /** Verbs none of whose forms it is. */
-  readonly not: ReadonlySet<string>;
-  /** Words that may stand before it: any but `not`, up to `MAX_GAP`; undefined when it follows at once. */
-  readonly gap?: {
-    readonly not: ReadonlySet<string>;
-  };
 };
 
 /** Most words a `…` stands for. */
@@ -259,12 +276,31 @@ export const parsePattern = (
       if (set === undefined) throw new Error(`there is no set ${one}`);
       return set;
     });
+  const isTag = (one: string) => /^\p{Lu}{3,}(?::\p{L}+)?$/u.test(one);
+  const anyOf = (text: string): AnyOf => {
+    if (text.includes("!") || text.split("|").includes("")) {
+      throw new Error(`${pattern}: nothing is named, or ! stands twice`);
+    }
+    const all = expand(text);
+    const isVerb = (one: string) => one.endsWith("*");
+    return {
+      words: new Set(
+        all.filter((one) => !isTag(one) && !isVerb(one)).map(lookupKey),
+      ),
+      lemmas: new Set(all.filter(isVerb).map((one) => one.slice(0, -1))),
+      tags: all.filter(isTag),
+    };
+  };
+  const nothing: AnyOf = { words: new Set(), lemmas: new Set(), tags: [] };
   const parts: Array<PatternPart> = [];
   let gap: PatternPart["gap"];
-  for (const text of pattern.trim().split(/\s+/u)) {
+  const texts = pattern.trim().split(/\s+/u);
+  const end = texts.at(-1)!.startsWith("!") ? texts.pop()!.slice(1) : undefined;
+  for (const text of texts) {
     if (text.startsWith("…")) {
-      const not = text.slice(1).replace(/^!/u, "");
-      gap = { not: new Set(not === "" ? [] : expand(not).map(lookupKey)) };
+      gap = {
+        not: text.startsWith("…!") ? anyOf(text.slice(2)) : nothing,
+      };
       continue;
     }
     const role = text.startsWith("(")
@@ -272,31 +308,21 @@ export const parsePattern = (
       : text.startsWith("[")
         ? "verb"
         : "word";
-    const [some = "", but = ""] = (
-      role === "word" ? text : text.slice(1, -1)
-    ).split("!");
-    const all = expand(some);
-    const none = but === "" ? [] : expand(but);
-    if (none.some((one) => !one.endsWith("*"))) {
-      throw new Error(`${text}: only verbs (venir*) can follow !`);
-    }
-    const isTag = (one: string) => /^\p{Lu}{3,}(?::\p{L}+)?$/u.test(one);
+    const inside = role === "word" ? text : text.slice(1, -1);
+    const but = inside.indexOf("!");
     parts.push({
       role,
-      words: new Set(
-        all.filter((one) => !isTag(one) && !one.endsWith("*")).map(lookupKey),
-      ),
-      lemmas: new Set(
-        all.filter((one) => one.endsWith("*")).map((one) => one.slice(0, -1)),
-      ),
-      tags: all.filter(isTag),
-      not: new Set(none.map((one) => one.slice(0, -1))),
+      ...anyOf(but < 0 ? inside : inside.slice(0, but)),
+      not: but < 0 ? nothing : anyOf(inside.slice(but + 1)),
       ...(gap === undefined ? {} : { gap }),
     });
     gap = undefined;
   }
   if (!parts.some((part) => part.role === "word") || gap !== undefined) {
     throw new Error(`${pattern} needs a word, and no … at its end`);
+  }
+  if (end !== undefined) {
+    parts.push({ ...parts.pop()!, notBefore: anyOf(end) });
   }
   return parts;
 };
@@ -587,13 +613,13 @@ const explain = (
 };
 
 /**
- * What the entry of a `verbForm` card's word is found by: `is: be + -ing`,
+ * What the entry of a `verbForm` card's word is found by: `is: be-ing`,
  * the first of the words that share the gloss.
  */
 export const verbFormKey = (
   card: VerbFormCard,
   words: ReadonlyArray<string>,
-): string => `${words[0]!}: ${card.headword}`;
+): string => `${words[0]!}: ${card.id}`;
 
 /** One entry per gloss of the `verbForm` cards. */
 export const verbFormEntries = (
