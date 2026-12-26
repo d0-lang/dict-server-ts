@@ -179,6 +179,7 @@ describe("a grammar line's sense, by its neighbours (senseUse)", () => {
       ),
       line("そう", "AUX", "looks, seems", "I hear, people say"),
       line("の", "PART", "of"),
+      line("と", "PART", "joins nouns", "marks what was said"),
       line("あと", "NOUN", "after", "more, still to go"),
       line("いけない", "ADJ", "must not"),
       line("て", "PART", "joins"),
@@ -234,6 +235,14 @@ describe("a grammar line's sense, by its neighbours (senseUse)", () => {
       "あと NOUN: more, still to go",
     );
     assert.strictEqual(open("食べた[あと]、寝る。"), "あと NOUN: after");
+  });
+
+  it("opens と on what was said after a verb, on the list after a noun", () => {
+    assert.strictEqual(
+      open("勝とう[と]必死だ。"),
+      "と PART: marks what was said",
+    );
+    assert.strictEqual(open("犬[と]猫がいる。"), "と PART: joins nouns");
   });
 
   it("reads いけない after a て form as 行く (grammarNotAfter)", () => {

@@ -218,6 +218,14 @@ pos = "AUX"
 sense = "I hear"
 itself = ["名詞-助動詞語幹"]
 
+# と after a verb, an adjective or an ending quotes what was said or meant
+# (行くと言った, 勝とうと頑張る); it joins only nouns (犬と猫).
+[[context.analyzer.senseUse]]
+line = "と"
+pos = "PART"
+sense = "marks what was said"
+after = [{ pos = ["動詞", "形容詞", "助動詞", "助詞-終助詞"] }]
+
 # あと before a number is "more" (あと三日).
 [[context.analyzer.senseUse]]
 line = "あと"
