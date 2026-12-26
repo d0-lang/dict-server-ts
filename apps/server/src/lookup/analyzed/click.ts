@@ -338,9 +338,15 @@ export const clickOf = (
   };
 };
 
-/** Whether the place `start` in `context` comes after other words of its clause. */
-export const afterWord = (context: string, start: number): boolean =>
-  /[\p{L}\p{N}]\s*$/u.test(context.slice(0, start));
+/**
+ * Whether the place `start` in the sentence comes after other words of its
+ * clause. A script without spaces writes one only where a clause ends
+ * (`熱がある だから休む`).
+ */
+export const afterWord = (c: Click, start: number): boolean =>
+  (c.settings.spacedWords ? /[\p{L}\p{N}]\s*$/u : /[\p{L}\p{N}]$/u).test(
+    c.context.slice(0, start),
+  );
 
 /** `c` with the word at `index` clicked. */
 export const clickOn = (c: Click, index: number): Click => {

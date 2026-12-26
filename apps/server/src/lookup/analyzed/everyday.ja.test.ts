@@ -172,8 +172,13 @@ describe("a grammar line's sense, by its neighbours (senseUse)", () => {
         "な",
         "PART",
         "after the plain verb, don't",
+        "after a verb's stem, do it!",
         "at the end, a feeling",
       ),
+      line("なの", "PART", "explains", "the one that is"),
+      line("やら", "PART", "I don't know", "what with this and that"),
+      ["好き", "ADJ", [], ["liked"], "adj"],
+      ["寝る", "VERB", [], ["to sleep"], "verb"],
       line("ない", "ADJ", "there isn't", "not, after an adjective"),
       line(
         "なんて",
@@ -209,6 +214,32 @@ describe("a grammar line's sense, by its neighbours (senseUse)", () => {
       "ない ADJ: not, after an adjective",
     );
     assert.strictEqual(open("お金が[ない]。"), "ない ADJ: there isn't");
+  });
+
+  it("reads な after a verb's stem as an order, not as don't (寝な)", () => {
+    const order = "な PART: after a verb's stem, do it!";
+    assert.strictEqual(open("早く寝[な]。"), order);
+    assert.strictEqual(open("もう行き[な]よ。"), order);
+    assert.strictEqual(
+      open("まだ寝る[な]よ。"),
+      "な PART: after the plain verb, don't",
+    );
+  });
+
+  it("opens なの before a particle on the thing it names", () => {
+    assert.strictEqual(
+      open("好き[なの]は彼だ。"),
+      "なの PART: the one that is",
+    );
+    assert.strictEqual(open("好き[なの]。"), "なの PART: explains");
+  });
+
+  it("opens やら after a noun on the list", () => {
+    assert.strictEqual(
+      open("手紙[やら]本やら。"),
+      "やら PART: what with this and that",
+    );
+    assert.strictEqual(open("どうなる[やら]。"), "やら PART: I don't know");
   });
 
   it("tells the three なんて apart", () => {
@@ -248,19 +279,37 @@ describe("a grammar line's sense, by its neighbours (senseUse)", () => {
       "と PART: marks what was said",
     );
     assert.strictEqual(open("犬[と]猫がいる。"), "と PART: joins nouns");
+    assert.strictEqual(
+      open("猫を「トラ」[と]呼ぶ。"),
+      "と PART: marks what was said",
+    );
   });
 
   it("reads いけない after a て form as 行く (grammarNotAfter)", () => {
     assert.strictEqual(open("話について[いけ]ない。"), "行く VERB: to go");
   });
 
+  const file = readFileSync(
+    new URL("../../../../../languages/ja/grammar.tsv", import.meta.url),
+    "utf8",
+  )
+    .split("\n")
+    .map((row) => row.split("\t"));
+
+  it("names a line by its headword, in every rule", () => {
+    const headwords = new Set(file.map(([word]) => word!.split("/")[0]));
+    const { grammarAfter, grammarNotAfter } =
+      languageOf("ja_en").context.analyzer!;
+    const lines = [...grammarAfter, ...grammarNotAfter].flatMap(
+      (rule) => rule.lines,
+    );
+    assert.deepStrictEqual(
+      lines.filter((name) => !headwords.has(name)),
+      [],
+    );
+  });
+
   it("names a sense the grammar file has, in every rule", () => {
-    const file = readFileSync(
-      new URL("../../../../../languages/ja/grammar.tsv", import.meta.url),
-      "utf8",
-    )
-      .split("\n")
-      .map((row) => row.split("\t"));
     for (const { line, pos, sense } of languageOf("ja_en").context.analyzer!
       .senseUse) {
       const senses = file

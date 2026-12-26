@@ -10,6 +10,12 @@ const Neighbour = Schema.Struct({
   base: Schema.optionalKey(
     doc(strings, "Only these base forms of it (`する`)."),
   ),
+  inflected: Schema.optionalKey(
+    doc(
+      Schema.Boolean,
+      "Only in a form other than its base form (`寝` of `寝な`, not `行く` of `行くな`).",
+    ),
+  ),
 });
 
 /** The `context.analyzer` table: a morphological analyzer, for a script without spaces. */

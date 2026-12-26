@@ -109,8 +109,13 @@ const derivedOf = (
     for (const ending of rule.endings) {
       const [plain, changed] = ending.split("|") as [string, string];
       // The lemma may be spelled otherwise (`返る` for `帰れる`), so only the
-      // endings count.
-      if (lemma.endsWith(plain) && own.endsWith(changed)) {
+      // endings count. A lemma that ends like it is the same verb, made from
+      // none (`くれる`, lemma `呉れる`).
+      if (
+        lemma.endsWith(plain) &&
+        !lemma.endsWith(changed) &&
+        own.endsWith(changed)
+      ) {
         const from = own.slice(0, -changed.length) + plain;
         return { label: rule.label, own, from };
       }
@@ -127,7 +132,13 @@ export const linderaPieces = (
 ): ReadonlyArray<Piece> => {
   const tokenizer = loadLindera(settings.dictionary as LinderaDictionary);
   const offsets = utf16At(text);
-  return tokenizer.tokenize(text).map((token) => {
+  return tokenizer.tokenize(text).flatMap((token) => {
+    // A full-width space is no word: with it, a phrase would start before
+    // its first letter (`暑かった　でも`).
+    if (token.surface.trim() === "") {
+      token.free();
+      return [];
+    }
     const { details } = token;
     const pos = details
       .slice(0, 4)

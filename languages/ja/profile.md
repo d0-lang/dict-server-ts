@@ -29,14 +29,14 @@ The browser's splitter cuts inflected words short (`食べました` → 食|べ
 
 A beginner reads the first line, so it has to be what the word means in this sentence.
 
-- **An ending opens on the ending** (`た`, `たい`, `ない`, `いる` of `座っている`), not on the verb again: the verb is what its own piece opens on. This costs in the Tatoeba score, which counts an ending's click for the verb.
+- **An auxiliary that looks like a word opens on itself** (`いる` of `座っている`, `ほしい` of `来てほしい`), an ending on the verb it stands on (`食べました`, `座りなさい`), with its own line as a part. The first costs in the Tatoeba score, which counts such a click for the verb.
 - **A phrase opens only where it is one.** One that only says its words never does in a sentence (`literalPhrases`: `時に`), one that is a phrase only at the start of a clause does there (`startPhrases`: `なんだ`, `だから`). A phrase in kanji written in kana must be made of the same morphemes (`かと` is no `過渡`).
-- **Senses in the order of use:** JMdict's order decides between a word's entries too (`今` "now" before "another"), and `firstSenses.tsv` names 29 more.
+- **Senses in the order of use:** JMdict's order decides between a word's entries too (`今` "now" before "another"), and `firstSenses.tsv` names 31 more.
 - **である after で + a noun** (`東京であった`, `友達であった`) is cut alike for "happened in" and "was", so the line gives both.
 - **Tried and dropped:** opening する on "to do" in する-verbs (`勉強する`), and taking every negative adjective for a word of its own (`つまらない` is one, `ならない` isn't "illegal").
 
 - **Two words of one spelling** that the analyzer can't tell apart get one line with both (`米` "rice", "America").
-- **Not judged by the gates or by the hidden reader** since these changes: only by a model on this machine, on the popovers that changed, old against new. Its figures don't compare with the gates above.
+- **Judged 2026-12-26**, before the review's fixes (`でんわした`, `寝な`, `教えてくれた`): grammar 89.7% (fails, 91.2 before), content 93.9% (91.3 before), random 89.8%; unread sentences told back right 45.1 → 54.2%. The fixes were checked by reading every popover that changed on 11,000 sentences.
 
 Join rules, rereads and constructions are explained in `language.toml`.
 
@@ -51,7 +51,7 @@ Join rules, rereads and constructions are explained in `language.toml`.
 - **A particle and the start of a word** (`はま|だ`, `がい|る`): the browsers cut there, and the piece is the word's (`まだ`, `いる`).
 - **て and what follows it** (`教え|てく|ださい`, `燃え|てい|た`): the auxiliary they make (`てください`, `ている`), wherever the cut falls.
 - **Words UniDic files elsewhere:** `信じる` under `信ずる` (`baseEndings`).
-- **Cuts UniDic gets wrong** (`cuts`): `おかけして` is かける, not 決して; `がな` is two particles, not 仮名.
+- **Cuts UniDic gets wrong** (`cuts`): `おかけして` is かける, not 決して.
 - **What comes first is told by grammar, not by word lists.** A noun or its な-adjective by the particle or copula after it (`危険を`, `暇だ`), and the use of a grammar line by its neighbours (`senseUse`: `あと三日`). Tried and dropped 2026-12-26: `辛い` つらい or からい and `下` もと by lists of words (20 of 30 unread `辛い` right, as many as UniDic alone), a noun or its adverb (`最近`, which needed a list of exceptions), `うち` after の ("among", but `わたしのうち` is home). Both meanings show, and the sentence tells.
 - **A line with several jobs** opens on the one its neighbours tell (`senseUse`): `な`, `ない`, `なんて`, `そう`, `あと`.
 - **A particle or an auxiliary shows its grammar lines and nothing else** (`linesAlone`). Wiktionary's tables put `で` under the Kansai や and じゃ and under 出る, `に` under 似る, the `ん` of `見たんだ` under れ "the wind". One click in five loses such entries (33,400 entries on 6,000 sentences). So a particle's line must cover every use of it: `や`, `じゃ`, `へ`, `より`, `など`, `さえ` and `たがる` got theirs with this rule. A verb that may be an auxiliary (`動詞-非自立可能`) counts as grammar inside a longer line: `行かなければなりません` is "must", not ならない "illegal, forbidden". The lines for must and must not list their polite and past spellings, since a line stands only as written.

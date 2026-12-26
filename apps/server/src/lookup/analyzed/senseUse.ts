@@ -113,7 +113,9 @@ const isOneOf = (
     (n) =>
       hasPos(m.pos, n.pos) &&
       (n.surface === undefined || n.surface.includes(m.surface)) &&
-      (n.base === undefined || m.bases.some((base) => n.base!.includes(base))),
+      (n.base === undefined ||
+        m.bases.some((base) => n.base!.includes(base))) &&
+      (n.inflected !== true || !m.bases.includes(m.surface)),
   );
 
 const fits = (rule: Rule, { first, before, after }: Place): boolean =>

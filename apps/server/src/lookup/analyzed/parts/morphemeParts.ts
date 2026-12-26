@@ -12,6 +12,7 @@ import {
   INFLECTING,
   counterRank,
   fitsParticle,
+  fitsVerb,
   linesOfPos,
   notForms,
   posRank,
@@ -150,7 +151,11 @@ export const morphemeParts = (
     const bySpelling =
       morpheme.respelled === true
         ? []
-        : grammarIds(c.db, lookupKey(morpheme.surface), lineFits);
+        : grammarIds(
+            c.db,
+            lookupKey(morpheme.surface),
+            (id) => lineFits(id) && fitsVerb(upos, c.infoOf(id).pos),
+          );
     const byWord =
       bySpelling.length > 0
         ? bySpelling

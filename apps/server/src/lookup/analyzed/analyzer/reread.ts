@@ -3,8 +3,8 @@ import { type AnalyzerSettings, hasPos, type Morpheme } from "./morpheme.ts";
 /**
  * The morphemes with the `reread` rules applied, from the first on: a rule's
  * `after` sees the morpheme before as already reread. A reread morpheme
- * keeps only its surface as spelling, and no reading or cut: the analyzer's
- * were for the word it took it for.
+ * keeps only its surface as spelling, and no reading, label or cut: the
+ * analyzer's were for the word it took it for.
  */
 export const reread = (
   morphemes: ReadonlyArray<Morpheme>,
@@ -29,7 +29,7 @@ export const reread = (
       out.push(morpheme);
       return;
     }
-    const { reading: _, cut: __, ...rest } = morpheme;
+    const { reading: _, labels: __, cut: ___, ...rest } = morpheme;
     out.push({
       ...rest,
       pos: rule.as.pos,

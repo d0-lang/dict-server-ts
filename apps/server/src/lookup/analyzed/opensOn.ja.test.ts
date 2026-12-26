@@ -110,6 +110,18 @@ describe("a clicked auxiliary", () => {
     ["らしい", "AUX", [], ["it seems"], "grammar"],
     ["ない", "AUX", [], ["not"], "grammar"],
     ["ました", "AUX", [], ["did, politely"], "grammar"],
+    ["し", "PART", [], ["and what's more"], "grammar"],
+    ["さ", "X", [], ["-ness"], "grammar"],
+    ["さ", "PART", [], ["you know"], "grammar"],
+    ["電話", "NOUN", ["でんわ"], ["telephone"]],
+    ["電話する", "VERB", ["でんわする", "でんわし"], ["to phone"]],
+    ["お邪魔します", "X", [], ["I'm coming in"], "phrase"],
+    ["邪魔", "NOUN", [], ["hindrance"]],
+    ["爪弾く", "VERB", ["つまはじき"], ["to strum"]],
+    ["します", "AUX", [], ["do, politely"], "grammar"],
+    ["なさい", "AUX", [], ["do it!"], "grammar"],
+    ["なさる", "VERB", ["なさい"], ["to do, honorific"]],
+    ["座る", "VERB", ["座り"], ["to sit"]],
   ]);
   db.$client.run(
     "INSERT INTO forms (form, entry_id, source) SELECT '行けない', id, 6 FROM entries WHERE lemma = 'いけない'",
@@ -134,6 +146,32 @@ describe("a clicked auxiliary", () => {
     assert.strictEqual(open("する", "毎日勉強する。"), "勉強する VERB");
   });
 
+  it("is する after a noun in kana, not the particle し (でんわした)", () => {
+    assert.strictEqual(open("した", "昨日でんわした。"), "電話する VERB");
+    assert.strictEqual(open("し", "昨日でんわした。"), "電話する VERB");
+    assert.strictEqual(open("し", "猛勉強した。"), "する VERB");
+    assert.strictEqual(open("さ", "つまはじきされた。"), "する VERB");
+  });
+
+  it("stays in a set phrase that is the whole word (お邪魔します)", () => {
+    assert.strictEqual(open("します", "お邪魔します。"), "お邪魔します X");
+  });
+
+  it("reads なさい after a verb as its ending (座りなさい)", () => {
+    const { entries } = lookupWord(
+      db,
+      languageOf("ja_en"),
+      "なさい",
+      "座りなさい。",
+      1,
+    );
+    assert.deepStrictEqual(
+      entries.map(({ lemma }) => lemma),
+      ["座る", "なさい"],
+    );
+    assert.strictEqual(entries[1]!.labels, undefined);
+  });
+
   it("isn't a word in kana the kanji only looks like (行けない)", () => {
     assert.strictEqual(open("ない", "明日は行けない。"), "行く VERB");
   });
@@ -143,6 +181,7 @@ describe("phrases that only look like the words", () => {
   const db = dictionary([
     ["過渡する", "VERB", ["かとし"], ["to transition"], "verb"],
     ["なんだ", "INTJ", [], ["what!"], "intj"],
+    ["所で", "CCONJ", ["ところで"], ["by the way"]],
     ["時に", "ADV", [], ["sometimes"], "adv"],
     ["時", "NOUN", [], ["time"]],
     ["振りをする", "VERB", ["ふりをした"], ["to pretend"], "phrase"],
@@ -170,6 +209,8 @@ describe("phrases that only look like the words", () => {
 
   it("are a phrase only at the start of a clause (なんだ)", () => {
     assert.notStrictEqual(open("なん", "そうなんだ。"), "なんだ INTJ");
+    assert.notStrictEqual(open("ところ", "今のところで。"), "所で CCONJ");
+    assert.strictEqual(open("ところ", "ところで、元気？"), "所で CCONJ");
   });
 
   it("find a phrase the text writes in kana (ふりをした)", () => {
@@ -197,6 +238,11 @@ describe("a conjunction that is also a particle", () => {
       open("では", "はい。では、始めましょう。"),
       "では CCONJ",
     );
+  });
+
+  it("opens on the conjunction after a space, which ends a clause", () => {
+    assert.strictEqual(open("でも", "暑かった でも寒い。"), "でも CCONJ");
+    assert.strictEqual(open("でも", "暑かった　でも寒い。"), "でも CCONJ");
   });
 
   it("opens on the particle after another word", () => {

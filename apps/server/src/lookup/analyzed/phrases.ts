@@ -555,8 +555,7 @@ const findPhrase = (
  */
 export const literal = (c: Click, row: FormRow, start: number): boolean =>
   (c.literalPhrases.has(lookupKey(row.lemma)) ||
-    (c.startPhrases.has(lookupKey(row.lemma)) &&
-      afterWord(c.context, start))) &&
+    (c.startPhrases.has(lookupKey(row.lemma)) && afterWord(c, start))) &&
   c.infoOf(row.id).sourcePos !== GRAMMAR_SOURCE_POS;
 
 /** A phrase `findPhrase` found: its entries, and the text they cover from `start`. */

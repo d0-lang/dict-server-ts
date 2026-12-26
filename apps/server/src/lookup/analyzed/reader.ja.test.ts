@@ -210,6 +210,7 @@ describe("words found by the analyzer, in a script without spaces", () => {
       ["行く", "VERB", [], ["to go"]],
       ["だ", "AUX", ["だろう"], ["is"], "grammar"],
       ["食べる", "VERB", ["食べ"], ["to eat"]],
+      ["忘れる", "VERB", ["わすれる"], ["to forget"]],
     ]);
     const labels = (word: string, context: string) =>
       lookupWord(db, languageOf("ja_en"), word, context, 1).entries[0]!
@@ -217,6 +218,8 @@ describe("words found by the analyzer, in a script without spaces", () => {
     // UniDic: 使え is 使える, filed under 使う.
     assert.include(labels("使え", "お湯が使えません。"), "can");
     assert.notInclude(labels("使", "お湯を使います。"), "can");
+    // わすれる is made from no other verb, though it ends in れる.
+    assert.notInclude(labels("わすれ", "宿題をわすれました。"), "can");
     assert.include(labels("見つけよう", "駅を見つけよう。"), "I'll, let's");
     assert.include(labels("行け", "早く行け。"), "do it!");
     // An ending's own form says nothing of the verb (だろう).

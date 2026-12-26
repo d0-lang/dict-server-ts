@@ -21,7 +21,7 @@ export const withClauseStart = (
     run === undefined
       ? c.piece.start
       : c.context.lastIndexOf(run, c.piece.start);
-  const starts = !afterWord(c.context, start);
+  const starts = !afterWord(c, start);
   const entries = swapped(
     result.entries,
     key,

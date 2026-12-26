@@ -109,7 +109,7 @@
 など	PART	and so on, such as: dogs, cats and so on (犬や猫など) | makes light of it: I wouldn't tell a lie (嘘など言わない)
 のみ	PART	(formal for だけ) only: women only (女性のみ) → だけ
 きり	PART	just, only: just the two of us (二人きり) | since then, and never again: he went out and hasn't been back (出かけたきり帰らない)
-やら	PART	I don't know: after a question word: I don't know what it is (何やら) | what with this and that: what with the crying and the laughing (泣くやら笑うやら)
+やら	PART	after a question word, I don't know: what will happen? I wonder (どうなるやら) | what with this and that: what with the crying and the laughing (泣くやら笑うやら)
 
 # Said plainly: Wiktionary gives these as "case particle", "genitive case
 # marker" or "distal demonstrative", which a learner can't use.
@@ -123,7 +123,7 @@
 で	PART	in, at: where something is done: eat at home (家で食べる) | with, by: what you use: go by bus (バスで行く) | because of: missed work because of a cold (風邪で休む) | makes a total or a limit: the two of us (二人で), in an hour (一時間で)
 で	AUX	is ... and: です or だ in the middle of a sentence: he's a doctor and she's a teacher (彼は医者で彼女は先生だ), quiet and nice (静かでいい) → だ
 な	AUX	joins a な-adjective to its noun: a quiet room (静かな部屋) | is, before の, ので and のに: because it's quiet (静かなので)
-な	PART	after the plain verb, don't: don't go (行くな) | at the end, a feeling, or "isn't it?": that's nice, I wish I had one (いいな)
+な	PART	after the plain verb, don't: don't go (行くな) | after a verb's stem, なさい cut short: do it!, said plainly to someone close: go to bed (早く寝な) | at the end, a feeling, or "isn't it?": that's nice, I wish I had one (いいな)
 の	PART	's, of: links a noun to the noun it tells about: my book (私の本), a Japanese teacher (日本語の先生) | makes a thing of an action: I like swimming (泳ぐのが好き) | one, ones: the red one (赤いの) | at the end, asks or explains, softly: where are you going? (どこ行くの?)
 も	PART	too, also: me too (私も) | both ... and, or neither ... nor: neither meat nor fish (肉も魚も食べない) | even, as many as: as many as three (三つも)
 か	PART	makes a question: is it good? (おいしいですか) | or: tea or coffee (お茶かコーヒー) | after a question word, "some-": someone (誰か)
@@ -174,8 +174,8 @@
 だったら	AUX	if it is, if that's so: if it rains (雨だったら)
 のだ	AUX	explains, or gives the background, in writing: the thing is, he's ill (病気なのだ) | のだが, のだけど: leads up to what you want to say
 なのだ/なんだ	AUX	のだ after a noun or a な-adjective: it's my brother, you see (兄なんだ) | そうなんだ: I see, is that so
-なの	PART	explains or asks, softly: it's a present (プレゼントなの), really? (本当なの?)
-んじゃない	AUX	I think, isn't it?: puts an opinion as a question: that's fine, isn't it? (いいんじゃない) | it's not that: I'm not angry, I'm sad (怒ってるんじゃない、悲しいんだ)
+なの	PART	explains or asks, softly: it's a present (プレゼントなの), really? (本当なの?) | the one that is, the fact that it is, before は, が or を: the one I like is him (好きなのは彼だ)
+んじゃない	AUX	I think, isn't it?: puts an opinion as a question: that's fine, isn't it? (いいんじゃない) | it's not that: I'm not angry, I'm sad (怒ってるんじゃない、悲しいんだ) | after a verb, don't!: don't run! (走るんじゃない)
 んじゃなかった/のではなかった	AUX	shouldn't have: a regret: I shouldn't have come (来るんじゃなかった)
 なさい	AUX	do it!: a firm order from a parent or a teacher: sit down (座りなさい)
 てください/て下さい	AUX	please do: please wait (待ってください)
@@ -227,7 +227,7 @@
 ない	ADJ	there isn't, don't have: no money (お金がない) | not, after an adjective or a noun: not expensive (高くない) | asked, isn't it?: isn't it expensive? (高くない?)
 よく	ADV	often: I go often (よく行く) | well: slept well (よく眠れた), I don't really know (よく分からない)
 なかなか	ADV	quite, better than expected: quite good (なかなかいい) | not easily, with a negative: the bus just won't come (バスがなかなか来ない)
-さすが	ADV	as you'd expect, with praise: as you'd expect of a pro (さすがプロだ) | even, for all that, with a negative: even he can't (さすがに無理)
+さすが	ADV	as you'd expect, with praise: as you'd expect of a pro (さすがプロだ) | さすがに: for all that, past what one can allow: that's just impossible (さすがに無理)
 最初	NOUN	the beginning, first: at first (最初は), do this first (最初にする), the first day (最初の日)
 いや	INTJ	no: no, that's wrong (いや、違う) | well, no: takes back or corrects what was just said
 すまん/すまない	INTJ	sorry: a casual すみません, mostly men
@@ -313,7 +313,8 @@
 てはいけない/てはいけません/てはいけなかった/てはいけませんでした/ではいけない/ではいけません/ではいけなかった/ではいけませんでした	AUX	must not: forbids it: you must not eat (食べてはいけない)
 てはならない/てはなりません/てはならなかった/てはなりませんでした/ではならない/ではなりません/ではならなかった/ではなりませんでした	AUX	(formal for てはいけない) must not: forbids it: you must not forget (忘れてはならない) → てはいけない
 ちゃいけない/ちゃいけません/ちゃいけなかった/ちゃいけませんでした/じゃいけない/じゃいけません/じゃいけなかった/じゃいけませんでした	AUX	(casual form of てはいけない) must not: you mustn't eat (食べちゃいけない) → てはいけない
-ちゃだめ/じゃだめ/ちゃダメ/じゃダメ/てはだめ/ではだめ/てはダメ/ではダメ	AUX	(casual form of てはいけない) must not, don't: you mustn't look (見ちゃだめ) → てはいけない
+ちゃだめ/じゃだめ/ちゃダメ/じゃダメ	AUX	(casual form of てはいけない) must not, don't: you mustn't look (見ちゃだめ) → てはいけない
+てはだめ/ではだめ/てはダメ/ではダメ	AUX	must not, don't: less stiff than てはいけない: you mustn't go in (入ってはだめです) → てはいけない
 わけにはいかない	AUX	can't, because it wouldn't be right, though nothing stops you: I can't very well take the day off (休むわけにはいかない)
 わけだ/わけです	AUX	a conclusion that makes sense of things: so that's why, no wonder: so that's why he was late (だから遅れたわけだ) | explains how things stand: this is how it is (こういうわけです)
 ものだ/ものです/もんだ/もんです	AUX	that's how it is, as a rule: children cry (子供は泣くものだ) | is something that: it's something that helps (助けになるものだ)
@@ -373,6 +374,7 @@
 こと/こたぁ	NOUN	thing, matter: something important (大事なこと) | doing it, the fact that: makes a noun of what comes before: I like singing (歌うことが好き) | an order or a rule, at the end: be quiet (静かにすること)
 ねば	AUX	if not: must, with ならない left out: I must go (行かねば)
 における	ADP	in, at, in formal writing: education in Japan (日本における教育)
-にかけて	ADP	through, up to: from winter through spring (冬から春にかけて) | にかけては: when it comes to: when it comes to cooking, he's the best (料理にかけては彼が一番だ)
+にかけて	ADP	through, up to: from winter through spring (冬から春にかけて)
+にかけては	ADP	when it comes to: when it comes to cooking, he's the best (料理にかけては彼が一番だ)
 とともに/と共に	ADP	together with: live with one's family (家族とともに暮らす) | as one thing goes, so does the other: with age (年とともに)
 でございます	AUX	is: です at its most polite, in shops and announcements: this is the second floor (二階でございます) → です

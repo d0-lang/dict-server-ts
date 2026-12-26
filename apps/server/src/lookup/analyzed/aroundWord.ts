@@ -1,13 +1,13 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
-import { loadEntries, type LookupEntry } from "../common/entries.ts";
+import { entryIdOf, loadEntries, type LookupEntry } from "../common/entries.ts";
 import { grammarIds } from "../common/forms.ts";
 import { otherWordAfter } from "./grammarAfter.ts";
 import type { Morpheme } from "./analyzer/morpheme.ts";
 import { type Answer, type Click, PLAIN } from "./click.ts";
 import { derivedWord, morphemeParts } from "./parts/morphemeParts.ts";
 import { type Part, splitResult } from "./parts/part.ts";
-import { INFLECTING } from "./parts/pos.ts";
+import { INFLECTING, SET_PHRASE_SOURCE_POS } from "./parts/pos.ts";
 import { wholeIds } from "./parts/whole.ts";
 import { dictionaryWords, endOf, hasPos, startOf } from "./words.ts";
 
@@ -134,10 +134,33 @@ const onAuxiliary = (
     last.bases.includes(c.textOf([last]));
   const first = c.found.find((m) => m.start >= from);
   const before = c.context.slice(startOf(c.found), from);
-  const lemmas = new Set(first?.bases.map((base) => lookupKey(before + base)));
+  const bases = (first?.bases ?? []).map(lookupKey);
+  const lemmas = new Set(bases.map((base) => lookupKey(before) + base));
+  // Entries the dictionary spells otherwise: a noun's verb (`べんきょうする`,
+  // 勉強する), or a set phrase that is the whole word (`行ってきます`).
+  const nounVerb = last !== undefined && c.uposOf(last).has("NOUN");
+  const respelled = new Set(
+    [
+      ...bases.flatMap((base) =>
+        nounVerb
+          ? c
+              .rows(before + base)
+              .filter((row) => lookupKey(row.lemma).endsWith(base))
+          : [],
+      ),
+      ...c
+        .rows(c.text)
+        .filter(
+          (row) =>
+            row.pos === "INTJ" ||
+            SET_PHRASE_SOURCE_POS.has(c.infoOf(row.id).sourcePos),
+        ),
+    ].map((row) => row.id),
+  );
   const itself = whole.some(
     (entry) =>
       lemmas.has(lookupKey(entry.lemma)) ||
+      respelled.has(entryIdOf(entry) ?? -1) ||
       // The dictionary may list the verb as the noun (`勉強` "to study").
       (!wholeHead && entry.pos === "VERB" && entry.lemma === before),
   );
