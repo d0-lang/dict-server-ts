@@ -295,6 +295,9 @@ export const polishCards = withConstructions(
 export const polishPatterns = withConstructions(
   dictionary([
     ...pronouns,
+    ["trzeci", "ADJ", ["trzecia"]],
+    ["książka", "NOUN"],
+    ["godzina", "NOUN"],
     ["być", "AUX", ["jest"]],
     ["mieć", "VERB", ["mam", "ma"]],
     ["zostać", "VERB", ["został", "zostanie"]],

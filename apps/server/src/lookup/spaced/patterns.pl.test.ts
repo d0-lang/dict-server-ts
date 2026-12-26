@@ -29,6 +29,18 @@ describe("Polish constructions of words", () => {
     );
   });
 
+  it("tell the hour from the third of something", () => {
+    assert.strictEqual(
+      card("trzecia", "Jest trzecia."),
+      "trzecia: three o'clock",
+    );
+    assert.strictEqual(
+      card("trzecia", "Jest trzecia godzina."),
+      "trzecia: three o'clock",
+    );
+    assert.isUndefined(card("trzecia", "To jest trzecia książka."));
+  });
+
   it("take digits for a number", () => {
     assert.strictEqual(card("mam", "Mam 5 lat."), "… lat: be … years old");
   });

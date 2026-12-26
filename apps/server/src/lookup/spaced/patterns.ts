@@ -2,6 +2,7 @@ import {
   MAX_GAP,
   parsePattern,
   type PatternPart,
+  type Unwanted,
   patternKey,
   readConstructions,
 } from "@dict/core/constructions";
@@ -145,6 +146,14 @@ const isInCase = (
   );
 };
 
+const isTagged = (tag: string, one: string): boolean =>
+  tag === one || tag.startsWith(`${one}:`);
+
+const isUnwanted = (
+  { key, tag }: TaggedPiece,
+  { words, tags }: Unwanted,
+): boolean => words.has(key) || tags.some((one) => isTagged(tag, one));
+
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
 /**
@@ -188,8 +197,7 @@ const matchFrom = (
       part.words.has(key) ||
       part.tags.some(
         (one) =>
-          tag === one ||
-          tag.startsWith(`${one}:`) ||
+          isTagged(tag, one) ||
           IN_CASE.some((tag) => tag === one && isInCase(s, key, tag)),
       ) ||
       isFormOf(part.lemmas, i)
@@ -202,9 +210,11 @@ const matchFrom = (
     const last = part.gap === undefined ? i : i + MAX_GAP;
     const beforeVerb = part.tags.some(isVerb);
     while (pieces[i] !== undefined && !fits(part, i)) {
-      const { key, tag } = pieces[i]!;
-      if (isBreak(pieces[i]!) || part.gap?.not.has(key)) return undefined;
-      if (i >= last && !(beforeVerb && /^(?:PRON|ADV)$/u.test(tag))) {
+      const piece = pieces[i]!;
+      if (isBreak(piece) || (part.gap && isUnwanted(piece, part.gap.not))) {
+        return undefined;
+      }
+      if (i >= last && !(beforeVerb && /^(?:PRON|ADV)$/u.test(piece.tag))) {
         return undefined;
       }
       i++;
@@ -218,6 +228,9 @@ const matchFrom = (
     }
     at.push(i);
   }
+  const next = pieces[at.at(-1)! + 1];
+  const { notBefore } = parts.at(-1)!;
+  if (next && notBefore && isUnwanted(next, notBefore)) return undefined;
   return at;
 };
 

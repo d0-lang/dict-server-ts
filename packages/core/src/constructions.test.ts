@@ -29,7 +29,9 @@ describe("a construction's pattern", () => {
     const [ne, pas] = parsePattern("$ne …!$neg pas", sets);
     assert.deepStrictEqual([...ne!.words], ["ne", "n'"]);
     assert.isUndefined(ne!.gap);
-    assert.deepStrictEqual([...pas!.gap!.not], ["pas", "plus"]);
+    assert.deepStrictEqual([...pas!.gap!.not.words], ["pas", "plus"]);
+    const [, za] = parsePattern("(go*) …!VERB za [drzwi] !NOUN|w", sets);
+    assert.deepStrictEqual(za!.gap!.not.tags, ["VERB"]);
   });
 
   it("is refused with an unknown set, without a word, or open at its end", () => {
