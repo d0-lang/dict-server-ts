@@ -133,7 +133,7 @@ Checked against the code on 2026-12-24; Japanese on 2026-12-25.
 | Language | Is there | Has to be made or decided |
 |---|---|---|
 | Russian | Cards, case labels, learner texts, a spaced reader: every setting above works | A Cyrillic cipher. No `firstSenses.tsv`, no examples yet. The past tense shows gender, not person, so a label for who does it only helps in the present and future |
-| Japanese | Round done 2026-12-25 without the hidden reader: grammar lines, `firstSenses.tsv`, `startPhrases` and `literalPhrases` in the analyzed reader, `usualReadings`, a cipher by script | The hidden reader's runs and the gates. Words read two ways by context only (`種` たね or しゅ). No examples yet |
+| Japanese | Round done 2026-12-26 without the hidden reader: grammar lines, `firstSenses.tsv`, `startPhrases` and `literalPhrases` in the analyzed reader, `usualReadings`, a cipher by script | The hidden reader's runs and the gates. Words read two ways by context only (`種` たね or しゅ). No examples yet |
 | Korean | Round done 2026-12-24 (43 → 59% of unread sentences right): grammar lines, `firstSenses.tsv`, `reread` and `finalEndings` in `context.analyzer`, words written without their space, a cipher by syllable | Words spelled alike that only context tells apart (`차` car or tea). No examples yet |
 
 `firstSenses.tsv` runs after the supplements are merged in, so it orders JMdict's and KRDict's senses too. `examples` are Wiktionary's own: count first how many of the senses shown would have one.

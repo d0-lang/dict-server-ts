@@ -51,11 +51,13 @@ Join rules, rereads and constructions are explained in `language.toml`.
 - **A particle and the start of a word** (`はま|だ`, `がい|る`): the browsers cut there, and the piece is the word's (`まだ`, `いる`).
 - **て and what follows it** (`教え|てく|ださい`, `燃え|てい|た`): the auxiliary they make (`てください`, `ている`), wherever the cut falls.
 - **Words UniDic files elsewhere:** `信じる` under `信ずる` (`baseEndings`), and in kana `かく` under `掻く`, `かえる` under `返る` (`kanaLemmas`).
+- **Cuts UniDic gets wrong** (`cuts`): `おかけして` is かける, not 決して; `がな` is two particles, not 仮名.
+- **A reading by its neighbours** (`readingUse`): `生活が辛い` つらい, `カレーは辛い` からい; `音楽家の下で` もと.
 - **A line with several jobs** opens on the one its neighbours tell (`senseUse`): `な`, `ない`, `なんて`, `そう`, `うち`.
 
 ## Chromium and Firefox
 
-They cut half of all sentences differently. A click should open the same entry in both. It does for all but 1.65% of letters (`v0.5.0-rc.1`: 1.99%), counted on 5,000 sentences not used for tuning: 0.8% of the letters of longer words, 5.3% of one-letter words. The rest can't be told from the piece: `はま` is the same click on `は` as on `ま`.
+They cut half of all sentences differently. A click should open the same entry in both. The server numbers the words of a piece cut across several (`はま` is `は` and the start of `まだ`), and the client opens the clicked one. With that, 0.39% of letters differ, counted on 5,000 sentences not used for tuning (`v0.5.0-rc.1`: 1.99%). A client that ignores the numbers has 1.65%.
 
 ## Grammar file
 
@@ -71,4 +73,5 @@ The browser's pieces put `っ` and `め` among the common words, so the units ar
 - Kana words also list obscure kanji words written alike, after the right one.
 - A compound with no entry shows its parts, not one meaning (`江戸前`).
 - Brand names, slang and transcript fragments are misread.
+- `辛い` said of a person or of nothing (`どんなに辛くても`) opens "spicy".
 - **No hand-patch list** (user's rule: only common words Wiktionary lacks get patches, and few qualify).
