@@ -5,6 +5,7 @@ import type { Morpheme } from "./analyzer/morpheme.ts";
 import type { Click } from "./click.ts";
 import { fitsParticle } from "./parts/pos.ts";
 import { isLine } from "./senseUse.ts";
+import { hasPos } from "./words.ts";
 
 /** What the analyzer calls a particle or an auxiliary. */
 const GRAMMAR_UPOS = new Set(["PART", "ADP", "AUX", "SCONJ", "CCONJ"]);
@@ -20,7 +21,7 @@ export const withLinesAlone = (
   c: Click,
   result: LookupResult,
 ): LookupResult => {
-  if (!c.settings.linesAlone) return result;
+  if (c.settings.linesAlone === undefined) return result;
   const { entries, segments } = result;
   const lines = entries.map((entry) => {
     const id = entryIdOf(entry);
@@ -29,6 +30,35 @@ export const withLinesAlone = (
       : c.infoOf(id).sourcePos === GRAMMAR_SOURCE_POS;
   });
   if (!lines.includes(true)) return result;
+  // The lines for a longer run, and where in the context they stand: at the
+  // end of the run, which may take in the word before (`見|てください`).
+  const runs = entries.flatMap(({ lemma, match, pos }, index) => {
+    if (match?.length !== 1 || !lines[index] || !GRAMMAR_UPOS.has(pos)) {
+      return [];
+    }
+    const text = match[0]!;
+    const at = c.context.lastIndexOf(text, c.piece.start);
+    const lead = Array.from(text).findIndex((_, k) =>
+      c.rows(text.slice(k)).some((row) => row.lemma === lemma),
+    );
+    return at < 0 || lead < 0
+      ? []
+      : [
+          {
+            index,
+            lemma: lookupKey(lemma),
+            start: at + lead,
+            end: at + text.length,
+          },
+        ];
+  });
+  /**
+   * A verb that is part of a line: the `なり` of `行かなければなりません`.
+   * Not one that starts it: `いる` alone is as well the verb (`兄弟がいる`).
+   */
+  const isVerbInLine = (m: Morpheme): boolean =>
+    hasPos(m.pos, c.settings.linesAlone!.verbs) &&
+    runs.some(({ start, end }) => start < m.start && m.end <= end);
   const morphemesIn = (start: number, end: number) =>
     c.words.flat().filter((m) => m.start < end && m.end > start);
   const isGrammar = (start: number, end: number): boolean => {
@@ -38,26 +68,18 @@ export const withLinesAlone = (
       inside.at(-1)!.end === end &&
       inside.every((m) => {
         const upos = [...c.uposOf(m)];
-        return upos.length > 0 && upos.every((tag) => GRAMMAR_UPOS.has(tag));
+        return (
+          isVerbInLine(m) ||
+          (upos.length > 0 && upos.every((tag) => GRAMMAR_UPOS.has(tag)))
+        );
       })
     );
   };
-  const isGrammarRun = (text: string): boolean => {
-    const start = c.context.lastIndexOf(text, c.piece.start);
-    return start >= 0 && isGrammar(start, start + text.length);
-  };
-  // The lines for a longer run (`んだ` "explains"): they stand for its parts
-  // (`ん`), and for the words spelled like them (`んだ` "that's right").
-  const runLines = [...entries.keys()].filter((i) => {
-    const { match, pos } = entries[i]!;
-    return (
-      match?.length === 1 &&
-      lines[i] &&
-      GRAMMAR_UPOS.has(pos) &&
-      isGrammarRun(match[0]!)
-    );
-  });
-  const runs = new Set(runLines.map((i) => lookupKey(entries[i]!.lemma)));
+  // They stand for their parts (`ん` of `んだ` "explains"), and for the words
+  // spelled like them (`んだ` "that's right").
+  const grammarRuns = runs.filter(({ start, end }) => isGrammar(start, end));
+  const inGrammarRun = (m: Morpheme): boolean =>
+    grammarRuns.some(({ start, end }) => start <= m.start && m.end <= end);
   /** Those of `own` the lines at `[start, end)` make superfluous. */
   const superfluous = (
     start: number,
@@ -70,12 +92,13 @@ export const withLinesAlone = (
     // A line of another kind is not what stands there: `ただ` the noun, nor
     // `ねえ` the casual `ない` for the particle.
     const isExplained = (m: Morpheme) =>
-      [...own, ...runLines].some((i) => {
+      inGrammarRun(m) ||
+      own.some((i) => {
         const { lemma, pos } = entries[i]!;
         return (
           lines[i] &&
           GRAMMAR_UPOS.has(pos) &&
-          (runLines.includes(i) || fitsParticle(c.uposOf(m), pos)) &&
+          fitsParticle(c.uposOf(m), pos) &&
           formsOf(m).some((form) => lookupKey(lemma).includes(form))
         );
       });
@@ -90,18 +113,31 @@ export const withLinesAlone = (
         .flatMap(c.rows)
         .map(({ lemma, pos }) => `${lemma} ${pos}`),
     );
+    const whole = inside.every(inGrammarRun);
     return own.filter((i) => {
       const { lemma, pos } = entries[i]!;
-      return (
-        !lines[i] &&
-        !left.has(lookupKey(lemma)) &&
-        spelled.has(`${lemma} ${pos}`)
-      );
+      if (runs.some(({ index }) => index === i)) return false;
+      // In a longer line, neither the line of another kind (`ん` "not" in
+      // `んだ`) nor the end of the line (`いけない` "must not" in
+      // `ないといけない` "must").
+      if (whole && inside.some(isVerbInLine)) {
+        const key = lookupKey(lemma);
+        if (grammarRuns.some((run) => run.lemma.endsWith(key))) return true;
+      }
+      if (lines[i]) {
+        return whole && inside.every((m) => !fitsParticle(c.uposOf(m), pos));
+      }
+      return !left.has(lookupKey(lemma)) && spelled.has(`${lemma} ${pos}`);
     });
   };
   const dropped = new Set<number>();
   entries.forEach(({ lemma, match }, i) => {
-    if (!lines[i] && match !== undefined && runs.has(lookupKey(lemma))) {
+    const key = lookupKey(lemma);
+    if (
+      !lines[i] &&
+      match !== undefined &&
+      grammarRuns.some((run) => run.lemma === key)
+    ) {
       dropped.add(i);
     }
   });

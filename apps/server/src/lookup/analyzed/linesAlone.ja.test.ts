@@ -26,6 +26,16 @@ const db = dictionary([
   ["んだ", "INTJ", [], ["that's right"]],
   ["好き", "ADJ", ["好きな"], ["liking"]],
   ["なんだ", "AUX", [], ["explains"], "grammar"],
+  ["行く", "VERB", ["行か", "いけ"], ["to go"]],
+  ["ない", "AUX", ["なけれ"], ["not"], "grammar"],
+  ["いけない", "ADJ", ["いけません"], ["bad, naughty"]],
+  [
+    "なければいけない",
+    "AUX",
+    ["なければいけません"],
+    ["must, have to"],
+    "grammar",
+  ],
   ["れ", "NOUN", ["ん"], ["the wind"]],
   ["いる", "AUX", ["い", "いて"], ["going on"], "grammar"],
   ["いる", "VERB", ["い", "いて"], ["to be"]],
@@ -68,6 +78,14 @@ describe("a particle the grammar file has a line for", () => {
 
   it("keeps a verb spelled like an auxiliary (子がいて)", () => {
     assert.include(look("て", "子がいて、高い。"), "いる VERB");
+  });
+
+  it("shows the line for the verb inside it (行かなければいけません)", () => {
+    for (const piece of ["ばい", "いけ"]) {
+      const entries = look(piece, "行かなければいけません。");
+      assert.include(entries, "なければいけない AUX");
+      assert.notInclude(entries, "いけない ADJ");
+    }
   });
 
   it("keeps the word it belongs to (好きなんだ)", () => {

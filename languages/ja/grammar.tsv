@@ -183,7 +183,7 @@
 てよかった	AUX	I'm glad that: I'm glad I came (来てよかった)
 たばかり	AUX	have just done it: I've just eaten (食べたばかり)
 ところだ/ところです	AUX	is about to, is just now doing, or has just done, by the verb before it: about to eat (食べるところだ), in the middle of eating (食べているところだ)
-ないといけない	AUX	must, have to: I have to go (行かないといけない)
+ないといけない/ないといけません/ないといけなかった/ないといけませんでした	AUX	must, have to: I have to go (行かないといけない)
 せいで	CCONJ	because of, blaming it: late because of the rain (雨のせいで遅れた)
 おかげで	CCONJ	thanks to: thanks to a friend, I made it (友達のおかげで助かった)
 おかげ	NOUN	thanks to: thanks to you (あなたのおかげ)
@@ -295,16 +295,20 @@
 ようとする/うとする	AUX	try to, or be just about to: tried to leave, was about to leave (出ようとした)
 ようになる	AUX	come to: a change that happened little by little: became able to speak (話せるようになった)
 ようにする	AUX	make a point of, make sure to: make sure to go to bed early (早く寝るようにする)
-なければならない	AUX	must, have to: an obligation, said formally or in writing: I have to go (行かなければならない)
-なければいけない	AUX	must, have to: I have to go (行かなければいけない)
-なくてはいけない	AUX	must, have to: I have to go (行かなくてはいけない)
-なくちゃいけない	AUX	(casual form of なくてはいけない) must, have to: I have to go (行かなくちゃいけない) → なくてはいけない
-なきゃいけない	AUX	(casual form of なければいけない) must, have to: I have to go (行かなきゃいけない) → なければいけない
+なければならない/なければなりません/なければならなかった/なければなりませんでした	AUX	must, have to: an obligation, said formally or in writing: I have to go (行かなければならない)
+なければいけない/なければいけません/なければいけなかった/なければいけませんでした	AUX	must, have to: I have to go (行かなければいけない)
+なくてはいけない/なくてはいけません/なくてはいけなかった/なくてはいけませんでした	AUX	must, have to: I have to go (行かなくてはいけない)
+なくてはならない/なくてはなりません/なくてはならなかった/なくてはなりませんでした	AUX	(formal, like なければならない) must, have to: we have to think (考えなくてはならない) → なければならない
+なくちゃいけない/なくちゃいけません/なくちゃいけなかった/なくちゃいけませんでした	AUX	(casual form of なくてはいけない) must, have to: I have to go (行かなくちゃいけない) → なくてはいけない
+なきゃいけない/なきゃいけません/なきゃいけなかった/なきゃいけませんでした	AUX	(casual form of なければいけない) must, have to: I have to go (行かなきゃいけない) → なければいけない
+なきゃならない/なきゃなりません/なきゃならなかった/なきゃなりませんでした	AUX	(casual form of なければならない) must, have to: I have to go (行かなきゃならない) → なければならない
 てもいい	AUX	may, it's all right to; asks for or gives permission: you may eat (食べてもいい) | なくてもいい: you don't have to
 ていい	AUX	(casual form of てもいい) may, it's all right to: may I eat? (食べていい?) → てもいい
 と言っていい/といっていい	AUX	you could say, it's fair to say: it can fairly be called a success (成功と言っていい)
-てはいけない	AUX	must not: forbids it: you must not eat (食べてはいけない)
-ちゃいけない	AUX	(casual form of てはいけない) must not: you mustn't eat (食べちゃいけない) → てはいけない
+てはいけない/てはいけません/てはいけなかった/てはいけませんでした/ではいけない/ではいけません/ではいけなかった/ではいけませんでした	AUX	must not: forbids it: you must not eat (食べてはいけない)
+てはならない/てはなりません/てはならなかった/てはなりませんでした/ではならない/ではなりません/ではならなかった/ではなりませんでした	AUX	(formal for てはいけない) must not: forbids it: you must not forget (忘れてはならない) → てはいけない
+ちゃいけない/ちゃいけません/ちゃいけなかった/ちゃいけませんでした/じゃいけない/じゃいけません/じゃいけなかった/じゃいけませんでした	AUX	(casual form of てはいけない) must not: you mustn't eat (食べちゃいけない) → てはいけない
+ちゃだめ/じゃだめ/ちゃダメ/じゃダメ/てはだめ/ではだめ/てはダメ/ではダメ	AUX	(casual form of てはいけない) must not, don't: you mustn't look (見ちゃだめ) → てはいけない
 わけにはいかない	AUX	can't, because it wouldn't be right, though nothing stops you: I can't very well take the day off (休むわけにはいかない)
 わけだ/わけです	AUX	a conclusion that makes sense of things: so that's why, no wonder: so that's why he was late (だから遅れたわけだ) | explains how things stand: this is how it is (こういうわけです)
 わけではない/わけじゃない	AUX	it's not that, not necessarily: it's not that I dislike it (嫌いなわけではない)

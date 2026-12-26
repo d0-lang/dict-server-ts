@@ -527,12 +527,16 @@ export const Analyzer = doc(
       ),
       [],
     ),
-    linesAlone: orDefault(
+    linesAlone: Schema.optionalKey(
       doc(
-        Schema.Boolean,
+        Schema.Struct({
+          verbs: doc(
+            Schema.Array(Schema.String),
+            'Parts of speech of verbs that are only grammar inside a longer line: the `なり` of `なければなりません` isn\'t shown as なる "to become".',
+          ),
+        }),
         "Where the analyzer reads only particles and auxiliaries and the grammar file has a line for them, only the lines show: Japanese `で` has no entry for the verb `出る`, nor for the Kansai `や`, whose table lists `で`.",
       ),
-      false,
     ),
     nounUse: Schema.optionalKey(
       doc(
