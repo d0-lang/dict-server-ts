@@ -35,6 +35,13 @@ export const FormGrammar = doc(
       ),
       [],
     ),
+    quantifiers: orDefault(
+      doc(
+        strings,
+        "Words that count without being numbers, as written: the noun after one is in the genitive though the preposition before takes the accusative (Polish `za kilka minut`, as `za pięć minut`).",
+      ),
+      [],
+    ),
     endingTags: Schema.optionalKey(
       doc(
         Schema.Struct({

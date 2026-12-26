@@ -31,6 +31,12 @@ between = [
 maxBetween = 2
 
 [sets]
+# What says the hour is told (jest trzecia), and what may follow it.
+itIs = [
+  "jest", "była", "będzie", "już", "dochodzi", "minęła", "prawie", "dopiero",
+  "teraz", "zaraz", "punkt", "godzina", "pięć", "dziesięć", "piętnaście", "dwadzieścia",
+]
+ofHours = ["godzina", "rano", "wieczór", "wieczorem"]
 # Verbs of going, and of putting or looking somewhere (za drzwi, "out the door").
 follow = [
   "iść*", "pójść*", "przyjść*", "wyjść*", "wychodzić*", "wejść*", "wchodzić*",
@@ -44,12 +50,14 @@ go = [
   "biec*", "pobiec*", "wybiec*", "wbiec*", "biegać*", "jechać*", "pojechać*",
   "jeździć*", "wyjechać*", "wjechać*", "skręcić*", "skręcać*", "uciec*", "uciekać*",
   "ruszyć*", "chodzić*", "podążać*", "podążyć*", "pędzić*", "płynąć*", "lecieć*",
-  "polecieć*", "gonić*", "skoczyć*", "wskoczyć*", "schować*", 
+  "polecieć*", "gonić*", "skoczyć*", "wskoczyć*", "schować*",
   "chować*", "ukryć*", "wyrzucić*", "wyrzucać*", "rzucić*", "spojrzeć*",
   "wyjrzeć*", "zajrzeć*", "patrzeć*", "wpaść*", "spaść*", "usiąść*", "położyć*",
   "postawić*", "wsunąć*", "odejść*", "przejść*", "wyprowadzić*", "zaprowadzić*", "wypchnąć*",
   "odłożyć*",
 ]
+# Nor behind anything: `przyszedł z pieniędzmi za dom` is "for".
+notWhere = ["VERB", "pieniądze", "pieniędzmi", "rachunek", "cenę", "opłatę"]
 places = [
   "drzwi", "dom", "róg", "rogi", "bramę", "bramkę", "drzewo",
   "drzewa", "płot", "miasto", "mur", "ścianę", "górę", "góry",
@@ -545,6 +553,12 @@ pattern = ["na [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tyd
 glosses = ["for, a length of time: for a week (na tydzień), for two days (na dwa dni)"]
 
 [[pattern]]
+headword = "co … za"
+# Not `co to za sobą pociąga`, "what does this lead to".
+pattern = ["co|cóż to za (NOUN|PROPN!NOUN:Ins)", "co|cóż to za (ADJ|DET|ADV|NUM|VERB:Part) !NOUN:Ins", "co|cóż to są|jest|był|była|było|były za (NOUN|PROPN!NOUN:Ins)", "co|cóż to są|jest|był|była|było|były za (ADJ|DET|ADV|NUM|VERB:Part) !NOUN:Ins"]
+glosses = ["what, what kind of: what kind of stone is that? (co to za kamień?), what town is this? (co to za miasto?)"]
+
+[[pattern]]
 id = "za + time"
 headword = "za"
 pattern = ["za [chwilę|chwilkę|moment|sekundę|minutę|godzinę|dzień|noc|tydzień|miesiąc|rok|weekend]", "za [NUM] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "za [kilka|parę] [sekund|sekundy|minut|minuty|godzin|godziny|dni|nocy|tygodni|tygodnie|miesięcy|miesiące|lat|lata]", "za [pół] [godziny|roku]"]
@@ -568,11 +582,77 @@ headword = "o"
 pattern = ["o [NUM] [lata|lat|miesiące|miesięcy|dni|godziny|godzin|minut|minuty|centymetry|centymetrów|metry|metrów|kilo|kilogramów|procent|punktów|złotych|razy]", "o [rok|miesiąc|tydzień|dzień|godzinę|połowę|głowę]"]
 glosses = ["by, how big a difference is: two years older (starszy o dwa lata)"]
 
+# Alone, and before a noun (`to jest trzecia książka`), they are the ordinals:
+# `trzecia` "third". One card each, titled by the hour.
 [[pattern]]
-id = "jest + hour"
-headword = "jest trzecia, czwarta …"
-pattern = ["(jest|była|będzie|już|dochodzi|minęła) trzecia|czwarta|piąta|szósta|siódma|ósma|dziewiąta|dziesiąta|jedenasta|dwunasta"]
-glosses = ["… o'clock: it's three o'clock (jest trzecia)"]
+id = "jest + trzecia"
+headword = "trzecia"
+pattern = ["($itIs) trzecia !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) trzecia ($ofHours)", "($itIs) trzecia (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["three o'clock: it's three o'clock (jest trzecia)"]
+
+[[pattern]]
+id = "jest + czwarta"
+headword = "czwarta"
+pattern = ["($itIs) czwarta !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) czwarta ($ofHours)", "($itIs) czwarta (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["four o'clock: it's four o'clock (jest czwarta)"]
+
+[[pattern]]
+id = "jest + piąta"
+headword = "piąta"
+pattern = ["($itIs) piąta !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) piąta ($ofHours)", "($itIs) piąta (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["five o'clock: it's five o'clock (jest piąta)"]
+
+[[pattern]]
+id = "jest + szósta"
+headword = "szósta"
+pattern = ["($itIs) szósta !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) szósta ($ofHours)", "($itIs) szósta (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["six o'clock: it's six o'clock (jest szósta)"]
+
+[[pattern]]
+id = "jest + siódma"
+headword = "siódma"
+pattern = ["($itIs) siódma !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) siódma ($ofHours)", "($itIs) siódma (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["seven o'clock: it's seven o'clock (jest siódma)"]
+
+[[pattern]]
+id = "jest + ósma"
+headword = "ósma"
+pattern = ["($itIs) ósma !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) ósma ($ofHours)", "($itIs) ósma (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["eight o'clock: it's eight o'clock (jest ósma)"]
+
+[[pattern]]
+id = "jest + dziewiąta"
+headword = "dziewiąta"
+pattern = ["($itIs) dziewiąta !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) dziewiąta ($ofHours)", "($itIs) dziewiąta (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["nine o'clock: it's nine o'clock (jest dziewiąta)"]
+
+[[pattern]]
+id = "jest + dziesiąta"
+headword = "dziesiąta"
+pattern = ["($itIs) dziesiąta !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) dziesiąta ($ofHours)", "($itIs) dziesiąta (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["ten o'clock: it's ten o'clock (jest dziesiąta)"]
+
+[[pattern]]
+id = "jest + jedenasta"
+headword = "jedenasta"
+pattern = ["($itIs) jedenasta !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) jedenasta ($ofHours)", "($itIs) jedenasta (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["eleven o'clock: it's eleven o'clock (jest jedenasta)"]
+
+[[pattern]]
+id = "jest + dwunasta"
+headword = "dwunasta"
+pattern = ["($itIs) dwunasta !NOUN|ADJ|PROPN|DET|w|z|od|co|na|pod", "($itIs) dwunasta ($ofHours)", "($itIs) dwunasta (w) (nocy|południe)"]
+coreFirst = true
+glosses = ["twelve o'clock: it's twelve o'clock (jest dwunasta)"]
 
 [[pattern]]
 id = "o + hour"
@@ -763,7 +843,7 @@ glosses = ["to marry, of a woman: she married a colleague (wyszła za kolegę)"]
 [[pattern]]
 id = "za + place, where to"
 headword = "za"
-pattern = ["($go) … za [$places]", "($go) … za [ADJ|DET] [$places]"]
+pattern = ["($go) …!$notWhere za [$places]", "($go) …!$notWhere za [ADJ|DET] [$places]"]
 glosses = ["behind, beyond, out of: out the door (za drzwi), behind the house (za dom), around the corner (za róg)"]
 
 [[pattern]]

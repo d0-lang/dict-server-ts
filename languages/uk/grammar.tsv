@@ -146,7 +146,9 @@
 зі	ADP	з, spelled зі before some groups of consonants: with me (зі мною), from Lviv (зі Львова) → з	+gen, +ins
 до	ADP	toward, into, up to a place: to Kyiv (до Києва), to school (до школи) | until, before: until morning (до ранку), before the war (до війни) | up to, with numbers: up to 20 degrees (до 20 градусів) | toward someone, in a feeling: love for (любов до)	+gen
 від	ADP	away from: from a friend (від друга), far from (далеко від) | against, to protect or cure: cough medicine (ліки від кашлю) | because of a feeling: from fear (від страху) | than, comparing: more than (більше від)	+gen
-за	ADP	on the other side of something: behind the house (за домом) | what you thank or pay for: thanks for the help (дякую за допомогу) | how long something took: in an hour (за годину) | during a period or under a rule: in Soviet times (за радянських часів) | whose words or data: according to (за словами, за даними) | going to fetch something: went for bread (пішов за хлібом) | sitting or working at something: at the table (за столом) | with an age or a number, more than: over forty (за 40)	+acc, +ins, +gen
+за	ADP	for, what you thank or pay for: thanks for the help (дякую за допомогу) | in, how long something took: in an hour (за годину) | behind, where something goes: behind the house (за дім) | than: older than me (старший за мене) | over, more than: over forty (за 40)	+acc
+за	ADP	behind, beyond: behind the house (за домом) | according to, by: by the rules (за правилами) | at a table or a wheel: at the table (за столом) | after, to get: went for bread (пішов за хлібом)	+ins
+за	ADP	in, during, a time or someone's rule: in Soviet times (за радянських часів) | under, with, a condition: under such conditions (за таких умов)	+gen
 за	PART	що за: what kind of, what a: what kind of person? (що за людина?), what a day! (що за день!)
 по	ADP	moving over a surface or through an area: along the street (по вулиці), all over the country (по всій країні) | the means or channel: on the phone (по телефону) | following a plan or rule: under the programme (по програмі) | with numbers, what each one gets: two each (по два) | at a target: a shot at goal (удар по воротах) | up to a height: up to the knees (по коліна)	+loc, +dat, +acc
 під	ADP	under, below: under the table (під столом) | near a city: near Kyiv (під Києвом) | during, toward a time: during (під час), toward morning (під ранок) | made to suit: to suit the needs (під потреби) | accompanied by: to music (під музику)	+ins, +acc
@@ -273,6 +275,9 @@
 залежно від	ADP	depending on: depending on the weather (залежно від погоди)
 відпові́дно до	ADP	according to, in line with: according to the law (відповідно до закону)
 порі́вняно з	ADP	compared with: compared with last year (порівняно з минулим роком)
+за кордо́н	ADV	abroad, to another country: go abroad (поїхати за кордон)
+за кордо́ном	ADV	abroad, in another country: she lives abroad (вона живе за кордоном)
+за да́ними	ADP	according to: according to the police (за даними поліції)
 за раху́нок	ADP	at the expense of, thanks to: thanks to savings (за рахунок економії)
 за слова́ми	ADP	according to someone: according to the doctor (за словами лікаря)
 на ду́мку	ADP	in the opinion of: in the experts' opinion (на думку експертів)

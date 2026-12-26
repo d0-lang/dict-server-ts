@@ -5,6 +5,7 @@ import {
   parseReadings,
 } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
+import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, type UdPos } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
@@ -225,7 +226,7 @@ export const casesAfter = (
  * The noun after the preposition at `at`, with the cases it can be in: the first word
  * after it that has a case, past adjectives, determiners and numbers (`в
  * большом старом доме`: prepositional). After a number that decides the
- * noun's case (`в 5 часов`), the preposition takes the accusative. Undefined
+ * noun's case (`в 5 часов`, `за несколько часов`), the preposition takes the accusative. Undefined
  * where the words say none (`в Бостоне`, a name the dictionary lacks).
  * `wanted` are the cases the preposition takes.
  */
@@ -237,7 +238,8 @@ export const nounAfter = (
   at: number,
   wanted: ReadonlySet<string>,
 ): NounAfter | undefined => {
-  const { genitive, accusative } = language.formGrammar!.cases;
+  const { cases: names, quantifiers } = language.formGrammar!;
+  const { genitive, accusative } = names;
   let counted = false;
   /** Those of a determiner or an adjective no noun follows (`za to, że`). */
   let alone: NounAfter | undefined;
@@ -246,6 +248,10 @@ export const nounAfter = (
     const { key } = tokens[i]!;
     if (DIGITS.test(key)) {
       counted ||= decidesCase(key);
+      continue;
+    }
+    if (quantifiers.some((word) => lookupKey(word) === key)) {
+      counted = true;
       continue;
     }
     const rows = formRows(db, key);
@@ -290,7 +296,13 @@ export const nounAfter = (
     // has no case of its own, only the pronoun it is too (`с их оружием`).
     const kinds = rows[0]!.pos === "ADJ" ? ["NOUN", "PROPN"] : ["DET"];
     const own = casesOf(rows.filter((row) => kinds.includes(row.pos)));
-    if (own.size > 0) alone ??= { at: i, cases: own };
+    if (own.size > 0) {
+      // Counted, as a noun below (`za dziesięć złotych`: `złoty`, "golden" first).
+      alone ??=
+        counted && accusative !== undefined && own.has(genitive ?? "")
+          ? { at: i, cases: new Set([accusative]) }
+          : { at: i, cases: own };
+    }
     counted ||= rows[0]!.pos === "NUM";
   }
   return alone;

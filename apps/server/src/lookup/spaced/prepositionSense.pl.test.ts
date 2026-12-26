@@ -228,23 +228,19 @@ describe("the sense a preposition after the word says is meant", () => {
 });
 
 describe("cards of `za`, by what is after it", () => {
-  const za = (context: string) => {
-    const [first] = lookupWord(
-      polish,
-      languageOf("pl_en"),
-      "za",
-      context,
-    ).entries;
+  const za = (context: string, at = 1) => {
+    const entry = lookupWord(polish, languageOf("pl_en"), "za", context)
+      .entries[at];
     return [
-      first?.lemma,
-      first?.senses[0]?.glosses[0]?.split(":")[0],
-      first?.labels,
+      entry?.lemma,
+      entry?.senses[0]?.glosses[0]?.split(":")[0],
+      entry?.labels,
     ];
   };
 
   it("tells whom one marries, whom one follows and where one goes", () => {
     const labels = ["construction"];
-    assert.deepStrictEqual(za("Wyszła za kolegę."), [
+    assert.deepStrictEqual(za("Wyszła za kolegę.", 0), [
       "wyjść za",
       "to marry, of a woman",
       labels,

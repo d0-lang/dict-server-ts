@@ -366,6 +366,8 @@ onlyAfterPreposition = ["locative"]
 # vocative too (`psy`, `okno`): only a vocative of its own is labelled
 # (`kobieto!`, `panie!`).
 onlyUnlikeNominative = ["vocative"]
+# The noun after one is a genitive the preposition didn't ask for (`za kilka minut`).
+quantifiers = ["kilka", "parę", "wiele", "dużo", "mało", "ile", "tyle"]
 
 # Verb tables tag the third person only: the endings say the others.
 [formGrammar.endingTags]

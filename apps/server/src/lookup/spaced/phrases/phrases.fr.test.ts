@@ -22,6 +22,16 @@ describe("verb phrases whose rest is a verb", () => {
   });
 });
 
+describe("a verb phrase that only means itself in its order", () => {
+  it("isn't found with the verb last", () => {
+    const first = (word: string, context: string) =>
+      lemmas(french, "fr_en", word, context)[0];
+    assert.strictEqual(first("lieu", "Ce lieu a une âme."), "lieu");
+    assert.strictEqual(first("a", "Ce lieu a une âme."), "avoir");
+    assert.strictEqual(first("a", "La fête a lieu demain."), "avoir lieu");
+  });
+});
+
 describe("phrases ending in a contracted word", () => {
   it("match the preposition merged with the article", () => {
     assert.deepStrictEqual(

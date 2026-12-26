@@ -124,6 +124,8 @@ cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "ac
 numbers = { singular = "sg", plural = "pl" }
 # Without a preposition before it, `Анне` (dat sg, prep sg) is a dative.
 onlyAfterPreposition = ["prepositional", "locative"]
+# The noun after one is a genitive the preposition didn't ask for (`за несколько минут`).
+quantifiers = ["несколько", "много", "мало", "сколько", "столько"]
 
 # A verb's form says who does it and when, and Russian often leaves the
 # pronoun out (`возьму`, "I will take"): a reader who doesn't know the endings

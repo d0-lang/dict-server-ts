@@ -1,4 +1,5 @@
 import {
+  type AnyOf,
   MAX_GAP,
   parsePattern,
   type PatternPart,
@@ -31,6 +32,10 @@ import { whoOf } from "./who.ts";
 type Prepared = {
   readonly key: string;
   readonly parts: ReadonlyArray<PatternPart>;
+  /** Its title is one word: the card is that word's, not a phrase's. */
+  readonly isOneWord: boolean;
+  /** The word's own meaning comes before the card's. */
+  readonly coreFirst: boolean;
   /** The words of each part that is nothing else: a sentence without one of them has no match. */
   readonly needs: ReadonlyArray<ReadonlySet<string>>;
 };
@@ -87,6 +92,8 @@ const patternsOf = (code: string): Patterns => {
         return {
           key: lookupKey(patternKey(card)),
           parts,
+          isOneWord: !/[ …]/u.test(card.headword),
+          coreFirst: card.coreFirst === true,
           needs: parts
             .filter((part) => part.tags.length === 0 && part.lemmas.size === 0)
             .map((part) => part.words),
@@ -145,6 +152,9 @@ const isInCase = (
   );
 };
 
+const isTagged = (tag: string, one: string): boolean =>
+  tag === one || tag.startsWith(`${one}:`);
+
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
 /**
@@ -179,32 +189,34 @@ const matchFrom = (
   from: number,
   verbs: (i: number) => ReadonlyArray<string>,
 ): ReadonlyArray<number> | undefined => {
-  const isFormOf = (lemmas: ReadonlySet<string>, i: number): boolean =>
-    lemmas.size > 0 && verbs(i).some((lemma) => lemmas.has(lemma));
-  const fits = (part: PatternPart, i: number): boolean => {
+  const isAnyOf = ({ words, lemmas, tags }: AnyOf, i: number): boolean => {
     const { key, tag } = pieces[i]!;
-    if (isFormOf(part.not, i)) return false;
     return (
-      part.words.has(key) ||
-      part.tags.some(
+      words.has(key) ||
+      tags.some(
         (one) =>
-          tag === one ||
-          tag.startsWith(`${one}:`) ||
+          isTagged(tag, one) ||
           IN_CASE.some((tag) => tag === one && isInCase(s, key, tag)),
       ) ||
-      isFormOf(part.lemmas, i)
+      (lemmas.size > 0 && verbs(i).some((lemma) => lemmas.has(lemma)))
     );
   };
-  if (!fits(parts[0]!, from)) return undefined;
+  const fits = (part: PatternPart, i: number): boolean =>
+    isAnyOf(part, i) && !isAnyOf(part.not, i);
+  if (!fits(parts[0]!, from) || isHyphenated(s, pieces[from]!)) {
+    return undefined;
+  }
   const at = [from];
   for (const part of parts.slice(1)) {
     let i = at.at(-1)! + 1;
     const last = part.gap === undefined ? i : i + MAX_GAP;
     const beforeVerb = part.tags.some(isVerb);
     while (pieces[i] !== undefined && !fits(part, i)) {
-      const { key, tag } = pieces[i]!;
-      if (isBreak(pieces[i]!) || part.gap?.not.has(key)) return undefined;
-      if (i >= last && !(beforeVerb && /^(?:PRON|ADV)$/u.test(tag))) {
+      const piece = pieces[i]!;
+      if (isBreak(piece) || (part.gap && isAnyOf(part.gap.not, i))) {
+        return undefined;
+      }
+      if (i >= last && !(beforeVerb && /^(?:PRON|ADV)$/u.test(piece.tag))) {
         return undefined;
       }
       i++;
@@ -218,6 +230,9 @@ const matchFrom = (
     }
     at.push(i);
   }
+  const next = at.at(-1)! + 1;
+  const { notBefore } = parts.at(-1)!;
+  if (pieces[next] && notBefore && isAnyOf(notBefore, next)) return undefined;
   return at;
 };
 
@@ -247,6 +262,8 @@ const isBetter = (a: Found, b: Found): boolean =>
 type OfWord = {
   readonly pieces: ReadonlyArray<TaggedPiece>;
   readonly best?: Found | undefined;
+  /** The best of those that are one of the word's uses, after its core meaning. */
+  readonly second?: Found | undefined;
   /** The best of those the clicked word was not clicked for. */
   readonly beside?: Found | undefined;
 };
@@ -285,13 +302,14 @@ export const constructionAround = (
  * (`está durmiendo`) and one with a word of it written onto it (`n'oublie
  * pas`, `de l'eau`) were clicked for themselves: the card comes after their entries, and
  * says what they do there. Their own card still comes first (`n'ai` of `je
- * n'ai jamais vu`).
+ * n'ai jamais vu`). A preposition's own card, and one with `coreFirst`, comes right after the
+ * word's core meaning.
  */
 export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
-  const { pieces, best, beside } = constructionsOf(s);
+  const { pieces, best, second, beside } = constructionsOf(s);
   const hitsOf = (
     found: Found | undefined,
-    after: boolean,
+    place: Pick<ContextHit, "after" | "second">,
   ): ReadonlyArray<ContextHit> =>
     found === undefined
       ? []
@@ -304,9 +322,13 @@ export const patternHits = (s: Sentence): ReadonlyArray<ContextHit> => {
           ]),
           construction: tokensOf(s, pieces, found.words),
           ...(found.grammar === "" ? {} : { grammar: found.grammar }),
-          ...(after ? { after } : {}),
+          ...place,
         }));
-  return [...hitsOf(best, false), ...hitsOf(beside, true)];
+  return [
+    ...hitsOf(best, {}),
+    ...hitsOf(second, { second: true }),
+    ...hitsOf(beside, { after: true }),
+  ];
 };
 
 const constructionsOf = (s: Sentence): OfWord => {
@@ -329,8 +351,9 @@ const constructionsOf = (s: Sentence): OfWord => {
   const keys = new Set(pieces.map((piece) => piece.key));
   const verbs = verbsOf(s, pieces);
   let best: Found | undefined;
+  let second: Found | undefined;
   let beside: Found | undefined;
-  for (const { key, parts } of possible(patterns, keys)) {
+  for (const { key, parts, isOneWord, coreFirst } of possible(patterns, keys)) {
     if (key === own) continue;
     for (let from = 0; from < pieces.length; from++) {
       const at = matchFrom(s, pieces, parts, from, verbs);
@@ -361,12 +384,18 @@ const constructionsOf = (s: Sentence): OfWord => {
       const clickedForItself =
         !words.includes(host) &&
         (hostIsContent || !words.some((i) => clicked.has(i)));
-      if (clickedForItself) {
+      // A preposition's card names one of its uses, and its core meaning is
+      // right too (`za rok` "for", then "in, from now").
+      const isUse =
+        coreFirst || (isOneWord && pieces[words[0]!]!.tag.startsWith("ADP"));
+      if (!clickedForItself && isUse) {
+        if (second === undefined || isBetter(found, second)) second = found;
+      } else if (clickedForItself) {
         if (beside === undefined || isBetter(found, beside)) beside = found;
       } else if (best === undefined || isBetter(found, best)) {
         best = found;
       }
     }
   }
-  return { pieces, best, beside };
+  return { pieces, best, second, beside };
 };

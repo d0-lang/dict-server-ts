@@ -81,6 +81,11 @@ describe("a preposition with a line per case", () => {
     assert.strictEqual(gloss("na", "Dom na stole."), "on");
   });
 
+  it("takes what is counted for the accusative, after a number or a word like one", () => {
+    assert.strictEqual(gloss("za", "Kupił to za dziesięć złotych."), "for");
+    assert.strictEqual(gloss("za", "Kupił to za kilka złotych."), "for");
+  });
+
   it("takes a determiner alone for its own case", () => {
     assert.strictEqual(gloss("za", "Dobrze za to, że ma dom."), "for");
   });
