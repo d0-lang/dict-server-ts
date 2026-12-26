@@ -102,14 +102,28 @@ const isOfAnother = (s: Sentence, i: number): boolean =>
     s.clicked[0]!,
   ) === false;
 
+/** A reflexive verb without its particle in the clause (`wziąć się` "to come from", in `wziął łyk z puszki`). */
+const lacksParticle = (s: Sentence, { lemma }: LookupEntry): boolean => {
+  const { clause } = s.tokens[s.clicked[0]!]!;
+  return s.language.context.reflexiveParticles.some(
+    (particle) =>
+      lemma.endsWith(` ${particle}`) &&
+      !s.tokens.some(
+        (token) => token.clause === clause && token.key === lookupKey(particle),
+      ),
+  );
+};
+
 export const sensesByPreposition = (
   s: Sentence,
   result: LookupResult,
 ): LookupResult => {
   if (s.clicked.length !== 1) return result;
+  const sensesOf = (entry: LookupEntry) =>
+    lacksParticle(s, entry) ? [] : entry.senses;
   const taken = [
     ...new Set(
-      result.entries.flatMap((entry) => entry.senses.flatMap(takenBy)),
+      result.entries.flatMap((entry) => sensesOf(entry).flatMap(takenBy)),
     ),
   ].map(takenOf);
   if (taken.length === 0) return result;
@@ -152,6 +166,7 @@ export const sensesByPreposition = (
   );
   if (found === undefined) return result;
   const ordered = (entry: LookupEntry): LookupEntry => {
+    if (lacksParticle(s, entry)) return entry;
     // One that names the noun before one that takes any (`zrywać z kimś`,
     // "break up with", `zrywać z nałogiem`, "quit").
     const scores = entry.senses.map((sense) =>

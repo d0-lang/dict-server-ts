@@ -200,6 +200,11 @@ describe("the sense a preposition after the word says is meant", () => {
       "to be returned",
       "to request",
     ]);
+    // Returned something to the boss: no `się`, so not what `zwrócić się do` means.
+    assert.deepStrictEqual(zwrócił("Zwrócił pomysł do szefa."), [
+      "to be returned",
+      "to pay off",
+    ]);
   });
 });
 
