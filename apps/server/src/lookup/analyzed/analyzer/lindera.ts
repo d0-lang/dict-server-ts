@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import type { AnalyzerSettings, Piece } from "./morpheme.ts";
+import { type AnalyzerSettings, hasPos, type Piece } from "./morpheme.ts";
 
 /**
  * Lindera, compiled to WebAssembly with its dictionary inside (`unidic`,
@@ -93,6 +93,20 @@ const linderaBases = (
     .filter((base) => base !== "" && base !== "*")
     .map((base) => ({ base, pos }));
 
+/** Whether the base form is the lemma with its ending changed as the rule says (`読む`, `読める`). */
+const isDerived = (
+  rule: AnalyzerSettings["derivedLabels"][number],
+  details: ReadonlyArray<string>,
+): boolean => {
+  const lemma = details[rule.lemma] ?? "";
+  const base = details[rule.base] ?? "";
+  // The lemma may be spelled otherwise (`見付ける`), so only the endings count.
+  return rule.endings.some((ending) => {
+    const [from, to] = ending.split("|") as [string, string];
+    return lemma.endsWith(from) && base.endsWith(to);
+  });
+};
+
 /** Lindera's tokens of `text` as pieces, placed from `from`, read as `settings` says. */
 export const linderaPieces = (
   settings: AnalyzerSettings,
@@ -111,9 +125,17 @@ export const linderaPieces = (
       settings.readingField === undefined
         ? undefined
         : details[settings.readingField];
-    const labels = settings.formLabels.flatMap((rule) =>
-      rule.values.includes(details[rule.field] ?? "") ? [rule.label] : [],
-    );
+    const labels = [
+      ...settings.derivedLabels.flatMap((rule) =>
+        isDerived(rule, details) ? [rule.label] : [],
+      ),
+      ...settings.formLabels.flatMap((rule) =>
+        rule.values.includes(details[rule.field] ?? "") &&
+        (rule.pos === undefined || hasPos(pos, rule.pos))
+          ? [rule.label]
+          : [],
+      ),
+    ];
     const piece: Piece = {
       ...(reading !== undefined && reading !== "" && reading !== "*"
         ? { reading }

@@ -131,11 +131,13 @@ suffixes = ["接尾辞"]
 formEndings = [{ pos = ["助詞-接続助詞"], surface = ["て", "で"], label = "て form" }, { pos = ["助動詞"], surface = ["に"], label = "adverb" }]
 # うちに "while" follows what tells which time: a verb, an adjective, an
 # ending or の (若いうちに, 知らないうちに, 今日のうちに). At the start of a
-# clause or after another particle, うち is "home" (うちに帰る). And でもある
+# clause or after another particle, うち is "home" (うちに帰る). ものだ
+# "as a rule" follows a verb (泣くものだ): 私のものだ is "mine". And でもある
 # "is also" follows a noun: at the start of a clause でも is "but" (でもある日).
-grammarAfter = [{ lines = ["うちに"], pos = ["動詞", "形容詞", "助動詞"] }, { lines = ["うちに"], pos = ["助詞-格助詞"], surface = ["の"] }, { lines = ["でもある"], pos = ["名詞", "形状詞", "代名詞", "接尾辞"] }]
+grammarAfter = [{ lines = ["うちに"], pos = ["動詞", "形容詞", "助動詞"] }, { lines = ["うちに"], pos = ["助詞-格助詞"], surface = ["の"] }, { lines = ["ものだ"], pos = ["動詞"] }, { lines = ["ものだ"], pos = ["助動詞"], surface = ["ない", "ぬ"] }, { lines = ["でもある"], pos = ["名詞", "形状詞", "代名詞", "接尾辞"] }]
 # After a て form, いけない is 行く: ついていけない "can't keep up".
-grammarNotAfter = [{ lines = ["いけない"], pos = ["助詞-接続助詞"], surface = ["て", "で"] }]
+# とく "do it ahead" follows a verb: 誰といたの is と "with" and いた.
+grammarNotAfter = [{ lines = ["いけない"], pos = ["助詞-接続助詞"], surface = ["て", "で"] }, { lines = ["とく", "ておく"], pos = ["代名詞", "名詞", "接尾辞"] }]
 # A noun the dictionary also has as a な-adjective (危険 "danger",
 # "dangerous") is a noun before a particle that marks one (危険も, 安全を)
 # or before する (満足した "satisfied"): its noun entries come first there.
@@ -156,7 +158,11 @@ phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spell
 # A ば form run into the verb in casual speech, which UniDic reads as one
 # morpheme with the conjugation form 仮定形-融合: 行きゃ (行けば), できゃ
 # (ていけば), どきゃ (ておけば). Its entries are labelled, as the て form's.
-formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
+# A verb's will and command (作ろう, 行け) are one morpheme too.
+formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }, { field = 5, values = ["意志推量形"], pos = ["動詞"], label = "I'll, let's" }, { field = 5, values = ["命令形"], pos = ["動詞"], label = "do it!" }]
+# "Can" is another verb made from it, which UniDic files under it: 使えません
+# is 使える of 使う.
+derivedLabels = [{ lemma = 7, base = 10, endings = ["う|える", "く|ける", "ぐ|げる", "す|せる", "つ|てる", "ぬ|ねる", "ぶ|べる", "む|める", "る|れる"], label = "can" }]
 
 # The sense a line of grammar.tsv opens on, by what stands next to it.
 # な after a plain verb forbids (行くな); after an adjective, たい, だ or た it

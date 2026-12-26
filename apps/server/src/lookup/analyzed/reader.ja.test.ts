@@ -203,6 +203,26 @@ describe("words found by the analyzer, in a script without spaces", () => {
     assert.deepStrictEqual(labelled("食べ", "食べなきゃ"), []);
   });
 
+  it("labels a verb's can, will and command (使えません, 見つけよう, 行け)", () => {
+    const db = dictionary([
+      ["使う", "VERB", [], ["to use"]],
+      ["見つける", "VERB", [], ["to find"]],
+      ["行く", "VERB", [], ["to go"]],
+      ["だ", "AUX", ["だろう"], ["is"], "grammar"],
+      ["食べる", "VERB", ["食べ"], ["to eat"]],
+    ]);
+    const labels = (word: string, context: string) =>
+      lookupWord(db, languageOf("ja_en"), word, context, 1).entries[0]!
+        .labels ?? [];
+    // UniDic: 使え is 使える, filed under 使う.
+    assert.include(labels("使え", "お湯が使えません。"), "can");
+    assert.notInclude(labels("使", "お湯を使います。"), "can");
+    assert.include(labels("見つけよう", "駅を見つけよう。"), "I'll, let's");
+    assert.include(labels("行け", "早く行け。"), "do it!");
+    // An ending's own form says nothing of the verb (だろう).
+    assert.notInclude(labels("だろう", "犬だろう。"), "I'll, let's");
+  });
+
   it("joins に to a な-adjective as its adverb, and leaves いい after it a word of its own", () => {
     const db = dictionary([
       ["普通", "ADJ", ["普通に"], ["ordinary"]],

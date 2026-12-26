@@ -48,6 +48,9 @@ describe("label explanations", () => {
         ...(language.context.analyzer?.formLabels ?? []).map(
           (rule) => rule.label,
         ),
+        ...(language.context.analyzer?.derivedLabels ?? []).map(
+          (rule) => rule.label,
+        ),
         // And to a plain verb whose reflexive's form opens with `se`.
         ...(language.context.impersonal === undefined
           ? []

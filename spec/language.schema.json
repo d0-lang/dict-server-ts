@@ -2281,6 +2281,45 @@
               },
               "description": "An ending that starts a construction over words a space apart (`spacedWords`), as the analyzer writes it, and the other spellings the dictionary may write that construction with: Korean `-ㄹ` after a vowel is `-을` after a consonant, and a dictionary often lists only one of them (`될 것이다` finds `-을 것이다`)."
             },
+            "derivedLabels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lemma": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "description": "The detail field of the verb it is made from (UniDic: 7, `読む`)."
+                  },
+                  "base": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991,
+                    "description": "The detail field of its own base form (UniDic: 10, `読める`)."
+                  },
+                  "endings": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "How the one's ending becomes the other's (`む|める`)."
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "The label, explained in the language's `labels.toml`."
+                  }
+                },
+                "required": [
+                  "lemma",
+                  "base",
+                  "endings",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "description": "Verbs the analyzer files under the verb they are made from, whose ending adds a meaning: the entries get `label` (`読めない`: `読む` [can])."
+            },
             "formLabels": {
               "type": "array",
               "items": {
@@ -2298,6 +2337,13 @@
                       "type": "string"
                     },
                     "description": "Its values that give the label (`仮定形-融合`, the fused conditional)."
+                  },
+                  "pos": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Only morphemes of these parts of speech (`作ろう`, not `だろう`)."
                   },
                   "label": {
                     "type": "string",

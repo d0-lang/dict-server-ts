@@ -24,6 +24,7 @@
 です	AUX	closes a statement politely, where plain speech uses だ: I'm a student (学生です) → だ | after an い-adjective, only makes it polite: it's expensive (高いです)
 でしょう/でしょ	AUX	(polite form of だろう) a guess: probably: it'll probably rain (雨でしょう) → だろう | checks that the listener agrees: you get it, right? (分かるでしょ)
 だろう/だろ	AUX	a guess: probably, I suppose: it'll probably rain (雨だろう) | checks that the listener agrees, bluntly: you know that, right? (知ってるだろ)
+ましょう	AUX	(polite) let's: let's eat (食べましょう) | ましょうか: shall I?, shall we?: shall I help? (手伝いましょうか)
 たら	AUX	once this happens, what follows: if you go, when you go (行ったら) | did it, and then found, often to your surprise: I woke up and it was raining (起きたら雨だった)
 たり	PART	names a few actions as examples, among others: eating, drinking and so on (食べたり飲んだり)
 て	PART	joins a verb to what comes next; the actions happen one after another: eat and sleep (食べて寝る) | how or why something happens: came on foot (歩いて来た), was late because it rained (雨が降って遅れた)
@@ -64,11 +65,11 @@
 でした	AUX	was, were: the past of です: was a student (学生でした) → です
 だった	AUX	was, were: the past of だ: was a student (学生だった) → だ
 たかった	AUX	wanted to: the past of たい: wanted to eat (食べたかった) → たい
-ている	AUX	the action is going on right now: is eating (食べている) | the state an action left behind: is married (結婚している) | something done regularly, as a habit or job: works at a bank (銀行で働いている)
+ている	AUX	is doing it, or is in the state it left: is eating (食べている), is married (結婚している), knows (知っている) | does it regularly, as a habit or job: works at a bank (銀行で働いている)
 ておく	AUX	do it now, ready for later: buy it in advance (買っておく) | leave it as it is, on purpose: leave it open (開けておく)
 てしまう	AUX	happened against your will, often with regret: I forgot (忘れてしまった) | done completely, nothing left: ate it all up (食べてしまった)
 てみる	AUX	do it to see what it's like or what happens: try eating (食べてみる)
-てくる/て来る	AUX	come doing it, or do it and come back: go and buy it (買ってくる), come home (帰ってくる) | a change that has come about up to now: it has got cold (寒くなってきた)
+てくる/て来る	AUX	comes this way, to where I am: come closer (近づいてくる), come home (帰ってくる), called me (電話してきた) | do it and come back: go and buy it (買ってくる) | has begun and goes on: it has got cold (寒くなってきた)
 ていく	AUX	a change or action that goes on from now: will keep increasing (増えていく) | one after another, going forward: let's look at them in turn (順番に見ていきましょう) | do it and go away, or take it with you: take along (持っていく)
 とく/といて/といた	AUX	(casual form of ておく) do it ahead, or leave it as is: buy it in advance (買っとく) → ておく
 てくれる	AUX	someone does it for me or for us, as a favour: he taught me (教えてくれた)
@@ -175,8 +176,10 @@
 なのだ/なんだ	AUX	のだ after a noun or a な-adjective: it's my brother, you see (兄なんだ) | そうなんだ: I see, is that so
 なの	PART	explains or asks, softly: it's a present (プレゼントなの), really? (本当なの?)
 んじゃない	AUX	I think, isn't it?: puts an opinion as a question: that's fine, isn't it? (いいんじゃない) | it's not that: I'm not angry, I'm sad (怒ってるんじゃない、悲しいんだ)
+んじゃなかった/のではなかった	AUX	shouldn't have: a regret: I shouldn't have come (来るんじゃなかった)
 なさい	AUX	do it!: a firm order from a parent or a teacher: sit down (座りなさい)
 てください/て下さい	AUX	please do: please wait (待ってください)
+させてください/させて下さい	AUX	please let me: let me think (考えさせてください)
 てほしい/て欲しい	AUX	want someone to do it: I want you to come (来てほしい)
 ていただく/て頂く	AUX	have someone do it for you, a humble てもらう: the teacher taught me (先生に教えていただいた) → てもらう
 てくださる/て下さる	AUX	does it for me, a respectful てくれる: the teacher taught me (先生が教えてくださった) → てくれる
@@ -184,6 +187,7 @@
 たばかり	AUX	have just done it: I've just eaten (食べたばかり)
 ところだ/ところです	AUX	is about to, is just now doing, or has just done, by the verb before it: about to eat (食べるところだ), in the middle of eating (食べているところだ)
 ないといけない/ないといけません/ないといけなかった/ないといけませんでした	AUX	must, have to: I have to go (行かないといけない)
+ねばならない/ねばなりません/ねばならなかった/ねばなりませんでした/ねばならぬ	AUX	(formal form of なければならない) must, have to: we must win (勝たねばならない) → なければならない
 せいで	CCONJ	because of, blaming it: late because of the rain (雨のせいで遅れた)
 おかげで	CCONJ	thanks to: thanks to a friend, I made it (友達のおかげで助かった)
 おかげ	NOUN	thanks to: thanks to you (あなたのおかげ)
@@ -196,6 +200,7 @@
 にとっても	ADP	for someone too: important to me too (私にとっても大切)
 については/についても	ADP	about, as for: I know nothing about him (彼については何も知らない)
 について	ADP	about: talk about Japan (日本について話す)
+後について/あとについて	ADP	after, following: walk behind him (彼の後について歩く), repeat after me (後について言う)
 として	ADP	as: works as a teacher (教師として働く)
 としては	ADP	as, from the position of: as a doctor, I ... (医者としては)
 にしたって	PART	even for, even if: even if I wait (待つにしたって)
@@ -311,6 +316,8 @@
 ちゃだめ/じゃだめ/ちゃダメ/じゃダメ/てはだめ/ではだめ/てはダメ/ではダメ	AUX	(casual form of てはいけない) must not, don't: you mustn't look (見ちゃだめ) → てはいけない
 わけにはいかない	AUX	can't, because it wouldn't be right, though nothing stops you: I can't very well take the day off (休むわけにはいかない)
 わけだ/わけです	AUX	a conclusion that makes sense of things: so that's why, no wonder: so that's why he was late (だから遅れたわけだ) | explains how things stand: this is how it is (こういうわけです)
+ものだ/ものです	AUX	that's how it is, as a rule: children cry (子供は泣くものだ) | is something that: it's something that helps (助けになるものだ)
+ようなものだ/ようなものです	AUX	is like, is much the same as: it's like a dream (夢のようなものだ)
 わけではない/わけじゃない	AUX	it's not that, not necessarily: it's not that I dislike it (嫌いなわけではない)
 わけがない/わけない	AUX	there's no way, it can't be: no way (そんなわけがない)
 わけで	CCONJ	so, for that reason: so, that's why (そういうわけで)
@@ -356,3 +363,7 @@
 一気に/いっきに	ADV	in one go, without a break: drink it in one go (一気に飲む) | all at once, suddenly: it got cold all at once (一気に寒くなった)
 おかえり	NOUN	welcome home: said to someone who comes back | going home: on your way home (お帰りの際)
 お帰り	NOUN	welcome home: said to someone who comes back | going home: on your way home (お帰りの際)
+ば	PART	if, when: if you go (行けば), if it's cheap (安ければ) | ば and ほど, the more, the more: the more I look (見れば見るほど)
+もう	ADV	already, by now: has already left (もう出た) | with a negative, no longer, not any more: I don't go any more (もう行かない) | soon: it's nearly noon (もうお昼だ) | another, more: one more time (もう一度)
+ある	VERB+	there is, is somewhere: of things, for people いる: there's a temple (お寺がある) → いる | have: have time (時間がある) | happen: there was an accident (事故があった)
+いる	VERB+	there is, is somewhere: of people and animals, for things ある: there's a cat (猫がいる) → ある | have, of people: have a brother (弟がいる) | stay: stay at home (家にいる)

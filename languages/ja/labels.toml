@@ -34,3 +34,15 @@ text = "The verb is used both with an object (を) and without one (が): 本を
 
 ["na-adj"]
 text = "A な-adjective takes な before a noun (静かな部屋, a quiet room) and だ or です at the end (静かだ). It has no く or かった forms: 静かじゃない, 静かだった. Some end in い and look like い-adjectives: 綺麗, 嫌い."
+
+["can"]
+name = "can"
+text = "The verb in the form that says someone can do it: 読める, can read; 使えません, can't be used; 行けた, was able to go."
+
+["I'll, let's"]
+name = "I'll, let's"
+text = "The verb in the form that says what one means to do, or invites: 食べよう, let's eat, I'll eat. With とする after it, try to, be about to: 開けようとする, try to open it."
+
+["do it!"]
+name = "do it!"
+text = "The verb as a command, blunt or shouted: 行け, go!; 食べろ, eat!"

@@ -420,6 +420,32 @@ export const Analyzer = doc(
       ),
       {},
     ),
+    derivedLabels: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            lemma: doc(
+              Schema.Int,
+              "The detail field of the verb it is made from (UniDic: 7, `読む`).",
+            ),
+            base: doc(
+              Schema.Int,
+              "The detail field of its own base form (UniDic: 10, `読める`).",
+            ),
+            endings: doc(
+              strings,
+              "How the one's ending becomes the other's (`む|める`).",
+            ),
+            label: doc(
+              Schema.String,
+              "The label, explained in the language's `labels.toml`.",
+            ),
+          }),
+        ),
+        "Verbs the analyzer files under the verb they are made from, whose ending adds a meaning: the entries get `label` (`読めない`: `読む` [can]).",
+      ),
+      [],
+    ),
     formLabels: orDefault(
       doc(
         Schema.Array(
@@ -431,6 +457,12 @@ export const Analyzer = doc(
             values: doc(
               strings,
               "Its values that give the label (`仮定形-融合`, the fused conditional).",
+            ),
+            pos: Schema.optionalKey(
+              doc(
+                strings,
+                "Only morphemes of these parts of speech (`作ろう`, not `だろう`).",
+              ),
             ),
             label: doc(
               Schema.String,
