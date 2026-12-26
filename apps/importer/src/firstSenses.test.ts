@@ -84,12 +84,63 @@ describe("firstSenses.tsv", () => {
     ]);
   });
 
+  it("finds what a made word means after how it is made", () => {
+    const sqlite = file([
+      [
+        "кращий",
+        "ADJ",
+        [
+          "comparative degree of красивий: beautiful",
+          "comparative degree of добрий: better",
+        ],
+      ],
+    ]);
+    assert.deepStrictEqual(run(sqlite, "кращий\tADJ\tbetter"), {
+      unmatched: 0,
+      senses: [
+        "кращий ADJ: comparative degree of добрий: better | comparative degree of красивий: beautiful",
+      ],
+    });
+  });
+
   it("counts a line whose sense is gone", () => {
     const sqlite = file([["pie", "NOUN", ["pie"]]]);
     assert.deepStrictEqual(run(sqlite, "pie\tNOUN\tfoot"), {
       unmatched: 1,
       senses: ["pie NOUN: pie"],
     });
+  });
+
+  it("notes the prepositions a sense is meant with, and moves nothing", () => {
+    const sqlite = file([
+      ["wyjść", "VERB", ["to walk out", "to exceed", "to get married"]],
+    ]);
+    assert.deepStrictEqual(
+      run(
+        sqlite,
+        "wyjść\tVERB\tto get married\tza+acc\nwyjść\tVERB\tto exceed\tpoza|nad+acc\nwyjść\tVERB\tto exceed\tprzed",
+      ),
+      {
+        unmatched: 0,
+        senses: ["wyjść VERB: to walk out | to exceed | to get married"],
+      },
+    );
+    assert.deepStrictEqual(
+      sqlite
+        .query<{ takes: string | null }, []>(
+          "SELECT takes FROM senses ORDER BY idx",
+        )
+        .all()
+        .map(({ takes }) => takes),
+      [null, '["poza","nad+acc","przed"]', '["za+acc"]'],
+    );
+  });
+
+  it("takes a line per preposition besides the word's own, each once", () => {
+    const lines = "a\tNOUN\tx\na\tNOUN\ty\tza\na\tNOUN\tz\tna+acc|na+loc";
+    assert.strictEqual(parseFirstSenses(lines, "test").length, 3);
+    assert.throws(() => parseFirstSenses(`${lines}\na\tNOUN\tw\tza`, "test"));
+    assert.throws(() => parseFirstSenses("a\tNOUN\tx\tza + acc", "test"));
   });
 
   it("refuses a word listed twice, and an unknown part of speech", () => {

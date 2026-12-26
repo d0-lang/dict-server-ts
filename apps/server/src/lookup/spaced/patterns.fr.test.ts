@@ -67,7 +67,7 @@ describe("a construction whose words stand apart", () => {
   it("opens from each of its words, also one written onto another", () => {
     for (const word of ["n'a", "plus", "qu'à"]) {
       const found = card(word, "Elle n'a plus qu'à attendre.");
-      assert.strictEqual(found?.lemma, "n'avoir plus qu'à + verb", word);
+      assert.strictEqual(found?.lemma, "n'avoir plus qu'à", word);
       assert.deepStrictEqual(found?.match, ["n'a plus qu'à attendre"], word);
     }
   });
@@ -87,7 +87,7 @@ describe("a construction whose words stand apart", () => {
     for (const word of ["de", "la"]) {
       assert.strictEqual(
         card(word, "Il mange de la soupe.")?.lemma,
-        "de la + noun",
+        "de la",
         word,
       );
       for (const context of [
@@ -115,13 +115,10 @@ describe("a construction whose words stand apart", () => {
   });
 
   it("is il before the weather, where the verb shows itself first", () => {
-    for (const context of [
-      "Il pleut.",
-      "Il va pleuvoir demain.",
-      "Il fait froid.",
-    ]) {
-      assert.strictEqual(card("Il", context)?.lemma, "il + weather", context);
+    for (const context of ["Il pleut.", "Il va pleuvoir demain."]) {
+      assert.strictEqual(card("Il", context)?.lemma, "il", context);
     }
+    assert.strictEqual(card("Il", "Il fait froid.")?.lemma, "il fait");
     assert.isUndefined(card("Il", "Il mange froid."));
     assert.strictEqual(
       lemmas("pleuvoir", "Il va pleuvoir demain.")[0],
@@ -135,21 +132,20 @@ describe("a construction whose words stand apart", () => {
   });
 
   it("takes the verb it asks for, pronouns before it", () => {
-    assert.strictEqual(
-      card("vient", "Il vient de partir.")?.lemma,
-      "venir de + verb",
-    );
+    assert.strictEqual(card("vient", "Il vient de partir.")?.lemma, "venir de");
     assert.strictEqual(
       card("vient", "Il vient de se lever.")?.lemma,
-      "venir de + verb",
+      "venir de",
     );
+    // The phrase, which has the card's title.
+    assert.isUndefined(card("vient", "Il vient de Paris."));
     assert.strictEqual(lemmas("vient", "Il vient de Paris.")[0], "venir de");
   });
 
   it("comes after that verb's own entries on a click on it", () => {
     assert.deepStrictEqual(lemmas("partir", "Il vient de partir."), [
       "partir",
-      "venir de + verb",
+      "venir de",
     ]);
   });
 
@@ -174,22 +170,24 @@ describe("a construction whose words stand apart", () => {
   });
 
   it("replaces a phrase of its own words, and follows one that says more", () => {
-    assert.notInclude(lemmas("vient", "Il vient de partir."), "venir de");
+    assert.deepStrictEqual(
+      entries("vient", "Il vient de partir.")
+        .filter(({ lemma }) => lemma === "venir de")
+        .map(({ pos }) => pos),
+      ["X"],
+    );
     assert.strictEqual(
       lemmas("d'oublier", "Il vient d'oublier.")[0],
       "oublier",
     );
     assert.deepStrictEqual(lemmas("laisse", "Je laisse tomber.").slice(0, 2), [
       "laisser tomber",
-      "laisser + verb",
+      "laisser",
     ]);
   });
 
   it("isn't read into a hyphen-joined word", () => {
-    assert.notInclude(
-      lemmas("est", "Il vient, c'est-à-dire."),
-      "être à + verb",
-    );
+    assert.notInclude(lemmas("est", "Il vient, c'est-à-dire."), "être à");
   });
 });
 
@@ -205,7 +203,7 @@ describe("what a phrase covers", () => {
 
   it("tell what a thing is for from serving it", () => {
     const lemma = (context: string) => card("sert", context)?.lemma;
-    assert.strictEqual(lemma("Ça sert à couper le pain."), "servir à + verb");
+    assert.strictEqual(lemma("Ça sert à couper le pain."), "servir à");
     assert.strictEqual(
       lemma("Ça ne sert à rien d'attendre."),
       "ne servir à rien",

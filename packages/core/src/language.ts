@@ -9,6 +9,7 @@ import { FormGrammar } from "./language/formGrammar.ts";
 import { Headword } from "./language/headword.ts";
 import { Import } from "./language/import.ts";
 import { Pair } from "./language/pairs.ts";
+import { VerbPrefix } from "./language/verbPrefix.ts";
 
 /**
  * A language's settings, from `languages/<code>/language.toml`: what the
@@ -26,6 +27,7 @@ import { Pair } from "./language/pairs.ts";
 export { type Supplement, supplementFile } from "./language/import.ts";
 export type { Affix, Attached } from "./language/attached.ts";
 export { type Pair, PAIR_SOURCES, pairSourceFile } from "./language/pairs.ts";
+export type { VerbPrefix } from "./language/verbPrefix.ts";
 
 export const Language = doc(
   Schema.Struct({
@@ -97,6 +99,7 @@ export const Language = doc(
         "The negation written onto words (Latvian `ne`: `nezinu` \"I don't know\", `nesanāca`; Czech and Slovak work alike). A word without an entry of its own that is this and a word with one is shown by its two parts, with a segment each: the word's entries first, then the prefix's.",
       ),
     ),
+    verbPrefix: Schema.optionalKey(VerbPrefix),
     attached: Schema.optionalKey(Attached),
     declinedEndings: orDefault(
       doc(
@@ -165,11 +168,25 @@ export const Language = doc(
               doc(Schema.Boolean, "Only at the end of the word."),
               false,
             ),
+            atStart: orDefault(
+              doc(
+                Schema.Boolean,
+                "Only at the start of the word, before at least two letters.",
+              ),
+              false,
+            ),
           }),
         ),
-        "Letters people often write in place of others by mistake. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`), unless its capital says it is a name.",
+        "Letters people often write in place of others, by mistake or as the word's other spelling. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`; Ukrainian `утратив` is `втратив`, `прогулялась` is `прогулялася`), unless its capital says it is a name.",
       ),
       [],
+    ),
+    usualWords: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'Forms several words share that are nearly always one of them, each with that word as it is spelled in the dictionary (stress marks may be left out), and its part of speech where another entry is spelled so (Ukrainian `жила` is `жити`, not `жила` "vein"; `жаль` is `жаль VERB`). It comes first, whatever the counts say. A rule of `context.nextWord` still decides after it. Not for a form whose readings are both common: that takes such a rule.',
+      ),
+      {},
     ),
     katakanaWords: orDefault(
       doc(

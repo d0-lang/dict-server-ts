@@ -71,3 +71,32 @@ describe("of two nouns, the one a preposition can take first", () => {
     assert.strictEqual(first("stanach", "Jestem w stanach."), "stan");
   });
 });
+
+describe("a preposition with a line per case", () => {
+  const gloss = (word: string, context: string) =>
+    lookupWord(polish, languageOf("pl_en"), word, context).entries[0]
+      ?.senses[0]!.glosses[0];
+
+  it("opens on the case of the noun after it, the commoner of two spelled alike", () => {
+    assert.strictEqual(gloss("na", "Dom na stole."), "on");
+  });
+
+  it("takes what is counted for the accusative, after a number or a word like one", () => {
+    assert.strictEqual(gloss("za", "Kupił to za dziesięć złotych."), "for");
+    assert.strictEqual(gloss("za", "Kupił to za kilka złotych."), "for");
+  });
+
+  it("takes a determiner alone for its own case", () => {
+    assert.strictEqual(gloss("za", "Dobrze za to, że ma dom."), "for");
+  });
+
+  it("takes an adjective alone for the noun it is too, not a possessive for its pronoun", () => {
+    assert.strictEqual(gloss("z", "Dom ze złota, z złota."), "from");
+    assert.strictEqual(gloss("z", "Dom z jego nieznanym."), "with");
+  });
+
+  it("doesn't read a name as a noun spelled the same", () => {
+    assert.strictEqual(gloss("z", "Jestem z Mary."), "with");
+    assert.strictEqual(gloss("z", "Jestem z mary."), "from");
+  });
+});

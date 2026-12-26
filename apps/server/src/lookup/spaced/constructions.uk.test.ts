@@ -29,4 +29,21 @@ describe("Ukrainian construction cards", () => {
     assert.strictEqual(lemma("є", "Є у тебе хвилинка?"), "у тебе є");
     assert.strictEqual(lemma("є", "Ще в мене тут є книга."), "у мене є");
   });
+  it("reads no ban in не можна не, which is a must", () => {
+    assert.strictEqual(
+      lemma("можна", "Тобі не можна робити це."),
+      "тобі не можна",
+    );
+    assert.isUndefined(lemma("можна", "Тобі не можна не робити це."));
+  });
+
+  it("takes a person as the slot, not a thing (`onlySomeone`)", () => {
+    assert.strictEqual(lemma("є", "У брата є час."), "у брата є");
+    assert.notStrictEqual(lemma("є", "У столу є час."), "у столу є");
+  });
+
+  it("opens у on having or being at someone's before a person only", () => {
+    assert.match(card("у", "Я був у брата.")?.gloss ?? "", /^by someone/);
+    assert.notMatch(card("у", "Я був у столу.")?.gloss ?? "", /^by some/);
+  });
 });

@@ -7,7 +7,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import type { UdPos } from "@dict/core/schema";
 import type { LanguageRules } from "./languages.ts";
 import { withoutInnerStress } from "./stress.ts";
-import { keepForm, type Degree } from "./rules.ts";
+import { keepForm, keepVerbalNoun, type Degree } from "./rules.ts";
 import {
   categoryNames,
   type WiktextractEntry,
@@ -28,6 +28,7 @@ import {
   isOutOfUseInflection,
 } from "./rules.ts";
 import type { FormOfLink, Line } from "./types.ts";
+import { participleForms, verbalNounForms } from "./participles.ts";
 
 /** A line's forms from its table and headword line, and the grammar its entry has. */
 
@@ -112,29 +113,6 @@ const collectForms = (
     ),
     dropped,
   };
-};
-
-/**
- * The declined forms of an adjectival participle the table lists in one form
- * only (`wymagany` -> `wymaganego`, `wymaganej`; `ausgelegt` ->
- * `ausgelegte`), for a language with `participleDeclension`.
- */
-const participleForms = (
-  rules: LanguageRules,
-  key: string,
-  tags: ReadonlyArray<string>,
-): ReadonlyArray<string> => {
-  const declension = rules.participleDeclension;
-  if (
-    declension === undefined ||
-    !declension.tags.every((tag) => tags.includes(tag)) ||
-    !key.endsWith(declension.ending) ||
-    /\s/u.test(key)
-  ) {
-    return [];
-  }
-  const stem = key.slice(0, key.length - declension.ending.length);
-  return declension.endings.map((ending) => stem + ending);
 };
 
 const isDegreeForm = (form: WiktextractForm): boolean =>
@@ -232,6 +210,30 @@ const lineFeatures = (
     ),
     ...featuresOfTags(named, categories, false),
   });
+};
+
+/** Tags of a noun that is no person, whatever else its page is about (`chłopiec` "part of a spinning wheel"). */
+const THING_TAGS = ["inanimate", "animal-not-person"];
+
+/**
+ * Whether the line is a noun or a name for a person (`import.people`), by its
+ * first sense: Polish masculine nouns have a tag for it (`kolega`), women and
+ * names only categories (`siostra`, `Anna`).
+ */
+export const isPerson = (
+  { people }: LanguageRules,
+  raw: WiktextractEntry,
+  pos: UdPos,
+): boolean => {
+  if (people === undefined || (pos !== "NOUN" && pos !== "PROPN")) return false;
+  const tags = new Set([...(raw.tags ?? []), ...(raw.senses?.[0]?.tags ?? [])]);
+  if (people.tag !== undefined && tags.has(people.tag)) return true;
+  return (
+    !THING_TAGS.some((tag) => tags.has(tag)) &&
+    [raw, ...(raw.senses ?? [])]
+      .flatMap(categoryNames)
+      .some((name) => people.categories.includes(name))
+  );
 };
 
 const GENDER_TAGS: Readonly<Record<string, string>> = {
@@ -394,13 +396,26 @@ export const readForms = (
   const features = lineFeatures(rules, raw, line.pos);
   const keepTableForm = (form: WiktextractForm) =>
     keepForm(rules, lemma, form, false, raw.pos);
+  // The noun made from a verb is no form of it, but the verb answers for it
+  // where it has no entry, its declined forms too (`verbalNounDeclension`),
+  // and then the label says what it is.
+  const nouns = new Map(
+    rules.verbalNounDeclension === undefined
+      ? []
+      : rawForms
+          .filter((form) => keepVerbalNoun(rules, lemma, form, raw.pos))
+          .map((form) => [form, lookupKey(form.form)] as const),
+  );
+  const nounForms = [...nouns].flatMap(([{ tags }, key]) =>
+    verbalNounForms(rules, key, tags ?? []),
+  );
   const tagged = taggedReadings(
     rules,
     lemma,
     raw.pos,
     rawForms,
-    new Set(forms),
-    keepTableForm,
+    new Set([...forms, ...nouns.values(), ...nounForms]),
+    (form) => nouns.has(form) || keepTableForm(form),
   );
   const formReadings = [
     ...tableReadings(
@@ -418,6 +433,7 @@ export const readForms = (
   // spells, kept, like declined participles, only where no other entry has them.
   const participles = [
     ...collected.participles,
+    ...nounForms,
     ...(collected.forms.length === 0
       ? declinedForms(rules, lemma, line.pos, parseFeatures(features))
       : []),

@@ -1,4 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parsePattern, readConstructions } from "./constructions.ts";
 
 const sets = { ne: ["ne", "n'"], neg: ["pas", "plus"] };
@@ -26,11 +29,29 @@ describe("a construction's pattern", () => {
     const [ne, pas] = parsePattern("$ne …!$neg pas", sets);
     assert.deepStrictEqual([...ne!.words], ["ne", "n'"]);
     assert.isUndefined(ne!.gap);
-    assert.deepStrictEqual([...pas!.gap!.not], ["pas", "plus"]);
+    assert.deepStrictEqual([...pas!.gap!.not.words], ["pas", "plus"]);
+    const [, za, door] = parsePattern(
+      "(go*) …!VERB|try* za [NOUN!NOUN:Ins] !NOUN|w",
+      sets,
+    );
+    assert.deepStrictEqual(za!.gap!.not.tags, ["VERB"]);
+    assert.deepStrictEqual([...za!.gap!.not.lemmas], ["try"]);
+    assert.deepStrictEqual(door!.not.tags, ["NOUN:Ins"]);
+    assert.deepStrictEqual(door!.notBefore!.tags, ["NOUN"]);
+    assert.deepStrictEqual([...door!.notBefore!.words], ["w"]);
   });
 
   it("is refused with an unknown set, without a word, or open at its end", () => {
-    for (const pattern of ["$nein pas", "(plus)", "ne …"]) {
+    for (const pattern of [
+      "$nein pas",
+      "(plus)",
+      "ne …",
+      "!pas",
+      "ne !",
+      "ne …! pas",
+      "ne …!VERB!pas plus",
+      "ne … !pas",
+    ]) {
       assert.throws(() => parsePattern(pattern, sets));
     }
   });
@@ -39,5 +60,25 @@ describe("a construction's pattern", () => {
     for (const code of ["fr", "es", "it"]) {
       assert.isAbove(readConstructions(code)!.pattern.length, 0, code);
     }
+  });
+
+  it("has an id no other has, whatever its capitals", () => {
+    const dir = mkdtempSync(join(tmpdir(), "constructions-"));
+    const read = (...ids: ReadonlyArray<string>) => {
+      writeFileSync(
+        join(dir, "pl", "constructions.toml"),
+        ids
+          .map(
+            (id) =>
+              `[[pattern]]\nid = "${id}"\nheadword = "za"\npattern = ["za"]\nglosses = ["for"]\n`,
+          )
+          .join("\n"),
+      );
+      return readConstructions("pl", dir);
+    };
+    mkdirSync(join(dir, "pl"));
+    assert.strictEqual(read("za + time", "za + price")!.pattern.length, 2);
+    assert.throws(() => read("za + time", "Za + time"), /listed twice/);
+    rmSync(dir, { recursive: true });
   });
 });

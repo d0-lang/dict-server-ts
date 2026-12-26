@@ -1,6 +1,10 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
-import { isArchaic, type LookupResult } from "../common/entries.ts";
+import {
+  findEntriesByForm,
+  isArchaic,
+  type LookupResult,
+} from "../common/entries.ts";
 import { attachedResult } from "./attached.ts";
 import { attachedPronounsResult } from "./attachedPronouns.ts";
 import { findEntriesWithCompounds } from "./compounds/lookup.ts";
@@ -9,7 +13,21 @@ import { declinedResult } from "./declinedEndings.ts";
 import { elidedResult } from "./elision.ts";
 import { encliticResult } from "./enclitics.ts";
 import { katakanaResult } from "./katakana.ts";
+import { misspelledResult } from "./misspellings.ts";
 import { negatedResult } from "./negationPrefix.ts";
+import { usualFirst } from "./usualWords.ts";
+import { prefixedVerb } from "./verbPrefix.ts";
+
+const withoutPrefix = new WeakMap<Language, Language>();
+
+/** The language with no `verbPrefix`; the same object each time, as others keep what they made of it. */
+const withoutVerbPrefix = (language: Language): Language => {
+  const known = withoutPrefix.get(language);
+  if (known !== undefined) return known;
+  const { verbPrefix: _verbPrefix, ...others } = language;
+  withoutPrefix.set(language, others);
+  return others;
+};
 
 /** What the sentence says of the word's capitals (`compounds/`), for a language that capitalises nouns. */
 export type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
@@ -19,7 +37,8 @@ export type Capitals = Parameters<typeof findEntriesWithCompounds>[3];
  * its parts as a compound (`compounds/`), or as a declined form of a word
  * stored in its dictionary form only (`runātajā`, `declinedEndings.ts`), or
  * as the negation and the word it is written onto (`nesanāca`,
- * `negationPrefix.ts`), or as an elided word and the word it is written onto
+ * `negationPrefix.ts`), or as a verb and the prefix written onto it
+ * (`почитати`, `verbPrefix.ts`), or as an elided word and the word it is written onto
  * (`l'homme`, `elision.ts`), where the language writes them as one, or by
  * its hiragana spelling (`タマ`, `katakana.ts`), or as a word and the
  * enclitic written onto it (`dog's`, `enclitics.ts`), or as a verb and the
@@ -35,11 +54,10 @@ export const ownEntries = (
   capitals?: Capitals,
   nounNext?: () => boolean,
 ): LookupResult => {
-  const own = findEntriesWithCompounds(
-    db,
+  const own = usualFirst(
+    language.usualWords,
     word,
-    compoundRules(language),
-    capitals,
+    findEntriesWithCompounds(db, word, compoundRules(language), capitals),
   );
   const found = declinedResult(db, language.declinedEndings, word, own) ?? own;
   const negated = negatedResult(
@@ -51,6 +69,19 @@ export const ownEntries = (
   );
   const whole =
     (negated !== undefined ? archaicLast(negated) : undefined) ??
+    prefixedVerb(
+      db,
+      language.verbPrefix,
+      word,
+      // Another spelling is no prefix: `утратив` is `втратив`, not `тратив`.
+      (language.verbPrefix !== undefined && found.entries.length === 0
+        ? misspelledResult(language.misspellings, word, (spelling) => ({
+            entries: findEntriesByForm(db, spelling),
+          }))
+        : undefined) ?? found,
+      // One prefix: with more, each way to split `попопо…` would be tried.
+      (rest) => ownEntries(db, withoutVerbPrefix(language), rest, capitals),
+    ) ??
     katakanaResult(language.katakanaWords, word, found, (spelling) =>
       ownEntries(db, language, spelling, capitals),
     ) ??

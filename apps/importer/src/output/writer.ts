@@ -45,6 +45,7 @@ import {
   yieldToOtherEntries,
 } from "./passes/outOfUse.ts";
 import { elideAsFirstWord } from "./passes/elision.ts";
+import { markPeople } from "./passes/people.ts";
 import { addParticipleForms } from "./passes/participles.ts";
 import { addRedirects } from "./passes/redirects.ts";
 import { takeReflexiveOwnForms } from "./passes/reflexiveOwn.ts";
@@ -262,7 +263,7 @@ export const makeWriter = (
     derivedByEntry: store.derivedByEntry,
     degreeFormsByEntry: store.degreeFormsByEntry,
   };
-  const spelled = spelledWordPasses(store, later);
+  const spelled = spelledWordPasses(store, later, addingLines);
 
   /**
    * Everything that needs the whole dump, in order. Call once, after the last
@@ -372,6 +373,7 @@ export const makeWriter = (
     if (rules.wordCompounds === true) {
       writeOldSenses(store, later.outOfUseEntries);
     }
+    markPeople(store);
     // Every other pass is done with the entries' ids.
     sqlite.transaction(() => {
       putInSenseOrder(ctx, orders);

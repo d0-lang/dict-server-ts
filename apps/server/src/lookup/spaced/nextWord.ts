@@ -1,6 +1,7 @@
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
+import { tokenInfos } from "../common/forms.ts";
 import { ownEntries } from "../word/ownEntries.ts";
 import type { Sentence } from "./sentence.ts";
 
@@ -11,6 +12,13 @@ const NOMINAL: ReadonlySet<LookupEntry["pos"]> = new Set([
   "NOUN",
   "PROPN",
   "ADJ",
+]);
+
+/** What may open a noun with its words (`його нова машина`). */
+const NOUN_PHRASE: ReadonlySet<LookupEntry["pos"]> = new Set([
+  ...NOMINAL,
+  "NUM",
+  "DET",
 ]);
 
 /** How many of a word's first entries say what it may be: the ones after are rare. */
@@ -41,6 +49,13 @@ const inQuestion = (s: Sentence, i: number): boolean => {
 const opensQuestion = (s: Sentence, i: number): boolean =>
   (i === 0 || s.tokens[i]!.breakBefore) && inQuestion(s, i);
 
+/** The words of `words` (`про те`) are the ones right before the word at `i`. */
+const endsAt = (s: Sentence, words: string, i: number): boolean => {
+  const keys = words.split(" ").map(lookupKey);
+  const from = i - keys.length;
+  return from >= 0 && keys.every((key, k) => s.tokens[from + k]!.key === key);
+};
+
 /** The word at `i` stands where the rule asks (`stands`). */
 const standsAt = (
   s: Sentence,
@@ -52,13 +67,23 @@ const standsAt = (
   if (stands.opensStatement && opensSentence(s, i) && !inQuestion(s, i)) {
     return true;
   }
-  if (stands.endsClause && (next === undefined || next.breakBefore)) {
-    return true;
-  }
+  const opens = i === 0 || token.breakBefore;
+  const ends = next === undefined || next.breakBefore;
+  if (stands.opensSentence && opensSentence(s, i)) return true;
+  if (stands.opensClause && opens) return true;
+  if (stands.endsClause && ends) return true;
+  if (stands.alone && opens && ends) return true;
   if (
     i > 0 &&
     !token.breakBefore &&
     includes(stands.after, s.tokens[i - 1]!.key)
+  ) {
+    return true;
+  }
+  if (
+    token.breakBefore &&
+    !opensSentence(s, i) &&
+    stands.afterComma.some((words) => endsAt(s, words, i))
   ) {
     return true;
   }
@@ -69,7 +94,26 @@ const standsAt = (
   return false;
 };
 
+/** Another word of the clause of the word at `i` opens on a verb. */
+const otherVerb = (s: Sentence, i: number): boolean => {
+  const info = tokenInfos(s.db);
+  let from = i;
+  while (from > 0 && !s.tokens[from]!.breakBefore) from--;
+  let to = i + 1;
+  while (to < s.tokens.length && !s.tokens[to]!.breakBefore) to++;
+  return s.tokens
+    .slice(from, to)
+    .some(({ key }, k) => from + k !== i && info(key).verbFirst);
+};
+
 const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
+  if (
+    i > 0 &&
+    !s.tokens[i]!.breakBefore &&
+    includes(rule.notAfter, s.tokens[i - 1]!.key)
+  ) {
+    return false;
+  }
   if (rule.stands !== undefined) {
     if (!standsAt(s, rule.stands, i)) return false;
     if (rule.next === undefined && rule.nextWords.length === 0) return true;
@@ -84,6 +128,7 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
   if (rule.opensQuestion && opensQuestion(s, i)) return true;
   if (first !== undefined && includes(rule.nextWords, first.key)) return true;
   if (rule.next === undefined) return false;
+  if (rule.next === "noVerb") return !otherVerb(s, i);
   while (next() !== undefined && includes(rule.skipping, next()!.key)) at++;
   const token = next();
   if (token === undefined) return false;
@@ -92,6 +137,17 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
     !rule.begins.some((letters) => token.key.startsWith(lookupKey(letters)))
   ) {
     return false;
+  }
+  if (rule.next === "noInfinitive") {
+    const info = tokenInfos(s.db, s.language.context.reflexiveParticles);
+    for (
+      let word: typeof token | undefined = token;
+      word;
+      at++, word = next()
+    ) {
+      if (info(word.key).infinitive) return false;
+    }
+    return true;
   }
   const { entries } = ownEntries(
     s.db,
@@ -109,6 +165,8 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
       );
     case "notVerb":
       return !verb;
+    case "nominal":
+      return entries[0] !== undefined && NOUN_PHRASE.has(entries[0].pos);
   }
 };
 

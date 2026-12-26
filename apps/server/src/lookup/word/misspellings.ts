@@ -3,10 +3,13 @@ import { lookupKey } from "@dict/core/lookupKey";
 import type { LookupResult } from "../common/entries.ts";
 
 /**
- * A word written with a common mistake (`misspellings`): Arabic `إنتظر` finds
- * `انتظر`, the letter being right in other words (`إلى`). A reader asks it
- * last, for a word nothing else finds. `find` looks a spelling up. The parts
- * of a split word are given as the text spells them.
+ * A word written with a common mistake, or in its other spelling
+ * (`misspellings`): Arabic `إنتظر` finds `انتظر`, the letter being right in
+ * other words (`إلى`), and Ukrainian `утратив` `втратив`. A reader asks it
+ * last, for a word nothing else finds. `find` looks a spelling up. A letter
+ * typed for another one is it once (`ىحيى` is `يحيى`) or, where that finds
+ * nothing, throughout the word (Latin `i` in `вiдповiсти`).
+ * The parts of a split word are given as the text spells them.
  *
  * Undefined when no rule finds a word.
  */
@@ -17,15 +20,27 @@ export const misspelledResult = (
 ): LookupResult | undefined => {
   if (rules.length === 0) return undefined;
   const key = lookupKey(word);
-  for (const { written, meant, atEnd } of rules) {
-    const at = atEnd ? key.length - written.length : key.indexOf(written);
+  for (const { written, meant, atEnd, atStart } of rules) {
+    const at = atStart
+      ? 0
+      : atEnd
+        ? key.length - written.length
+        : key.indexOf(written);
     if (at < 0 || !key.startsWith(written, at)) continue;
-    const spelling = key.slice(0, at) + meant + key.slice(at + written.length);
-    const found = find(spelling);
-    if (found.entries.length === 0) continue;
-    return found.segments === undefined
-      ? found
-      : { ...found, segments: respelled(found.segments, key, at, spelling) };
+    if (atStart && key.length < written.length + 2) continue;
+    const anywhere = atStart !== true && atEnd !== true;
+    const once = key.slice(0, at) + meant + key.slice(at + written.length);
+    const throughout =
+      anywhere && meant.length === written.length
+        ? key.replaceAll(written, meant)
+        : once;
+    for (const spelling of new Set([once, throughout])) {
+      const found = find(spelling);
+      if (found.entries.length === 0) continue;
+      return found.segments === undefined
+        ? found
+        : { ...found, segments: respelled(found.segments, key, at, spelling) };
+    }
   }
   return undefined;
 };

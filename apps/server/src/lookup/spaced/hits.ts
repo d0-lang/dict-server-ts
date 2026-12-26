@@ -1,6 +1,7 @@
 import { CONSTRUCTION_LABEL, nounGloss } from "@dict/core/constructions";
+import { lookupKey } from "@dict/core/lookupKey";
 import type { LookupEntry } from "../common/entries.ts";
-import type { ContextHit } from "../common/tokenize.ts";
+import { type ContextHit, copyOf } from "../common/tokenize.ts";
 import { abbreviationEntryIds } from "./abbreviations.ts";
 import { type CardHit, constructionHits } from "./constructions.ts";
 import { hyphenEntryIds } from "./hyphenWords.ts";
@@ -39,6 +40,27 @@ const cardEntry = (entry: LookupEntry, hit: CardHit): LookupEntry => {
 };
 
 /**
+ * The phrase is a verb with a reflexive particle that a construction card
+ * around another verb has: in `nie chce mi się gotować`, `się` is `chce mi
+ * się`'s, "I don't feel like", so the verb isn't `gotować się`, "to boil".
+ */
+const takesCardsParticle = (s: Sentence, { tokens }: ContextHit): boolean => {
+  const particles = s.language.context.reflexiveParticles ?? [];
+  const at = tokens.find((i) =>
+    particles.some((word) => lookupKey(word) === s.tokens[i]?.key),
+  );
+  if (at === undefined) return false;
+  const particle = s.tokens[at]!;
+  return constructionHits(
+    s.db,
+    s.context.slice(particle.start, particle.end),
+    s.context,
+    s.language,
+    copyOf(s.context, particle),
+  ).some((card) => tokens.every((i) => i === at || !card.tokens.includes(i)));
+};
+
+/**
  * The features that find entries the sentence adds, in the order their
  * entries are shown. Each finds nothing in a language whose `language.toml`
  * doesn't turn it on.
@@ -67,7 +89,10 @@ const FEATURES: ReadonlyArray<(s: Sentence) => ReadonlyArray<Hit>> = [
       }),
     })),
   // The phrases it is part of (`и так далее`).
-  (s) => phraseEntryIds(s.db, s.word, s.context, s.language, s.at),
+  (s) =>
+    phraseEntryIds(s.db, s.word, s.context, s.language, s.at).filter(
+      (hit) => !takesCardsParticle(s, hit),
+    ),
   // The abbreviation it is a piece of (`т` in `т.д.`).
   (s) => abbreviationEntryIds(s.db, s.word, s.context, s.language, s.at),
   // The hyphen-joined word it is part of (`что` in `что-нибудь`).
@@ -77,13 +102,15 @@ const FEATURES: ReadonlyArray<(s: Sentence) => ReadonlyArray<Hit>> = [
 ];
 
 /**
- * What the sentence adds: `first`, shown before the word's own entries, and
+ * What the sentence adds: `first`, shown before the word's own entries,
+ * `second`, after the first of them (a use of a preposition, `za rok`), and
  * `last`, after them (`after`: a reflexive used impersonally, `si ritiene
  * che`, or a reflexive separable verb whose pronoun doesn't agree, `er lässt
  * mich ... nieder`).
  */
 export type Hits = {
   readonly first: ReadonlyArray<Hit>;
+  readonly second: ReadonlyArray<Hit>;
   readonly last: ReadonlyArray<Hit>;
 };
 
@@ -110,18 +137,24 @@ const aroundConstruction = (
 /** Every feature's hits, in order; an entry an earlier feature shows first is not found again. */
 export const collectHits = (s: Sentence): Hits => {
   const first: Array<Hit> = [];
+  const second: Array<Hit> = [];
   const last: Array<Hit> = [];
   const shown = new Set<number>();
   for (const feature of FEATURES) {
     const found = feature(s).filter((hit) => !shown.has(hit.id));
-    for (const hit of found) (hit.after === true ? last : first).push(hit);
+    for (const hit of found) {
+      (hit.after === true ? last : hit.second === true ? second : first).push(
+        hit,
+      );
+    }
     for (const hit of found) if (hit.after !== true) shown.add(hit.id);
   }
-  const constructions = [...first, ...last].flatMap(
+  const constructions = [...first, ...second, ...last].flatMap(
     (hit) => hit.construction ?? [],
   );
   return {
     first: constructions.reduce<ReadonlyArray<Hit>>(aroundConstruction, first),
+    second,
     last,
   };
 };

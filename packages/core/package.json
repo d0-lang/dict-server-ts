@@ -16,6 +16,7 @@
     "./constructions": "./src/constructions.ts",
     "./partOfSpeech": "./src/partOfSpeech.ts",
     "./formGrammar": "./src/formGrammar.ts",
+    "./takes": "./src/takes.ts",
     "./attached": "./src/attached.ts"
   },
   "dependencies": {

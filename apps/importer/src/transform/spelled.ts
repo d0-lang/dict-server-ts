@@ -11,6 +11,7 @@ import type { MakeEntry } from "./entry.ts";
 import type { LanguageRules } from "./languages.ts";
 import { suffixReflexive } from "./reflexive.ts";
 import { principalPartsOf } from "./forms.ts";
+import { taggedReadings } from "./formGrammar.ts";
 import type { ImportEntry, Line } from "./types.ts";
 
 /**
@@ -66,6 +67,9 @@ const spelledEntry = (
       ...(own !== undefined ? { features: own } : {}),
       plain: plainForms(line.raw.forms ?? []),
       ...(word.declined.length > 0 ? { declined: word.declined } : {}),
+      ...(rule.unlessFormOf !== undefined
+        ? { unlessFormOf: rule.unlessFormOf }
+        : {}),
     },
     ...(rule.showsBase ? { formsOnly: true as const } : {}),
     ...(own !== undefined ? { features: own } : {}),
@@ -98,7 +102,22 @@ export const spelledWords = (
     line.pos === "VERB"
       ? suffixReflexive(rules, lemma, raw.forms ?? [], raw.pos)
       : undefined;
-  const ofVerb = `${rules.reflexiveGloss} ${shownLemma}`;
+  // With the verb's stress mark, which `reflexive.lemma` hasn't (`ла́ятися`).
+  const { ending = "", reflexive: suffixed = "" } =
+    rules.reflexiveSuffix?.infinitive ?? {};
+  const shownReflexive =
+    reflexive !== undefined && suffixed.startsWith(ending)
+      ? shownLemma + suffixed.slice(ending.length)
+      : (reflexive?.lemma ?? "");
+  // Of a verb that takes no object the reflexive is no passive (`горі́ти` "to
+  // burn", `загорітися` "to catch fire"), so its gloss is no `madeMeaning`.
+  const noObject =
+    rules.meaningsFirst === true &&
+    (raw.senses ?? []).every(
+      ({ tags = [] }) =>
+        tags.includes("intransitive") && !tags.includes("transitive"),
+    );
+  const ofVerb = `${noObject ? "reflexive form of" : rules.reflexiveGloss} ${shownLemma}`;
   const bases: ReadonlyArray<readonly [DerivationBase, string]> = [
     [
       {
@@ -115,7 +134,7 @@ export const spelledWords = (
       : [
           [
             { lemma: reflexive.lemma, pos: "VERB", features: {}, rows: [] },
-            reflexive.lemma,
+            shownReflexive,
           ] as const,
         ]),
   ];
@@ -138,8 +157,23 @@ export const spelledWords = (
             ...(reflexiveParts === undefined
               ? {}
               : { principalParts: reflexiveParts }),
-            lemma: reflexive.lemma,
+            lemma: shownReflexive,
             forms: reflexive.forms,
+            // Its own forms', not the verb's: `ла́явся` is past as `ла́яв` is.
+            formReadings: taggedReadings(
+              rules,
+              reflexive.lemma,
+              raw.pos,
+              // The headword's own row says a verb of both aspects is one.
+              [
+                ...(raw.forms ?? []).filter(({ tags = [] }) =>
+                  tags.includes("canonical"),
+                ),
+                ...reflexive.rows,
+              ],
+              new Set(reflexive.forms),
+              () => true,
+            ),
             sharedForms: reflexive.shared,
             pronunciations: [],
             verbalNouns: [],

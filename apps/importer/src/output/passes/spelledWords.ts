@@ -9,9 +9,15 @@ import type { Later } from "./context.ts";
  * Words the importer spells itself, written after the dump where the word
  * has no entry: reflexives spelled with a suffix (`sākties`) and words
  * spelled from another (`derivedWords`: `runāšana`). The passes share what
- * they took from their bases, so they are made together.
+ * they took from their bases, so they are made together. A `+` line of the
+ * grammar file (`addingLines`) is no entry of the word yet: it adds to the one
+ * made here.
  */
-export const spelledWordPasses = (store: EntryStore, later: Later) => {
+export const spelledWordPasses = (
+  store: EntryStore,
+  later: Later,
+  addingLines: ReadonlyArray<number>,
+) => {
   const {
     sqlite,
     counts,
@@ -23,6 +29,26 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
     derivedByEntry,
   } = store;
   const { suffixReflexives, spelledWords } = later;
+  /** What the forms of both say (`formReadings`), each once. */
+  const mergedReadings = (
+    first: ImportEntry,
+    entry: ImportEntry,
+  ): Pick<ImportEntry, "formReadings"> => {
+    const readings = [
+      ...(first.formReadings ?? []),
+      ...(entry.formReadings ?? []),
+    ];
+    return readings.length === 0
+      ? {}
+      : {
+          formReadings: [
+            ...new Map(
+              readings.map((one) => [JSON.stringify(one), one]),
+            ).values(),
+          ],
+        };
+  };
+
   /**
    * Spelled entries one per `keyOf`, with the forms of all: a verb split over
    * several dump lines gives one candidate per line, each with its own table
@@ -45,6 +71,7 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       byLemma.set(key, {
         ...first,
         forms: [...new Set([...first.forms, ...entry.forms])],
+        ...mergedReadings(first, entry),
         sharedForms: [
           ...new Set([
             ...(first.sharedForms ?? []),
@@ -109,17 +136,19 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       )
       .all(lookupKey(base), FormSource.Lemma, pos)
       .map((row) => row.id);
-  /** Whether an entry other than `ids` has the form. */
   // A name (`Kaķītis`, a lake) is another word: it keeps no word spelled in
   // lower case (`kaķītis` "kitten") from being written, nor from its forms.
+  const adding = new Set(addingLines);
   const hasWord = (key: string): boolean =>
     sqlite
-      .query<{ n: number }, [string, number, number]>(
-        `SELECT count(*) AS n FROM forms f JOIN entries e ON e.id = f.entry_id
+      .query<{ id: number }, [string, number, number]>(
+        `SELECT e.id FROM forms f JOIN entries e ON e.id = f.entry_id
          WHERE f.form = ? AND f.source = ? AND e.case_class = ?
            AND e.id NOT IN (SELECT id FROM out_of_use)`,
       )
-      .get(key, FormSource.Lemma, CaseClass.Lower)!.n > 0;
+      .all(key, FormSource.Lemma, CaseClass.Lower)
+      .some(({ id }) => !adding.has(id));
+  /** Whether an entry other than `ids` has the form. */
   const hasFormBesides = (form: string, ids: ReadonlyArray<number>): boolean =>
     sqlite
       .query<{ id: number }, [string, number]>(
@@ -129,6 +158,26 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
       )
       .all(form, CaseClass.Lower)
       .some((row) => !ids.includes(row.id));
+  /**
+   * Whether a word of this part of speech and with this feature has the form,
+   * or a page links it to one (`form_of_pending`, which adds its forms later).
+   */
+  const isFormOf = (
+    form: string,
+    { pos, feature }: { readonly pos: string; readonly feature: string },
+  ): boolean =>
+    sqlite
+      .query<{ features: string | null }, [string, string]>(
+        `SELECT e.features FROM forms f JOIN entries e ON e.id = f.entry_id
+         WHERE f.form = ?1 AND e.pos = ?2
+         UNION ALL
+         SELECT e.features FROM form_of_pending p
+         JOIN forms f ON f.form = p.lemma AND f.source = ${FormSource.Lemma}
+         JOIN entries e ON e.id = f.entry_id
+         WHERE p.form = ?1 AND e.pos = ?2`,
+      )
+      .all(form, pos)
+      .some(({ features }) => features?.split("|").includes(feature));
   const ownEntries = sqlite.query<
     { id: number; pos: string; features: string | null; glosses: string },
     [string, number]
@@ -232,6 +281,7 @@ export const spelledWordPasses = (store: EntryStore, later: Later) => {
         relabel(entry, key);
         continue;
       }
+      if (from.unlessFormOf && isFormOf(key, from.unlessFormOf)) continue;
       const bases = baseIds(from.base, from.pos);
       const forms = entry.forms.filter((form) => !hasFormBesides(form, bases));
       if (entry.formsOnly === true && forms.length === 0) continue;

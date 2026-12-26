@@ -1,0 +1,765 @@
+# The sense a word opens on where Wiktionary's first one, often the oldest or
+# the literal one, isn't what a reader of Ukrainian meets. One line per word: word <TAB>
+# part of speech <TAB> how the sense starts on Wiktionary. The others keep
+# their order after it. From the 4200 commonest words with several senses
+# (FrequencyWords); each line is read by hand.
+знак	NOUN	sign
+кабіне́т	NOUN	office, room
+лиши́тися	VERB	to be left, to remain
+поба́чення	NOUN	date
+пали́ти	VERB	to smoke
+ди́вний	ADJ	strange, odd
+стан	NOUN	condition, status, state
+ка́мера	NOUN	camera
+лік	NOUN	medicine, cure
+причепи́тися	VERB	to pester
+дружи́на	NOUN	wife
+нанести́	VERB	to apply, to put
+припли́в	NOUN	inflow, influx, inflood, inrush
+переї́хати	VERB	to move, to move house, to relocate
+ві́дгук	NOUN	feedback
+доно́сити	VERB	to denounce, to inform, to inform on
+дро́тик	NOUN	dart
+топи́ти	VERB	to drown
+ко́рок	NOUN	cork, stopper
+гріш	NOUN	money
+зно́сити	VERB	to demolish, to pull down, to take down, to tear down
+запобі́жник	NOUN	safety catch, safety
+відчайду́шний	ADJ	desperate, despairing
+кося́к	NOUN	joint, a marijuana cigarette
+у́рна	NOUN	ballot box
+підка́зка	NOUN	hint, clue
+пі́дсумок	NOUN	result
+відста́ти	VERB	to fall behind, to lag, to lag behind
+прима́ра	NOUN	phantom, ghost, apparition, spectre
+розхо́дитися	VERB	to break up, to disperse, to split up
+крем	NOUN	cream, crème
+зіткну́тися	VERB	to bump into, to come across, to run into
+наступи́ти	VERB	to come
+завали́ти	VERB	to mess up
+викида́ти	VERB	to throw away
+відібра́ти	VERB	to take away (to deprive someone of something abstract)
+затри́матися	VERB	to be late, to be delayed, to lag
+підвести́	VERB	to let down, to fail
+керівни́цтво	NOUN	leadership, guidance
+ку́лька	NOUN	balloon
+пасува́ти	VERB	to go
+автома́т	NOUN	assault rifle
+дотри́муватися	VERB	to keep, stick
+відкриття́	NOUN	discovery
+відно́шення	NOUN	relation, relationship
+край	NOUN	edge
+ви́тягти	VERB	to pull out
+пе́кло	NOUN	hell
+перейти́	VERB	to go, to move on, to turn
+керува́ти	VERB	to administer, to be in charge
+запропонува́ти	VERB	to propose, to put forward
+за́пис	NOUN	recording
+чи́стий	ADJ	clean
+раху́нок	NOUN	bill, invoice
+гра́ти	VERB	to play
+но́мер	NOUN	number
+виступа́ти	VERB	to perform
+дзвіно́к	NOUN	call, bell
+провести́	VERB	to hold
+поверну́тися	VERB	to return, to go back, to come back
+ла́ска	NOUN	caress, endearment
+ува́га	NOUN	attention
+па́ра	NOUN	pair, couple
+вигляда́ти	VERB	to look, to appear
+кома́нда	NOUN	team, crew, party
+поверта́тися	VERB	to return, to go back, to come back
+дзвони́ти	VERB	to contact by telephone
+шту́ка	NOUN	thing
+головни́й	ADJ	main, chief, principal, important
+кра́щий	ADJ	better
+подзвони́ти	VERB	to ring, to call
+хвилюва́тися	VERB	to worry, to be agitated, to be perturbed
+ле́гко	ADV	easily
+поки́нути	VERB	to leave, to quit
+лист	NOUN	letter
+ві́рно	ADV	correct, correctly, right
+діста́ти	VERB	to get, to obtain, to receive
+іна́кше	ADV	otherwise, else, or else
+доста́тньо	ADV	enough, sufficiently
+упа́сти	VERB	to fall
+до́ля	NOUN	fate, lot, destiny
+ра́ція	NOUN	walkie-talkie
+розу́мний	ADJ	clever, smart, intelligent
+почува́тися	VERB	to feel
+звича́йний	ADJ	usual, ordinary, normal, common
+прово́дити	VERB	to conduct, to carry out, to perform
+страшни́й	ADJ	scary
+знахо́дитися	VERB	to be, to be located, to be situated, to be found
+рід	NOUN	family, kin
+блядь	NOUN	bitch
+почуття́	NOUN	feeling, emotion
+зна́чення	NOUN	meaning, sense
+закри́ти	VERB	to close, to shut
+дух	NOUN	spirit; inner character
+спра́ва	ADV	on the right, right
+діста́тися	VERB	to get
+ви́кинути	VERB	to throw out, to eject
+сце́на	NOUN	scene
+межа́	NOUN	border, delimitation
+ку́ля	NOUN	bullet
+по́вністю	ADV	completely, entirely, wholly
+повтори́ти	VERB	to repeat, to reiterate
+розсла́битися	VERB	to relax, to unwind
+мину́ти	VERB	to pass, to elapse, to go by
+здо́рово	ADV	awesomely, splendidly, very well
+готува́ти	VERB	to prepare, to make, to cook
+попа́сти	VERB	to get
+слід	NOUN	track, trail
+вік	NOUN	age
+крути́й	ADJ	cool
+ві́дділ	NOUN	department, division, section
+очі́кувати	VERB	to expect
+па́дати	VERB	to fall
+новина́	NOUN	piece of news
+зад	NOUN	butt, buttocks, behind, bottom, rear
+дурни́ця	NOUN	nonsense, balderdash, baloney, piffle, rubbish
+тру́бка	NOUN	handset, receiver
+кля́тий	ADJ	damned, damn, darned, dratted
+болі́ти	VERB	to ache, to hurt
+розібра́тися	VERB	to figure out, to get to grips with, to get a handle on, to understand, to work out
+повто́рювати	VERB	to repeat, to reiterate
+охоро́на	NOUN	security, security guards, guards, bodyguards
+рак	NOUN	cancer
+кліє́нт	NOUN	client, customer
+спокі́йно	ADJ	(one is/feels) calm, at peace, relaxed, serene
+спостеріга́ти	VERB	to watch, to keep an eye on, to keep under observation, to keep under surveillance, to surveil
+ви́бачення	NOUN	apology, excuse
+тупи́й	ADJ	thick, obtuse, dull, stupid, silly
+легки́й	ADJ	easy, facile, slight
+пі́вдень	NOUN	south
+мере́жа	NOUN	network, system
+джерело́	NOUN	source
+чарівни́й	ADJ	bewitching, captivating, charming, enchanting, fascinating, magical, spellbinding
+явля́тися	VERB	to be
+дар	NOUN	gift, talent, aptitude
+позбу́тися	VERB	to get rid of, to rid oneself of, to be rid of
+запере́чувати	VERB	to deny
+на́зва	NOUN	name
+злий	ADJ	angry
+ви́явитися	VERB	to turn out, to prove, to show itself
+ви́тягнути	VERB	to pull out
+хліб	NOUN	bread
+фотогра́фія	NOUN	photograph
+попере́дити	VERB	to warn, to forewarn
+круг	NOUN	circle, ring
+ко́ма	NOUN	comma
+дівча́та	NOUN	girls
+води́ти	VERB	to drive
+вла́сне	ADV	actually, in fact
+заня́ття	NOUN	class, lesson
+повести́	VERB	to lead, to guide, to conduct
+допусти́ти	VERB	to permit, to allow, to accept, to tolerate
+переду́мати	VERB	to change one's mind
+загро́за	NOUN	threat, menace
+чо́ртів	ADJ	damn, damned, goddamn, bloody, fucking
+обо́жнювати	VERB	to adore, to love, to worship
+во́здух	NOUN	air
+згі́дно	ADV	according to, in accordance with
+відпу́стка	NOUN	vacation, holiday
+ски́нути	VERB	to drop, to shed, to dump, to jettison
+я́вно	ADV	blatantly, clearly, evidently, manifestly, obviously, patently, plainly
+хвилюва́ти	VERB	to agitate, to alarm, to bother, to disquiet, to disturb, to fluster, to perturb, to trouble, to worry
+сайт	NOUN	website, web site
+відмі́нний	ADJ	excellent
+мем	NOUN	meme
+приго́да	NOUN	adventure
+ввести́	VERB	to introduce, to bring in, to usher in
+відмі́нно	ADV	excellently
+шльо́ндра	NOUN	slut, whore
+прони́кнути	VERB	to penetrate
+переда́ча	NOUN	broadcast, broadcasting, telecast, transmission
+зосере́дитися	VERB	to concentrate, to focus
+мі́на	NOUN	mine
+поділи́тися	VERB	to share
+нервува́ти	VERB	to be nervous, to feel nervous
+нароби́ти	VERB	to cause, to bring about, to do
+сторі́нка	NOUN	page
+та́йна	NOUN	secret
+попереджа́ти	VERB	to warn, to forewarn
+кварта́л	NOUN	city block
+набри́днути	VERB	to annoy, to bother, to bug, to pester, to plague
+рекла́ма	NOUN	advertisement, ad, commercial
+вка́зувати	VERB	to indicate, to point out, to specify
+знуща́тися	VERB	to mock, to make fun of
+ціль	NOUN	objective, goal
+пості́йний	ADJ	constant, continual, persistent, perpetual
+безумо́вно	ADV	certainly, absolutely
+попере́дження	NOUN	warning, forewarning
+навпаки́	ADV	on the contrary, to the contrary, rather
+втіка́ти	VERB	to flee, to get away, to run away, to run off
+реце́пт	NOUN	recipe
+трюк	NOUN	trick (effective, clever or quick way of doing something)
+поверта́ти	VERB	to return, to give back, to restore
+напра́вити	VERB	to send, to refer, to route
+включа́ти	VERB	to include
+причини́ти	VERB	to cause
+рій	NOUN	swarm
+маячня́	NOUN	nonsense, idiocy
+відчепи́тися	VERB	to leave alone, to lay off
+розважа́тися	VERB	to amuse oneself, to entertain oneself, to have fun, to have a good time
+по́рох	NOUN	gunpowder
+покида́ти	VERB	to leave, to quit
+ви́вчити	VERB	to learn
+рі́вно	ADV	exactly, precisely
+кайф	NOUN	bliss
+ри́са	NOUN	trait, characteristic, property
+фізи́чний	ADJ	physical, bodily, corporeal
+поворо́т	NOUN	turn, turnaround
+дурня́	NOUN	nonsense, balderdash, baloney, piffle, rubbish
+гру́бий	ADJ	crude, rude
+закрива́ти	VERB	to close, to shut
+жалюгі́дний	ADJ	pathetic, pitiful, miserable, wretched
+догляда́ти	VERB	take care of, look after, mind
+ко́ла	NOUN	cola (a drink originally made with kola nut flavouring)
+за́ново	ADV	anew, afresh, over again
+призна́чити	VERB	to appoint, to designate
+начха́ти	VERB	not to give a damn, not to give a fig, not to give a tinker's cuss
+поклика́ти	VERB	to call
+віднови́ти	VERB	to restore, to reestablish, to reinstate, to revive
+орк	NOUN	Russian invader
+підібра́ти	VERB	to pick, to choose, to select
+блок	NOUN	block
+розлучи́тися	VERB	to divorce, to get divorced
+потерпі́ти	VERB	to endure, to stand, to tolerate
+засуди́ти	VERB	to sentence, to condemn
+дово́дити	VERB	to prove, to evidence
+святкува́ти	VERB	to celebrate
+ви́ступ	NOUN	appearance, statement
+блиску́чий	ADJ	brilliant, resplendent, splendid
+стано́вище	NOUN	position, situation
+дістава́ти	VERB	to get, to obtain, to receive
+молоде́ць	NOUN	awesome, great
+зада́ча	NOUN	task, problem
+ви́лізти	VERB	to come out, to emerge
+ко́ротко	ADV	briefly, in brief
+кільце́	NOUN	ring
+загля́нути	VERB	to drop in, to look in, to call in
+пола́годити	VERB	to mend, to sort out
+гру́бо	ADV	crudely, rudely
+куро́к	NOUN	trigger
+чолові́чий	ADJ	male
+зо́ряний	ADJ	starry, starlit
+поса́дка	NOUN	landing, touchdown
+знайо́мство	NOUN	acquaintance, acquaintanceship
+мі́цно	ADV	firmly
+порі́г	NOUN	threshold
+діли́тися	VERB	to share
+ви́пасти	VERB	to drop out, to fall out
+парко́вка	NOUN	parking, parking space, parking lot
+виявля́тися	VERB	to turn out, to prove, to show itself
+по-спра́вжньому	ADV	genuinely, really, truly
+обману́ти	VERB	to trick, to cheat, to defraud, to swindle
+тяжки́й	ADJ	hard, grave, severe
+розкри́ти	VERB	to disclose, to reveal
+майда́нчик	NOUN	area, ground, site
+вдягну́ти	VERB	to put on, to don
+чудовисько	NOUN	monster, monstrous person
+скри́нька	NOUN	a
+ня́ня	NOUN	nanny
+відкла́сти	VERB	to postpone, to put off, to delay, to defer, to adjourn
+хрін	NOUN	horseradish (condiment)
+циві́льний	ADJ	civilian, civil
+захо́плюватися	VERB	to enthuse, to admire
+придба́ти	VERB	to purchase
+навча́тися	VERB	to learn; to improve one's skills or knowledge
+пізна́ти	VERB	to recognize
+їзда́	NOUN	drive, driving
+шту́чний	ADJ	artificial
+призвести́	VERB	to lead (to), to result (in) (produce, give rise to)
+перетну́ти	VERB	to cross, to cross over, to traverse
+фіна́л	NOUN	final (last round, game or match in a contest, after which the winner is determined)
+поляга́ти	VERB	to consist, to lie
+годи́тися	VERB	to be appropriate, to be fitting, to be good
+бруд	NOUN	dirt, grime, filth
+сте́рво	NOUN	bastard, son of a bitch, asshole
+відповіда́льний	ADJ	responsible (conducting oneself in a reliable, trustworthy manner)
+зру́чно	ADV	conveniently
+ви́добуток	NOUN	output, production
+зла́маний	ADJ	broken
+хам	NOUN	boor, cad
+на́пис	NOUN	lettering, writing
+самота́	NOUN	loneliness, lonesomeness
+супу́тник	NOUN	satellite, moon
+гра́фік	NOUN	schedule, timetable, program
+ни́жче	ADV	below
+гад	NOUN	creep, repulsive person, vile creature, scoundrel, cad, asshole, bastard
+те́хніка	NOUN	equipment, machinery, hardware
+рядо́к	NOUN	line
+продава́тися	VERB	to sell
+прова́л	NOUN	failure, fiasco, flop
+прикрива́ти	VERB	to screen, to shield
+співробі́тник	NOUN	employee, official, worker
+скаже́ний	ADJ	enraged, furious, raging,
+прах	NOUN	ashes, remains
+життє́вий	ADJ	life's, of life, of everyday life
+страсть	NOUN	passion
+ко́рпус	NOUN	building in a row of similar buildings
+виклада́ти	VERB	to teach
+повтори́тися	VERB	to repeat itself, to recur, to reoccur
+прогна́ти	VERB	to drive away, to chase away
+коха́нка	NOUN	mistress
+па́нна	NOUN	Miss
+прикриття́	NOUN	cover, disguise, guise, screen
+оре́нда	NOUN	rent
+шале́ний	ADJ	crazy, insane
+екіпа́ж	NOUN	crew
+присто́йний	ADJ	decent, presentable, respectable
+ро́зділ	NOUN	part, chapter
+нерво́вий	ADJ	nervous (agitated, anxious, edgy, on edge)
+вказа́ти	VERB	to indicate, to point out, to specify
+ро́зклад	NOUN	schedule, timetable
+охоло́нути	VERB	to cool down
+вплива́ти	VERB	to influence, to affect, to have an effect
+відді́лення	NOUN	branch
+переїжджа́ти	VERB	to move, to move house, to relocate
+рис	NOUN	rice (food)
+слаба́к	NOUN	weakling, wimp, wuss
+рі́вний	ADJ	equal, even
+прори́в	NOUN	breakthrough
+засу́джувати	VERB	to condemn, to damn
+світи́ти	VERB	to shine, to glow, to radiate or reflect light
+пильнува́ти	VERB	to watch, to keep an eye on, to keep an eye out
+втім	ADV	yet, nevertheless, nonetheless
+заста́ва	NOUN	bail
+заодно́	ADV	at the same time
+масшта́б	NOUN	scale, scope
+мі́сячний	ADJ	monthly
+преподо́бний	ADJ	reverend, venerable
+запуска́ти	VERB	to start, to start up
+хвати́ти	VERB	to be enough, to suffice
+препара́т	NOUN	preparation, medicine, drug
+слі́дство	NOUN	inquest, investigation
+перерва́ти	VERB	to interrupt, to break off, to discontinue
+заряди́ти	VERB	to charge
+поту́жність	NOUN	power, output, power output, performance
+ви́ставити	VERB	to display, to exhibit, to expose, to set out, to show
+ра́дник	NOUN	advisor, adviser, counsellor, consultant
+уко́л	NOUN	injection, jab, shot
+електро́нний	ADJ	electronic
+натра́пити	VERB	to chance upon, to come across, to encounter, to happen upon, to stumble across, to stumble upon
+вне́сок	NOUN	contribution
+проника́ти	VERB	to penetrate
+злі́ва	ADV	on the left, left
+панува́ти	VERB	to dominate, to predominate, to prevail, to reign, to hold sway, to be widespread
+мина́ти	VERB	to pass, to elapse, to go by
+витяга́ти	VERB	to pull out
+комента́р	NOUN	comment
+гри́вня	NOUN	hryvnia, hryvna, grivna
+ни́зка	NOUN	array, train, procession, chain, sequence
+піднести́	VERB	to lift, to lift up, to raise, to raise up
+нача́льство	NOUN	authorities, heads, chiefs
+ліквідува́ти	VERB	to liquidate, to eliminate
+гидо́та	NOUN	abomination (something or someone abominable)
+злеті́ти	VERB	to take off
+влаштува́тися	VERB	to settle oneself, to get settled, to get set up, to get fixed up
+непоко́їти	VERB	to worry, to disquiet, to trouble
+безпере́чно	ADV	certainly, doubtless, no doubt, undoubtedly, without a doubt
+весе́лощі	NOUN	merriment, fun, revelry
+хала́т	NOUN	dressing gown, housecoat
+маха́ти	VERB	to wave
+мо́тлох	NOUN	rubbish, trash, junk
+напру́га	NOUN	stress, tension
+зру́чно	ADJ	convenient
+відміни́ти	VERB	to cancel, to call off
+перебива́ти	VERB	to interrupt, to cut in
+задуши́ти	VERB	to suffocate, to asphyxiate, to choke, to smother, to stifle
+витріща́тися	VERB	to stare wide-eyed, to gaze, to goggle
+упомина́ти	VERB	to mention, to bring up, to refer
+заголо́вок	NOUN	headline
+одягти́	VERB	to put on, to don
+пліт	NOUN	raft
+охопи́ти	VERB	to grip, to seize
+стро́їти	VERB	to build
+течія́	NOUN	current
+до́ти	ADV	Until then.
+ви́тріщитися	VERB	to stare wide-eyed, to gaze, to goggle
+ча́ша	NOUN	cup, chalice
+переса́дка	NOUN	change
+бода́й	VERB	at least
+прислуха́тися	VERB	to pay attention, to pay heed, to heed
+прислу́хатися	VERB	to pay attention, to pay heed, to heed
+метале́вий	ADJ	metallic
+зріст	NOUN	height, stature
+міше́нь	NOUN	target (of attacks, hostility, mockery, persecution etc.)
+ви́далити	VERB	to delete, to eliminate, to remove
+яли́нка	NOUN	Christmas tree, New Year's tree
+зірва́ти	VERB	to tear off, to rip off
+перспекти́ва	NOUN	prospects, outlook, look-out, aspects
+ро́лик	NOUN	video clip
+аудито́рія	NOUN	audience
+проковтну́ти	VERB	to swallow (take something in so that it disappears; to consume, absorb)
+ра́ковина	NOUN	A sink, washbasin.
+ви́словитися	VERB	to speak out, to have one's say
+видо́вище	NOUN	show, performance
+відволіка́ти	VERB	to distract, to sidetrack
+кружля́ти	VERB	to spin, to swirl, to wheel around, to whirl
+піддава́тися	VERB	to succumb, to give in, to yield
+ку́бок	NOUN	cup
+ку́шати	VERB	to eat
+стиска́ти	VERB	to clench, grip
+табли́чка	NOUN	plate
+засму́чувати	VERB	to upset
+зійти́ся	VERB	to come together, to gather, to get together
+персо́на	NOUN	personage, person
+гриб	NOUN	mushroom, toadstool
+гот	NOUN	goth
+зміст	NOUN	content, contents
+общи́на	NOUN	community
+недо́вго	ADJ	not long
+проби́тися	VERB	to force one's way through, to make it through, to make one's way through, to push through
+чортівня́	NOUN	hell, craziness
+підда́тися	VERB	to succumb, to give in, to yield
+тупи́к	NOUN	dead end, impasse
+му́за	NOUN	muse
+ото́чення	NOUN	environment, surroundings, environs, milieu
+вво́дити	VERB	to introduce, to bring in, to usher in
+ви́года	NOUN	benefit
+неви́нність	NOUN	innocence (lack of understanding about sensitive subjects such as sexuality and crime)
+а́томний	ADJ	nuclear
+зліта́ти	VERB	to take off
+про́пуск	NOUN	pass, permit
+вклад	NOUN	contribution
+безсме́ртний	ADJ	immortal, undying, deathless, everlasting
+уточни́ти	VERB	to clarify
+пригні́чений	ADJ	depressed, dejected, despondent, down, downcast
+ло́но	NOUN	bosom, lap, womb
+жага́	NOUN	thirst, craving, urge, yearning, lust, strong desire
+стри́жка	NOUN	haircut
+плу́тати	VERB	to confuse, to mix up, to muddle, to muddle up
+відклада́ти	VERB	to postpone, to put off, to delay, to defer, to adjourn
+нерухо́мість	NOUN	real estate, realty, real property, immovable property
+загляда́ти	VERB	to drop in, to look in, to call in
+недо́лік	NOUN	shortcoming, deficiency, drawback, limitation, weakness
+поле́гшити	VERB	to alleviate, to ease, to lighten, to relieve
+встано́влювати	VERB	to install, to mount, to set up
+розкрива́ти	VERB	to disclose, to reveal
+зала́годити	VERB	to settle, to resolve, to smooth out, to straighten out
+контраба́нда	NOUN	contraband
+га́лузь	NOUN	branch, domain, field, sphere
+поє́днувати	VERB	to connect, to link
+рознести́	VERB	to spread (:news, rumour, etc.)
+підро́бка	NOUN	counterfeit, fake, forgery, knockoff
+пасту́х	NOUN	shepherd
+жало́ба	NOUN	complaint
+соло́минка	NOUN	drinking straw, straw
+стійки́й	ADJ	stable, durable, persistent
+ба́зовий	ADJ	basic
+закрича́ти	VERB	to shout out, to cry out, to yell
+збіга́тися	VERB	to come together, to flock together, to gather
+схо́дитися	VERB	to come together, to gather, to get together
+наткну́тися	VERB	to bump into, to come across, to run into, to stumble upon
+наплюва́ти	VERB	not to give a damn, not to give a fig, not to give a monkey's, not to give a tinker's cuss
+вентиля́тор	NOUN	fan
+ро́згляд	NOUN	examination
+і́мпульс	NOUN	impulse (wish or urge, particularly a sudden one prompting action)
+запо́внювати	VERB	to fill in, to fill out
+спля́чий	ADJ	sleeping
+перетина́ти	VERB	to cross, to cross over, to traverse
+непрости́й	ADJ	complicated, difficult, tough, not simple
+виставля́ти	VERB	to display, to exhibit, to expose, to set out, to show
+перероби́ти	VERB	to refashion, to remake, to rework
+запланува́ти	VERB	to schedule
+вдягти́	VERB	to put on, to don
+непередба́чуваний	ADJ	unpredictable
+відкли́кати	VERB	to recall, to call back
+шпигува́ти	VERB	to spy, to spy on
+забру́днений	ADJ	polluted
+да́мба	NOUN	dam
+бу́нкер	NOUN	bunker (hardened shelter, often partly buried or fully underground)
+глюк	NOUN	bug, glitch
+рекоменда́ція	NOUN	recommendation (suggestion or proposal about the best course of action)
+поши́рювати	VERB	to spread, to disseminate
+хвилюва́ння	NOUN	agitation, disturbance, perturbation
+компенсува́ти	VERB	to compensate for, to make up for, to offset
+заплу́таний	ADJ	tangled, entangled, intricate, knotty
+на́ступ	NOUN	attack
+допуска́ти	VERB	to permit, to allow, to accept, to tolerate
+розлуча́тися	VERB	to divorce, to get divorced
+признача́ти	VERB	to appoint, to designate
+викона́вець	NOUN	executant, executor
+су́провід	NOUN	escort, entourage
+підкори́тися	VERB	to comply
+пусте́льний	ADJ	empty, lonely, desolate, unpopulated
+ви́сипати	VERB	to pour out, to spill out
+ша́фка	NOUN	locker
+співбе́сіда	NOUN	interview
+зрости́	VERB	to increase, to rise
+опанува́ти	VERB	to master, to gain control over
+пере́лік	NOUN	list
+дрочи́ти	VERB	to masturbate
+розгада́ти	VERB	to puzzle out, to solve, to unpuzzle, to unriddle
+скафа́ндр	NOUN	space suit
+лан	NOUN	field, cornfield, arable land
+скида́ти	VERB	to drop, to shed, to dump, to jettison
+шнуро́к	NOUN	lace
+ворота́р	NOUN	goalkeeper, goaltender
+підви́щувати	VERB	to raise, to increase
+перерива́ти	VERB	to interrupt, to break off, to discontinue
+цифрови́й	ADJ	digital (of or relating to computers or the Information Age)
+на́скрізь	ADV	throughout, through and through, to the core
+тво́рчість	NOUN	creativity, creativeness
+вогня́ний	ADJ	fiery
+спира́тися	VERB	to lean, to rest
+відзна́чити	VERB	to celebrate, to commemorate, to mark, to observe
+мани́ти	VERB	to attract, to tempt
+сті́нка	NOUN	wall
+каталіза́тор	NOUN	catalyst, catalyser
+оперува́ти	VERB	to operate, to conduct operations
+бурча́ти	VERB	to grumble, to complain
+подави́ти	VERB	to crush, to suppress, to repress, to quell
+зачаро́ваний	ADJ	enchanted (in a state of admiration)
+доба́вка	NOUN	additional helping/portion/serving, second helping
+пере́тин	NOUN	intersection, crossing
+нади́хати	VERB	to inspire
+жеребе́ць	NOUN	stud
+переби́ти	VERB	to interrupt, to cut in
+боре́ць	NOUN	fighter, struggler
+розря́д	NOUN	grade, class, rank, rating
+за́тишний	ADJ	cosy, cozy, snug, comfortable
+пік	NOUN	peak, acme
+тало́н	NOUN	coupon, voucher
+волокно́	NOUN	fibre (material in the form of fibres)
+наси́льник	NOUN	rapist, violator
+нудо́та	NOUN	nausea
+сма́жити	VERB	to fry
+влашто́вуватися	VERB	to settle oneself, to get settled, to get set up, to get fixed up
+розбі́жність	NOUN	discrepancy, disparity, difference
+розлучи́ти	VERB	to divorce
+призво́дити	VERB	to lead (to), to result (in) (produce, give rise to)
+витира́ти	VERB	to wipe away, to wipe off
+скази́тися	VERB	to get enraged, to get furious, to go ballistic, to blow one's top
+верхі́вка	NOUN	elite, establishment
+ви́тік	NOUN	leak, leakage
+спочива́ти	VERB	to rest (to sleep; slumber)
+збу́джений	ADJ	excited
+фен	NOUN	hairdryer
+збі́льшення	NOUN	increase, growth
+випива́ти	VERB	to drink, to booze
+схвилюва́ти	VERB	to agitate, to alarm, to bother, to disquiet, to disturb, to fluster, to perturb, to trouble, to worry
+ви́стояти	VERB	to hold out
+же́ртвувати	VERB	to sacrifice
+пра́ведний	ADJ	just, righteous
+розважа́ти	VERB	to entertain, to amuse
+провідни́й	ADJ	leading, main, principal
+ковто́к	NOUN	The amount of liquid drunk in one swallow; a draft.
+нано́сити	VERB	to apply, to put
+розві́яти	VERB	to blow away, to dispel
+зану́ритися	VERB	to become absorbed, to immerse oneself, to plunge
+відбива́ти	VERB	to beat back, to beat off, to fend off, to fight off, to parry, to repel, to repulse, to ward off
+ла́годити	VERB	to mend, to sort out
+кача́ти	VERB	to rock, to shake, to swing, to wobble
+причиня́ти	VERB	to cause
+буфе́т	NOUN	buffet, snack-bar
+ка́тер	VERB	motorboat
+нарко́з	NOUN	general anesthesia
+тил	NOUN	rear
+голу́бка	NOUN	dear, darling, honey
+ча́рка	NOUN	a small cup/glass for drinking alcohol
+зни́зити	VERB	to reduce, to decrease, to cut
+відтвори́ти	VERB	to recreate, to reproduce, to reconstruct
+напередо́дні	ADV	on the eve
+затопи́ти	VERB	to flood, to deluge, to inundate
+грі́ти	VERB	to warm, to warm up, to heat, to heat up
+операти́вний	ADJ	effective, operational, operative
+просу́нутися	VERB	to advance, to move forward, to press forward, to progress, to push forward
+імові́рний	ADJ	probable, plausible, likely
+сконцентрува́тися	VERB	to concentrate, to focus
+розслабля́тися	VERB	to relax, to unwind
+засво́їти	VERB	to learn, to master
+смакота́	NOUN	something tasty
+пройди́світ	NOUN	swindler, fraud, scammer
+виправни́й	ADJ	correctional, reformatory
+відклика́ти	VERB	to recall, to call back
+винува́тий	ADJ	guilty (judged to have committed a crime)
+звал	NOUN	dump
+направля́ти	VERB	to send, to refer, to route
+завдя́чувати	VERB	to be grateful, to be thankful
+набрида́ти	VERB	to annoy, to bother, to bug, to pester, to plague
+ра́йський	ADJ	paradisiacal, paradisiac, heavenly
+я́вний	ADJ	blatant, clear, evident, manifest, obvious, patent
+нала́годити	VERB	to adjust, to put right, to set right, to tune up
+пухна́стий	ADJ	fluffy
+дразни́ти	VERB	to tease, to poke fun of, to pick on, to chaff, to bother
+шкіряни́й	ADJ	leather
+релі́квія	NOUN	heirloom
+ви́тончений	ADJ	refined, sophisticated
+відста́лий	ADJ	backward, retarded
+злові́сний	ADJ	sinister
+порази́ти	VERB	to hit, to strike
+пофарбува́ти	VERB	to paint
+вплу́татися	VERB	to get embroiled, to get involved, to get mixed up
+спля́чка	NOUN	drowsiness, sleepiness, somnolence
+простяга́ти	VERB	to extend, to hold out, to proffer
+тупа́к	NOUN	blockhead, dimwit, dolt, dullard, dunce, numbskull
+со́ска	NOUN	pacifier, dummy
+дістава́тися	VERB	to get
+душе́вний	ADJ	sincere, cordial, heartfelt
+посила́ння	NOUN	link, hyperlink
+дия́вольський	ADJ	diabolic, diabolical, devilish, fiendish
+дражни́ти	VERB	to tease, to poke fun at, to pick on, to chaff, to bother
+спри́тний	ADJ	skilful, skillful
+поклоня́тися	VERB	to worship
+висипа́ти	VERB	to pour out, to spill out
+вітри́на	NOUN	shop window, display window
+зафіксува́ти	VERB	to capture, to record
+здійня́ти	VERB	to raise, to cause, to start
+здійма́ти	VERB	to raise, to cause, to start
+зачіпа́ти	VERB	to affect, to hit, to hurt, to touch
+запре́т	NOUN	prohibition, interdiction, ban
+махну́ти	VERB	to wave
+єдинорі́г	NOUN	unicorn
+вовкула́ка	NOUN	werewolf
+відно́влювати	VERB	to restore, to reestablish, to reinstate, to revive
+рухо́мий	ADJ	mobile, movable
+обслужи́ти	VERB	to serve, to attend to, to wait on
+відволікти́	VERB	to distract, to sidetrack
+відря́дження	NOUN	business trip
+однора́зовий	ADJ	single-use, one-time, disposable
+відхили́ти	VERB	to decline, to turn down
+відверта́тися	VERB	to turn away, to turn one's back
+вписа́тися	VERB	to fit, to fit in, to blend in, to harmonize
+зиск	NOUN	earnings, income, gain, gaining, profit
+моро́чити	VERB	to trouble, to bother, to unsettle, to disturb, to agitate
+нава́ла	NOUN	onslaught, onrush
+хро́ніка	NOUN	news roundup, news in brief, summary of current events
+хімчи́стка	NOUN	dry cleaner, dry cleaner's
+виногра́д	NOUN	grapes
+гни́да	NOUN	scumbag
+па́дло	NOUN	crud, scum, creep, dirtbag, dirtball, scumbag, scuzzball, sleaze, sleazeball, slimeball
+я́кісний	ADJ	quality
+фунда́мент	NOUN	foundation, groundwork, base, basis
+пори́в	NOUN	impulse, urge
+багно́	NOUN	mud, mire
+шма́та	NOUN	rag
+співуча́сник	NOUN	accomplice
+сме́ртність	NOUN	mortality, death rate
+розгроми́ти	VERB	to crush, to rout, to smash, to thrash, to trash, to trounce
+повноці́нний	ADJ	full-fledged, fully fledged, full, complete
+зате́мнення	NOUN	eclipse
+виво́зити	VERB	to export
+видаля́ти	VERB	to delete, to eliminate, to remove
+бойови́к	NOUN	action movie, action film
+безси́лий	ADJ	powerless, impotent
+стика́тися	VERB	to bump into, to come across, to run into
+дотри́матися	VERB	to abide
+піддава́ти	VERB	to subject, to submit, to expose
+прикува́ти	VERB	to chain
+виліза́ти	VERB	to come out, to emerge
+ро́зіграш	NOUN	practical joke, prank
+вирива́тися	VERB	to break loose, to break free, to break out, to escape
+перейня́ти	VERB	to adopt, to assume, to take on
+фі́рмовий	ADJ	branded
+око́п	NOUN	foxhole, dugout, trench
+коте́л	NOUN	boiler
+мент	NOUN	cop
+ве́рхи	ADV	on horseback
+тіле́сний	ADJ	bodily, corporeal, physical
+перспекти́вний	ADJ	promising
+ви́черпати	VERB	to exhaust, to deplete, to drain, to use up
+юде́й	NOUN	Jew, Hebrew
+апока́ліпсис	NOUN	apocalypse
+скача́ти	VERB	to download
+баня́к	NOUN	A pot
+гнучки́й	ADJ	flexible, adaptable, agile, supple
+утри́мання	NOUN	maintenance (money required or spent to provide for the needs of a person or a family)
+зво́дитися	VERB	to boil down, to come down to
+замордува́ти	VERB	to exhaust, to drain, to trouble, to torment, to afflict
+чіпля́ти	VERB	to touch, to bother, to disturb
+розма́хувати	VERB	to wave
+ле́стити	VERB	to flatter, to compliment
+присяга́ти	VERB	to swear, to vow
+поводи́р	NOUN	guide
+простягну́ти	VERB	to extend, to hold out, to proffer
+прида́ти	VERB	to give, to impart
+переверта́ти	VERB	to turn over, to turn upside down (to cause extensive disturbance or disruption to, while 
+спи́нка	NOUN	back, backrest
+гла́дити	VERB	to stroke, to caress
+солда́тик	NOUN	miniature soldier as a model or child's toy
+колю́чка	NOUN	thorn (that which pricks or annoys; anything troublesome)
+факти́чний	ADJ	factual
+зрі́лість	NOUN	maturity
+серде́чний	ADJ	cordial, heartfelt, sincere, warm-hearted
+ви́тримка	NOUN	endurance, grit, staying power, tenacity
+товари́ський	ADJ	friendly
+помі́ряти	VERB	to try on
+безмо́зкий	ADJ	brainless, stupid
+розкопа́ти	VERB	to dig out, to dig up, to unearth
+деда́лі	ADV	ever, increasingly, more and more
+присвя́чуватися	VERB	to devote oneself, to dedicate oneself
+побудо́ва	NOUN	building, construction
+відпра́влення	NOUN	shipment
+висува́ти	VERB	to put forward, to put forth, to bring forward
+відво́дити	VERB	to lead away, to take away, to remove
+відпрацюва́ти	VERB	to work off
+причепи́ти	VERB	to couple, to hitch
+здригну́тися	VERB	to flinch, to wince
+зни́жуватися	VERB	to go down, to drop, to fall, to sink
+лом	NOUN	scrap, waste, debris
+пасть	NOUN	mouth
+тенде́нція	NOUN	trend
+штамп	NOUN	cliché
+жме́ня	NOUN	handful, fistful
+передови́й	ADJ	advanced, leading
+зру́чність	NOUN	convenience
+ная́вний	ADJ	available
+розві́дати	VERB	to inquire, to make inquiries
+відзна́ка	NOUN	distinction, honour, award
+червоні́ти	VERB	to blush, to flush
+гру́бість	NOUN	rudeness
+стрімки́й	ADJ	rapid, blistering
+на́клеп	NOUN	slander, aspersion, calumny, defamation, libel
+зосере́джуватися	VERB	to concentrate, to focus
+блюво́та	NOUN	vomit (the regurgitated former contents of a stomach; vomitus)
+ро́зквіт	NOUN	heyday, prime
+зану́рюватися	VERB	to become absorbed, to immerse oneself, to plunge
+відхиля́тися	VERB	to deviate, to swerve, to turn away, to veer
+відхили́тися	VERB	to deviate, to swerve, to turn away, to veer
+ара́хіс	NOUN	peanut
+охо́чий	ADJ	eager, keen, raring, ravenous
+зачепи́тися	VERB	to catch, to get caught, to snag, to get snagged, to hook
+ши́рити	VERB	to expand, to spread, to extend
+мара́зм	NOUN	senility
+поши́рити	VERB	to spread, to disseminate
+оволоді́ти	VERB	to master
+зразко́вий	ADJ	exemplary
+пані́чний	ADJ	panicky, panicked
+недоре́чний	ADJ	inopportune, untimely
+сти́слий	ADJ	brief, terse, concise
+зачаро́вувати	VERB	to charm, to enchant, to captivate, to fascinate, to bewitch, to enthral, to spellbind
+ви́смоктати	VERB	to suck out, to drain, to leech
+язи́чницький	ADJ	pagan, paganistic
+легкова́жний	ADJ	flippant, frivolous, light-minded
+сні́жний	ADJ	snowy
+осво́їти	VERB	to master
+те́ніска	NOUN	t-shirt
+сми́катися	VERB	to squirm, to wriggle, to fidget
+ома́нливий	ADJ	beguiling
+пробива́тися	VERB	to force one's way through, to make it through, to make one's way through, to push through
+тертя́	NOUN	friction (conflict, as between persons having dissimilar ideas or interests; clash)
+за́тишок	NOUN	comfort, cosiness, coziness
+вхо́дити	VERB	to enter
+відповіда́ти	VERB	to answer
+дава́ти	VERB	to give
+стоя́ти	VERB	to stand
+рі́дний	ADJ	native
+ліні́йка	NOUN	ruler
+дру́гий	ADJ	second
+взагалі́	ADV	at all
+мину́лий	ADJ	last
+коли́-не́будь	ADV	ever
+за́йнятий	ADJ	busy
+до́сить	ADV	fairly
+дово́лі	ADV	fairly
+пості́йно	ADV	constantly
+шви́дше	ADV	faster
+про́від	NOUN	wire
+відно́влення	NOUN	renewal
+ви́повнитися	VERB	to turn
+пока́з	NOUN	showing
+одягну́ти	VERB	to put on

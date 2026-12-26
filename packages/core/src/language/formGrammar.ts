@@ -35,6 +35,26 @@ export const FormGrammar = doc(
       ),
       [],
     ),
+    quantifiers: orDefault(
+      doc(
+        strings,
+        "Words that count without being numbers, as written: the noun after one is in the genitive though the preposition before takes the accusative (Polish `za kilka minut`, as `za pięć minut`).",
+      ),
+      [],
+    ),
+    endingTags: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pos: strings,
+          unless: doc(strings, "Rows with one of these tags get none."),
+          endings: doc(
+            Schema.Record(Schema.String, strings),
+            "The tag, and the endings of the forms that get it.",
+          ),
+        }),
+        "A tag wiktextract loses from a language's tables, read from how the row's form ends, for `tagged`: Polish verb tables tag the third person only, and `piszesz` and `pisałaś` are the second by their endings.",
+      ),
+    ),
     tagged: orDefault(
       doc(
         Schema.Array(
@@ -51,6 +71,13 @@ export const FormGrammar = doc(
               doc(
                 strings,
                 "Tags whose rows are left out, as if the table had no such row: Russian `participle`, as `сде́ланный` is a past participle, not the past (`сде́лал`).",
+              ),
+              [],
+            ),
+            notBothAspects: orDefault(
+              doc(
+                strings,
+                "Labels a verb of both aspects doesn't get: its table has its present forms once, tagged as the perfective's future, and they are the present too (Ukrainian `рекомендую` \"I recommend\").",
               ),
               [],
             ),

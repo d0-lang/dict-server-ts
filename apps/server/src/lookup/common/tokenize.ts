@@ -171,6 +171,10 @@ export const copyStart = (
   return start;
 };
 
+/** Which copy of its word the token is, as a click's `at` counts them. */
+export const copyOf = (context: string, { start, end }: Token): number =>
+  context.slice(0, start).split(context.slice(start, end)).length;
+
 /**
  * Context words equal to `word`; a word the client sent with spaces is not
  * looked for. With `at`, only the clicked one, if `at` points at such a word;
@@ -269,6 +273,8 @@ export type ContextHit = {
   readonly grammar?: string;
   /** Shown after the word's own entries, not before (an impersonal `se dice`). */
   readonly after?: boolean;
+  /** Shown right after the word's first own entry: one of its uses (`za rok`: "for", then "in, from now"). */
+  readonly second?: boolean;
   /** A reflexive's form opening with `context.impersonal.pronoun` (`se vende`): its plain verb gets the rule's label. */
   readonly impersonal?: boolean;
 };

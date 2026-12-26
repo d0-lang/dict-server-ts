@@ -176,6 +176,13 @@ export const Context = doc(
       ),
       [],
     ),
+    orderedPhrases: orDefault(
+      doc(
+        strings,
+        'Verb phrases that mean only their words when the verb stands after the rest: Polish `mieć miejsce` "to take place" (`to miejsce ma duszę`, "this place has a soul"). Any other verb phrase is found in either order.',
+      ),
+      [],
+    ),
     interjectionsInside: orDefault(
       doc(
         Schema.Boolean,
@@ -295,8 +302,15 @@ export const Context = doc(
             ),
             next: Schema.optionalKey(
               doc(
-                Schema.Literals(["verb", "onlyVerb", "notVerb"]),
-                "What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), or anything else (`notVerb`).",
+                Schema.Literals([
+                  "verb",
+                  "onlyVerb",
+                  "notVerb",
+                  "nominal",
+                  "noInfinitive",
+                  "noVerb",
+                ]),
+                'What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), anything else (`notVerb`), or a noun, name, adjective, determiner or number (`nominal`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, "maybe", beside `Tom może przyjść`, "can"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, "eats", beside `kupiłem je`, "them").',
               ),
             ),
             begins: orDefault(
@@ -328,6 +342,13 @@ export const Context = doc(
               doc(strings, "Next words the rule never holds before."),
               [],
             ),
+            notAfter: orDefault(
+              doc(
+                strings,
+                "Words right before the clicked one that the rule never holds after.",
+              ),
+              [],
+            ),
             pos: Schema.optionalKey(
               doc(
                 Schema.String,
@@ -344,12 +365,37 @@ export const Context = doc(
                     ),
                     false,
                   ),
+                  opensSentence: orDefault(
+                    doc(Schema.Boolean, "It opens a sentence."),
+                    false,
+                  ),
+                  opensClause: orDefault(
+                    doc(
+                      Schema.Boolean,
+                      "It opens a sentence, or follows punctuation (Polish `nie wiem, czy`).",
+                    ),
+                    false,
+                  ),
                   endsClause: orDefault(
                     doc(Schema.Boolean, "No word of its clause follows it."),
                     false,
                   ),
+                  alone: orDefault(
+                    doc(
+                      Schema.Boolean,
+                      "It is a clause of its own (Polish `Tak, wiem`).",
+                    ),
+                    false,
+                  ),
                   after: orDefault(
                     doc(strings, "It comes right after one of these."),
+                    [],
+                  ),
+                  afterComma: orDefault(
+                    doc(
+                      strings,
+                      "One of these ends right before it, with punctuation between; a longer one is several words (Ukrainian `про те, що`).",
+                    ),
                     [],
                   ),
                   earlier: orDefault(

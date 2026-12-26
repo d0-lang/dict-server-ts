@@ -14,6 +14,7 @@ import {
   readConstructions,
   verbFormEntries,
 } from "@dict/core/constructions";
+import type { LookupEntry } from "../common/entries.ts";
 import { pronounLines } from "../spaced/constructions.ts";
 import { lookupWord } from "../lookup.ts";
 
@@ -31,10 +32,16 @@ export const languageOf = (pair: string): Language => {
 
 /**
  * A sense: its gloss, and with the parts of speech it is besides its
- * entry's (`senses.also_pos`, JMdict's 番 "number (in a series)": `suffix`).
+ * entry's (`senses.also_pos`, JMdict's 番 "number (in a series)": `suffix`),
+ * or the prepositions that say it is meant (`senses.takes`: `za+acc`).
  */
 export type Sense =
-  string | { readonly gloss: string; readonly alsoPos: ReadonlyArray<string> };
+  | string
+  | {
+      readonly gloss: string;
+      readonly alsoPos?: ReadonlyArray<string>;
+      readonly takes?: ReadonlyArray<string>;
+    };
 
 export type Word = readonly [
   lemma: string,
@@ -110,14 +117,17 @@ export const dictionary = (words: ReadonlyArray<Word>): DictionaryDb => {
       }
       glosses.forEach((sense, idx) =>
         db.$client.run(
-          "INSERT INTO senses (entry_id, idx, glosses, also_pos) VALUES (?, ?, ?, ?)",
+          "INSERT INTO senses (entry_id, idx, glosses, also_pos, takes) VALUES (?, ?, ?, ?, ?)",
           typeof sense === "string"
-            ? [id, idx, JSON.stringify([sense]), null]
+            ? [id, idx, JSON.stringify([sense]), null, null]
             : [
                 id,
                 idx,
                 JSON.stringify([sense.gloss]),
-                JSON.stringify(sense.alsoPos),
+                sense.alsoPos === undefined
+                  ? null
+                  : JSON.stringify(sense.alsoPos),
+                sense.takes === undefined ? null : JSON.stringify(sense.takes),
               ],
         ),
       );
@@ -211,6 +221,15 @@ export const lemmas = (
     (entry) => entry.lemma,
   );
 
+const cardOf = (entry: LookupEntry | undefined) =>
+  entry?.match === undefined || entry.pos !== "X"
+    ? undefined
+    : {
+        lemma: entry.lemma,
+        gloss: entry.senses[0]!.glosses[0],
+        match: entry.match,
+      };
+
 /**
  * The construction card shown first for `word` in `context`, with its gloss
  * and match; undefined when the first entry isn't a card.
@@ -222,11 +241,21 @@ export const firstCard = (
   context: string,
 ) => {
   const [first] = lookupWord(db, languageOf(pair), word, context).entries;
-  return first?.match === undefined || first.pos !== "X"
-    ? undefined
-    : {
-        lemma: first.lemma,
-        gloss: first.senses[0]!.glosses[0],
-        match: first.match,
-      };
+  return cardOf(first);
+};
+
+/** The card shown second, after the word's own first entry: one of its uses. */
+export const useCard = (
+  db: DictionaryDb,
+  pair: string,
+  word: string,
+  context: string,
+) => {
+  const [first, second] = lookupWord(
+    db,
+    languageOf(pair),
+    word,
+    context,
+  ).entries;
+  return cardOf(first) === undefined ? cardOf(second) : undefined;
 };

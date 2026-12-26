@@ -50,6 +50,11 @@ export const FEATURES = {
   // letter doesn't tell (French mute h, `l'homme`, and aspirated h, `le
   // héros`). Never a label: `headword.elision` reads it.
   Elision: ["Elides", "NoElision"],
+  // Not UD's: a noun or name for a person (Polish `kolega`, `siostra`), where
+  // the language's file marks them (`import.people`). Never a label: a lookup
+  // reads it to tell `wyjść za kolegę` "marry a colleague" from `za drzwi`
+  // "out the door".
+  Referent: ["Person"],
   // UD's `Style=Arch`: a word whose every sense Wiktionary labels archaic
   // (Polish `tuszyć` "to hope"). Lookups show it after the living words
   // that share its form (`tuszę`, also `tusza`).

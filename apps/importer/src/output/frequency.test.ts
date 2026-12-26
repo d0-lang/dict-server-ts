@@ -40,7 +40,7 @@ const estimate = (
       [i + 1, lemma, pos, pos.toLowerCase(), caseClass(lemma)],
     );
     db.$client.run(
-      "INSERT INTO senses VALUES (?, 0, '[\"x\"]', ?, NULL, NULL)",
+      "INSERT INTO senses VALUES (?, 0, '[\"x\"]', ?, NULL, NULL, NULL)",
       [i + 1, see === undefined ? null : JSON.stringify([see])],
     );
     forms.forEach((form, j) =>

@@ -53,7 +53,8 @@ export const putInSenseOrder = (
  * Puts the sense a line of `firstSenses.tsv` names first: in its entry, and,
  * where the word has several of that part of speech (`droite` "straight line"
  * and "right"), its entry in the place of the first, by trading their ids,
- * which rank a word's entries. Run while `forms_entry_tmp` finds an entry's
+ * which rank a word's entries. A line with prepositions only notes them on the
+ * sense (`senses.takes`), for lookups in a sentence that has one. Run while `forms_entry_tmp` finds an entry's
  * forms, after the last pass that remembers an entry by its id.
  */
 export const putFirstSenses = (
@@ -79,21 +80,40 @@ export const putFirstSenses = (
     `UPDATE senses SET idx = CASE WHEN idx = -1 - ?2 THEN 0 ELSE -idx END
      WHERE entry_id = ?1 AND idx < 0`,
   );
+  // A sense with several lines, one for each preposition, keeps them all.
+  const addTakes = sqlite.prepare(
+    `UPDATE senses SET takes = (
+       SELECT json_group_array(value) FROM (
+         SELECT value FROM json_each(COALESCE(senses.takes, '[]'))
+         UNION ALL SELECT value FROM json_each(?3)
+       )
+     ) WHERE entry_id = ?1 AND idx = ?2`,
+  );
   const renumber = renumberer(sqlite);
-  for (const { lemma, pos, gloss } of lines) {
+  for (const { lemma, pos, gloss, takes } of lines) {
     const rows = senses.all(lookupKey(lemma), lemma, pos);
-    const texts = rows.map((row) =>
-      (JSON.parse(row.glosses) as ReadonlyArray<string>).join("; "),
+    const glosses = rows.map(
+      (row) => JSON.parse(row.glosses) as ReadonlyArray<string>,
     );
+    const texts = glosses.map((lines) => lines.join("; "));
     // The whole sense before one that only starts so: `toilet`, not
     // `toilet bowl`.
     const whole = texts.indexOf(gloss);
-    const named =
-      rows[
-        whole >= 0 ? whole : texts.findIndex((text) => text.startsWith(gloss))
-      ];
+    const start = texts.findIndex((text) => text.startsWith(gloss));
+    // What a made word means stands after how it is made here: `better` in
+    // "comparative degree of до́брий: better", or as a gloss of its own.
+    const later = glosses.findIndex((lines) =>
+      lines.some(
+        (line) => line.startsWith(gloss) || line.includes(`: ${gloss}`),
+      ),
+    );
+    const named = rows[[whole, start, later].find((i) => i >= 0) ?? -1];
     if (named === undefined) {
       counts.firstSensesUnmatched++;
+      continue;
+    }
+    if (takes !== undefined) {
+      addTakes.run(named.id, named.idx, JSON.stringify(takes));
       continue;
     }
     if (named.idx > 0) {

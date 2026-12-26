@@ -50,6 +50,8 @@ export type ImportEntry = {
   readonly degreeForms?: ReadonlyArray<DegreeForm>;
   /** The headword's grammar as a UD feature string (`Gender=Masc`), for nouns and verbs. */
   readonly features?: string;
+  /** A noun or a name for a person (`import.people`). Apart from `features`, by which lines of one word are told apart. */
+  readonly person?: true;
   /** The forms learned with the lemma (`import.principalParts`): `lieku`, `liku` of `likt`. */
   readonly principalParts?: ReadonlyArray<string>;
   /**
@@ -66,6 +68,8 @@ export type ImportEntry = {
     readonly plain: ReadonlyArray<string>;
     /** Its declined forms that lookups find from its lemma, which the base gives up (`SpelledWord.declined`). */
     readonly declined?: ReadonlyArray<string>;
+    /** It isn't written where its spelling is a form of such a word (`derivedWords.unlessFormOf`). */
+    readonly unlessFormOf?: { readonly pos: string; readonly feature: string };
   };
   /** Found by `forms` only, not by its lemma (`derivedWords.showsBase`: `palikt` with `deb`, by `jāpaliek`). */
   readonly formsOnly?: true;

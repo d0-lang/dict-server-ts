@@ -22,6 +22,7 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { type FormRow, formRows, tokenInfos } from "../common/forms.ts";
 import { prepositionBefore } from "./prepositionCase.ts";
+import { isSomeone } from "./someone.ts";
 import {
   type ContextHit,
   positionsOf,
@@ -315,6 +316,12 @@ export const constructionHits = (
     if (pronoun.length > 0) return undefined;
     const filled = noun.find(({ reading }) => reading.case === card.slot);
     if (filled === undefined) return undefined;
+    if (
+      card.onlySomeone &&
+      !isSomeone(db, ready.numbers, tokens[s]!.key, card.slot)
+    ) {
+      return undefined;
+    }
     // Without the card's preposition, a noun is the slot only when nothing
     // else can govern it and it can be in no other case: not `по итогам
     // года`, nor `партии` (also `gen sg`, `acc pl`) in `выигрывать партии
@@ -334,6 +341,44 @@ export const constructionHits = (
       noun: filled,
     };
   };
+
+  /**
+   * The pronoun at `s` can be an object, and something governs it: a verb of
+   * its clause besides the card's words at `run` (Polish `nie zrozum mnie
+   * źle`, "don't get me wrong", not `mnie jest źle`, "I feel bad"), or a
+   * preposition before it (`dla mnie za ciepło`). An auxiliary takes none, nor
+   * does a reflexive verb, whose object is its particle (`zrobiło jej się źle`,
+   * "she began to feel sick").
+   */
+  const particles = new Set(
+    (language.context.reflexiveParticles ?? []).map(lookupKey),
+  );
+  const isReflexive = (clause: number): boolean =>
+    tokens.some((token) => token.clause === clause && particles.has(token.key));
+  const { accusative, genitive } = language.formGrammar?.cases ?? {};
+  const isObject = (s: number, run: ReadonlyArray<number>): boolean =>
+    readingsAt(s).pronoun.some(
+      (r) =>
+        r.case !== undefined && (r.case === accusative || r.case === genitive),
+    ) &&
+    (prepositionBefore(db, tokens, s, anyPreposition, false) !== undefined ||
+      (!isReflexive(tokens[s]!.clause) &&
+        tokens.some((token, i) => {
+          if (
+            token.clause !== tokens[s]!.clause ||
+            i === s ||
+            run.includes(i) ||
+            between.has(keys[i]!)
+          ) {
+            return false;
+          }
+          const { words, infinitive } = info(token.key);
+          return (
+            !infinitive &&
+            words.some((row) => row.pos === "VERB") &&
+            !words.some((row) => row.pos === "AUX")
+          );
+        })));
 
   const present = new Set(keys);
   for (const { card, before, except, words } of ready.cards) {
@@ -372,6 +417,15 @@ export const constructionHits = (
             ? beforeSlot(tokens, keys, run, slot[0]!)
             : undefined);
         if (found === undefined) return;
+        const beside =
+          card.with === undefined
+            ? undefined
+            : wordBeside(tokens, keys, fold(card.with), [
+                ...slot,
+                ...found.run,
+              ]);
+        if (card.with !== undefined && beside === undefined) return;
+        if (card.notBeforeVerb === true && isObject(s, found.run)) return;
         const next = found.end;
         const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
         // After the match, past `between` words (`нельзя было не`, `всё
@@ -398,6 +452,7 @@ export const constructionHits = (
           tokens: [
             ...slot,
             ...found.run,
+            ...(beside === undefined || slot.includes(beside) ? [] : [beside]),
             ...(card.withNext === true && hasNext && next > s ? [next] : []),
           ].sort((a, b) => a - b),
           length: run.length,
@@ -604,6 +659,25 @@ const after = (
     if (card.notBetween?.includes(keys[at]!)) return undefined;
   }
   return undefined;
+};
+
+/** `word` stands among the words at `at` or right beside them, in their clause. */
+const wordBeside = (
+  tokens: ReadonlyArray<Token>,
+  keys: ReadonlyArray<string>,
+  word: string,
+  at: ReadonlyArray<number>,
+): number | undefined => {
+  const first = Math.min(...at);
+  const last = Math.max(...at);
+  const i = keys.findIndex(
+    (key, i) =>
+      key === word &&
+      i >= first - 1 &&
+      i <= last + 1 &&
+      tokens[i]!.clause === tokens[first]!.clause,
+  );
+  return i < 0 ? undefined : i;
 };
 
 /** The card's words right before the slot, which starts at `start` (`есть у тебя`). */

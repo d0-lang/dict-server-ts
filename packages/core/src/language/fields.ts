@@ -34,5 +34,6 @@ export const FeatureName = Schema.Literals([
   "Participle",
   "Derivation",
   "Elision",
+  "Referent",
   "Style",
 ]);
