@@ -2,7 +2,7 @@
 
 Tier: **Model only, unreviewed.** No reader of Ukrainian has checked the profile, the grammar file or a sample. The learner round is done (2026-12-26); no person has read it. No context benchmark, no tier-2 work.
 
-Gates: **not run on the current files.** Before the round (`main`, 2026-12-26): grammar 94.5% (needs 97.5), content 96.1% (92.5), random 79.4% (87.5; 94.2% without missing words). English Wiktionary's Ukrainian is thin.
+Gates (2026-12-26, seed 11, the same 2,200 words before and after the learner's round): grammar 95.9 → **96.9%** (needs 97.5, fails), content 96.3 → **95.6%** (92.5, passes; the drop is within the noise), random 80.3 → **82.7%** (87.5, fails; 93.5% without missing words). English Wiktionary's Ukrainian is thin.
 
 Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда. No gaming or podcasts.
 
