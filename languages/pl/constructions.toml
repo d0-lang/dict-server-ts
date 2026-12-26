@@ -32,7 +32,10 @@ maxBetween = 2
 
 [sets]
 # What says the hour is told (jest trzecia), and what may follow it.
-itIs = ["jest", "była", "będzie", "już", "dochodzi", "minęła"]
+itIs = [
+  "jest", "była", "będzie", "już", "dochodzi", "minęła", "prawie", "dopiero",
+  "teraz", "zaraz", "punkt", "godzina", "pięć", "dziesięć", "piętnaście", "dwadzieścia",
+]
 ofHours = ["godzina", "rano", "wieczór", "wieczorem"]
 # Verbs of going, and of putting or looking somewhere (za drzwi, "out the door").
 follow = [
@@ -582,61 +585,61 @@ glosses = ["by, how big a difference is: two years older (starszy o dwa lata)"]
 [[pattern]]
 id = "jest + trzecia"
 headword = "trzecia"
-pattern = ["($itIs) trzecia !NOUN|ADJ|PROPN|w|z", "($itIs) trzecia ($ofHours)"]
+pattern = ["($itIs) trzecia !NOUN|ADJ|PROPN|w|z", "($itIs) trzecia ($ofHours)", "($itIs) trzecia (w) (nocy|południe)"]
 glosses = ["three o'clock: it's three o'clock (jest trzecia)"]
 
 [[pattern]]
 id = "jest + czwarta"
 headword = "czwarta"
-pattern = ["($itIs) czwarta !NOUN|ADJ|PROPN|w|z", "($itIs) czwarta ($ofHours)"]
+pattern = ["($itIs) czwarta !NOUN|ADJ|PROPN|w|z", "($itIs) czwarta ($ofHours)", "($itIs) czwarta (w) (nocy|południe)"]
 glosses = ["four o'clock: it's four o'clock (jest czwarta)"]
 
 [[pattern]]
 id = "jest + piąta"
 headword = "piąta"
-pattern = ["($itIs) piąta !NOUN|ADJ|PROPN|w|z", "($itIs) piąta ($ofHours)"]
+pattern = ["($itIs) piąta !NOUN|ADJ|PROPN|w|z", "($itIs) piąta ($ofHours)", "($itIs) piąta (w) (nocy|południe)"]
 glosses = ["five o'clock: it's five o'clock (jest piąta)"]
 
 [[pattern]]
 id = "jest + szósta"
 headword = "szósta"
-pattern = ["($itIs) szósta !NOUN|ADJ|PROPN|w|z", "($itIs) szósta ($ofHours)"]
+pattern = ["($itIs) szósta !NOUN|ADJ|PROPN|w|z", "($itIs) szósta ($ofHours)", "($itIs) szósta (w) (nocy|południe)"]
 glosses = ["six o'clock: it's six o'clock (jest szósta)"]
 
 [[pattern]]
 id = "jest + siódma"
 headword = "siódma"
-pattern = ["($itIs) siódma !NOUN|ADJ|PROPN|w|z", "($itIs) siódma ($ofHours)"]
+pattern = ["($itIs) siódma !NOUN|ADJ|PROPN|w|z", "($itIs) siódma ($ofHours)", "($itIs) siódma (w) (nocy|południe)"]
 glosses = ["seven o'clock: it's seven o'clock (jest siódma)"]
 
 [[pattern]]
 id = "jest + ósma"
 headword = "ósma"
-pattern = ["($itIs) ósma !NOUN|ADJ|PROPN|w|z", "($itIs) ósma ($ofHours)"]
+pattern = ["($itIs) ósma !NOUN|ADJ|PROPN|w|z", "($itIs) ósma ($ofHours)", "($itIs) ósma (w) (nocy|południe)"]
 glosses = ["eight o'clock: it's eight o'clock (jest ósma)"]
 
 [[pattern]]
 id = "jest + dziewiąta"
 headword = "dziewiąta"
-pattern = ["($itIs) dziewiąta !NOUN|ADJ|PROPN|w|z", "($itIs) dziewiąta ($ofHours)"]
+pattern = ["($itIs) dziewiąta !NOUN|ADJ|PROPN|w|z", "($itIs) dziewiąta ($ofHours)", "($itIs) dziewiąta (w) (nocy|południe)"]
 glosses = ["nine o'clock: it's nine o'clock (jest dziewiąta)"]
 
 [[pattern]]
 id = "jest + dziesiąta"
 headword = "dziesiąta"
-pattern = ["($itIs) dziesiąta !NOUN|ADJ|PROPN|w|z", "($itIs) dziesiąta ($ofHours)"]
+pattern = ["($itIs) dziesiąta !NOUN|ADJ|PROPN|w|z", "($itIs) dziesiąta ($ofHours)", "($itIs) dziesiąta (w) (nocy|południe)"]
 glosses = ["ten o'clock: it's ten o'clock (jest dziesiąta)"]
 
 [[pattern]]
 id = "jest + jedenasta"
 headword = "jedenasta"
-pattern = ["($itIs) jedenasta !NOUN|ADJ|PROPN|w|z", "($itIs) jedenasta ($ofHours)"]
+pattern = ["($itIs) jedenasta !NOUN|ADJ|PROPN|w|z", "($itIs) jedenasta ($ofHours)", "($itIs) jedenasta (w) (nocy|południe)"]
 glosses = ["eleven o'clock: it's eleven o'clock (jest jedenasta)"]
 
 [[pattern]]
 id = "jest + dwunasta"
 headword = "dwunasta"
-pattern = ["($itIs) dwunasta !NOUN|ADJ|PROPN|w|z", "($itIs) dwunasta ($ofHours)"]
+pattern = ["($itIs) dwunasta !NOUN|ADJ|PROPN|w|z", "($itIs) dwunasta ($ofHours)", "($itIs) dwunasta (w) (nocy|południe)"]
 glosses = ["twelve o'clock: it's twelve o'clock (jest dwunasta)"]
 
 [[pattern]]
