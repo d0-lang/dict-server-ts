@@ -162,7 +162,8 @@ const withConstruction = (
 
 /**
  * The word's own entries (`own`) with what the sentence adds around them:
- * the first hits before them, the last after them, and with those the phrases
+ * the first hits before them, the second ones after the first of them, the last
+ * after them, and with those the phrases
  * `context.phrasesAfterWord` names and names written in lowercase. An own entry already
  * shown first is dropped (its segments re-indexed); a last hit that is one
  * of the own entries keeps its place there, saying what it covers (`match`).
@@ -214,6 +215,9 @@ export const placeHits = (
     firstIds.add(id);
     return true;
   });
+  const second = entriesOf(s, hits.second).filter(
+    (entry) => !ownIds.has(entryId(entry)) && !firstIds.has(entryId(entry)),
+  );
   const besides = new Set(
     entriesOf(
       s,
@@ -225,7 +229,10 @@ export const placeHits = (
     s.language,
     [...hits.first, ...hits.last].filter((hit) => hit.impersonal === true),
   );
-  if (first.length === 0 && last.length === 0 && afterMatch.size === 0) {
+  if (
+    first.length + second.length + last.length === 0 &&
+    afterMatch.size === 0
+  ) {
     return label === undefined
       ? own
       : { ...own, entries: own.entries.map(label) };
@@ -240,9 +247,12 @@ export const placeHits = (
   const living = kept.filter(({ entry }) => !isArchaic(entry));
   const archaic = kept.filter(({ entry }) => isArchaic(entry));
   const moved = new Map<number, number>();
-  living.forEach(({ i }, k) => moved.set(i, first.length + k));
+  const ownCount = living.length + second.length;
+  living.forEach(({ i }, k) =>
+    moved.set(i, first.length + k + (k === 0 ? 0 : second.length)),
+  );
   archaic.forEach(({ i }, k) =>
-    moved.set(i, first.length + living.length + last.length + k),
+    moved.set(i, first.length + ownCount + last.length + k),
   );
   const finish = (entry: LookupEntry): LookupEntry => {
     const match = afterMatch.get(entryId(entry));
@@ -252,7 +262,9 @@ export const placeHits = (
   return {
     entries: [
       ...first,
-      ...living.map(({ entry }) => finish(entry)),
+      ...living.slice(0, 1).map(({ entry }) => finish(entry)),
+      ...second,
+      ...living.slice(1).map(({ entry }) => finish(entry)),
       ...last,
       ...archaic.map(({ entry }) => finish(entry)),
     ],
@@ -261,9 +273,7 @@ export const placeHits = (
           segments: withConstruction(
             reindexed(own.segments, moved),
             last.flatMap((entry, k) =>
-              besides.has(entryId(entry))
-                ? [first.length + living.length + k]
-                : [],
+              besides.has(entryId(entry)) ? [first.length + ownCount + k] : [],
             ),
           ),
         }

@@ -115,13 +115,10 @@ describe("a construction whose words stand apart", () => {
   });
 
   it("is il before the weather, where the verb shows itself first", () => {
-    for (const context of [
-      "Il pleut.",
-      "Il va pleuvoir demain.",
-      "Il fait froid.",
-    ]) {
+    for (const context of ["Il pleut.", "Il va pleuvoir demain."]) {
       assert.strictEqual(card("Il", context)?.lemma, "il", context);
     }
+    assert.strictEqual(card("Il", "Il fait froid.")?.lemma, "il fait");
     assert.isUndefined(card("Il", "Il mange froid."));
     assert.strictEqual(
       lemmas("pleuvoir", "Il va pleuvoir demain.")[0],

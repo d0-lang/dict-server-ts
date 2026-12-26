@@ -503,8 +503,13 @@ glosses = ["some, an amount of something, often not translated: we eat soup (on 
 [[pattern]]
 id = "il + weather"
 headword = "il"
-pattern = ["$il …!$se|lui|leur|$que|qui [$weather]", "$il …!$se|lui|leur|$que|qui faire* [$skyIs]", "$il …!$se|lui|leur|$que|qui faire* (ADV) [$skyIs]"]
-glosses = ["it, for the weather: it's raining (il pleut), it's cold (il fait froid)"]
+pattern = ["$il …!$se|lui|leur|$que|qui [$weather]"]
+glosses = ["it, for the weather: it's raining (il pleut)"]
+
+[[pattern]]
+headword = "il fait"
+pattern = ["$il …!$se|lui|leur|$que|qui faire* [$skyIs]", "$il …!$se|lui|leur|$que|qui faire* (ADV) [$skyIs]"]
+glosses = ["it is, for the weather: it's cold (il fait froid)"]
 
 [[pattern]]
 headword = "il n'y a … que"

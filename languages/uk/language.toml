@@ -702,6 +702,8 @@ onlyAfterPreposition = ["locative"]
 # Every nominative plural is the vocative too (`брати`): only a vocative of
 # its own is labelled (`брате!`, `мамо!`).
 onlyUnlikeNominative = ["vocative"]
+# The noun after one is a genitive the preposition didn't ask for (`за кілька хвилин`).
+quantifiers = ["кілька", "декілька", "багато", "мало", "скільки", "стільки"]
 
 # A verb's form says who does it and when, and Ukrainian often leaves the
 # pronoun out (`візьму`, "I will take"): a reader who doesn't know the endings

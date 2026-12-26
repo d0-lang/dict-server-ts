@@ -47,6 +47,13 @@ go = [
   "сіда́ти*", "поста́вити*", "покла́сти*", "прибра́ти*", "ки́нути*", "ста́ти*",
   "відвести́*", "провести́*", "ступи́ти*", "ви́скочити*",
 ]
+# Nor behind anything: `прийшов з грошима за дім` is "for".
+notWhere = ["VERB", "гроші", "грошима", "рахунок", "чек", "ціну", "плату"]
+# What one holds on by, a wheel or an edge too (триматися за кермо).
+hold = [
+  "трима́ти*", "трима́тися*", "схопи́ти*", "схопи́тися*", "хапа́тися*", "вхопи́тися*",
+  "взя́тися*", "взя́ти*", "чіпля́тися*", "тягну́ти*", "потягну́ти*",
+]
 places = [
   "двері", "вікно", "дім", "будинок", "ріг", "дерево", "дерева", "паркан", "стіну", "спину",
   "ворота", "ширму", "штору", "шафу", "диван", "крісло", "пагорб", "гору", "гори",
@@ -836,14 +843,6 @@ pattern = [
 glosses = ["in, from now; later: in an hour (через годину), a year later (через рік)"]
 
 [[pattern]]
-id = "через + place"
-headword = "через"
-pattern = [
-  "через … [дорогу|вулицю|міст|річку|ліс|парк|поле|кордон|місто|двері|вікно|паркан|стіну|море|океан|гори|площу|тунель|ріку|пустелю]",
-]
-glosses = ["through, across: across the street (через вулицю), through the window (через вікно)"]
-
-[[pattern]]
 id = "… тому"
 headword = "тому"
 pattern = [
@@ -1048,6 +1047,7 @@ headword = "у"
 pattern = [
   "(взя́ти*|бра́ти*|забра́ти*|забира́ти*|купи́ти*|купува́ти*|пози́чити*|позича́ти*|спита́ти*|пита́ти*|запита́ти*|проси́ти*|попроси́ти*|вкра́сти*|кра́сти*|відібра́ти*|вчи́тися*|навчи́тися*|дізна́тися*) … у|в [мене|тебе|нього|неї|нас|вас|них|кого|когось|SOMEONE:Gen]",
 ]
+coreFirst = false
 glosses = ["from, of, who one takes from or asks: ask your mum (спитай у мами), he took a book from me (він узяв у мене книгу)"]
 
 [[pattern]]
@@ -1090,6 +1090,7 @@ glosses = ["in, with, who or what one believes in or falls in love with: believe
 id = "у + someone"
 headword = "у"
 pattern = ["у|в [SOMEONE:Gen]"]
+coreFirst = false
 glosses = ["by someone, who has it or whose place it is: my brother has a new car (у брата нова машина), at the doctor's (у лікаря)"]
 
 [[pattern]]
@@ -1122,8 +1123,8 @@ glosses = ["for, a price: for ten hryvnias (за десять гривень)"]
 id = "за + place, where to"
 headword = "за"
 pattern = [
-  "($go) …!VERB за [$places]",
-  "($go) …!VERB за [ADJ|DET] [$places]",
+  "($go) …!$notWhere за [$places]",
+  "($go) …!$notWhere за [ADJ|DET] [$places]",
   "за [ріг|горизонт|обрій|лаштунки|межі|рамки|ґрати|борт]",
 ]
 glosses = ["behind, beyond, out of: out the door (за двері), behind a tree (за дерево), around the corner (за ріг)"]
@@ -1133,14 +1134,14 @@ id = "за + where one sits down"
 headword = "за"
 pattern = [
   "за [кермо]",
-  "(сі́сти*|сів|сіла|сіли|сіда́ти*|поверну́тися*|посади́ти*) … за [стіл|столик|комп'ютер|парту|піаніно|рояль|штурвал]",
-  "(сі́сти*|сів|сіла|сіли|сіда́ти*|поверну́тися*|посади́ти*) … за [ADJ|DET] [стіл|столик|комп'ютер|парту|піаніно|рояль|штурвал]",
+  "(сі́сти*|сів|сіла|сіли|сіда́ти*|поверну́тися*|посади́ти*) …!VERB за [стіл|столик|комп'ютер|парту|піаніно|рояль|штурвал]",
+  "(сі́сти*|сів|сіла|сіли|сіда́ти*|поверну́тися*|посади́ти*) …!VERB за [ADJ|DET] [стіл|столик|комп'ютер|парту|піаніно|рояль|штурвал]",
 ]
 glosses = ["at, where one sits down: at the table (сісти за стіл), behind the wheel (сісти за кермо)"]
 
 [[pattern]]
 headword = "що … за"
-pattern = ["що це|то за (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)", "що це|то там|ще|взагалі|таке за (NOUN|ADJ|DET|ADV|NUM|PROPN|VERB:Part)", "що за [дурниця|дурниці|маячня|нісенітниця|нісенітниці|людина|люди|біс|жах|питання]"]
+pattern = ["що це|то за (NOUN|PROPN!NOUN:Ins)", "що це|то за (ADJ|DET|ADV|NUM|VERB:Part) !NOUN:Ins", "що це|то там|ще|взагалі|таке за (NOUN|PROPN!NOUN:Ins)", "що це|то там|ще|взагалі|таке за (ADJ|DET|ADV|NUM|VERB:Part) !NOUN:Ins", "що за (NOUN|PROPN!NOUN:Ins|годину|хвилину|тиждень|місяць|гроші)", "що за (ADJ|DET|VERB:Part!цим|тим|цією|тією|цими|тими|усім|всім) !NOUN:Ins"]
 glosses = ["what, what kind of: what kind of stone is that? (що це за камінь?), what town is this? (що це за місто?)"]
 
 [[pattern]]
@@ -1164,5 +1165,5 @@ glosses = ["before, how long before something: two days before Christmas (за �
 [[pattern]]
 id = "за + what one holds"
 headword = "за"
-pattern = ["за [руку|руки|ногу|ноги|хвіст|волосся|комір|рукав|плече|плечі|талію|горло|шию|лікоть|палець|мотузку|ручку]"]
+pattern = ["за [руку|руки|ногу|ноги|хвіст|волосся|комір|рукав|плече|плечі|талію|горло|шию|лікоть|палець|мотузку]", "($hold) …!VERB за [ручку|ручки|кермо|ґрати|борт|ріг|край|стіл]"]
 glosses = ["by, what one holds or touches: by the hand (за руку), by the tail (за хвіст)"]
