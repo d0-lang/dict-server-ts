@@ -2489,6 +2489,110 @@
               },
               "description": "The sense a grammar-file word opens on where its neighbours tell which one it is: `な` after an adjective, たい or だ is a feeling (`いいな`), not \"don't\" (`行くな`); `ない` after an adjective is \"not\" (`高くない`), not \"there isn't\". The first rule that fits decides."
             },
+            "nounUse": {
+              "type": "object",
+              "properties": {
+                "pos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech of a noun, as in `join` (`名詞`)."
+                },
+                "before": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pos": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Its parts of speech, as in `join`."
+                      },
+                      "surface": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Only these spellings of it (`が`, `を`)."
+                      },
+                      "base": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Only these base forms of it (`する`)."
+                      }
+                    },
+                    "required": [
+                      "pos"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "What makes the noun before it a noun: a particle that marks one (`が`, `を`, `は`, `も`) or `する`, which makes it a verb's noun (`満足した`), not one that may make an adverb (`に`) or a modifier (`の`)."
+                }
+              },
+              "required": [
+                "pos",
+                "before"
+              ],
+              "additionalProperties": false,
+              "description": "A noun the dictionary also has as an adjective (`危険` \"danger\", \"dangerous\"): before one of `before`, its noun entries come before its adjective entries (`危険も` \"danger\"); elsewhere they keep their order (`危険な`, `異常に高い`)."
+            },
+            "adjectiveUse": {
+              "type": "object",
+              "properties": {
+                "pos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Parts of speech of a noun that may be an adjective, as in `join` (`名詞-普通名詞-形状詞可能`)."
+                },
+                "before": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pos": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Its parts of speech, as in `join`."
+                      },
+                      "surface": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Only these spellings of it (`が`, `を`)."
+                      },
+                      "base": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Only these base forms of it (`する`)."
+                      }
+                    },
+                    "required": [
+                      "pos"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "What makes the noun before it an adjective: the copula (`な`, `だ`, `じゃ`)."
+                }
+              },
+              "required": [
+                "pos",
+                "before"
+              ],
+              "additionalProperties": false,
+              "description": "The other way round from `nounUse`: before one of `before`, its adjective entries come before its noun entries (`馬鹿な` \"stupid\", not \"idiot\"; `暇だ` \"free\")."
+            },
             "prefixes": {
               "type": "array",
               "items": {

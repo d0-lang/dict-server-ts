@@ -527,6 +527,36 @@ export const Analyzer = doc(
       ),
       [],
     ),
+    nounUse: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pos: doc(
+            strings,
+            "Parts of speech of a noun, as in `join` (`名詞`).",
+          ),
+          before: doc(
+            Schema.Array(Neighbour),
+            "What makes the noun before it a noun: a particle that marks one (`が`, `を`, `は`, `も`) or `する`, which makes it a verb's noun (`満足した`), not one that may make an adverb (`に`) or a modifier (`の`).",
+          ),
+        }),
+        'A noun the dictionary also has as an adjective (`危険` "danger", "dangerous"): before one of `before`, its noun entries come before its adjective entries (`危険も` "danger"); elsewhere they keep their order (`危険な`, `異常に高い`).',
+      ),
+    ),
+    adjectiveUse: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          pos: doc(
+            strings,
+            "Parts of speech of a noun that may be an adjective, as in `join` (`名詞-普通名詞-形状詞可能`).",
+          ),
+          before: doc(
+            Schema.Array(Neighbour),
+            "What makes the noun before it an adjective: the copula (`な`, `だ`, `じゃ`).",
+          ),
+        }),
+        'The other way round from `nounUse`: before one of `before`, its adjective entries come before its noun entries (`馬鹿な` "stupid", not "idiot"; `暇だ` "free").',
+      ),
+    ),
     prefixes: orDefault(
       doc(
         strings,

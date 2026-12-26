@@ -136,6 +136,15 @@ formEndings = [{ pos = ["助詞-接続助詞"], surface = ["て", "で"], label 
 grammarAfter = [{ lines = ["うちに"], pos = ["動詞", "形容詞", "助動詞"] }, { lines = ["うちに"], pos = ["助詞-格助詞"], surface = ["の"] }, { lines = ["でもある"], pos = ["名詞", "形状詞", "代名詞", "接尾辞"] }]
 # After a て form, いけない is 行く: ついていけない "can't keep up".
 grammarNotAfter = [{ lines = ["いけない"], pos = ["助詞-接続助詞"], surface = ["て", "で"] }]
+# A noun the dictionary also has as a な-adjective (危険 "danger",
+# "dangerous") is a noun before a particle that marks one (危険も, 安全を)
+# or before する (満足した "satisfied"): its noun entries come first there.
+# Not before に, と or で, which may make an adverb of it or be だ (異常に
+# 高い, 一般に, 邪魔で), nor の (別の場所 "a different place").
+nounUse = { pos = ["名詞"], before = [{ pos = ["助詞-格助詞"], surface = ["が", "を", "から", "へ", "より"] }, { pos = ["助詞-係助詞"], surface = ["は", "も"] }, { pos = ["動詞"], base = ["する"] }] }
+# Before the copula it is the adjective: 馬鹿な "stupid", not "idiot", 暇だ
+# "free".
+adjectiveUse = { pos = ["名詞-普通名詞-形状詞可能", "名詞-普通名詞-サ変形状詞可能"], before = [{ pos = ["助動詞"], base = ["だ", "です"] }] }
 # は and も take the place of が and を in a phrase the dictionary writes with
 # them: 手はある is 手がある "there is a way", 気もする is 気がする.
 phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spelled = ["が", "を"] }]
@@ -203,6 +212,13 @@ line = "そう"
 pos = "AUX"
 sense = "I hear"
 itself = ["名詞-助動詞語幹"]
+
+# あと before a number is "more" (あと三日).
+[[context.analyzer.senseUse]]
+line = "あと"
+pos = "NOUN"
+sense = "more, still to go"
+before = [{ pos = ["名詞-数詞"] }, { pos = ["名詞-普通名詞-副詞可能"], base = ["一人", "何分"] }, { pos = ["代名詞"], base = ["何"] }, { pos = ["副詞"], base = ["少し", "ちょっと"] }]
 
 # A number and the counter after it that the dictionary has no word for
 # (3匹, 2026年, 1センチ) are read by rule: the number by its numerals, the

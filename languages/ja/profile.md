@@ -52,7 +52,7 @@ Join rules, rereads and constructions are explained in `language.toml`.
 - **て and what follows it** (`教え|てく|ださい`, `燃え|てい|た`): the auxiliary they make (`てください`, `ている`), wherever the cut falls.
 - **Words UniDic files elsewhere:** `信じる` under `信ずる` (`baseEndings`).
 - **Cuts UniDic gets wrong** (`cuts`): `おかけして` is かける, not 決して; `がな` is two particles, not 仮名.
-- **No rules that only reorder.** Which of two readings or parts of speech a word has (`辛い` つらい or からい, `下` もと, `最近` noun or adverb, `危険` noun or adjective) was told by its neighbours once, and dropped 2026-12-26: both entries show, the sentence tells which, and all of it changed 172 of 60,658 clicks. The rules for `辛い` got 20 of 30 unread sentences right, as many as UniDic alone. Order is worth a rule in a grammar line only, whose uses a learner can't tell apart (`senseUse`).
+- **What comes first is told by grammar, not by word lists.** A noun or its な-adjective by the particle or copula after it (`危険を`, `暇だ`), and the use of a grammar line by its neighbours (`senseUse`: `あと三日`). Tried and dropped 2026-12-26: `辛い` つらい or からい and `下` もと by lists of words (20 of 30 unread `辛い` right, as many as UniDic alone), a noun or its adverb (`最近`, which needed a list of exceptions), `うち` after の ("among", but `わたしのうち` is home). Both meanings show, and the sentence tells.
 - **A line with several jobs** opens on the one its neighbours tell (`senseUse`): `な`, `ない`, `なんて`, `そう`, `うち`.
 
 ## Chromium and Firefox
