@@ -75,15 +75,15 @@ baseFields = [10, 7]
 # UniDic's lemma reading, in katakana: it tells the readings of one spelling
 # apart by context (人 as ニン after a number, ヒト alone; 5 as ゴ, not いつ).
 readingField = 6
+# The words it always reads formally (わたくし, にっぽん, あす) that come up all
+# the time. Not a list to extend: another reading is one entry further down.
+usualReadings = { "私" = "わたし", "日本" = "にほん", "明日" = "あした" }
 # UniDic reads the けして of ご迷惑をおかけして申し訳ありません as 決して "never",
 # and おか as 置く, and a sentence-final がな (ありがてえがな) as 仮名 "kana".
 cuts = ["おかけ|して", "が|な"]
 # UniDic files the verbs in じる under their older form in ずる (信じる as
 # 信ずる, 命じる, 論じる), which the dictionary has too, as a word of its own.
 baseEndings = { "ずる" = "じる" }
-# Words with one reading that UniDic files under one lemma, not the one people
-# mean in kana: 手紙をかきます is 書く "to write", not 掻く "to scratch".
-kanaLemmas = { "掻く" = "書く", "返る" = "帰る", "離す" = "話す", "厚い" = "暑い" }
 # Casual writing UniDic reads letter by letter: ～ stretching a sound
 # (ち～っと is ちっと, ず～っと is ずーっと), and a word spelled half in
 # katakana (ヤベえ is やべえ, the casual やばい). A run with them is also read
@@ -136,18 +136,6 @@ formEndings = [{ pos = ["助詞-接続助詞"], surface = ["て", "で"], label 
 grammarAfter = [{ lines = ["うちに"], pos = ["動詞", "形容詞", "助動詞"] }, { lines = ["うちに"], pos = ["助詞-格助詞"], surface = ["の"] }, { lines = ["でもある"], pos = ["名詞", "形状詞", "代名詞", "接尾辞"] }]
 # After a て form, いけない is 行く: ついていけない "can't keep up".
 grammarNotAfter = [{ lines = ["いけない"], pos = ["助詞-接続助詞"], surface = ["て", "で"] }]
-# A noun that may be an adverb is one with nothing after it that marks a
-# noun: 万一失敗したら "if by some chance", 万一に備えて "for an emergency".
-adverbUse = { pos = ["名詞-普通名詞-副詞可能"], notBefore = ["助詞", "助動詞", "接尾辞", "名詞-普通名詞-助数詞可能"], except = ["今", "いま", "もと", "一人", "近く", "あと", "後"] }
-# A noun the dictionary also has as a な-adjective (危険 "danger",
-# "dangerous") is a noun before a particle that marks one (危険も, 安全を)
-# or before する (満足した "satisfied"): its noun entries come first there.
-# Not before に, と or で, which may make an adverb of it or be だ (異常に
-# 高い, 一般に, 邪魔で), nor の (別の場所 "a different place").
-nounUse = { pos = ["名詞"], before = [{ pos = ["助詞-格助詞"], surface = ["が", "を", "から", "へ", "より"] }, { pos = ["助詞-係助詞"], surface = ["は", "も"] }, { pos = ["動詞"], base = ["する"] }] }
-# Before the copula it is the adjective: 馬鹿な "stupid", not "idiot", 暇だ
-# "free".
-adjectiveUse = { pos = ["名詞-普通名詞-形状詞可能", "名詞-普通名詞-サ変形状詞可能"], before = [{ pos = ["助動詞"], base = ["だ", "です"] }] }
 # は and も take the place of が and を in a phrase the dictionary writes with
 # them: 手はある is 手がある "there is a way", 気もする is 気がする.
 phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spelled = ["が", "を"] }]
@@ -155,75 +143,6 @@ phraseParticles = [{ pos = ["助詞-係助詞"], surface = ["は", "も"], spell
 # morpheme with the conjugation form 仮定形-融合: 行きゃ (行けば), できゃ
 # (ていけば), どきゃ (ておけば). Its entries are labelled, as the て form's.
 formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
-
-# Words UniDic gives a formal or written reading, or cuts so that no reading
-# tells its entries apart (一昨|日), by the one people use.
-[context.analyzer.usualReadings]
-"私" = "わたし"
-"日本" = "にほん"
-"明日" = "あした"
-"明後日" = "あさって"
-"一昨日" = "おととい"
-"一昨年" = "おととし"
-"二十歳" = "はたち"
-"連中" = "れんちゅう"
-"土器" = "どき"
-"鶏肉" = "とりにく"
-"抱く" = "だく"
-"心から" = "こころから"
-"何と" = "なんと"
-"音楽会" = "おんがくかい"
-"実" = "み"
-"種" = "たね"
-"下" = "した"
-"辛い" = "からい"
-"何時" = "なんじ"
-"何人" = "なんにん"
-"正気" = "しょうき"
-"白髪" = "しらが"
-"山道" = "やまみち"
-
-# 辛い is つらい, "hard to go through", of what people live through, and からい
-# of food. UniDic reads both つらい.
-[[context.analyzer.readingUse]]
-word = "辛い"
-reading = "つらい"
-before = [{ pos = ["名詞"], base = ["こと", "事", "思い", "時", "とき", "目", "日", "日日", "日々", "人生", "生活", "経験", "立場", "状況", "仕事", "気持ち", "別れ", "過去", "一日", "時期", "時間", "境遇"] }]
-
-# So it is said of a life, a work, an illness or a person (生活が辛い, 彼女も辛い),
-# not where it goes on to a noun (私は辛いカレーが好き).
-[[context.analyzer.readingUse]]
-word = "辛い"
-reading = "つらい"
-after = [{ pos = ["助詞"], surface = ["が", "は", "も", "で", "て"] }, { pos = ["副詞"] }, { pos = ["助動詞"], surface = ["で"] }]
-notBefore = [{ pos = ["名詞", "代名詞", "接頭辞", "助詞-準体助詞"] }]
-about = [
-  { pos = ["名詞"], base = ["生活", "人生", "毎日", "仕事", "別れ", "恋", "恋愛", "失恋", "気持ち", "心", "胸", "身体", "体", "練習", "訓練", "勉強", "現実", "立場", "状況", "酔い", "惚け", "病気", "過去", "時代", "暮らし", "こと", "事", "孤独", "一人", "独り", "自分", "皆", "家族", "親", "月曜日", "朝", "冬", "夏", "暑さ", "寒さ", "頭痛", "痛み", "花粉症", "風邪", "熱"] },
-  { pos = ["代名詞"], base = ["私", "僕", "俺", "彼", "彼女", "君", "あなた", "御前"] },
-  { pos = ["接尾辞"], base = ["さん", "君", "ちゃん", "症", "病"] },
-  { pos = ["名詞-固有名詞-人名"] },
-]
-
-# Said of what one does it is hard too: 見ているのが辛い, 起きるのは辛い.
-[[context.analyzer.readingUse]]
-word = "辛い"
-reading = "つらい"
-after = [{ pos = ["助詞"], surface = ["が", "は", "も"] }, { pos = ["副詞"] }]
-notBefore = [{ pos = ["名詞", "代名詞", "接頭辞", "助詞-準体助詞"] }]
-about = [{ pos = ["動詞", "助動詞", "形容詞"] }]
-
-# 下 is もと, "under", of who leads or teaches and of what governs (彼の下で働く,
-# 法律の下では, 太陽の下), and した, "below", of things. UniDic reads both もと
-# before で.
-[[context.analyzer.readingUse]]
-word = "下"
-reading = "もと"
-after = [{ pos = ["助詞-格助詞"], surface = ["の"] }]
-about = [
-  { pos = ["代名詞"], base = ["彼", "彼女", "私", "僕", "俺", "君", "あなた"] },
-  { pos = ["接尾辞"], base = ["家", "者", "員", "長", "師", "官", "氏", "さん", "様", "君", "先生", "法"] },
-  { pos = ["名詞"], base = ["先生", "教授", "監督", "上司", "師匠", "師", "医師", "コーチ", "王", "親", "両親", "父", "母", "神", "指導", "指揮", "支配", "管理", "監視", "保護", "支援", "協力", "統治", "政権", "政府", "体制", "制度", "法", "法律", "憲法", "規則", "ルール", "条件", "前提", "約束", "契約", "合意", "了解", "同意", "名", "方針", "影響", "太陽", "青空", "星空", "夜空", "空", "月明かり", "白日", "旗"] },
-]
 
 # The sense a line of grammar.tsv opens on, by what stands next to it.
 # な after a plain verb forbids (行くな); after an adjective, たい, だ or た it
@@ -284,20 +203,6 @@ line = "そう"
 pos = "AUX"
 sense = "I hear"
 itself = ["名詞-助動詞語幹"]
-
-# あと before a number is "more" (あと三日).
-[[context.analyzer.senseUse]]
-line = "あと"
-pos = "NOUN"
-sense = "more, still to go"
-before = [{ pos = ["名詞-数詞"] }, { pos = ["名詞-普通名詞-副詞可能"], base = ["一人", "何分"] }, { pos = ["代名詞"], base = ["何"] }, { pos = ["副詞"], base = ["少し", "ちょっと"] }]
-
-# うち after の counts among some (三つのうち二つ); alone it is home.
-[[context.analyzer.senseUse]]
-line = "うち"
-pos = "NOUN"
-sense = "among, of"
-after = [{ pos = ["助詞-格助詞"], surface = ["の"] }]
 
 # A number and the counter after it that the dictionary has no word for
 # (3匹, 2026年, 1センチ) are read by rule: the number by its numerals, the

@@ -7,6 +7,8 @@ description: Make a language's popovers work for a beginner, who reads the first
 
 The gates of `add-language` ask whether the right meaning is somewhere in the popover, and the judge knows the language, so it forgives what a beginner can't. A beginner (A0–B1) reads the first line and stops. This method works on that line: **every popover opens on what the word means in this sentence.** What stands below the right meaning doesn't matter.
 
+**The goal is that the sentence is understood, not that the first line is right.** The two go together, but a first line is only a means: where both meanings show and the sentence tells which (Japanese `辛い` "painful", "spicy"; a noun or its adjective), a rule that only puts one before the other is not worth its code. Spend rules on what a reader can't work out: grammar, and common expressions whose words don't say what they mean (Polish `wyjść za`). A figure that counts right first lines finds faults; it is not what a round is for. In Japanese one word (`彼`) was 59% of its gain.
+
 It was worked out on French, Spanish and Italian, then used on Arabic. The language must pass tier 1 first (`.agents/skills/add-language/SKILL.md`), which also says where settings, lines and rules go, and how to branch and commit.
 
 Tools marked † are in `../corpus` and run from there; the others run here. Steps 1–3 use no model, so do all of them before spending tokens. Before a step that does (4 and 6), tell the user how many sentences and runs, and wait for their go.
@@ -133,7 +135,7 @@ Checked against the code on 2026-12-24; Japanese on 2026-12-25.
 | Language | Is there | Has to be made or decided |
 |---|---|---|
 | Russian | Cards, case labels, learner texts, a spaced reader: every setting above works | A Cyrillic cipher. No `firstSenses.tsv`, no examples yet. The past tense shows gender, not person, so a label for who does it only helps in the present and future |
-| Japanese | Round done 2026-12-26 without the hidden reader: grammar lines, `firstSenses.tsv`, `startPhrases` and `literalPhrases` in the analyzed reader, `usualReadings`, a cipher by script | The hidden reader's runs and the gates. Words read two ways by context only (`種` たね or しゅ). No examples yet |
+| Japanese | Round done 2026-12-26 without the hidden reader: grammar lines, `firstSenses.tsv`, `startPhrases` and `literalPhrases` in the analyzed reader, a cipher by script | The hidden reader's runs and the gates |
 | Korean | Round done 2026-12-24 (43 → 59% of unread sentences right): grammar lines, `firstSenses.tsv`, `reread` and `finalEndings` in `context.analyzer`, words written without their space, a cipher by syllable | Words spelled alike that only context tells apart (`차` car or tea). No examples yet |
 
 `firstSenses.tsv` runs after the supplements are merged in, so it orders JMdict's and KRDict's senses too. `examples` are Wiktionary's own: count first how many of the senses shown would have one.

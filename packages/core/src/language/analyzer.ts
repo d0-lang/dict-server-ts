@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 import { strings, doc, orDefault } from "./fields.ts";
 
-/** A morpheme next to a word, as `nounUse` and `adjectiveUse` name one. */
+/** A morpheme next to a word, as `senseUse` names one. */
 const Neighbour = Schema.Struct({
   pos: doc(strings, "Its parts of speech, as in `join`."),
   surface: Schema.optionalKey(
@@ -72,13 +72,6 @@ export const Analyzer = doc(
       ),
       {},
     ),
-    kanaLemmas: orDefault(
-      doc(
-        Schema.Record(Schema.String, Schema.String),
-        'Lemmas the analyzer files several words under that share a reading, with the one people mean when they write it in kana (UniDic has `書く` and `掻く` "to scratch" as `掻く`: `かきます` is `書く`). A word written in kanji keeps its lemma.',
-      ),
-      {},
-    ),
     stemSuffixes: orDefault(
       doc(
         strings,
@@ -95,45 +88,9 @@ export const Analyzer = doc(
     usualReadings: orDefault(
       doc(
         Schema.Record(Schema.String, Schema.String),
-        "Headwords the analyzer reads formally or wrongly, with the reading people use, in hiragana (UniDic reads `私` わたくし: `わたし`; `何時` as いつ: `なんじ`): the popover opens on the entry with that reading.",
+        "Everyday words the analyzer always reads formally, by base form, with the reading people say, in hiragana (UniDic reads `私` わたくし: `わたし`).",
       ),
       {},
-    ),
-    readingUse: orDefault(
-      doc(
-        Schema.Array(
-          Schema.Struct({
-            word: doc(Schema.String, "The headword (`辛い`)."),
-            reading: doc(Schema.String, "Its reading there, in hiragana."),
-            after: Schema.optionalKey(
-              doc(
-                Schema.Array(Neighbour),
-                "Only right after one of these morphemes.",
-              ),
-            ),
-            before: Schema.optionalKey(
-              doc(
-                Schema.Array(Neighbour),
-                "Only right before one of these morphemes.",
-              ),
-            ),
-            notBefore: Schema.optionalKey(
-              doc(
-                Schema.Array(Neighbour),
-                "Not right before one of these morphemes.",
-              ),
-            ),
-            about: Schema.optionalKey(
-              doc(
-                Schema.Array(Neighbour),
-                "Only where the first word before it that is no particle or adverb is one of these: what the word is said of (`生活` of `生活がとても辛い`, `音楽家` of `音楽家の下で`).",
-              ),
-            ),
-          }),
-        ),
-        "The reading a word has by its neighbours, where the analyzer always gives one: `辛い` is つらい before `人生` and からい (`usualReadings`) before `カレー`. Comes before `usualReadings`; the first rule that fits decides.",
-      ),
-      [],
     ),
     numbers: orDefault(
       doc(
@@ -569,58 +526,6 @@ export const Analyzer = doc(
         'The sense a grammar-file word opens on where its neighbours tell which one it is: `な` after an adjective, たい or だ is a feeling (`いいな`), not "don\'t" (`行くな`); `ない` after an adjective is "not" (`高くない`), not "there isn\'t". The first rule that fits decides.',
       ),
       [],
-    ),
-    adverbUse: Schema.optionalKey(
-      doc(
-        Schema.Struct({
-          pos: doc(
-            strings,
-            "Parts of speech of a noun that may be an adverb, as in `join` (`名詞-普通名詞-副詞可能`).",
-          ),
-          except: orDefault(
-            doc(
-              strings,
-              'Words whose adverb entry means something else (`今` "another; more"), by base form.',
-            ),
-            [],
-          ),
-          notBefore: doc(
-            strings,
-            "Parts of speech of what makes the noun before it a noun: a particle or the copula (`万一に備える`).",
-          ),
-        }),
-        'A noun the dictionary also has as an adverb (`万一` "emergency", "by some chance"): before anything but one of `notBefore`, its adverb entries come before its noun entries (`万一失敗したら`).',
-      ),
-    ),
-    nounUse: Schema.optionalKey(
-      doc(
-        Schema.Struct({
-          pos: doc(
-            strings,
-            "Parts of speech of a noun, as in `join` (`名詞`).",
-          ),
-          before: doc(
-            Schema.Array(Neighbour),
-            "What makes the noun before it a noun: a particle that marks one (`が`, `を`, `は`, `も`) or `する`, which makes it a verb's noun (`満足した`), not one that may make an adverb (`に`) or a modifier (`の`).",
-          ),
-        }),
-        'A noun the dictionary also has as an adjective (`危険` "danger", "dangerous"): before one of `before`, its noun entries come before its adjective entries (`危険も` "danger"); elsewhere they keep their order (`危険な`, `異常に高い`).',
-      ),
-    ),
-    adjectiveUse: Schema.optionalKey(
-      doc(
-        Schema.Struct({
-          pos: doc(
-            strings,
-            "Parts of speech of a noun that may be an adjective, as in `join` (`名詞-普通名詞-形状詞可能`).",
-          ),
-          before: doc(
-            Schema.Array(Neighbour),
-            "What makes the noun before it an adjective: the copula (`な`, `だ`, `じゃ`).",
-          ),
-        }),
-        'The other way round from `nounUse`: before one of `before`, its adjective entries come before its noun entries (`馬鹿な` "stupid", not "idiot"; `暇だ` "free").',
-      ),
     ),
     prefixes: orDefault(
       doc(

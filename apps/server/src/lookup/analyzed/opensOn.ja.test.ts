@@ -210,8 +210,6 @@ describe("a word UniDic reads formally", () => {
     ["私", "NOUN", [], ["personal"], "noun", undefined, "わたくし"],
     ["私", "PRON", [], ["I (formal)"], "pron", undefined, "わたくし"],
     ["私", "PRON", [], ["I"], "pron", undefined, "わたし"],
-    ["一昨日", "NOUN", [], ["(formal)"], "noun", undefined, "いっさくじつ"],
-    ["一昨日", "NOUN", [], ["the day before"], "noun", undefined, "おととい"],
     ["日日", "NOUN", ["日にち"], ["daily"], "noun", undefined, "ひび"],
     ["日日", "NOUN", ["日にち"], ["date"], "noun", undefined, "ひにち"],
     ["米", "X", [], ["USA"], "affix", undefined, "べい"],
@@ -223,7 +221,6 @@ describe("a word UniDic reads formally", () => {
 
   it("opens on the reading people use (usualReadings)", () => {
     assert.strictEqual(first("私", "私は学生だ。"), "I");
-    assert.strictEqual(first("一昨日", "一昨日会った。"), "the day before");
   });
 
   it("opens on the reading the analyzer gives a word half in kana (日にち)", () => {

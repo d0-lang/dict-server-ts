@@ -89,14 +89,13 @@ const spelledBases = (
 /** A backend's piece as a morpheme: its base forms as the dictionary spells them, and its spellings. */
 const toMorpheme = (settings: AnalyzerSettings, token: Piece): Morpheme => {
   const raw = stemsFirst(token.parts, settings);
-  const filed = spelledBases(raw, settings).map((base) =>
-    usualEnding(base, token.surface, settings),
-  );
-  // The word meant by the kana last: the last base form is the lemma.
-  const meant = isKana(token.surface)
-    ? filed.flatMap((base) => settings.kanaLemmas[base] ?? [])
-    : [];
-  const bases = [...new Set([...filed, ...meant])];
+  const bases = [
+    ...new Set(
+      spelledBases(raw, settings).map((base) =>
+        usualEnding(base, token.surface, settings),
+      ),
+    ),
+  ];
   const respelled = raw.some(({ pos }) =>
     settings.baseSpellings.some((rule) => hasPos(pos, rule.pos)),
   );
@@ -104,7 +103,9 @@ const toMorpheme = (settings: AnalyzerSettings, token: Piece): Morpheme => {
   // A reading keeps its script otherwise: katakana tells a loanword counter.
   const read = token.reading === undefined ? "" : hiragana(token.reading);
   const usual = usualEnding(read, token.surface, settings);
-  const reading = usual === read ? token.reading : usual;
+  const reading =
+    bases.flatMap((base) => settings.usualReadings[base] ?? [])[0] ??
+    (usual === read ? token.reading : usual);
   const morpheme: Morpheme = {
     ...(reading !== undefined ? { reading } : {}),
     ...(labels !== undefined ? { labels } : {}),

@@ -22,7 +22,7 @@ The browser's splitter cuts inflected words short (`食べました` → 食|べ
 - **A stem cut short** (`あ` of `あんだ`, ある) is its verb, not a word spelled alike (`あ` "ah").
 - **Ranking:** a kana word whose entries lack the analyzer's part of speech gets the analyzer's kanji lemma first (`もの` → `物`).
 - **The analyzer's part of speech first** (`ranksByPos`), except between noun, adverb and な-adjective (`ranksAlike`): UniDic tags `時々` a noun that may be an adverb, and there the dictionary's order is better. `から`, `が` and `と` after a clause are conjunctions, after a noun particles, each with a line of its own.
-- **The analyzer's reading first** (`彼` かれ, not か), but by the reading people use where UniDic's is formal (`usualReadings`: `私` わたし, not わたくし). The list is read by hand from the 700 commonest words. A grammar-file line counts for every reading.
+- **The analyzer's reading first** (`彼` かれ, not か; `本` ほん). `usualReadings` corrects the three everyday words UniDic always reads formally (`私`, `日本`, `明日`), and is not a list to extend.
 - **Written in kanji:** a piece is the word as written (`採っ` → `採る`), not UniDic's lemma for every spelling read alike (`取る`).
 
 ## What a click opens on
@@ -35,7 +35,7 @@ A beginner reads the first line, so it has to be what the word means in this sen
 - **である after で + a noun** (`東京であった`, `友達であった`) is cut alike for "happened in" and "was", so the line gives both.
 - **Tried and dropped:** opening する on "to do" in する-verbs (`勉強する`), and taking every negative adjective for a word of its own (`つまらない` is one, `ならない` isn't "illegal").
 
-- **Two words of one spelling** that the analyzer can't tell apart get one line with both (`辛い` からい "spicy", つらい "painful"; `米`).
+- **Two words of one spelling** that the analyzer can't tell apart get one line with both (`米` "rice", "America").
 - **Not judged by the gates or by the hidden reader** since these changes: only by a model on this machine, on the popovers that changed, old against new. Its figures don't compare with the gates above.
 
 Join rules, rereads and constructions are explained in `language.toml`.
@@ -50,9 +50,9 @@ Join rules, rereads and constructions are explained in `language.toml`.
 
 - **A particle and the start of a word** (`はま|だ`, `がい|る`): the browsers cut there, and the piece is the word's (`まだ`, `いる`).
 - **て and what follows it** (`教え|てく|ださい`, `燃え|てい|た`): the auxiliary they make (`てください`, `ている`), wherever the cut falls.
-- **Words UniDic files elsewhere:** `信じる` under `信ずる` (`baseEndings`), and in kana `かく` under `掻く`, `かえる` under `返る` (`kanaLemmas`).
+- **Words UniDic files elsewhere:** `信じる` under `信ずる` (`baseEndings`).
 - **Cuts UniDic gets wrong** (`cuts`): `おかけして` is かける, not 決して; `がな` is two particles, not 仮名.
-- **A reading by its neighbours** (`readingUse`): `生活が辛い` つらい, `カレーは辛い` からい; `音楽家の下で` もと.
+- **No rules that only reorder.** Which of two readings or parts of speech a word has (`辛い` つらい or からい, `下` もと, `最近` noun or adverb, `危険` noun or adjective) was told by its neighbours once, and dropped 2026-12-26: both entries show, the sentence tells which, and all of it changed 172 of 60,658 clicks. The rules for `辛い` got 20 of 30 unread sentences right, as many as UniDic alone. Order is worth a rule in a grammar line only, whose uses a learner can't tell apart (`senseUse`).
 - **A line with several jobs** opens on the one its neighbours tell (`senseUse`): `な`, `ない`, `なんて`, `そう`, `うち`.
 
 ## Chromium and Firefox
@@ -73,5 +73,4 @@ The browser's pieces put `っ` and `め` among the common words, so the units ar
 - Kana words also list obscure kanji words written alike, after the right one.
 - A compound with no entry shows its parts, not one meaning (`江戸前`).
 - Brand names, slang and transcript fragments are misread.
-- `辛い` said of a person or of nothing (`どんなに辛くても`) opens "spicy".
 - **No hand-patch list** (user's rule: only common words Wiktionary lacks get patches, and few qualify).

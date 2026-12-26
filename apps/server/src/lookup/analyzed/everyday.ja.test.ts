@@ -128,15 +128,6 @@ describe("everyday words the analyzer files elsewhere", () => {
     }
   });
 
-  it("open on the word people mean in kana (kanaLemmas)", () => {
-    assert.strictEqual(open("手紙を[かき]ます。"), "書く VERB: to write");
-    assert.strictEqual(open("名前を[かく]。"), "書く VERB: to write");
-    assert.strictEqual(open("いえに[かえり]ます。"), "帰る VERB: to go home");
-    assert.strictEqual(open("友だちと[はなす]。"), "話す VERB: to talk");
-    // Written in kanji, the word is itself.
-    assert.strictEqual(open("頭を[掻く]。"), "掻く VERB: to scratch");
-  });
-
   it("open on the analyzer's verb, not one that lists the form (かけます)", () => {
     assert.strictEqual(open("めがねを[かけ]ます。"), "掛ける VERB: to put on");
   });
@@ -155,85 +146,22 @@ describe("everyday words the analyzer files elsewhere", () => {
   });
 });
 
-describe("a noun with several readings or uses", () => {
+describe("a word with several readings", () => {
   const open = opener(
     [
-      ["いつ", "PRON", ["何時"], ["when"], "pron"],
-      ["何時", "PRON", [], ["what time"], "pron", undefined, "なんじ"],
-      noun("下", "もと", "under (supervision)"),
-      noun("下", "した", "below"),
-      noun("白髪", "はくはつ", "white hair (formal)"),
-      noun("白髪", "しらが", "white hair"),
       noun("実", "じつ", "truth"),
       noun("実", "み", "fruit"),
       ["実を言うと", "ADV", [], ["to tell the truth"], "phrase"],
-      ["辛い", "ADJ", [], ["painful"], "adj", undefined, "つらい"],
-      ["辛い", "ADJ", [], ["spicy"], "adj", undefined, "からい"],
-      noun("万一", "まんいち", "an emergency"),
-      ["万一", "ADV", [], ["by some chance"], "adv", undefined, "まんいち"],
-      noun("今", "いま", "now"),
-      ["今", "ADV", [], ["another; more"], "adv", undefined, "いま"],
-      line("に", "PART", "at"),
       line("を", "PART", "object"),
     ],
     [],
   );
-
-  it("opens on the reading people use (usualReadings)", () => {
-    assert.strictEqual(open("夕食は[何時]ですか。"), "何時 PRON: what time");
-    assert.strictEqual(open("橋の[下]に犬がいる。"), "下 NOUN: below");
-    assert.strictEqual(open("祖父は[白髪]だ。"), "白髪 NOUN: white hair");
-  });
 
   it("keeps a phrase the word is in first (実を言うと)", () => {
     assert.strictEqual(
       open("[実]を言うと、知らない。"),
       "実を言うと ADV: to tell the truth",
     );
-  });
-
-  it("is read by the word after it (辛い人生, 辛いカレー: readingUse)", () => {
-    for (const piece of ["[辛い]", "[辛]い", "辛[い]"]) {
-      assert.strictEqual(open(`${piece}人生だ。`), "辛い ADJ: painful");
-      assert.strictEqual(open(`${piece}カレーだ。`), "辛い ADJ: spicy");
-    }
-  });
-
-  it("is read by what it is said of (生活が辛い, 音楽家の下で: readingUse's about)", () => {
-    for (const sentence of [
-      "生活が[辛い]。",
-      "生活がとても[辛い]です。",
-      "見ているのが[辛い]。",
-      "二日酔いで[辛]かった。",
-    ]) {
-      assert.strictEqual(open(sentence), "辛い ADJ: painful", sentence);
-    }
-    for (const sentence of [
-      "カレーが[辛い]。",
-      "私は[辛い]カレーが好き。",
-      "全然[辛]くない。",
-    ]) {
-      assert.strictEqual(open(sentence), "辛い ADJ: spicy", sentence);
-    }
-    assert.strictEqual(
-      open("音楽家の[下]で訓練を受けた。"),
-      "下 NOUN: under (supervision)",
-    );
-    assert.strictEqual(
-      open("彼の[下]で働く。"),
-      "下 NOUN: under (supervision)",
-    );
-    assert.strictEqual(open("橋の[下]で休む。"), "下 NOUN: below");
-    assert.strictEqual(open("彼は橋の[下]で休む。"), "下 NOUN: below");
-  });
-
-  it("is an adverb with no particle after it (万一), but not 今", () => {
-    assert.strictEqual(
-      open("[万一]失敗したら困る。"),
-      "万一 ADV: by some chance",
-    );
-    assert.strictEqual(open("[万一]に備える。"), "万一 NOUN: an emergency");
-    assert.strictEqual(open("[今]行くよ。"), "今 NOUN: now");
   });
 });
 
@@ -250,7 +178,6 @@ describe("a grammar line's sense, by its neighbours (senseUse)", () => {
         "what, in a question",
       ),
       line("そう", "AUX", "looks, seems", "I hear, people say"),
-      line("うち", "NOUN", "home", "while", "among, of"),
       line("の", "PART", "of"),
       line("いけない", "ADJ", "must not"),
       line("て", "PART", "joins"),
@@ -298,11 +225,6 @@ describe("a grammar line's sense, by its neighbours (senseUse)", () => {
       "そう AUX: I hear, people say",
     );
     assert.strictEqual(open("雨が降り[そう]だ。"), "そう AUX: looks, seems");
-  });
-
-  it("opens うち after の on 'among', and alone on 'home'", () => {
-    assert.strictEqual(open("三つの[うち]二つだ。"), "うち NOUN: among, of");
-    assert.strictEqual(open("[うち]へ帰る。"), "うち NOUN: home");
   });
 
   it("reads いけない after a て form as 行く (grammarNotAfter)", () => {
@@ -425,7 +347,6 @@ describe("spellings that only look like another word", () => {
       line("な", "PART", "a feeling"),
       line("か", "PART", "a question"),
       line("に", "PART", "to"),
-      line("あと", "NOUN", "after: 食べたあと", "more, still to go: あと三日"),
       noun("寿司", "すし", "sushi"),
       noun("持ち帰り", "もちかえり", "takeaway"),
       ["持ち帰る", "VERB", ["持ち帰り"], ["to take home"], "verb"],
@@ -458,10 +379,5 @@ describe("spellings that only look like another word", () => {
 
   it("goes by the kanji written (帰ろ is 帰る, not 返る)", () => {
     assert.strictEqual(open("もう[帰ろ]"), "帰る VERB: to go home");
-  });
-
-  it("opens あと before a number on what is still to go (senseUse)", () => {
-    assert.include(open("[あと]三日で終わる。"), "more, still to go");
-    assert.include(open("食べた[あと]、寝る。"), "after");
   });
 });

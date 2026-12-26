@@ -49,14 +49,14 @@ const isLine = (c: Click, entry: LookupEntry): boolean =>
         row.pos === entry.pos,
     );
 
-export type Place = {
+type Place = {
   readonly first: Morpheme;
   readonly before: Morpheme | undefined;
   readonly after: Morpheme | undefined;
 };
 
 /** Where the word of the line `lemma` stands: the morphemes the click touches that spell it, or are a form of it. */
-export const placeOf = (c: Click, lemma: string): Place | undefined => {
+const placeOf = (c: Click, lemma: string): Place | undefined => {
   const morphemes = c.words.flat();
   const key = lookupKey(lemma);
   const clicked = (i: number, end: number) =>
@@ -103,7 +103,7 @@ export const placeOf = (c: Click, lemma: string): Place | undefined => {
   return place;
 };
 
-export const isOneOf = (
+const isOneOf = (
   m: Morpheme | undefined,
   neighbours: ReadonlyArray<Neighbour>,
 ): boolean =>
