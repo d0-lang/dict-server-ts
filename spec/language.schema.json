@@ -1889,6 +1889,74 @@
                       "additionalProperties": false
                     },
                     "description": "Only right before one of these morphemes."
+                  },
+                  "notBefore": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pos": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Its parts of speech, as in `join`."
+                        },
+                        "surface": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Only these spellings of it (`が`, `を`)."
+                        },
+                        "base": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Only these base forms of it (`する`)."
+                        }
+                      },
+                      "required": [
+                        "pos"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Not right before one of these morphemes."
+                  },
+                  "about": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pos": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Its parts of speech, as in `join`."
+                        },
+                        "surface": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Only these spellings of it (`が`, `を`)."
+                        },
+                        "base": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Only these base forms of it (`する`)."
+                        }
+                      },
+                      "required": [
+                        "pos"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "Only where the first word before it that is no particle or adverb is one of these: what the word is said of (`生活` of `生活がとても辛い`, `音楽家` of `音楽家の下で`)."
                   }
                 },
                 "required": [
@@ -2111,6 +2179,13 @@
             "katakanaAsHiragana": {
               "type": "boolean",
               "description": "Katakana written onto hiragana is also read as hiragana, as `stretchMarks` are, where that leaves fewer letters unread: a casual word spelled half in katakana (`ヤベえ` is `やべえ`, `やばい`), which the analyzer doesn't know so. Katakana words it reads (`クロムが`) stay as written."
+            },
+            "cuts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Runs the analyzer cuts wrong wherever they stand, each with `|` where a morpheme ends (UniDic cuts `おか|けして`, 決して: `おかけ|して`). The parts are read apart; what is around them keeps its reading."
             },
             "kanaVerbs": {
               "type": "object",

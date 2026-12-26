@@ -49,7 +49,7 @@ const isLine = (c: Click, entry: LookupEntry): boolean =>
         row.pos === entry.pos,
     );
 
-type Place = {
+export type Place = {
   readonly first: Morpheme;
   readonly before: Morpheme | undefined;
   readonly after: Morpheme | undefined;

@@ -117,6 +117,18 @@ export const Analyzer = doc(
                 "Only right before one of these morphemes.",
               ),
             ),
+            notBefore: Schema.optionalKey(
+              doc(
+                Schema.Array(Neighbour),
+                "Not right before one of these morphemes.",
+              ),
+            ),
+            about: Schema.optionalKey(
+              doc(
+                Schema.Array(Neighbour),
+                "Only where the first word before it that is no particle or adverb is one of these: what the word is said of (`生活` of `生活がとても辛い`, `音楽家` of `音楽家の下で`).",
+              ),
+            ),
           }),
         ),
         "The reading a word has by its neighbours, where the analyzer always gives one: `辛い` is つらい before `人生` and からい (`usualReadings`) before `カレー`. Comes before `usualReadings`; the first rule that fits decides.",
@@ -284,6 +296,13 @@ export const Analyzer = doc(
         "Katakana written onto hiragana is also read as hiragana, as `stretchMarks` are, where that leaves fewer letters unread: a casual word spelled half in katakana (`ヤベえ` is `やべえ`, `やばい`), which the analyzer doesn't know so. Katakana words it reads (`クロムが`) stay as written.",
       ),
       false,
+    ),
+    cuts: orDefault(
+      doc(
+        strings,
+        "Runs the analyzer cuts wrong wherever they stand, each with `|` where a morpheme ends (UniDic cuts `おか|けして`, 決して: `おかけ|して`). The parts are read apart; what is around them keeps its reading.",
+      ),
+      [],
     ),
     kanaVerbs: Schema.optionalKey(
       doc(

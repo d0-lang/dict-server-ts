@@ -1,9 +1,10 @@
 import { hiragana, isKana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { LookupResult } from "../common/entries.ts";
+import type { Morpheme } from "./analyzer/morpheme.ts";
 import { afterWord, type Click } from "./click.ts";
 import { segmentsOf, swapped } from "./entryOrder.ts";
-import { isOneOf, placeOf } from "./senseUse.ts";
+import { isOneOf, type Place, placeOf } from "./senseUse.ts";
 
 /**
  * A word the grammar file has as a conjunction and as a particle
@@ -35,6 +36,23 @@ export const withClauseStart = (
   return entries === result.entries ? result : { ...result, entries };
 };
 
+/** Words between a word and what it is said of: particles, and adverbs (`生活がとても辛い`). */
+const BETWEEN = new Set(["ADP", "PART", "SCONJ", "CCONJ", "ADV"]);
+
+/** What the word at `place` is said of: the first morpheme before it, in its clause, that is no particle or adverb. */
+const saidOf = (c: Click, { first }: Place): Morpheme | undefined => {
+  let end = first.start;
+  for (const m of c.words.flat().toReversed()) {
+    if (m.end > end) continue;
+    if (m.end < end) return undefined;
+    // Not a noun that may be an adverb (`毎日が辛い`).
+    const tags = [...c.uposOf(m)];
+    if (tags.length === 0 || !tags.every((tag) => BETWEEN.has(tag))) return m;
+    end = m.start;
+  }
+  return undefined;
+};
+
 /** The reading `lemma` has by its neighbours (`readingUse`: 辛い as つらい before 人生). */
 const readingHere = (c: Click, lemma: string): string | undefined => {
   const rules = c.settings.readingUse.filter((rule) => rule.word === lemma);
@@ -45,7 +63,9 @@ const readingHere = (c: Click, lemma: string): string | undefined => {
     : rules.find(
         (rule) =>
           (rule.after === undefined || isOneOf(place.before, rule.after)) &&
-          (rule.before === undefined || isOneOf(place.after, rule.before)),
+          (rule.before === undefined || isOneOf(place.after, rule.before)) &&
+          !isOneOf(place.after, rule.notBefore ?? []) &&
+          (rule.about === undefined || isOneOf(saidOf(c, place), rule.about)),
       )?.reading;
 };
 

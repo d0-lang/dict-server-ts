@@ -75,6 +75,9 @@ baseFields = [10, 7]
 # UniDic's lemma reading, in katakana: it tells the readings of one spelling
 # apart by context (人 as ニン after a number, ヒト alone; 5 as ゴ, not いつ).
 readingField = 6
+# UniDic reads the けして of ご迷惑をおかけして申し訳ありません as 決して "never",
+# and おか as 置く.
+cuts = ["おかけ|して"]
 # UniDic files the verbs in じる under their older form in ずる (信じる as
 # 信ずる, 命じる, 論じる), which the dictionary has too, as a word of its own.
 baseEndings = { "ずる" = "じる" }
@@ -186,6 +189,41 @@ formLabels = [{ field = 5, values = ["仮定形-融合"], label = "ば form" }]
 word = "辛い"
 reading = "つらい"
 before = [{ pos = ["名詞"], base = ["こと", "事", "思い", "時", "とき", "目", "日", "日日", "日々", "人生", "生活", "経験", "立場", "状況", "仕事", "気持ち", "別れ", "過去", "一日", "時期", "時間", "境遇"] }]
+
+# So it is said of a life, a work, an illness or a person (生活が辛い, 彼女も辛い),
+# not where it goes on to a noun (私は辛いカレーが好き).
+[[context.analyzer.readingUse]]
+word = "辛い"
+reading = "つらい"
+after = [{ pos = ["助詞"], surface = ["が", "は", "も", "で", "て"] }, { pos = ["副詞"] }, { pos = ["助動詞"], surface = ["で"] }]
+notBefore = [{ pos = ["名詞", "代名詞", "接頭辞", "助詞-準体助詞"] }]
+about = [
+  { pos = ["名詞"], base = ["生活", "人生", "毎日", "仕事", "別れ", "恋", "恋愛", "失恋", "気持ち", "心", "胸", "身体", "体", "練習", "訓練", "勉強", "現実", "立場", "状況", "酔い", "惚け", "病気", "過去", "時代", "暮らし", "こと", "事", "孤独", "一人", "独り", "自分", "皆", "家族", "親", "月曜日", "朝", "冬", "夏", "暑さ", "寒さ", "頭痛", "痛み", "花粉症", "風邪", "熱"] },
+  { pos = ["代名詞"], base = ["私", "僕", "俺", "彼", "彼女", "君", "あなた", "御前"] },
+  { pos = ["接尾辞"], base = ["さん", "君", "ちゃん", "症", "病"] },
+  { pos = ["名詞-固有名詞-人名"] },
+]
+
+# Said of what one does it is hard too: 見ているのが辛い, 起きるのは辛い.
+[[context.analyzer.readingUse]]
+word = "辛い"
+reading = "つらい"
+after = [{ pos = ["助詞"], surface = ["が", "は", "も"] }, { pos = ["副詞"] }]
+notBefore = [{ pos = ["名詞", "代名詞", "接頭辞", "助詞-準体助詞"] }]
+about = [{ pos = ["動詞", "助動詞", "形容詞"] }]
+
+# 下 is もと, "under", of who leads or teaches and of what governs (彼の下で働く,
+# 法律の下では, 太陽の下), and した, "below", of things. UniDic reads both もと
+# before で.
+[[context.analyzer.readingUse]]
+word = "下"
+reading = "もと"
+after = [{ pos = ["助詞-格助詞"], surface = ["の"] }]
+about = [
+  { pos = ["代名詞"], base = ["彼", "彼女", "私", "僕", "俺", "君", "あなた"] },
+  { pos = ["接尾辞"], base = ["家", "者", "員", "長", "師", "官", "氏", "さん", "様", "君", "先生", "法"] },
+  { pos = ["名詞"], base = ["先生", "教授", "監督", "上司", "師匠", "師", "医師", "コーチ", "王", "親", "両親", "父", "母", "神", "指導", "指揮", "支配", "管理", "監視", "保護", "支援", "協力", "統治", "政権", "政府", "体制", "制度", "法", "法律", "憲法", "規則", "ルール", "条件", "前提", "約束", "契約", "合意", "了解", "同意", "名", "方針", "影響", "太陽", "青空", "星空", "夜空", "空", "月明かり", "白日", "旗"] },
+]
 
 # The sense a line of grammar.tsv opens on, by what stands next to it.
 # な after a plain verb forbids (行くな); after an adjective, たい, だ or た it

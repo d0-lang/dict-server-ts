@@ -55,6 +55,31 @@ const line = (
   ...senses: ReadonlyArray<string>
 ): Word => [lemma, pos, [], senses, "grammar"];
 
+describe("a run the analyzer cuts wrong (cuts)", () => {
+  const open = opener(
+    [
+      verb("掛ける", "かける", "to hang", ["かけ"]),
+      verb("置く", "おく", "to put", ["おか"]),
+      ["する", "VERB", ["し", "して"], ["to do"], "verb"],
+      ["決して", "ADV", ["けして"], ["never"], "adv", undefined, "けっして"],
+      line("お…する", "AUX", "humble"),
+      line("て", "PART", "joins"),
+    ],
+    [],
+  );
+
+  it("reads おかけして as かける, not 決して", () => {
+    for (const piece of ["お[かけ]して", "おかけ[して]", "[おかけ]して"]) {
+      assert.notInclude(open(`ご迷惑を${piece}申し訳ありません。`)!, "決して");
+      assert.notInclude(open(`ご迷惑を${piece}申し訳ありません。`)!, "置く");
+    }
+  });
+
+  it("leaves 決して alone", () => {
+    assert.strictEqual(open("[けして]忘れない。"), "決して ADV: never");
+  });
+});
+
 describe("everyday words the analyzer files elsewhere", () => {
   const open = opener(
     [
@@ -172,6 +197,34 @@ describe("a noun with several readings or uses", () => {
       assert.strictEqual(open(`${piece}人生だ。`), "辛い ADJ: painful");
       assert.strictEqual(open(`${piece}カレーだ。`), "辛い ADJ: spicy");
     }
+  });
+
+  it("is read by what it is said of (生活が辛い, 音楽家の下で: readingUse's about)", () => {
+    for (const sentence of [
+      "生活が[辛い]。",
+      "生活がとても[辛い]です。",
+      "見ているのが[辛い]。",
+      "二日酔いで[辛]かった。",
+    ]) {
+      assert.strictEqual(open(sentence), "辛い ADJ: painful", sentence);
+    }
+    for (const sentence of [
+      "カレーが[辛い]。",
+      "私は[辛い]カレーが好き。",
+      "全然[辛]くない。",
+    ]) {
+      assert.strictEqual(open(sentence), "辛い ADJ: spicy", sentence);
+    }
+    assert.strictEqual(
+      open("音楽家の[下]で訓練を受けた。"),
+      "下 NOUN: under (supervision)",
+    );
+    assert.strictEqual(
+      open("彼の[下]で働く。"),
+      "下 NOUN: under (supervision)",
+    );
+    assert.strictEqual(open("橋の[下]で休む。"), "下 NOUN: below");
+    assert.strictEqual(open("彼は橋の[下]で休む。"), "下 NOUN: below");
   });
 
   it("is an adverb with no particle after it (万一), but not 今", () => {
