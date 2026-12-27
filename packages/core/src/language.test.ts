@@ -104,7 +104,7 @@ describe("language records", () => {
       participleStemEndings: [],
       contractions: {},
       verbAfter: [],
-      verbOpensBefore: [],
+      afterOpeningVerb: [],
       verbBeforeJoined: [],
       noVerbAfter: [],
       nextWord: [],

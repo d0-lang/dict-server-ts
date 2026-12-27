@@ -1,6 +1,7 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { lookupKey } from "@dict/core/lookupKey";
-import type { UdPos } from "@dict/core/schema";
+import { CaseClass, type UdPos } from "@dict/core/schema";
+import type { LookupResult } from "../common/entries.ts";
 import { type FormRow, formRows } from "../common/forms.ts";
 import type { SentenceQuery } from "../common/reader.ts";
 import {
@@ -11,12 +12,12 @@ import {
   type Token,
   tokenize,
 } from "../common/tokenize.ts";
-import type { Capitals } from "../word/ownEntries.ts";
+import { type Capitals, ownEntries } from "../word/ownEntries.ts";
 
 const keySets = new WeakMap<ReadonlyArray<string>, ReadonlySet<string>>();
 
 /** A setting's words as a sentence's are compared with them, made once per list. */
-const keysOf = (words: ReadonlyArray<string>): ReadonlySet<string> => {
+export const keysOf = (words: ReadonlyArray<string>): ReadonlySet<string> => {
   let keys = keySets.get(words);
   if (keys === undefined) {
     keys = new Set(words.map(lookupKey));
@@ -25,6 +26,9 @@ const keysOf = (words: ReadonlyArray<string>): ReadonlySet<string> => {
   return keys;
 };
 
+/** What ends a sentence, Arabic too. */
+const SENTENCE_END = /[.!?؟\n]/u;
+
 /**
  * A word of a sentence, with what the sentence and the dictionary say of it.
  * Each fact is worked out when a rule asks for it. A fact belongs here when
@@ -32,32 +36,36 @@ const keysOf = (words: ReadonlyArray<string>): ReadonlySet<string> => {
  * is: that is only decided for the clicked word.
  */
 export class Word {
-  readonly #db: DictionaryDb;
-  readonly #context: string;
+  readonly #query: SentenceQuery;
   readonly #words: ReadonlyArray<Word>;
   readonly #tokens: ReadonlyArray<Token>;
+  readonly #token: Token;
+  #alone: LookupResult | undefined;
   readonly index: number;
+  /** The word as the dictionary's forms are spelled (`lookupKey`). */
+  readonly key: string;
 
   constructor(
-    { db, context }: SentenceQuery,
+    query: SentenceQuery,
     tokens: ReadonlyArray<Token>,
     words: ReadonlyArray<Word>,
     index: number,
   ) {
-    this.#db = db;
-    this.#context = context;
+    this.#query = query;
     this.#tokens = tokens;
     this.#words = words;
+    this.#token = tokens[index]!;
     this.index = index;
+    this.key = this.#token.key;
   }
 
-  get #token(): Token {
-    return this.#tokens[this.index]!;
+  get #db(): DictionaryDb {
+    return this.#query.db;
   }
 
-  /** The word as the dictionary's forms are spelled (`lookupKey`). */
-  get key(): string {
-    return this.#token.key;
+  /** The word as the sentence writes it. */
+  get text(): string {
+    return this.#query.context.slice(this.#token.start, this.#token.end);
   }
 
   /** It is one of a setting's words. */
@@ -96,19 +104,60 @@ export class Word {
     return this.#words.filter((word) => word.#token.clause === clause);
   }
 
+  /** Both stand in one clause. */
+  sharesClause(other: Word): boolean {
+    return this.#token.clause === other.#token.clause;
+  }
+
+  /**
+   * It ends its clause, or one of `conjunctions` comes next, which opens the
+   * next part of it (`ich mache das | und das freut mich`).
+   */
+  endsPart(conjunctions: ReadonlySet<string>): boolean {
+    const next = this.after;
+    return next === undefined || conjunctions.has(next.key);
+  }
+
+  /** It is the first word of its sentence. */
+  get opensSentence(): boolean {
+    const last = this.#tokens[this.index - 1];
+    return (
+      last === undefined ||
+      SENTENCE_END.test(this.#query.context.slice(last.end, this.#token.start))
+    );
+  }
+
+  /** Its sentence ends in a question mark. */
+  get inQuestion(): boolean {
+    const rest = this.#query.context.slice(this.#token.end);
+    const end = SENTENCE_END.exec(rest)?.[0];
+    return end === "?" || end === "؟";
+  }
+
   /** The words before it in its clause, the nearest first. */
   get wordsBefore(): ReadonlyArray<Word> {
     return this.clause.filter((word) => word.index < this.index).reverse();
   }
 
+  /** It is written without a capital. */
+  get lowercase(): boolean {
+    return this.#token.caseClass === CaseClass.Lower;
+  }
+
   /** Its capital is its own, not the sentence's first letter's. */
   get capitalInside(): boolean {
-    return capitalisedInside(this.#context, this.#tokens, [this.index]);
+    return capitalisedInside(this.#query.context, this.#tokens, [this.index]);
   }
 
   /** The dictionary's entries it is a form of, the likeliest first. */
   get rows(): ReadonlyArray<FormRow> {
     return formRows(this.#db, this.key);
+  }
+
+  /** What a click on it finds without the sentence. */
+  get alone(): LookupResult {
+    const { db, language } = this.#query;
+    return (this.#alone ??= ownEntries(db, language, this.text));
   }
 
   /** One of its entries is a `pos`. */

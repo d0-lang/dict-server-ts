@@ -52,7 +52,7 @@ const OWN_STEPS: ReadonlyArray<
         s.tokens,
         s.clicked,
         own,
-        (i) => readByNextWord(s, i),
+        (i) => readByNextWord(s, s.words[i]!),
       ),
     ),
   // It opens the sentence, where the verb stands first (`طلب المدير`: "asked").

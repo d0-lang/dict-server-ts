@@ -5,7 +5,7 @@ import {
   weighedEntries,
 } from "../common/entries.ts";
 import { putFirst } from "../common/putFirst.ts";
-import { opensSentence, readByNextWord } from "./nextWord.ts";
+import { readByNextWord } from "./nextWord.ts";
 import { clickedIs, type Sentence, type Word } from "./sentence.ts";
 
 /** What a verb opening the sentence is mistaken for. No adjective: one opens it as often (`سهل جدا`, "very easy"). */
@@ -42,11 +42,10 @@ export const orderVerbFirst = (
   // `من` opens on "who" only where its rule holds; elsewhere it is "from".
   const asks = (word: Word) =>
     word.isOneOf(rule.after) &&
-    (readByNextWord(s, word.index) !== undefined ||
+    (readByNextWord(s, word) !== undefined ||
       !nextWord.some(({ words }) => word.isOneOf(words)));
   const opens = (word: Word) =>
-    opensSentence(s, word.index) ||
-    (word.before !== undefined && asks(word.before));
+    word.opensSentence || (word.before !== undefined && asks(word.before));
   if (!clickedIs(s, opens)) return own;
   const word = main?.text ?? s.word;
   const key = lookupKey(word);
@@ -73,7 +72,7 @@ export const orderVerbFirst = (
 
 /**
  * The word's own entries with a verb first, where a clause opens on the word
- * and one of `context.verbOpensBefore` follows: German `Hast du Zeit?` opens
+ * and one of `context.afterOpeningVerb` follows: German `Hast du Zeit?` opens
  * on `haben`, not on `die Hast` "haste", whose capital the sentence's first
  * word has too. Only a noun gives way: `Weil ich` stays "because", though
  * `weil` is also a form of `weilen`.
@@ -82,17 +81,17 @@ export const orderVerbOpening = (
   s: Sentence,
   own: LookupResult,
 ): LookupResult => {
-  const { verbOpensBefore } = s.language.context;
+  const { afterOpeningVerb } = s.language.context;
   const { entries } = own;
   if (
-    verbOpensBefore.length === 0 ||
+    afterOpeningVerb.length === 0 ||
     own.segments !== undefined ||
     !NOMINAL.has(entries[0]?.pos ?? "X")
   ) {
     return own;
   }
   const opens = ({ opensClause, after }: Word) =>
-    opensClause && after?.isOneOf(verbOpensBefore) === true;
+    opensClause && after?.isOneOf(afterOpeningVerb) === true;
   if (!clickedIs(s, opens)) return own;
   const verb = entries.findIndex(({ pos }) => pos === "VERB" || pos === "AUX");
   return verb < 0 ? own : putFirst(own, [verb]);

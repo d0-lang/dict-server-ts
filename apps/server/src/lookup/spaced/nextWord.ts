@@ -1,12 +1,10 @@
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
-import { CaseClass } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
-import { formRows, tokenInfos } from "../common/forms.ts";
-import { capitalisedInside } from "../common/tokenize.ts";
-import { ownEntries } from "../word/ownEntries.ts";
+import { tokenInfos } from "../common/forms.ts";
+import { putFirst } from "../common/putFirst.ts";
 import { contextRules } from "./contextRules.ts";
-import type { Sentence } from "./sentence.ts";
+import { clickedIs, keysOf, type Sentence, type Word } from "./sentence.ts";
 
 type Rule = Language["context"]["nextWord"][number];
 
@@ -36,103 +34,67 @@ const FUNCTION: ReadonlySet<LookupEntry["pos"]> = new Set([
 /** How many of a word's first entries say what it may be: the ones after are rare. */
 const FIRST_ENTRIES = 3;
 
-const includes = (words: ReadonlyArray<string>, key: string): boolean =>
-  words.some((word) => lookupKey(word) === key);
-
-/** What ends a sentence, Arabic too. */
-const SENTENCE_END = /[.!?؟\n]/u;
-
-/** The word at `i` is the first of its sentence. */
-export const opensSentence = (s: Sentence, i: number): boolean => {
-  const before = s.tokens[i - 1];
-  return (
-    before === undefined ||
-    SENTENCE_END.test(s.context.slice(before.end, s.tokens[i]!.start))
-  );
-};
-
-/** The sentence of the word at `i` ends in a question mark. */
-const inQuestion = (s: Sentence, i: number): boolean => {
-  const end = SENTENCE_END.exec(s.context.slice(s.tokens[i]!.end))?.[0];
-  return end === "?" || end === "؟";
-};
-
-/** The word at `i` opens a clause, in a sentence that ends in a question mark. */
-const opensQuestion = (s: Sentence, i: number): boolean =>
-  (i === 0 || s.tokens[i]!.breakBefore) && inQuestion(s, i);
+/** `word` opens a clause, in a sentence that ends in a question mark. */
+const opensQuestion = (word: Word): boolean =>
+  word.opensClause && word.inQuestion;
 
 /**
- * The words of `words` (`про те`) are the ones right before the word at `i`;
- * after a comma (`, und`) they open the clause.
+ * The words of `words` (`про те`) are the ones right before `word`; after a
+ * comma (`, und`) they open the clause.
  */
-const endsAt = (s: Sentence, words: string, i: number): boolean => {
+const endsBefore = (s: Sentence, words: string, word: Word): boolean => {
   const opens = words.startsWith(", ");
   const keys = (opens ? words.slice(2) : words).split(" ").map(lookupKey);
-  const from = i - keys.length;
+  const from = word.index - keys.length;
   return (
     from >= 0 &&
-    keys.every((key, k) => s.tokens[from + k]!.key === key) &&
-    (!opens || from === 0 || s.tokens[from]!.breakBefore)
+    keys.every((key, k) => s.words[from + k]!.key === key) &&
+    (!opens || s.words[from]!.opensClause)
   );
 };
 
-/** The word at `i` stands where the rule asks (`stands`). */
-const standsAt = (
+/** `word` stands where the rule asks (`stands`). */
+const standsWhere = (
   s: Sentence,
   stands: NonNullable<Rule["stands"]>,
-  i: number,
+  word: Word,
 ): boolean => {
-  const token = s.tokens[i]!;
-  const next = s.tokens[i + 1];
-  if (stands.opensStatement && opensSentence(s, i) && !inQuestion(s, i)) {
-    return true;
-  }
-  const opens = i === 0 || token.breakBefore;
-  const ends = next === undefined || next.breakBefore;
-  if (stands.opensSentence && opensSentence(s, i)) return true;
-  if (stands.opensClause && opens) return true;
-  if (stands.insideClause && !opens) return true;
-  if (stands.endsClause && ends) return true;
-  if (stands.alone && opens && ends) return true;
+  const { opensClause, endsClause, opensSentence } = word;
+  const follows = (some: ReadonlyArray<string>) =>
+    some.some((words) => endsBefore(s, words, word));
   if (
-    i > 0 &&
-    !token.breakBefore &&
-    stands.after.some((words) => endsAt(s, words, i))
+    (stands.opensStatement && opensSentence && !word.inQuestion) ||
+    (stands.opensSentence && opensSentence) ||
+    (stands.opensClause && opensClause) ||
+    (stands.insideClause && !opensClause) ||
+    (stands.endsClause && endsClause) ||
+    (stands.alone && opensClause && endsClause) ||
+    (!opensClause && follows(stands.after)) ||
+    (opensClause && !opensSentence && follows(stands.afterComma))
   ) {
     return true;
   }
   if (
-    token.breakBefore &&
-    !opensSentence(s, i) &&
-    stands.afterComma.some((words) => endsAt(s, words, i))
+    stands.earlierInClause.length > 0 &&
+    word.wordsBefore.some((one) => one.isOneOf(stands.earlierInClause))
   ) {
     return true;
-  }
-  if (stands.earlierInClause.length > 0) {
-    for (let j = i; j > 0 && !s.tokens[j]!.breakBefore; j--) {
-      if (includes(stands.earlierInClause, s.tokens[j - 1]!.key)) return true;
-    }
   }
   if (stands.earlier.length === 0) return false;
-  for (let j = i; !opensSentence(s, j); j--) {
-    if (includes(stands.earlier, s.tokens[j - 1]!.key)) return true;
+  for (let one = word; !one.opensSentence;) {
+    one = s.words[one.index - 1]!;
+    if (one.isOneOf(stands.earlier)) return true;
   }
   return false;
 };
 
-/** Another word of the clause of the word at `i` opens on a verb. */
-const otherVerb = (s: Sentence, i: number): boolean => {
+/** Another word of its clause opens on a verb. */
+const otherVerb = (s: Sentence, word: Word): boolean => {
   const info = tokenInfos(s.db);
-  let from = i;
-  while (from > 0 && !s.tokens[from]!.breakBefore) from--;
-  let to = i + 1;
-  while (to < s.tokens.length && !s.tokens[to]!.breakBefore) to++;
-  return s.tokens
-    .slice(from, to)
-    .some(({ key }, k) => from + k !== i && info(key).verbFirst);
+  return word.clause.some((one) => one !== word && info(one.key).verbFirst);
 };
 
-/** A verb of the clause of the word at `i` has the form it asks for (`clauseVerb`). */
+/** A verb of the clause has the form the word asks for (`clauseVerb`). */
 const agreesInClause = (
   s: Sentence,
   {
@@ -142,54 +104,46 @@ const agreesInClause = (
     objectVerbs,
     notWith,
   }: NonNullable<Rule["clauseVerb"]>,
-  i: number,
+  word: Word,
 ): boolean => {
-  let from = i;
-  while (from > 0 && !s.tokens[from]!.breakBefore) from--;
-  let to = i + 1;
-  while (to < s.tokens.length && !s.tokens[to]!.breakBefore) to++;
-  const clause = Array.from({ length: to - from }, (_, k) => from + k);
-  const other = clause.some((j) => includes(notWith, s.tokens[j]!.key));
-  const agrees = (j: number): boolean => {
-    const { key } = s.tokens[j]!;
-    if (includes(verbs, key)) return true;
-    return (
-      !other &&
-      (j !== i - 1 ||
-        !includes(objectVerbs, key) ||
-        inQuestion(s, i) ||
-        onlyAdverbials(s, from, j)) &&
-      !includes(notVerbs, key) &&
-      !nounByCapital(s, j) &&
-      formRows(s.db, key).some(
-        ({ pos, lemma }) =>
-          (pos === "VERB" || pos === "AUX") &&
-          Object.entries(endings).some(
-            ([ending, forms]) =>
-              lookupKey(lemma).endsWith(ending) &&
-              forms.some(
-                (form) =>
-                  lookupKey(lemma).slice(0, -ending.length) + form === key,
-              ),
-          ),
-      )
+  const { clause } = word;
+  const other = clause.some((one) => one.isOneOf(notWith));
+  const hasEnding = ({ key, rows }: Word): boolean =>
+    rows.some(
+      ({ pos, lemma }) =>
+        (pos === "VERB" || pos === "AUX") &&
+        Object.entries(endings).some(
+          ([ending, forms]) =>
+            lookupKey(lemma).endsWith(ending) &&
+            forms.some(
+              (form) =>
+                lookupKey(lemma).slice(0, -ending.length) + form === key,
+            ),
+        ),
     );
-  };
-  return clause.some((j) => j !== i && agrees(j));
+  /** It is the verb right before the word, whose object that is. */
+  const takesIt = (verb: Word): boolean =>
+    verb === word.before &&
+    verb.isOneOf(objectVerbs) &&
+    !word.inQuestion &&
+    !onlyAdverbials(s, verb.wordsBefore.toReversed());
+  const agrees = (verb: Word): boolean =>
+    verb.isOneOf(verbs) ||
+    (!other &&
+      !takesIt(verb) &&
+      !verb.isOneOf(notVerbs) &&
+      !nounByCapital(s, verb) &&
+      hasEnding(verb));
+  return clause.some((one) => one !== word && agrees(one));
 };
 
-/** The word at `j` is no verb, by its capital, where nouns have one. */
-const nounByCapital = (s: Sentence, j: number): boolean =>
-  s.language.context.capitalNouns &&
-  s.tokens[j]!.caseClass !== CaseClass.Lower &&
-  !opensSentence(s, j);
+/** `word` is no verb, by its capital, where nouns have one. */
+const nounByCapital = (s: Sentence, word: Word): boolean =>
+  s.language.context.capitalNouns && !word.lowercase && !word.opensSentence;
 
-/** What the word at `i` opens on, looked up alone. */
-const posAt = (s: Sentence, i: number): LookupEntry["pos"] | undefined => {
-  const { start, end } = s.tokens[i]!;
-  return ownEntries(s.db, s.language, s.context.slice(start, end)).entries[0]
-    ?.pos;
-};
+/** What `word` opens on, looked up alone. */
+const firstPos = (word: Word): LookupEntry["pos"] =>
+  word.alone.entries[0]?.pos ?? "X";
 
 /** What may stand before the verb with its subject still to come (`dann kommen sie`). */
 const BEFORE_VERB: ReadonlySet<LookupEntry["pos"]> = new Set([
@@ -201,139 +155,84 @@ const BEFORE_VERB: ReadonlySet<LookupEntry["pos"]> = new Set([
 ]);
 
 /**
- * The words from `from` up to the verb at `verb` hold no subject: adverbs, or a
- * preposition up to its noun (`Am nächsten Montag schreibt …`). None at all is
- * an order (`Geht ihr aus dem Weg!`).
+ * The words before a verb hold no subject: adverbs, or a preposition up to
+ * its noun (`Am nächsten Montag schreibt …`). None at all is an order (`Geht
+ * ihr aus dem Weg!`).
  */
-const onlyAdverbials = (s: Sentence, from: number, verb: number): boolean => {
+const onlyAdverbials = (s: Sentence, words: ReadonlyArray<Word>): boolean => {
   let inPhrase = false;
-  for (let j = from; j < verb; j++) {
-    const pos = posAt(s, j) ?? "X";
-    if (inPhrase) inPhrase = !nounByCapital(s, j);
+  for (const word of words) {
+    const pos = firstPos(word);
+    if (inPhrase) inPhrase = !nounByCapital(s, word);
     else if (pos === "ADP") inPhrase = true;
     else if (!BEFORE_VERB.has(pos)) return false;
   }
-  return verb > from && !inPhrase;
+  return words.length > 0 && !inPhrase;
 };
 
 /**
- * The finite verb whose subject the pronoun at `i` is by where it stands:
- * after a pronoun that opens the clause (`sie kommen`), before one with no
- * subject yet (`dann kommen sie`), or at the end of a clause the pronoun
- * stands second in (`dass sie morgen kommen`).
+ * The finite verb whose subject the pronoun is by where it stands: after a
+ * pronoun that opens the clause (`sie kommen`), before one with no subject
+ * yet (`dann kommen sie`), or at the end of a clause the pronoun stands
+ * second in (`dass sie morgen kommen`).
  */
 const verbOfSubject = (
   s: Sentence,
-  i: number,
+  pronoun: Word,
   objects: ReadonlyArray<string>,
-): number | undefined => {
-  const { tokens } = s;
+): Word | undefined => {
+  const isVerb = (word: Word) =>
+    !nounByCapital(s, word) && ["VERB", "AUX"].includes(firstPos(word));
+  const { before, after } = pronoun;
   // `und` opens a clause too (`Tom kam und sie gingen`).
   const { conjunctions } = contextRules(s.language);
-  let from = i;
-  while (
-    from > 0 &&
-    !tokens[from]!.breakBefore &&
-    !conjunctions.has(tokens[from - 1]!.key)
-  ) {
-    from--;
+  const opens = (word: Word) =>
+    word.before === undefined || conjunctions.has(word.before.key);
+  if (before === undefined || opens(pronoun)) {
+    return after !== undefined && isVerb(after) ? after : undefined;
   }
-  if (from < i && conjunctions.has(tokens[from]!.key)) from++;
-  const verb = (j: number) => {
-    if (nounByCapital(s, j)) return false;
-    const pos = posAt(s, j);
-    return pos === "VERB" || pos === "AUX";
-  };
-  const inClause = (j: number) =>
-    tokens[j] !== undefined && !tokens[j]!.breakBefore;
-  if (from === i) return inClause(i + 1) && verb(i + 1) ? i + 1 : undefined;
-  if (verb(i - 1)) {
-    for (let j = from; j < i - 1; j++) {
-      if (
-        !includes(objects, tokens[j]!.key) &&
-        !BEFORE_VERB.has(posAt(s, j) ?? "X")
-      ) {
+  if (isVerb(before)) {
+    for (let word = before; !opens(word);) {
+      word = word.before!;
+      if (!word.isOneOf(objects) && !BEFORE_VERB.has(firstPos(word))) {
         return undefined;
       }
     }
-    return i - 1;
+    return before;
   }
-  if (from !== i - 1) return undefined;
-  let last = i;
-  while (inClause(last + 1)) last++;
-  return last > i && verb(last) ? last : undefined;
+  if (!opens(before)) return undefined;
+  const last = pronoun.clause.at(-1)!;
+  return last !== pronoun && isVerb(last) ? last : undefined;
 };
 
-const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
-  if (rule.subjectOf !== undefined) {
-    const verb = verbOfSubject(s, i, rule.subjectOf.objects);
-    if (verb === undefined) return false;
-    const { key } = s.tokens[verb]!;
-    const { endings, verbs, notVerbs } = rule.subjectOf;
-    return (
-      !includes(notVerbs, key) &&
-      (includes(verbs, key) || endings.some((ending) => key.endsWith(ending)))
-    );
-  }
-  if (
-    i > 0 &&
-    !s.tokens[i]!.breakBefore &&
-    includes(rule.notAfter, s.tokens[i - 1]!.key)
-  ) {
-    return false;
-  }
-  if (rule.stands !== undefined) {
-    if (!standsAt(s, rule.stands, i)) return false;
-    if (
-      rule.clauseVerb !== undefined &&
-      !agreesInClause(s, rule.clauseVerb, i)
-    ) {
-      return false;
-    }
-    if (rule.next === undefined && rule.nextWords.length === 0) return true;
-  }
-  let at = i + 1;
-  const next = () => {
-    const token = s.tokens[at];
-    return token === undefined || token.breakBefore ? undefined : token;
-  };
-  const first = next();
-  if (first !== undefined && includes(rule.notBefore, first.key)) return false;
-  if (rule.opensQuestion && opensQuestion(s, i)) return true;
-  if (first !== undefined && includes(rule.nextWords, first.key)) return true;
-  if (rule.next === undefined) return false;
-  if (rule.next === "noVerb") return !otherVerb(s, i);
-  while (next() !== undefined && includes(rule.skipping, next()!.key)) at++;
-  const token = next();
-  if (token === undefined) return false;
+/** What `rule` says of the word after `word` (`next`) holds. */
+const nextHolds = (s: Sentence, rule: Rule, word: Word): boolean => {
+  if (rule.next === "noVerb") return !otherVerb(s, word);
+  let next = word.after;
+  while (next?.isOneOf(rule.skipping)) next = next.after;
+  if (next === undefined) return false;
+  const { key } = next;
   if (
     rule.begins.length > 0 &&
-    !rule.begins.some((letters) => token.key.startsWith(lookupKey(letters)))
+    !rule.begins.some((letters) => key.startsWith(lookupKey(letters)))
   ) {
     return false;
   }
   if (rule.next === "noInfinitive") {
     const info = tokenInfos(s.db, s.language.context.reflexiveParticles);
-    for (
-      let word: typeof token | undefined = token;
-      word;
-      at++, word = next()
-    ) {
-      if (info(word.key).infinitive) return false;
+    for (let one: Word | undefined = next; one; one = one.after) {
+      if (info(one.key).infinitive) return false;
     }
     return true;
   }
-  const { entries } = ownEntries(
-    s.db,
-    s.language,
-    s.context.slice(token.start, token.end),
-  );
+  const { entries } = next.alone;
   // `das Laufen`: a capital is a noun's, where nouns have one.
-  const noun =
-    s.language.context.capitalNouns && token.caseClass !== CaseClass.Lower;
+  const noun = s.language.context.capitalNouns && !next.lowercase;
   const verb =
     !noun && (entries[0]?.pos === "VERB" || entries[0]?.pos === "AUX");
   switch (rule.next) {
+    case undefined:
+      return false;
     case "verb":
       return verb;
     case "onlyVerb":
@@ -351,22 +250,51 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
       return (
         !noun &&
         (entries[0]?.pos === "ADJ" || entries[0]?.pos === "ADV") &&
-        lookupKey(entries[0].lemma) === token.key
+        lookupKey(entries[0].lemma) === key
       );
     case "infinitive":
-      return !noun && tokenInfos(s.db)(token.key).infinitive;
+      return !noun && tokenInfos(s.db)(key).infinitive;
     case "nominal":
       return entries[0] !== undefined && NOUN_PHRASE.has(entries[0].pos);
   }
 };
 
+const holds = (s: Sentence, rule: Rule, word: Word): boolean => {
+  if (rule.subjectOf !== undefined) {
+    const { objects, endings, verbs, notVerbs } = rule.subjectOf;
+    const verb = verbOfSubject(s, word, objects);
+    return (
+      verb !== undefined &&
+      !verb.isOneOf(notVerbs) &&
+      (verb.isOneOf(verbs) ||
+        endings.some((ending) => verb.key.endsWith(ending)))
+    );
+  }
+  const { before, after } = word;
+  if (before?.isOneOf(rule.notAfter)) return false;
+  if (rule.stands !== undefined) {
+    if (!standsWhere(s, rule.stands, word)) return false;
+    if (
+      rule.clauseVerb !== undefined &&
+      !agreesInClause(s, rule.clauseVerb, word)
+    ) {
+      return false;
+    }
+    if (rule.next === undefined && rule.nextWords.length === 0) return true;
+  }
+  if (after?.isOneOf(rule.notBefore)) return false;
+  if (rule.opensQuestion && opensQuestion(word)) return true;
+  if (after?.isOneOf(rule.nextWords)) return true;
+  return rule.next !== undefined && nextHolds(s, rule, word);
+};
+
 /**
- * The headword a rule reads the word at `i` as (`مَنْ` "who"), if one holds:
+ * The headword a rule reads `word` as (`مَنْ` "who"), if one holds:
  * then it isn't the other word spelled so, which `noVerbAfter` may list.
  */
-export const readByNextWord = (s: Sentence, i: number): string | undefined =>
+export const readByNextWord = (s: Sentence, word: Word): string | undefined =>
   s.language.context.nextWord.find(
-    (rule) => includes(rule.words, s.tokens[i]!.key) && holdsAt(s, rule, i),
+    (rule) => word.isOneOf(rule.words) && holds(s, rule, word),
   )?.opens;
 
 const CAPITAL = /^\p{Lu}/u;
@@ -415,8 +343,8 @@ const applied = (
   const keys = [lookupKey(s.word), lookupKey(main?.text ?? s.word)];
   const rule = rules.find(
     (one) =>
-      keys.some((key) => includes(one.words, key)) &&
-      s.clicked.every((i) => holdsAt(s, one, i)),
+      keys.some((key) => keysOf(one.words).has(key)) &&
+      clickedIs(s, (word) => holds(s, one, word)),
   );
   if (rule === undefined) return own;
   // `wo ist Ihr Chef?`, `können Sie`: the capital has said it already.
@@ -425,7 +353,7 @@ const applied = (
     CAPITAL.test(entries[0]?.lemma ?? "") &&
     !CAPITAL.test(rule.opens) &&
     !NOMINAL.has(entries[0]!.pos) &&
-    capitalisedInside(s.context, s.tokens, s.clicked)
+    clickedIs(s, ({ capitalInside }) => capitalInside)
   ) {
     return own;
   }
@@ -453,12 +381,6 @@ const applied = (
       ...entry,
       senses: [entry.senses[at]!, ...entry.senses.toSpliced(at, 1)],
     });
-  } else if (chosen === 0) return own;
-  const positions = [...part].sort((a, b) => a - b);
-  const order = [chosen, ...positions.filter((i) => i !== chosen)];
-  const moved = [...entries];
-  positions.forEach((position, k) => {
-    moved[position] = entries[order[k]!]!;
-  });
-  return { ...own, entries: moved };
+  }
+  return putFirst({ ...own, entries }, [chosen], part);
 };

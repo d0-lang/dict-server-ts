@@ -1660,7 +1660,7 @@
           },
           "description": "Words a verb follows (subject and object pronouns, the negation): after one, in its clause, a word's one-word verb and auxiliary entries come before its others (French `je passe` opens on `passer`, not the noun `passe`), a verb whose lemma is the word itself after the verbs it is a form of (`dire` before `dit` \"called\"). With `elision`, an elided word counts in either place: the host of `n'oublie` follows `n'`, and the word after `qu'il` follows `il`."
         },
-        "verbOpensBefore": {
+        "afterOpeningVerb": {
           "type": "array",
           "items": {
             "type": "string"
