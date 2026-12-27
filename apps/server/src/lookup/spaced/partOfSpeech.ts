@@ -139,6 +139,42 @@ const inAccusative = (
   );
 };
 
+/** What `dictionaryPieces` calls a word; `asNoun`, that it has a noun's capital. */
+const dictionaryTag = (
+  { db, language }: Pick<Sentence, "db" | "language">,
+  key: string,
+  asNoun: boolean,
+): string => {
+  const rows = formRows(db, key);
+  // Of `bać się` too, which has no entry without its particle.
+  const { infinitive } = tokenInfos(
+    db,
+    language.context.reflexiveParticles,
+  )(key);
+  const isLabelled = (ofPos: string, wanted: RegExp) =>
+    rows.some(
+      (row) =>
+        kindOf(row.pos) === ofPos &&
+        parseReadings(row.grammar, new Set()).some(
+          ({ label }) => label !== undefined && wanted.test(label),
+        ),
+    );
+  if (asNoun && infinitive) return NOUN_INFINITIVE;
+  // An infinitive first: `wird vergessen` is "will forget" too.
+  if (infinitive && kindOf(rows[0]!.pos) === "VERB") return INFINITIVE;
+  if (isLabelled("VERB", MARKED_LABEL)) return MARKED_INFINITIVE;
+  if (isLabelled("VERB", PARTICIPLE_LABEL)) return PARTICIPLE;
+  if (inAccusative(rows, language)) return ACCUSATIVE_NOUN;
+  if (asNoun && rows.some((row) => row.pos === "NOUN")) return "NOUN";
+  if (isLabelled("ADJ", SUPERLATIVE_LABEL)) return SUPERLATIVE;
+  return rows[0]?.pos ?? (/^\p{Nd}+$/u.test(key) ? "NUM" : "X");
+};
+
+/** Most words whose tags are kept per file, as `formRows` keeps their forms. */
+const KEPT_TAGS = 50_000;
+
+const keptTags = new WeakMap<DictionaryDb, Map<string, string>>();
+
 /**
  * The sentence's pieces with the tag the dictionary gives each word alone, for
  * `pattern` cards in a language without a tagger (Polish, whose treebanks
@@ -151,55 +187,32 @@ const inAccusative = (
  * Morgen`), or `NOUN:Inf` of an infinitive. Good enough to say "an infinitive follows"; it orders no
  * entries.
  */
-export const dictionaryPieces = ({
-  db,
-  language,
-  context,
-}: Pick<
-  Sentence,
-  "db" | "language" | "context"
->): ReadonlyArray<TaggedPiece> => {
-  // Of `bać się` too, which has no entry without its particle.
-  const info = tokenInfos(db, language.context.reflexiveParticles);
+export const dictionaryPieces = (
+  s: Pick<Sentence, "db" | "language" | "context">,
+): ReadonlyArray<TaggedPiece> => {
+  let tags = keptTags.get(s.db);
+  if (tags === undefined) {
+    tags = new Map();
+    keptTags.set(s.db, tags);
+  }
   const all = piecesOf(
-    segmenterFor(language.code).segment(context),
+    segmenterFor(s.language.code).segment(s.context),
     () => false,
   );
   return all.map(({ text, start }, i) => {
-    const hasCapital =
-      language.context.capitalNouns &&
+    const asNoun =
+      s.language.context.capitalNouns &&
       /^\p{Lu}\p{Ll}/u.test(text) &&
       i > 0 &&
       /^[\p{L}\p{N},]/u.test(all[i - 1]!.text);
     const key = lookupKey(text);
-    const rows = formRows(db, key);
-    const { infinitive } = info(key);
-    const verb = rows.filter((row) => kindOf(row.pos) === "VERB");
-    const labelled = (wanted: RegExp) =>
-      verb.some((row) =>
-        parseReadings(row.grammar, new Set()).some(
-          ({ label }) => label !== undefined && wanted.test(label),
-        ),
-      );
-    // An infinitive first: `wird vergessen` is "will forget" too.
-    const isSuperlative = rows.some(
-      (row) =>
-        row.pos === "ADJ" &&
-        parseReadings(row.grammar, new Set()).some(
-          ({ label }) => label !== undefined && SUPERLATIVE_LABEL.test(label),
-        ),
-    );
-    const tagOf = (): string => {
-      if (hasCapital && infinitive) return NOUN_INFINITIVE;
-      if (infinitive && kindOf(rows[0]!.pos) === "VERB") return INFINITIVE;
-      if (labelled(MARKED_LABEL)) return MARKED_INFINITIVE;
-      if (labelled(PARTICIPLE_LABEL)) return PARTICIPLE;
-      if (inAccusative(rows, language)) return ACCUSATIVE_NOUN;
-      if (hasCapital && rows.some((row) => row.pos === "NOUN")) return "NOUN";
-      if (isSuperlative) return SUPERLATIVE;
-      return rows[0]?.pos ?? (/^\p{Nd}+$/u.test(text) ? "NUM" : "X");
-    };
-    const tag = tagOf();
+    const keptKey = `${asNoun}\u0000${key}`;
+    let tag = tags.get(keptKey);
+    if (tag === undefined) {
+      tag = dictionaryTag(s, key, asNoun);
+      if (tags.size >= KEPT_TAGS) tags.clear();
+      tags.set(keptKey, tag);
+    }
     return { key, start, length: text.length, tag, scores: NO_SCORES };
   });
 };
