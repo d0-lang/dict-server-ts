@@ -27,7 +27,7 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 
 ## The first line, for learners
 
-- **No tagger** (tried 2026-12-27, see below). Words spelled alike are told apart by the next word and by where they stand (`context.nextWord`): `das`, `der`, `die` before a verb or another grammar word are pronouns, `zu` before an infinitive "to", before an adjective "too", `als` opening a clause "when", `wie` before a noun "like". A capital makes the next word a noun, which decides most of it.
+- **No tagger** (tried 2026-12-27, see below). Words spelled alike are told apart by the next word and by where they stand (`context.wordRule`): `das`, `der`, `die` before a verb or another grammar word are pronouns, `zu` before an infinitive "to", before an adjective "too", `als` opening a clause "when", `wie` before a noun "like". A capital makes the next word a noun, which decides most of it.
 - **`usualWords`** for forms that are nearly always one word, by hand. Not where the other word is common too (`glauben` is `der Glaube`).
 - **`gehört`, `gelernt`:** the participle is the verb where the clause has a form of `haben` (`context.participle`), and `das gehört mir` is `gehören` because its clause has no auxiliary. The only verb of its clause is no adjective either (`das interessiert mich`). After `werden` the adjective stays: it mostly means the same (`wurde verkauft`), and the verb is wrong for `verrückt`, `berühmt`.
 - **`literalPhrases`:** phrases that only mean their words (`sehr gut` is no school mark, `auf dem Sofa` no betting term).
@@ -44,7 +44,7 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 - **`am`** opens on "the most, -est" before a superlative with no noun after it, and on "in the middle of doing it" in `ich bin am Arbeiten`.
 - **`sich … lassen`** with an infinitive is a card ("can be done", then "to have it done"): `literalPhrases` hides Wiktionary's `sich lassen`.
 - **No cards for set phrases above a beginner's level** (`recht behalten`): the user's decision.
-- **Tried and dropped: a tagger.** Learned from UD German GSD it is worse than the rules on `das`, `die`. Learned from 80,000 Tatoeba sentences tagged by spaCy it could replace 12 of the 42 `nextWord` rules, for 0.2 points of first meanings (84.7 → 84.9%), a 2.6 MB file and Python to rebuild it: not worth it.
+- **Tried and dropped: a tagger.** Learned from UD German GSD it is worse than the rules on `das`, `die`. Learned from 80,000 Tatoeba sentences tagged by spaCy it could replace 12 of the 42 rules, for 0.2 points of first meanings (84.7 → 84.9%), a 2.6 MB file and Python to rebuild it: not worth it.
 - **Tried and dropped:** the participle's verb over the grammar file's own line (`gesehen` "seen"), which also put `fallen` over `gefallen`.
 
 ## Compounds

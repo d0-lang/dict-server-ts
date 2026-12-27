@@ -122,117 +122,111 @@ after = ["هل", "وهل", "من", "ماذا", "لماذا", "متى", "كيف",
 # Words the vowels would tell apart, by the word after them. Checked on the
 # treebanks and on Tatoeba's translations (profile.md).
 # أن: "to" before a verb, "that" before anything else.
-[[context.nextWord]]
-words = ["أن"]
+[[context.wordRule]]
+when = ["أن …لا (VERB)"]
 opens = "أَنْ"
-next = "verb"
-skipping = ["لا"]
+
 # إن: "if" before a verb, else it opens a sentence.
-[[context.nextWord]]
-words = ["إن"]
+[[context.wordRule]]
+when = ["إن …لم|لا (VERB)"]
 opens = "إِنْ"
-next = "verb"
-skipping = ["لم", "لا"]
+
 # من: "who" before a verb, "from" before a noun. Many past verbs are spelled
 # like a noun (من كتب, "of books"); one that starts with ي is hardly ever.
-[[context.nextWord]]
-words = ["من"]
+[[context.wordRule]]
+when = [
+  "من …لا|لم|لن (هو|هي|هم|أنا|أنت|الذي|التي|VERB:ي-|VERB:سي-)",
+  ", من !أين|أي|ماذا|متى|فضلك ?",
+]
 opens = "مَنْ"
-next = "verb"
-begins = ["ي", "سي"]
-nextWords = ["هو", "هي", "هم", "أنا", "أنت", "الذي", "التي"]
-skipping = ["لا", "لم", "لن"]
-opensQuestion = true
-notBefore = ["أين", "أي", "ماذا", "متى", "فضلك"]
-[[context.nextWord]]
-words = ["من"]
+
+[[context.wordRule]]
+when = ["(أول|اول) من (VERB)"]
 opens = "مَنْ"
-stands = { after = ["أول", "اول"] }
-next = "verb"
-[[context.nextWord]]
-words = ["من"]
+
+[[context.wordRule]]
+when = ["من …لا|لم|لن (VERB:Only)"]
 opens = "مَنْ"
-next = "onlyVerb"
-skipping = ["لا", "لم", "لن"]
+
 # لم: "why" where it opens a question, or before what can't be "didn't".
-[[context.nextWord]]
-words = ["لم"]
+[[context.wordRule]]
+when = [
+  "لم (!VERB)",
+  ", لم ?",
+]
 opens = "لِمَ"
-next = "notVerb"
-opensQuestion = true
+
 # ألم: "didn't …?" before a verb, else "pain".
-[[context.nextWord]]
-words = ["ألم"]
+[[context.wordRule]]
+when = ["ألم (!VERB)"]
 opens = "أَلَم"
-next = "notVerb"
+
 # فقد: "so … has" before a verb, else "he lost".
-[[context.nextWord]]
-words = ["فقد"]
+[[context.wordRule]]
+when = ["فقد (!VERB)"]
 opens = "فَقَدَ"
-next = "notVerb"
 
 # بعد: "yet" where nothing follows it (لم يصل بعد), else "after".
-[[context.nextWord]]
-words = ["بعد"]
+[[context.wordRule]]
+when = ["بعد ,"]
 opens = "بَعْدُ"
-stands = { endsClause = true }
+
 # حتى: "even" at the end (لم يتصل حتى), "until" before a verb.
-[[context.nextWord]]
-words = ["حتى"]
+[[context.wordRule]]
+when = ["حتى ,"]
 opens = "حَتَّى"
 pos = "PART"
-stands = { endsClause = true }
-[[context.nextWord]]
-words = ["حتى"]
+
+[[context.wordRule]]
+when = ["حتى …لا (VERB)"]
 opens = "حَتَّى"
 pos = "SCONJ"
-next = "verb"
-skipping = ["لا"]
+
 # تفضل opening a statement offers something ("here you are"); elsewhere, and in a
 # question, it is "you prefer".
-[[context.nextWord]]
-words = ["تفضل"]
+[[context.wordRule]]
+when = [". تفضل !?"]
 opens = "تَفَضَّلْ"
-stands = { opensStatement = true }
+
 # ولد opening a statement is "was born", elsewhere mostly "boy".
-[[context.nextWord]]
-words = ["ولد"]
+[[context.wordRule]]
+when = [". ولد !?"]
 opens = "وَلَدَ"
-stands = { opensStatement = true }
+
 # كوبا من: "a cup of", else Cuba.
-[[context.nextWord]]
-words = ["كوبا"]
+[[context.wordRule]]
+when = ["كوبا (من)"]
 opens = "كُوب"
-nextWords = ["من"]
+
 # هدف opening a statement is "the aim of", though طلب there is "he asked".
-[[context.nextWord]]
-words = ["هدف"]
+[[context.wordRule]]
+when = [". هدف !?"]
 opens = "هَدَف"
-stands = { opensStatement = true }
+
 # لما: after لو "would not have", opening a statement "when", else "to what".
-[[context.nextWord]]
-words = ["لما"]
+[[context.wordRule]]
+when = ["(لو|ولو|فلو|لولا|ولولا) …, لما"]
 opens = "لَمَا"
-stands = { earlier = ["لو", "ولو", "فلو", "لولا", "ولولا"] }
-[[context.nextWord]]
-words = ["لما"]
+
+[[context.wordRule]]
+when = [". لما (VERB) !?"]
 opens = "لَمَّا"
-next = "verb"
-stands = { opensStatement = true }
+
 # بكم: "how much" where it opens a question, else "with you".
-[[context.nextWord]]
-words = ["بكم"]
+[[context.wordRule]]
+when = [", بكم ?"]
 opens = "بِكَمْ"
-opensQuestion = true
+
 # أفضل: "I prefer" before أن, or before "the ..." where a statement opens with
 # it or with "I"; else "better, best".
-[[context.nextWord]]
-words = ["أفضل", "افضل"]
+[[context.wordRule]]
+when = [
+  ". أفضل|افضل (أن|ان|ألا) !?",
+  "(أنا|وأنا|انا|كنت|لا) أفضل|افضل (أن|ان|ألا)",
+  ". أفضل|افضل (ال-!VERB) !?",
+  "(أنا|وأنا|انا|كنت|لا) أفضل|افضل (ال-!VERB)",
+]
 opens = "فَضَّلَ"
-next = "notVerb"
-begins = ["ال"]
-nextWords = ["أن", "ان", "ألا"]
-stands = { opensStatement = true, after = ["أنا", "وأنا", "انا", "كنت", "لا"] }
 
 [import]
 # A letter's own line: readers take it for a meaning of the word (`و` "and").

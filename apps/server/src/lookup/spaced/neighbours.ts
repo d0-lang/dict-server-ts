@@ -7,7 +7,7 @@ import {
   type LookupResult,
 } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
-import { readByNextWord } from "./nextWord.ts";
+import { readByRule } from "./wordRules.ts";
 import { keysOf, type Sentence, type Word } from "./sentence.ts";
 
 /** How the neighbouring words reorder the clicked word's entries. */
@@ -115,7 +115,7 @@ export type Ordered = {
  *   a pronoun on the way to the verb, so it keeps its order: `il lui dit` is
  *   no `luire`.
  * - After one of `noVerbAfter` (`des mesures`), unless the sentence reads it
- *   as another word (`readByNextWord`: Arabic `من يكتب`, "who writes", not "from"), or a word that can be an
+ *   as another word (`readByRule`: Arabic `من يكتب`, "who writes", not "from"), or a word that can be an
  *   adjective and ends in one of `noVerbAfterAdjectiveEndings` (Latvian
  *   `mīļo pasaku`), the verb entries come last. Only verbs move, so `un
  *   petit chien` keeps the adjective first.
@@ -235,8 +235,7 @@ export const orderByNeighbours = (
     if (
       prev !== undefined &&
       ((noVerbAfter.has(prev) &&
-        (inside !== undefined ||
-          readByNextWord(s, word.before!) === undefined)) ||
+        (inside !== undefined || readByRule(s, word.before!) === undefined)) ||
         (adjectiveEndings.some(
           (ending) => prev.length > ending.length && prev.endsWith(ending),
         ) &&

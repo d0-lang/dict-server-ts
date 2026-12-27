@@ -57,7 +57,7 @@ export type ImportStats = {
   readonly grammarReplaced: number;
   /** Lines of `languages/<lang>/firstSenses.tsv` whose sense the dump doesn't have. */
   readonly firstSensesUnmatched: number;
-  /** Words a rule opens on an entry they don't have (`usualWords`, `context.nextWord`), so the rule does nothing. */
+  /** Words a rule opens on an entry they don't have (`usualWords`, `context.wordRule`), so the rule does nothing. */
   readonly readingsUnmatched: ReadonlyArray<string>;
   /** Reflexive verbs spelled from a verb's table (`reflexiveSuffix`: `sākties`). */
   readonly suffixReflexives: number;

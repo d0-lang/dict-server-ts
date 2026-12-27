@@ -16,7 +16,7 @@ describe("unmatchedReadings", () => {
     sqlite.run(`INSERT INTO forms VALUES ('вжито', 1, ${FormSource.Spelled})`);
     sqlite.run("INSERT INTO archaic_forms VALUES ('рече', 2)");
     const { context } = readLanguage("uk");
-    const rule = context.nextWord.find(({ words }) => words.includes("може"))!;
+    const rule = context.wordRule.find(({ opens }) => opens === "мо́же")!;
     assert.deepStrictEqual(
       unmatchedReadings(sqlite, {
         usualWords: {
@@ -25,7 +25,7 @@ describe("unmatchedReadings", () => {
           вжито: "жити",
           пора: "пора VERB",
         },
-        context: { ...context, nextWord: [{ ...rule, words: ["може"] }] },
+        context: { ...context, wordRule: [rule] },
       }),
       ["вжито: жити", "пора: пора VERB", "може: мо́же PART"],
     );

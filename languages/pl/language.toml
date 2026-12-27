@@ -91,269 +91,288 @@ orderedPhrases = [
   "mieć miejsce", "być na rękę", "być zdania", "dawać życie",
 ]
 
-# `ich ojciec` is "their"; `widzę ich` is "them".
-[[context.nextWord]]
-words = ["ich"]
-opens = "ich"
-pos = "DET"
-next = "notVerb"
-notBefore = [
+# Lists the patterns below name with a `$`.
+[context.sets]
+noNoun = [
   "nie", "w", "we", "na", "z", "ze", "do", "od", "o", "po", "za", "przed",
   "pod", "nad", "przez", "dla", "bez", "u", "i", "a", "ale", "że", "czy", "jak",
   "tu", "tutaj", "tam", "już", "jeszcze", "też", "teraz", "tak", "bardzo",
   "nigdy", "zawsze", "wszystkich", "wczoraj", "dziś", "dzisiaj", "jutro",
-  "tylko", "się", "sobie", "było", "dużo", "codziennie", "często", "wszędzie", "więcej", "tyle", "ile",
+  "tylko", "się", "sobie", "było", "dużo", "codziennie", "często", "wszędzie",
+  "więcej", "tyle", "ile",
 ]
-
-[[context.nextWord]]
-words = ["jego"]
-opens = "jego"
-pos = "PRON"
-stands = { endsClause = true }
-
-# `Może Tom przyjdzie` is "maybe", `Tom może przyjść` "can".
-[[context.nextWord]]
-words = ["może"]
-opens = "może"
-pos = "PART"
-next = "noInfinitive"
-nextWords = ["trzeba", "warto", "można", "lepiej"]
-notAfter = ["nie", "co", "kto", "jak", "ile"]
-
-# `Tom je obiad` eats, `kupiłem je` is "them": the clause has another verb.
-[[context.nextWord]]
-words = ["je"]
-opens = "jeść"
-next = "noVerb"
-
-# `Liście opadają` is leaves, `w liście` a letter, `na liście` a list.
-[[context.nextWord]]
-words = ["liście"]
-opens = "liść"
-stands = { opensSentence = true, after = [
+whichLeaves = [
   "te", "żółte", "zielone", "suche", "opadłe", "jesienne", "zgrabić", "grabić",
-] }
-
-# `Rzecz jest droga` is dear: a noun after `jest` would be in the
-# instrumental (`jest drogą`).
-[[context.nextWord]]
-words = ["droga", "drogi"]
-opens = "drogi"
-pos = "ADJ"
-stands = { after = [
+]
+isDear = [
   "jest", "była", "był", "będzie", "bardzo", "za", "zbyt", "tak", "taka",
   "taki", "dość", "niezbyt", "nie",
-] }
-
-# `za późno`, `za mały` is "too": a noun after `za` would be in the accusative
-# (`za małą cenę`).
-[[context.nextWord]]
-words = ["za"]
-opens = "za"
-pos = "PART"
-nextWords = [
+]
+tooAlways = [
   "mało", "dużo", "wiele", "późno", "wcześnie", "daleko", "blisko", "długo",
   "krótko", "szybko", "wolno", "drogo", "głośno", "cicho", "ciężko", "trudno",
   "łatwo", "zimno", "gorąco", "ciepło", "ciemno", "często", "rzadko", "wysoko",
-  "nisko", "bardzo", "dobrze", "słabo", "ostro",
-  "duży", "duża", "mały", "mała", "drogi", "droga", "stary", "stara", "młody",
-  "młoda", "gruby", "gruba", "wysoki", "wysoka", "niski", "niska", "długi",
-  "długa", "krótki", "krótka", "ciężki", "ciężka", "słaby", "słaba", "trudny",
-  "trudna", "łatwy", "gorący", "gorąca", "zimny", "zimna", "ciepła", "słony",
-  "słona", "słodki", "słodka", "ostry", "ostra", "głośny", "głośna", "dobra",
-  "zmęczony", "zmęczona", "leniwy", "leniwa", "ciasny", "ciasna", "szybki",
-  "szybka", "wolny", "wolna", "głupi", "głupia", "miły", "miła",
+  "nisko", "bardzo", "dobrze", "słabo", "ostro", "duży", "duża", "mały", "mała",
+  "drogi", "droga", "stary", "stara", "młody", "młoda", "gruby", "gruba",
+  "wysoki", "wysoka", "niski", "niska", "długi", "długa", "krótki", "krótka",
+  "ciężki", "ciężka", "słaby", "słaba", "trudny", "trudna", "łatwy", "gorący",
+  "gorąca", "zimny", "zimna", "ciepła", "słony", "słona", "słodki", "słodka",
+  "ostry", "ostra", "głośny", "głośna", "dobra", "zmęczony", "zmęczona",
+  "leniwy", "leniwa", "ciasny", "ciasna", "szybki", "szybka", "wolny", "wolna",
+  "głupi", "głupia", "miły", "miła",
 ]
-
-# Neuter and plural adjectives are spelled the same in the accusative (`za
-# duże pieniądze`), so only after "to be" (`to jest za drogie`, `buty są za
-# małe`).
-[[context.nextWord]]
-words = ["za"]
-opens = "za"
-pos = "PART"
-stands = { after = [
+beforeToo = [
   "jest", "są", "było", "były", "będzie", "będą", "trochę", "zbyt", "chyba",
   "nie", "to", "mnie", "ciebie", "niego", "niej", "nas", "nich",
-] }
-nextWords = [
-  "duże", "małe", "drogie", "tanie", "stare", "młode", "grube", "wysokie",
-  "niskie", "długie", "krótkie", "ciężkie", "lekkie", "słabe", "trudne", "łatwe",
-  "gorące", "zimne", "ciepłe", "słone", "słodkie", "ostre", "głośne", "ciasne",
-  "szerokie", "wąskie", "luźne", "szybkie", "wolne", "głupie", "ciemne", "mocne",
-  "proste", "niebezpieczne", "skomplikowane", "piękne", "dobre",
 ]
-
-# `Te panie`, `panie i panowie` are ladies; `panie Nowak!` calls a man.
-[[context.nextWord]]
-words = ["panie"]
-opens = "pani"
-nextWords = ["i"]
-
-[[context.nextWord]]
-words = ["panie"]
-opens = "pani"
-stands = { after = [
+tooPlural = [
+  "duże", "małe", "drogie", "tanie", "stare", "młode", "grube", "wysokie",
+  "niskie", "długie", "krótkie", "ciężkie", "lekkie", "słabe", "trudne",
+  "łatwe", "gorące", "zimne", "ciepłe", "słone", "słodkie", "ostre", "głośne",
+  "ciasne", "szerokie", "wąskie", "luźne", "szybkie", "wolne", "głupie",
+  "ciemne", "mocne", "proste", "niebezpieczne", "skomplikowane", "piękne",
+  "dobre",
+]
+whichLadies = [
   "te", "dwie", "trzy", "cztery", "obie", "wszystkie", "starsze", "młode",
   "miłe", "są", "czy", "mogą", "witamy", "zapraszam", "zapraszamy",
-] }
-
-# `Szkoda, że ...`, `jaka szkoda!` is a pity; `szkoda` with a verb is damage.
-[[context.nextWord]]
-words = ["szkoda"]
-opens = "szkoda"
-pos = "VERB"
-nextWords = ["że", "by", "gdyby", "mi", "czasu", "pieniędzy", "słów"]
-
-[[context.nextWord]]
-words = ["szkoda"]
-opens = "szkoda"
-pos = "VERB"
-stands = { opensSentence = true, alone = true, endsClause = true, after = ["jaka", "wielka", "trochę", "no"] }
-
-# `dla mojej mamy` is mum, `mamy czas` "we have".
-[[context.nextWord]]
-words = ["mamy"]
-opens = "mama"
-stands = { after = [
+]
+whoseMum = [
   "mojej", "twojej", "swojej", "naszej", "waszej", "jego", "jej", "ich", "do",
   "od", "dla", "bez", "u", "obok", "koło",
-] }
-
-# `Czy wiesz?` asks, `nie wiem, czy ...` is "whether", `kawa czy herbata` "or".
-[[context.nextWord]]
-words = ["czy"]
-opens = "czy"
-pos = "PART"
-stands = { opensSentence = true, after = ["a", "ale", "no", "tylko", "więc", "to"] }
-
-[[context.nextWord]]
-words = ["czy"]
-opens = "czy"
-pos = "SCONJ"
-stands = { opensClause = true, earlier = [
+]
+asking = [
   "wiem", "wiesz", "wie", "wiemy", "wiedzieć", "wiedział", "wiedziała",
   "sprawdź", "sprawdzić", "sprawdzę", "zapytaj", "zapytać", "zapytał",
   "zapytała", "pytał", "pytała", "pytam", "zastanawiam", "zastanawiał",
   "zastanawiała", "ciekawe", "ciekaw", "pewien", "pewna", "zobaczyć", "zobacz",
-] }
-
-# `Tak, wiem` is "yes", `tak duży` "so".
-[[context.nextWord]]
-words = ["tak"]
-opens = "tak"
-pos = "PART"
-stands = { alone = true }
-
-[[context.nextWord]]
-words = ["dobra"]
-opens = "dobra"
-pos = "PART"
-stands = { alone = true, after = ["no"] }
-
-# `książka jest warta przeczytania` is worth reading, `warta` a guard.
-[[context.nextWord]]
-words = ["warta"]
-opens = "wart"
-stands = { after = ["jest", "była", "będzie", "nie", "coś", "nic", "wiele", "tyle"] }
-
-# `jestem z Polski` is Poland, `język polski` Polish.
-[[context.nextWord]]
-words = ["Polski"]
-opens = "Polska"
-stands = { after = ["z", "do", "od", "dla", "całej", "naszej", "historii", "prezydent", "stolica", "stolicą", "część", "części", "mieszkańcy", "królem", "króla"] }
-
-# `dobre rady` is advice, not radium.
-[[context.nextWord]]
-words = ["rady"]
-opens = "rada"
-next = "noInfinitive"
-
-[[context.nextWord]]
-words = ["rady"]
-opens = "rada"
-stands = { endsClause = true }
-
-# `jestem pewien` is "sure", `pewien człowiek` "a certain".
-[[context.nextWord]]
-words = ["pewien"]
-opens = "pewien"
-pos = "ADJ"
-stands = { endsClause = true, after = [
+]
+isWorth = [
+  "jest", "była", "będzie", "nie", "coś", "nic", "wiele", "tyle",
+]
+ofPoland = [
+  "z", "do", "od", "dla", "całej", "naszej", "historii", "prezydent", "stolica",
+  "stolicą", "część", "części", "mieszkańcy", "królem", "króla",
+]
+isSureMasc = [
   "jestem", "jesteś", "jest", "był", "byłem", "byłeś", "będę", "będzie",
   "całkiem", "zupełnie", "absolutnie", "tak", "taki", "nie", "bardzo",
-] }
-
-[[context.nextWord]]
-words = ["pewna"]
-opens = "pewna"
-pos = "ADJ"
-stands = { endsClause = true, after = [
+]
+isSureFem = [
   "jestem", "jesteś", "jest", "była", "byłam", "byłaś", "będę", "będzie",
   "całkiem", "zupełnie", "absolutnie", "tak", "taka", "nie", "bardzo",
-] }
-
-# `ta gra` is a game, `on gra` plays.
-[[context.nextWord]]
-words = ["gra"]
-opens = "gra"
-pos = "NOUN"
-stands = { after = [
+]
+whichGame = [
   "ta", "jaka", "moja", "twoja", "nowa", "ulubiona", "każda", "jakaś", "dobra",
   "to", "nasza", "taka", "fajna", "świetna", "pierwsza", "ostatnia",
-] }
-
-# `kieliszek wina`, "a glass of wine", not "guilt".
-[[context.nextWord]]
-words = ["wina"]
-opens = "wino"
-stands = { after = [
+]
+glassOf = [
   "kieliszek", "kieliszka", "kieliszki", "kieliszków", "butelka", "butelkę",
-  "butelki", "butelek", "szklankę", "lampkę", "lampka", "litr", "dużo", "trochę",
-  "więcej", "czerwonego", "białego", "dobrego", "tego",
-] }
-
-# `co roku`, "every year".
-[[context.nextWord]]
-words = ["co"]
-opens = "co"
-pos = "ADP"
-nextWords = [
+  "butelki", "butelek", "szklankę", "lampkę", "lampka", "litr", "dużo",
+  "trochę", "więcej", "czerwonego", "białego", "dobrego", "tego",
+]
+every = [
   "roku", "rok", "tydzień", "miesiąc", "dzień", "noc", "wieczór", "rano",
   "godzinę", "chwilę", "minutę", "sobotę", "niedzielę", "poniedziałek",
-  "piątek", "drugi", "drugą", "drugie", "trzeci", "jakiś", "dwa", "trzy", "kilka",
+  "piątek", "drugi", "drugą", "drugie", "trzeci", "jakiś", "dwa", "trzy",
+  "kilka",
 ]
-
-# `dwa lata temu`, "two years ago".
-[[context.nextWord]]
-words = ["temu"]
-opens = "temu"
-pos = "ADP"
-stands = { after = [
+ago = [
   "rok", "roku", "lat", "lata", "miesiąc", "miesiące", "miesięcy", "tydzień",
   "tygodnie", "tygodni", "dzień", "dni", "godzinę", "godziny", "godzin",
   "minutę", "minuty", "minut", "chwilę", "chwili", "sekund", "sekundy",
   "wieków", "dawno", "czasu",
-] }
+]
+
+# `ich ojciec` is "their"; `widzę ich` is "them".
+[[context.wordRule]]
+when = ["ich (!VERB|$noNoun)"]
+opens = "ich"
+pos = "DET"
+
+[[context.wordRule]]
+when = ["jego ,"]
+opens = "jego"
+pos = "PRON"
+
+# `Może Tom przyjdzie` is "maybe", `Tom może przyjść` "can".
+[[context.wordRule]]
+when = [
+  "!nie|co|kto|jak|ile może (trzeba|warto|można|lepiej)",
+  "!nie|co|kto|jak|ile może (!VERB:Inf) …!VERB:Inf ,",
+]
+opens = "może"
+pos = "PART"
+
+# `Tom je obiad` eats, `kupiłem je` is "them": the clause has another verb.
+[[context.wordRule]]
+when = [", …!VERB je …!VERB ,"]
+opens = "jeść"
+
+# `Liście opadają` is leaves, `w liście` a letter, `na liście` a list.
+[[context.wordRule]]
+when = [
+  ". liście",
+  "($whichLeaves) liście",
+]
+opens = "liść"
+
+# `Rzecz jest droga` is dear: a noun after `jest` would be in the
+# instrumental (`jest drogą`).
+[[context.wordRule]]
+when = ["($isDear) droga|drogi"]
+opens = "drogi"
+pos = "ADJ"
+
+# `za późno`, `za mały` is "too": a noun after `za` would be in the accusative
+# (`za małą cenę`).
+[[context.wordRule]]
+when = ["za ($tooAlways)"]
+opens = "za"
+pos = "PART"
+
+# Neuter and plural adjectives are spelled the same in the accusative (`za
+# duże pieniądze`), so only after "to be" (`to jest za drogie`, `buty są za
+# małe`).
+[[context.wordRule]]
+when = ["($beforeToo) za ($tooPlural)"]
+opens = "za"
+pos = "PART"
+
+# `Te panie`, `panie i panowie` are ladies; `panie Nowak!` calls a man.
+[[context.wordRule]]
+when = ["panie (i)"]
+opens = "pani"
+
+[[context.wordRule]]
+when = ["($whichLadies) panie"]
+opens = "pani"
+
+# `Szkoda, że ...`, `jaka szkoda!` is a pity; `szkoda` with a verb is damage.
+[[context.wordRule]]
+when = ["szkoda (że|by|gdyby|mi|czasu|pieniędzy|słów)"]
+opens = "szkoda"
+pos = "VERB"
+
+[[context.wordRule]]
+when = [
+  ". szkoda",
+  "szkoda ,",
+  "(jaka|wielka|trochę|no) szkoda",
+]
+opens = "szkoda"
+pos = "VERB"
+
+# `dla mojej mamy` is mum, `mamy czas` "we have".
+[[context.wordRule]]
+when = ["($whoseMum) mamy"]
+opens = "mama"
+
+# `Czy wiesz?` asks, `nie wiem, czy ...` is "whether", `kawa czy herbata` "or".
+[[context.wordRule]]
+when = [
+  ". czy",
+  "(a|ale|no|tylko|więc|to) czy",
+]
+opens = "czy"
+pos = "PART"
+
+[[context.wordRule]]
+when = [
+  ", czy",
+  "($asking) …, czy",
+]
+opens = "czy"
+pos = "SCONJ"
+
+# `Tak, wiem` is "yes", `tak duży` "so".
+[[context.wordRule]]
+when = [", tak ,"]
+opens = "tak"
+pos = "PART"
+
+[[context.wordRule]]
+when = [
+  ", dobra ,",
+  "(no) dobra",
+]
+opens = "dobra"
+pos = "PART"
+
+# `książka jest warta przeczytania` is worth reading, `warta` a guard.
+[[context.wordRule]]
+when = ["($isWorth) warta"]
+opens = "wart"
+
+# `jestem z Polski` is Poland, `język polski` Polish.
+[[context.wordRule]]
+when = ["($ofPoland) Polski"]
+opens = "Polska"
+
+# `dobre rady` is advice, not radium.
+[[context.wordRule]]
+when = ["rady (!VERB:Inf) …!VERB:Inf ,"]
+opens = "rada"
+
+[[context.wordRule]]
+when = ["rady ,"]
+opens = "rada"
+
+# `jestem pewien` is "sure", `pewien człowiek` "a certain".
+[[context.wordRule]]
+when = [
+  "pewien ,",
+  "($isSureMasc) pewien",
+]
+opens = "pewien"
+pos = "ADJ"
+
+[[context.wordRule]]
+when = [
+  "pewna ,",
+  "($isSureFem) pewna",
+]
+opens = "pewna"
+pos = "ADJ"
+
+# `ta gra` is a game, `on gra` plays.
+[[context.wordRule]]
+when = ["($whichGame) gra"]
+opens = "gra"
+pos = "NOUN"
+
+# `kieliszek wina`, "a glass of wine", not "guilt".
+[[context.wordRule]]
+when = ["($glassOf) wina"]
+opens = "wino"
+
+# `co roku`, "every year".
+[[context.wordRule]]
+when = ["co ($every)"]
+opens = "co"
+pos = "ADP"
+
+# `dwa lata temu`, "two years ago".
+[[context.wordRule]]
+when = ["($ago) temu"]
+opens = "temu"
+pos = "ADP"
 
 # `Który dom?` asks; elsewhere który joins a description to a noun.
-[[context.nextWord]]
-words = ["który"]
+[[context.wordRule]]
+when = [", który ?"]
 opens = "który"
 pos = "DET"
-opensQuestion = true
 
-[[context.nextWord]]
-words = ["która"]
+[[context.wordRule]]
+when = [", która ?"]
 opens = "która"
 pos = "DET"
-opensQuestion = true
 
-[[context.nextWord]]
-words = ["które"]
+[[context.wordRule]]
+when = [", które ?"]
 opens = "które"
 pos = "DET"
-opensQuestion = true
 
 [formGrammar]
 # Case and number on a noun's forms, shown as labels (`dat sg`). Pronouns and

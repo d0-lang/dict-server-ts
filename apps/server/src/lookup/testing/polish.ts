@@ -243,7 +243,7 @@ export const polish = dictionary([
     undefined,
     { mary: "gen sg" },
   ],
-  // Read by what stands around them (`context.nextWord`).
+  // Read by what stands around them (`context.wordRule`).
   says("czy", "CCONJ", "or"),
   says("czy", "PART", "asks"),
   says("czy", "SCONJ", "whether"),

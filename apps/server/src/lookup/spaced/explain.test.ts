@@ -7,6 +7,8 @@ const german = dictionary([
   ["nicht", "ADV", [], ["not"]],
   ["kommen", "VERB", ["komme"], ["to come"]],
   ["ich", "PRON", [], ["I"]],
+  ["denn", "ADV", [], ["then"]],
+  ["denn", "CCONJ", [], ["because"]],
 ]);
 
 const explained = (word: string, sentence: string) => {
@@ -29,6 +31,14 @@ describe("a lookup that is explained", () => {
       'onlyAtEnd: opens on nicht ADV "not", not on nicht INTJ "right?", as the INTJ is said only at the end of a clause',
       'so it opens on nicht ADV "not"',
     ]);
+  });
+
+  it("names the pattern of a rule that held, and what fits it", () => {
+    const [, why] = explained("denn", "Er bleibt, denn ich komme.").reasons;
+    assert.strictEqual(
+      why,
+      'wordRules: opens on denn CCONJ "because", not on denn ADV "then", as "denn" fits `, denn`',
+    );
   });
 
   it("says nothing of steps that changed nothing", () => {

@@ -50,7 +50,7 @@ The server writes one log line per request: the time, the method, the path witho
 ```
 Sie in "Sie kommen morgen."
   by itself: sie PRON "she"
-  nextWord: opens on sie PRON "they", not on sie PRON "she", as it is the subject of "kommen"
+  wordRules: opens on sie PRON "they", not on sie PRON "she", as "Sie" fits `sie` and it is the subject of "kommen"
   so it opens on sie PRON "they"
 ```
 

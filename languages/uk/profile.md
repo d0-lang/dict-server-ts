@@ -21,7 +21,7 @@ Every popover should open on what the word means in the sentence. A learner's ro
 - **First senses** (`firstSenses.tsv`): proposed by a model, each line read. Some move a sense only before a preposition (fourth column), after the plain meaning.
 - **One spelling, two words.** Ukrainian has many, told apart in three ways:
   - `usualWords`: one of them is nearly always meant (`стала` "became", not steel; `треба` "one has to", not the rite). The stress says which entry (`сім'я` "family", "seed").
-  - `nextWord`: the neighbours say it. `його` before a noun is "his", else "him"; `може` with no infinitive after it is "maybe"; `мати` is mother or "to have"; `друга`, `чи`, `як`, `так`, `поки`, `рада`.
+  - `context.wordRule`: the neighbours say it. `його` before a noun is "his", else "him"; `може` with no infinitive after it is "maybe"; `мати` is mother or "to have"; `друга`, `чи`, `як`, `так`, `поки`, `рада`.
   - **`що`** is "that" after a verb of saying or thinking and a comma, "what" in a question or before `сталося` and `робити`. `про те, що` is "that" unless a verb of happening follows; `те, що` is "what".
 - **A made word says what it means**, not how it is made: `знайдений` is "found", not "past passive participle of знайти"; the note stands last. So do `новіший` "newer", `тестування` "testing" and `гучно` "loudly" (`meaningsFirst`). A degree or an adverb is made of what its adjective opens on (`розумніший` "smarter"), and of adjectives only: `віконно` stays "window".
 - **Cards** (`constructions.toml`) as in Russian: `у мене є`, `мені подобається`, `мені вдалося`. `у` with a noun takes people only (`у сестри є`), or "in the city there is" would read "the city has"; people are Wiktionary's categories (`import.people`).
@@ -68,7 +68,7 @@ Every popover should open on what the word means in the sentence. A learner's ro
 
 ## Known limits
 
-- Homographs without a line in `usualWords` or a `nextWord` rule rank by how common the word is.
+- Homographs without a line in `usualWords` or a `wordRule` rank by how common the word is.
 - Where a participle is used verbally, the adjective still leads (`зафіксована`).
 - English Wiktionary lacks many words of news and Wikipedia texts (`акумулятор`): the random gate fails on them. Its English pages' translation lists hold few of them.
 - No adverb is made from `конечний`: `конечно` is Russian "of course".

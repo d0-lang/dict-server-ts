@@ -13,6 +13,8 @@
     "./features": "./src/features.ts",
     "./headword": "./src/headword.ts",
     "./labels": "./src/labels.ts",
+    "./anyOf": "./src/anyOf.ts",
+    "./wordRules": "./src/wordRules.ts",
     "./constructions": "./src/constructions.ts",
     "./partOfSpeech": "./src/partOfSpeech.ts",
     "./formGrammar": "./src/formGrammar.ts",
