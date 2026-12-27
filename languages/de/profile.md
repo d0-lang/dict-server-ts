@@ -2,7 +2,7 @@
 
 Tier: **Reviewed** in principle (the user reads German), but the profile and grammar lines are not reviewed yet. No context benchmark; a segments benchmark exists.
 
-Gates (tier 1, run `t1-r8`, 2026-11-06): grammar 98.4%, content 93.4%, random 88.3%.
+Gates (tier 1, run `t1-r8`, 2026-11-06): grammar 98.4%, content 93.4%, random 88.3%. For learners (2,200 other words, 2026-12-27): 97.5 / 93.1 / 89.5, the grammar gate only just (16 of 641 fail), after two misses of this sample were fixed; before the round 97.3 / 92.8 / 89.0 on the same words. The right meaning is the first sense for 73.3%, before 70.2%.
 
 Corpus: `../corpus/de`, spoken and written; several of the speeches are on politics.
 
@@ -42,6 +42,7 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 - **Every sense that goes with a preposition says so**, in the sentence or not (`import.prepositionNotes`, decided with the user: it tells the senses apart), from Wiktionary's `+obj` and `firstSenses.tsv`: "(with auf)" where the sense needs it, "(also with nach)" where it does without. Named plainly, `auf` for `darauf` too. Wiktionary rarely marks what is optional, so the list of words that do without is read by hand; a noun always does.
 - **`context.nounOrVerb`:** `Hunger` with its capital inside a sentence shows no `hungern`; `ich warte` no `die Warte`. In lowercase the noun goes before a verb without its `e` (`die steuer`, for `ich steuere`), but not before `dich`.
 - **`am`** opens on "the most, -est" before a superlative with no noun after it, and on "in the middle of doing it" in `ich bin am Arbeiten`.
+- **`sich … lassen`** with an infinitive is a card ("can be done", then "to have it done"): `literalPhrases` hides Wiktionary's `sich lassen`.
 - **No cards for set phrases above a beginner's level** (`recht behalten`): the user's decision.
 - **Tried and dropped:** the participle's verb over the grammar file's own line (`gesehen` "seen"), which also put `fallen` over `gefallen`.
 

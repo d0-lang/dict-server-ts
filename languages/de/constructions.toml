@@ -327,3 +327,13 @@ glosses = ["a lot of: a lot of work (eine Menge Arbeit)"]
 headword = "so, wie"
 pattern = ["so , wie"]
 glosses = ["the way, just as: leave it the way it is (lass es so, wie es ist)"]
+
+# `Das lässt sich machen`; of a person as often the second, and
+# always in `Lassen Sie sich …`, which is no card.
+[[pattern]]
+headword = "sich … lassen"
+pattern = ["lassen* …!sie [sich] … [VERB:Inf]", "[sich] … [VERB:Inf] lassen*"]
+glosses = [
+  "can be done, it's possible: that can be done (das lässt sich machen)",
+  "to have it done, to let it be done to oneself: he gets his hair cut (er lässt sich die Haare schneiden)",
+]

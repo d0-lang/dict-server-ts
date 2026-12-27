@@ -95,4 +95,18 @@ describe("German constructions of words", () => {
     assert.isUndefined(gloss("Ich bin am Leben."));
     assert.isUndefined(gloss("Er läuft am Haus."));
   });
+
+  it("read lassen with sich and an infinitive as what can be done", () => {
+    assert.strictEqual(
+      lemma("lässt", "Das lässt sich kaufen."),
+      "sich … lassen",
+    );
+    assert.strictEqual(
+      lemma("lässt", "Ob sich das kaufen lässt?"),
+      "sich … lassen",
+    );
+    assert.isUndefined(lemma("lässt", "Sie lässt ihn kaufen."));
+    // The verb was clicked for itself.
+    assert.isUndefined(lemma("kaufen", "Das lässt sich kaufen."));
+  });
 });

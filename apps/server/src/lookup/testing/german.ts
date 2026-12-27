@@ -225,6 +225,8 @@ export const germanCards = withConstructions(
     ["Jahr", "NOUN", ["Jahren"]],
     ["Haus", "NOUN"],
     ["am", "ADP"],
+    ["lassen", "VERB", ["lässt"]],
+    ["sich", "PRON"],
     ["sein", "VERB", ["bin", "ist"]],
     ["leben", "VERB"],
     ["Leben", "NOUN"],
