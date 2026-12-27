@@ -24,6 +24,10 @@ describe("a word rule's pattern", () => {
     assert.deepStrictEqual(next.some!.tags, ["PRON", "DET"]);
     assert.deepStrictEqual(next.some!.starts, ["ab"]);
     assert.deepStrictEqual([...next.not!.words], ["und"]);
+    const [other] = parseWordPattern("sein (X|x)", sets).after;
+    if (other?.kind !== "word") return assert.fail();
+    assert.deepStrictEqual(other.some!.tags, ["X"]);
+    assert.deepStrictEqual([...other.some!.words], ["x"]);
   });
 
   it("may ask for a question or for none", () => {
@@ -44,6 +48,10 @@ describe("a word rule's pattern", () => {
       "zu (VREB)",
       "zu (AUX)",
       "zu .",
+      "zu! (VERB)",
+      "zu| (VERB)",
+      "$modal|DET (VERB)",
+      "$function (VERB)",
       "(ich) . zu",
     ]) {
       assert.throws(() => parseWordPattern(pattern, sets));

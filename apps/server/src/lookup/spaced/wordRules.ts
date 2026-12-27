@@ -96,7 +96,8 @@ const fits = (
 /**
  * Where what stands beside the word ends: the index of the last word that
  * `parts` from `k` on take, going from `last` one word at a time in `step`;
- * undefined when they don't fit. `open` says that a comma may come next.
+ * undefined when they don't fit. `open` says that a comma may come next, but
+ * no other sentence, which a line break starts too.
  */
 const reach = (
   s: Sentence,
@@ -111,12 +112,9 @@ const reach = (
   const next = s.words[last + step];
   const later = step > 0 ? next : s.words[last];
   const clauseEnds = later === undefined || later.opensClause;
-  const word =
-    next === undefined ||
-    (clauseEnds && !open) ||
-    (clauseEnds && later!.opensSentence)
-      ? undefined
-      : next;
+  const isPast = (commas: boolean) =>
+    commas ? later === undefined || later.opensSentence : clauseEnds;
+  const word = isPast(open) ? undefined : next;
   switch (part.kind) {
     case "sentence":
       return s.words[last]!.opensSentence ? last : undefined;
@@ -134,10 +132,7 @@ const reach = (
       const here = open || part.pastCommas;
       const without = reach(s, parts, step, last, k + 1, here);
       if (without !== undefined) return without;
-      const over =
-        next === undefined ||
-        (clauseEnds && (!here || later!.opensSentence)) ||
-        !fits(s, next, part);
+      const over = next === undefined || isPast(here) || !fits(s, next, part);
       return over
         ? undefined
         : reach(s, parts, step, last + step, k, part.pastCommas);

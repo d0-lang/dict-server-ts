@@ -44,6 +44,8 @@ const check = (
 describe("a word rule's patterns", () => {
   it("know the words right beside it, in its clause", () => {
     check("(a|b) so", ["x a so x", "b so"], ["a x so", "a, so", "so a"]);
+    // A line may break inside a sentence.
+    check("(a) so (b)", ["a\nso\nb"], []);
     check("so (a)", ["x so a"], ["so, a", "so x a", "so"]);
     check("(a) (b) so (c)", ["a b so c"], ["b so c", "a b so"]);
   });
@@ -67,7 +69,7 @@ describe("a word rule's patterns", () => {
     check(
       "(a) …, so",
       ["a so", "a x so", "a x, y so", "a, so"],
-      ["a x. So", "so a"],
+      ["a x. So", "a x\nso", "a\nso", "a\nx so", "so a"],
     );
     check("so …b|c (a)", ["so a", "so b c b a"], ["so x a", "so b, a"]);
     check(", …!b so …!b ,", ["x so x x", "so", "b, so"], ["b x so", "so x b"]);

@@ -68,6 +68,9 @@ const FORMS: ReadonlySet<string> = new Set([
   "ADV:Base",
 ]);
 
+/** What a rule may be for: no tag and nothing of the notation. */
+const WORD = /^(?!(?:\p{Lu}{3,}|X)$)\p{L}[\p{L}\p{M}'’ʼ-]*$/u;
+
 /** Parts of speech, but `AUX`, which `VERB` covers, with a form or a beginning. */
 const isTag = (tag: string): boolean => {
   const [pos, form] = tag.split(":");
@@ -136,5 +139,8 @@ export const parseWordPattern = (pattern: string, sets: Sets): WordPattern => {
   ) {
     throw fail("a . only starts a pattern");
   }
-  return { words: spelledOut(texts[at]!, sets), before, after, question };
+  const words = spelledOut(texts[at]!, sets);
+  const wrong = words.find((word) => !WORD.test(word));
+  if (wrong !== undefined) throw fail(`"${wrong}" is no word`);
+  return { words, before, after, question };
 };
