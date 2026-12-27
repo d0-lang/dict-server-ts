@@ -24,6 +24,7 @@ export const lookupWord = (
   word: string,
   context?: string,
   at?: number,
+  because?: (reason: string) => void,
 ): LookupResult => {
   const headword = headwordLookup(language, word);
   if (headword !== undefined) {
@@ -53,7 +54,7 @@ export const lookupWord = (
   const entries =
     context === undefined || context.trim() === ""
       ? reader.alone({ db, language, word })
-      : reader.inSentence({ db, language, word, context, at });
+      : reader.inSentence({ db, language, word, context, at, because });
   return presentResult(db, language, entries, {
     word,
     ...(context !== undefined ? { context } : {}),

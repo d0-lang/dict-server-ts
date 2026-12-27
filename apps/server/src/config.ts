@@ -9,6 +9,12 @@ export const DATA_DIR = process.env["DATA_DIR"]?.trim() || "data";
 
 const PAIR_FILE = /^([a-z]{2,3}_[a-z]{2,3})\.sqlite$/;
 
+/** Whether the server prints why lookups open where they do: never in a release. */
+export const explains = (
+  asked: boolean,
+  release: string | undefined,
+): boolean => asked && release === undefined;
+
 /**
  * The pairs with a dictionary file in `dir`, sorted. Used when `LANGUAGES` is
  * unset; the importer's `<out>.tmp` files and other files don't match.
@@ -63,6 +69,12 @@ export type AppConfigValues = {
    * request that fails is logged, for a proxy in front that keeps its own log.
    */
   readonly logRequests: boolean;
+  /**
+   * Print why each lookup opens where it does (`EXPLAIN`, set by `bun run
+   * dev`). That prints the sentence, which a server others use never may, so
+   * a release image refuses it.
+   */
+  readonly explain: boolean;
 };
 
 const env = (name: string): string | undefined => {
@@ -132,6 +144,7 @@ export const loadConfig = (): AppConfigValues => ({
   newSource: env("NEW_SOURCE"),
   identityFile: envString("IDENTITY_FILE", "data/identity.json"),
   logRequests: envBool("LOG_REQUESTS", true),
+  explain: explains(envBool("EXPLAIN", false), env("DICT_RELEASE")),
 });
 
 export class AppConfig extends Context.Service<AppConfig, AppConfigValues>()(

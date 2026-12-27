@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "bun --hot apps/server/src/index.ts",
+    "dev": "EXPLAIN=1 bun --hot apps/server/src/index.ts",
     "start": "bun apps/server/src/index.ts",
     "test": "bun --bun run vitest run",
     "typecheck": "tsc --noEmit -p .",

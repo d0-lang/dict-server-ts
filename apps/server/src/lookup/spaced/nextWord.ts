@@ -53,39 +53,43 @@ const endsBefore = (s: Sentence, words: string, word: Word): boolean => {
   );
 };
 
-/** `word` stands where the rule asks (`stands`). */
+/** Why `word` stands where the rule asks (`stands`), if it does. */
 const standsWhere = (
   s: Sentence,
   stands: NonNullable<Rule["stands"]>,
   word: Word,
-): boolean => {
+): string | undefined => {
   const { opensClause, endsClause, opensSentence } = word;
+  if (stands.opensStatement && opensSentence && !word.inQuestion) {
+    return "it opens a statement";
+  }
+  if (stands.opensSentence && opensSentence) return "it opens the sentence";
+  if (stands.opensClause && opensClause) return "it opens the clause";
+  if (stands.insideClause && !opensClause) return "it stands inside the clause";
+  if (stands.endsClause && endsClause) return "it ends the clause";
+  if (stands.alone && opensClause && endsClause) return "it stands alone";
   const follows = (some: ReadonlyArray<string>) =>
-    some.some((words) => endsBefore(s, words, word));
-  if (
-    (stands.opensStatement && opensSentence && !word.inQuestion) ||
-    (stands.opensSentence && opensSentence) ||
-    (stands.opensClause && opensClause) ||
-    (stands.insideClause && !opensClause) ||
-    (stands.endsClause && endsClause) ||
-    (stands.alone && opensClause && endsClause) ||
-    (!opensClause && follows(stands.after)) ||
-    (opensClause && !opensSentence && follows(stands.afterComma))
-  ) {
-    return true;
+    some.find((words) => endsBefore(s, words, word));
+  const after = opensClause ? undefined : follows(stands.after);
+  if (after !== undefined) return `it stands after "${after}"`;
+  const comma =
+    opensClause && !opensSentence ? follows(stands.afterComma) : undefined;
+  if (comma !== undefined) return `it stands after "${comma}" and a comma`;
+  const earlier =
+    stands.earlierInClause.length === 0
+      ? undefined
+      : word.wordsBefore.find((one) => one.isOneOf(stands.earlierInClause));
+  if (earlier !== undefined) {
+    return `"${earlier.text}" stands earlier in the clause`;
   }
-  if (
-    stands.earlierInClause.length > 0 &&
-    word.wordsBefore.some((one) => one.isOneOf(stands.earlierInClause))
-  ) {
-    return true;
-  }
-  if (stands.earlier.length === 0) return false;
+  if (stands.earlier.length === 0) return undefined;
   for (let one = word; !one.opensSentence;) {
     one = s.words[one.index - 1]!;
-    if (one.isOneOf(stands.earlier)) return true;
+    if (one.isOneOf(stands.earlier)) {
+      return `"${one.text}" stands earlier in the sentence`;
+    }
   }
-  return false;
+  return undefined;
 };
 
 /** Another word of its clause opens on a verb. */
@@ -259,33 +263,45 @@ const nextHolds = (s: Sentence, rule: Rule, word: Word): boolean => {
   }
 };
 
-const holds = (s: Sentence, rule: Rule, word: Word): boolean => {
+/** Why `rule` holds for `word`, if it does. */
+const holds = (s: Sentence, rule: Rule, word: Word): string | undefined => {
   if (rule.subjectOf !== undefined) {
     const { objects, endings, verbs, notVerbs } = rule.subjectOf;
     const verb = verbOfSubject(s, word, objects);
-    return (
-      verb !== undefined &&
+    return verb !== undefined &&
       !verb.isOneOf(notVerbs) &&
       (verb.isOneOf(verbs) ||
         endings.some((ending) => verb.key.endsWith(ending)))
-    );
+      ? `it is the subject of "${verb.text}"`
+      : undefined;
   }
   const { before, after } = word;
-  if (before?.isOneOf(rule.notAfter)) return false;
+  if (before?.isOneOf(rule.notAfter)) return undefined;
+  let stands: string | undefined;
   if (rule.stands !== undefined) {
-    if (!standsWhere(s, rule.stands, word)) return false;
+    stands = standsWhere(s, rule.stands, word);
+    if (stands === undefined) return undefined;
     if (
       rule.clauseVerb !== undefined &&
       !agreesInClause(s, rule.clauseVerb, word)
     ) {
-      return false;
+      return undefined;
     }
-    if (rule.next === undefined && rule.nextWords.length === 0) return true;
+    if (rule.next === undefined && rule.nextWords.length === 0) {
+      return rule.clauseVerb === undefined
+        ? stands
+        : `${stands}, whose verb has its ending`;
+    }
   }
-  if (after?.isOneOf(rule.notBefore)) return false;
-  if (rule.opensQuestion && opensQuestion(word)) return true;
-  if (after?.isOneOf(rule.nextWords)) return true;
-  return rule.next !== undefined && nextHolds(s, rule, word);
+  if (after?.isOneOf(rule.notBefore)) return undefined;
+  if (rule.opensQuestion && opensQuestion(word)) return "it opens a question";
+  const next = after === undefined ? "nothing" : `"${after.text}"`;
+  const why = after?.isOneOf(rule.nextWords)
+    ? `${next} comes next`
+    : rule.next !== undefined && nextHolds(s, rule, word)
+      ? `${next} comes next (${rule.next})`
+      : undefined;
+  return why && stands !== undefined ? `${stands} and ${why}` : why;
 };
 
 /**
@@ -294,7 +310,7 @@ const holds = (s: Sentence, rule: Rule, word: Word): boolean => {
  */
 export const readByNextWord = (s: Sentence, word: Word): string | undefined =>
   s.language.context.nextWord.find(
-    (rule) => word.isOneOf(rule.words) && holds(s, rule, word),
+    (rule) => word.isOneOf(rule.words) && holds(s, rule, word) !== undefined,
   )?.opens;
 
 const CAPITAL = /^\p{Lu}/u;
@@ -344,7 +360,7 @@ const applied = (
   const rule = rules.find(
     (one) =>
       keys.some((key) => keysOf(one.words).has(key)) &&
-      clickedIs(s, (word) => holds(s, one, word)),
+      clickedIs(s, (word) => holds(s, one, word) !== undefined),
   );
   if (rule === undefined) return own;
   // `wo ist Ihr Chef?`, `können Sie`: the capital has said it already.
@@ -368,6 +384,7 @@ const applied = (
   // Only within its own segment, so that every segment keeps its positions.
   const part = main?.entries ?? entries.map((_, i) => i);
   if (chosen < 0 || !part.includes(chosen)) return own;
+  s.because?.(holds(s, rule, s.words[s.clicked[0]!]!)!);
   if (rule.sense !== undefined) {
     if (rule.pos !== undefined && chosen !== Math.min(...part)) return own;
     const { formGrammar: _, ...rest } = entries[chosen]!;

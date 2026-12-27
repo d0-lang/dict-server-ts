@@ -13,6 +13,12 @@ export type WordQuery = {
 export type SentenceQuery = WordQuery & {
   readonly context: string;
   readonly at?: number;
+  /**
+   * Told what each rule did and why, on a server that explains its lookups
+   * (`config.explain`). It names words of the sentence, which no server
+   * others use may log.
+   */
+  readonly because?: (reason: string) => void;
 };
 
 /**

@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { discoverLanguages } from "./config.ts";
+import { discoverLanguages, explains } from "./config.ts";
 
 describe("discoverLanguages", () => {
   it("lists the pairs with a dictionary file, sorted", () => {
@@ -26,5 +26,13 @@ describe("discoverLanguages", () => {
 
   it("is empty when the directory doesn't exist", () => {
     assert.deepStrictEqual(discoverLanguages("/nonexistent/dict-data"), []);
+  });
+});
+
+describe("explains", () => {
+  it("prints sentences where asked, and never in a release", () => {
+    assert.isTrue(explains(true, undefined));
+    assert.isFalse(explains(false, undefined));
+    assert.isFalse(explains(true, "v1.0.0"));
   });
 });

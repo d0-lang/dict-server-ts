@@ -31,5 +31,6 @@ export const withoutEndEntries = (
     )
     .map(({ pos }) => pos);
   const entries = own.entries.filter(({ pos }) => !parts.includes(pos));
+  s.because?.(`the ${parts.join(" and ")} is said only at the end of a clause`);
   return entries.length === 0 ? own : { ...own, entries };
 };

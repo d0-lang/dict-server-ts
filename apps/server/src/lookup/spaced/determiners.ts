@@ -146,6 +146,9 @@ export const orderByDeterminer = (
       (spelledAsPlural(first) && own.entries[chosen]!.lemma === first.lemma));
   if (oldDative) chosen = own.entries.findIndex(spelledAsPlural);
   if (chosen < 0) return own;
+  s.because?.(
+    `the word before it goes with ${rule.plural ? "a plural or " : ""}${rule.genders.join(" or ")}`,
+  );
   const { formGrammar, ...entry } = own.entries[chosen]!;
   const settled: LookupEntry = oldDative
     ? entry
