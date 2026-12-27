@@ -9,11 +9,22 @@ export const DATA_DIR = process.env["DATA_DIR"]?.trim() || "data";
 
 const PAIR_FILE = /^([a-z]{2,3}_[a-z]{2,3})\.sqlite$/;
 
-/** Whether the server prints why lookups open where they do: never in a release. */
-export const explains = (
-  asked: boolean,
-  release: string | undefined,
-): boolean => asked && release === undefined;
+/**
+ * This file runs as it is written. A release image runs the server bundled
+ * into one file (Dockerfile), and no setting can change that.
+ */
+const FROM_SOURCE = import.meta.url.endsWith("/config.ts");
+
+/**
+ * Whether the server prints why lookups open where they do, which prints what
+ * people look up. Never in a release image, whatever its environment says:
+ * `EXPLAIN` counts only for a server run from its source, and not where a
+ * release is named, even by an empty `DICT_RELEASE`.
+ */
+const explains = (): boolean =>
+  FROM_SOURCE &&
+  process.env["DICT_RELEASE"] === undefined &&
+  envBool("EXPLAIN", false);
 
 /**
  * The pairs with a dictionary file in `dir`, sorted. Used when `LANGUAGES` is
@@ -72,7 +83,7 @@ export type AppConfigValues = {
   /**
    * Print why each lookup opens where it does (`EXPLAIN`, set by `bun run
    * dev`). That prints the sentence, which a server others use never may, so
-   * a release image refuses it.
+   * a release image can't.
    */
   readonly explain: boolean;
 };
@@ -144,7 +155,7 @@ export const loadConfig = (): AppConfigValues => ({
   newSource: env("NEW_SOURCE"),
   identityFile: envString("IDENTITY_FILE", "data/identity.json"),
   logRequests: envBool("LOG_REQUESTS", true),
-  explain: explains(envBool("EXPLAIN", false), env("DICT_RELEASE")),
+  explain: explains(),
 });
 
 export class AppConfig extends Context.Service<AppConfig, AppConfigValues>()(

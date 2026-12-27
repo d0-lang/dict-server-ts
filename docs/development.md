@@ -54,7 +54,7 @@ Sie in "Sie kommen morgen."
   so it opens on sie PRON "they"
 ```
 
-It prints the sentence, so it is for your own machine only: it is off unless asked for, and a release image refuses it.
+It prints the sentence, so it is for your own machine only: it is off unless asked for, and a release image, which runs the server bundled into one file, can't print it whatever its settings (`config.ts`).
 
 ## Tests
 

@@ -13,8 +13,11 @@ type Rule = Language["context"]["determiners"][number];
 /** Most adjectives between the determiner and its noun (`die neue rote Jacke`). */
 const MAX_ADJECTIVES = 2;
 
-/** The rule of the noun's determiner, which an adjective between keeps from being a name. */
-const ruleOf = (s: Sentence, noun: Word): Rule | undefined => {
+/** The noun's determiner and its rule, which an adjective between keeps from being a name. */
+const ruleOf = (
+  s: Sentence,
+  noun: Word,
+): (Rule & { readonly determiner: Word }) | undefined => {
   const words = noun.wordsBefore.slice(0, MAX_ADJECTIVES + 1);
   for (const [adjectives, word] of words.entries()) {
     const rules = s.language.context.determiners.filter(({ words }) =>
@@ -31,7 +34,13 @@ const ruleOf = (s: Sentence, noun: Word): Rule | undefined => {
           ? before?.capitalInside === true
           : before?.canBe("ADP") === true;
       });
-      return rule && { ...rule, notNames: rule.notNames || adjectives > 0 };
+      return (
+        rule && {
+          ...rule,
+          notNames: rule.notNames || adjectives > 0,
+          determiner: word,
+        }
+      );
     }
     if (!word.canBe("ADJ") || word.canBe("ADP")) return undefined;
   }
@@ -147,7 +156,7 @@ export const orderByDeterminer = (
   if (oldDative) chosen = own.entries.findIndex(spelledAsPlural);
   if (chosen < 0) return own;
   s.because?.(
-    `the word before it goes with ${rule.plural ? "a plural or " : ""}${rule.genders.join(" or ")}`,
+    `"${rule.determiner.text}" goes with ${[...(rule.plural ? ["a plural"] : []), ...rule.genders].join(" or ")}`,
   );
   const { formGrammar, ...entry } = own.entries[chosen]!;
   const settled: LookupEntry = oldDative
