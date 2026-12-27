@@ -274,6 +274,13 @@ export const Context = doc(
       ),
       [],
     ),
+    verbOpensBefore: orDefault(
+      doc(
+        strings,
+        "Words before which a clause opens on its verb (German subject and object pronouns: `Hast du Zeit?`, `Versuch es!`): there a word that opens on a noun opens on its verb instead (`haben`, not `die Hast`). For a language whose nouns are capitalised, as every sentence's first word is.",
+      ),
+      [],
+    ),
     verbBeforeJoined: orDefault(
       doc(
         strings,
@@ -296,9 +303,11 @@ export const Context = doc(
               strings,
               "The clicked words the rule is for, as the text spells them.",
             ),
-            opens: doc(
-              Schema.String,
-              "The entry (its headword) that comes first when the rule holds.",
+            opens: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The entry (its headword) that comes first when the rule holds. Without it, the one whose headword is the clicked word (with `pos`: German `das` is a pronoun in `das ist gut`).",
+              ),
             ),
             next: Schema.optionalKey(
               doc(
@@ -307,10 +316,14 @@ export const Context = doc(
                   "onlyVerb",
                   "notVerb",
                   "nominal",
+                  "noun",
+                  "function",
+                  "adjective",
+                  "infinitive",
                   "noInfinitive",
                   "noVerb",
                 ]),
-                'What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), anything else (`notVerb`), or a noun, name, adjective, determiner or number (`nominal`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, "maybe", beside `Tom może przyjść`, "can"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, "eats", beside `kupiłem je`, "them").',
+                'What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), anything else (`notVerb`), or a noun, name, adjective, determiner or number (`nominal`). `noun`: a word with a capital, where nouns have one (`capitalNouns`; German `wie Tom`, "like"). `function`: a pronoun, determiner, preposition or conjunction (German `der Mann, der mich kennt`). `adjective`: an adjective or adverb in its dictionary form (`zu spät`, "too"). `infinitive`: a verb\'s dictionary form (`zu gehen`, "to"). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, "maybe", beside `Tom może przyjść`, "can"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, "eats", beside `kupiłem je`, "them").',
               ),
             ),
             begins: orDefault(
@@ -380,6 +393,13 @@ export const Context = doc(
                     doc(Schema.Boolean, "No word of its clause follows it."),
                     false,
                   ),
+                  insideClause: orDefault(
+                    doc(
+                      Schema.Boolean,
+                      "Another word of its clause stands before it (German `er sieht aus wie Tom`, not `ich weiß, wie Tom denkt`).",
+                    ),
+                    false,
+                  ),
                   alone: orDefault(
                     doc(
                       Schema.Boolean,
@@ -414,6 +434,21 @@ export const Context = doc(
         'Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is "who" before a verb and "from" before a noun. The first rule that holds moves its entry first (`nextWord.ts`).',
       ),
       [],
+    ),
+    participle: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          label: doc(
+            Schema.String,
+            "The label of `formGrammar.tagged` that a participle's form has (`past ptcp`).",
+          ),
+          after: doc(
+            strings,
+            "Verbs that make a tense with it, wherever they stand in the clause (German `haben`).",
+          ),
+        }),
+        'A word that ends its clause, or stands before one of these verbs there, and is both an adjective and a participle, opens on its verb where the clause has a form of one of them: German `hast du das gelernt?` is `lernen`, not `gelernt` "skilled".',
+      ),
     ),
     verbFirst: Schema.optionalKey(
       doc(

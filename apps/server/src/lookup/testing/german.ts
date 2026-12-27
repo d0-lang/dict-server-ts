@@ -1,6 +1,7 @@
 import {
   dictionary,
   grammarLine as line,
+  type Word,
   withConstructions,
 } from "./dictionary.ts";
 
@@ -52,7 +53,9 @@ export const german = dictionary([
   ["sich wandeln", "VERB", ["wandeln", "wandel"], ["to transform"]],
   ["Wandel", "NOUN", [], ["change"]],
   ["Gesetz", "NOUN", ["Gesetzen"]],
-  ["ein", "DET"],
+  ["ein", "DET", ["einen"]],
+  ["einen", "VERB", ["ein"]],
+  ["sich einen", "VERB", ["einen", "ein"]],
   // A separable verb that is only reflexive (`sich niederlassen`).
   ["lassen", "VERB", ["lass", "lasse", "lässt"]],
   ["nieder", "ADV"],
@@ -122,7 +125,10 @@ export const german = dictionary([
   ["einladen", "VERB", ["lud ein"]],
   ["Freund", "NOUN", ["Freunde", "Freunden"]],
   ["Kollege", "NOUN", ["Kollegen"]],
-  ["stellen", "VERB", ["stellt"]],
+  ["stellen", "VERB", ["stellt", "stelle"]],
+  ["sich stellen", "VERB", ["stellen", "stellt", "stelle"]],
+  ["vorstellen", "VERB", ["stelle vor", "vorstelle"]],
+  ["sich vorstellen", "VERB", ["vorstellen", "stelle vor", "vorstelle"]],
   ["sicherstellen", "VERB", ["stellt sicher"]],
   ["sicher", "ADJ"],
   ["schnell", "ADJ", ["schneller"]],
@@ -191,16 +197,38 @@ export const german = dictionary([
  * The dative person pronouns, as grammar.tsv has them, with the cards of
  * `languages/de/constructions.toml`.
  */
+const datives: ReadonlyArray<Word> = [
+  line("mir", "PRON", "ich:dat"),
+  line("dir", "PRON", "du:dat"),
+  line("ihm", "PRON", "er:dat"),
+  line("ihr", "PRON", "sie:dat"),
+  line("uns", "PRON", "wir:dat"),
+  line("euch", "PRON", "ihr:dat"),
+  line("Ihnen", "PRON", "Sie:dat"),
+  line("ihnen", "PRON", "Sie:dat"),
+];
 export const germanCards = withConstructions(
   dictionary([
-    line("mir", "PRON", "ich:dat"),
-    line("dir", "PRON", "du:dat"),
-    line("ihm", "PRON", "er:dat"),
-    line("ihr", "PRON", "sie:dat"),
-    line("uns", "PRON", "wir:dat"),
-    line("euch", "PRON", "ihr:dat"),
-    line("Ihnen", "PRON", "Sie:dat"),
-    line("ihnen", "PRON", "Sie:dat"),
+    ...datives,
+    ["gehen", "VERB", ["geht", "ging"]],
+    ["es", "PRON"],
+    ["schwer", "ADJ"],
+    ["fallen", "VERB", ["fällt"]],
+    ["nicht", "ADV"],
+    ["noch", "ADV"],
+    ["mehr", "ADV"],
+    ["kein", "DET"],
+    ["Brot", "NOUN"],
+    ["arbeiten", "VERB", ["arbeitet"]],
+    ["vor", "ADP"],
+    ["zwei", "NUM"],
+    ["Jahr", "NOUN", ["Jahren"]],
+    ["Haus", "NOUN"],
+    ["um", "ADP"],
+    ["zu", "PART"],
+    ["kaufen", "VERB"],
+    ["ein", "DET", ["einen"]],
+    ["Kaffee", "NOUN"],
   ]),
   "de",
 );

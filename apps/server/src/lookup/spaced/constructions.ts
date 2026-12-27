@@ -48,6 +48,7 @@ type PreparedCard = {
   readonly card: ConstructionCard;
   readonly before: ReadonlySet<string> | undefined;
   readonly except: ReadonlySet<string>;
+  readonly notWith: ReadonlySet<string>;
   readonly words: ReadonlyArray<ReadonlyArray<string>>;
 };
 
@@ -164,6 +165,7 @@ export const preparedOf = (
           ? undefined
           : new Set([card.before, ...(card.alsoBefore ?? [])].map(fold)),
       except: new Set((card.except ?? []).map(fold)),
+      notWith: new Set((card.notWith ?? []).map(fold)),
       words: constructionWords(card).map((run) => run.map(fold)),
     })),
   };
@@ -381,7 +383,7 @@ export const constructionHits = (
         })));
 
   const present = new Set(keys);
-  for (const { card, before, except, words } of ready.cards) {
+  for (const { card, before, except, notWith, words } of ready.cards) {
     // Most sentences have none of a card's words: then no slot is looked for.
     if (!words.some((run) => present.has(run[0]!))) continue;
     for (let s = 0; s < tokens.length; s++) {
@@ -426,6 +428,15 @@ export const constructionHits = (
               ]);
         if (card.with !== undefined && beside === undefined) return;
         if (card.notBeforeVerb === true && isObject(s, found.run)) return;
+        if (
+          notWith.size > 0 &&
+          keys.some(
+            (key, i) =>
+              notWith.has(key) && tokens[i]!.clause === tokens[s]!.clause,
+          )
+        ) {
+          return;
+        }
         const next = found.end;
         const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
         // After the match, past `between` words (`нельзя было не`, `всё

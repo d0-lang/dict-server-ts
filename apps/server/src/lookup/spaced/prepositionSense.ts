@@ -99,6 +99,32 @@ const opening = (s: Sentence): number | undefined => {
   return start;
 };
 
+/**
+ * The words before the clicked one, nearest first, where a verb ends its
+ * clause with its own words before it (`context.verbBracket`): German `du
+ * kannst mit mir rechnen`, `dass es daraus besteht`.
+ */
+const before = (s: Sentence): ReadonlyArray<number> => {
+  if (!s.language.context.verbBracket) return [];
+  const at = s.clicked[0]!;
+  const posOf = (i: number) => formRows(s.db, s.tokens[i]!.key)[0]?.pos ?? "X";
+  const next = s.tokens[at + 1];
+  if (
+    next !== undefined &&
+    !next.breakBefore &&
+    !ENDS.has(posOf(at + 1)) &&
+    !s.language.context.clauseConjunctions.includes(next.key)
+  ) {
+    return [];
+  }
+  const words: Array<number> = [];
+  for (let i = at - 1; i >= 0 && words.length < MAX_WORDS; i--) {
+    if (s.tokens[i + 1]!.breakBefore || ENDS.has(posOf(i))) break;
+    words.push(i);
+  }
+  return words;
+};
+
 /** Whether the preposition at `i` is of a construction without the clicked word (`wyjść za godzinę`: `za + time`). */
 const isOfAnother = (s: Sentence, i: number): boolean =>
   constructionAround({ ...s, word: s.tokens[i]!.key, clicked: [i] })?.has(
@@ -209,9 +235,11 @@ export const sensesByPreposition = (
     Math.max(0, ...[...all].map((one) => fits(one, i)));
   // The nearest of them decides (`zwrócił się do nas o pomoc`).
   const first = opening(s);
-  const found = [...reach(s), ...(first === undefined ? [] : [first])].find(
-    (i) => best(taken, i) > 0 && !isOfAnother(s, i),
-  );
+  const found = [
+    ...reach(s),
+    ...before(s),
+    ...(first === undefined ? [] : [first]),
+  ].find((i) => best(taken, i) > 0 && !isOfAnother(s, i));
   if (found === undefined) return result;
   const ordered = (entry: LookupEntry): LookupEntry => {
     if (lacksParticle(s, entry)) return entry;

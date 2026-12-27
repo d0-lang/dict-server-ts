@@ -324,3 +324,23 @@ describe("an imperative", () => {
     );
   });
 });
+
+describe("a separable verb with its reflexive pronoun", () => {
+  const first = (word: string, context: string) =>
+    lemmas(german, "de_en", word, context)[0];
+
+  it("is the reflexive, from any of its words", () => {
+    const context = "Ich stelle mich vor.";
+    for (const word of ["stelle", "mich", "vor"]) {
+      assert.strictEqual(first(word, context), "sich vorstellen");
+    }
+  });
+
+  it("is the plain verb where the pronoun is its object", () => {
+    assert.strictEqual(first("stelle", "Ich stelle dich vor."), "vorstellen");
+  });
+
+  it("leaves the reflexive without a particle", () => {
+    assert.strictEqual(first("stelle", "Ich stelle mich."), "sich stellen");
+  });
+});

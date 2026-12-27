@@ -1,0 +1,171 @@
+# The sense a word opens on where Wiktionary's first one, often the oldest or
+# the literal one, isn't what a reader of German meets. One line per word: word <TAB>
+# part of speech <TAB> how the sense starts on Wiktionary. The others keep
+# their order after it. Found by comparing what words open on with human
+# translations of 40,000 sentences; each line is read by hand.
+sein	VERB	As a copulative verb; to be; Used to indicate dates, times of day, time periods, etc., be; Used to indicate te
+haben	VERB	to have; to own
+sicher	ADJ	sure, certain (convinced)
+bleiben	VERB	to stay; to remain in a place
+scheinen	VERB	to seem; to appear; to look
+fahren	VERB	to go; to run; to drive; to sail; to leave; to depart; to run; to operate
+tragen	VERB	to wear (clothing, jewelry)
+Grund	NOUN	reason; motive, cause
+Plan	NOUN	plan (way of procedure)
+Mannschaft	NOUN	team (group of people)
+Fleisch	NOUN	meat
+Sache	NOUN	thing, object
+Sorge	NOUN	concern, worry, apprehension, trouble, distress
+Herr	NOUN	Mr., mister, sir respectful address towards a man
+weit	ADJ	far, distant (of the past or future)
+Wohnung	NOUN	flat; apartment
+Platz	NOUN	place, seat, spot, position
+falsch	ADJ	wrong (incorrect)
+klingen	VERB	to sound
+lösen	VERB	to solve; to resolve; to answer
+einfach	ADV	just, simply
+leicht	ADJ	easy (not difficult)
+leicht	ADV	easily
+sicher	ADV	surely, certainly
+drüben	ADV	over there
+Fall	NOUN	case (actual event, situation, or fact)
+nennen	VERB	to call, to describe
+leihen	VERB	to lend, loan
+Stift	NOUN	pencil, pen, stylus
+Pass	NOUN	ellipsis of der Reisepass: passport
+entlassen	VERB	to dismiss; to fire, to sack
+Punkt	NOUN	point
+komisch	ADJ	weird, strange, peculiar, funny
+Aufzug	NOUN	Clipping of Aufzugsanlage: lift, elevator
+faul	ADJ	lazy
+streichen	VERB	to paint
+beschließen	VERB	to resolve, decide, determine
+Verbrechen	NOUN	a crime; any criminal offence
+schauen	VERB	to look
+miteinander	ADV	with each other
+verschieden	ADJ	different
+Ziel	NOUN	goal (not in football, see Tor)
+köstlich	ADJ	delicious (pleasing to taste)
+springen	VERB	to dive; to jump; to vault
+billig	ADJ	cheap (low-priced)
+Rechner	NOUN	computer
+Termin	NOUN	appointment, engagement
+reichen	VERB	to suffice, to be enough, to do
+peinlich	ADJ	embarrassing, cringeworthy, or otherwise awkward, perverse, adverse, untoward
+Methode	NOUN	method (process by which a task is completed)
+Anzug	NOUN	suit (of clothes), outfit
+Anweisung	NOUN	instructions
+annehmen	VERB	to accept
+Gesellschaft	NOUN	society, the public
+Beerdigung	NOUN	funeral
+löschen	VERB	to delete, to erase
+Sicherheit	NOUN	safety
+Haustier	NOUN	A pet; sometimes called Heimtier.
+günstig	ADJ	good value, cheap, inexpensive
+naiv	ADJ	naive
+Kontrolle	NOUN	control
+Vermögen	NOUN	fortune (lots of riches), wealth
+Kumpel	NOUN	buddy, mate, pal, friend, homeboy
+Zusammenhang	NOUN	context
+Streich	NOUN	practical joke, prank
+Klausur	NOUN	short for Klausurarbeit: a formal written exam, chiefly at a university or during the last three years of Gymn
+Folge	NOUN	consequence
+ausdrücken	VERB	to express
+Bedingung	NOUN	condition, term
+Standpunkt	NOUN	stance, point of view
+klappen	VERB	to work out, to succeed, to function correctly, etc.
+Strom	NOUN	electric current; electricity
+erwidern	VERB	to answer, reply
+stechen	VERB	to sting; to bite; to prick
+nervig	ADJ	pesky, annoying
+schief	ADJ	crooked, awry
+Nachfrage	NOUN	demand
+Speicher	NOUN	memory, storage
+daher	ADV	therefore; because of that; hence; thus
+anspruchsvoll	ADJ	demanding, ambitious, challenging
+färben	VERB	to dye
+Sendung	NOUN	programme
+Einfluss	NOUN	influence
+Eintritt	NOUN	entrance, access
+Muster	NOUN	pattern
+senden	VERB	to send
+flach	ADJ	flat (wide and not high)
+Werbung	NOUN	commercial advertisement
+einsetzen	VERB	to use; employ
+darauf	ADV	on it
+darüber	ADV	about it/this/that (concerning a matter)
+los	ADV	going on
+beruhen	VERB	to be based
+Ahnung	NOUN	clue, idea, notion
+Quelle	NOUN	source
+gleich	ADJ	same; very similar
+gleich	ADV	in a moment
+natürlich	ADV	of course, obviously
+schaffen	VERB	to manage, to make it
+erschrecken	VERB	to frighten; to scare (someone)
+abnehmen	VERB	to decrease, to diminish; to lose weight; to wane
+abgeben	VERB	to hand in, to turn in, to drop off, to deliver, to return
+vorziehen	VERB	to prefer, to favor
+glauben	VERB	to think, to believe
+Raum	NOUN	room, chamber
+Film	NOUN	motion picture
+Geschichte	NOUN	story
+Fledermaus	NOUN	bat
+Arbeit	NOUN	effort, work
+bestehen	VERB	to exist
+Bank	NOUN	bank (financial institution)
+Verkehr	NOUN	ellipsis of Straßenverkehr
+Decke	NOUN	ceiling
+um	ADP	at, by
+sich vorstellen	VERB	to imagine
+sich überlegen	VERB	to think about
+Gehalt	NOUN	salary
+gerade	ADV	just (a short while ago
+ganz	ADV	quite, rather
+früher	ADV	formerly
+
+# With a preposition (or its da- and wo- word), a verb's sense that needs it
+# comes second, after the plain one: `besteht aus Holz` is "consist",
+# `kommt darauf an` "depend".
+bestehen	VERB	to consist	aus|daraus|woraus
+bestehen	VERB	to insist	auf|darauf
+halten	VERB	to take for, to consider	für
+halten	VERB	to regard, expressing	von|davon
+sich halten	VERB	to adhere to	an|ans|daran
+sorgen	VERB	to bring about	für|dafür
+sich freuen	VERB	to look forward to	auf|aufs|darauf
+ankommen	VERB	to depend	auf|darauf|drauf
+rechnen	VERB	to count on, expect	mit|damit
+stoßen	VERB	to come across	auf|darauf
+eingehen	VERB	to respond to	auf|darauf
+umgehen	VERB	to handle	mit|damit
+aufpassen	VERB	to look after	auf
+ausgehen	VERB	to start (from)	von|davon
+gehören	VERB	to belong to, be a part of	zu|zum|zur|dazu
+stimmen	VERB	to vote	für|dafür|gegen|dagegen
+liegen	VERB	because of	an|am|daran|woran
+schließen	VERB	to gather	aus|daraus
+verfügen	VERB	to have at one's disposal	über|darüber
+dienen	VERB	to serve (as)	als|zu|zum|zur|dazu
+ziehen	VERB	to move; to migrate	nach
+böse	ADJ	angry	auf
+sauer	ADJ	upset	auf
+hängen	VERB	to be attached to	an|am|daran
+hängen	VERB	to depend	von|davon
+handeln	VERB	to be about	von|davon
+handeln	VERB	to trade in	mit|damit
+fragen	VERB	to ask for	nach|danach
+greifen	VERB	to reach	nach|danach
+zählen	VERB	to count on	auf
+gelten	VERB	to be regarded	als
+scharf	ADJ	keen on	auf
+hinauslaufen	VERB	to result in	auf|darauf
+glauben	VERB	to believe in	an|daran
+zugehen	VERB	to approach	auf
+sprechen	VERB	to speak, to talk, to give a speech	mit|über|von|darüber|davon
+abhalten	VERB	to stop (someone	von|davon
+anlegen	VERB	to be determined	darauf
+stehen	VERB	to have a thing for	auf
+sich herausstellen	VERB	to turn out
+sich anhören	VERB	to sound
+bewegen	VERB	to move; to stir

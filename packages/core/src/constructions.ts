@@ -101,6 +101,8 @@ const Card = Schema.Struct({
    * Polish `nie zrozum mnie źle`, "don't get me wrong", not "I feel bad".
    */
   notBeforeVerb: Schema.optionalKey(Schema.Boolean),
+  /** Words that in the same clause make it something else (`es geht ihm schlecht`). */
+  notWith: Schema.optionalKey(Words),
   /**
    * The word right after the words is part of the match: what someone isn't
    * up for in `не до этого`, `не до разговоров`.

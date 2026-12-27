@@ -1,5 +1,6 @@
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
+import { CaseClass } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { tokenInfos } from "../common/forms.ts";
 import { ownEntries } from "../word/ownEntries.ts";
@@ -19,6 +20,15 @@ const NOUN_PHRASE: ReadonlySet<LookupEntry["pos"]> = new Set([
   ...NOMINAL,
   "NUM",
   "DET",
+]);
+
+/** What stands before a noun or for one (`der Mann, der mich kennt`). */
+const FUNCTION: ReadonlySet<LookupEntry["pos"]> = new Set([
+  "PRON",
+  "DET",
+  "ADP",
+  "CCONJ",
+  "SCONJ",
 ]);
 
 /** How many of a word's first entries say what it may be: the ones after are rare. */
@@ -71,6 +81,7 @@ const standsAt = (
   const ends = next === undefined || next.breakBefore;
   if (stands.opensSentence && opensSentence(s, i)) return true;
   if (stands.opensClause && opens) return true;
+  if (stands.insideClause && !opens) return true;
   if (stands.endsClause && ends) return true;
   if (stands.alone && opens && ends) return true;
   if (
@@ -154,7 +165,11 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
     s.language,
     s.context.slice(token.start, token.end),
   );
-  const verb = entries[0]?.pos === "VERB" || entries[0]?.pos === "AUX";
+  // `das Laufen`: a capital is a noun's, where nouns have one.
+  const noun =
+    s.language.context.capitalNouns && token.caseClass !== CaseClass.Lower;
+  const verb =
+    !noun && (entries[0]?.pos === "VERB" || entries[0]?.pos === "AUX");
   switch (rule.next) {
     case "verb":
       return verb;
@@ -165,6 +180,18 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
       );
     case "notVerb":
       return !verb;
+    case "noun":
+      return noun;
+    case "function":
+      return !noun && FUNCTION.has(entries[0]?.pos ?? "X");
+    case "adjective":
+      return (
+        !noun &&
+        (entries[0]?.pos === "ADJ" || entries[0]?.pos === "ADV") &&
+        lookupKey(entries[0].lemma) === token.key
+      );
+    case "infinitive":
+      return !noun && tokenInfos(s.db)(token.key).infinitive;
     case "nominal":
       return entries[0] !== undefined && NOUN_PHRASE.has(entries[0].pos);
   }
@@ -204,7 +231,9 @@ export const orderByNextWord = (
   if (rule === undefined) return own;
   const chosen = entries.findIndex(
     (entry) =>
-      entry.lemma === rule.opens &&
+      (rule.opens === undefined
+        ? keys.includes(lookupKey(entry.lemma))
+        : entry.lemma === rule.opens) &&
       (rule.pos === undefined || entry.pos === rule.pos),
   );
   // Only within its own segment, so that every segment keeps its positions.

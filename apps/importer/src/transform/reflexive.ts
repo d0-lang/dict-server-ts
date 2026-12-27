@@ -62,6 +62,28 @@ export const reflexiveParticle = (
   return undefined;
 };
 
+/** A label item that says the verb has the sense with its pronoun as an indirect object. */
+const DATIVE_REFLEXIVE = /(?:^| or )dative reflexive$/u;
+
+/**
+ * The particle of a sense labelled "(transitive, dative reflexive)": it takes
+ * an object besides its pronoun, so the label's valency doesn't make it the
+ * plain verb's alone. German `ich kann mir das vorstellen` is `sich
+ * vorstellen` "to imagine", which the plain verb's entry has too, as
+ * Wiktionary files it there. Undefined for other senses.
+ */
+export const dativeReflexiveParticle = (
+  rules: LanguageRules,
+  sense: WiktextractSense,
+  verb: boolean,
+): string | undefined => {
+  const label = /^\(([^)]*)\)/u.exec(sense.raw_glosses?.[0] ?? "")?.[1];
+  return verb &&
+    label?.split(",").some((item) => DATIVE_REFLEXIVE.test(item.trim()))
+    ? rules.reflexiveParticle
+    : undefined;
+};
+
 /** The particles the parent senses of a page are labelled with. */
 export const parentParticles = (
   rules: LanguageRules,

@@ -26,6 +26,7 @@ import { isHistorical, isLaterVariety } from "./languages.ts";
 import { isHeadingGloss, isKeptWhenAlone, seeTargets } from "./rules.ts";
 import {
   hasReflexiveParticle,
+  dativeReflexiveParticle,
   parentParticles,
   reflexiveParticle,
 } from "./reflexive.ts";
@@ -595,14 +596,25 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
           particle === undefined &&
           isLaterVariety(rules, sense.tags) &&
           !senses.groups.has(path[0] ?? "");
-        (later ? laterSenses : own.senses).add(
-          path,
-          [
-            ...seeTargets(rules, outcome.gloss, sense.links ?? []),
-            ...(sense.see ?? []),
-          ].filter((word) => lookupKey(word) !== lemmaKey),
-          senseExamples(rules, sense),
-        );
+        const see = [
+          ...seeTargets(rules, outcome.gloss, sense.links ?? []),
+          ...(sense.see ?? []),
+        ].filter((word) => lookupKey(word) !== lemmaKey);
+        const examples = senseExamples(rules, sense);
+        (later ? laterSenses : own.senses).add(path, see, examples);
+        // With its pronoun too: `sich vorstellen` "to imagine".
+        const also =
+          particle === undefined && !later && rules.reflexive !== undefined
+            ? dativeReflexiveParticle(rules, sense, isVerb)
+            : undefined;
+        if (also !== undefined && !hasReflexiveParticle(rules, lemma, also)) {
+          const reflexives = reflexive.get(also) ?? {
+            senses: makeSenseGroups(),
+            derived: [],
+          };
+          reflexive.set(also, reflexives);
+          reflexives.senses.add(path, see, examples);
+        }
         break;
       }
     }

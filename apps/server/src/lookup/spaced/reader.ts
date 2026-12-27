@@ -20,7 +20,11 @@ import {
 } from "./prepositionCase.ts";
 import { sensesByPreposition } from "./prepositionSense.ts";
 import { capitalsOf, type Sentence, sentenceOf } from "./sentence.ts";
-import { orderVerbFirst } from "./verbFirst.ts";
+import {
+  orderParticiple,
+  orderVerbFirst,
+  orderVerbOpening,
+} from "./verbFirst.ts";
 
 /**
  * Steps that order or narrow the word's own entries by the words around it,
@@ -48,6 +52,10 @@ const OWN_STEPS: ReadonlyArray<
     ),
   // It opens the sentence, where the verb stands first (`طلب المدير`: "asked").
   orderVerbFirst,
+  // It opens the clause before a pronoun, as only a verb does (`Hast du`).
+  orderVerbOpening,
+  // It is a participle that makes a tense (`hast du das gelernt?`).
+  orderParticiple,
   // The word after it, or where it stands, tells it from another spelled
   // alike (`من يعمل`: "who", not "from").
   orderByNextWord,

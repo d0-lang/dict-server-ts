@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { firstCard } from "../testing/dictionary.ts";
+import { firstCard, useCard } from "../testing/dictionary.ts";
 import { germanCards } from "../testing/german.ts";
 
 const card = (word: string, context: string) =>
@@ -22,5 +22,47 @@ describe("German construction cards", () => {
   it("gives a feeling its own gloss, past ist", () => {
     assert.strictEqual(card("kalt", "Mir ist kalt.")?.gloss, "I'm cold");
     assert.strictEqual(lemma("kalt", "Das Wasser ist kalt."), undefined);
+  });
+
+  it("tells how he feels from how he is doing", () => {
+    assert.strictEqual(lemma("schlecht", "Ihm ist schlecht."), "ihm schlecht");
+    assert.strictEqual(lemma("schlecht", "Es geht ihm schlecht."), "es geht …");
+    assert.strictEqual(lemma("geht", "Mir geht es gut."), "es geht …");
+  });
+});
+
+describe("German constructions of words", () => {
+  it("open on what the words mean together", () => {
+    assert.strictEqual(
+      lemma("mehr", "Er arbeitet nicht mehr hier."),
+      "nicht mehr",
+    );
+    assert.strictEqual(
+      lemma("mehr", "Es ist kein Brot mehr da."),
+      "kein … mehr",
+    );
+    assert.isUndefined(lemma("mehr", "Er arbeitet nicht mehr als ich."));
+    assert.strictEqual(lemma("um", "Er geht, um Brot zu kaufen."), "um … zu");
+    assert.strictEqual(
+      lemma("schwer", "Es fällt mir schwer."),
+      "schwer fallen",
+    );
+  });
+
+  it("read vor as ago before how long, and as itself elsewhere", () => {
+    const context = "Er ging vor zwei Jahren.";
+    assert.match(card("vor", context)!.gloss!, /^ago/u);
+    assert.isUndefined(lemma("vor", "Er ging vor das Haus."));
+    // The number was clicked for itself.
+    assert.isUndefined(lemma("zwei", context));
+  });
+
+  it("put another after still, which it may be too", () => {
+    const context = "Ich möchte noch einen Kaffee.";
+    assert.isUndefined(lemma("noch", context));
+    assert.strictEqual(
+      useCard(germanCards, "de_en", "noch", context)?.lemma,
+      "noch ein",
+    );
   });
 });
