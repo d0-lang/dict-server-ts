@@ -54,7 +54,7 @@ describe("Latvian declensions and conjugations", () => {
       "VerbClass=Conj1",
       undefined,
       undefined,
-      ["lieku", "liku"],
+      ["liek", "lika"],
     ],
   ]);
   const head = (pair: string, word: string) =>
@@ -83,7 +83,7 @@ describe("Latvian declensions and conjugations", () => {
   it("labels a verb's conjugation where its ending shares two, and shows a 1st-conjugation verb's present and past", () => {
     assert.deepStrictEqual(head("lv_en", "runāt"), [["runāt", ["2nd conj"]]]);
     assert.deepStrictEqual(head("lv_en", "redzēt"), [["redzēt", ["3rd conj"]]]);
-    assert.deepStrictEqual(head("lv_en", "likt"), [["likt (lieku, liku)", []]]);
+    assert.deepStrictEqual(head("lv_en", "likt"), [["likt (liek, lika)", []]]);
   });
 
   it("names a verb with its present and past where a sense points at it, and finds it so", () => {
@@ -98,7 +98,7 @@ describe("Latvian declensions and conjugations", () => {
         "VerbClass=Conj1",
         undefined,
         undefined,
-        ["lieku", "liku"],
+        ["liek", "lika"],
       ],
     ]);
     pointing.$client.run("UPDATE senses SET see = ? WHERE entry_id = 1", [
@@ -107,13 +107,11 @@ describe("Latvian declensions and conjugations", () => {
     const lv = languageOf("lv_en");
     assert.deepStrictEqual(
       lookupWord(pointing, lv, "iesēt").entries[0]?.senses,
-      [{ glosses: ["[sow in]"], see: ["likt (lieku, liku)"] }],
+      [{ glosses: ["[sow in]"], see: ["likt (liek, lika)"] }],
     );
     assert.deepStrictEqual(
-      lookupWord(pointing, lv, "likt (lieku, liku)").entries.map(
-        (e) => e.lemma,
-      ),
-      ["likt (lieku, liku)"],
+      lookupWord(pointing, lv, "likt (liek, lika)").entries.map((e) => e.lemma),
+      ["likt (liek, lika)"],
     );
   });
 

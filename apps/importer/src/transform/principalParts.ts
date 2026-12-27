@@ -140,7 +140,7 @@ const follows = (
 /**
  * The forms learned with the lemma (`import.principalParts`): for a word
  * whose part of speech and grammar fit a rule, the first form of each of its
- * rows (`lieku`, `liku` of `likt`, a 1st-conjugation verb; `пишу́`, `пи́шешь`
+ * rows (`liek`, `lika` of `likt`, a 1st-conjugation verb; `пишу́`, `пи́шешь`
  * of `писа́ть`), with those of its other tables in use (`дви́гаюсь/дви́жусь`).
  * Empty where they follow from the lemma (`де́лаю` of `де́лать`), undefined
  * when no rule fits or a row has no form.
@@ -156,6 +156,8 @@ export const principalPartsOf = (
   const rule = (rules.principalParts ?? []).find(
     (rule) =>
       rule.pos === pos &&
+      (rule.endings.length === 0 ||
+        rule.endings.some((ending) => lemma.endsWith(ending))) &&
       Object.entries(rule.features).every(([name, values]) =>
         values.some(
           (value) =>

@@ -200,3 +200,54 @@ describe("principal parts in Polish", () => {
     assert.isUndefined(parts("być", "jestem", "będziesz", "był"));
   });
 });
+
+describe("principal parts in Latvian", () => {
+  const lv = importRules(readLanguage("lv"));
+  const parts = (lemma: string, verbClass: string, forms: string) => {
+    const [me, meThen, they, theyThen] = forms.split(" ") as [
+      string,
+      string,
+      string,
+      string,
+    ];
+    return principalPartsOf(
+      lv,
+      "VERB",
+      lemma,
+      `VerbClass=${verbClass}`,
+      table([
+        [me, "first-person indicative present singular"],
+        [meThen, "first-person indicative past singular"],
+        [they, "indicative present third-person"],
+        [theyThen, "indicative past third-person"],
+      ]),
+    );
+  };
+
+  it("shows the third person", () => {
+    assert.deepStrictEqual(parts("likt", "Conj1", "lieku liku liek lika"), [
+      "liek",
+      "lika",
+    ]);
+    assert.deepStrictEqual(parts("būt", "Irreg", "esmu biju ir bija"), [
+      "ir",
+      "bija",
+    ]);
+    // no first person
+    assert.deepStrictEqual(parts("snigt", "Conj1", "- - snieg sniga"), [
+      "snieg",
+      "sniga",
+    ]);
+  });
+
+  it("shows the first where the third is the infinitive", () => {
+    assert.deepStrictEqual(parts("iet", "Irreg", "eju gāju iet gāja"), [
+      "eju",
+      "gāju",
+    ]);
+    assert.deepStrictEqual(
+      parts("skriet", "Conj1", "skrienu skrēju skrien skrēja"),
+      ["skrien", "skrēja"],
+    );
+  });
+});

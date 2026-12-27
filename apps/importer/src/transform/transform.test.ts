@@ -1573,17 +1573,17 @@ describe("principal parts", () => {
     );
   const row = (form: string, tense: string) => ({
     form,
-    tags: ["first-person", "indicative", tense, "singular"],
+    tags: ["indicative", tense, "third-person"],
     source: "conjugation",
   });
 
   it("gives a 1st-conjugation verb its present and past, not the words spelled from it", () => {
     const result = verb([
       { form: "lieku", tags: ["present"] },
-      row("lieku", "present"),
-      row("liku", "past"),
+      row("liek", "present"),
+      row("lika", "past"),
     ]);
-    assert.deepStrictEqual(result.entry?.principalParts, ["lieku", "liku"]);
+    assert.deepStrictEqual(result.entry?.principalParts, ["liek", "lika"]);
     assert.isNotEmpty(result.derivedWords ?? []);
     for (const derived of result.derivedWords ?? []) {
       assert.isUndefined(derived.principalParts);
@@ -1591,8 +1591,8 @@ describe("principal parts", () => {
     // the reflexive spelled from it has its own (`likties`)
     assert.strictEqual(result.suffixReflexive?.lemma, "likties");
     assert.deepStrictEqual(result.suffixReflexive?.principalParts, [
-      "liekos",
-      "likos",
+      "liekas",
+      "likās",
     ]);
   });
 
@@ -1601,7 +1601,7 @@ describe("principal parts", () => {
       verb([row("-", "present"), row("-", "past")]).entry?.principalParts,
     );
     assert.isUndefined(
-      verb([row("svēru", "present"), row("u", "past")]).entry?.principalParts,
+      verb([row("svēr", "present"), row("a", "past")]).entry?.principalParts,
     );
   });
 });

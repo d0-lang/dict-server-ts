@@ -147,11 +147,23 @@ ${entry("būt", { ...VERB, Konjugācija: "Nekārtns" }, [
     Skaitlis: "Vienskaitlis",
     Noliegums: "Jā",
   }),
+  form("ir", {
+    Izteiksme: "Īstenības",
+    Laiks: "Tagadne",
+    Persona: "3",
+    Noliegums: "Nē",
+  }),
   form("nav", {
     Izteiksme: "Īstenības",
     Laiks: "Tagadne",
     Persona: "3",
     Noliegums: "Jā",
+  }),
+  form("bija", {
+    Izteiksme: "Īstenības",
+    Laiks: "Pagātne",
+    Persona: "3",
+    Noliegums: "Nē",
   }),
   form("bij", {
     Izteiksme: "Īstenības",
@@ -234,6 +246,8 @@ describe("Tēzaurs", () => {
     assert.deepStrictEqual(rows(read(), "būt"), [
       "esmu indicative present first-person singular",
       "biju indicative past first-person singular",
+      "ir indicative present third-person",
+      "bija indicative past third-person",
       "bij indicative past third-person",
       "nav indicative present third-person",
     ]);
@@ -608,7 +622,7 @@ describe("an import with Tēzaurs", () => {
           });
           assert.deepStrictEqual(head("būt"), {
             features: "VerbClass=Irreg",
-            parts: JSON.stringify(["esmu", "biju"]),
+            parts: JSON.stringify(["ir", "bija"]),
           });
           assert.deepStrictEqual(head("galds"), {
             features: "NounClass=Decl1",

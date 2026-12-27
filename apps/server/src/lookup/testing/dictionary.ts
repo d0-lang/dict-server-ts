@@ -55,7 +55,7 @@ export type Word = readonly [
   reading?: string,
   /** What the lemma and forms are in the grammar (`forms.grammar`), by form. */
   grammar?: Readonly<Record<string, string>>,
-  /** The forms learned with the lemma (`entries.principal_parts`): `lieku`, `liku`. */
+  /** The forms learned with the lemma (`entries.principal_parts`): `liek`, `lika`. */
   principalParts?: ReadonlyArray<string>,
 ];
 

@@ -394,6 +394,13 @@ export const Import = doc(
               ),
               {},
             ),
+            endings: orDefault(
+              doc(
+                strings,
+                "What the lemma ends in, one of these; any when empty. The first rule that fits a word decides.",
+              ),
+              [],
+            ),
             rows: doc(
               Schema.Array(partRow),
               "The forms, in order: the first form of the word's table that fits each row.",
@@ -423,7 +430,7 @@ export const Import = doc(
             ),
           }),
         ),
-        "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (lieku, liku)`, `iet (eju, gāju)`), a Slavic verb's first and second person (`писа́ть (пишу́, пи́шешь)`), from its table (`entries.principal_parts`). A word gets them only when it has every row. Where a verb has several tables, the forms of each that word counts say is in use stand together (`дви́гаться (дви́гаюсь/дви́жусь, …)`).",
+        "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (liek, lika)`, `iet (eju, gāju)`), a Slavic verb's first and second person (`писа́ть (пишу́, пи́шешь)`), from its table (`entries.principal_parts`). A word gets them only when it has every row. Where a verb has several tables, the forms of each that word counts say is in use stand together (`дви́гаться (дви́гаюсь/дви́жусь, …)`).",
       ),
       [],
     ),

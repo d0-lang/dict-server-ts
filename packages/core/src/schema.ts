@@ -130,7 +130,7 @@ export const entries = sqliteTable("entries", {
   formCount: integer("form_count"),
   /**
    * JSON array of the forms a learner learns with the lemma, which the
-   * headword shows after it (`likt (lieku, liku)`: a Latvian 1st-conjugation
+   * headword shows after it (`likt (liek, lika)`: a Latvian 1st-conjugation
    * verb's present and past, `писа́ть (пишу́, пи́шешь)`,
    * `import.principalParts`), or null.
    */

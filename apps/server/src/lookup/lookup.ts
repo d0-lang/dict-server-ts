@@ -10,7 +10,7 @@ import { compoundRules } from "./word/compounds/split.ts";
  * A `/v1/lookup` result:
  *
  * 1. A headword with its article or principal parts (`der See`, `likt
- *    (lieku, liku)`: how `see` names it) finds the entries with that
+ *    (liek, lika)`: how `see` names it) finds the entries with that
  *    headword, after those spelled so whole (`la une` "the front page"
  *    before the noun `une`).
  * 2. Otherwise the language's reader (`reader.ts`) reads the word, alone or

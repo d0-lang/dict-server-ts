@@ -328,7 +328,7 @@ describe("copyGrammarPrincipalParts", () => {
         JSON.stringify(value),
         id,
       ]);
-    parts(2, ["piekrītu", "piekritu"]);
+    parts(2, ["piekrīt", "piekrita"]);
     parts(4, ["tieku", "tiku"]);
     parts(5, ["tīku", "tiku"]);
     copyGrammarPrincipalParts({ sqlite } as unknown as WriterContext);
@@ -338,7 +338,7 @@ describe("copyGrammarPrincipalParts", () => {
           "SELECT principal_parts AS parts FROM entries WHERE id = ?",
         )
         .get(id)?.parts;
-    assert.strictEqual(of(1), JSON.stringify(["piekrītu", "piekritu"]));
+    assert.strictEqual(of(1), JSON.stringify(["piekrīt", "piekrita"]));
     // two words, two sets: the line is neither's
     assert.strictEqual(of(3), null);
   });

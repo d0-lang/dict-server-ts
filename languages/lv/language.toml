@@ -109,16 +109,27 @@ supplements = ["frequencywords", "tezaurs"]
 "irregular-conjugation" = ["VerbClass", "Irreg"]
 
 # A 1st-conjugation verb's present and past stems can't be told from its
-# infinitive (`likt`, `lieku`, `liku`; `celt`, `ceļu`, `cēlu`), nor an
-# irregular one's (`iet`, `eju`, `gāju`): the headword shows the first
-# person of each, as Latvian dictionaries print them, so a reader can say
-# the verb too. 2nd and 3rd conjugation verbs follow their class's endings.
+# infinitive (`likt`, `liek`, `lika`; `celt`, `ceļ`, `cēla`), nor an irregular
+# one's (`dot`, `dod`, `deva`): the headword shows the third person of each, as
+# the Latvian Language Agency's verb tables do. Every verb has one (`snigt` "to
+# snow" has no first), and the other persons follow from it. Only `iet` and its
+# prefixed verbs show the first (`eju`, `gāju`): their third is the infinitive.
+# 2nd and 3rd conjugation verbs follow their class's endings.
+[[import.principalParts]]
+pos = "VERB"
+features = { VerbClass = ["Irreg"] }
+endings = ["iet", "ieties"]
+rows = [
+  { tags = ["first-person", "indicative", "present", "singular"] },
+  { tags = ["first-person", "indicative", "past", "singular"] },
+]
+
 [[import.principalParts]]
 pos = "VERB"
 features = { VerbClass = ["Conj1", "Irreg"] }
 rows = [
-  { tags = ["first-person", "indicative", "present", "singular"] },
-  { tags = ["first-person", "indicative", "past", "singular"] },
+  { tags = ["third-person", "indicative", "present"] },
+  { tags = ["third-person", "indicative", "past"] },
 ]
 # A reflexive verb is the verb with a suffix (`sākt` "to begin", `sākties`
 # "to begin" of something that begins by itself), and Wiktionary has an entry

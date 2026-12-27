@@ -257,7 +257,7 @@ export const copyGrammarPronunciations = ({
 /**
  * A grammar-file line is shown as its word: it takes the principal parts
  * (`import.principalParts`) the entries it shares its word and part of
- * speech with have, when they have one set (`piekrist (piekrītu, piekritu)`;
+ * speech with have, when they have one set (`piekrist (piekrīt, piekrita)`;
  * not `tikt`, whose two words have `tieku, tiku` and `tīku, tiku`), so a
  * lookup shows it with the word's entry, not beside it. Runs before
  * `replaceGrammarWords` drops the entries the lines replace.
