@@ -43,6 +43,10 @@ const german = dictionary([
   ["dass", "SCONJ"],
   ["mich", "PRON"],
   ["zu", "ADP"],
+  ["von", "ADP"],
+  ["sehr", "ADV"],
+  ["warum", "ADV"],
+  ["müde", "ADJ"],
 ]);
 const first = (word: string, context: string) =>
   lemmas(german, "de_en", word, context)[0];
@@ -68,6 +72,8 @@ describe("a verb before what is spelled alike", () => {
     for (const sentence of [
       "Das überrascht mich.",
       "Tom sagt, dass mich das überrascht.",
+      "Tom sagt, warum mich das überrascht.",
+      "Wenn du kommst, überrascht mich das.",
     ]) {
       assert.strictEqual(first("überrascht", sentence), "überraschen");
     }
@@ -82,6 +88,10 @@ describe("a verb before what is spelled alike", () => {
       first("überraschte", "Zehn überraschte Leute!"),
       "überrascht",
     );
+    assert.strictEqual(
+      first("überraschte", "Zehn überraschte und müde Leute!"),
+      "überrascht",
+    );
   });
 
   it("is an adjective of its own where the verb has another participle", () => {
@@ -94,6 +104,7 @@ describe("a verb before what is spelled alike", () => {
       "Tom klang überrascht.",
       "Schön, überrascht zu sein.",
       "Ich war, ganz ehrlich, sehr überrascht.",
+      "Tom war, ganz ehrlich, überrascht von mir.",
       "Überrascht?",
     ]) {
       assert.strictEqual(first("überrascht", sentence), "überrascht");

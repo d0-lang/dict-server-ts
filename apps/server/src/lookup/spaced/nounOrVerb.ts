@@ -72,7 +72,8 @@ export const nounOrVerb = (s: Sentence, own: LookupResult): LookupResult => {
       const noun = own.entries.findIndex(
         ({ pos, lemma }) =>
           // Spelled so: `Mint` is no `MINT`.
-          pos === "NOUN" && lemma.split(" ").at(-1) === s.word,
+          pos === "NOUN" &&
+          clickedIs(s, ({ text }) => lemma.split(" ").at(-1) === text),
       );
       return noun < 0 ? own : putFirst(own, [noun]);
     }

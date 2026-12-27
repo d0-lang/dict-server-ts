@@ -34,6 +34,8 @@ describe("a German word that is a noun and a verb", () => {
 
   it("is the noun first after das or zum, where it is a noun of its own", () => {
     assert.strictEqual(lemmas("Essen", "Wann kommt das Essen?")[0], "Essen");
+    // However the client writes the word it asks for.
+    assert.strictEqual(lemmas("essen", "Wann kommt das Essen?")[0], "Essen");
     assert.strictEqual(lemmas("Binden", "Er ist beim Binden.")[0], "binden");
   });
 

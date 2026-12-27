@@ -111,6 +111,14 @@ const OPENS_CLAUSE: ReadonlySet<LookupEntry["pos"]> = new Set([
   "ADV",
 ]);
 
+/** What can be a verb's subject, or stand before it. */
+const SUBJECT: ReadonlySet<LookupEntry["pos"]> = new Set([
+  "PRON",
+  "DET",
+  "NOUN",
+  "PROPN",
+]);
+
 /**
  * `word` is the only one of its clause that can be its verb. A clause that is
  * only the rest of one a comma cuts has its verb there: `Ich war, gelinde
@@ -120,11 +128,28 @@ const isOnlyVerb = (s: Sentence, word: Word): boolean => {
   const { clauseConjunctions, infinitiveMarkers } = s.language.context;
   const [opening] = word.clause;
   if (opening === undefined || word.clause.length < 2) return false;
+  if (word.endsClause && !opening.opensSentence) {
+    if (
+      !OPENS_CLAUSE.has(opening.firstPos ?? "X") ||
+      opening.isOneOf(clauseConjunctions)
+    ) {
+      return false;
+    }
+    // `warum dich das interessiert` has a subject, `sehr überrascht` none.
+    if (
+      opening.firstPos === "ADV" &&
+      !word.clause.some(
+        (one) => one !== word && SUBJECT.has(one.firstPos ?? "X"),
+      )
+    ) {
+      return false;
+    }
+  }
+  // `Er war, ehrlich, überrascht von mir`; `wenn es regnet, überrascht mich das`.
   if (
-    word.endsClause &&
-    !opening.opensSentence &&
-    (!OPENS_CLAUSE.has(opening.firstPos ?? "X") ||
-      opening.isOneOf(clauseConjunctions))
+    opening === word &&
+    !word.opensSentence &&
+    word.after?.firstPos === "ADP"
   ) {
     return false;
   }
@@ -200,10 +225,16 @@ export const orderParticiple = (
     s.because?.("it makes a tense with a verb of its clause");
     return first(verb);
   }
-  // `bei bestimmten Fragen`: declined, before its noun.
+  // `bei bestimmten Fragen`: declined, before its noun, or before another
+  // adjective of it (`verliebte und glückliche Paare`).
+  const { clauseConjunctions } = s.language.context;
   const isDeclined =
     lookupKey(entries[0].lemma) !== lookupKey(s.word) &&
-    clickedIs(s, ({ after }) => after?.canBe("NOUN", "PROPN", "ADJ") === true);
+    clickedIs(s, ({ after }) =>
+      after?.isOneOf(clauseConjunctions) === true
+        ? after.after?.firstPos === "ADJ"
+        : after?.canBe("NOUN", "PROPN", "ADJ") === true,
+    );
   if (
     entries[0].pos === "ADJ" &&
     !isDeclined &&
