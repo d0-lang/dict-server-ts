@@ -54,23 +54,19 @@ const genderOf = ({ features }: LookupEntry): ReadonlyArray<string> =>
     ?.slice("Gender=".length)
     .split(",") ?? [];
 
-/** `noun` may stand after its determiner: `das Krachen` is no `der Krachen`. Yes where neither says. */
+/**
+ * `noun` may stand after its determiner: `das Krachen` is no `der Krachen`,
+ * `im Fallen` no plural of `Falle`, whose entry has no gender.
+ */
 export const agreesWithDeterminer = (
   s: Sentence,
   word: Word,
   noun: LookupEntry,
 ): boolean => {
-  const genders = genderOf(noun);
   const rule = ruleOf(s, word);
-  // `die Schellen`, which has no singular.
-  if (noun.features?.split("|").includes("Number=Ptan")) {
-    return rule === undefined || rule.plural;
-  }
   return (
     rule === undefined ||
-    rule.genders.length === 0 ||
-    genders.length === 0 ||
-    genders.some((one) => rule.genders.includes(one))
+    genderOf(noun).some((gender) => rule.genders.includes(gender))
   );
 };
 

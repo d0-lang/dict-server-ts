@@ -15,7 +15,7 @@ const german = dictionary([
   ["Schlaf", "NOUN"],
   ["schlafen", "VERB", ["schlaf"]],
   ["essen", "VERB"],
-  ["Essen", "NOUN"],
+  ["Essen", "NOUN", [], undefined, "noun", "Gender=Neut"],
   ["das", "DET"],
   ["Binde", "NOUN", ["Binden"]],
   ["binden", "VERB"],
@@ -24,7 +24,9 @@ const german = dictionary([
   ["schellen", "VERB"],
   ["Schellen", "NOUN", [], undefined, "noun", "Number=Ptan"],
   ["minten", "VERB"],
-  ["MINTEN", "NOUN"],
+  ["fallen", "VERB"],
+  ["Fallen", "NOUN", [], ["plural of Falle"]],
+  ["MINTEN", "NOUN", [], undefined, "noun", "Gender=Neut"],
 ]);
 const lemmas = (word: string, context: string) =>
   lookupWord(german, languageOf("de_en"), word, context).entries.map(
@@ -39,9 +41,15 @@ describe("a German word that is a noun and a verb", () => {
   });
 
   it("is the noun first after das or zum, where it is a noun of its own", () => {
-    assert.strictEqual(lemmas("Essen", "Wann kommt das Essen?")[0], "Essen");
+    assert.strictEqual(
+      lemmas("Essen", "Wann kommt das Essen?")[0],
+      "das Essen",
+    );
     // However the client writes the word it asks for.
-    assert.strictEqual(lemmas("essen", "Wann kommt das Essen?")[0], "Essen");
+    assert.strictEqual(
+      lemmas("essen", "Wann kommt das Essen?")[0],
+      "das Essen",
+    );
     assert.strictEqual(lemmas("Binden", "Er ist beim Binden.")[0], "binden");
     // Of the gender the determiner has: `das Krachen` is no `der Krachen`.
     assert.strictEqual(
@@ -53,6 +61,7 @@ describe("a German word that is a noun and a verb", () => {
       "der Krachen",
     );
     assert.strictEqual(lemmas("Schellen", "Das Schellen.")[0], "schellen");
+    assert.strictEqual(lemmas("Fallen", "Er ist im Fallen.")[0], "fallen");
     // Spelled as the word: `Mint` is no `MINT`.
     assert.strictEqual(lemmas("Minten", "Ist das Minten?")[0], "minten");
   });
