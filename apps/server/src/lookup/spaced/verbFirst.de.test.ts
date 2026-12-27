@@ -22,8 +22,18 @@ const german = dictionary([
   verb("hören", "gehört", "=past ptcp"),
   verb("gehören", "gehört", "=or past ptcp"),
   ["werden", "AUX", ["wird"]],
-  ["überrascht", "ADJ"],
-  verb("überraschen", "überrascht", "=or past ptcp"),
+  ["überrascht", "ADJ", ["überraschte"]],
+  [
+    "überraschen",
+    "VERB",
+    ["überrascht", "überraschte"],
+    undefined,
+    "verb",
+    undefined,
+    undefined,
+    { überrascht: "=or past ptcp" },
+  ],
+  ["Leute", "NOUN"],
   ["sein", "DET"],
   ["sein", "VERB", ["war"]],
   ["besser", "ADJ"],
@@ -61,6 +71,17 @@ describe("a verb before what is spelled alike", () => {
     ]) {
       assert.strictEqual(first("überrascht", sentence), "überraschen");
     }
+  });
+
+  it("is the adjective, declined, before its noun", () => {
+    assert.strictEqual(
+      first("überraschte", "Das überraschte mich."),
+      "überraschen",
+    );
+    assert.strictEqual(
+      first("überraschte", "Zehn überraschte Leute!"),
+      "überrascht",
+    );
   });
 
   it("is an adjective of its own where the verb has another participle", () => {

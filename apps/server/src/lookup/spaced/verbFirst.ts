@@ -200,7 +200,15 @@ export const orderParticiple = (
     s.because?.("it makes a tense with a verb of its clause");
     return first(verb);
   }
-  if (entries[0].pos === "ADJ" && clickedIs(s, (word) => isOnlyVerb(s, word))) {
+  // `bei bestimmten Fragen`: declined, before its noun.
+  const isDeclined =
+    lookupKey(entries[0].lemma) !== lookupKey(s.word) &&
+    clickedIs(s, ({ after }) => after?.canBe("NOUN", "PROPN", "ADJ") === true);
+  if (
+    entries[0].pos === "ADJ" &&
+    !isDeclined &&
+    clickedIs(s, (word) => isOnlyVerb(s, word))
+  ) {
     // The verb the adjective is the participle of (`verliebt`, `verliebten`),
     // not one that is spelled alike (`besser`, `schnell`).
     const verbs = formRows(s.db, lookupKey(entries[0].lemma)).flatMap(
