@@ -407,7 +407,7 @@ const applied = (
   // Only within its own segment, so that every segment keeps its positions.
   const part = main?.entries ?? entries.map((_, i) => i);
   if (chosen < 0 || !part.includes(chosen)) return own;
-  s.because?.(why(s, rule, s.words[s.clicked[0]!]!, keys));
+  let changes = chosen !== Math.min(...part);
   if (rule.sense !== undefined) {
     if (rule.pos !== undefined && chosen !== Math.min(...part)) return own;
     const { formGrammar: _, ...rest } = entries[chosen]!;
@@ -417,10 +417,12 @@ const applied = (
         ? entries[chosen]!
         : { ...rest };
     const at = senseAt(entry, rule.sense);
+    changes ||= at > 0 || entry.formGrammar !== entries[chosen]!.formGrammar;
     entries = entries.with(chosen, {
       ...entry,
       senses: [entry.senses[at]!, ...entry.senses.toSpliced(at, 1)],
     });
   }
+  if (changes) s.because?.(why(s, rule, s.words[s.clicked[0]!]!, keys));
   return putFirst({ ...own, entries }, [chosen], part);
 };

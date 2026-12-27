@@ -9,6 +9,12 @@ const german = dictionary([
   ["ich", "PRON", [], ["I"]],
   ["denn", "ADV", [], ["then"]],
   ["denn", "CCONJ", [], ["because"]],
+  ["Haus", "NOUN", [], ["house"]],
+  ["ihr", "PRON", [], ["you", "her"]],
+  ["ihr", "DET", [], ["her"]],
+  ["werfen", "VERB", ["werfe"], ["to throw"]],
+  ["sich werfen", "VERB", ["werfe"], ["to throw oneself"]],
+  ["mich", "PRON", [], ["me"]],
 ]);
 
 const explained = (word: string, sentence: string) => {
@@ -28,7 +34,7 @@ describe("a lookup that is explained", () => {
   it("says what a step changed and why", () => {
     assert.deepStrictEqual(explained("nicht", "Ich komme nicht.").reasons, [
       'by itself: nicht INTJ "right?"',
-      'onlyAtEnd: opens on nicht ADV "not", not on nicht INTJ "right?", as the INTJ is said only at the end of a clause',
+      'onlyAtEnd: opens on nicht ADV "not", not on nicht INTJ "right?", as the INTJ is said only as a clause of its own',
       'so it opens on nicht ADV "not"',
     ]);
   });
@@ -46,6 +52,18 @@ describe("a lookup that is explained", () => {
       'by itself: ich PRON "I"',
       'so it opens on ich PRON "I"',
     ]);
+  });
+
+  it("gives no reason of a rule that changed nothing", () => {
+    const reasons = explained("ihr", "Ich mag ihr Haus.").reasons.join("\n");
+    assert.include(reasons, "fits `ihr (NOUN)`");
+    assert.strictEqual(reasons.match(/ fits /gu)?.length, 1);
+  });
+
+  it("says what the sentence moved up", () => {
+    const { reasons, found } = explained("werfe", "Ich werfe mich.");
+    assert.strictEqual(found.entries[0]?.lemma, "sich werfen");
+    assert.include(reasons.join("\n"), "the sentence moves up sich werfen");
   });
 
   it("has the same answer as one that isn't", () => {
