@@ -210,8 +210,10 @@ participleStemEndings = ["t", "end"]
 capitalNouns = true
 # A capitalised infinitive after these is usually the verb used as a noun
 # (`zum Binden`, `das Tragen`, `ihr Schaffen`), so the verb stays on top with
-# the nouns rather than below them (`die Binde`): both may be meant. After
-# other words it is usually a plural (`in wenigen Tagen`, `7 Teilen`).
+# the nouns rather than below them (`die Binde`): both may be meant. A noun
+# spelled as the word, of a gender that fits, comes before it (`das Leben`,
+# but `das Krachen` is no `der Krachen`). After other words it is usually a
+# plural (`in wenigen Tagen`, `7 Teilen`).
 nominalizers = [
   "zum", "beim", "vom", "am", "im", "ins", "aufs", "fürs", "ums", "übers",
   "das", "dem", "des", "durch",
@@ -236,7 +238,10 @@ nounOrVerb = { keep = [
 
 # After a clause's `haben`, a word that is a participle and an adjective is
 # the verb: `hast du das gelernt?` is no "skilled". Not after `werden` or
-# `sein`, which take the adjective as often (`wurde verrückt`).
+# `sein`, which take the adjective as often (`wurde verrückt`). It is the verb
+# too where it is the only one its clause has and stands as one: `das
+# interessiert mich` is no "interested", `mit einem Messer bewaffnet` is
+# "armed".
 participle = { label = "past ptcp", after = ["haben"] }
 
 # A clause opens on its verb before a subject or object pronoun: `Hast du

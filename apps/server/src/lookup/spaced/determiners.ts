@@ -54,6 +54,22 @@ const genderOf = ({ features }: LookupEntry): ReadonlyArray<string> =>
     ?.slice("Gender=".length)
     .split(",") ?? [];
 
+/**
+ * `noun` may stand after its determiner: `das Krachen` is no `der Krachen`,
+ * `im Fallen` no plural of `Falle`, whose entry has no gender.
+ */
+export const agreesWithDeterminer = (
+  s: Sentence,
+  word: Word,
+  noun: LookupEntry,
+): boolean => {
+  const rule = ruleOf(s, word);
+  return (
+    rule === undefined ||
+    genderOf(noun).some((gender) => rule.genders.includes(gender))
+  );
+};
+
 /** What `formGrammar.tagged` calls a plural: alone, or as one of two (`or plural`). */
 const pluralLabels = ({ formGrammar }: Language) => {
   const set = formGrammar?.tagged.find(({ tags }) => tags["plural"]);
