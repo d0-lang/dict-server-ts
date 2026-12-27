@@ -476,5 +476,6 @@ export const orderByPartOfSpeech = (
   if (kind === first || at.some((i) => winner(i) !== kind)) return own;
 
   const isKind = (i: number) => kindOf(own.entries[i]!.pos) === kind;
+  s.because?.(`the tagger reads it as ${kind}`);
   return putFirst(own, sorted.filter(isKind), sorted);
 };

@@ -61,7 +61,7 @@ output/       entries        ->  the SQLite file  (makeWriter)
 | A rule about | Goes in |
 | --- | --- |
 | a word alone, any language (compounds, elision) | `lookup/word/` |
-| the sentence, in a language with spaces | a feature in `lookup/spaced/`: an entry in `FEATURES` (`hits.ts`) if it adds entries, in `OWN_STEPS` (`reader.ts`) if it orders them |
+| the sentence, in a language with spaces | a feature in `lookup/spaced/`: an entry in `FEATURES` (`hits.ts`) if it adds entries, in `OWN_STEPS` (`reader.ts`) if it orders them, saying why with `s.because?.(…)`, which `bun run dev` prints |
 | the sentence, in a language with an analyzer | `lookup/analyzed/`: a step in `STEPS`, or the analyzer's steps in `analyzer/` |
 | one dump line | the step of `transform/` it belongs to |
 | the whole dump | a pass in `output/passes/`, called from `finish` |

@@ -8,6 +8,7 @@ import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
 import { withoutEndEntries } from "./onlyAtEnd.ts";
 import { orderByNextWord } from "./nextWord.ts";
+import { explained, named, type Step } from "./explain.ts";
 import { nounNext } from "./nounNext.ts";
 import { nounBeforeShortForm, nounOrVerb } from "./nounOrVerb.ts";
 import { orderByPartOfSpeech } from "./partOfSpeech.ts";
@@ -38,39 +39,37 @@ import {
  * in turn. Each leaves them as they are in a language whose `language.toml`
  * doesn't turn it on.
  */
-const OWN_STEPS: ReadonlyArray<
-  (s: Sentence, own: LookupResult) => LookupResult
-> = [
+const OWN_STEPS: ReadonlyArray<Step> = Object.entries({
   // What it is only at the end of a clause (`nicht?`) goes elsewhere.
-  withoutEndEntries,
+  onlyAtEnd: withoutEndEntries,
   // Its neighbours say which entry comes first (`je passe` opens on
   // `passer`), and so does its part of speech in the sentence (`une belle
   // maison`: `beau`).
-  (s, own) => orderByPartOfSpeech(s, orderByNeighbours(s, own)),
+  neighbours: (s, own) => orderByPartOfSpeech(s, orderByNeighbours(s, own)),
   // It opens the sentence, where the verb stands first (`طلب المدير`: "asked").
-  orderVerbFirst,
+  verbFirst: orderVerbFirst,
   // It opens the clause before a pronoun, as only a verb does (`Hast du`).
-  orderVerbOpening,
+  verbOpening: orderVerbOpening,
   // It is a participle that makes a tense (`hast du das gelernt?`).
-  orderParticiple,
+  participle: orderParticiple,
   // Its capital says it is a noun, `ich` before it that it is a verb.
   nounOrVerb,
   // The word after it, or where it stands, tells it from another spelled
   // alike (`من يعمل`: "who", not "from").
-  orderByNextWord,
+  nextWord: orderByNextWord,
   // Its article says which of the nouns spelled alike it is (`ans Steuer`).
-  orderByDeterminer,
+  determiner: orderByDeterminer,
   // The verb before it says whose the pronoun written onto it is (`voy a
   // sentarme`).
-  orderAttachedReflexive,
+  attachedReflexive: orderAttachedReflexive,
   // A preposition before it narrows its case (`у брата`: genitive).
-  narrowedByPreposition,
+  preposition: narrowedByPreposition,
   // A plural before it says which of its forms it is (`новые книги`).
-  narrowedByAgreement,
+  agreement: narrowedByAgreement,
   // The case after a preposition says what it means (`в школе` "in", `в
   // школу` "to").
-  orderedByCaseAfter,
-];
+  caseAfter: orderedByCaseAfter,
+} satisfies Record<string, Step>).map(([name, step]) => explained(name, step));
 
 /**
  * A word whose entries are all archaic, as an old spelling's is ("formerly
@@ -100,6 +99,24 @@ const newSpellingFirst = (
 const ownOrPhrase = (...args: Parameters<typeof ownEntries>): LookupResult => {
   const own = newSpellingFirst(args[0], args[1], args[2], ownEntries(...args));
   return phraseFormResult(args[0], args[2], own) ?? own;
+};
+
+const withPreposition = explained("prepositionSense", sensesByPreposition);
+
+/** Says what no step does: what the sentence put before the word's own first entry. */
+const explain = (s: Sentence, own: LookupResult, found: LookupResult): void => {
+  const [first] = found.entries;
+  const at = own.entries.findIndex(
+    ({ lemma, pos }) => lemma === first?.lemma && pos === first.pos,
+  );
+  if (first !== undefined && at !== 0) {
+    s.because?.(
+      `the sentence ${at < 0 ? "adds" : "moves up"} ${named(first)}, for "${first.match?.join(" … ") ?? s.word}"`,
+    );
+  }
+  s.because?.(
+    first === undefined ? "nothing found" : `so it opens on ${named(first)}`,
+  );
 };
 
 /** What a word nothing finds may be. */
@@ -137,22 +154,27 @@ export const spacedReader: Reader = {
   },
   inSentence: (query) => {
     const s = sentenceOf(query);
-    const own = OWN_STEPS.reduce(
-      (result, step) => step(s, result),
-      ownOrPhrase(s.db, s.language, s.word, capitalsOf(s), () => nounNext(s)),
+    const alone = ownOrPhrase(s.db, s.language, s.word, capitalsOf(s), () =>
+      nounNext(s),
     );
+    const [start] = alone.entries;
+    if (start !== undefined) s.because?.(`by itself: ${named(start)}`);
+    const own = OWN_STEPS.reduce((result, step) => step(s, result), alone);
     // The preposition after it says which of its senses is meant (`wyszła za
     // kolegę`: "to get married"), of a reflexive the sentence adds too.
-    const found = sensesByPreposition(
+    const found = withPreposition(
       s,
       hyphenWordSplit(s, placeHits(s, own, collectHits(s))),
     );
-    if (
+    const last =
       found.entries.length > 0 ||
       clickedIs(s, ({ capitalInside }) => capitalInside)
-    ) {
-      return found;
+        ? undefined
+        : lastResort(s.db, s.language, s.word);
+    if (last !== undefined) {
+      s.because?.("no entry is spelled so: read as a form or misspelling");
     }
-    return lastResort(s.db, s.language, s.word) ?? found;
+    if (s.because !== undefined) explain(s, last ?? own, last ?? found);
+    return last ?? found;
   },
 };

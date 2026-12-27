@@ -23,13 +23,17 @@ export const withoutEndEntries = (
     return own;
   }
   const clicked = s.clicked.map((i) => s.words[i]!);
-  const parts = rules
-    .filter(({ alone }) =>
-      clicked.some(
-        ({ opensClause, endsClause }) => !endsClause || (alone && !opensClause),
-      ),
-    )
-    .map(({ pos }) => pos);
+  const gone = rules.filter(({ alone }) =>
+    clicked.some(
+      ({ opensClause, endsClause }) => !endsClause || (alone && !opensClause),
+    ),
+  );
+  const parts = gone.map(({ pos }) => pos);
   const entries = own.entries.filter(({ pos }) => !parts.includes(pos));
-  return entries.length === 0 ? own : { ...own, entries };
+  if (entries.length === 0 || gone.length === 0) return own;
+  const where = gone.some(({ alone }) => alone)
+    ? "as a clause of its own"
+    : "at the end of a clause";
+  s.because?.(`the ${parts.join(" and ")} is said only ${where}`);
+  return { ...own, entries };
 };

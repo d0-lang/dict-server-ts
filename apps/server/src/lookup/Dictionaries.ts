@@ -48,7 +48,7 @@ export class Dictionaries extends Context.Service<
     Layer.effect(
       Dictionaries,
       Effect.gen(function* () {
-        const { languages, context } = yield* AppConfig;
+        const { languages, context, explain } = yield* AppConfig;
         const files = new Map<
           string,
           {
@@ -99,9 +99,19 @@ export class Dictionaries extends Context.Service<
         return Dictionaries.of({
           lookup: (pair, word, sentence, at) => {
             const file = files.get(pair);
-            return file === undefined
-              ? { entries: [] }
-              : lookupWord(file.db, file.language, word, sentence, at);
+            if (file === undefined) return { entries: [] };
+            const { db, language } = file;
+            if (!explain) return lookupWord(db, language, word, sentence, at);
+            const reasons: Array<string> = [];
+            const found = lookupWord(db, language, word, sentence, at, (why) =>
+              reasons.push(why),
+            );
+            if (reasons.length > 0) {
+              console.log(
+                [`${word} in "${sentence}"`, ...reasons].join("\n  "),
+              );
+            }
+            return found;
           },
           labels: (pair) => files.get(pair)?.labels,
         });

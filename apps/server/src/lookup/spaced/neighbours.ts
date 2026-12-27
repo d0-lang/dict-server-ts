@@ -290,6 +290,7 @@ export const orderByNeighbours = (
     ...order.filter((k) => isArchaic(own[k]!)),
   ];
   if (order.every((k, n) => k === n)) return { own: result, hint };
+  s.because?.(`its neighbour says "${hint}"`);
   // Only the positions in `subject` move, so segments that list them stay right.
   const entries = [...result.entries];
   subject.forEach((position, k) => {

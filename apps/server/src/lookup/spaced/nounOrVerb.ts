@@ -65,6 +65,7 @@ export const nounOrVerb = (s: Sentence, own: LookupResult): LookupResult => {
   };
   const [first] = own.entries;
   if (clickedIs(s, (word) => word.capitalInside)) {
+    s.because?.("its capital makes it a noun");
     return first!.pos !== "NOUN"
       ? own
       : only(
@@ -84,11 +85,13 @@ export const nounOrVerb = (s: Sentence, own: LookupResult): LookupResult => {
       before.opensClause,
   );
   if (afterSubject && own.entries.some(isVerb)) {
+    s.because?.("it comes after a pronoun that opens the clause");
     return only((entry) => !isNoun(entry));
   }
   const beforeObject = clickedIs(
     s,
     ({ after }) => after?.isOneOf(rule.shortBefore) === true,
   );
+  if (!beforeObject) s.because?.('its verb is rarely written without the "e"');
   return beforeObject ? own : nounBeforeShortForm(s.language, s.word, own);
 };

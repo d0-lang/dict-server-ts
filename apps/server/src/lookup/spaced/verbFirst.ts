@@ -67,6 +67,11 @@ export const orderVerbFirst = (
   ) {
     return own;
   }
+  s.because?.(
+    clickedIs(s, ({ opensSentence }) => opensSentence)
+      ? "a sentence opens on its verb"
+      : "it comes after a word that verbs follow",
+  );
   return putFirst(own, [chosen], part);
 };
 
@@ -94,7 +99,9 @@ export const orderVerbOpening = (
     opensClause && after?.isOneOf(afterOpeningVerb) === true;
   if (!clickedIs(s, opens)) return own;
   const verb = entries.findIndex(({ pos }) => pos === "VERB" || pos === "AUX");
-  return verb < 0 ? own : putFirst(own, [verb]);
+  if (verb < 0) return own;
+  s.because?.("it opens the clause, before a word that follows its verb");
+  return putFirst(own, [verb]);
 };
 
 /**
@@ -147,16 +154,16 @@ export const orderParticiple = (
     return wordsBefore.some(isTenseVerb);
   };
   if (clickedIs(s, makesTense)) {
-    return verb === undefined ? own : first(verb);
+    if (verb === undefined) return own;
+    s.because?.("it makes a tense with a verb of its clause");
+    return first(verb);
   }
   // No verb of its clause takes a participle.
   const hasAuxiliary = s.clicked.some((i) =>
     s.words[i]!.clause.some((word) => word.index !== i && word.canBe("AUX")),
   );
-  return only !== undefined &&
-    only === entries[0] &&
-    partly !== undefined &&
-    !hasAuxiliary
-    ? first(partly)
-    : own;
+  if (only === undefined || only !== entries[0] || hasAuxiliary) return own;
+  if (partly === undefined) return own;
+  s.because?.("no verb of its clause takes a participle");
+  return first(partly);
 };
