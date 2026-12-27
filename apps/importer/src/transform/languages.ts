@@ -166,6 +166,8 @@ export type LanguageRules = {
   readonly historicalTables?: ReadonlyArray<string>;
   /** `lookupKey`s of the grammar file's words, set by the importer. */
   readonly grammarWords?: ReadonlySet<string>;
+  /** How often a form occurs in text, by its `lookupKey`; the importer adds it where it has word counts. */
+  readonly wordCount?: (form: string) => number;
   /** This language's tags that give a headword feature, for any part of speech (`godan`, `-na`). */
   readonly featureTags?: Readonly<
     Record<string, readonly [FeatureName, string]>

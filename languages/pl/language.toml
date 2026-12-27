@@ -46,6 +46,34 @@ categories = [
   "Polish given names", "Polish surnames",
 ]
 
+# A verb's first and second person, where its infinitive doesn't tell them
+# (`pisać (piszę, piszesz)`, `chodzić (chodzę, chodzisz)`), and its past where
+# that is irregular too (`iść (idę, idziesz, szedł)`). Polish tables don't say
+# which person a form is, so its ending does; the present comes first.
+[[import.principalParts]]
+pos = "VERB"
+except = ["być"]
+rows = [
+  { tags = ["singular"], endings = ["ę", "m"] },
+  { tags = ["singular"], endings = ["sz"] },
+]
+regular = [
+  { ending = "ać", parts = ["am", "asz"] },
+  { ending = "ować", parts = ["uję", "ujesz"] },
+  { ending = "ywać", parts = ["uję", "ujesz"] },
+  { ending = "iwać", parts = ["uję", "ujesz"] },
+  { ending = "nąć", parts = ["nę", "niesz"] },
+  { ending = "ić", parts = ["ię", "isz"] },
+  { ending = "lić", parts = ["lę", "lisz"] },
+  { ending = "yć", parts = ["ę", "ysz"] },
+]
+[import.principalParts.irregular]
+row = { tags = ["masculine", "past", "singular"], endings = ["ł"] }
+regular = [
+  { ending = "ć", parts = ["ł"] },
+  { ending = "eć", parts = ["ał"] },
+]
+
 [context]
 # Negation puts the verb's object in the genitive (`mieć znaczenie` -> `nie ma
 # znaczenia`), so a negated verb phrase is matched with its other words in any

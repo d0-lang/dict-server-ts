@@ -1,6 +1,6 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import type { LineForms } from "./forms.ts";
-import { degreeOnlyForms, isPerson, principalPartsOf } from "./forms.ts";
+import { degreeOnlyForms, isPerson } from "./forms.ts";
 import type { LanguageRules } from "./languages.ts";
 import {
   isLetterName,
@@ -8,6 +8,7 @@ import {
   toEtymology,
   withAdded,
 } from "./lemma.ts";
+import { principalPartsOf } from "./principalParts.ts";
 import { pickPronunciations } from "./readings.ts";
 import { type PronounForms, reflexiveLemma } from "./reflexive.ts";
 import { isVerbalNounForm } from "./rules.ts";
@@ -41,6 +42,7 @@ export const entryMaker =
     const principalParts = principalPartsOf(
       rules,
       line.pos,
+      shownLemma,
       features,
       raw.forms ?? [],
     );
@@ -85,10 +87,8 @@ export const entryMaker =
           : {}),
       ...(features !== undefined ? { features } : {}),
       ...(isPerson(rules, raw, line.pos) ? { person: true as const } : {}),
-      // The bare verb's, not its reflexive's.
-      ...(particle === undefined && principalParts !== undefined
-        ? { principalParts }
-        : {}),
+      // A reflexive's with a word of its own are the verb's: `bać się (boję, boisz)`.
+      ...(principalParts !== undefined ? { principalParts } : {}),
       ...(particle !== undefined ? { reflexiveOf: shownLemma } : {}),
       ...(added !== "" ? { bareLemma: lemma } : {}),
       ...(scriptForms.length > 0 ? { scriptForms } : {}),

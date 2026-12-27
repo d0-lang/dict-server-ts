@@ -23,8 +23,10 @@ import {
 } from "./passes/derived.ts";
 import {
   addGrammarSenses,
+  copyEntryPrincipalParts,
   copyGrammarPrincipalParts,
   copyGrammarPronunciations,
+  dropEmptyPrincipalParts,
   dropUnreachedEntries,
   replaceGrammarWords,
 } from "./passes/grammar.ts";
@@ -349,7 +351,11 @@ export const makeWriter = (
       addGrammarSenses(ctx, addingLines);
       // Before Wiktionary's entries the lines replace are dropped.
       copyGrammarPronunciations(ctx);
+      if (rules.principalParts?.some(({ regular }) => regular.length > 0)) {
+        copyEntryPrincipalParts(ctx, store.reflexiveVerbs);
+      }
       copyGrammarPrincipalParts(ctx);
+      dropEmptyPrincipalParts(ctx);
       replaceGrammarWords(ctx);
       replaceNumerals(ctx);
       dropUnreachedEntries(ctx);

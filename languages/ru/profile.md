@@ -15,6 +15,7 @@ Corpus: `../corpus/ru`, mostly openly licensed or official written texts, few vi
 - **Stress marks.** 86% of raw forms carry them and running text has none, so `lookupKey` drops U+0301 and U+0300 from words with Cyrillic letters. The lemma shown keeps its stress (`stressedLemmas`).
 - **ё and е.** Most texts write `е`, so every `ё` form is also indexed with `е`, ranked after real `е` spellings. Lemmas keep `ё`.
 - **Pre-reform spellings** (tagged `dated`) are kept: they collide with nothing, and readers of older text need them.
+- **Key forms:** a verb whose infinitive doesn't tell its present shows its first and second person, and its past where that is irregular too: `писа́ть (пишу́, пи́шешь)`, `идти́ (иду́, идёшь, шёл)`, but `де́лать` (`import.principalParts` lists what is regular). Two verbs of one infinitive show apart by them: `жать (жму, жмёшь)` "to press", `жать (жну, жнёшь)` "to reap".
 
 ## Import
 

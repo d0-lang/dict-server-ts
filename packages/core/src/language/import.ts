@@ -13,6 +13,27 @@ const SUPPLEMENTS = [
   "camelmorph",
 ] as const;
 
+/** A form of a word's table. */
+const partRow = Schema.Struct({
+  tags: doc(strings, "The tags of its table row, all of them."),
+  endings: orDefault(
+    doc(
+      strings,
+      "What it ends in, one of these, where the tags are other forms' too: Polish tables don't say which person `robię` and `robisz` are.",
+    ),
+    [],
+  ),
+});
+
+/** Forms that follow from a lemma. */
+const regularParts = Schema.Struct({
+  ending: doc(Schema.String, "What the lemma ends in (`ова́ть`)."),
+  parts: doc(
+    strings,
+    "What stands in its place in each form, in the order of the rows (`у́ю`, `у́ешь`). Stress counts, unless the lemma has no mark.",
+  ),
+});
+
 export const Import = doc(
   Schema.Struct({
     historicalStages: orDefault(
@@ -366,17 +387,43 @@ export const Import = doc(
         Schema.Array(
           Schema.Struct({
             pos: doc(Schema.String, "The word's part of speech, as a UD tag."),
-            features: doc(
-              Schema.Record(Schema.String, strings),
-              'Features the word has, one of the values listed for each (`{ VerbClass = ["Conj1", "Irreg"] }`).',
+            features: orDefault(
+              doc(
+                Schema.Record(Schema.String, strings),
+                'Features the word has, one of the values listed for each (`{ VerbClass = ["Conj1", "Irreg"] }`).',
+              ),
+              {},
             ),
             rows: doc(
-              Schema.Array(strings),
-              "The forms, in order, each as the tags of its table row: the first form whose tags include all of them.",
+              Schema.Array(partRow),
+              "The forms, in order: the first form of the word's table that fits each row.",
+            ),
+            regular: orDefault(
+              doc(
+                Schema.Array(regularParts),
+                "How a word's forms follow from its lemma. One whose `rows` do shows none: Russian `де́лать` has `де́лаю`, `де́лаешь`, but `писа́ть` `пишу́`, `пи́шешь`. The longest `ending` the lemma has decides, and any of its lines will do.",
+              ),
+              [],
+            ),
+            irregular: Schema.optionalKey(
+              doc(
+                Schema.Struct({
+                  row: partRow,
+                  regular: Schema.Array(regularParts),
+                }),
+                "One more form, shown after the others only where it doesn't follow from the lemma: the Russian past of `идти́`, `шёл`, not that of `писа́ть`, `писа́л`.",
+              ),
+            ),
+            except: orDefault(
+              doc(
+                strings,
+                "Words that show none, as written without stress marks: `быть`, whose present is one form.",
+              ),
+              [],
             ),
           }),
         ),
-        "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (lieku, liku)`, `iet (eju, gāju)`), from its table (`entries.principal_parts`). A word gets them only when it has every row.",
+        "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (lieku, liku)`, `iet (eju, gāju)`), a Slavic verb's first and second person (`писа́ть (пишу́, пи́шешь)`), from its table (`entries.principal_parts`). A word gets them only when it has every row. Where a verb has several tables, the forms of each that word counts say is in use stand together (`дви́гаться (дви́гаюсь/дви́жусь, …)`).",
       ),
       [],
     ),

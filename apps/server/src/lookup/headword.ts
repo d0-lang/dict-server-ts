@@ -415,7 +415,7 @@ export const headwordLookup = (
   articleLookup(language, word) ?? principalPartsLookup(language, word);
 
 /** A word followed by its principal parts in brackets, for a language that has them. */
-const WITH_PARTS = /^(\S+) \([^()]+\)$/u;
+const WITH_PARTS = /^([^()]+) \([^()]+\)$/u;
 
 const principalPartsLookup = (
   language: Language,

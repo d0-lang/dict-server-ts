@@ -270,8 +270,8 @@ export const copyGrammarPrincipalParts = ({ sqlite }: WriterContext) => {
        ORDER BY id`,
     )
     .all();
-  const own = sqlite.query<{ parts: string }, [string, string]>(
-    `SELECT DISTINCT e.principal_parts AS parts FROM forms f
+  const own = sqlite.query<{ parts: string; lemma: string }, [string, string]>(
+    `SELECT DISTINCT e.principal_parts AS parts, e.lemma FROM forms f
      JOIN entries e ON e.id = f.entry_id
      WHERE f.form = ?1 AND f.source = ${FormSource.Lemma}
        AND e.source_pos NOT IN ('${GRAMMAR_SOURCE_POS}', '${NUMERAL_SOURCE_POS}')
@@ -281,7 +281,69 @@ export const copyGrammarPrincipalParts = ({ sqlite }: WriterContext) => {
     "UPDATE entries SET principal_parts = ? WHERE id = ?",
   );
   for (const line of lines) {
-    const parts = own.all(lookupKey(line.lemma), line.pos);
-    if (parts.length === 1) update.run(parts[0]!.parts, line.id);
+    const all = own.all(lookupKey(line.lemma), line.pos);
+    // The word stressed as the line is, where there is one (`писа́ть`, not `пи́сать`).
+    const same = all.filter(({ lemma }) => lemma === line.lemma);
+    const parts = new Set(
+      (same.length > 0 ? same : all).map(({ parts }) => parts),
+    );
+    if (parts.size === 1) update.run([...parts][0]!, line.id);
   }
+};
+
+/**
+ * An entry without a table takes the principal parts of the word's other
+ * entries with its grammar, when those have one set, so a lookup shows it
+ * with them, not beside them: Polish `stać` "can afford" with `stać (stanę,
+ * staniesz)`. A verb and its reflexives share them as they share forms, for
+ * the table may stand on the reflexive's line only (`znaleźć się`).
+ */
+export const copyEntryPrincipalParts = (
+  { sqlite }: WriterContext,
+  /** Each reflexive entry's verb, by `lookupKey`. */
+  reflexiveVerbs: ReadonlyMap<number, string>,
+) => {
+  const rows = sqlite
+    .query<
+      {
+        id: number;
+        lemma: string;
+        pos: string;
+        features: string | null;
+        parts: string | null;
+      },
+      []
+    >(
+      `SELECT id, lemma, pos, features, principal_parts AS parts FROM entries
+       WHERE source_pos <> '${GRAMMAR_SOURCE_POS}' ORDER BY id`,
+    )
+    .all();
+  const update = sqlite.prepare(
+    "UPDATE entries SET principal_parts = ? WHERE id = ?",
+  );
+  const verbOf = (row: (typeof rows)[number]) =>
+    reflexiveVerbs.get(row.id) ?? lookupKey(row.lemma);
+  for (const wordOf of [(row: (typeof rows)[number]) => row.lemma, verbOf]) {
+    const keyOf = (row: (typeof rows)[number]) =>
+      `${wordOf(row)}\u0000${row.pos}\u0000${row.features ?? ""}`;
+    const sets = new Map<string, Set<string>>();
+    for (const row of rows) {
+      if (row.parts === null) continue;
+      const key = keyOf(row);
+      sets.set(key, (sets.get(key) ?? new Set()).add(row.parts));
+    }
+    for (const row of rows) {
+      const own = sets.get(keyOf(row));
+      if (row.parts !== null || own?.size !== 1) continue;
+      row.parts = [...own][0]!;
+      update.run(row.parts, row.id);
+    }
+  }
+};
+
+/** Entries whose forms follow from the lemma, an empty list until here, have none to show. */
+export const dropEmptyPrincipalParts = ({ sqlite }: WriterContext) => {
+  sqlite.run(
+    "UPDATE entries SET principal_parts = NULL WHERE principal_parts = '[]'",
+  );
 };

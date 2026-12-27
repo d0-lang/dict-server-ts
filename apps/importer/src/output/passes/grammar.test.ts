@@ -4,7 +4,9 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { WriterContext } from "./context.ts";
 import {
   addGrammarSenses,
+  copyEntryPrincipalParts,
   copyGrammarPrincipalParts,
+  dropEmptyPrincipalParts,
   replaceGrammarWords,
 } from "./grammar.ts";
 
@@ -339,5 +341,68 @@ describe("copyGrammarPrincipalParts", () => {
     assert.strictEqual(of(1), JSON.stringify(["piekrītu", "piekritu"]));
     // two words, two sets: the line is neither's
     assert.strictEqual(of(3), null);
+  });
+});
+
+describe("copyEntryPrincipalParts", () => {
+  const partsAfter = (
+    entries: ReadonlyArray<[number, string, string | null]>,
+    reflexives: ReadonlyArray<[number, string]> = [],
+  ) => {
+    const sqlite = file(
+      entries.map(([id, lemma]) => [id, lemma, "VERB", "verb"]),
+      [],
+    );
+    for (const [id, , parts] of entries) {
+      sqlite.run("UPDATE entries SET principal_parts = ? WHERE id = ?", [
+        parts,
+        id,
+      ]);
+    }
+    const ctx = { sqlite } as unknown as WriterContext;
+    copyEntryPrincipalParts(ctx, new Map(reflexives));
+    dropEmptyPrincipalParts(ctx);
+    return sqlite
+      .query<{ parts: string | null }, []>(
+        "SELECT principal_parts AS parts FROM entries ORDER BY id",
+      )
+      .all()
+      .map(({ parts }) => parts);
+  };
+  const stane = '["stanę","staniesz"]';
+
+  it("gives an entry without a table the forms of the word's other one", () => {
+    assert.deepStrictEqual(
+      partsAfter([
+        [1, "stać", stane],
+        [2, "stać", null],
+      ]),
+      [stane, stane],
+    );
+  });
+
+  it("gives none where the word has two sets, one of them regular", () => {
+    assert.deepStrictEqual(
+      partsAfter([
+        [1, "тыкать", '["тычу","тычешь"]'],
+        [2, "тыкать", "[]"],
+        [3, "тыкать", null],
+      ]),
+      ['["тычу","тычешь"]', null, null],
+    );
+  });
+
+  it("gives a verb its reflexive's, where only that has a table", () => {
+    const znajde = '["znajdę","znajdziesz","znalazł"]';
+    assert.deepStrictEqual(
+      partsAfter(
+        [
+          [1, "znaleźć", null],
+          [2, "znaleźć się", znajde],
+        ],
+        [[2, "znaleźć"]],
+      ),
+      [znajde, znajde],
+    );
   });
 });

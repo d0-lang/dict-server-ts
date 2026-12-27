@@ -25,6 +25,45 @@ supplements = ["frequencywords"]
 # "the name of the letter У"): beginners read them as meanings of the word.
 skippedPos = ["character", "letter-name"]
 
+# A verb's present can't be told from its infinitive where its stem, its
+# consonant or its stress changes: the headword then shows its first and second
+# person, as Russian dictionaries print them (`писа́ть (пишу́, пи́шешь)`,
+# `люби́ть (люблю́, лю́бишь)`, `взять (возьму́, возьмёшь)`), and its past where
+# that is irregular too (`идти́ (иду́, идёшь, шёл)`). `быть` has one form.
+[[import.principalParts]]
+pos = "VERB"
+except = ["быть"]
+rows = [
+  { tags = ["first-person", "singular"] },
+  { tags = ["second-person", "singular"] },
+]
+regular = [
+  { ending = "ть", parts = ["ю", "ешь"] },
+  { ending = "ться", parts = ["юсь", "ешься"] },
+  { ending = "овать", parts = ["ую", "уешь"] },
+  { ending = "ова́ть", parts = ["у́ю", "у́ешь"] },
+  { ending = "оваться", parts = ["уюсь", "уешься"] },
+  { ending = "ова́ться", parts = ["у́юсь", "у́ешься"] },
+  { ending = "нуть", parts = ["ну", "нешь"] },
+  { ending = "ну́ть", parts = ["ну́", "нёшь"] },
+  { ending = "нуться", parts = ["нусь", "нешься"] },
+  { ending = "ну́ться", parts = ["ну́сь", "нёшься"] },
+  { ending = "ить", parts = ["ю", "ишь"] },
+  { ending = "ить", parts = ["у", "ишь"] },
+  { ending = "и́ть", parts = ["ю́", "и́шь"] },
+  { ending = "и́ть", parts = ["у́", "и́шь"] },
+  { ending = "иться", parts = ["юсь", "ишься"] },
+  { ending = "иться", parts = ["усь", "ишься"] },
+  { ending = "и́ться", parts = ["ю́сь", "и́шься"] },
+  { ending = "и́ться", parts = ["у́сь", "и́шься"] },
+]
+[import.principalParts.irregular]
+row = { tags = ["masculine", "past", "singular"] }
+regular = [
+  { ending = "ть", parts = ["л"] },
+  { ending = "ться", parts = ["лся"] },
+]
+
 [context]
 # Hyphen-joined words (`что-нибудь`, `по-русски`, `какого-то`): the segmenter
 # splits them, so with context the parts are joined back into one word.
