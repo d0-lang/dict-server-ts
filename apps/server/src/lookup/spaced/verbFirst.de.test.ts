@@ -22,6 +22,17 @@ const german = dictionary([
   verb("hören", "gehört", "=past ptcp"),
   verb("gehören", "gehört", "=or past ptcp"),
   ["werden", "AUX", ["wird"]],
+  ["überrascht", "ADJ"],
+  verb("überraschen", "überrascht", "=or past ptcp"),
+  ["sein", "DET"],
+  ["sein", "VERB", ["war"]],
+  ["besser", "ADJ"],
+  ["bessern", "VERB", ["besser"]],
+  ["Klang", "NOUN"],
+  ["klingen", "VERB", ["klang"]],
+  ["dass", "SCONJ"],
+  ["mich", "PRON"],
+  ["zu", "ADP"],
 ]);
 const first = (word: string, context: string) =>
   lemmas(german, "de_en", word, context)[0];
@@ -41,5 +52,30 @@ describe("a verb before what is spelled alike", () => {
     assert.strictEqual(first("gehört", "Ich habe das gehört."), "hören");
     assert.strictEqual(first("gehört", "Das wird oft gehört."), "hören");
     assert.strictEqual(first("gehört", "Das Buch gehört mir."), "gehören");
+  });
+
+  it("is no adjective where its clause has no other verb", () => {
+    for (const sentence of [
+      "Das überrascht mich.",
+      "Tom sagt, dass mich das überrascht.",
+    ]) {
+      assert.strictEqual(first("überrascht", sentence), "überraschen");
+    }
+  });
+
+  it("is an adjective of its own where the verb has another participle", () => {
+    assert.strictEqual(first("besser", "Mir schon viel besser."), "besser");
+  });
+
+  it("is the adjective beside another verb, one a comma cut off too", () => {
+    for (const sentence of [
+      "Tom war überrascht.",
+      "Tom klang überrascht.",
+      "Schön, überrascht zu sein.",
+      "Ich war, ganz ehrlich, sehr überrascht.",
+      "Überrascht?",
+    ]) {
+      assert.strictEqual(first("überrascht", sentence), "überrascht");
+    }
   });
 });

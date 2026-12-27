@@ -4,6 +4,7 @@ import {
   type LookupResult,
   weighedEntries,
 } from "../common/entries.ts";
+import { formRows } from "../common/forms.ts";
 import { putFirst } from "../common/putFirst.ts";
 import { readByNextWord } from "./nextWord.ts";
 import { clickedIs, type Sentence, type Word } from "./sentence.ts";
@@ -100,6 +101,49 @@ export const orderVerbOpening = (
   return putFirst(own, [verb]);
 };
 
+/** What a clause after a comma opens on when it has a verb of its own: `wenn es regnet`, `die ihn interessiert`. */
+const OPENS_CLAUSE: ReadonlySet<LookupEntry["pos"]> = new Set([
+  "SCONJ",
+  "CCONJ",
+  "PRON",
+  "DET",
+  "ADP",
+  "ADV",
+]);
+
+/**
+ * `word` is the only one of its clause that can be its verb. A clause that is
+ * only the rest of one a comma cuts has its verb there: `Ich war, gelinde
+ * gesagt, überrascht`, `Sie hat Geld, Familie und Freunde verloren`.
+ */
+const isOnlyVerb = (s: Sentence, word: Word): boolean => {
+  const { clauseConjunctions, infinitiveMarkers } = s.language.context;
+  const [opening] = word.clause;
+  if (opening === undefined || word.clause.length < 2) return false;
+  if (
+    word.endsClause &&
+    !opening.opensSentence &&
+    (!OPENS_CLAUSE.has(opening.firstPos ?? "X") ||
+      opening.isOneOf(clauseConjunctions))
+  ) {
+    return false;
+  }
+  return !word.clause.some((one) => {
+    if (one.index === word.index) return false;
+    const { firstPos, before } = one;
+    if (firstPos === "VERB" || firstPos === "AUX") return true;
+    return (
+      one.canBe("VERB", "AUX") &&
+      // `Tom klang müde`, no `der Klang` (but `schöne` is an adjective);
+      // `verliebt zu sein`, no "his".
+      ((one.lowercase &&
+        (firstPos === "NOUN" || firstPos === "PROPN") &&
+        !one.canBe("ADJ")) ||
+        before?.isOneOf(infinitiveMarkers) === true)
+    );
+  });
+};
+
 /**
  * The word's own entries with the verb it is a participle of first, before
  * the adjective spelled alike, where the clause makes a tense with it
@@ -107,7 +151,9 @@ export const orderVerbOpening = (
  * `gelernt` "skilled". It ends the clause, or that verb comes after it (`dass
  * ich es gelernt habe`); elsewhere the adjective is as likely (`er hat mich
  * verrückt gemacht`). A verb it is only the participle of comes after one it is
- * another form of where the clause has no auxiliary: `das gehört mir`.
+ * another form of where the clause has no auxiliary: `das gehört mir`. So does
+ * the adjective where the word is the only verb its clause has: `das
+ * interessiert mich` is no "interested".
  */
 export const orderParticiple = (
   s: Sentence,
@@ -153,6 +199,23 @@ export const orderParticiple = (
     if (verb === undefined) return own;
     s.because?.("it makes a tense with a verb of its clause");
     return first(verb);
+  }
+  if (entries[0].pos === "ADJ" && clickedIs(s, (word) => isOnlyVerb(s, word))) {
+    // The verb the adjective is the participle of (`verliebt`, `verliebten`),
+    // not one that is spelled alike (`besser`, `schnell`).
+    const verbs = formRows(s.db, lookupKey(entries[0].lemma)).flatMap(
+      ({ pos, lemma, grammar }) =>
+        pos === "VERB" && grammar?.includes(rule.label) === true ? [lemma] : [],
+    );
+    const finite = entries.find(
+      (entry) =>
+        isVerb(entry) &&
+        entry.formGrammar !== `=${rule.label}` &&
+        verbs.includes(entry.lemma),
+    );
+    if (finite === undefined) return own;
+    s.because?.("it is the only verb of its clause");
+    return first(finite);
   }
   // No verb of its clause takes a participle.
   const hasAuxiliary = s.clicked.some((i) =>

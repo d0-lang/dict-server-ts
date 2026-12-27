@@ -16,6 +16,9 @@ const german = dictionary([
   ["schlafen", "VERB", ["schlaf"]],
   ["Essen", "NOUN"],
   ["essen", "VERB"],
+  ["das", "DET"],
+  ["Binde", "NOUN", ["Binden"]],
+  ["binden", "VERB"],
 ]);
 const lemmas = (word: string, context: string) =>
   lookupWord(german, languageOf("de_en"), word, context).entries.map(
@@ -27,6 +30,11 @@ describe("a German word that is a noun and a verb", () => {
     assert.deepStrictEqual(lemmas("Hunger", "Ich habe Hunger."), ["Hunger"]);
     assert.include(lemmas("Hunger", "Hunger!"), "hungern");
     assert.include(lemmas("Essen", "Ich habe Essen."), "essen");
+  });
+
+  it("is the noun first after das or zum, where it is a noun of its own", () => {
+    assert.strictEqual(lemmas("Essen", "Wann kommt das Essen?")[0], "Essen");
+    assert.strictEqual(lemmas("Binden", "Er ist beim Binden.")[0], "binden");
   });
 
   it("is the verb right after the pronoun that opens the clause", () => {

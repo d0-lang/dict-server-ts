@@ -1644,7 +1644,7 @@
           "items": {
             "type": "string"
           },
-          "description": "With `capitalNouns`: words after which a capitalised infinitive is likely the verb used as a noun (`zum Binden`, `das Tragen`), so the verb keeps its place among the capitalised lemmas."
+          "description": "With `capitalNouns`: words after which a capitalised infinitive is likely the verb used as a noun (`zum Binden`, `das Tragen`), so the verb keeps its place among the capitalised lemmas. With `nounOrVerb`, a noun spelled as the word goes first (`das Leben`)."
         },
         "contractions": {
           "type": "object",
@@ -2063,7 +2063,7 @@
             "after"
           ],
           "additionalProperties": false,
-          "description": "A word that ends its clause, or stands before one of these verbs there, and is both an adjective and a participle, opens on its verb where the clause has a form of one of them: German `hast du das gelernt?` is `lernen`, not `gelernt` \"skilled\"."
+          "description": "A word that ends its clause, or stands before one of these verbs there, and is both an adjective and a participle, opens on its verb where the clause has a form of one of them: German `hast du das gelernt?` is `lernen`, not `gelernt` \"skilled\". So does another form of the verb that is the only verb of its clause: `das interessiert mich`."
         },
         "verbFirst": {
           "type": "object",
