@@ -23,7 +23,18 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 
 - **Separable verbs:** a conjunction inside the clause no longer stops the search for the particle, and a capitalized word inside a sentence is never the verb or particle (`in der Hand` is not `handhaben`).
 - **Verb bracket** on.
-- `import.reflexive` not used yet.
+- **Reflexive verbs** are words of their own (`sich freuen`), a sense labelled "dative reflexive" too (`sich vorstellen` "to imagine"). A separable one is found from the verb, the pronoun and the particle (`Ich stelle mich vor`), before the plain verb. A grammar word is never the reflexive's verb (`kauft sich ein Eis` is no `sich einen`).
+
+## The first line, for learners
+
+- **No tagger.** Words spelled alike are told apart by the next word and by where they stand (`context.nextWord`): `das`, `der`, `die` before a verb or another grammar word are pronouns, `zu` before an infinitive "to", before an adjective "too", `als` opening a clause "when", `wie` before a noun "like". A capital makes the next word a noun, which decides most of it.
+- **`usualWords`** for forms that are nearly always one word, by hand. Not where the other word is common too (`glauben` is `der Glaube`).
+- **`gehört`, `gelernt`:** the participle is the verb where the clause has a form of `haben` (`context.participle`), and `das gehört mir` is `gehören` because its clause has no auxiliary.
+- **`literalPhrases`:** phrases that only mean their words (`sehr gut` is no school mark, `auf dem Sofa` no betting term).
+- **A verb's preposition** (`rechnen mit`) brings up its sense second, about 40 lines read by hand. The preposition may stand before a verb that ends its clause.
+- **Cards** for words that mean something together (`nicht mehr`, `weder … noch`, `vor zwei Jahren` "ago", `nicht müssen` "don't have to", `es geht ihm schlecht`). A number, article or pronoun in them opens on itself.
+- **`noch einen Kaffee`** keeps "still, yet" first and "another" second: `noch eine andere Geschichte` is "still".
+- **Tried and dropped:** the participle's verb over the grammar file's own line (`gesehen` "seen"), which also put `fallen` over `gefallen`.
 
 ## Compounds
 
