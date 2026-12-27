@@ -7,6 +7,8 @@ const german = dictionary([
   ["nicht", "ADV", [], ["not"]],
   ["kommen", "VERB", ["komme"], ["to come"]],
   ["ich", "PRON", [], ["I"]],
+  ["denn", "ADV", [], ["then"]],
+  ["denn", "CCONJ", [], ["because"]],
   ["Haus", "NOUN", [], ["house"]],
   ["ihr", "PRON", [], ["you", "her"]],
   ["ihr", "DET", [], ["her"]],
@@ -37,6 +39,14 @@ describe("a lookup that is explained", () => {
     ]);
   });
 
+  it("names the pattern of a rule that held, and what fits it", () => {
+    const [, why] = explained("denn", "Er bleibt, denn ich komme.").reasons;
+    assert.strictEqual(
+      why,
+      'wordRules: opens on denn CCONJ "because", not on denn ADV "then", as "denn" fits `, denn`',
+    );
+  });
+
   it("says nothing of steps that changed nothing", () => {
     assert.deepStrictEqual(explained("Ich", "Ich komme nicht.").reasons, [
       'by itself: ich PRON "I"',
@@ -46,8 +56,8 @@ describe("a lookup that is explained", () => {
 
   it("gives no reason of a rule that changed nothing", () => {
     const reasons = explained("ihr", "Ich mag ihr Haus.").reasons.join("\n");
-    assert.include(reasons, '"Haus" comes next');
-    assert.notInclude(reasons, "earlier");
+    assert.include(reasons, "fits `ihr (NOUN)`");
+    assert.strictEqual(reasons.match(/ fits /gu)?.length, 1);
   });
 
   it("says what the sentence moved up", () => {

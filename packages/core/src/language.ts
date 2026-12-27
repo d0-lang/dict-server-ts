@@ -4,6 +4,7 @@ import { Effect, Schema } from "effect";
 import { Attached } from "./language/attached.ts";
 import { Compounds } from "./language/compounds.ts";
 import { Context } from "./language/context.ts";
+import { parseWordPattern } from "./wordRules.ts";
 import { doc, LetterPair, orDefault, strings } from "./language/fields.ts";
 import { FormGrammar } from "./language/formGrammar.ts";
 import { Headword } from "./language/headword.ts";
@@ -184,7 +185,7 @@ export const Language = doc(
     usualWords: orDefault(
       doc(
         Schema.Record(Schema.String, Schema.String),
-        'Forms several words share that are nearly always one of them, each with that word as it is spelled in the dictionary (stress marks may be left out), and its part of speech where another entry is spelled so (Ukrainian `жила` is `жити`, not `жила` "vein"; `жаль` is `жаль VERB`). It comes first, whatever the counts say. A rule of `context.nextWord` still decides after it. Not for a form whose readings are both common: that takes such a rule.',
+        'Forms several words share that are nearly always one of them, each with that word as it is spelled in the dictionary (stress marks may be left out), and its part of speech where another entry is spelled so (Ukrainian `жила` is `жити`, not `жила` "vein"; `жаль` is `жаль VERB`). It comes first, whatever the counts say. A rule of `context.wordRule` still decides after it. Not for a form whose readings are both common: that takes such a rule.',
       ),
       {},
     ),
@@ -242,9 +243,15 @@ export const languageCodes = (dir = LANGUAGES_DIR): ReadonlyArray<string> =>
 
 const decode = Schema.decodeUnknownSync(Language);
 
-/** Decode a language record; unknown keys are an error, so a typo can't pass unnoticed. */
-export const decodeLanguage = (input: unknown): Language =>
-  decode(input, { onExcessProperty: "error" });
+/** Decode a language record; unknown keys are an error, so a typo can't pass unnoticed, and so is a pattern nobody can read. */
+export const decodeLanguage = (input: unknown): Language => {
+  const language = decode(input, { onExcessProperty: "error" });
+  const { sets, wordRule } = language.context;
+  for (const { when } of wordRule) {
+    for (const pattern of when) parseWordPattern(pattern, sets);
+  }
+  return language;
+};
 
 /** Read `languages/<code>/language.toml`; throws a `LanguageError` when it is missing or invalid. */
 export const readLanguage = (code: string, dir = LANGUAGES_DIR): Language => {

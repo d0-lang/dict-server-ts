@@ -2,9 +2,10 @@ import type { Database } from "bun:sqlite";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
+import { parseWordPattern } from "@dict/core/wordRules";
 
 /**
- * What `usualWords` and `context.nextWord` open a word on that the word has no
+ * What `usualWords` and `context.wordRule` open a word on that the word has no
  * entry for: such a line does nothing, and nothing else says so. Mostly the
  * dump or the grammar file has lost the entry since.
  */
@@ -12,7 +13,7 @@ export const unmatchedReadings = (
   sqlite: Database,
   {
     usualWords,
-    context: { nextWord },
+    context: { sets, wordRule },
   }: Pick<Language, "usualWords" | "context">,
 ): ReadonlyArray<string> => {
   const entries = sqlite.query<{ lemma: string; pos: string }, [string]>(
@@ -42,8 +43,10 @@ export const unmatchedReadings = (
         ? []
         : [`${word}: ${usual}`];
     }),
-    ...nextWord.flatMap(({ words, opens, pos }) =>
-      words.flatMap((word) =>
+    ...wordRule.flatMap(({ when, opens, pos }) =>
+      [
+        ...new Set(when.flatMap((one) => parseWordPattern(one, sets).words)),
+      ].flatMap((word) =>
         has(word, pos, (one) => one === opens)
           ? []
           : [`${word}: ${opens}${pos === undefined ? "" : ` ${pos}`}`],

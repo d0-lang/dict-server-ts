@@ -1,5 +1,5 @@
+import type { AnyOf } from "@dict/core/anyOf";
 import {
-  type AnyOf,
   MAX_GAP,
   parsePattern,
   type PatternPart,

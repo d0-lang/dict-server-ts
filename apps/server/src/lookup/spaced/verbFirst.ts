@@ -5,7 +5,7 @@ import {
   weighedEntries,
 } from "../common/entries.ts";
 import { putFirst } from "../common/putFirst.ts";
-import { readByNextWord } from "./nextWord.ts";
+import { hasRule, readByRule } from "./wordRules.ts";
 import { clickedIs, type Sentence, type Word } from "./sentence.ts";
 
 /** What a verb opening the sentence is mistaken for. No adjective: one opens it as often (`سهل جدا`, "very easy"). */
@@ -38,12 +38,10 @@ export const orderVerbFirst = (
   ) {
     return own;
   }
-  const { nextWord } = s.language.context;
   // `من` opens on "who" only where its rule holds; elsewhere it is "from".
   const asks = (word: Word) =>
     word.isOneOf(rule.after) &&
-    (readByNextWord(s, word) !== undefined ||
-      !nextWord.some(({ words }) => word.isOneOf(words)));
+    (readByRule(s, word) !== undefined || !hasRule(s, word));
   const opens = (word: Word) =>
     word.opensSentence || (word.before !== undefined && asks(word.before));
   if (!clickedIs(s, opens)) return own;

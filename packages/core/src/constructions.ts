@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Schema } from "effect";
+import { type AnyOf, anyOf as readAnyOf, type Sets } from "./anyOf.ts";
 import { LANGUAGES_DIR } from "./language.ts";
 import { orDefault } from "./language/fields.ts";
 import { AFTER_PREPOSITION, type Reading } from "./formGrammar.ts";
@@ -265,43 +266,15 @@ export type PatternPart = {
   readonly notBefore?: AnyOf;
 } & AnyOf;
 
-/** What a word may be: one of the words, as keys, a form of one of the verbs, or of a tag. */
-export type AnyOf = {
-  readonly words: ReadonlySet<string>;
-  readonly lemmas: ReadonlySet<string>;
-  readonly tags: ReadonlyArray<string>;
-};
-
 /** Most words a `…` stands for. */
 export const MAX_GAP = 5;
 
 /** A `pattern` as the matcher reads it. Throws when it is not one. */
 export const parsePattern = (
   pattern: string,
-  sets: Readonly<Record<string, ReadonlyArray<string>>>,
+  sets: Sets,
 ): ReadonlyArray<PatternPart> => {
-  const expand = (text: string): ReadonlyArray<string> =>
-    text.split("|").flatMap((one) => {
-      if (!one.startsWith("$")) return [one];
-      const set = sets[one.slice(1)];
-      if (set === undefined) throw new Error(`there is no set ${one}`);
-      return set;
-    });
-  const isTag = (one: string) => /^\p{Lu}{3,}(?::\p{L}+)?$/u.test(one);
-  const anyOf = (text: string): AnyOf => {
-    if (text.includes("!") || text.split("|").includes("")) {
-      throw new Error(`${pattern}: nothing is named, or ! stands twice`);
-    }
-    const all = expand(text);
-    const isVerb = (one: string) => one.endsWith("*");
-    return {
-      words: new Set(
-        all.filter((one) => !isTag(one) && !isVerb(one)).map(lookupKey),
-      ),
-      lemmas: new Set(all.filter(isVerb).map((one) => one.slice(0, -1))),
-      tags: all.filter(isTag),
-    };
-  };
+  const anyOf = (text: string) => readAnyOf(pattern, text, sets);
   const nothing: AnyOf = { words: new Set(), lemmas: new Set(), tags: [] };
   const parts: Array<PatternPart> = [];
   let gap: PatternPart["gap"];

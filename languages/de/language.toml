@@ -265,16 +265,69 @@ literalPhrases = [
 # `Ich auch.` is "me too", `das habe ich auch gelesen` is not.
 clausePhrases = ["ich auch", "was geht", "noch dazu"]
 
+# Lists the patterns below name with a `$`.
+[context.sets]
+beforeHer = [
+  "mit", "von", "zu", "bei", "nach", "aus", "vor", "hinter", "neben", "an",
+  "in", "auf", "unter", "über", "ich", "du", "er", "sie", "es", "wir", "man",
+  "sich", "habe", "hast", "bin", "werde",
+]
+formsOfIhr = [
+  "habt", "seid", "werdet", "wollt", "könnt", "müsst", "müßt", "dürft", "sollt",
+  "mögt", "wisst", "wißt", "hattet", "wart", "wurdet", "wolltet", "konntet",
+  "musstet", "durftet", "solltet", "möchtet", "könntet", "würdet", "hättet",
+  "sprecht", "lest", "seht", "esst", "eßt", "nehmt", "trefft", "vergesst",
+  "haltet", "fahrt", "schlaft", "tragt", "lauft", "empfehlt",
+]
+preposition = [
+  "in", "an", "auf", "von", "mit", "bei", "zu", "aus", "nach", "vor", "über",
+  "unter", "für", "durch", "um", "gegen", "ohne", "hinter", "neben",
+]
+article = ["der", "die", "das", "den", "dem"]
+afterPronoun = [
+  "ich", "du", "er", "es", "wir", "ihr", "sie", "man", "mich", "mir", "dich",
+  "dir", "sich", "ihm", "ihn", "uns", "euch", "nicht", "auch", "zu", "hier",
+  "da", "doch",
+]
+standsAlone = [
+  "der", "die", "das", "den", "dem", "alle", "allen", "jeder", "keiner",
+  "viele", "einige", "manche", "beide",
+]
+finiteVerb = [
+  "ist", "sind", "war", "waren", "wird", "werden", "wurde", "wurden", "wäre",
+  "würde", "hat", "haben", "hatte", "hatten", "hätte", "kann", "können",
+  "konnte", "könnte", "muss", "müssen", "musste", "soll", "sollen", "sollte",
+  "will", "wollen", "wollte", "darf", "dürfen", "mag", "macht", "geht", "ging",
+  "gibt", "gab", "kommt", "kam", "stimmt", "heißt", "klingt", "weiß", "sieht",
+  "tut", "tat", "reicht", "gefällt", "bedeutet", "glaube", "glaubt", "habe",
+  "hast", "bin", "bist", "lässt", "liegt", "steht", "passt", "braucht", "hilft",
+  "gehört", "denkt", "sagt", "sagte", "interessiert",
+]
+afterInfinitive = [
+  "kann", "können", "könnte", "könnten", "konnte", "muss", "müssen", "musste",
+  "müsste", "soll", "sollen", "sollte", "sollten", "wird", "werden", "würde",
+  "würden", "wollen", "will", "wollte", "darf", "mag", "und", "oder", "als",
+]
+comparative = [
+  "mehr", "weniger", "besser", "länger", "früher", "später", "älter", "größer",
+  "eher", "öfter", "schneller",
+]
+genitive = [
+  "der", "des", "dieser", "dieses", "einer", "eines", "meiner", "meines",
+  "deiner", "seiner", "seines", "ihrer", "ihres", "unserer", "unseres",
+]
+function = ["PRON", "DET", "ADP", "CCONJ", "SCONJ"]
+
 # `sie kommen` is "they", `sie kommt` "she": the verb says which.
-[[context.nextWord]]
-words = ["sie"]
+[[context.wordRule]]
+when = ["sie"]
 opens = "sie"
 sense = "they"
 subjectOf = { endings = ["en", "rn", "ln"], verbs = ["sind", "tun"], objects = ["was", "wen", "wem", "das"] }
 
 # `ihr kommt` is "you", `mit ihr`, `ich gebe ihr` "her".
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = ["ihr"]
 opens = "ihr"
 pos = "PRON"
 sense = "you"
@@ -283,53 +336,50 @@ subjectOf = { endings = ["t"], verbs = ["seid"], notVerbs = [
 ], objects = ["was", "wen", "wem", "das"] }
 
 # `ich denke wie ihr`; `Und ihr?`, not `mit ihm und ihr`.
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = [
+  "(wie|als) ihr",
+  ", (und) ihr",
+  "(wir) (und) ihr",
+]
 opens = "ihr"
 pos = "PRON"
 sense = "you"
 noCase = true
-stands = { after = ["wie", "als", "wir und", ", und"] }
 
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = [
+  "($beforeHer) ihr",
+  "(ich|du|er|sie|es|wir|man) … ihr",
+]
 opens = "ihr"
 pos = "PRON"
 sense = "her"
-stands = { after = [
-  "mit", "von", "zu", "bei", "nach", "aus", "vor", "hinter", "neben", "an",
-  "in", "auf", "unter", "über", "ich", "du", "er", "sie", "es", "wir", "man",
-  "sich", "habe", "hast", "bin", "werde",
-], earlierInClause = ["ich", "du", "er", "sie", "es", "wir", "man"] }
 
 # `Kommt, ihr beiden!`; `ihr zwei` only where a clause opens: `gib ihr zwei
 # Stück`.
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = ["ihr (beide|beiden)"]
 opens = "ihr"
 pos = "PRON"
 sense = "you"
 noCase = true
-nextWords = ["beide", "beiden"]
 
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = [", ihr (zwei|drei|alle)"]
 opens = "ihr"
 pos = "PRON"
 sense = "you"
 noCase = true
-stands = { opensClause = true }
-nextWords = ["zwei", "drei", "alle"]
 
 # `wenn ihr das macht` is "you", which is never dative; `Gib ihr das`, `Tom
 # half ihr` have no such verb.
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = ["ihr"]
 opens = "ihr"
 pos = "PRON"
 sense = "you"
 noCase = true
-stands = { opensClause = true, insideClause = true }
 clauseVerb = { endings = { en = ["t", "et", "tet", "etet"], n = ["t", "tet"] }, verbs = [
   "habt", "seid", "werdet", "wollt", "könnt", "müsst", "müßt", "dürft", "sollt",
   "mögt", "wisst", "wißt", "hattet", "wart", "wurdet", "wolltet", "konntet",
@@ -350,121 +400,94 @@ clauseVerb = { endings = { en = ["t", "et", "tet", "etet"], n = ["t", "tet"] }, 
   "würden",
 ] }
 
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = [". ihr"]
 opens = "ihr"
 pos = "PRON"
 sense = "you"
 noCase = true
-stands = { opensSentence = true }
 
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = ["ihr"]
 opens = "ihr"
 pos = "PRON"
 sense = "her"
-stands = { opensClause = true, insideClause = true }
 
 # `Habt ihr Hunger?`: a statement or question with these has "you", so the noun
 # is no "her".
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = ["($formsOfIhr) ihr"]
 opens = "ihr"
 pos = "PRON"
-stands = { after = [
-  "habt", "seid", "werdet", "wollt", "könnt", "müsst", "müßt", "dürft", "sollt",
-  "mögt", "wisst", "wißt", "hattet", "wart", "wurdet", "wolltet", "konntet",
-  "musstet", "durftet", "solltet", "möchtet", "könntet", "würdet", "hättet",
-  "sprecht", "lest", "seht", "esst", "eßt", "nehmt", "trefft", "vergesst",
-  "haltet", "fahrt", "schlaft", "tragt", "lauft", "empfehlt",
-] }
 
 # `ihr Haus` is "her".
-[[context.nextWord]]
-words = ["ihr"]
+[[context.wordRule]]
+when = ["ihr (NOUN)"]
 opens = "ihr"
 pos = "DET"
-next = "noun"
 
 # `Der ist nett`, `kennst du den?`: a pronoun is "who" only after a comma, or
 # after the preposition that follows one (`der Mann, mit dem ich kam`).
-[[context.nextWord]]
-words = ["der"]
+[[context.wordRule]]
+when = [
+  ". der",
+  "(!$preposition) der",
+]
 pos = "PRON"
 sense = "he"
-stands = { opensSentence = true, insideClause = true }
-notAfter = ["in", "an", "auf", "von", "mit", "bei", "zu", "aus", "nach", "vor", "über", "unter", "für", "durch", "um", "gegen", "ohne", "hinter", "neben"]
 
-[[context.nextWord]]
-words = ["die"]
+[[context.wordRule]]
+when = [
+  ". die",
+  "(!$preposition) die",
+]
 pos = "PRON"
 sense = "she"
-stands = { opensSentence = true, insideClause = true }
-notAfter = ["in", "an", "auf", "von", "mit", "bei", "zu", "aus", "nach", "vor", "über", "unter", "für", "durch", "um", "gegen", "ohne", "hinter", "neben"]
 
-[[context.nextWord]]
-words = ["den"]
+[[context.wordRule]]
+when = [
+  ". den",
+  "(!$preposition) den",
+]
 pos = "PRON"
 sense = "him"
-stands = { opensSentence = true, insideClause = true }
-notAfter = ["in", "an", "auf", "von", "mit", "bei", "zu", "aus", "nach", "vor", "über", "unter", "für", "durch", "um", "gegen", "ohne", "hinter", "neben"]
 
-[[context.nextWord]]
-words = ["dem"]
+[[context.wordRule]]
+when = [
+  ". dem",
+  "(!$preposition) dem",
+]
 pos = "PRON"
 sense = "to him"
-stands = { opensSentence = true, insideClause = true }
-notAfter = ["in", "an", "auf", "von", "mit", "bei", "zu", "aus", "nach", "vor", "über", "unter", "für", "durch", "um", "gegen", "ohne", "hinter", "neben"]
 
 # `das ist gut` is "that", `der Mann, der mich kennt` "who": the article
 # stands before a noun or its adjective, the pronoun before a verb, or another
 # grammar word where a clause opens.
-[[context.nextWord]]
-words = ["der", "die", "das", "den", "dem"]
+[[context.wordRule]]
+when = [", $article ($function!beide|beiden|viele|vielen|wenigen)"]
 pos = "PRON"
-next = "function"
-stands = { opensClause = true }
-notBefore = ["beide", "beiden", "viele", "vielen", "wenigen"]
 
-[[context.nextWord]]
-words = ["der", "die", "das", "den", "dem"]
+[[context.wordRule]]
+when = ["$article ($afterPronoun)"]
 pos = "PRON"
-nextWords = [
-  "ich", "du", "er", "es", "wir", "ihr", "sie", "man", "mich", "mir", "dich",
-  "dir", "sich", "ihm", "ihn", "uns", "euch", "nicht", "auch", "zu", "hier",
-  "da", "doch",
-]
 
 # `Das schmeckt gut`, `kannst du das schon?`: no adjective without an ending
 # stands between `das` and its noun.
-[[context.nextWord]]
-words = ["das"]
+[[context.wordRule]]
+when = ["das (ADJ:Base|ADV:Base)"]
 pos = "PRON"
-next = "adjective"
 
-[[context.nextWord]]
-words = ["das"]
+[[context.wordRule]]
+when = ["das (mal|ja|für|alles|sehr|VERB)"]
 pos = "PRON"
-next = "verb"
-nextWords = ["mal", "ja", "für", "alles", "sehr"]
 
-[[context.nextWord]]
-words = [
-  "der", "die", "das", "den", "dem", "alle", "allen", "jeder", "keiner",
-  "viele", "einige", "manche", "beide",
-]
+[[context.wordRule]]
+when = ["$standsAlone ($finiteVerb)"]
 pos = "PRON"
-nextWords = [
-  "ist", "sind", "war", "waren", "wird", "werden", "wurde", "wurden", "wäre", "würde", "hat", "haben", "hatte", "hatten", "hätte", "kann", "können", "konnte", "könnte", "muss", "müssen", "musste", "soll", "sollen", "sollte", "will", "wollen", "wollte", "darf", "dürfen", "mag", "macht", "geht", "ging", "gibt", "gab", "kommt", "kam", "stimmt", "heißt", "klingt", "weiß", "sieht", "tut", "tat", "reicht", "gefällt", "bedeutet", "glaube", "glaubt", "habe", "hast", "bin", "bist", "lässt", "liegt", "steht", "passt", "braucht", "hilft", "gehört", "denkt", "sagt", "sagte", "interessiert"
-]
 
-[[context.nextWord]]
-words = [
-  "der", "die", "das", "den", "dem", "alle", "allen", "jeder", "keiner",
-  "viele", "einige", "manche", "beide",
-]
+[[context.wordRule]]
+when = ["$standsAlone ,"]
 pos = "PRON"
-stands = { endsClause = true }
 
 # `ans Steuer` is the wheel, `die Steuer` the tax; `auf der Leiter` a ladder,
 # `der Leiter` a manager. After a noun, `der` is of either gender (`das Ende
@@ -547,140 +570,112 @@ words = ["der"]
 genders = ["Masc"]
 
 # `zu gehen` is "to", `zu spät` "too", `zu mir` "to me".
-[[context.nextWord]]
-words = ["zu"]
+[[context.wordRule]]
+when = ["zu (VERB:Inf)"]
 pos = "PART"
-next = "infinitive"
 
-[[context.nextWord]]
-words = ["zu"]
+[[context.wordRule]]
+when = ["zu (viel|viele|vielen|wenig|wenige|sehr|ADJ:Base|ADV:Base)"]
 pos = "ADV"
-next = "adjective"
-nextWords = ["viel", "viele", "vielen", "wenig", "wenige", "sehr"]
 
 # `damit du es verstehst` is "so that", `damit ist es gut` "with that".
-[[context.nextWord]]
-words = ["damit"]
+[[context.wordRule]]
+when = [", damit (!VERB)"]
 pos = "CCONJ"
-next = "notVerb"
-stands = { opensClause = true }
 
 # `recht weit` is "quite", `du hast recht` "right".
-[[context.nextWord]]
-words = ["recht"]
+[[context.wordRule]]
+when = ["recht (viel|viele|gut|ADJ:Base|ADV:Base)"]
 pos = "ADV"
-next = "adjective"
-nextWords = ["viel", "viele", "gut"]
 
 # `Kann das sein?` is "to be", `sein Haus` "his".
-[[context.nextWord]]
-words = ["sein"]
+[[context.wordRule]]
+when = ["sein ($afterInfinitive)"]
 pos = "VERB"
-nextWords = [
-  "kann", "können", "könnte", "könnten", "konnte", "muss", "müssen", "musste",
-  "müsste", "soll", "sollen", "sollte", "sollten", "wird", "werden", "würde",
-  "würden", "wollen", "will", "wollte", "darf", "mag", "und", "oder", "als",
-]
 
-[[context.nextWord]]
-words = ["sein"]
+[[context.wordRule]]
+when = [
+  "sein ,",
+  "(zu) sein",
+]
 pos = "VERB"
-stands = { endsClause = true, after = ["zu"] }
 
 # `Das ist einfach` is "easy", `einfach so` "just".
-[[context.nextWord]]
-words = ["einfach"]
+[[context.wordRule]]
+when = [
+  "einfach ,",
+  "(so|sehr|zu|ganz|ziemlich) einfach",
+]
 pos = "ADJ"
-stands = { endsClause = true, after = ["so", "sehr", "zu", "ganz", "ziemlich"] }
 
 # `in den Bergen` is the mountains, `in Bergen` the city.
-[[context.nextWord]]
-words = ["bergen"]
+[[context.wordRule]]
+when = ["(den|hohen|schönen|der) bergen"]
 opens = "Berg"
-stands = { after = ["den", "hohen", "schönen", "der"] }
 
 # `Morgen gehe ich` is "tomorrow", `Der Morgen war kalt` the morning.
-[[context.nextWord]]
-words = ["morgen"]
+[[context.wordRule]]
+when = [". morgen (früh|Abend|Nachmittag|Mittag|Nacht|VERB)"]
 opens = "morgen"
 pos = "ADV"
-next = "verb"
-nextWords = ["früh", "Abend", "Nachmittag", "Mittag", "Nacht"]
-stands = { opensSentence = true }
 
 # `Ja.` is "yes"; inside a clause, `ist ja klar`, "as you know".
-[[context.nextWord]]
-words = ["ja"]
+[[context.wordRule]]
+when = [
+  ". ja",
+  "ja ,",
+]
 pos = "INTJ"
-stands = { alone = true, opensSentence = true, endsClause = true }
 
-[[context.nextWord]]
-words = ["halt"]
+[[context.wordRule]]
+when = [", halt ,"]
 pos = "INTJ"
-stands = { alone = true }
 
-[[context.nextWord]]
-words = ["denn"]
+[[context.wordRule]]
+when = [", denn"]
 pos = "CCONJ"
-stands = { opensClause = true }
 
-[[context.nextWord]]
-words = ["doch"]
+[[context.wordRule]]
+when = [", doch ,"]
 pos = "PART"
-stands = { alone = true }
 
-[[context.nextWord]]
-words = ["doch"]
+[[context.wordRule]]
+when = [", doch"]
 pos = "CCONJ"
-stands = { opensClause = true }
 
 # `wie ein Kind` is like a child, `wie heißt du?` "how".
-[[context.nextWord]]
-words = ["wie"]
+[[context.wordRule]]
+when = ["wie (ein|eine|einen|einem|einer)"]
 pos = "CCONJ"
-nextWords = ["ein", "eine", "einen", "einem", "einer"]
 
 # `er sieht aus wie Tom` is "like", `ich weiß, wie Tom denkt` "how".
-[[context.nextWord]]
-words = ["wie"]
+[[context.wordRule]]
+when = ["(*) wie (NOUN)"]
 pos = "CCONJ"
-next = "noun"
-stands = { insideClause = true }
 
 # `je früher, desto besser` is "the", `hast du je` "ever".
-[[context.nextWord]]
-words = ["je"]
+[[context.wordRule]]
+when = [", je ($comparative)"]
 pos = "CCONJ"
-nextWords = ["mehr", "weniger", "besser", "länger", "früher", "später", "älter", "größer", "eher", "öfter", "schneller"]
-stands = { opensClause = true }
 
 # `Als ich klein war` is "when", `größer als ich` "than".
-[[context.nextWord]]
-words = ["als"]
+[[context.wordRule]]
+when = [", als ($function)"]
 pos = "SCONJ"
-next = "function"
-stands = { opensClause = true }
 
 # `während des Krieges` is "during", `während ich schlief` "while".
-[[context.nextWord]]
-words = ["während"]
+[[context.wordRule]]
+when = ["während ($genitive)"]
 pos = "ADP"
-nextWords = [
-  "der", "des", "dieser", "dieses", "einer", "eines", "meiner", "meines",
-  "deiner", "seiner", "seines", "ihrer", "ihres", "unserer", "unseres",
-]
 
 # `Er kam, um mir zu helfen` is "in order to", `um acht` "at".
-[[context.nextWord]]
-words = ["um"]
+[[context.wordRule]]
+when = [", um ($function)"]
 pos = "CCONJ"
-next = "function"
-stands = { opensClause = true }
 
-[[context.nextWord]]
-words = ["um"]
+[[context.wordRule]]
+when = ["um (zu)"]
 pos = "CCONJ"
-nextWords = ["zu"]
 
 [headword]
 # Learners learn a noun with its article: der Hund, die See, das Band. Plural-

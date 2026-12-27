@@ -325,18 +325,31 @@ export const Context = doc(
         "In a language that capitalises nouns, what tells a noun from a verb spelled alike (`nounOrVerb.ts`): a word with a capital inside a sentence that opens on its noun shows no verb, but for one whose infinitive it is (`Ich habe Hunger`, not `hungern`; `beim Essen` keeps `essen`).",
       ),
     ),
-    nextWord: orDefault(
+    sets: orDefault(
+      doc(
+        Schema.Record(Schema.String, strings),
+        "Lists of words, or of tags, that the patterns of `wordRule` name with a `$`: `$modal`.",
+      ),
+      {},
+    ),
+    wordRule: orDefault(
       doc(
         Schema.Array(
           Schema.Struct({
-            words: doc(
-              strings,
-              "The clicked words the rule is for, as the text spells them.",
+            when: doc(
+              strings.check(Schema.isMinLength(1)),
+              "Where the word stands for the rule to hold, any one of these patterns: the word itself is bare, the words around it are in parentheses (German `zu (VERB:Inf)`, `(wie|als) ihr`, `, denn`). The notation is in `packages/core/src/wordRules.ts`.",
             ),
             opens: Schema.optionalKey(
               doc(
                 Schema.String,
                 "The entry (its headword) that comes first when the rule holds. Without it, the one whose headword is the clicked word (with `pos`: German `das` is a pronoun in `das ist gut`).",
+              ),
+            ),
+            pos: Schema.optionalKey(
+              doc(
+                Schema.String,
+                'The part of speech of that entry, as a UD tag, where several share the headword (Arabic `حَتَّى`: "until" and "even").',
               ),
             ),
             sense: Schema.optionalKey(
@@ -353,7 +366,7 @@ export const Context = doc(
                   notVerbs: orDefault(strings, []),
                   objects: orDefault(strings, []),
                 }),
-                "The clicked word is a pronoun, and the verb whose subject it is, by where it stands, ends in one of `endings` or is one of `verbs`, and none of `notVerbs`: all the rule asks. `objects` may stand before the verb with the subject still to come (`was machen sie?`) (German `sie kommen`, `kommen sie?`, `dass sie morgen kommen`, not `sie kommt`). A subject keeps no case label.",
+                "The clicked word is a pronoun, and the verb whose subject it is, by where it stands, ends in one of `endings` or is one of `verbs`, and none of `notVerbs`. `objects` may stand before the verb with the subject still to come (`was machen sie?`) (German `sie kommen`, `kommen sie?`, `dass sie morgen kommen`, not `sie kommt`). A subject keeps no case label.",
               ),
             ),
             clauseVerb: Schema.optionalKey(
@@ -386,7 +399,7 @@ export const Context = doc(
                     [],
                   ),
                 }),
-                "With `stands`: a verb of the clause has the form the clicked pronoun asks for (German `wenn ihr das macht`, `Nachrichten findet ihr dort`: `en` is `t`; not `sie half ihr`).",
+                "A verb of the clause has the form the clicked pronoun asks for (German `wenn ihr das macht`, `Nachrichten findet ihr dort`: `en` is `t`; not `sie half ihr`).",
               ),
             ),
             noCase: orDefault(
@@ -396,139 +409,9 @@ export const Context = doc(
               ),
               false,
             ),
-            next: Schema.optionalKey(
-              doc(
-                Schema.Literals([
-                  "verb",
-                  "onlyVerb",
-                  "notVerb",
-                  "nominal",
-                  "noun",
-                  "function",
-                  "adjective",
-                  "infinitive",
-                  "noInfinitive",
-                  "noVerb",
-                ]),
-                'What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), anything else (`notVerb`), or a noun, name, adjective, determiner or number (`nominal`). `noun`: a word with a capital, where nouns have one (`capitalNouns`; German `wie Tom`, "like"). `function`: a pronoun, determiner, preposition or conjunction (German `der Mann, der mich kennt`). `adjective`: an adjective or adverb in its dictionary form (`zu spät`, "too"). `infinitive`: a verb\'s dictionary form (`zu gehen`, "to"). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, "maybe", beside `Tom może przyjść`, "can"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, "eats", beside `kupiłem je`, "them").',
-              ),
-            ),
-            begins: orDefault(
-              doc(
-                strings,
-                "With `next`: the next word starts with one of these.",
-              ),
-              [],
-            ),
-            nextWords: orDefault(
-              doc(strings, "Next words that make the rule hold by themselves."),
-              [],
-            ),
-            skipping: orDefault(
-              doc(
-                strings,
-                "Words between that are passed over: the next word is the one after them (`who doesn't work`).",
-              ),
-              [],
-            ),
-            opensQuestion: orDefault(
-              doc(
-                Schema.Boolean,
-                "The rule also holds when the word opens a sentence that ends in a question mark.",
-              ),
-              false,
-            ),
-            notBefore: orDefault(
-              doc(strings, "Next words the rule never holds before."),
-              [],
-            ),
-            notAfter: orDefault(
-              doc(
-                strings,
-                "Words right before the clicked one that the rule never holds after.",
-              ),
-              [],
-            ),
-            pos: Schema.optionalKey(
-              doc(
-                Schema.String,
-                'The part of speech of the entry `opens` names, as a UD tag, where several share the headword (Arabic `حَتَّى`: "until" and "even").',
-              ),
-            ),
-            stands: Schema.optionalKey(
-              doc(
-                Schema.Struct({
-                  opensStatement: orDefault(
-                    doc(
-                      Schema.Boolean,
-                      "It opens a sentence that doesn't end in a question mark.",
-                    ),
-                    false,
-                  ),
-                  opensSentence: orDefault(
-                    doc(Schema.Boolean, "It opens a sentence."),
-                    false,
-                  ),
-                  opensClause: orDefault(
-                    doc(
-                      Schema.Boolean,
-                      "It opens a sentence, or follows punctuation (Polish `nie wiem, czy`).",
-                    ),
-                    false,
-                  ),
-                  endsClause: orDefault(
-                    doc(Schema.Boolean, "No word of its clause follows it."),
-                    false,
-                  ),
-                  insideClause: orDefault(
-                    doc(
-                      Schema.Boolean,
-                      "Another word of its clause stands before it (German `er sieht aus wie Tom`, not `ich weiß, wie Tom denkt`).",
-                    ),
-                    false,
-                  ),
-                  alone: orDefault(
-                    doc(
-                      Schema.Boolean,
-                      "It is a clause of its own (Polish `Tak, wiem`).",
-                    ),
-                    false,
-                  ),
-                  after: orDefault(
-                    doc(
-                      strings,
-                      "It comes right after one of these; a longer one is several words, and a comma before it says that it opens the clause (German `, und`: `Und ihr?`).",
-                    ),
-                    [],
-                  ),
-                  afterComma: orDefault(
-                    doc(
-                      strings,
-                      "One of these ends right before it, with punctuation between; a longer one is several words (Ukrainian `про те, що`).",
-                    ),
-                    [],
-                  ),
-                  earlierInClause: orDefault(
-                    doc(
-                      strings,
-                      "One of these is earlier in its clause (German `ich gebe ihr`).",
-                    ),
-                    [],
-                  ),
-                  earlier: orDefault(
-                    doc(
-                      strings,
-                      "One of these is earlier in its sentence, a comma or not between.",
-                    ),
-                    [],
-                  ),
-                }),
-                'Where the word has to stand for the rule to hold, any one of these; without `next` and `nextWords`, that is all it asks (Arabic `بعد` ending a clause is "yet", elsewhere "after").',
-              ),
-            ),
           }),
         ),
-        'Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is "who" before a verb and "from" before a noun. The first rule that holds moves its entry first (`nextWord.ts`).',
+        'Words spelled alike that the words around them tell apart: Arabic `من` is "who" before a verb and "from" before a noun. The first rule that holds moves its entry first (`wordRules.ts`).',
       ),
       [],
     ),

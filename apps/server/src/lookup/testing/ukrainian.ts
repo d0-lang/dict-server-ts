@@ -94,7 +94,7 @@ const says = (lemma: string, pos: UdPos, gloss: string): Word => [
 
 /**
  * Words spelled alike, with the stress marks headwords have, for the rules of
- * `context.nextWord` and for `usualWords`.
+ * `context.wordRule` and for `usualWords`.
  */
 export const ukrainianReadings = dictionary([
   says("що", "SCONJ", "that"),

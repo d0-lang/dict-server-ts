@@ -7,7 +7,7 @@ import { orderAttachedReflexive } from "./attachedReflexives.ts";
 import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
 import { withoutEndEntries } from "./onlyAtEnd.ts";
-import { orderByNextWord } from "./nextWord.ts";
+import { orderByWordRules } from "./wordRules.ts";
 import { explained, named, type Step } from "./explain.ts";
 import { nounNext } from "./nounNext.ts";
 import { nounBeforeShortForm, nounOrVerb } from "./nounOrVerb.ts";
@@ -51,9 +51,9 @@ const OWN_STEPS: ReadonlyArray<Step> = Object.entries({
   participle: orderParticiple,
   // Its capital says it is a noun, `ich` before it that it is a verb.
   nounOrVerb,
-  // The word after it, or where it stands, tells it from another spelled
+  // The words around it, or where it stands, tell it from another spelled
   // alike (`من يعمل`: "who", not "from").
-  nextWord: orderByNextWord,
+  wordRules: orderByWordRules,
   // Its article says which of the nouns spelled alike it is (`ans Steuer`).
   determiner: orderByDeterminer,
   // The verb before it says whose the pronoun written onto it is (`voy a
