@@ -171,6 +171,3 @@ export const contextRules = (language: Language): ContextRules => {
   rulesByLanguage.set(language, rules);
   return rules;
 };
-
-/** No conjunction ends a clause. */
-export const NO_CONJUNCTIONS: ReadonlySet<string> = new Set();

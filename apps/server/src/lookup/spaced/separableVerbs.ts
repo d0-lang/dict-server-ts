@@ -1,40 +1,17 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
-import { CaseClass, type UdPos } from "@dict/core/schema";
-import { contextRules } from "./contextRules.ts";
-import { formRows, tokenInfos } from "../common/forms.ts";
+import { type FormRow, formRows, tokenInfos } from "../common/forms.ts";
+import { type ContextHit, uniqueHits } from "../common/tokenize.ts";
+import { type ContextRules, contextRules } from "./contextRules.ts";
 import { reflexiveAgrees } from "./reflexives.ts";
-import {
-  capitalisedInside,
-  endsClause,
-  positionsOf,
-  tokenize,
-  type ContextHit,
-  type Token,
-  uniqueHits,
-} from "../common/tokenize.ts";
-
-/** The parts of speech `key` may be, from its forms. */
-const readings = (db: DictionaryDb, key: string): ReadonlySet<UdPos> =>
-  new Set(formRows(db, key).map((row) => row.pos));
-
-/** `key` may be a verb form. */
-const mayBeVerbForm = (db: DictionaryDb, key: string): boolean => {
-  const pos = readings(db, key);
-  return pos.has("VERB") || pos.has("AUX");
-};
+import type { Sentence, Word } from "./sentence.ts";
 
 /**
- * `key` is an infinitive with `marker` inside it, after its particle
+ * A word is an infinitive with `marker` inside it, after its particle
  * (`aufzuräumen`, of `aufräumen`).
  */
-const markedInfinitive = (
-  db: DictionaryDb,
-  key: string,
-  marker: string,
-): boolean => {
-  const lemmas = formRows(db, key)
+const markedInfinitive = ({ key, rows }: Word, marker: string): boolean => {
+  const lemmas = rows
     .filter((row) => row.pos === "VERB" || row.pos === "AUX")
     .map((row) => lookupKey(row.lemma));
   for (
@@ -74,7 +51,9 @@ const separableIds = (
   reflexive: string | undefined,
   opensClause: boolean,
 ): ReadonlyArray<Separable> => {
-  const verbForm = mayBeVerbForm(db, verb);
+  const verbForm = formRows(db, verb).some(
+    ({ pos }) => pos === "VERB" || pos === "AUX",
+  );
   const infinitives =
     opensClause && verbForm
       ? [
@@ -123,21 +102,19 @@ const separableIds = (
 };
 
 /**
- * The ending of `key` if it may be a declined adjective
+ * The ending of a word if it may be a declined adjective
  * (`import.participleDeclension.endings`): a form of an adjective, or of a
  * verb's participle (`befestigten`, from `befestigt`;
  * `context.participleStemEndings`), not of its past (`standen`, from `stand`).
  */
 const adjectiveEnding = (
-  db: DictionaryDb,
-  language: Language,
-  key: string,
+  { db, language }: Sentence,
+  { key, rows }: Word,
 ): string | undefined => {
   const ending = [...(language.import.participleDeclension?.endings ?? [])]
     .sort((a, b) => b.length - a.length)
     .find((e) => key.endsWith(e) && key.length > e.length + 1);
   if (ending === undefined) return undefined;
-  const rows = formRows(db, key);
   if (rows.some((row) => row.pos === "ADJ")) return ending;
   const participle = key.slice(0, -ending.length);
   if (
@@ -158,42 +135,30 @@ const adjectiveEnding = (
 /** Most adjectives between a list's article and its noun (`die neue, rote Jacke`). */
 const MAX_LIST_ADJECTIVES = 2;
 
-type ListWords = {
-  readonly db: DictionaryDb;
-  readonly language: Language;
-  readonly context: string;
-  readonly tokens: ReadonlyArray<Token>;
-};
-
 /**
- * The word at `i` is a noun: capitalised inside the sentence where nouns are
+ * A word is a noun: capitalised inside the sentence where nouns are
  * (`Musiala, Coman`), or a noun's form. Where nouns are capitalised, a
  * lowercase word must be nothing else (`freunde`, not `spielen`).
  */
-const isNoun = ({ db, language, context, tokens }: ListWords, i: number) => {
+const isNoun = ({ language }: Sentence, word: Word): boolean => {
   const { capitalNouns } = language.context;
-  if (capitalNouns && capitalisedInside(context, tokens, [i])) return true;
-  const pos = [...readings(db, tokens[i]!.key)];
-  const noun = (p: UdPos) => p === "NOUN" || p === "PROPN";
+  if (capitalNouns && word.capitalInside) return true;
+  const isNominal = ({ pos }: FormRow) => pos === "NOUN" || pos === "PROPN";
   return (
-    pos.some(noun) &&
-    (!capitalNouns ||
-      tokens[i]!.caseClass !== CaseClass.Lower ||
-      pos.every(noun))
+    word.rows.some(isNominal) &&
+    (!capitalNouns || !word.lowercase || word.rows.every(isNominal))
   );
 };
 
-/** A noun, or one after an article and adjectives (`die neue Jacke`), starts at `i`. */
-const nounPhraseAt = (words: ListWords, i: number): boolean => {
-  if (isNoun(words, i)) return true;
-  const { db, language, tokens } = words;
-  if (!readings(db, tokens[i]!.key).has("DET")) return false;
-  for (let j = i + 1; j <= i + 1 + MAX_LIST_ADJECTIVES; j++) {
-    if (tokens[j] === undefined || tokens[j]!.breakBefore) return false;
-    if (isNoun(words, j)) return true;
-    if (adjectiveEnding(db, language, tokens[j]!.key) === undefined) {
-      return false;
-    }
+/** A noun, or one after an article and adjectives (`die neue Jacke`), starts at `first`. */
+const opensNounPhrase = (s: Sentence, first: Word): boolean => {
+  if (isNoun(s, first)) return true;
+  if (!first.canBe("DET")) return false;
+  let word = first.after;
+  for (let n = 0; word !== undefined && n <= MAX_LIST_ADJECTIVES; n++) {
+    if (isNoun(s, word)) return true;
+    if (adjectiveEnding(s, word) === undefined) return false;
+    word = word.after;
   }
   return false;
 };
@@ -201,7 +166,7 @@ const nounPhraseAt = (words: ListWords, i: number): boolean => {
 const DIGITS = /^\p{Nd}+$/u;
 
 /**
- * Only a comma between two words of a list stands before `tokens[i]`, and the
+ * Only a comma between two words of a list stands before `word`, and the
  * list goes on in the clause: nouns (`lud Freunde, Nachbarn und Kollegen
  * ein`; `nahm den Hut, die Jacke ab`), pronouns (`mich, dich und ihn`),
  * adjectives with one ending (`in isolierten, befestigten Außenposten`) or
@@ -210,54 +175,48 @@ const DIGITS = /^\p{Nd}+$/u;
  * conjunction nor another comma starts a clause of its own (`rief sie, sie
  * kommt an`).
  */
-const listComma = (words: ListWords, i: number): boolean => {
-  const { db, language, tokens } = words;
-  const [before, after, next] = [tokens[i - 1], tokens[i], tokens[i + 1]];
+const goesOnAfterComma = (s: Sentence, word: Word): boolean => {
+  const before = s.words[word.index - 1];
+  const { next } = word;
   if (
     before === undefined ||
-    after === undefined ||
     next === undefined ||
-    !after.commaBefore ||
+    !word.afterComma ||
     // The list goes on in the clause, or past another of its commas.
-    (next.breakBefore && !next.commaBefore)
+    (next.opensClause && !next.afterComma)
   ) {
     return false;
   }
-  if (DIGITS.test(before.key) && DIGITS.test(after.key)) return true;
-  if (isNoun(words, i - 1) && nounPhraseAt(words, i)) return true;
-  const pos = readings(db, after.key);
+  if (DIGITS.test(before.key) && DIGITS.test(word.key)) return true;
+  if (isNoun(s, before) && opensNounPhrase(s, word)) return true;
   if (
-    pos.has("PRON") &&
-    !pos.has("DET") &&
-    (next.commaBefore || contextRules(language).conjunctions.has(next.key)) &&
-    readings(db, before.key).has("PRON")
+    word.canBe("PRON") &&
+    !word.canBe("DET") &&
+    (next.afterComma || contextRules(s.language).conjunctions.has(next.key)) &&
+    before.canBe("PRON")
   ) {
     return true;
   }
-  const ending = adjectiveEnding(db, language, before.key);
-  return (
-    ending !== undefined && adjectiveEnding(db, language, after.key) === ending
-  );
+  const ending = adjectiveEnding(s, before);
+  return ending !== undefined && adjectiveEnding(s, word) === ending;
 };
 
 /** Where clauses break for a separable verb. */
 type Breaks = {
-  /** A clause break stands before word `i`. */
-  readonly at: (i: number) => boolean;
-  /** Only a comma inside a list stands before word `i`. */
-  readonly list: (i: number) => boolean;
+  /** A clause break stands before the word. */
+  readonly at: (word: Word) => boolean;
+  /** Only a comma inside a list stands before the word. */
+  readonly list: (word: Word) => boolean;
 };
 
 /** Every punctuation mark breaks the clause. */
-const plainBreaks = (
-  tokens: ReadonlyArray<Token>,
-): Breaks & { readonly stoppedAtComma: () => boolean } => {
+const plainBreaks = (): Breaks & { readonly stoppedAtComma: () => boolean } => {
   // A search asks `at` only where it stops.
   let comma = false;
   return {
-    at: (i) => {
-      if (tokens[i]?.breakBefore !== true) return false;
-      comma ||= tokens[i]!.commaBefore;
+    at: (word) => {
+      if (!word.opensClause) return false;
+      comma ||= word.afterComma;
       return true;
     },
     list: () => false,
@@ -265,55 +224,23 @@ const plainBreaks = (
   };
 };
 
-/** A list's comma (`listComma`) doesn't break the clause; each comma is judged when reached. */
-const listBreaks = (words: ListWords): Breaks => {
-  const judged = new Map<number, boolean>();
-  const list = (i: number) => {
-    if (words.tokens[i]?.breakBefore !== true) return false;
-    let isList = judged.get(i);
+/** A list's comma (`goesOnAfterComma`) doesn't break the clause; each comma is judged when reached. */
+const listBreaks = (s: Sentence): Breaks => {
+  const judged = new Map<Word, boolean>();
+  const list = (word: Word) => {
+    if (!word.opensClause || word.index === 0) return false;
+    let isList = judged.get(word);
     if (isList === undefined) {
-      isList = listComma(words, i);
-      judged.set(i, isList);
+      isList = goesOnAfterComma(s, word);
+      judged.set(word, isList);
     }
     return isList;
   };
-  return {
-    at: (i) => words.tokens[i]?.breakBefore === true && !list(i),
-    list,
-  };
-};
-
-/** The nearest word before `particle`, from `from` on, that may be a verb and forms a separable verb with it. */
-const nearestVerb = (
-  db: DictionaryDb,
-  tokens: ReadonlyArray<Token>,
-  breaks: Breaks,
-  particle: number,
-  from: number,
-  mayBeVerb: (i: number) => boolean,
-  reflexive: string | undefined,
-  opensClause: (i: number) => boolean,
-): number | undefined => {
-  for (let j = particle - 1; j >= from; j--) {
-    if (breaks.at(j + 1)) return undefined;
-    if (
-      mayBeVerb(j) &&
-      separableIds(
-        db,
-        tokens[j]!.key,
-        tokens[particle]!.key,
-        reflexive,
-        opensClause(j),
-      ).length > 0
-    ) {
-      return j;
-    }
-  }
-  return undefined;
+  return { at: (word) => word.opensClause && !list(word), list };
 };
 
 /**
- * Entry ids of the separable verb `word` belongs to in `context`, for German:
+ * Entry ids of the separable verb the clicked word belongs to, for German:
  * the finite verb with its particle at the end of the clause (`Er fand gestern
  * statt`), whichever of the two was clicked. Only a particle-verb pair that is
  * a form in the dictionary counts, so `mit` in `geht mit ihr` is no particle.
@@ -344,196 +271,186 @@ const nearestVerb = (
  *
  * Nothing in a language without separable verbs (`context.separableVerbs`).
  */
-export const separableEntryIds = (
-  db: DictionaryDb,
-  word: string,
-  context: string,
-  language: Language,
-  at?: number,
-): ReadonlyArray<ContextHit> => {
-  if (!language.context.separableVerbs) return [];
-  const locale = language.code;
-  const rules = contextRules(language);
-  const { conjunctions, reflexive } = rules;
-  const tokens = tokenize(context, locale);
-  const info = tokenInfos(db);
-  const isOwnPronoun = (i: number): boolean =>
-    rules.reflexives?.has(tokens[i]!.key) === true &&
-    reflexiveAgrees(tokens, info, rules, i);
-  /** The reflexive pronoun between the verb and its particle that agrees with its subject. */
-  const pronounBetween = (
-    verb: number,
-    particle: number,
-  ): number | undefined => {
-    for (let i = verb + 1; i < particle; i++) if (isOwnPronoun(i)) return i;
-    return undefined;
-  };
-  const clicks = positionsOf(tokens, word, locale, { context, at });
-  /**
-   * Where nouns are capitalised, word `i` may be an adjective between an
-   * article and its noun (`die deutsche Regierung`), so no verb (`deutsche
-   * ein`, of `eindeutschen`).
-   */
-  const attributive = (i: number): boolean => {
-    const [before, word, after] = [tokens[i - 1], tokens[i]!, tokens[i + 1]];
-    return (
-      before !== undefined &&
-      after !== undefined &&
-      !word.breakBefore &&
-      !after.breakBefore &&
-      capitalisedInside(context, tokens, [i + 1]) &&
-      readings(db, word.key).has("ADJ") &&
-      readings(db, before.key).has("DET")
+export const separableEntryIds = (s: Sentence): ReadonlyArray<ContextHit> =>
+  s.language.context.separableVerbs ? new Search(s).hits() : [];
+
+/** The search for the separable verbs of a sentence's clicked word. */
+class Search {
+  readonly #s: Sentence;
+  readonly #rules: ContextRules;
+  readonly #info: ReturnType<typeof tokenInfos>;
+  #lists: Breaks | undefined;
+
+  constructor(s: Sentence) {
+    this.#s = s;
+    this.#rules = contextRules(s.language);
+    this.#info = tokenInfos(s.db);
+  }
+
+  hits(): ReadonlyArray<ContextHit> {
+    return uniqueHits(
+      this.#s.clicked.flatMap((i) => {
+        const word = this.#s.words[i]!;
+        return this.#isOwnPronoun(word)
+          ? this.#aroundPronoun(word)
+          : this.#around(word);
+      }),
     );
-  };
-  /** Word `i` opens its sentence or clause, where an imperative stands. */
-  const opensClause = (i: number): boolean =>
-    i === 0 || tokens[i]!.breakBefore || conjunctions.has(tokens[i - 1]!.key);
-  const markers = language.context.infinitiveMarkers;
+  }
+
+  /** The clicked word is the pronoun: of a verb before it in its clause, which it stands near, and the particle after it. */
+  #aroundPronoun(pronoun: Word): ReadonlyArray<ContextHit> {
+    for (const verb of pronoun.wordsBefore) {
+      const hits = this.#around(verb).filter((hit) =>
+        hit.tokens.includes(pronoun.index),
+      );
+      if (hits.length > 0) return hits;
+    }
+    return [];
+  }
+
+  /** Past the commas of a list where the clause alone has none (`listBreaks`). */
+  #around(word: Word): ReadonlyArray<ContextHit> {
+    const breaks = plainBreaks();
+    const plain = [
+      ...this.#asVerb(word, breaks),
+      ...this.#asParticle(word, breaks),
+    ];
+    if (plain.length > 0 || !breaks.stoppedAtComma()) return plain;
+    this.#lists ??= listBreaks(this.#s);
+    return [
+      // Only a word that may be a verb's form, to judge fewer commas.
+      ...(word.canBe("VERB", "AUX") ? this.#asVerb(word, this.#lists) : []),
+      ...this.#asParticle(word, this.#lists),
+    ];
+  }
+
+  /** `word` is the verb: its particle ends the clause. */
+  #asVerb(word: Word, breaks: Breaks): ReadonlyArray<ContextHit> {
+    if (!this.#mayBeVerb(word, breaks)) return [];
+    let pastConjunction: Word | undefined;
+    for (let one = word.next; one !== undefined; one = one.next) {
+      if (breaks.at(one)) return [];
+      // A particle past the first conjunction or list comma may be a later verb's.
+      if (breaks.list(one)) pastConjunction ??= one;
+      const ends = one.endsPart(this.#rules.conjunctions);
+      if (!ends && !this.#opensInfinitive(one)) continue;
+      const found = this.#mayBeVerb(one, breaks)
+        ? this.#separable(word, one)
+        : [];
+      if (found.length > 0) {
+        return pastConjunction === undefined ||
+          this.#nearestVerb(one, pastConjunction, breaks) === undefined
+          ? this.#hitsOf(found, word, one)
+          : [];
+      }
+      if (!ends) continue;
+      // The end of the clause, or a conjunction or list comma inside it: look past it.
+      if (one.next === undefined || breaks.at(one.next)) return [];
+      if (!breaks.list(one.next)) pastConjunction ??= one.next.next ?? one.next;
+    }
+    return [];
+  }
+
+  /** `word` is the particle: the nearest verb before it that forms one with it. */
+  #asParticle(word: Word, breaks: Breaks): ReadonlyArray<ContextHit> {
+    if (
+      !this.#mayBeVerb(word, breaks) ||
+      !(word.endsPart(this.#rules.conjunctions) || this.#opensInfinitive(word))
+    ) {
+      return [];
+    }
+    const verb = this.#nearestVerb(word, this.#s.words[0]!, breaks);
+    return verb === undefined
+      ? []
+      : this.#hitsOf(this.#separable(verb, word), verb, word);
+  }
+
+  /** The nearest word before `particle`, from `from` on, that may be a verb and forms a separable verb with it. */
+  #nearestVerb(particle: Word, from: Word, breaks: Breaks): Word | undefined {
+    for (let i = particle.index - 1; i >= from.index; i--) {
+      const word = this.#s.words[i]!;
+      if (breaks.at(word.next!)) return undefined;
+      if (
+        this.#mayBeVerb(word, breaks) &&
+        this.#separable(word, particle).length > 0
+      ) {
+        return word;
+      }
+    }
+    return undefined;
+  }
+
+  #separable(verb: Word, particle: Word): ReadonlyArray<Separable> {
+    const { conjunctions, reflexive } = this.#rules;
+    // Where an imperative stands.
+    const opens =
+      verb.before === undefined || conjunctions.has(verb.before.key);
+    return separableIds(this.#s.db, verb.key, particle.key, reflexive, opens);
+  }
+
+  #hitsOf(
+    found: ReadonlyArray<Separable>,
+    verb: Word,
+    particle: Word,
+  ): ReadonlyArray<ContextHit> {
+    // The reflexive pronoun between the two that agrees with its subject.
+    const pronoun = this.#s.words
+      .slice(verb.index + 1, particle.index)
+      .find((word) => this.#isOwnPronoun(word));
+    const hitOf = ({ id, reflexive, grammar }: Separable) => ({
+      id,
+      ...(grammar === undefined ? {} : { grammar }),
+      tokens:
+        reflexive && pronoun !== undefined
+          ? [verb.index, pronoun.index, particle.index]
+          : [verb.index, particle.index],
+      ...(reflexive && pronoun === undefined ? { after: true } : {}),
+    });
+    // With its pronoun it is the reflexive (`stelle mich vor`: `sich
+    // vorstellen`), and the plain verb says less.
+    const isOwn = (one: Separable) => one.reflexive === (pronoun !== undefined);
+    return [
+      ...found.filter(isOwn).map(hitOf),
+      ...found.filter((one) => !isOwn(one)).map(hitOf),
+    ];
+  }
+
+  #isOwnPronoun(word: Word): boolean {
+    return (
+      this.#rules.reflexives?.has(word.key) === true &&
+      reflexiveAgrees(this.#info, this.#rules, word)
+    );
+  }
+
+  #mayBeVerb(word: Word, breaks: Breaks): boolean {
+    return (
+      (word.next === undefined || !breaks.list(word.next)) &&
+      !(this.#rules.capitalNouns && (word.capitalInside || isAttributive(word)))
+    );
+  }
+
   /**
-   * An infinitive with its marker follows word `i` in the clause, so the
+   * An infinitive with its marker follows `word` in the clause, so the
    * clause may end there (`fing an zu schreien`, `fing an aufzuräumen`).
    */
-  const opensInfinitive = (i: number): boolean => {
-    const next = tokens[i + 1];
-    if (next === undefined || next.breakBefore) return false;
-    if (markers.includes(next.key)) {
-      const verb = tokens[i + 2];
-      return (
-        verb !== undefined && !verb.breakBefore && info(verb.key).infinitive
-      );
+  #opensInfinitive({ after }: Word): boolean {
+    const { infinitiveMarkers } = this.#s.language.context;
+    if (after === undefined) return false;
+    if (infinitiveMarkers.includes(after.key)) {
+      const verb = after.after;
+      return verb !== undefined && this.#info(verb.key).infinitive;
     }
-    return markers.some((marker) => markedInfinitive(db, next.key, marker));
-  };
-  /** The hits of the word at `clicked`; with `lists`, only a word that may be a verb form starts from the verb, to judge fewer commas. */
-  const search = (
-    clicked: number,
-    breaks: Breaks,
-    lists: boolean,
-  ): ReadonlyArray<ContextHit> => {
-    const hits: Array<ContextHit> = [];
-    const add = (
-      found: ReadonlyArray<Separable>,
-      verb: number,
-      particle: number,
-    ) => {
-      const pronoun = pronounBetween(verb, particle);
-      const hitOf = ({ id, reflexive, grammar }: Separable) => ({
-        id,
-        ...(grammar === undefined ? {} : { grammar }),
-        tokens:
-          reflexive && pronoun !== undefined
-            ? [verb, pronoun, particle]
-            : [verb, particle],
-        ...(reflexive && pronoun === undefined ? { after: true } : {}),
-      });
-      // With its pronoun it is the reflexive (`stelle mich vor`: `sich
-      // vorstellen`), and the plain verb says less.
-      const isOwn = (one: Separable) =>
-        one.reflexive === (pronoun !== undefined);
-      hits.push(
-        ...found.filter(isOwn).map(hitOf),
-        ...found.filter((one) => !isOwn(one)).map(hitOf),
-      );
-    };
-    const mayBeVerb = (i: number) =>
-      !breaks.list(i + 1) &&
-      !(
-        language.context.capitalNouns &&
-        (capitalisedInside(context, tokens, [i]) || attributive(i))
-      );
-    const { key } = tokens[clicked]!;
-    // The clicked word is the verb: its particle ends the clause.
-    const verb = mayBeVerb(clicked) && (!lists || mayBeVerbForm(db, key));
-    let pastConjunction: number | undefined;
-    for (let j = clicked + 1; verb && j < tokens.length; j++) {
-      if (breaks.at(j)) break;
-      // A particle past the first conjunction or list comma may be a later verb's.
-      if (breaks.list(j)) pastConjunction ??= j;
-      const ends = endsClause(tokens, j, conjunctions);
-      if (!ends && !opensInfinitive(j)) continue;
-      const found = mayBeVerb(j)
-        ? separableIds(db, key, tokens[j]!.key, reflexive, opensClause(clicked))
-        : [];
-      if (found.length === 0) {
-        if (!ends) continue;
-        // The end of the clause, or a conjunction or list comma inside it: look past it.
-        if (j + 1 >= tokens.length || breaks.at(j + 1)) break;
-        if (!breaks.list(j + 1)) pastConjunction ??= j + 2;
-        continue;
-      }
-      if (
-        pastConjunction === undefined ||
-        nearestVerb(
-          db,
-          tokens,
-          breaks,
-          j,
-          pastConjunction,
-          mayBeVerb,
-          reflexive,
-          opensClause,
-        ) === undefined
-      ) {
-        add(found, clicked, j);
-      }
-      break;
-    }
-    // The clicked word is the particle: the nearest verb before it that forms one.
-    if (
-      mayBeVerb(clicked) &&
-      (endsClause(tokens, clicked, conjunctions) || opensInfinitive(clicked))
-    ) {
-      const found = nearestVerb(
-        db,
-        tokens,
-        breaks,
-        clicked,
-        0,
-        mayBeVerb,
-        reflexive,
-        opensClause,
-      );
-      if (found !== undefined) {
-        add(
-          separableIds(
-            db,
-            tokens[found]!.key,
-            key,
-            reflexive,
-            opensClause(found),
-          ),
-          found,
-          clicked,
-        );
-      }
-    }
-    return hits;
-  };
-  let lists: Breaks | undefined;
-  /** Past the commas of a list where the clause alone has none (`listBreaks`). */
-  const searchAround = (i: number): ReturnType<typeof search> => {
-    const breaks = plainBreaks(tokens);
-    const plain = search(i, breaks, false);
-    if (plain.length > 0 || !breaks.stoppedAtComma()) return plain;
-    lists ??= listBreaks({ db, language, context, tokens });
-    return search(i, lists, true);
-  };
-  return uniqueHits(
-    clicks.flatMap((clicked) => {
-      // The clicked word is the pronoun: of a verb before it in its clause,
-      // which it stands near, and the particle after it.
-      if (isOwnPronoun(clicked)) {
-        for (let verb = clicked - 1; verb >= 0; verb--) {
-          if (tokens[verb + 1]!.breakBefore) break;
-          const hits = searchAround(verb).filter((hit) =>
-            hit.tokens.includes(clicked),
-          );
-          if (hits.length > 0) return hits;
-        }
-        return [];
-      }
-      return searchAround(clicked);
-    }),
-  );
-};
+    return infinitiveMarkers.some((marker) => markedInfinitive(after, marker));
+  }
+}
+
+/**
+ * Where nouns are capitalised, `word` may be an adjective between an article
+ * and its noun (`die deutsche Regierung`), so no verb (`deutsche ein`, of
+ * `eindeutschen`).
+ */
+const isAttributive = (word: Word): boolean =>
+  word.after?.capitalInside === true &&
+  word.canBe("ADJ") &&
+  word.before?.canBe("DET") === true;

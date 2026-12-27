@@ -1,4 +1,3 @@
-import { ownEntries } from "../word/ownEntries.ts";
 import type { Sentence } from "./sentence.ts";
 
 /** What a noun phrase opens with: `معلمي هذه المدرسة`, `ممثلي كل`, `لاعبي 5 فرق`. */
@@ -20,13 +19,9 @@ const NOMINAL: ReadonlySet<string> = new Set([
  */
 export const nounNext = (s: Sentence): boolean =>
   s.clicked.some((i) => {
-    const next = s.tokens[i + 1];
-    if (next === undefined || next.breakBefore) return false;
-    const { entries, segments } = ownEntries(
-      s.db,
-      s.language,
-      s.context.slice(next.start, next.end),
-    );
+    const next = s.words[i]!.after;
+    if (next === undefined) return false;
+    const { entries, segments } = next.alone;
     const [first] = entries;
     if (first === undefined) return true;
     const own = segments?.findIndex((part) => part.entries?.includes(0)) ?? 0;

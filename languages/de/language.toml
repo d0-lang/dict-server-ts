@@ -241,7 +241,7 @@ participle = { label = "past ptcp", after = ["haben"] }
 
 # A clause opens on its verb before a subject or object pronoun: `Hast du
 # Zeit?` is no `die Hast` "haste", nor `Versuch es!` `der Versuch`.
-verbOpensBefore = [
+afterOpeningVerb = [
   "ich", "du", "er", "es", "wir", "ihr", "sie", "man", "mich", "mir", "dich",
   "dir", "uns", "euch", "mal",
 ]

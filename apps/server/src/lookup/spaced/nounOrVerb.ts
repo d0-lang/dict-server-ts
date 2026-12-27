@@ -1,8 +1,7 @@
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
-import { capitalisedInside } from "../common/tokenize.ts";
-import type { Sentence } from "./sentence.ts";
+import { clickedIs, type Sentence } from "./sentence.ts";
 
 /**
  * A noun and a verb spelled alike, told apart by the noun's capital
@@ -65,7 +64,7 @@ export const nounOrVerb = (s: Sentence, own: LookupResult): LookupResult => {
     return entries.length === own.entries.length ? own : { ...own, entries };
   };
   const [first] = own.entries;
-  if (capitalisedInside(s.context, s.tokens, s.clicked)) {
+  if (clickedIs(s, (word) => word.capitalInside)) {
     return first!.pos !== "NOUN"
       ? own
       : only(
@@ -76,23 +75,20 @@ export const nounOrVerb = (s: Sentence, own: LookupResult): LookupResult => {
         );
   }
   if (s.word !== s.word.toLowerCase()) return own;
-  const includes = (words: ReadonlyArray<string>, i: number) =>
-    s.tokens[i] !== undefined &&
-    words.some((word) => lookupKey(word) === s.tokens[i]!.key);
   // `heute hab ich hunger`: only a pronoun that opens the clause.
-  const afterSubject = s.clicked.every(
-    (i) =>
-      !s.tokens[i]!.breakBefore &&
-      includes(rule.subjects, i - 1) &&
-      (i === 1 || s.tokens[i - 1]!.breakBefore),
+  const afterSubject = clickedIs(
+    s,
+    ({ before }) =>
+      before !== undefined &&
+      before.isOneOf(rule.subjects) &&
+      before.opensClause,
   );
   if (afterSubject && own.entries.some(isVerb)) {
     return only((entry) => !isNoun(entry));
   }
-  const beforeObject = s.clicked.every(
-    (i) =>
-      s.tokens[i + 1]?.breakBefore === false &&
-      includes(rule.shortBefore, i + 1),
+  const beforeObject = clickedIs(
+    s,
+    ({ after }) => after?.isOneOf(rule.shortBefore) === true,
   );
   return beforeObject ? own : nounBeforeShortForm(s.language, s.word, own);
 };

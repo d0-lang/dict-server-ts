@@ -7,10 +7,9 @@ import {
   sameEntry,
   takenBy,
 } from "../common/entries.ts";
-import { formRows } from "../common/forms.ts";
 import { constructionAround } from "./patterns.ts";
 import { nounAfter, takes } from "./prepositionCase.ts";
-import type { Sentence } from "./sentence.ts";
+import type { Sentence, Word } from "./sentence.ts";
 import { isSomeone } from "./someone.ts";
 
 /**
@@ -47,16 +46,14 @@ const ENDS = new Set(["VERB", "AUX", "CCONJ"]);
  * One after an adjective's noun is the noun's (`zły wpływ na dzieci`, "a bad
  * influence on").
  */
-const reach = (s: Sentence): ReadonlyArray<number> => {
-  const from = s.clicked[0]! + 1;
-  const posOf = (i: number) => formRows(s.db, s.tokens[i]!.key)[0]?.pos;
-  const isAdjective = posOf(from - 1) === "ADJ";
-  const words: Array<number> = [];
-  for (let i = from; i < from + MAX_WORDS && i < s.tokens.length; i++) {
-    const pos = posOf(i) ?? "X";
-    if (s.tokens[i]!.breakBefore || ENDS.has(pos)) break;
-    if (isAdjective && pos === "NOUN") break;
-    words.push(i);
+const reach = (word: Word): ReadonlyArray<Word> => {
+  const ends = ({ firstPos = "X" }: Word) =>
+    ENDS.has(firstPos) || (word.firstPos === "ADJ" && firstPos === "NOUN");
+  const words: Array<Word> = [];
+  let one = word.after;
+  while (one !== undefined && words.length < MAX_WORDS && !ends(one)) {
+    words.push(one);
+    one = one.after;
   }
   return words;
 };
@@ -69,35 +66,30 @@ const reach = (s: Sentence): ReadonlyArray<number> => {
  * infinitive, which has one (`Na kogo jesteś zły?`, `Do kogo chcesz
  * napisać?`).
  */
-const opening = (s: Sentence): number | undefined => {
-  const at = s.clicked[0]!;
-  const rowsOf = (i: number) => formRows(s.db, s.tokens[i]!.key);
-  const isA = (i: number, ...some: ReadonlyArray<string>) =>
-    some.includes(rowsOf(i)[0]?.pos ?? "X");
-  let start = at;
+const opening = (s: Sentence, word: Word): Word | undefined => {
+  let first = word;
   while (
-    start > 0 &&
-    !s.tokens[start]!.breakBefore &&
-    !isA(start - 1, "CCONJ", "SCONJ")
+    first.before !== undefined &&
+    !["CCONJ", "SCONJ"].includes(first.before.firstPos ?? "X")
   ) {
-    start--;
+    first = first.before;
   }
-  if (at - start < 2 || at - start > MAX_WORDS + 1) return undefined;
+  const before = s.words.slice(first.index, word.index);
+  if (before.length < 2 || before.length > MAX_WORDS + 1) return undefined;
   // An adjective only after "to be", not with its noun (`z tego wzgórza jest
   // dobry widok`).
   if (
-    isA(at, "ADJ") &&
-    ((s.tokens[at + 1] !== undefined && isA(at + 1, "NOUN")) ||
-      !s.tokens.slice(start, at).some((_, i) => isA(start + i, "AUX")))
+    word.firstPos === "ADJ" &&
+    (word.next?.firstPos === "NOUN" ||
+      !before.some(({ firstPos }) => firstPos === "AUX"))
   ) {
     return undefined;
   }
-  const mayHaveVerb =
-    lookupKey(rowsOf(at)[0]?.lemma ?? "") === s.tokens[at]!.key;
-  for (let i = start + 1; i < at; i++) {
-    if (!mayHaveVerb && isA(i, "VERB")) return undefined;
-  }
-  return start;
+  const mayHaveVerb = lookupKey(word.rows[0]?.lemma ?? "") === word.key;
+  return mayHaveVerb ||
+    !before.slice(1).some(({ firstPos }) => firstPos === "VERB")
+    ? first
+    : undefined;
 };
 
 /**
@@ -105,44 +97,38 @@ const opening = (s: Sentence): number | undefined => {
  * clause with its own words before it (`context.verbBracket`): German `du
  * kannst mit mir rechnen`, `dass es daraus besteht`.
  */
-const before = (s: Sentence): ReadonlyArray<number> => {
-  if (!s.language.context.verbBracket) return [];
-  const at = s.clicked[0]!;
-  const posOf = (i: number) => formRows(s.db, s.tokens[i]!.key)[0]?.pos ?? "X";
-  const next = s.tokens[at + 1];
+const before = (s: Sentence, word: Word): ReadonlyArray<Word> => {
+  const { verbBracket, clauseConjunctions } = s.language.context;
+  if (!verbBracket) return [];
+  const isEnd = ({ firstPos = "X" }: Word) => ENDS.has(firstPos);
+  const { after, wordsBefore } = word;
   if (
-    next !== undefined &&
-    !next.breakBefore &&
-    !ENDS.has(posOf(at + 1)) &&
-    !s.language.context.clauseConjunctions.includes(next.key)
+    after !== undefined &&
+    !isEnd(after) &&
+    !after.isOneOf(clauseConjunctions)
   ) {
     return [];
   }
-  const words: Array<number> = [];
-  for (let i = at - 1; i >= 0 && words.length < MAX_WORDS; i--) {
-    if (s.tokens[i + 1]!.breakBefore || ENDS.has(posOf(i))) break;
-    words.push(i);
-  }
-  return words;
+  const near = wordsBefore.slice(0, MAX_WORDS);
+  const end = near.findIndex(isEnd);
+  return end < 0 ? near : near.slice(0, end);
 };
 
-/** Whether the preposition at `i` is of a construction without the clicked word (`wyjść za godzinę`: `za + time`). */
-const isOfAnother = (s: Sentence, i: number): boolean =>
-  constructionAround({ ...s, word: s.tokens[i]!.key, clicked: [i] })?.has(
+/** Whether the preposition is of a construction without the clicked word (`wyjść za godzinę`: `za + time`). */
+const isOfAnother = (s: Sentence, { key, index }: Word): boolean =>
+  constructionAround({ ...s, word: key, clicked: [index] })?.has(
     s.clicked[0]!,
   ) === false;
 
 /** A reflexive verb without its particle in the clause (`wziąć się` "to come from", in `wziął łyk z puszki`). */
-const lacksParticle = (s: Sentence, { lemma }: LookupEntry): boolean => {
-  const { clause } = s.tokens[s.clicked[0]!]!;
-  return s.language.context.reflexiveParticles.some(
+const lacksParticle = (s: Sentence, { lemma }: LookupEntry): boolean =>
+  s.language.context.reflexiveParticles.some(
     (particle) =>
       lemma.endsWith(` ${particle}`) &&
-      !s.tokens.some(
-        (token) => token.clause === clause && token.key === lookupKey(particle),
+      !s.words[s.clicked[0]!]!.clause.some(
+        ({ key }) => key === lookupKey(particle),
       ),
   );
-};
 
 /** The note's words in the languages glosses are written in; one without them gets no note. */
 const NOTE: Readonly<
@@ -205,15 +191,15 @@ export const sensesByPreposition = (
   const { formGrammar } = s.language;
   const numbers = new Set(Object.values(formGrammar?.numbers ?? {}));
   /**
-   * How well the word at `i` and its noun are `one`: 2 when it names that
+   * How well a word and its noun are `one`: 2 when it names that
    * noun, 1 when it doesn't name any, 0 when they aren't.
    */
-  const fits = (one: Taken, i: number): 0 | 1 | 2 => {
-    if (s.tokens[i]!.key !== lookupKey(one.preposition)) return 0;
+  const fits = (one: Taken, word: Word): 0 | 1 | 2 => {
+    if (word.key !== lookupKey(one.preposition)) return 0;
     if (formGrammar === undefined) return one.object === undefined ? 1 : 0;
     if (one.case === undefined && one.object === undefined) return 1;
-    const cases = takes(s.db, numbers, s.tokens, i);
-    const noun = nounAfter(s.db, s.language, numbers, s.tokens, i, cases);
+    const cases = takes(word, numbers);
+    const noun = nounAfter(s, word, numbers, cases);
     if (one.case !== undefined && noun?.cases.has(one.case) !== true) return 0;
     // A man's accusative is spelled as the genitive (`za brata`), which the
     // preposition rarely takes: it leaves no doubt.
@@ -223,24 +209,25 @@ export const sensesByPreposition = (
     if (one.sure && others.some((kase) => noun?.cases.has(kase))) return 0;
     if (one.object === undefined) return 1;
     const { not, someone, lemmas } = one.object;
-    const at = noun?.at ?? i + 1;
-    if (s.tokens[at] === undefined) return not ? 1 : 0;
-    const { key } = s.tokens[at];
+    const object = noun?.word ?? word.next;
+    if (object === undefined) return not ? 1 : 0;
+    const { key, rows } = object;
     const isNamed =
       lemmas.has(key) ||
-      formRows(s.db, key).some((row) => lemmas.has(row.lemma)) ||
+      rows.some((row) => lemmas.has(row.lemma)) ||
       (someone && isSomeone(s.db, numbers, key, one.case));
     return not ? (isNamed ? 0 : 1) : isNamed ? 2 : 0;
   };
-  const best = (all: Iterable<Taken>, i: number): number =>
-    Math.max(0, ...[...all].map((one) => fits(one, i)));
+  const best = (all: ReadonlyArray<Taken>, word: Word): number =>
+    Math.max(0, ...all.map((one) => fits(one, word)));
   // The nearest of them decides (`zwrócił się do nas o pomoc`).
-  const first = opening(s);
+  const word = s.words[s.clicked[0]!]!;
+  const first = opening(s, word);
   const found = [
-    ...reach(s),
-    ...before(s),
+    ...reach(word),
+    ...before(s, word),
     ...(first === undefined ? [] : [first]),
-  ].find((i) => best(taken, i) > 0 && !isOfAnother(s, i));
+  ].find((one) => best(taken, one) > 0 && !isOfAnother(s, one));
   if (found === undefined) return result;
   const ordered = (entry: LookupEntry): LookupEntry => {
     if (lacksParticle(s, entry)) return entry;
@@ -259,12 +246,7 @@ export const sensesByPreposition = (
     const sense =
       s.language.import.prepositionNotes !== undefined
         ? entry.senses[at]!
-        : withNote(
-            entry.senses[at]!,
-            s.tokens[found]!.key,
-            line,
-            s.language.target,
-          );
+        : withNote(entry.senses[at]!, found.key, line, s.language.target);
     const others = entry.senses.filter((_, i) => i !== at);
     return sameEntry(entry, {
       ...entry,

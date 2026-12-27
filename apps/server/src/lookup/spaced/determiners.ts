@@ -6,51 +6,34 @@ import {
   type LookupResult,
   weighedEntries,
 } from "../common/entries.ts";
-import { formRows } from "../common/forms.ts";
-import { capitalisedInside } from "../common/tokenize.ts";
-import type { Sentence } from "./sentence.ts";
+import type { Sentence, Word } from "./sentence.ts";
 
 type Rule = Language["context"]["determiners"][number];
 
 /** Most adjectives between the determiner and its noun (`die neue rote Jacke`). */
 const MAX_ADJECTIVES = 2;
 
-const posAt = (s: Sentence, i: number): ReadonlySet<string> =>
-  new Set(
-    s.tokens[i] === undefined
-      ? []
-      : formRows(s.db, s.tokens[i]!.key).map((row) => row.pos),
-  );
-
-/** The rule of the determiner of the noun at `at`, which an adjective between keeps from being a name. */
-const ruleOf = (s: Sentence, at: number): Rule | undefined => {
-  for (let i = at - 1; i >= Math.max(0, at - 1 - MAX_ADJECTIVES); i--) {
-    if (s.tokens[i + 1]!.breakBefore) return undefined;
-    const { key, commaBefore, breakBefore } = s.tokens[i]!;
+/** The rule of the noun's determiner, which an adjective between keeps from being a name. */
+const ruleOf = (s: Sentence, noun: Word): Rule | undefined => {
+  const words = noun.wordsBefore.slice(0, MAX_ADJECTIVES + 1);
+  for (const [adjectives, word] of words.entries()) {
     const rules = s.language.context.determiners.filter(({ words }) =>
-      words.some((word) => lookupKey(word) === key),
+      word.isOneOf(words),
     );
     if (rules.length > 0) {
       // `die Frau, die Wasser trinkt`: a relative pronoun.
-      if (commaBefore) return undefined;
-      const before = breakBefore || i === 0 ? undefined : i - 1;
+      if (word.afterComma) return undefined;
+      const { before } = word;
       const rule = rules.find(({ after, afterWords }) => {
-        if (afterWords.length > 0) {
-          return (
-            before !== undefined &&
-            afterWords.some((word) => lookupKey(word) === s.tokens[before]!.key)
-          );
-        }
+        if (afterWords.length > 0) return before?.isOneOf(afterWords) === true;
         if (after === undefined) return true;
-        if (before === undefined) return false;
         return after === "noun"
-          ? capitalisedInside(s.context, s.tokens, [before])
-          : posAt(s, before).has("ADP");
+          ? before?.capitalInside === true
+          : before?.canBe("ADP") === true;
       });
-      return rule && { ...rule, notNames: rule.notNames || i < at - 1 };
+      return rule && { ...rule, notNames: rule.notNames || adjectives > 0 };
     }
-    const pos = posAt(s, i);
-    if (!pos.has("ADJ") || pos.has("ADP")) return undefined;
+    if (!word.canBe("ADJ") || word.canBe("ADP")) return undefined;
   }
   return undefined;
 };
@@ -117,7 +100,7 @@ export const orderByDeterminer = (
   ) {
     return own;
   }
-  const found = ruleOf(s, s.clicked[0]!);
+  const found = ruleOf(s, s.words[s.clicked[0]!]!);
   if (found === undefined) return own;
   const key = lookupKey(s.word);
   // A noun of no known gender stays where it is.

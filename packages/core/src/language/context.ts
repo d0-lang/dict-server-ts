@@ -274,7 +274,7 @@ export const Context = doc(
       ),
       [],
     ),
-    verbOpensBefore: orDefault(
+    afterOpeningVerb: orDefault(
       doc(
         strings,
         "Words before which a clause opens on its verb (German subject and object pronouns: `Hast du Zeit?`, `Versuch es!`): there a word that opens on a noun opens on its verb instead (`haben`, not `die Hast`). For a language whose nouns are capitalised, as every sentence's first word is.",

@@ -19,9 +19,10 @@ import {
   type LookupResult,
 } from "../common/entries.ts";
 import { formRows, tokenInfos } from "../common/forms.ts";
-import { capitalisedInside, segmenterFor } from "../common/tokenize.ts";
+import { putFirst } from "../common/putFirst.ts";
+import { segmenterFor } from "../common/tokenize.ts";
 import type { Ordered } from "./neighbours.ts";
-import type { Sentence } from "./sentence.ts";
+import { clickedIs, type Sentence } from "./sentence.ts";
 
 const models = new Map<string, Model>();
 
@@ -458,7 +459,7 @@ export const orderByPartOfSpeech = (
       // A name written as one stays it: `проводить Рождество`, "Christmas"
       // and not the "birth" it is made of.
       (first === "PROPN" &&
-        capitalisedInside(s.context, s.tokens, s.clicked)) ||
+        clickedIs(s, ({ capitalInside }) => capitalInside)) ||
       // `Un grand merci`: the interjection says it better than "mercy".
       (first === "INTJ" && (best === "NOUN" || standsAlone(pieces, i))) ||
       (ALIKE.some((kinds) => kinds.has(best) && kinds.has(first)) &&
@@ -475,10 +476,5 @@ export const orderByPartOfSpeech = (
   if (kind === first || at.some((i) => winner(i) !== kind)) return own;
 
   const isKind = (i: number) => kindOf(own.entries[i]!.pos) === kind;
-  const order = [...sorted.filter(isKind), ...sorted.filter((i) => !isKind(i))];
-  const entries = [...own.entries];
-  sorted.forEach((position, k) => {
-    entries[position] = own.entries[order[k]!]!;
-  });
-  return { ...own, entries };
+  return putFirst(own, sorted.filter(isKind), sorted);
 };
