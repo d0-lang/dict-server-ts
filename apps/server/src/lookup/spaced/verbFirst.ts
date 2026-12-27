@@ -4,9 +4,9 @@ import {
   type LookupResult,
   weighedEntries,
 } from "../common/entries.ts";
-import { tokenInfos } from "../common/forms.ts";
+import { putFirst } from "../common/putFirst.ts";
 import { opensSentence, readByNextWord } from "./nextWord.ts";
-import type { Sentence } from "./sentence.ts";
+import { clickedIs, type Sentence, type Word } from "./sentence.ts";
 
 /** What a verb opening the sentence is mistaken for. No adjective: one opens it as often (`سهل جدا`, "very easy"). */
 const NOMINAL: ReadonlySet<LookupEntry["pos"]> = new Set(["NOUN", "PROPN"]);
@@ -25,7 +25,7 @@ export const orderVerbFirst = (
   own: LookupResult,
 ): LookupResult => {
   const rule = s.language.context.verbFirst;
-  if (rule === undefined || s.clicked.length === 0) return own;
+  if (rule === undefined) return own;
   const { entries, segments } = own;
   const [first] = entries;
   if (first === undefined || !NOMINAL.has(first.pos)) return own;
@@ -40,15 +40,14 @@ export const orderVerbFirst = (
   }
   const { nextWord } = s.language.context;
   // `من` opens on "who" only where its rule holds; elsewhere it is "from".
-  const asks = (i: number) =>
-    rule.after.some((word) => lookupKey(word) === s.tokens[i]!.key) &&
-    (readByNextWord(s, i) !== undefined ||
-      !nextWord.some(({ words }) =>
-        words.some((word) => lookupKey(word) === s.tokens[i]!.key),
-      ));
-  const opens = (i: number) =>
-    opensSentence(s, i) || (!s.tokens[i]!.breakBefore && asks(i - 1));
-  if (!s.clicked.every(opens)) return own;
+  const asks = (word: Word) =>
+    word.isOneOf(rule.after) &&
+    (readByNextWord(s, word.index) !== undefined ||
+      !nextWord.some(({ words }) => word.isOneOf(words)));
+  const opens = (word: Word) =>
+    opensSentence(s, word.index) ||
+    (word.before !== undefined && asks(word.before));
+  if (!clickedIs(s, opens)) return own;
   const word = main?.text ?? s.word;
   const key = lookupKey(word);
   const part = main?.entries ?? entries.map((_, i) => i);
@@ -69,14 +68,7 @@ export const orderVerbFirst = (
   ) {
     return own;
   }
-  // Only within its own segment, so that every segment keeps its positions.
-  const positions = [...part].sort((a, b) => a - b);
-  const order = [chosen, ...positions.filter((i) => i !== chosen)];
-  const moved = [...entries];
-  positions.forEach((position, k) => {
-    moved[position] = entries[order[k]!]!;
-  });
-  return { ...own, entries: moved };
+  return putFirst(own, [chosen], part);
 };
 
 /**
@@ -94,28 +86,16 @@ export const orderVerbOpening = (
   const { entries } = own;
   if (
     verbOpensBefore.length === 0 ||
-    s.clicked.length === 0 ||
     own.segments !== undefined ||
     !NOMINAL.has(entries[0]?.pos ?? "X")
   ) {
     return own;
   }
-  const opens = (i: number) => {
-    const next = s.tokens[i + 1];
-    return (
-      (i === 0 || s.tokens[i]!.breakBefore) &&
-      next !== undefined &&
-      !next.breakBefore &&
-      verbOpensBefore.some((word) => lookupKey(word) === next.key)
-    );
-  };
-  if (!s.clicked.every(opens)) return own;
-  const verb = entries.find(({ pos }) => pos === "VERB" || pos === "AUX");
-  if (verb === undefined) return own;
-  return {
-    ...own,
-    entries: [verb, ...entries.filter((entry) => entry !== verb)],
-  };
+  const opens = ({ opensClause, after }: Word) =>
+    opensClause && after?.isOneOf(verbOpensBefore) === true;
+  if (!clickedIs(s, opens)) return own;
+  const verb = entries.findIndex(({ pos }) => pos === "VERB" || pos === "AUX");
+  return verb < 0 ? own : putFirst(own, [verb]);
 };
 
 /**
@@ -154,39 +134,25 @@ export const orderParticiple = (
       entry.formGrammar?.includes(rule.label) === true,
   );
   const verb = isVerb(entries[0]) ? undefined : (only ?? partly);
-  const first = (one: LookupEntry): LookupResult => ({
-    ...own,
-    entries: [one, ...entries.filter((entry) => entry !== one)],
-  });
-  const info = tokenInfos(s.db);
-  const isTenseVerb = (i: number) =>
-    [...info(s.tokens[i]!.key).words].some(
+  const first = (one: LookupEntry) => putFirst(own, [entries.indexOf(one)]);
+  const isTenseVerb = (word: Word) =>
+    word.rows.some(
       ({ lemma, pos }) =>
         (pos === "VERB" || pos === "AUX") && rule.after.includes(lemma),
     );
-  const conjunctions = s.language.context.clauseConjunctions;
-  const makesTense = (i: number) => {
-    const { clause } = s.tokens[i]!;
-    const next = s.tokens[i + 1];
-    if (next !== undefined && next.clause === clause) {
-      if (isTenseVerb(i + 1)) return true;
-      if (!conjunctions.includes(next.key)) return false;
+  const makesTense = ({ after, wordsBefore }: Word) => {
+    if (after !== undefined) {
+      if (isTenseVerb(after)) return true;
+      if (!after.isOneOf(s.language.context.clauseConjunctions)) return false;
     }
-    return s.tokens.some(
-      (token, k) => k < i && token.clause === clause && isTenseVerb(k),
-    );
+    return wordsBefore.some(isTenseVerb);
   };
-  if (s.clicked.every(makesTense)) {
+  if (clickedIs(s, makesTense)) {
     return verb === undefined ? own : first(verb);
   }
   // No verb of its clause takes a participle.
   const hasAuxiliary = s.clicked.some((i) =>
-    s.tokens.some(
-      ({ key, clause }, k) =>
-        k !== i &&
-        clause === s.tokens[i]!.clause &&
-        info(key).words.some(({ pos }) => pos === "AUX"),
-    ),
+    s.words[i]!.clause.some((word) => word.index !== i && word.canBe("AUX")),
   );
   return only !== undefined &&
     only === entries[0] &&
