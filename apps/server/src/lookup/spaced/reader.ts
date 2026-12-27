@@ -103,15 +103,15 @@ const ownOrPhrase = (...args: Parameters<typeof ownEntries>): LookupResult => {
 
 const withPreposition = explained("prepositionSense", sensesByPreposition);
 
-/** Says what no step does: what the sentence put before the word's own entries. */
+/** Says what no step does: what the sentence put before the word's own first entry. */
 const explain = (s: Sentence, own: LookupResult, found: LookupResult): void => {
   const [first] = found.entries;
-  const isOwn = own.entries.some(
+  const at = own.entries.findIndex(
     ({ lemma, pos }) => lemma === first?.lemma && pos === first.pos,
   );
-  if (first !== undefined && !isOwn) {
+  if (first !== undefined && at !== 0) {
     s.because?.(
-      `the sentence adds ${named(first)}, for "${first.match?.join(" … ") ?? s.word}"`,
+      `the sentence ${at < 0 ? "adds" : "moves up"} ${named(first)}, for "${first.match?.join(" … ") ?? s.word}"`,
     );
   }
   s.because?.(
@@ -166,13 +166,15 @@ export const spacedReader: Reader = {
       s,
       hyphenWordSplit(s, placeHits(s, own, collectHits(s))),
     );
-    if (s.because !== undefined) explain(s, own, found);
-    if (
+    const last =
       found.entries.length > 0 ||
       clickedIs(s, ({ capitalInside }) => capitalInside)
-    ) {
-      return found;
+        ? undefined
+        : lastResort(s.db, s.language, s.word);
+    if (last !== undefined) {
+      s.because?.("no entry is spelled so: read as a form or misspelling");
     }
-    return lastResort(s.db, s.language, s.word) ?? found;
+    if (s.because !== undefined) explain(s, last ?? own, last ?? found);
+    return last ?? found;
   },
 };

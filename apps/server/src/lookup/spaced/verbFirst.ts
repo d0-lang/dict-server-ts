@@ -67,7 +67,11 @@ export const orderVerbFirst = (
   ) {
     return own;
   }
-  s.because?.("a sentence opens on its verb");
+  s.because?.(
+    clickedIs(s, ({ opensSentence }) => opensSentence)
+      ? "a sentence opens on its verb"
+      : "it comes after a word that verbs follow",
+  );
   return putFirst(own, [chosen], part);
 };
 
