@@ -356,6 +356,32 @@ export const Context = doc(
                 "The clicked word is a pronoun, and the verb whose subject it is, by where it stands, ends in one of `endings` or is one of `verbs`, and none of `notVerbs`: all the rule asks. `objects` may stand before the verb with the subject still to come (`was machen sie?`) (German `sie kommen`, `kommen sie?`, `dass sie morgen kommen`, not `sie kommt`). A subject keeps no case label.",
               ),
             ),
+            clauseVerb: Schema.optionalKey(
+              doc(
+                Schema.Struct({
+                  endings: doc(
+                    Schema.Record(Schema.String, strings),
+                    "What stands in the verb's form for the ending of its infinitive.",
+                  ),
+                  verbs: orDefault(
+                    doc(strings, "Forms that are none of these."),
+                    [],
+                  ),
+                  notVerbs: orDefault(
+                    doc(strings, "Forms that rarely are its verb."),
+                    [],
+                  ),
+                  objectVerbs: orDefault(
+                    doc(
+                      strings,
+                      "Forms that right before the word have it as their object as often (`Tom glaubt ihr`): there they only count in a question.",
+                    ),
+                    [],
+                  ),
+                }),
+                "With `stands`: a verb of the clause has the form the clicked pronoun asks for (German `wenn ihr das macht`, `Nachrichten findet ihr dort`: `en` is `t`; not `sie half ihr`).",
+              ),
+            ),
             noCase: orDefault(
               doc(
                 Schema.Boolean,
@@ -530,6 +556,13 @@ export const Context = doc(
             plural: orDefault(
               doc(Schema.Boolean, "Or the noun is plural (German `die`)."),
               false,
+            ),
+            pluralEndings: orDefault(
+              doc(
+                strings,
+                "With `plural`: how a plural after one ends (German `den`, a dative: `den Lehrern`; `den Lehrer` is one). Any way, when empty.",
+              ),
+              [],
             ),
             notNames: orDefault(
               doc(

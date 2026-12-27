@@ -24,6 +24,7 @@ import { type FormRow, formRows, tokenInfos } from "../common/forms.ts";
 import { prepositionBefore } from "./prepositionCase.ts";
 import { isSomeone } from "./someone.ts";
 import {
+  capitalisedInside,
   type ContextHit,
   positionsOf,
   type Token,
@@ -297,6 +298,14 @@ export const constructionHits = (
       language,
     ));
   const matches: Array<Match> = [];
+  const plainForms = new Set(
+    file.persons.map((person) => fold(lookupKey(person))),
+  );
+  /** The card's words of a match, without its slot. */
+  const wordsOf = ({ card, tokens, slot }: Match) => [
+    card.id,
+    ...tokens.filter((i) => i !== slot),
+  ];
   const anyPreposition = (p: number) =>
     formRows(db, tokens[p]!.key).some((row) => row.pos === "ADP");
 
@@ -432,7 +441,13 @@ export const constructionHits = (
           notWith.size > 0 &&
           keys.some(
             (key, i) =>
-              notWith.has(key) && tokens[i]!.clause === tokens[s]!.clause,
+              notWith.has(key) &&
+              tokens[i]!.clause === tokens[s]!.clause &&
+              // `vom Gehen` is a noun.
+              !(
+                language.context.capitalNouns &&
+                capitalisedInside(context, tokens, [i])
+              ),
           )
         ) {
           return;
@@ -479,9 +494,16 @@ export const constructionHits = (
   const before = new Set(
     matches.flatMap((match) => (match.slotAfter ? [] : [match.slot])),
   );
+  // In `ihr fehlt mir`, `ihr` is the subject: a word that is a person's
+  // plain form too isn't the slot where a sure one stands by the same words.
+  const isSure = ({ slot }: Match) => !plainForms.has(keys[slot]!);
+  const sure = new Set(
+    matches.filter(isSure).map((match) => wordsOf(match).join()),
+  );
   const best = matches
     .filter(
       (match) =>
+        (isSure(match) || !sure.has(wordsOf(match).join())) &&
         !(match.slotAfter && before.has(match.slot)) &&
         match.tokens.some((i) => clicked.includes(i)),
     )

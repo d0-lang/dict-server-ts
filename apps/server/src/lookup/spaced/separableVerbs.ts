@@ -511,6 +511,14 @@ export const separableEntryIds = (
     return hits;
   };
   let lists: Breaks | undefined;
+  /** Past the commas of a list where the clause alone has none (`listBreaks`). */
+  const searchAround = (i: number): ReturnType<typeof search> => {
+    const breaks = plainBreaks(tokens);
+    const plain = search(i, breaks, false);
+    if (plain.length > 0 || !breaks.stoppedAtComma()) return plain;
+    lists ??= listBreaks({ db, language, context, tokens });
+    return search(i, lists, true);
+  };
   return uniqueHits(
     clicks.flatMap((clicked) => {
       // The clicked word is the pronoun: of a verb before it in its clause,
@@ -518,18 +526,14 @@ export const separableEntryIds = (
       if (isOwnPronoun(clicked)) {
         for (let verb = clicked - 1; verb >= 0; verb--) {
           if (tokens[verb + 1]!.breakBefore) break;
-          const hits = search(verb, plainBreaks(tokens), false).filter((hit) =>
+          const hits = searchAround(verb).filter((hit) =>
             hit.tokens.includes(clicked),
           );
           if (hits.length > 0) return hits;
         }
         return [];
       }
-      const breaks = plainBreaks(tokens);
-      const plain = search(clicked, breaks, false);
-      if (plain.length > 0 || !breaks.stoppedAtComma()) return plain;
-      lists ??= listBreaks({ db, language, context, tokens });
-      return search(clicked, lists, true);
+      return searchAround(clicked);
     }),
   );
 };

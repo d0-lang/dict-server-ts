@@ -2,7 +2,7 @@ import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
-import { tokenInfos } from "../common/forms.ts";
+import { formRows, tokenInfos } from "../common/forms.ts";
 import { capitalisedInside } from "../common/tokenize.ts";
 import { ownEntries } from "../word/ownEntries.ts";
 import { contextRules } from "./contextRules.ts";
@@ -124,6 +124,48 @@ const otherVerb = (s: Sentence, i: number): boolean => {
     .some(({ key }, k) => from + k !== i && info(key).verbFirst);
 };
 
+/** A verb of the clause of the word at `i` has the form it asks for (`clauseVerb`). */
+const agreesInClause = (
+  s: Sentence,
+  { endings, verbs, notVerbs, objectVerbs }: NonNullable<Rule["clauseVerb"]>,
+  i: number,
+): boolean => {
+  const agrees = (j: number): boolean => {
+    const { key } = s.tokens[j]!;
+    if (includes(verbs, key)) return true;
+    return (
+      (j !== i - 1 || !includes(objectVerbs, key) || inQuestion(s, i)) &&
+      !includes(notVerbs, key) &&
+      !nounByCapital(s, j) &&
+      formRows(s.db, key).some(
+        ({ pos, lemma }) =>
+          (pos === "VERB" || pos === "AUX") &&
+          Object.entries(endings).some(
+            ([ending, forms]) =>
+              lookupKey(lemma).endsWith(ending) &&
+              forms.some(
+                (form) =>
+                  lookupKey(lemma).slice(0, -ending.length) + form === key,
+              ),
+          ),
+      )
+    );
+  };
+  for (let j = i; j > 0 && !s.tokens[j]!.breakBefore; j--) {
+    if (agrees(j - 1)) return true;
+  }
+  for (let j = i + 1; j < s.tokens.length && !s.tokens[j]!.breakBefore; j++) {
+    if (agrees(j)) return true;
+  }
+  return false;
+};
+
+/** The word at `j` is no verb, by its capital, where nouns have one. */
+const nounByCapital = (s: Sentence, j: number): boolean =>
+  s.language.context.capitalNouns &&
+  s.tokens[j]!.caseClass !== CaseClass.Lower &&
+  !opensSentence(s, j);
+
 /** What the word at `i` opens on, looked up alone. */
 const posAt = (s: Sentence, i: number): LookupEntry["pos"] | undefined => {
   const { start, end } = s.tokens[i]!;
@@ -164,14 +206,7 @@ const verbOfSubject = (
   }
   if (from < i && conjunctions.has(tokens[from]!.key)) from++;
   const verb = (j: number) => {
-    const { caseClass } = tokens[j]!;
-    if (
-      s.language.context.capitalNouns &&
-      caseClass !== CaseClass.Lower &&
-      !opensSentence(s, j)
-    ) {
-      return false;
-    }
+    if (nounByCapital(s, j)) return false;
     const pos = posAt(s, j);
     return pos === "VERB" || pos === "AUX";
   };
@@ -215,6 +250,12 @@ const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
   }
   if (rule.stands !== undefined) {
     if (!standsAt(s, rule.stands, i)) return false;
+    if (
+      rule.clauseVerb !== undefined &&
+      !agreesInClause(s, rule.clauseVerb, i)
+    ) {
+      return false;
+    }
     if (rule.next === undefined && rule.nextWords.length === 0) return true;
   }
   let at = i + 1;

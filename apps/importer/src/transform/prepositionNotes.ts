@@ -61,6 +61,18 @@ export const parseObjects = (
 
 const NOTE = / \((also )?with ([\p{L}, ]+)\)$/u;
 
+/** `gloss` without the note, where all it names are prepositions. */
+export const withoutPrepositions = (
+  { prepositionNotes }: LanguageRules,
+  gloss: string,
+): string => {
+  const named = NOTE.exec(gloss)?.[2]?.split(", ") ?? [];
+  return named.length > 0 &&
+    named.every((one) => prepositionNotes?.prepositions.includes(one))
+    ? gloss.replace(NOTE, "")
+    : gloss;
+};
+
 /**
  * `gloss` with the note after it, together with one it has. None where the
  * text names the preposition itself (`[with an (+ dative) ‘past someone’]`).

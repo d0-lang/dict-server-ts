@@ -248,9 +248,9 @@ export const pickPronunciations = (
       : s.tags === undefined || s.tags.every((t) => t === "standard"));
   const withIpa = usable
     .filter((s) => s.ipa !== undefined && s.ipa !== "")
+    .flatMap(splitForms)
     // A suffix is written so whole (`-lich`).
-    .filter((s) => word.includes("-") || !PART_OF_WORD.test(s.ipa!))
-    .flatMap(splitForms);
+    .filter((s) => word.includes("-") || !PART_OF_WORD.test(s.ipa!));
   const standardIpa = withIpa.filter(isStandard);
   const listed = (standardIpa.length > 0 ? standardIpa : withIpa).map(
     (s) => s.ipa!,

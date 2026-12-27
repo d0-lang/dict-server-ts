@@ -50,7 +50,10 @@ const pronouns = dictionary([
   ["kommen", "VERB", ["kommt", "kam", "kamen"]],
   ["können", "AUX", ["kann"]],
   ["haben", "AUX", ["habt"]],
-  ["sehen", "VERB"],
+  ["sehen", "VERB", ["seht"]],
+  ["glauben", "VERB", ["glaubt"]],
+  ["finden", "VERB", ["findet"]],
+  ["trinken", "VERB", ["trinkt"]],
   ["wir", "PRON"],
   ["dann", "ADV"],
   ["dass", "CCONJ"],
@@ -99,7 +102,22 @@ describe("German pronouns, by the verb", () => {
       "her, to her",
       "dat",
     ]);
-    assert.deepStrictEqual(opening("ihr", "Was sehen ihr gerne?"), ["you"]);
+    assert.deepStrictEqual(opening("ihr", "Wir sehen, wo ihr dann kommt."), [
+      "you",
+    ]);
+    assert.deepStrictEqual(opening("ihr", "Die Frau kam ihr nahe."), [
+      "her, to her",
+      "dat",
+    ]);
+    // The verb before it has another subject, but in a question.
+    assert.deepStrictEqual(opening("ihr", "Tom glaubt ihr."), [
+      "her, to her",
+      "dat",
+    ]);
+    assert.deepStrictEqual(opening("ihr", "Tom findet ihr dort."), ["you"]);
+    assert.deepStrictEqual(opening("ihr", "Was für Tee trinkt ihr?"), ["you"]);
+    assert.deepStrictEqual(opening("ihr", "So alt wie ihr."), ["you"]);
+    assert.deepStrictEqual(opening("ihr", "Seht ihr Tom?"), ["you"]);
     assert.deepStrictEqual(opening("Ihr", "Wir sehen Ihr Haus."), ["your"]);
   });
 

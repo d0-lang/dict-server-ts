@@ -3,7 +3,10 @@ import { lookupKey } from "@dict/core/lookupKey";
 import type { FirstSense } from "../../firstSenses.ts";
 import { parseTaken } from "@dict/core/takes";
 import type { LanguageRules } from "../../transform/languages.ts";
-import { withPrepositions } from "../../transform/prepositionNotes.ts";
+import {
+  withoutPrepositions,
+  withPrepositions,
+} from "../../transform/prepositionNotes.ts";
 import type { WriterContext } from "./context.ts";
 
 /** Tables with rows of an entry, by `entry_id`. */
@@ -100,8 +103,12 @@ export const putFirstSenses = (
   const renumber = renumberer(sqlite);
   for (const { lemma, pos, gloss, takes } of lines) {
     const rows = senses.all(lookupKey(lemma), lemma, pos);
-    const glosses = rows.map(
-      (row) => JSON.parse(row.glosses) as ReadonlyArray<string>,
+    // As the lines have them, without the note an earlier line or the
+    // transform added.
+    const glosses = rows.map((row) =>
+      (JSON.parse(row.glosses) as ReadonlyArray<string>).map((text) =>
+        withoutPrepositions(rules, text),
+      ),
     );
     const texts = glosses.map((lines) => lines.join("; "));
     // The whole sense before one that only starts so: `toilet`, not

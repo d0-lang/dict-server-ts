@@ -109,4 +109,27 @@ describe("German constructions of words", () => {
     // The verb was clicked for itself.
     assert.isUndefined(lemma("kaufen", "Das lässt sich kaufen."));
   });
+
+  it("take the sure dative of two pronouns, and no noun for a verb", () => {
+    assert.strictEqual(lemma("fehlt", "Ihr fehlt mir."), "mir fehlt");
+    assert.strictEqual(lemma("fehlt", "Ihr fehlt Brot."), "ihr fehlt");
+    assert.strictEqual(
+      lemma("schlecht", "Mir ist schlecht vom Gehen."),
+      "mir schlecht",
+    );
+  });
+
+  it("leave nicht nur to what it says", () => {
+    assert.strictEqual(
+      lemma("muss", "Er muss nicht arbeiten."),
+      "nicht müssen",
+    );
+    assert.isUndefined(lemma("muss", "Er muss nicht nur arbeiten."));
+  });
+
+  it("read wurde with a participle spelled as its infinitive", () => {
+    assert.strictEqual(lemma("wurde", "Das Haus wurde verlassen."), "werden");
+    assert.isUndefined(lemma("wurde", "Es wurde kalt und wir gehen."));
+    assert.isUndefined(lemma("wurde", "Es wurde schwer zu gehen."));
+  });
 });

@@ -679,6 +679,9 @@ describe("transformEntry", () => {
     assert.deepStrictEqual(heard("dom", "[ˈdɔm]", "[-ɔm]", "[dɔ-]"), [
       { kind: "ipa", value: "[ˈdɔm]" },
     ]);
+    assert.deepStrictEqual(heard("dom", "/ˈdɔm/ [dɔ-]"), [
+      { kind: "ipa", value: "/ˈdɔm/" },
+    ]);
     assert.deepStrictEqual(heard("-ość", "[-ɔɕt͡ɕ]"), [
       { kind: "ipa", value: "[-ɔɕt͡ɕ]" },
     ]);

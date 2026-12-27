@@ -157,4 +157,16 @@ describe("firstSenses.tsv", () => {
   it("is well formed for every language", () => {
     for (const code of languageCodes()) loadFirstSenses(code);
   });
+
+  it("finds a sense by its text, not by the note a line added", () => {
+    const sqlite = file([["warten", "VERB", ["to wait for", "to wait"]]]);
+    const { senses } = run(
+      sqlite,
+      "warten\tVERB\tto wait\tauf\nwarten\tVERB\tto wait\tmit",
+      { prepositions: ["auf", "mit"], optional: [] },
+    );
+    assert.deepStrictEqual(senses, [
+      "warten VERB: to wait for | to wait (with auf, mit)",
+    ]);
+  });
 });

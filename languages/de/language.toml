@@ -277,6 +277,15 @@ subjectOf = { endings = ["t"], verbs = ["seid"], notVerbs = [
   "hat", "ist", "geht", "gefällt", "fehlt", "tut", "passt", "steht",
 ], objects = ["was", "wen", "wem", "das"] }
 
+# `ich denke wie ihr`.
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "PRON"
+sense = "you"
+noCase = true
+stands = { after = ["wie", "als", "und"] }
+
 [[context.nextWord]]
 words = ["ihr"]
 opens = "ihr"
@@ -287,16 +296,43 @@ stands = { after = [
   "in", "auf", "unter", "über", "ich", "du", "er", "sie", "es", "wir", "man",
   "sich", "habe", "hast", "bin", "werde",
 ], earlierInClause = ["ich", "du", "er", "sie", "es", "wir", "man"] }
-# `ich denke wie ihr` is "you".
-notAfter = ["wie", "als"]
 
-# Else it is taken for "you", which is never dative.
+# `wenn ihr das macht` is "you", which is never dative; `Gib ihr das`, `Tom
+# half ihr` have no such verb.
 [[context.nextWord]]
 words = ["ihr"]
 opens = "ihr"
 pos = "PRON"
 sense = "you"
 noCase = true
+stands = { opensClause = true, insideClause = true }
+clauseVerb = { endings = { en = ["t", "et"], n = ["t"] }, verbs = [
+  "habt", "seid", "werdet", "wollt", "könnt", "müsst", "müßt", "dürft", "sollt",
+  "mögt", "wisst", "wißt", "hattet", "wart", "wurdet", "wolltet", "konntet",
+  "musstet", "durftet", "solltet", "möchtet", "könntet", "würdet", "hättet",
+  "wärt", "wäret", "wusstet", "wußtet", "wüsstet", "mußtet", "müßtet", "kanntet",
+  "dachtet", "kamt", "gingt", "saht", "nahmt",
+], notVerbs = ["fehlt", "passt", "schmeckt", "reicht"], objectVerbs = [
+  "glaubt", "antwortet", "folgt", "dankt", "sagt", "zeigt", "schenkt", "bringt",
+  "schreibt", "schickt", "erzählt", "erklärt", "gehört", "droht", "vertraut",
+  "kauft", "verzeiht", "ähnelt", "gehorcht", "begegnet", "schadet", "nützt",
+  "bleibt", "legt", "stellt", "setzt", "macht", "tut", "geht", "steht",
+  "erlaubt", "verbietet", "verspricht", "bietet", "leiht", "holt", "hört",
+] }
+
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "PRON"
+sense = "you"
+noCase = true
+stands = { opensSentence = true }
+
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "PRON"
+sense = "her"
 stands = { opensClause = true, insideClause = true }
 
 # `Habt ihr Hunger?`: these verbs only go with "you", so the noun is no "her".
@@ -308,6 +344,8 @@ stands = { after = [
   "habt", "seid", "werdet", "wollt", "könnt", "müsst", "müßt", "dürft", "sollt",
   "mögt", "wisst", "wißt", "hattet", "wart", "wurdet", "wolltet", "konntet",
   "musstet", "durftet", "solltet", "möchtet", "könntet", "würdet", "hättet",
+  "sprecht", "lest", "seht", "esst", "eßt", "nehmt", "trefft", "vergesst",
+  "haltet", "fahrt", "schlaft", "tragt", "lauft", "empfehlt",
 ] }
 
 # `ihr Haus` is "her".
@@ -413,13 +451,18 @@ words = [
 genders = ["Masc", "Neut"]
 
 [[context.determiners]]
-words = ["einen", "keinen", "jeden", "meinen", "deinen", "seinen"]
+words = ["einen", "jeden"]
 genders = ["Masc"]
 
 [[context.determiners]]
-words = ["den", "diesen", "ihren", "unseren", "euren"]
+words = [
+  "den", "diesen", "keinen", "meinen", "deinen", "seinen", "ihren", "unseren",
+  "euren",
+]
 genders = ["Masc"]
 plural = true
+# The plural is a dative here: `den Sklaven`, `den Lehrern`, not `den Lehrer`.
+pluralEndings = ["n", "s"]
 
 [[context.determiners]]
 words = ["die"]

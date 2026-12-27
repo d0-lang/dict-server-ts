@@ -103,6 +103,10 @@ describe("lookup with context", () => {
       "sich niederlassen",
       "lassen",
     ]);
+    assert.strictEqual(
+      lemmas(german, "de_en", "sich", context)[0],
+      "sich niederlassen",
+    );
     assert.deepStrictEqual(
       lemmas(german, "de_en", "lud", "Er lud Freunde, Nachbarn und mich ein."),
       ["einladen", "laden"],

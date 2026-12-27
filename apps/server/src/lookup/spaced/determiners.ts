@@ -113,6 +113,7 @@ export const orderByDeterminer = (
   }
   const rule = ruleOf(s, s.clicked[0]!);
   if (rule === undefined) return own;
+  const key = lookupKey(s.word);
   // A noun of no known gender stays where it is.
   if (first.pos === "NOUN" && genderOf(first).length === 0) return own;
   const singular = (entry: LookupEntry): boolean =>
@@ -120,6 +121,8 @@ export const orderByDeterminer = (
     genderOf(entry).some((one) => rule.genders.includes(one));
   const plural = ({ formGrammar, features }: LookupEntry): boolean =>
     rule.plural &&
+    (rule.pluralEndings.length === 0 ||
+      rule.pluralEndings.some((ending) => key.endsWith(ending))) &&
     (formGrammar === labels.only ||
       formGrammar === labels.also ||
       features?.split("|").includes("Number=Ptan") === true);
@@ -136,8 +139,9 @@ export const orderByDeterminer = (
       lookupKey(first.lemma) !== lookupKey(s.word))
       ? 0
       : commonest(s, own.entries, fits);
-  // The old dative, spelled as the plural (`zum Zwecke`).
-  if (chosen < 0 && !rule.plural && first.pos === "NOUN") {
+  // The old dative, spelled as the plural (`zum Zwecke`), which it isn't.
+  const oldDative = chosen < 0 && !rule.plural && first.pos === "NOUN";
+  if (oldDative) {
     chosen = own.entries.findIndex(
       (entry) =>
         entry.pos === "NOUN" &&
@@ -146,9 +150,10 @@ export const orderByDeterminer = (
   }
   if (chosen < 0) return own;
   const { formGrammar, ...entry } = own.entries[chosen]!;
-  const settled =
-    formGrammar !== labels.also ||
-    (singular(entry) && plural({ ...entry, formGrammar }))
+  const settled = oldDative
+    ? entry
+    : formGrammar !== labels.also ||
+        (singular(entry) && plural({ ...entry, formGrammar }))
       ? own.entries[chosen]!
       : plural({ ...entry, formGrammar })
         ? { ...entry, formGrammar: labels.only }

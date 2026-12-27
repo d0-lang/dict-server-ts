@@ -24,6 +24,7 @@ const german = dictionary([
   noun("Leiter", "Fem", "ladder"),
   noun("Leiter", "Masc", "manager", { leiter: "=or plural" }),
   noun("Sklave", "Masc", "slave", { sklaven: "=or plural" }),
+  noun("Freund", "Masc", "friend", { freunde: "=plural" }),
   ["Mauern", "PROPN", [], ["a town"]],
   noun("Mauer", "Fem", "wall", { mauern: "=plural" }),
   ["Französisch", "PROPN", [], ["the language"]],
@@ -62,6 +63,19 @@ describe("German nouns after a determiner", () => {
       "plural",
     ]);
     assert.deepStrictEqual(first("Sklaven", "auf dem Sklaven"), ["slave"]);
+    // `mit meinen Sklaven` or `ich sehe meinen Sklaven`.
+    assert.deepStrictEqual(first("Sklaven", "auf meinen Sklaven"), [
+      "slave",
+      "or plural",
+    ]);
+    // A dative plural ends in n.
+    assert.deepStrictEqual(first("Leiter", "auf meinen Leiter"), ["manager"]);
+    // The old dative is no plural.
+    assert.deepStrictEqual(first("Freunde", "auf dem Freunde"), ["friend"]);
+    assert.deepStrictEqual(first("Freunde", "Die Freunde"), [
+      "friend",
+      "plural",
+    ]);
     assert.deepStrictEqual(first("Sklaven", "Tom ist Sklaven"), [
       "slave",
       "or plural",

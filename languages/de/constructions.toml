@@ -233,12 +233,12 @@ glosses = ["instead of … -ing: instead of waiting (statt zu warten)"]
 
 [[pattern]]
 headword = "nicht brauchen … zu"
-pattern = ["brauchen* … $nicht … [zu] [VERB:Inf]", "$nicht … [zu] [VERB:Inf] brauchen*", "brauchen* … $nicht … [VERB:Zu]", "$nicht … [VERB:Zu] brauchen*"]
+pattern = ["brauchen* … $nicht …!nur|bloß [zu] [VERB:Inf]", "$nicht …!nur|bloß [zu] [VERB:Inf] brauchen*", "brauchen* … $nicht …!nur|bloß [VERB:Zu]", "$nicht …!nur|bloß [VERB:Zu] brauchen*"]
 glosses = ["don't need to, don't have to: you don't need to wait (du brauchst nicht zu warten)"]
 
 [[pattern]]
 headword = "nicht müssen"
-pattern = ["muss|musst|müssen|müsst|musste|mussten … $nicht"]
+pattern = ["muss|musst|müssen|müsst|musste|mussten … $nicht !nur|bloß"]
 glosses = ["don't have to, needn't: we don't have to pay (wir müssen nicht bezahlen); must not is nicht dürfen"]
 
 [[pattern]]
@@ -273,11 +273,12 @@ headword = "halb"
 pattern = ["halb [$hour]"]
 glosses = ["half an hour before the hour named: half past seven (halb acht), literally half of the eighth hour"]
 
-# `Das Haus wird gebaut`, beside `wird bauen` "will build".
+# `Das Haus wird gebaut`, beside `wird bauen` "will build". `verlassen` is
+# spelled as an infinitive, which `wurde` never takes.
 [[pattern]]
 id = "werden + participle"
 headword = "werden"
-pattern = ["wird|werden|werde|wirst|werdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf"]
+pattern = ["wird|werden|werde|wirst|werdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet …!zu|und|oder|VERB|AUX [VERB:Inf] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON"]
 glosses = ["to be done, by someone unnamed: the bridge is being built (die Brücke wird gebaut), it was built (sie wurde gebaut)"]
 
 [[pattern]]
