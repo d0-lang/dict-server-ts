@@ -9,7 +9,7 @@ import { GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { formRows } from "../common/forms.ts";
 import type { ContextHit } from "../common/tokenize.ts";
 import { cardEntryIds } from "./constructions.ts";
-import type { Sentence } from "./sentence.ts";
+import type { Sentence, Word } from "./sentence.ts";
 
 /**
  * `verbForm` cards (`languages/<lang>/constructions.toml`): what a grammar
@@ -131,76 +131,61 @@ const isVerbForm = (
   );
 };
 
-/** `key` belongs before a noun (`the`, `of`, `house's`, `old`), so a verb's form after it is one. */
-const beforeNoun = ({ db, language }: Sentence, key: string) =>
+/** A word before a noun (`the`, `of`, `house's`, `old`), so a verb's form after it is one. */
+const beforeNoun = (
+  { db, language }: Sentence,
+  { key, firstPos }: Word,
+): boolean =>
   language.context.possessiveEndings.some((ending) => key.endsWith(ending)) ||
   isGrammarWord(db, key, ["DET", "ADP"]) ||
-  formRows(db, key)[0]?.pos === "ADJ";
+  firstPos === "ADJ";
 
 /** What a card's word covers: the word itself, then the verb. */
-type Cover = ReadonlyArray<number>;
+type Cover = ReadonlyArray<Word>;
 
-/** The word at `i` may stand between the card's word and the verb. */
-const isBetween = (
-  { db, tokens }: Sentence,
-  { card, between }: PreparedCard,
-  i: number,
-) => {
-  const { key } = tokens[i]!;
-  return (
-    between.has(key) ||
-    (card.betweenEnding !== undefined &&
-      key.endsWith(card.betweenEnding) &&
-      formRows(db, key).some((row) => row.pos === "ADV"))
-  );
-};
-
-const inClause = ({ tokens }: Sentence, i: number) =>
-  i < tokens.length && !tokens[i]!.breakBefore;
-
-/** The word before `from` in its clause. */
-const wordBefore = ({ tokens }: Sentence, from: number) =>
-  tokens[from]!.breakBefore ? undefined : tokens[from - 1]?.key;
+/** `word` may stand between the card's word and the verb. */
+const isBetween = ({ card, between }: PreparedCard, word: Word): boolean =>
+  between.has(word.key) ||
+  (card.betweenEnding !== undefined &&
+    word.key.endsWith(card.betweenEnding) &&
+    word.canBe("ADV"));
 
 /** A verb's form after the card's word at `from`: `is … sleeping`. */
 const withForm = (
   s: Sentence,
   prepared: PreparedCard,
-  word: PreparedWord,
-  from: number,
+  { kind }: PreparedWord,
+  from: Word,
 ): Cover | undefined => {
-  const { db, tokens, context } = s;
-  const before = wordBefore(s, from);
+  const before = from.before?.key;
   if (before !== undefined && prepared.notAfter.has(before)) return undefined;
-  const withSubject = word.kind === "withSubject";
-  const isVerb = (i: number) => {
-    const { key } = tokens[i]!;
-    if (!isVerbForm(db, prepared, key)) return false;
+  const withSubject = kind === "withSubject";
+  const isVerb = ({ key, next }: Word) => {
+    if (!isVerbForm(s.db, prepared, key)) return false;
     if (withSubject && prepared.exceptWithSubject.has(key)) return false;
-    if (tokens[i + 1]?.key !== "to") return true;
-    const next = tokens[i + 2]?.key;
-    const verbNext = next !== undefined && isVerbItself(db, next);
+    if (next?.key !== "to") return true;
+    const verb = next.next?.key;
+    const verbNext = verb !== undefined && isVerbItself(s.db, verb);
     return !(
-      (prepared.notBeforeToVerb.has(key) && (verbNext || next === undefined)) ||
+      (prepared.notBeforeToVerb.has(key) && (verbNext || verb === undefined)) ||
       (prepared.onlyBeforeToVerb.has(key) && !verbNext)
     );
   };
-  const asked = () => /^[^.!?\n]*\?/u.test(context.slice(tokens[from]!.end));
   // The question still needs its subject after the word (`why is …?`).
   const needsSubject =
     !withSubject &&
     (before === undefined || prepared.questionWords.has(before)) &&
-    asked();
+    from.inQuestion;
 
   let subject = false;
-  let at = from + 1;
-  for (; inClause(s, at); at++) {
-    if (isVerb(at)) {
+  let word = from.after;
+  for (; word !== undefined; word = word.after) {
+    if (isVerb(word)) {
       // `why is housing so expensive?`
-      return needsSubject && at === from + 1 ? undefined : [from, at];
+      return needsSubject && word === from.after ? undefined : [from, word];
     }
-    if (isBetween(s, prepared, at)) continue;
-    if (subject || !prepared.subjects.has(tokens[at]!.key)) break;
+    if (isBetween(prepared, word)) continue;
+    if (subject || !prepared.subjects.has(word.key)) break;
     subject = true;
   }
   if (subject) return undefined;
@@ -211,13 +196,13 @@ const withForm = (
     (!withSubject &&
       before !== undefined &&
       prepared.questionSubjects.has(before) &&
-      asked());
+      from.inQuestion);
   if (!asksWithNoun) return undefined;
-  const first = at;
-  for (at++; inClause(s, at) && at <= first + MAX_SUBJECT; at++) {
-    if (isVerb(at)) {
-      return beforeNoun(s, tokens[at - 1]!.key) ? undefined : [from, at];
-    }
+  for (let n = 0; n < MAX_SUBJECT; n++) {
+    const last = word;
+    word = word?.after;
+    if (last === undefined || word === undefined) return undefined;
+    if (isVerb(word)) return beforeNoun(s, last) ? undefined : [from, word];
   }
   return undefined;
 };
@@ -226,31 +211,26 @@ const withForm = (
 const withParticle = (
   s: Sentence,
   prepared: PreparedCard,
-  word: PreparedWord,
-  from: number,
+  { kind, after, notWith }: PreparedWord,
+  from: Word,
 ): Cover | undefined => {
-  const { db, tokens } = s;
   const { card, except } = prepared;
-  const { clause } = tokens[from]!;
-  if (
-    tokens
-      .slice(0, from)
-      .some((token) => token.clause === clause && word.notWith.has(token.key))
+  if (from.wordsBefore.some(({ key }) => notWith.has(key))) return undefined;
+  let subject = kind === "withSubject" || after.has(from.before?.key ?? "");
+  let particle = from.after;
+  for (
+    ;
+    particle !== undefined && particle.key !== card.particle;
+    particle = particle.after
   ) {
-    return undefined;
-  }
-  let at = from + 1;
-  let subject =
-    word.kind === "withSubject" || word.after.has(wordBefore(s, from) ?? "");
-  for (; inClause(s, at) && tokens[at]!.key !== card.particle; at++) {
-    if (isBetween(s, prepared, at)) continue;
-    if (subject || !word.after.has(tokens[at]!.key)) return undefined;
+    if (isBetween(prepared, particle)) continue;
+    if (subject || !after.has(particle.key)) return undefined;
     subject = true;
   }
-  const verb = at + 1;
-  if (!inClause(s, at) || !inClause(s, verb)) return undefined;
-  const { key } = tokens[verb]!;
-  if (except.has(key) || !isVerbItself(db, key)) return undefined;
+  const verb = particle?.after;
+  if (particle === undefined || verb === undefined) return undefined;
+  const { key } = verb;
+  if (except.has(key) || !isVerbItself(s.db, key)) return undefined;
   // After a noun, `is to` mostly says what it is (`the goal is to win`), but
   // not before a passive (`the house is to be sold`).
   const passive = () =>
@@ -262,19 +242,20 @@ const withParticle = (
         withForm(s, other, be, verb) !== undefined
       );
     });
-  return subject || passive() ? [from, at, verb] : undefined;
+  return subject || passive() ? [from, particle, verb] : undefined;
 };
 
 /** The card's entry for the clicked word, when a verb it takes follows. */
 export const verbFormHits = (s: Sentence): ReadonlyArray<ContextHit> => {
   for (const prepared of cardsOf(s.language.code)) {
-    for (const from of s.clicked) {
-      const word = prepared.words.get(s.tokens[from]!.key);
+    for (const from of s.clicked.map((i) => s.words[i]!)) {
+      const word = prepared.words.get(from.key);
       if (word === undefined) continue;
-      const tokens = (
+      const cover = (
         prepared.card.particle === undefined ? withForm : withParticle
       )(s, prepared, word, from);
-      if (tokens === undefined) continue;
+      if (cover === undefined) continue;
+      const tokens = cover.map(({ index }) => index);
       return cardEntryIds(s.db, lookupKey(word.key)).map((id) => ({
         id,
         tokens,

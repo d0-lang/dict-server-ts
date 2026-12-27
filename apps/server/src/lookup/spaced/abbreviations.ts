@@ -1,14 +1,8 @@
-import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { contextRules } from "./contextRules.ts";
 import { type FormRow, formRows } from "../common/forms.ts";
-import {
-  positionsOf,
-  tokenize,
-  type ContextHit,
-  uniqueHits,
-} from "../common/tokenize.ts";
+import { type ContextHit, uniqueHits } from "../common/tokenize.ts";
+import type { Sentence } from "./sentence.ts";
 
 /**
  * Ways to write the dotted run of `parts` as a form, longest first: with the
@@ -27,7 +21,7 @@ const abbreviationSpellings = (
   );
 
 /**
- * Entry ids of the abbreviation the context word `word` is a piece of, in
+ * Entry ids of the abbreviation the clicked word is a piece of, in
  * any language (with the word before it when that is one of the language's
  * `context.abbreviationLeads`): `т` or `д` in `т.д.` (browsers send the piece alone),
  * `z` in `z.B.`. The pieces are the run of words joined by a period and at
@@ -36,17 +30,12 @@ const abbreviationSpellings = (
  * piece of an abbreviation the dictionary has.
  */
 export const abbreviationEntryIds = (
-  db: DictionaryDb,
-  word: string,
-  context: string,
-  language: Language,
-  at?: number,
+  s: Sentence,
 ): ReadonlyArray<ContextHit> => {
-  const locale = language.code;
-  const leads = contextRules(language).abbreviationLeads;
-  const tokens = tokenize(context, locale);
+  const { db, tokens } = s;
+  const leads = contextRules(s.language).abbreviationLeads;
   const hits: Array<ContextHit> = [];
-  for (const clicked of positionsOf(tokens, word, locale, { context, at })) {
+  for (const clicked of s.clicked) {
     let first = clicked;
     let last = clicked;
     while (tokens[first]!.dottedBefore) first--;
@@ -69,11 +58,10 @@ export const abbreviationEntryIds = (
         const parts = tokens
           .slice(start, start + length)
           .map((token) => token.key);
-        const before = tokens[start - 1];
+        const { before } = s.words[start]!;
         const lead =
           before !== undefined &&
           !tokens[start]!.dottedBefore &&
-          !tokens[start]!.breakBefore &&
           leads.has(before.key)
             ? before.key
             : undefined;

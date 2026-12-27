@@ -142,7 +142,7 @@ const nounByCapital = (s: Sentence, word: Word): boolean =>
   s.language.context.capitalNouns && !word.lowercase && !word.opensSentence;
 
 /** What `word` opens on, looked up alone. */
-const firstPos = (word: Word): LookupEntry["pos"] =>
+const opensOn = (word: Word): LookupEntry["pos"] =>
   word.alone.entries[0]?.pos ?? "X";
 
 /** What may stand before the verb with its subject still to come (`dann kommen sie`). */
@@ -162,7 +162,7 @@ const BEFORE_VERB: ReadonlySet<LookupEntry["pos"]> = new Set([
 const onlyAdverbials = (s: Sentence, words: ReadonlyArray<Word>): boolean => {
   let inPhrase = false;
   for (const word of words) {
-    const pos = firstPos(word);
+    const pos = opensOn(word);
     if (inPhrase) inPhrase = !nounByCapital(s, word);
     else if (pos === "ADP") inPhrase = true;
     else if (!BEFORE_VERB.has(pos)) return false;
@@ -182,7 +182,7 @@ const verbOfSubject = (
   objects: ReadonlyArray<string>,
 ): Word | undefined => {
   const isVerb = (word: Word) =>
-    !nounByCapital(s, word) && ["VERB", "AUX"].includes(firstPos(word));
+    !nounByCapital(s, word) && ["VERB", "AUX"].includes(opensOn(word));
   const { before, after } = pronoun;
   // `und` opens a clause too (`Tom kam und sie gingen`).
   const { conjunctions } = contextRules(s.language);
@@ -194,7 +194,7 @@ const verbOfSubject = (
   if (isVerb(before)) {
     for (let word = before; !opens(word);) {
       word = word.before!;
-      if (!word.isOneOf(objects) && !BEFORE_VERB.has(firstPos(word))) {
+      if (!word.isOneOf(objects) && !BEFORE_VERB.has(opensOn(word))) {
         return undefined;
       }
     }

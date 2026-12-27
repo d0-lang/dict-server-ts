@@ -1,6 +1,5 @@
 import { isArchaic, type LookupResult } from "../common/entries.ts";
 import type { Reader } from "../common/reader.ts";
-import { capitalisedInside } from "../common/tokenize.ts";
 import { misspelledResult } from "../word/misspellings.ts";
 import { ownEntries } from "../word/ownEntries.ts";
 import { untypedResult } from "../word/untypedEndings.ts";
@@ -8,7 +7,7 @@ import { orderAttachedReflexive } from "./attachedReflexives.ts";
 import { collectHits } from "./hits.ts";
 import { orderByNeighbours } from "./neighbours.ts";
 import { withoutEndEntries } from "./onlyAtEnd.ts";
-import { orderByNextWord, readByNextWord } from "./nextWord.ts";
+import { orderByNextWord } from "./nextWord.ts";
 import { nounNext } from "./nounNext.ts";
 import { nounBeforeShortForm, nounOrVerb } from "./nounOrVerb.ts";
 import { orderByPartOfSpeech } from "./partOfSpeech.ts";
@@ -22,7 +21,12 @@ import {
 } from "./prepositionCase.ts";
 import { sensesByPreposition } from "./prepositionSense.ts";
 import { orderByDeterminer } from "./determiners.ts";
-import { capitalsOf, type Sentence, sentenceOf } from "./sentence.ts";
+import {
+  capitalsOf,
+  clickedIs,
+  type Sentence,
+  sentenceOf,
+} from "./sentence.ts";
 import {
   orderParticiple,
   orderVerbFirst,
@@ -42,19 +46,7 @@ const OWN_STEPS: ReadonlyArray<
   // Its neighbours say which entry comes first (`je passe` opens on
   // `passer`), and so does its part of speech in the sentence (`une belle
   // maison`: `beau`).
-  (s, own) =>
-    orderByPartOfSpeech(
-      s,
-      orderByNeighbours(
-        s.db,
-        s.language,
-        s.word,
-        s.tokens,
-        s.clicked,
-        own,
-        (i) => readByNextWord(s, s.words[i]!),
-      ),
-    ),
+  (s, own) => orderByPartOfSpeech(s, orderByNeighbours(s, own)),
   // It opens the sentence, where the verb stands first (`طلب المدير`: "asked").
   orderVerbFirst,
   // It opens the clause before a pronoun, as only a verb does (`Hast du`).
@@ -72,12 +64,12 @@ const OWN_STEPS: ReadonlyArray<
   // sentarme`).
   orderAttachedReflexive,
   // A preposition before it narrows its case (`у брата`: genitive).
-  (s, own) => narrowedByPreposition(s.db, s.language, s.tokens, s.clicked, own),
+  narrowedByPreposition,
   // A plural before it says which of its forms it is (`новые книги`).
-  (s, own) => narrowedByAgreement(s.db, s.language, s.tokens, s.clicked, own),
+  narrowedByAgreement,
   // The case after a preposition says what it means (`в школе` "in", `в
   // школу` "to").
-  (s, own) => orderedByCaseAfter(s.db, s.language, s.tokens, s.clicked, own),
+  orderedByCaseAfter,
 ];
 
 /**
@@ -157,7 +149,7 @@ export const spacedReader: Reader = {
     );
     if (
       found.entries.length > 0 ||
-      capitalisedInside(s.context, s.tokens, s.clicked)
+      clickedIs(s, ({ capitalInside }) => capitalInside)
     ) {
       return found;
     }

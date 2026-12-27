@@ -83,6 +83,11 @@ export class Word {
     return this.endsClause ? undefined : this.#words[this.index + 1];
   }
 
+  /** The word after it in the text, past the end of its clause too. */
+  get next(): Word | undefined {
+    return this.#words[this.index + 1];
+  }
+
   /** Nothing, or punctuation, stands before it. */
   get opensClause(): boolean {
     return this.index === 0 || this.#token.breakBefore;
@@ -96,6 +101,11 @@ export class Word {
   /** Only a comma stands before it. */
   get afterComma(): boolean {
     return this.#token.commaBefore;
+  }
+
+  /** Only a hyphen stands between it and the word before (`что-нибудь`). */
+  get joinedBefore(): boolean {
+    return this.#token.joinedBefore;
   }
 
   /** The words of its clause, itself too. */
@@ -139,9 +149,14 @@ export class Word {
     return this.clause.filter((word) => word.index < this.index).reverse();
   }
 
+  /** How its capitals are written. */
+  get caseClass(): CaseClass {
+    return this.#token.caseClass;
+  }
+
   /** It is written without a capital. */
   get lowercase(): boolean {
-    return this.#token.caseClass === CaseClass.Lower;
+    return this.caseClass === CaseClass.Lower;
   }
 
   /** Its capital is its own, not the sentence's first letter's. */
@@ -152,6 +167,11 @@ export class Word {
   /** The dictionary's entries it is a form of, the likeliest first. */
   get rows(): ReadonlyArray<FormRow> {
     return formRows(this.#db, this.key);
+  }
+
+  /** What the likeliest of them is. */
+  get firstPos(): UdPos | undefined {
+    return this.rows[0]?.pos;
   }
 
   /** What a click on it finds without the sentence. */

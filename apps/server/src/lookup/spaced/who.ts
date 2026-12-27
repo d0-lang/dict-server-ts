@@ -43,7 +43,7 @@ export const whoOfHit = (
   const isVerb = (lemma: string) =>
     words.has(lemma) || words.has(reflexiveOf(s.language, lemma));
   for (const i of hit.tokens) {
-    const who = whoOf(s.db, s.language, s.tokens[i]!.key, isVerb);
+    const who = whoOf(s.db, s.language, s.words[i]!.key, isVerb);
     if (who !== undefined) return who;
   }
   return undefined;

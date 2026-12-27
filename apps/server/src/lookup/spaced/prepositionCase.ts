@@ -1,15 +1,13 @@
-import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import {
   formatReadings,
   narrowReadings,
   parseReadings,
 } from "@dict/core/formGrammar";
-import type { Language } from "@dict/core/language";
-import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass, type UdPos } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
-import type { Token } from "../common/tokenize.ts";
+import { putFirst } from "../common/putFirst.ts";
+import type { Sentence, Word } from "./sentence.ts";
 
 /**
  * The case a preposition before the clicked word puts it in (`у брата`:
@@ -22,7 +20,7 @@ import type { Token } from "../common/tokenize.ts";
  */
 
 /** Words that may stand between a preposition and its noun. */
-const BETWEEN: ReadonlySet<UdPos> = new Set(["ADJ", "DET", "NUM"]);
+const BETWEEN: ReadonlyArray<UdPos> = ["ADJ", "DET", "NUM"];
 
 /** Most of them. */
 const MAX_BETWEEN = 2;
@@ -41,46 +39,39 @@ const decidesCase = (digits: string): boolean =>
   digits.length !== 4 && digits !== "1";
 
 /**
- * Where a preposition (`isPreposition`) stands before word `at`: right
- * before it, or with `past`, before at most `MAX_BETWEEN` words that can be
+ * The preposition (`isPreposition`) that stands before `word`: right before it, or with `past`, before at most `MAX_BETWEEN` words that can be
  * adjectives, determiners or numbers (`у моего брата`, `у его брата`: `его`
  * is a pronoun first; `в 1990 году`); undefined when none does. A word that is a noun first
  * isn't one of them, though it can be an adjective too.
  */
 export const prepositionBefore = (
-  db: DictionaryDb,
-  tokens: ReadonlyArray<Token>,
-  at: number,
-  isPreposition: (i: number) => boolean,
+  word: Word,
+  isPreposition: (word: Word) => boolean,
   past: boolean,
-): number | undefined => {
-  for (let i = at - 1; i >= Math.max(0, at - 1 - MAX_BETWEEN); i--) {
-    if (tokens[i + 1]!.breakBefore) return undefined;
-    if (isPreposition(i)) return i;
-    if (past && DIGITS.test(tokens[i]!.key)) continue;
-    const rows = formRows(db, tokens[i]!.key);
+): Word | undefined => {
+  let one = word.before;
+  for (let n = 0; one !== undefined && n <= MAX_BETWEEN; n++) {
+    if (isPreposition(one)) return one;
+    if (!past) return undefined;
+    const { key, firstPos } = one;
     if (
-      !past ||
-      rows[0] === undefined ||
-      rows[0].pos === "NOUN" ||
-      rows[0].pos === "PROPN" ||
-      !rows.some((row) => BETWEEN.has(row.pos))
+      !DIGITS.test(key) &&
+      (firstPos === "NOUN" || firstPos === "PROPN" || !one.canBe(...BETWEEN))
     ) {
       return undefined;
     }
+    one = one.before;
   }
   return undefined;
 };
 
-/** The cases the word at `i` takes as a preposition (`у`: `gen`). */
+/** The cases a word takes as a preposition (`у`: `gen`). */
 export const takes = (
-  db: DictionaryDb,
+  { rows }: Word,
   numbers: ReadonlySet<string>,
-  tokens: ReadonlyArray<Token>,
-  i: number,
 ): ReadonlySet<string> =>
   new Set(
-    formRows(db, tokens[i]!.key).flatMap((row) =>
+    rows.flatMap((row) =>
       parseReadings(row.grammar, numbers).flatMap((r) =>
         r.takes === undefined ? [] : [r.takes],
       ),
@@ -93,35 +84,29 @@ export const takes = (
  * them before one that can't (`nounsThatFitFirst`).
  */
 export const narrowedByPreposition = (
-  db: DictionaryDb,
-  language: Language,
-  tokens: ReadonlyArray<Token>,
-  clicked: ReadonlyArray<number>,
+  s: Sentence,
   result: LookupResult,
 ): LookupResult => {
-  if (language.formGrammar === undefined || clicked.length !== 1) {
-    return result;
-  }
-  const numbers = new Set(Object.values(language.formGrammar.numbers));
-  const at = prepositionBefore(
-    db,
-    tokens,
-    clicked[0]!,
-    (i) => takes(db, numbers, tokens, i).size > 0,
+  const { formGrammar } = s.language;
+  if (formGrammar === undefined || s.clicked.length !== 1) return result;
+  const numbers = new Set(Object.values(formGrammar.numbers));
+  const word = s.words[s.clicked[0]!]!;
+  const preposition = prepositionBefore(
+    word,
+    (one) => takes(one, numbers).size > 0,
     true,
   );
-  if (at === undefined) return result;
-  const taken = new Set(takes(db, numbers, tokens, at));
+  if (preposition === undefined) return result;
+  const taken = new Set(takes(preposition, numbers));
+  const between = s.words.slice(preposition.index + 1, word.index);
   // After such a number, the noun may be in the genitive too: the accusative
   // and the genitive cover what each language puts it in.
-  const { genitive, accusative } = language.formGrammar.cases;
+  const { genitive, accusative } = formGrammar.cases;
   if (
     accusative !== undefined &&
     genitive !== undefined &&
     taken.has(accusative) &&
-    tokens
-      .slice(at + 1, clicked[0])
-      .some((token) => DIGITS.test(token.key) && decidesCase(token.key))
+    between.some(({ key }) => DIGITS.test(key) && decidesCase(key))
   ) {
     taken.add(genitive);
   }
@@ -138,30 +123,29 @@ export const narrowedByPreposition = (
   return {
     ...result,
     entries:
-      result.segments === undefined && governs(db, tokens, at, clicked[0]!)
+      result.segments === undefined && governs(s, preposition, between)
         ? nounsThatFitFirst(
             entries,
             numbers,
             taken,
-            tokens[clicked[0]!]!.caseClass === CaseClass.Capitalised,
+            word.caseClass === CaseClass.Capitalised,
           )
         : entries,
   };
 };
 
 /**
- * Whether the preposition at `at` is sure to be the noun's, enough to choose
+ * Whether a preposition is sure to be the noun's, enough to choose
  * the noun by: not with an adverb made of it between them (Polish `po prostu
  * tata`, "simply dad"), nor a year, which needs no noun (`w 2006 Amerykanie
  * …`).
  */
 const governs = (
-  db: DictionaryDb,
-  tokens: ReadonlyArray<Token>,
-  at: number,
-  noun: number,
+  { db }: Sentence,
+  preposition: Word,
+  between: ReadonlyArray<Word>,
 ): boolean => {
-  const keys = tokens.slice(at, noun).map((token) => token.key);
+  const keys = [preposition, ...between].map(({ key }) => key);
   return (
     !keys.some((key) => DIGITS.test(key) && key.length === 4) &&
     !keys.some(
@@ -211,19 +195,14 @@ const nounsThatFitFirst = (
 /** Most words looked at for the noun after a preposition. */
 const MAX_AFTER = MAX_BETWEEN + 2;
 
-/** The noun after a preposition: which word, and the cases it can be in. */
-export type NounAfter = {
-  readonly at: number;
+/** The noun after a preposition, and the cases it can be in. */
+type NounAfter = {
+  readonly word: Word;
   readonly cases: ReadonlySet<string>;
 };
 
-/** The cases of `nounAfter`. */
-export const casesAfter = (
-  ...of: Parameters<typeof nounAfter>
-): ReadonlySet<string> | undefined => nounAfter(...of)?.cases;
-
 /**
- * The noun after the preposition at `at`, with the cases it can be in: the first word
+ * The noun after `preposition`, with the cases it can be in: the first word
  * after it that has a case, past adjectives, determiners and numbers (`в
  * большом старом доме`: prepositional). After a number that decides the
  * noun's case (`в 5 часов`, `за несколько часов`), the preposition takes the accusative. Undefined
@@ -231,30 +210,27 @@ export const casesAfter = (
  * `wanted` are the cases the preposition takes.
  */
 export const nounAfter = (
-  db: DictionaryDb,
-  language: Language,
+  s: Sentence,
+  preposition: Word,
   numbers: ReadonlySet<string>,
-  tokens: ReadonlyArray<Token>,
-  at: number,
   wanted: ReadonlySet<string>,
 ): NounAfter | undefined => {
-  const { cases: names, quantifiers } = language.formGrammar!;
+  const { cases: names, quantifiers } = s.language.formGrammar!;
   const { genitive, accusative } = names;
   let counted = false;
   /** Those of a determiner or an adjective no noun follows (`za to, że`). */
   let alone: NounAfter | undefined;
-  for (let i = at + 1; i <= at + MAX_AFTER && i < tokens.length; i++) {
-    if (tokens[i]!.breakBefore) return alone;
-    const { key } = tokens[i]!;
+  let word = preposition.after;
+  for (let n = 0; word !== undefined && n < MAX_AFTER; word = word.after, n++) {
+    const { key, rows } = word;
     if (DIGITS.test(key)) {
       counted ||= decidesCase(key);
       continue;
     }
-    if (quantifiers.some((word) => lookupKey(word) === key)) {
+    if (word.isOneOf(quantifiers)) {
       counted = true;
       continue;
     }
-    const rows = formRows(db, key);
     const casesOf = (some: typeof rows) =>
       new Set(
         some.flatMap((row) =>
@@ -273,23 +249,22 @@ export const nounAfter = (
         ? casesOf(rows.filter((row) => row.id === rows[0]!.id))
         : new Set<string>();
     // A name keeps the first noun's, which say nothing of it (`z Mary`).
-    const isName = tokens[i]!.caseClass !== CaseClass.Lower;
     const cases =
-      ofFirst.size > 0 && (isName || !ofFirst.isDisjointFrom(wanted))
+      ofFirst.size > 0 && (!word.lowercase || !ofFirst.isDisjointFrom(wanted))
         ? ofFirst
         : casesOf(rows);
     // `её` is a pronoun first, but after a preposition a determiner (`о её
     // работе`): the pronoun is `неё` there.
     const between =
       rows[0] !== undefined &&
-      (BETWEEN.has(rows[0].pos) ||
+      (BETWEEN.includes(rows[0].pos) ||
         (rows[0].pos === "PRON" && rows.some((row) => row.pos === "DET")));
     // A verb first is no noun, whatever rare one it is spelled as (`об этом
     // жалею`).
     if (cases.size > 0 && !between && rows[0]!.pos !== "VERB") {
       return counted && accusative !== undefined && cases.has(genitive ?? "")
-        ? { at: i, cases: new Set([accusative]) }
-        : { at: i, cases };
+        ? { word, cases: new Set([accusative]) }
+        : { word, cases };
     }
     if (!between) return alone;
     // An adjective alone may be a noun (`ze złota`, "of gold"). A possessive
@@ -300,8 +275,8 @@ export const nounAfter = (
       // Counted, as a noun below (`za dziesięć złotych`: `złoty`, "golden" first).
       alone ??=
         counted && accusative !== undefined && own.has(genitive ?? "")
-          ? { at: i, cases: new Set([accusative]) }
-          : { at: i, cases: own };
+          ? { word, cases: new Set([accusative]) }
+          : { word, cases: own };
     }
     counted ||= rows[0]!.pos === "NUM";
   }
@@ -315,16 +290,12 @@ export const nounAfter = (
  * too): then, and where nothing says the case, the lines keep their order.
  */
 export const orderedByCaseAfter = (
-  db: DictionaryDb,
-  language: Language,
-  tokens: ReadonlyArray<Token>,
-  clicked: ReadonlyArray<number>,
+  s: Sentence,
   result: LookupResult,
 ): LookupResult => {
-  if (language.formGrammar === undefined || clicked.length !== 1) {
-    return result;
-  }
-  const numbers = new Set(Object.values(language.formGrammar.numbers));
+  const { formGrammar } = s.language;
+  if (formGrammar === undefined || s.clicked.length !== 1) return result;
+  const numbers = new Set(Object.values(formGrammar.numbers));
   const taken = result.entries.map((entry) =>
     entry.pos === "ADP"
       ? parseReadings(entry.formGrammar, numbers).flatMap((r) =>
@@ -334,20 +305,9 @@ export const orderedByCaseAfter = (
   );
   const lines = taken.flatMap((cases, i) => (cases.length > 0 ? [i] : []));
   if (lines.length < 2 || result.segments !== undefined) return result;
-  const cases = casesAfter(
-    db,
-    language,
-    numbers,
-    tokens,
-    clicked[0]!,
-    new Set(taken.flat()),
-  );
-  if (cases === undefined) return result;
-  const fits = (i: number) => taken[i]!.some((kase) => cases.has(kase));
-  const order = [...lines.filter(fits), ...lines.filter((i) => !fits(i))];
-  const entries = [...result.entries];
-  lines.forEach((position, k) => {
-    entries[position] = result.entries[order[k]!]!;
-  });
-  return { ...result, entries };
+  const preposition = s.words[s.clicked[0]!]!;
+  const noun = nounAfter(s, preposition, numbers, new Set(taken.flat()));
+  if (noun === undefined) return result;
+  const fits = (i: number) => taken[i]!.some((kase) => noun.cases.has(kase));
+  return putFirst(result, lines.filter(fits), lines);
 };

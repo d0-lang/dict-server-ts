@@ -1,5 +1,4 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass } from "@dict/core/schema";
 import {
@@ -8,7 +7,8 @@ import {
   type LookupResult,
 } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
-import type { Token } from "../common/tokenize.ts";
+import { readByNextWord } from "./nextWord.ts";
+import { keysOf, type Sentence, type Word } from "./sentence.ts";
 
 /** How the neighbouring words reorder the clicked word's entries. */
 export type Hint =
@@ -41,9 +41,6 @@ const oneWord = (entry: LookupEntry, pos: LookupEntry["pos"]): boolean =>
 /** An entry with a sense that points at another word (`→ aller`). */
 const pointsAtWord = (entry: LookupEntry): boolean =>
   entry.senses.some((sense) => (sense.see?.length ?? 0) > 0);
-
-const keys = (words: ReadonlyArray<string>): ReadonlySet<string> =>
-  new Set(words.map(lookupKey));
 
 /** The word a token ends in: the host of an elided word (`il` of `qu'il`, `ai` of `j'ai`), else the token. */
 const lastWord = (key: string, elision: boolean): string => {
@@ -87,23 +84,6 @@ const participleOf = (
     );
   });
 
-/**
- * `entries` in a new order: `entries[order[k]]` comes k-th. Only the
- * positions in `subject` move, among themselves, so segments that list them
- * stay right.
- */
-const permute = (
-  entries: ReadonlyArray<LookupEntry>,
-  subject: ReadonlyArray<number>,
-  order: ReadonlyArray<number>,
-): ReadonlyArray<LookupEntry> => {
-  const result = [...entries];
-  subject.forEach((position, k) => {
-    result[position] = entries[order[k]!]!;
-  });
-  return result;
-};
-
 /** The word's own entries in order, and the hint that ordered them, for the steps after. */
 export type Ordered = {
   readonly own: LookupResult;
@@ -135,7 +115,7 @@ export type Ordered = {
  *   a pronoun on the way to the verb, so it keeps its order: `il lui dit` is
  *   no `luire`.
  * - After one of `noVerbAfter` (`des mesures`), unless the sentence reads it
- *   as another word (`readAs`: Arabic `من يكتب`, "who writes", not "from"), or a word that can be an
+ *   as another word (`readByNextWord`: Arabic `من يكتب`, "who writes", not "from"), or a word that can be an
  *   adjective and ends in one of `noVerbAfterAdjectiveEndings` (Latvian
  *   `mīļo pasaku`), the verb entries come last. Only verbs move, so `un
  *   petit chien` keeps the adjective first.
@@ -152,18 +132,14 @@ export type Ordered = {
  * when the click is ambiguous.
  */
 export const orderByNeighbours = (
-  db: DictionaryDb,
-  language: Language,
-  word: string,
-  tokens: ReadonlyArray<Token>,
-  positions: ReadonlyArray<number>,
+  s: Sentence,
   result: LookupResult,
-  readAs: (i: number) => string | undefined = () => undefined,
 ): Ordered => {
+  const { db, language } = s;
   const { context, elision } = language;
-  const verbAfter = keys(context.verbAfter);
-  const verbBeforeJoined = keys(context.verbBeforeJoined);
-  const noVerbAfter = keys(context.noVerbAfter);
+  const verbAfter = keysOf(context.verbAfter);
+  const verbBeforeJoined = keysOf(context.verbBeforeJoined);
+  const noVerbAfter = keysOf(context.noVerbAfter);
   const adjectiveEndings = context.noVerbAfterAdjectiveEndings;
   const endings = context.participleEndings;
   if (
@@ -175,7 +151,7 @@ export const orderByNeighbours = (
   ) {
     return { own: result };
   }
-  if (positions.length === 0 || result.entries.length < 2)
+  if (s.clicked.length === 0 || result.entries.length < 2)
     return { own: result };
 
   // The word whose entries move, and the word before it inside the clicked
@@ -206,7 +182,7 @@ export const orderByNeighbours = (
       ? result.entries.map((_, i) => i)
       : [...(host.entries ?? [])].sort((a, b) => a - b);
   if (subject.length < 2) return { own: result };
-  const key = lookupKey(host?.text ?? word);
+  const key = lookupKey(host?.text ?? s.word);
   const own = subject.map((i) => result.entries[i]!);
   // One of the pronouns that stand before the verb (`lui` in `il lui dit`).
   const pronoun = verbAfter.has(key) || verbBeforeJoined.has(key);
@@ -228,23 +204,19 @@ export const orderByNeighbours = (
         : [],
     ));
 
-  const hintAt = (i: number): Hint | undefined => {
-    const next = tokens[i + 1];
+  const hintOf = (word: Word): Hint | undefined => {
+    const { next } = word;
     const joinedNext =
       next !== undefined && next.joinedBefore && verbBeforeJoined.has(next.key);
-    // The word before the one at `j`: inside the clicked token, its elided
-    // word, which nothing reaches past.
-    const before = (j: number): string | undefined => {
-      if (inside !== undefined) return j === i ? inside : undefined;
-      return j > 0 && !tokens[j]!.breakBefore
-        ? lastWord(tokens[j - 1]!.key, elision)
-        : undefined;
-    };
+    // The words before it, the nearest first: inside the clicked token, its
+    // elided word, which nothing reaches past.
+    const before =
+      inside === undefined
+        ? word.wordsBefore.map((one) => lastWord(one.key, elision))
+        : [inside];
     if (endings.length > 0) {
       let adverbs = 0;
-      for (let j = i; ; j--) {
-        const prev = before(j);
-        if (prev === undefined) break;
+      for (const prev of before) {
         if (canBe(db, prev, "AUX")) {
           if (participleVerbs().length > 0) return "participle";
           break;
@@ -253,7 +225,7 @@ export const orderByNeighbours = (
         adverbs++;
       }
     }
-    const prev = before(i);
+    const [prev] = before;
     if (
       !pronoun &&
       ((prev !== undefined && verbAfter.has(prev)) || joinedNext)
@@ -263,7 +235,8 @@ export const orderByNeighbours = (
     if (
       prev !== undefined &&
       ((noVerbAfter.has(prev) &&
-        (inside !== undefined || readAs(i - 1) === undefined)) ||
+        (inside !== undefined ||
+          readByNextWord(s, word.before!) === undefined)) ||
         (adjectiveEndings.some(
           (ending) => prev.length > ending.length && prev.endsWith(ending),
         ) &&
@@ -274,16 +247,16 @@ export const orderByNeighbours = (
     return undefined;
   };
 
-  const hints = positions.map(hintAt);
+  const clicked = s.clicked.map((i) => s.words[i]!);
+  const hints = clicked.map(hintOf);
   const hint = hints[0];
   if (hint === undefined || hints.some((other) => other !== hint)) {
     return { own: result };
   }
 
   // Arabic's headword is a finite form itself (`عندما عاش`, "when he lived").
-  const headwordAfter = keys(context.headwordAfter);
-  const finite = positions.every(
-    (i) => i > 0 && headwordAfter.has(tokens[i - 1]!.key),
+  const finite = clicked.every(
+    ({ index }) => s.words[index - 1]?.isOneOf(context.headwordAfter) === true,
   );
   // A grammar word may stand there too: `كما هو` is "as it is", no verb.
   if (hint === "verb" && finite && !CONTENT.has(own[0]!.pos)) {
@@ -317,15 +290,10 @@ export const orderByNeighbours = (
     ...order.filter((k) => isArchaic(own[k]!)),
   ];
   if (order.every((k, n) => k === n)) return { own: result, hint };
-  return {
-    own: {
-      ...result,
-      entries: permute(
-        result.entries,
-        subject,
-        order.map((k) => subject[k]!),
-      ),
-    },
-    hint,
-  };
+  // Only the positions in `subject` move, so segments that list them stay right.
+  const entries = [...result.entries];
+  subject.forEach((position, k) => {
+    entries[position] = own[order[k]!]!;
+  });
+  return { own: { ...result, entries }, hint };
 };

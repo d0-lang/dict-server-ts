@@ -1,6 +1,6 @@
 import type { ContextRules } from "./contextRules.ts";
 import type { TokenInfo } from "../common/forms.ts";
-import { endsClause, type Token } from "../common/tokenize.ts";
+import type { Word } from "./sentence.ts";
 
 type Info = (key: string) => TokenInfo;
 
@@ -15,37 +15,21 @@ type Rules = Pick<
 >;
 
 /**
- * The first and last context word of the part of its clause the word at `i`
- * stands in: up to a clause break or one of `conjunctions`, which opens the
- * next part (`ich mache das | und das freut mich`).
+ * The words of the part of its clause a word stands in: up to a clause break
+ * or one of `conjunctions`, which opens the next part (`ich mache das | und
+ * das freut mich`).
  */
 export const partOf = (
-  tokens: ReadonlyArray<Token>,
+  word: Word,
   conjunctions: ReadonlySet<string>,
-  i: number,
-): readonly [number, number] => {
-  let start = i;
-  while (
-    start > 0 &&
-    !tokens[start]!.breakBefore &&
-    !conjunctions.has(tokens[start]!.key)
-  ) {
-    start--;
-  }
-  let end = i;
-  while (!endsClause(tokens, end, conjunctions)) end++;
-  return [start, end];
+): ReadonlyArray<Word> => {
+  const { clause } = word;
+  const at = clause.indexOf(word);
+  const joins = ({ key }: Word) => conjunctions.has(key);
+  const first = clause.slice(0, at + 1).findLastIndex(joins);
+  const next = clause.slice(at + 1).findIndex(joins);
+  return clause.slice(Math.max(0, first), next < 0 ? undefined : at + 1 + next);
 };
-
-/** The word at `at`, or the one after it where it is `preverbalNegation`. */
-const afterNegation = (
-  tokens: ReadonlyArray<Token>,
-  rules: Rules,
-  at: number,
-): number =>
-  tokens[at] !== undefined && rules.preverbalNegation.has(tokens[at]!.key)
-    ? at + 1
-    : at;
 
 /**
  * The context word `key` is `subject`, or that elided subject written onto
@@ -59,7 +43,7 @@ const isSubject = (subjects: ReadonlySet<string>, key: string): boolean =>
   );
 
 /**
- * Where the subject of the word at `i` may stand: its part of the clause
+ * Where the subject of `word` may stand: its part of the clause
  * (`partOf`), and where that part opens with a conjunction and its verb or
  * a reflexive pronoun, the part before it too, whose subject it shares
  * (`ich stehe auf und freue mich`, `dass ich komme und mir keine Sorgen
@@ -67,30 +51,33 @@ const isSubject = (subjects: ReadonlySet<string>, key: string): boolean =>
  * freut mich`).
  */
 const subjectPart = (
-  tokens: ReadonlyArray<Token>,
   info: Info,
   rules: Rules,
-  i: number,
-): readonly [number, number] => {
-  let [start, end] = partOf(tokens, rules.conjunctions, i);
-  const shares = (at: number) => {
-    const next = tokens[afterNegation(tokens, rules, at)];
+  word: Word,
+): ReadonlyArray<Word> => {
+  let part = partOf(word, rules.conjunctions);
+  const shares = ({ next }: Word) => {
+    const { key } =
+      (next && rules.preverbalNegation.has(next.key) ? next.next : next) ?? {};
     return (
-      next !== undefined &&
-      (info(next.key).verb ||
-        rules.reflexives?.has(next.key) === true ||
-        rules.reflexiveSubjects.has(next.key))
+      key !== undefined &&
+      (info(key).verb ||
+        rules.reflexives?.has(key) === true ||
+        rules.reflexiveSubjects.has(key))
     );
   };
-  while (
-    start > 0 &&
-    !tokens[start]!.breakBefore &&
-    rules.conjunctions.has(tokens[start]!.key) &&
-    shares(start + 1)
-  ) {
-    [start] = partOf(tokens, rules.conjunctions, start - 1);
+  for (;;) {
+    const [first] = part;
+    const { before, key } = first!;
+    if (
+      before === undefined ||
+      !rules.conjunctions.has(key) ||
+      !shares(first!)
+    ) {
+      return part;
+    }
+    part = [...partOf(before, rules.conjunctions), ...part];
   }
-  return [start, end];
 };
 
 /**
@@ -116,7 +103,7 @@ const notImperative = (
 };
 
 /**
- * The reflexive pronoun at `at` is one: `sich`, or one that is also a plain
+ * The reflexive pronoun `word` is one: `sich`, or one that is also a plain
  * object with its subject where the subject may stand (`subjectPart`: `ich
  * freue mich`, not `das freut mich`), or one an imperative takes, with the
  * imperative opening the parts that share a subject (`Freu dich!`, `Setz
@@ -125,37 +112,38 @@ const notImperative = (
  * (`Ne te lève pas !`).
  */
 export const reflexiveAgrees = (
-  tokens: ReadonlyArray<Token>,
   info: Info,
   rules: Rules,
-  at: number,
+  word: Word,
 ): boolean => {
-  const { key } = tokens[at]!;
+  const { key } = word;
   const subjects = rules.reflexiveSubjects.get(key);
   if (subjects === undefined) return true;
-  const [start, end] = subjectPart(tokens, info, rules, at);
-  for (let i = start; i <= end; i++) {
-    if (isSubject(subjects, tokens[i]!.key)) return true;
-  }
+  const part = subjectPart(info, rules, word);
+  if (part.some((one) => isSubject(subjects, one.key))) return true;
   if (!rules.imperativeReflexives.has(key)) return false;
-  const first = rules.conjunctions.has(tokens[start]!.key) ? start + 1 : start;
+  const [verb, ...rest] = rules.conjunctions.has(part[0]!.key)
+    ? part.slice(1)
+    : part;
   // A negative imperative opens with the negation and the pronoun (`Ne te
   // lève pas !`).
-  const pronounAt = afterNegation(tokens, rules, first);
-  if (pronounAt > first && pronounAt === at) {
-    const next = tokens[at + 1];
-    return next !== undefined && !next.breakBefore && info(next.key).verb;
+  if (
+    verb !== undefined &&
+    rules.preverbalNegation.has(verb.key) &&
+    rest[0] === word
+  ) {
+    return word.after !== undefined && info(word.after.key).verb;
   }
-  const verb = tokens[first];
   // An imperative has no subject (`comme je te disais` is no imperative).
   const anySubject = new Set(
     [...rules.reflexiveSubjects.values()].flatMap((s) => [...s]),
   );
+  const at = rest.indexOf(word);
   return (
-    first < at &&
+    at >= 0 &&
     verb !== undefined &&
     info(verb.key).verb &&
     !notImperative(rules, info, verb.key, key) &&
-    !tokens.slice(first + 1, at).some((t) => isSubject(anySubject, t.key))
+    !rest.slice(0, at).some((one) => isSubject(anySubject, one.key))
   );
 };

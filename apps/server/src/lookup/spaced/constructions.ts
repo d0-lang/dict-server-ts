@@ -20,16 +20,11 @@ import {
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
-import { type FormRow, formRows, tokenInfos } from "../common/forms.ts";
+import { type FormRow, tokenInfos } from "../common/forms.ts";
 import { prepositionBefore } from "./prepositionCase.ts";
 import { isSomeone } from "./someone.ts";
-import {
-  capitalisedInside,
-  type ContextHit,
-  positionsOf,
-  type Token,
-  tokenize,
-} from "../common/tokenize.ts";
+import type { ContextHit } from "../common/tokenize.ts";
+import type { Sentence, Word } from "./sentence.ts";
 
 /**
  * Construction cards (`languages/<lang>/constructions.toml`,
@@ -253,8 +248,7 @@ type Match = {
   readonly length: number;
   /** Words between the slot and the card's words. */
   readonly gap: number;
-  /** The slot's word. */
-  readonly slot: number;
+  readonly slot: Word;
   /** The card's words stand before the slot (`есть у тебя`). */
   readonly slotAfter: boolean;
 };
@@ -267,243 +261,248 @@ export type CardHit = ContextHit & {
   readonly noun?: { readonly lemma: string; readonly name: string };
 };
 
-/**
- * The entry ids of the card that matches around `word` in `context`, with the
- * words it covers; none when the language has no cards or none matches.
- */
-export const constructionHits = (
-  db: DictionaryDb,
-  word: string,
-  context: string,
-  language: Language,
-  at?: number,
-): ReadonlyArray<CardHit> => {
-  const ready = preparedOf(db, language);
-  if (ready === undefined) return [];
-  const { file, fold, between, numbers } = ready;
-  const tokens = tokenize(context, language.code);
-  const keys = tokens.map((token) => fold(token.key));
-  const clicked = positionsOf(tokens, word, language.code, { context, at });
-  if (clicked.length === 0) return [];
-  const info = tokenInfos(db);
-  const isNumber = (i: number) =>
-    /^\d+$/u.test(keys[i]!) ||
-    formRows(db, tokens[i]!.key).some((row) => row.pos === "NUM");
+/** A sentence with what its words are to the cards. */
+type Cards = {
+  readonly s: Sentence;
+  readonly ready: Prepared;
+  readonly keyOf: (word: Word) => string;
+  readonly readingsOf: (word: Word) => WordReadings;
+};
 
+const cardsOf = (s: Sentence, ready: Prepared): Cards => {
+  const keys = s.words.map(({ key }) => ready.fold(key));
   const readings: Array<WordReadings | undefined> = [];
-  const readingsAt = (i: number) =>
-    (readings[i] ??= wordReadings(
-      formRows(db, tokens[i]!.key),
-      ready,
-      language,
-    ));
-  const matches: Array<Match> = [];
-  const plainForms = new Set(
-    file.persons.map((person) => fold(lookupKey(person))),
-  );
-  /** The card's words of a match, without its slot. */
-  const wordsOf = ({ card, tokens, slot }: Match) => [
-    card.id,
-    ...tokens.filter((i) => i !== slot),
-  ];
-  const anyPreposition = (p: number) =>
-    formRows(db, tokens[p]!.key).some((row) => row.pos === "ADP");
-
-  /** What fills `card`'s slot at word `s`, if anything does. */
-  const fillerAt = (card: ConstructionCard, s: number): Filler | undefined => {
-    const { pronoun, noun, cases } = readingsAt(s);
-    const afterPreposition = card.before !== undefined;
-    const person = pronoun.find(
-      (r) =>
-        r.case === card.slot &&
-        (r.tags.includes(AFTER_PREPOSITION)
-          ? afterPreposition
-          : !afterPreposition ||
-            !ready.afterPreposition.has(`${r.of} ${r.case}`)),
-    );
-    if (person !== undefined) {
-      return { person: file.persons.indexOf(person.of!) };
-    }
-    if (pronoun.length > 0) return undefined;
-    const filled = noun.find(({ reading }) => reading.case === card.slot);
-    if (filled === undefined) return undefined;
-    if (
-      card.onlySomeone &&
-      !isSomeone(db, ready.numbers, tokens[s]!.key, card.slot)
-    ) {
-      return undefined;
-    }
-    // Without the card's preposition, a noun is the slot only when nothing
-    // else can govern it and it can be in no other case: not `по итогам
-    // года`, nor `партии` (also `gen sg`, `acc pl`) in `выигрывать партии
-    // казалось`. A case only a preposition takes doesn't count (`Анне` is
-    // `dat sg, prep sg`).
-    if (
-      !afterPreposition &&
-      ([...cases].some(
-        (kase) => kase !== card.slot && !ready.prepositional.has(kase),
-      ) ||
-        prepositionBefore(db, tokens, s, anyPreposition, true) !== undefined)
-    ) {
-      return undefined;
-    }
-    return {
-      person: filled.plural ? THEY : HE,
-      noun: filled,
-    };
+  return {
+    s,
+    ready,
+    keyOf: ({ index }) => keys[index]!,
+    readingsOf: ({ index, rows }) =>
+      (readings[index] ??= wordReadings(rows, ready, s.language)),
   };
+};
 
-  /**
-   * The pronoun at `s` can be an object, and something governs it: a verb of
-   * its clause besides the card's words at `run` (Polish `nie zrozum mnie
-   * źle`, "don't get me wrong", not `mnie jest źle`, "I feel bad"), or a
-   * preposition before it (`dla mnie za ciepło`). An auxiliary takes none, nor
-   * does a reflexive verb, whose object is its particle (`zrobiło jej się źle`,
-   * "she began to feel sick").
-   */
-  const particles = new Set(
-    (language.context.reflexiveParticles ?? []).map(lookupKey),
+const isPreposition = (word: Word): boolean => word.canBe("ADP");
+
+/** What fills `card`'s slot at `slot`, if anything does. */
+const fillerAt = (
+  { s, ready, readingsOf }: Cards,
+  card: ConstructionCard,
+  slot: Word,
+): Filler | undefined => {
+  const { pronoun, noun, cases } = readingsOf(slot);
+  const afterPreposition = card.before !== undefined;
+  const person = pronoun.find(
+    (r) =>
+      r.case === card.slot &&
+      (r.tags.includes(AFTER_PREPOSITION)
+        ? afterPreposition
+        : !afterPreposition ||
+          !ready.afterPreposition.has(`${r.of} ${r.case}`)),
   );
-  const isReflexive = (clause: number): boolean =>
-    tokens.some((token) => token.clause === clause && particles.has(token.key));
-  const { accusative, genitive } = language.formGrammar?.cases ?? {};
-  const isObject = (s: number, run: ReadonlyArray<number>): boolean =>
-    readingsAt(s).pronoun.some(
+  if (person !== undefined) {
+    return { person: ready.file.persons.indexOf(person.of!) };
+  }
+  if (pronoun.length > 0) return undefined;
+  const filled = noun.find(({ reading }) => reading.case === card.slot);
+  if (filled === undefined) return undefined;
+  if (
+    card.onlySomeone &&
+    !isSomeone(s.db, ready.numbers, slot.key, card.slot)
+  ) {
+    return undefined;
+  }
+  // Without the card's preposition, a noun is the slot only when nothing
+  // else can govern it and it can be in no other case: not `по итогам
+  // года`, nor `партии` (also `gen sg`, `acc pl`) in `выигрывать партии
+  // казалось`. A case only a preposition takes doesn't count (`Анне` is
+  // `dat sg, prep sg`).
+  if (
+    !afterPreposition &&
+    ([...cases].some(
+      (kase) => kase !== card.slot && !ready.prepositional.has(kase),
+    ) ||
+      prepositionBefore(slot, isPreposition, true) !== undefined)
+  ) {
+    return undefined;
+  }
+  return { person: filled.plural ? THEY : HE, noun: filled };
+};
+
+/**
+ * The pronoun at `slot` can be an object, and something governs it: a verb of
+ * its clause besides the card's words at `run` (Polish `nie zrozum mnie
+ * źle`, "don't get me wrong", not `mnie jest źle`, "I feel bad"), or a
+ * preposition before it (`dla mnie za ciepło`). An auxiliary takes none, nor
+ * does a reflexive verb, whose object is its particle (`zrobiło jej się źle`,
+ * "she began to feel sick").
+ */
+const isObject = (
+  { s, ready, keyOf, readingsOf }: Cards,
+  slot: Word,
+  run: ReadonlyArray<number>,
+): boolean => {
+  const { accusative, genitive } = s.language.formGrammar?.cases ?? {};
+  if (
+    !readingsOf(slot).pronoun.some(
       (r) =>
         r.case !== undefined && (r.case === accusative || r.case === genitive),
-    ) &&
-    (prepositionBefore(db, tokens, s, anyPreposition, false) !== undefined ||
-      (!isReflexive(tokens[s]!.clause) &&
-        tokens.some((token, i) => {
-          if (
-            token.clause !== tokens[s]!.clause ||
-            i === s ||
-            run.includes(i) ||
-            between.has(keys[i]!)
-          ) {
-            return false;
-          }
-          const { words, infinitive } = info(token.key);
-          return (
-            !infinitive &&
-            words.some((row) => row.pos === "VERB") &&
-            !words.some((row) => row.pos === "AUX")
-          );
-        })));
+    )
+  ) {
+    return false;
+  }
+  if (prepositionBefore(slot, isPreposition, false) !== undefined) return true;
+  const { clause } = slot;
+  const { reflexiveParticles } = s.language.context;
+  if (clause.some((word) => word.isOneOf(reflexiveParticles))) return false;
+  const info = tokenInfos(s.db);
+  return clause.some(
+    (word) =>
+      word !== slot &&
+      !run.includes(word.index) &&
+      !ready.between.has(keyOf(word)) &&
+      !info(word.key).infinitive &&
+      word.canBe("VERB") &&
+      !word.canBe("AUX"),
+  );
+};
 
-  const present = new Set(keys);
-  for (const { card, before, except, notWith, words } of ready.cards) {
+/**
+ * What follows the match, past `between` words (`нельзя было не`, `всё равно
+ * завтра позвоню`, `dobrze mi idzie`), makes it something else: an exception,
+ * or for `notBeforeVerb` a verb other than an infinitive.
+ */
+const isException = (
+  { s, ready, keyOf }: Cards,
+  { card, except }: PreparedCard,
+  next: Word | undefined,
+): boolean => {
+  let word = next;
+  for (; word !== undefined; word = word.after) {
+    if (except.has(keyOf(word))) return true;
+    if (!ready.between.has(keyOf(word))) break;
+  }
+  if (word === undefined || card.notBeforeVerb !== true) return false;
+  const { verb, verbLemma } = tokenInfos(s.db)(word.key);
+  return verb && !verbLemma;
+};
+
+/** `prepared`'s words `run` (its `w`-th) around `slot`, whose preposition opens at `opens`. */
+const matchAt = (
+  c: Cards,
+  prepared: PreparedCard,
+  w: number,
+  filler: Filler,
+  slot: Word,
+  opens: Word,
+): Match | undefined => {
+  const { s, ready, keyOf } = c;
+  const { card, notWith } = prepared;
+  const run = prepared.words[w]!;
+  const forward = after(c, run, slot, card);
+  const found =
+    forward ??
+    (card.slotAfter === true ? beforeSlot(c, run, opens) : undefined);
+  if (found === undefined) return undefined;
+  const filled = s.words
+    .slice(opens.index, slot.index + 1)
+    .map(({ index }) => index);
+  const beside =
+    card.with === undefined
+      ? undefined
+      : wordBeside(c, ready.fold(card.with), [...filled, ...found.run]);
+  if (card.with !== undefined && beside === undefined) return undefined;
+  if (card.notBeforeVerb === true && isObject(c, slot, found.run)) {
+    return undefined;
+  }
+  // `vom Gehen` is a noun.
+  const isNoun = (word: Word) =>
+    s.language.context.capitalNouns && word.capitalInside;
+  if (
+    notWith.size > 0 &&
+    slot.clause.some((word) => notWith.has(keyOf(word)) && !isNoun(word))
+  ) {
+    return undefined;
+  }
+  const next = forward?.next;
+  if (isException(c, prepared, forward === undefined ? slot.after : next)) {
+    return undefined;
+  }
+  return {
+    card,
+    filler,
+    word: w,
+    tokens: [
+      ...filled,
+      ...found.run,
+      ...(beside === undefined || filled.includes(beside) ? [] : [beside]),
+      ...(card.withNext === true && next !== undefined ? [next.index] : []),
+    ].sort((a, b) => a - b),
+    length: run.length,
+    gap: found.gap,
+    slot,
+    slotAfter: forward === undefined,
+  };
+};
+
+/** Every card that matches somewhere in the sentence. */
+const matchesOf = (c: Cards): ReadonlyArray<Match> => {
+  const { s, ready, keyOf } = c;
+  const present = new Set(s.words.map(keyOf));
+  const matches: Array<Match> = [];
+  for (const prepared of ready.cards) {
+    const { card, before, words } = prepared;
     // Most sentences have none of a card's words: then no slot is looked for.
     if (!words.some((run) => present.has(run[0]!))) continue;
-    for (let s = 0; s < tokens.length; s++) {
-      if (before !== undefined && s === 0) continue;
-      const filler = fillerAt(card, s);
+    for (const slot of s.words) {
+      const filler = fillerAt(c, card, slot);
       if (filler === undefined) continue;
-      const p =
+      const opens =
         before === undefined
-          ? s
+          ? slot
           : prepositionBefore(
-              db,
-              tokens,
-              s,
-              (at) => before.has(keys[at]!),
+              slot,
+              (word) => before.has(keyOf(word)),
               "noun" in filler,
             );
-      if (p === undefined) continue;
-      const slot = Array.from({ length: s - p + 1 }, (_, i) => p + i);
-      words.forEach((run, w) => {
-        const forward = after(
-          tokens,
-          keys,
-          run,
-          s,
-          card,
-          file,
-          between,
-          isNumber,
-        );
-        const found =
-          forward ??
-          (card.slotAfter === true
-            ? beforeSlot(tokens, keys, run, slot[0]!)
-            : undefined);
-        if (found === undefined) return;
-        const beside =
-          card.with === undefined
-            ? undefined
-            : wordBeside(tokens, keys, fold(card.with), [
-                ...slot,
-                ...found.run,
-              ]);
-        if (card.with !== undefined && beside === undefined) return;
-        if (card.notBeforeVerb === true && isObject(s, found.run)) return;
-        if (
-          notWith.size > 0 &&
-          keys.some(
-            (key, i) =>
-              notWith.has(key) &&
-              tokens[i]!.clause === tokens[s]!.clause &&
-              // `vom Gehen` is a noun.
-              !(
-                language.context.capitalNouns &&
-                capitalisedInside(context, tokens, [i])
-              ),
-          )
-        ) {
-          return;
-        }
-        const next = found.end;
-        const hasNext = next < tokens.length && !tokens[next]!.breakBefore;
-        // After the match, past `between` words (`нельзя было не`, `всё
-        // равно завтра позвоню`, `dobrze mi idzie`): an exception, or for
-        // `notBeforeVerb` a verb other than an infinitive, makes the match
-        // something else.
-        {
-          const from = forward === undefined ? s + 1 : next;
-          for (let at = from; at < tokens.length; at++) {
-            if (tokens[at]!.breakBefore) break;
-            if (except.has(keys[at]!)) return;
-            if (between.has(keys[at]!)) continue;
-            const word = info(tokens[at]!.key);
-            if (card.notBeforeVerb === true && word.verb && !word.verbLemma) {
-              return;
-            }
-            break;
-          }
-        }
-        matches.push({
-          card,
-          filler,
-          word: w,
-          tokens: [
-            ...slot,
-            ...found.run,
-            ...(beside === undefined || slot.includes(beside) ? [] : [beside]),
-            ...(card.withNext === true && hasNext && next > s ? [next] : []),
-          ].sort((a, b) => a - b),
-          length: run.length,
-          gap: found.gap,
-          slot: s,
-          slotAfter: forward === undefined,
-        });
+      if (opens === undefined) continue;
+      words.forEach((_, w) => {
+        const match = matchAt(c, prepared, w, filler, slot, opens);
+        if (match !== undefined) matches.push(match);
       });
     }
   }
+  return matches;
+};
+
+/**
+ * The entry ids of the card that matches around the clicked word, with the
+ * words it covers; none when the language has no cards or none matches.
+ */
+export const constructionHits = (s: Sentence): ReadonlyArray<CardHit> => {
+  const { db, language, clicked } = s;
+  const ready = preparedOf(db, language);
+  if (ready === undefined || clicked.length === 0) return [];
+  const c = cardsOf(s, ready);
+  const matches = matchesOf(c);
   // A slot with a card's words after it isn't also the slot of words before
   // it: in `то есть у меня не было`, `есть` is part of `то есть`.
   const before = new Set(
     matches.flatMap((match) => (match.slotAfter ? [] : [match.slot])),
   );
+  /** The card's words of a match, without its slot. */
+  const wordsOf = ({ card, tokens, slot }: Match) =>
+    [card.id, ...tokens.filter((i) => i !== slot.index)].join();
   // In `ihr fehlt mir`, `ihr` is the subject: a word that is a person's
   // plain form too isn't the slot where a sure one stands by the same words.
-  const isSure = ({ slot }: Match) => !plainForms.has(keys[slot]!);
-  const sure = new Set(
-    matches.filter(isSure).map((match) => wordsOf(match).join()),
+  const plainForms = new Set(
+    ready.file.persons.map((person) => ready.fold(lookupKey(person))),
   );
+  const isSure = ({ slot }: Match) => !plainForms.has(c.keyOf(slot));
+  const sure = new Set(matches.filter(isSure).map(wordsOf));
   const best = matches
     .filter(
       (match) =>
-        (isSure(match) || !sure.has(wordsOf(match).join())) &&
+        (isSure(match) || !sure.has(wordsOf(match))) &&
         !(match.slotAfter && before.has(match.slot)) &&
         match.tokens.some((i) => clicked.includes(i)),
     )
@@ -525,7 +524,7 @@ export const constructionHits = (
           best.filler.noun,
           best.card,
           meaning,
-          context.slice(tokens[best.slot]!.start, tokens[best.slot]!.end),
+          best.slot.text,
         )
       : undefined;
   return cardEntryIds(db, lookupKey(lemma)).map((id) => ({
@@ -636,95 +635,95 @@ const sameScript = (lemma: string, form: string): boolean => {
 };
 
 type Found = {
-  /** The tokens of the card's words, and of numbers before them. */
+  /** The indexes of the card's words, and of numbers before them. */
   readonly run: ReadonlyArray<number>;
-  /** The token after them. */
-  readonly end: number;
+  /** The word after them in their clause. */
+  readonly next: Word | undefined;
   readonly gap: number;
 };
 
-/** `run` spelled at `from`, in one clause. */
+/** The last word of `run` spelled from `first` on, in one clause. */
 const spelledAt = (
-  tokens: ReadonlyArray<Token>,
-  keys: ReadonlyArray<string>,
+  { keyOf }: Cards,
   run: ReadonlyArray<string>,
-  from: number,
-): boolean =>
-  from >= 0 &&
-  run.every(
-    (word, offset) =>
-      keys[from + offset] === word &&
-      (offset === 0 || !tokens[from + offset]!.breakBefore),
-  );
+  first: Word,
+): Word | undefined => {
+  let word: Word | undefined = first;
+  let last: Word | undefined;
+  for (const key of run) {
+    if (word === undefined || keyOf(word) !== key) return undefined;
+    last = word;
+    word = word.after;
+  }
+  return last;
+};
 
 /**
- * The card's words after the slot at `s`, with at most `maxBetween` of the
- * file's `between` words in front of them, all in the slot's clause. A card
- * with `numbers` also takes numbers there, which are part of the match
- * (`мне двадцать лет`) and don't count as words between.
+ * The card's words after `slot`, with at most `maxBetween` of the file's
+ * `between` words in front of them, all in the slot's clause. A card with
+ * `numbers` also takes numbers there, which are part of the match (`мне
+ * двадцать лет`) and don't count as words between.
  */
 const after = (
-  tokens: ReadonlyArray<Token>,
-  keys: ReadonlyArray<string>,
+  c: Cards,
   run: ReadonlyArray<string>,
-  s: number,
+  slot: Word,
   card: ConstructionCard,
-  file: Constructions,
-  between: ReadonlySet<string>,
-  isNumber: (i: number) => boolean,
 ): Found | undefined => {
+  const { file, between } = c.ready;
   let gap = 0;
   const numbers: Array<number> = [];
-  for (let at = s + 1; at < tokens.length; at++) {
-    if (tokens[at]!.breakBefore) return undefined;
-    if (spelledAt(tokens, keys, run, at)) {
+  for (let word = slot.after; word !== undefined; word = word.after) {
+    const { index } = word;
+    const last = spelledAt(c, run, word);
+    if (last !== undefined) {
       return {
-        run: [...numbers, ...run.map((_, offset) => at + offset)],
-        end: at + run.length,
+        run: [...numbers, ...run.map((_, offset) => index + offset)],
+        next: last.after,
         gap,
       };
     }
-    if (card.numbers === true && isNumber(at)) {
-      numbers.push(at);
+    const key = c.keyOf(word);
+    if (card.numbers === true && (/^\d+$/u.test(key) || word.canBe("NUM"))) {
+      numbers.push(index);
       continue;
     }
-    if (!between.has(keys[at]!) || ++gap > file.maxBetween) return undefined;
-    if (card.notBetween?.includes(keys[at]!)) return undefined;
+    if (!between.has(key) || ++gap > file.maxBetween) return undefined;
+    if (card.notBetween?.includes(key)) return undefined;
   }
   return undefined;
 };
 
-/** `word` stands among the words at `at` or right beside them, in their clause. */
+/** The index of the word `key` among the words at `at` or right beside them, in their clause. */
 const wordBeside = (
-  tokens: ReadonlyArray<Token>,
-  keys: ReadonlyArray<string>,
-  word: string,
+  { s, keyOf }: Cards,
+  key: string,
   at: ReadonlyArray<number>,
 ): number | undefined => {
   const first = Math.min(...at);
   const last = Math.max(...at);
-  const i = keys.findIndex(
-    (key, i) =>
-      key === word &&
-      i >= first - 1 &&
-      i <= last + 1 &&
-      tokens[i]!.clause === tokens[first]!.clause,
-  );
-  return i < 0 ? undefined : i;
+  return s.words
+    .slice(Math.max(0, first - 1), last + 2)
+    .find((word) => keyOf(word) === key && word.sharesClause(s.words[first]!))
+    ?.index;
 };
 
-/** The card's words right before the slot, which starts at `start` (`есть у тебя`). */
+/** The card's words right before the slot, which opens at `opens` (`есть у тебя`). */
 const beforeSlot = (
-  tokens: ReadonlyArray<Token>,
-  keys: ReadonlyArray<string>,
+  c: Cards,
   run: ReadonlyArray<string>,
-  start: number,
+  opens: Word,
 ): Found | undefined => {
-  const from = start - run.length;
-  if (!spelledAt(tokens, keys, run, from) || tokens[start]!.breakBefore) {
+  const from = opens.index - run.length;
+  const first = c.s.words[from];
+  if (
+    first === undefined ||
+    opens.opensClause ||
+    spelledAt(c, run, first) === undefined
+  ) {
     return undefined;
   }
-  return { run: run.map((_, offset) => from + offset), end: start, gap: 0 };
+  return { run: run.map((_, offset) => from + offset), next: opens, gap: 0 };
 };
 
 /** The card entries found by `form` (`verbForms.ts` too). */

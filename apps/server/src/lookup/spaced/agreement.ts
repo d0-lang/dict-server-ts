@@ -1,10 +1,7 @@
-import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { formatReadings, parseReadings } from "@dict/core/formGrammar";
-import type { Language } from "@dict/core/language";
 import type { UdPos } from "@dict/core/schema";
 import type { LookupResult } from "../common/entries.ts";
-import { formRows } from "../common/forms.ts";
-import type { Token } from "../common/tokenize.ts";
+import type { Sentence } from "./sentence.ts";
 
 /** Words that agree with the noun after them. */
 const AGREES: ReadonlySet<UdPos> = new Set(["ADJ", "DET"]);
@@ -21,25 +18,20 @@ const MAX_BEFORE = 3;
  * another word's (`все`, also a spelling of `всё`, in `все время`).
  */
 export const narrowedByAgreement = (
-  db: DictionaryDb,
-  language: Language,
-  tokens: ReadonlyArray<Token>,
-  clicked: ReadonlyArray<number>,
+  s: Sentence,
   result: LookupResult,
 ): LookupResult => {
-  const plural = language.formGrammar?.numbers["plural"];
-  if (plural === undefined || clicked.length !== 1) return result;
-  const numbers = new Set(Object.values(language.formGrammar!.numbers));
+  const { formGrammar } = s.language;
+  const plural = formGrammar?.numbers["plural"];
+  if (plural === undefined || s.clicked.length !== 1) return result;
+  const numbers = new Set(Object.values(formGrammar!.numbers));
   const says = new Set(
-    language.formGrammar!.tagged.flatMap((set) => set.tags["plural"] ?? []),
+    formGrammar!.tagged.flatMap((set) => set.tags["plural"] ?? []),
   );
-  const at = clicked[0]!;
   const saysPlural = (): boolean => {
-    for (let i = at - 1; i >= Math.max(0, at - MAX_BEFORE); i--) {
-      if (tokens[i + 1]!.breakBefore) return false;
-      const agreeing = formRows(db, tokens[i]!.key).filter((row) =>
-        AGREES.has(row.pos),
-      );
+    const { wordsBefore } = s.words[s.clicked[0]!]!;
+    for (const { rows } of wordsBefore.slice(0, MAX_BEFORE)) {
+      const agreeing = rows.filter((row) => AGREES.has(row.pos));
       if (agreeing.length === 0) return false;
       if (
         agreeing.some((row) =>

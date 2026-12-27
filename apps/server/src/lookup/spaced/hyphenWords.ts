@@ -1,15 +1,9 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
-import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass } from "@dict/core/schema";
 import { type FormRow, formRows, grammarIds } from "../common/forms.ts";
-import {
-  positionsOf,
-  type Token,
-  tokenize,
-  type ContextHit,
-  uniqueHits,
-} from "../common/tokenize.ts";
+import { type Token, type ContextHit, uniqueHits } from "../common/tokenize.ts";
+import type { Sentence } from "./sentence.ts";
 
 /** Most spellings tried for one run of hyphen-joined parts. */
 const MAX_SPELLINGS = 32;
@@ -166,7 +160,7 @@ const hyphenWordIds = (
 };
 
 /**
- * Entry ids of the hyphen-joined word `word` is part of in `context`, in
+ * Entry ids of the hyphen-joined word the clicked word is part of, in
  * languages that write words that way (`context.hyphenWords`): `что` or `нибудь` in
  * `что-нибудь`. Without `at`, the client doesn't say which occurrence was
  * clicked, so every occurrence must be part of a hyphen-joined word that has entries:
@@ -174,16 +168,9 @@ const hyphenWordIds = (
  * `веб-разработчиков ... веб-сайтов`. Then each one's entries count
  * (`по-русски, по-немецки`).
  */
-export const hyphenEntryIds = (
-  db: DictionaryDb,
-  word: string,
-  context: string,
-  language: Language,
-  at?: number,
-): ReadonlyArray<ContextHit> => {
-  if (!language.context.hyphenWords) return [];
-  const locale = language.code;
-  const tokens = tokenize(context, locale);
+export const hyphenEntryIds = (s: Sentence): ReadonlyArray<ContextHit> => {
+  const { db, tokens } = s;
+  if (!s.language.context.hyphenWords) return [];
   const cache = new Map<string, ReadonlyArray<FormRow>>();
   const rows: Rows = (key, wordClass = CaseClass.Capitalised) => {
     const cacheKey = `${wordClass}${key}`;
@@ -195,7 +182,7 @@ export const hyphenEntryIds = (
     return found;
   };
   const hits: Array<ContextHit> = [];
-  for (const clicked of positionsOf(tokens, word, locale, { context, at })) {
+  for (const clicked of s.clicked) {
     let first = clicked;
     let last = clicked;
     while (tokens[first]!.joinedBefore) first--;
@@ -204,7 +191,7 @@ export const hyphenEntryIds = (
     const here = hyphenWordIds(
       db,
       rows,
-      language.elision,
+      s.language.elision,
       tokens,
       first,
       last,

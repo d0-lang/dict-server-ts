@@ -22,11 +22,12 @@ export const withoutEndEntries = (
   ) {
     return own;
   }
-  const opens = (i: number) => i === 0 || s.tokens[i]!.breakBefore;
-  const ends = (i: number) => s.tokens[i + 1]?.breakBefore !== false;
+  const clicked = s.clicked.map((i) => s.words[i]!);
   const parts = rules
     .filter(({ alone }) =>
-      s.clicked.some((i) => !ends(i) || (alone && !opens(i))),
+      clicked.some(
+        ({ opensClause, endsClause }) => !endsClause || (alone && !opensClause),
+      ),
     )
     .map(({ pos }) => pos);
   const entries = own.entries.filter(({ pos }) => !parts.includes(pos));
