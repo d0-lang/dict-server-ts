@@ -49,6 +49,7 @@ const pronouns = dictionary([
   ["die", "PRON", [], ["who, which", "she, they"]],
   ["kommen", "VERB", ["kommt", "kam", "kamen"]],
   ["können", "AUX", ["kann"]],
+  ["haben", "AUX", ["habt"]],
   ["sehen", "VERB"],
   ["wir", "PRON"],
   ["dann", "ADV"],
@@ -92,6 +93,7 @@ describe("German pronouns, by the verb", () => {
       "dat",
     ]);
     assert.deepStrictEqual(opening("ihr", "Sie sehen ihr Haus."), ["her, its"]);
+    assert.deepStrictEqual(opening("ihr", "Habt ihr Hunger?"), ["you"]);
     assert.deepStrictEqual(opening("Ihr", "Wir sehen Ihr Haus."), ["your"]);
   });
 

@@ -247,6 +247,17 @@ stands = { after = [
   "sich", "habe", "hast", "bin", "werde",
 ] }
 
+# `Habt ihr Hunger?`: these verbs only go with "you", so the noun is no "her".
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "PRON"
+stands = { after = [
+  "habt", "seid", "werdet", "wollt", "könnt", "müsst", "müßt", "dürft", "sollt",
+  "mögt", "wisst", "wißt", "hattet", "wart", "wurdet", "wolltet", "konntet",
+  "musstet", "durftet", "solltet", "möchtet", "könntet", "würdet", "hättet",
+] }
+
 # `ihr Haus` is "her".
 [[context.nextWord]]
 words = ["ihr"]
