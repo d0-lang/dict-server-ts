@@ -208,7 +208,8 @@ const PatternCard = Schema.Struct({
    *   verb of `il va pleuvoir`.
    *
    * `x` is a word, a set, a verb or a part of speech the tagger gives
-   * (`context.partOfSpeech`: `VERB:Inf`, `NOUN|PRON`), or `SOMEONE:Acc`: a
+   * (`context.partOfSpeech`: `VERB:Inf`, `NOUN|PRON`; without a tagger also
+   * `ADJ:Sup` and `NOUN:Inf`), or `SOMEONE:Acc`: a
    * person or an animal in the accusative for sure (Polish `za [SOMEONE:Acc]`:
    * `za kolegę`, not `za drzwi`, nor `za nią`, which is instrumental too), or
    * `SOMEONE:Ins` or `SOMEONE:Gen`, in the instrumental or the genitive (`za

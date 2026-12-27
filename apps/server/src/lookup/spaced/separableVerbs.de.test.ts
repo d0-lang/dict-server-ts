@@ -59,7 +59,6 @@ describe("lookup with context", () => {
     const context = "Er sah die Spiele mit Freunden an.";
     assert.deepStrictEqual(lemmas(german, "de_en", "Spiele", context), [
       "Spiel",
-      "spielen",
     ]);
     assert.deepStrictEqual(
       lemmas(german, "de_en", "spielt", "Er spielt die Spiele an."),

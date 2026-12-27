@@ -21,7 +21,8 @@ import { isSomeone } from "./someone.ts";
  * (`senses.takes`), with the noun after them where that decides: `wyszedł za
  * drzwi` is "out the door", and `wyszedł za nią` can be "after her". The
  * sense says which preposition it is with, or a reader can't tell why it is
- * so far from the plain one: "to get married (with za + someone)".
+ * so far from the plain one: "to get married (with za + someone)". A line
+ * with `^` puts it first (`an der Wache vorbeikommen`: "to get past").
  */
 
 /** The lines of a sense, read. */
@@ -254,17 +255,23 @@ export const sensesByPreposition = (
     const line = takenBy(entry.senses[at]!)
       .map(takenOf)
       .find((one) => fits(one, found) === most);
-    const sense = withNote(
-      entry.senses[at]!,
-      s.tokens[found]!.key,
-      line,
-      s.language.target,
-    );
+    // The importer's note says it already (`import.prepositionNotes`).
+    const sense =
+      s.language.import.prepositionNotes !== undefined
+        ? entry.senses[at]!
+        : withNote(
+            entry.senses[at]!,
+            s.tokens[found]!.key,
+            line,
+            s.language.target,
+          );
     const others = entry.senses.filter((_, i) => i !== at);
     return sameEntry(entry, {
       ...entry,
       senses:
-        at === 0 ? [sense, ...others] : [others[0]!, sense, ...others.slice(1)],
+        at === 0 || line?.first
+          ? [sense, ...others]
+          : [others[0]!, sense, ...others.slice(1)],
     });
   };
   return { ...result, entries: result.entries.map(ordered) };

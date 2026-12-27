@@ -84,4 +84,15 @@ describe("German constructions of words", () => {
       "noch ein",
     );
   });
+
+  it("read am before a superlative and in ich bin am Arbeiten", () => {
+    const gloss = (context: string) => card("am", context)?.gloss;
+    const most = "Er läuft am schnellsten.";
+    assert.match(gloss(most)!, /^the most/u);
+    assert.isUndefined(lemma("schnellsten", most));
+    assert.isUndefined(gloss("Er kommt am schnellsten Tag."));
+    assert.match(gloss("Ich bin am Arbeiten.")!, /^in the middle/u);
+    assert.isUndefined(gloss("Ich bin am Leben."));
+    assert.isUndefined(gloss("Er läuft am Haus."));
+  });
 });

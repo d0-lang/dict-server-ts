@@ -12,6 +12,15 @@ const german = dictionary([
   ["mit", "ADP"],
   ["Regen", "NOUN"],
   ["können", "AUX", ["kannst"]],
+  [
+    "vorbeikommen",
+    "VERB",
+    [],
+    ["to drop by", { gloss: "to get past", takes: ["^an"] }],
+  ],
+  ["Tor", "NOUN"],
+  ["an", "ADP"],
+  ["wir", "PRON"],
 ]);
 const second = (word: string, context: string) =>
   lookupWord(german, languageOf("de_en"), word, context).entries[0]!.senses[1]!
@@ -25,5 +34,16 @@ describe("a German verb's preposition", () => {
       /^to expect/u,
     );
     assert.strictEqual(second("rechnen", "Du kannst rechnen."), "to count as");
+  });
+
+  it("puts a sense marked with ^ first", () => {
+    const opens = (context: string) =>
+      lookupWord(german, languageOf("de_en"), "vorbeikommen", context)
+        .entries[0]!.senses[0]!.glosses[0];
+    assert.strictEqual(
+      opens("Wir können an dem Tor vorbeikommen."),
+      "to get past",
+    );
+    assert.strictEqual(opens("Wir können vorbeikommen."), "to drop by");
   });
 });

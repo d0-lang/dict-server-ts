@@ -295,6 +295,36 @@ export const Context = doc(
       ),
       [],
     ),
+    nounOrVerb: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          keep: doc(
+            strings,
+            "Labels of verb forms that stay beside the noun (German `past ptcp`: `das Geschriebene`).",
+          ),
+          subjects: doc(
+            strings,
+            "Pronouns that open a clause with their verb right after (`Ich warte`): a lowercase word there shows no noun.",
+          ),
+          shortForms: doc(
+            strings,
+            "Endings of a verb's form that is rarely written without its last vowel (German `hunger` for `hungere`): a noun spelled so goes before the verb, whose infinitive is the word and `n`.",
+          ),
+          shortBefore: doc(
+            strings,
+            "Words that, right after it, make it the verb all the same (`ärger dich nicht`).",
+          ),
+          overAdjective: orDefault(
+            doc(
+              strings,
+              "Of those, nouns that go before an adjective spelled so too (`ärger`, of `arg`; not `alter`, of `alt`).",
+            ),
+            [],
+          ),
+        }),
+        "In a language that capitalises nouns, what tells a noun from a verb spelled alike (`nounOrVerb.ts`): a word with a capital inside a sentence that opens on its noun shows no verb, but for one whose infinitive it is (`Ich habe Hunger`, not `hungern`; `beim Essen` keeps `essen`).",
+      ),
+    ),
     nextWord: orDefault(
       doc(
         Schema.Array(
@@ -325,6 +355,13 @@ export const Context = doc(
                 }),
                 "The clicked word is a pronoun, and the verb whose subject it is, by where it stands, ends in one of `endings` or is one of `verbs`, and none of `notVerbs`: all the rule asks. `objects` may stand before the verb with the subject still to come (`was machen sie?`) (German `sie kommen`, `kommen sie?`, `dass sie morgen kommen`, not `sie kommt`). A subject keeps no case label.",
               ),
+            ),
+            noCase: orDefault(
+              doc(
+                Schema.Boolean,
+                'With `sense`: the entry loses its case label, which speaks of another of its senses (German `ihr` "you" is no dative).',
+              ),
+              false,
             ),
             next: Schema.optionalKey(
               doc(
@@ -432,6 +469,13 @@ export const Context = doc(
                     doc(
                       strings,
                       "One of these ends right before it, with punctuation between; a longer one is several words (Ukrainian `про те, що`).",
+                    ),
+                    [],
+                  ),
+                  earlierInClause: orDefault(
+                    doc(
+                      strings,
+                      "One of these is earlier in its clause (German `ich gebe ihr`).",
                     ),
                     [],
                   ),

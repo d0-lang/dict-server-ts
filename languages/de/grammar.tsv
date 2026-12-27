@@ -207,29 +207,29 @@ nichts	PRON	nothing, not anything
 selbst	PRON	myself, yourself, himself, herself, itself, ourselves, themselves: stresses that it's that very one: I myself (ich selbst)
 
 ## Preposition + article contractions
-am	ADP	an and dem joined: on, at: on Monday (am Montag), by the river (am Fluss) | with a time of day: in the: in the morning (am Morgen), in the evening (am Abend)
+am	ADP	an and dem joined: on, at: on Monday (am Montag), by the river (am Fluss) → an | with a time of day: in the: in the morning (am Morgen), in the evening (am Abend)
 am	PART	the most, with a superlative: best (am besten) | in the middle of doing it, in speech: I'm working (ich bin am Arbeiten)
-im	ADP	in and dem joined: in the: in the house (im Haus), in May (im Mai)
-ins	ADP	in and das joined: into, to: to the cinema (ins Kino)
-zum	ADP	zu and dem joined: to the, for: to the station (zum Bahnhof), for example (zum Beispiel) | from a date on: as of 1 May (zum 1. Mai) | into a role: elected president (zum Präsidenten gewählt)
-zur	ADP	zu and der joined: to the: to school (zur Schule) | into a role: appointed chair (zur Vorsitzenden berufen)
-vom	ADP	von and dem joined: from the, of the, by the
-beim	ADP	bei and dem joined: at, near: at the doctor's (beim Arzt) | while doing it: while eating (beim Essen) | with, in the case of: with the new model (beim neuen Modell)
-ans	ADP	an and das joined: to, onto
-aufs	ADP	auf and das joined: onto, on
-übers	ADP	über and das joined: over, about
-fürs	ADP	für and das joined: for
+im	ADP	in and dem joined: in the: in the house (im Haus), in May (im Mai) → in
+ins	ADP	in and das joined: into, to: to the cinema (ins Kino) → in
+zum	ADP	zu and dem joined: to the, for: to the station (zum Bahnhof), for example (zum Beispiel) → zu | from a date on: as of 1 May (zum 1. Mai) | into a role: elected president (zum Präsidenten gewählt)
+zur	ADP	zu and der joined: to the: to school (zur Schule) → zu | into a role: appointed chair (zur Vorsitzenden berufen)
+vom	ADP	von and dem joined: from the, of the, by the → von
+beim	ADP	bei and dem joined: at, near: at the doctor's (beim Arzt) → bei | while doing it: while eating (beim Essen) | with, in the case of: with the new model (beim neuen Modell)
+ans	ADP	an and das joined: to, onto → an
+aufs	ADP	auf and das joined: onto, on → auf
+übers	ADP	über and das joined: over, about → über
+fürs	ADP	für and das joined: for → für
 
 ## Forms of sein, haben and werden
 # Past and subjunctive forms a reader can't connect to their tense by
 # themselves: Wiktionary's entry only says "to be". The protocol has no
 # inflection tables, so these are entries of their own. The present forms are
 # here for their second use: with another verb they make its past.
-bin	AUX	form of sein: am: I'm tired (ich bin müde) → sein | have, with verbs of moving or changing: I went, I have gone (ich bin gegangen)
-bist	AUX	form of sein: are: where are you? (wo bist du?) → sein | have, with verbs of moving or changing: you came, you have come (du bist gekommen)
-ist	AUX	form of sein: is: that is good (das ist gut) → sein | has, with verbs of moving or changing: he went, he has gone (er ist gegangen)
-sind	AUX	form of sein: are: we're here (wir sind hier) → sein | have, with verbs of moving or changing: they went, they have gone (sie sind gegangen)
-seid	AUX	form of sein: are: are you ready? (seid ihr fertig?) → sein | have, with verbs of moving or changing: you came, you have come (ihr seid gekommen)
+bin	AUX	form of sein: am: I'm tired (ich bin müde) → sein | have, with verbs of moving or changing, and with sein and bleiben: I went, I have gone (ich bin gegangen)
+bist	AUX	form of sein: are: where are you? (wo bist du?) → sein | have, with verbs of moving or changing, and with sein and bleiben: you came, you have come (du bist gekommen)
+ist	AUX	form of sein: is: that is good (das ist gut) → sein | has, with verbs of moving or changing, and with sein and bleiben: he went, he has gone (er ist gegangen)
+sind	AUX	form of sein: are: we're here (wir sind hier) → sein | have, with verbs of moving or changing, and with sein and bleiben: they went, they have gone (sie sind gegangen)
+seid	AUX	form of sein: are: are you ready? (seid ihr fertig?) → sein | have, with verbs of moving or changing, and with sein and bleiben: you came, you have come (ihr seid gekommen)
 habe	AUX	form of haben: have: I have time (ich habe Zeit) → haben | have, with another verb, for what is past: I saw it, I have seen it (ich habe es gesehen)
 hast	AUX	form of haben: have: do you have time? (hast du Zeit?) → haben | have, with another verb, for what is past: did you see it? (hast du es gesehen?)
 hat	AUX	form of haben: has: she has a dog (sie hat einen Hund) → haben | has, with another verb, for what is past: he saw it, he has seen it (er hat es gesehen)
@@ -238,14 +238,14 @@ werde	AUX	form of werden: will, with another verb: I will come (ich werde kommen
 wirst	AUX	form of werden: will, with another verb: you will see (du wirst sehen) → werden | become, get: you're getting old (du wirst alt) | are, for what is done to you: you're being asked (du wirst gefragt)
 wird	AUX	form of werden: will, with another verb: it will rain (es wird regnen) → werden | becomes, gets: it's getting cold (es wird kalt) | is, for what is done to it: the house is being built (das Haus wird gebaut)
 werdet	AUX	form of werden: will, with another verb: you will see (ihr werdet sehen) → werden | become, get: you're getting tired (ihr werdet müde) | are, for what is done to you: you're being asked (ihr werdet gefragt)
-war	AUX	past of sein: was: it was cold (es war kalt) → sein | had, with verbs of moving or changing: he had gone (er war gegangen)
-warst	AUX	past of sein: were → sein | had, with verbs of moving or changing: you had come (du warst gekommen)
-waren	AUX	past of sein: were: we were tired (wir waren müde) → sein | had, with verbs of moving or changing: they had come (sie waren gekommen)
-wart	AUX	past of sein: were → sein | had, with verbs of moving or changing
-wäre	AUX	form of sein for what is imagined: would be: that would be nice (das wäre schön) → sein | in an "if" that isn't true: if I were rich (wenn ich reich wäre) | would have, with verbs of moving or changing: he would have come (er wäre gekommen)
-wärst	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing
-wären	AUX	form of sein for what is imagined: would be, were: that would be two euros (das wären zwei Euro) → sein | would have, with verbs of moving or changing
-wärt	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing
+war	AUX	past of sein: was: it was cold (es war kalt) → sein | had, with verbs of moving or changing, and with sein and bleiben: he had gone (er war gegangen)
+warst	AUX	past of sein: were → sein | had, with verbs of moving or changing, and with sein and bleiben: you had come (du warst gekommen)
+waren	AUX	past of sein: were: we were tired (wir waren müde) → sein | had, with verbs of moving or changing, and with sein and bleiben: they had come (sie waren gekommen)
+wart	AUX	past of sein: were → sein | had, with verbs of moving or changing, and with sein and bleiben
+wäre	AUX	form of sein for what is imagined: would be: that would be nice (das wäre schön) → sein | in an "if" that isn't true: if I were rich (wenn ich reich wäre) | would have, with verbs of moving or changing, and with sein and bleiben: he would have come (er wäre gekommen)
+wärst	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing, and with sein and bleiben
+wären	AUX	form of sein for what is imagined: would be, were: that would be two euros (das wären zwei Euro) → sein | would have, with verbs of moving or changing, and with sein and bleiben
+wärt	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing, and with sein and bleiben
 sei	AUX	form of sein that reports what someone said, without vouching for it: he says he is ill (er sagt, er sei krank) → sein | be!: be quiet! (sei still!) | es sei denn: unless
 seien	AUX	form of sein that reports what someone said: they are said to be satisfied (sie seien zufrieden) → sein | let's be: let's be honest (seien wir ehrlich)
 gewesen	AUX	form of sein: been: I have been there (ich bin dort gewesen) → sein

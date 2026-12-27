@@ -660,6 +660,24 @@ export const Import = doc(
         "How to tell nouns and names for people (`Referent=Person`). `someone` in the fourth column of `firstSenses.tsv` and `SOMEONE` in a pattern of `constructions.toml` need it.",
       ),
     ),
+    prepositionNotes: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          prepositions: doc(
+            strings,
+            "The prepositions a note may name, in their plain form (German `auf`, not `darauf`).",
+          ),
+          optional: orDefault(
+            doc(
+              strings,
+              "Words whose senses are as good without it, though Wiktionary's note doesn't say so (`arbeiten`), or a word and the preposition (`vorbeikommen auf`).",
+            ),
+            [],
+          ),
+        }),
+        'A sense says which preposition goes with it, in the sentence or not, from Wiktionary\'s `+obj` notes and the fourth column of `firstSenses.tsv`: "to wait (for) (with auf)", and "(also with nach)" where an object without one does too. It tells the senses of a word apart (`bestehen aus`, `bestehen auf`). Lookups add no note of their own then.',
+      ),
+    ),
     lemmaSuffixes: orDefault(
       doc(
         Schema.Record(Schema.String, Schema.String),

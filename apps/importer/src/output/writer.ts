@@ -377,7 +377,7 @@ export const makeWriter = (
     // Every other pass is done with the entries' ids.
     sqlite.transaction(() => {
       putInSenseOrder(ctx, orders);
-      putFirstSenses(ctx, files.firstSenses ?? []);
+      putFirstSenses(ctx, files.firstSenses ?? [], rules);
     })();
     // After it, as its lines name a sense by how Wiktionary starts it.
     if (rules.meaningsFirst === true) putNotesLast(ctx);

@@ -10,6 +10,7 @@ import { orderByNeighbours } from "./neighbours.ts";
 import { withoutEndEntries } from "./onlyAtEnd.ts";
 import { orderByNextWord, readByNextWord } from "./nextWord.ts";
 import { nounNext } from "./nounNext.ts";
+import { nounBeforeShortForm, nounOrVerb } from "./nounOrVerb.ts";
 import { orderByPartOfSpeech } from "./partOfSpeech.ts";
 import { narrowedByAgreement } from "./agreement.ts";
 import { placeHits } from "./place.ts";
@@ -60,6 +61,8 @@ const OWN_STEPS: ReadonlyArray<
   orderVerbOpening,
   // It is a participle that makes a tense (`hast du das gelernt?`).
   orderParticiple,
+  // Its capital says it is a noun, `ich` before it that it is a verb.
+  nounOrVerb,
   // The word after it, or where it stands, tells it from another spelled
   // alike (`من يعمل`: "who", not "from").
   orderByNextWord,
@@ -131,7 +134,11 @@ const lastResort = (
  */
 export const spacedReader: Reader = {
   alone: ({ db, language, word }) => {
-    const own = ownOrPhrase(db, language, word);
+    const own = nounBeforeShortForm(
+      language,
+      word,
+      ownOrPhrase(db, language, word),
+    );
     return own.entries.length > 0
       ? own
       : (lastResort(db, language, word) ?? own);

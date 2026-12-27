@@ -39,6 +39,10 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 - **Labels** for what an ending says: `superlative` (`der wichtigste Punkt` read as "important"), `to-infinitive` (`umzubringen`), `past` on a separable verb in two pieces. `erinnere` is no `command`: it is "I remind" too.
 - **`darauf, dass …`** gets a card second, that it points past the comma. `die`, `der` are "who" only after a comma. `nicht?` "right?" shows only where it is a clause of its own.
 - **Spellings before 1996** (`mußte`) open on today's word (`misspellings`), as their own entry only says they are old.
+- **Every sense that goes with a preposition says so**, in the sentence or not (`import.prepositionNotes`, decided with the user: it tells the senses apart), from Wiktionary's `+obj` and `firstSenses.tsv`: "(with auf)" where the sense needs it, "(also with nach)" where it does without. Named plainly, `auf` for `darauf` too. Wiktionary rarely marks what is optional, so the list of words that do without is read by hand; a noun always does.
+- **`context.nounOrVerb`:** `Hunger` with its capital inside a sentence shows no `hungern`; `ich warte` no `die Warte`. In lowercase the noun goes before a verb without its `e` (`die steuer`, for `ich steuere`), but not before `dich`.
+- **`am`** opens on "the most, -est" before a superlative with no noun after it, and on "in the middle of doing it" in `ich bin am Arbeiten`.
+- **No cards for set phrases above a beginner's level** (`recht behalten`): the user's decision.
 - **Tried and dropped:** the participle's verb over the grammar file's own line (`gesehen` "seen"), which also put `fallen` over `gefallen`.
 
 ## Compounds

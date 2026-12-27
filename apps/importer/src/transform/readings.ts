@@ -229,6 +229,9 @@ const splitForms = (
       ];
 };
 
+/** Only a word's beginning or end, how else it may sound (`[-mn̩]`, `[ˈʃpʁɛ-]`). */
+const PART_OF_WORD = /^[/[]-|-[\]/]$/u;
+
 export const pickPronunciations = (
   rules: LanguageRules,
   word: string,
@@ -245,6 +248,8 @@ export const pickPronunciations = (
       : s.tags === undefined || s.tags.every((t) => t === "standard"));
   const withIpa = usable
     .filter((s) => s.ipa !== undefined && s.ipa !== "")
+    // A suffix is written so whole (`-lich`).
+    .filter((s) => word.includes("-") || !PART_OF_WORD.test(s.ipa!))
     .flatMap(splitForms);
   const standardIpa = withIpa.filter(isStandard);
   const listed = (standardIpa.length > 0 ? standardIpa : withIpa).map(

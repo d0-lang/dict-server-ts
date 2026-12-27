@@ -109,6 +109,32 @@ total = "total ADV"
 extrem = "extrem ADV"
 
 [import]
+# "to wait (for) (with auf)", "to search (also with nach)": which preposition
+# goes with a sense tells it from the others. Wiktionary marks what may stand
+# without one, but for these, read by hand.
+prepositionNotes = { prepositions = [
+  "an", "auf", "aus", "bei", "durch", "für", "gegen", "hinter", "in", "mit",
+  "nach", "über", "um", "unter", "von", "vor", "wegen", "zu", "als",
+], optional = [
+  "arbeiten", "spielen", "sprechen", "reden", "telefonieren", "entschuldigen",
+  "verdienen", "drücken", "treten", "hängen an", "dienen bei", "stimmen",
+  "antworten", "bezahlen", "zahlen", "streiten", "diskutieren", "unterhalten",
+  "einsteigen", "weglaufen", "reagieren", "mitmachen", "bekannt", "notwendig",
+  "stolz", "wütend", "sauer", "froh", "neugierig", "neidisch", "schwanger",
+  "dankbar", "interessiert", "überzeugt", "begeistert", "gespannt",
+  "beteiligt", "vorbeikommen auf", "vorbereiten", "verstecken", "wundern",
+  "ärgern", "schämen", "bedanken", "verabschieden", "wehren", "verlieben",
+  "einladen", "nachdenken", "bereit", "fertig", "warnen", "informieren",
+  "melden", "zeigen", "folgen", "umlegen", "hoffen", "verschieden", "stinken",
+  "starren", "herrschen", "zweifeln", "verzweifeln", "hungern", "eingreifen",
+  "abreisen", "hereinlegen", "eingehen in", "teilnehmen", "vorbeigehen",
+  "vorbeifahren", "vorbeischauen", "protestieren", "süchtig", "fähig",
+  "kleben", "scheißen in", "schimpfen", "abstimmen", "rassistisch",
+  "allergisch", "auskommen", "identisch", "haften an", "reinfallen in",
+  "wegkommen", "verzichten", "austreten", "anordnen", "einreichen", "unwohl",
+  "einwilligen", "begründen", "festbinden", "einstehen", "durchfahren",
+  "überspringen", "scheuen", "gehören zu", "staunen",
+] }
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
 skippedPos = ["character", "letter-name"]
@@ -194,6 +220,20 @@ nominalizers = [
   "meines", "deines", "seines", "ihres", "unseres", "eures",
 ]
 
+# A word that is a noun and a verb: the capital inside a sentence says a noun
+# (`Ich habe Hunger`, no `hungern`), and `ich` before a word without one a verb
+# (`Ich warte`, no `die Warte`). A verb's form that names what was done stays
+# (`das Geschriebene`). `ich hunger` for `hungere` is rare in writing, so the
+# noun goes first where a capital is left out (`die steuer`), but not in
+# `ärger dich nicht`.
+nounOrVerb = { keep = [
+  "past ptcp", "or past ptcp", "-ing", "to-infinitive",
+], subjects = ["ich", "du", "er", "sie", "es", "wir", "man"], shortForms = [
+  "er", "el",
+], shortBefore = [
+  "mich", "dich", "sich", "uns", "euch", "mir", "dir",
+], overAdjective = ["ärger", "wunder"] }
+
 # After a clause's `haben`, a word that is a participle and an adjective is
 # the verb: `hast du das gelernt?` is no "skilled". Not after `werden` or
 # `sein`, which take the adjective as often (`wurde verrückt`).
@@ -213,6 +253,7 @@ literalPhrases = [
   "sich haben", "sich machen", "sich geben", "sich nehmen", "sich schwerfallen",
   "sich lassen", "sich tun", "sich gehen", "auf dem Sofa", "zu haben",
   "haben können", "alt werden", "wie ist es", "der Alte Mann",
+  "Alter Mann", "der Alter Mann",
   "von gestern", "sein wie", "gut sein", "da sein",
   "sehr gut", "sich bewegen",
 ]
@@ -245,7 +286,18 @@ stands = { after = [
   "mit", "von", "zu", "bei", "nach", "aus", "vor", "hinter", "neben", "an",
   "in", "auf", "unter", "über", "ich", "du", "er", "sie", "es", "wir", "man",
   "sich", "habe", "hast", "bin", "werde",
-] }
+], earlierInClause = ["ich", "du", "er", "sie", "es", "wir", "man"] }
+# `ich denke wie ihr` is "you".
+notAfter = ["wie", "als"]
+
+# Else it is taken for "you", which is never dative.
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "PRON"
+sense = "you"
+noCase = true
+stands = { opensClause = true, insideClause = true }
 
 # `Habt ihr Hunger?`: these verbs only go with "you", so the noun is no "her".
 [[context.nextWord]]

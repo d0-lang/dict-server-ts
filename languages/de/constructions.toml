@@ -27,6 +27,12 @@ maxBetween = 2
 
 [sets]
 nicht = ["nicht"]
+# Spelled as infinitives, but `er ist am Leben` is alive, not busy living.
+things = [
+  "Leben", "Essen", "Abendessen", "Mittagessen", "Rücken", "Wagen", "Haken",
+  "Rahmen", "Laden", "Treffen", "Graben", "Eisen", "Ballen", "Rasen", "Rennen",
+  "Knoten", "Reifen", "Unternehmen", "Verbrechen", "Vermögen", "Schaden",
+]
 there = [
   "daran", "darauf", "daraus", "dabei", "dadurch", "dafür", "dagegen",
   "damit", "danach", "darin", "darüber", "darum", "davon", "davor", "dazu",
@@ -277,7 +283,22 @@ glosses = ["to be done, by someone unnamed: the bridge is being built (die Brüc
 [[pattern]]
 headword = "an … Stelle"
 pattern = ["an $poss Stelle"]
-glosses = ["in someone's place, if I were them: in your place I would wait (an deiner Stelle würde ich warten)"]
+glosses = ["in someone's place, if I were you, him, her: if I were you, I'd wait (an deiner Stelle würde ich warten)"]
+
+# `Das mag ich am liebsten`, not `am nächsten Tag`.
+[[pattern]]
+id = "am + superlative"
+headword = "am"
+coreFirst = false
+pattern = ["am [ADJ:Sup|meisten|wenigsten] !NOUN"]
+glosses = ["the most, -est: he runs fastest (er läuft am schnellsten), I like this best (das mag ich am liebsten)"]
+
+[[pattern]]
+id = "am + infinitive"
+headword = "am"
+coreFirst = false
+pattern = ["(sein*) … am [NOUN:Inf!$things]", "am [NOUN:Inf!$things] (sein*)"]
+glosses = ["in the middle of doing it, in speech: I'm working (ich bin am Arbeiten)"]
 
 [[pattern]]
 headword = "es geht nichts über"

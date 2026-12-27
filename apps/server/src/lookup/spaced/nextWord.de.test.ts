@@ -94,6 +94,12 @@ describe("German pronouns, by the verb", () => {
     ]);
     assert.deepStrictEqual(opening("ihr", "Sie sehen ihr Haus."), ["her, its"]);
     assert.deepStrictEqual(opening("ihr", "Habt ihr Hunger?"), ["you"]);
+    // The clause has its subject, or `ihr` is it, and no dative.
+    assert.deepStrictEqual(opening("ihr", "Er kann ihr das Haus zeigen."), [
+      "her, to her",
+      "dat",
+    ]);
+    assert.deepStrictEqual(opening("ihr", "Was sehen ihr gerne?"), ["you"]);
     assert.deepStrictEqual(opening("Ihr", "Wir sehen Ihr Haus."), ["your"]);
   });
 

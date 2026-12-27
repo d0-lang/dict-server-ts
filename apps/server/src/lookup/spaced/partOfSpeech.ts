@@ -108,6 +108,14 @@ const MARKED_LABEL = /^to-infinitive$/u;
 
 const MARKED_INFINITIVE = "VERB:Zu";
 
+/** Its label for an adjective's superlative (German `schnellsten`). */
+const SUPERLATIVE_LABEL = /^(?:or )?superlative$/u;
+
+const SUPERLATIVE = "ADJ:Sup";
+
+/** A verb's dictionary form with a noun's capital (`Ich bin am Arbeiten`). */
+const NOUN_INFINITIVE = "NOUN:Inf";
+
 const ACCUSATIVE_NOUN = "NOUN:Acc";
 
 /** A form's first entry is a noun, which can be in the accusative there. */
@@ -137,7 +145,9 @@ const inAccusative = (
  * an infinitive, `VERB:Zu` for one with its marker inside (German
  * `umzubringen`), `VERB:Part` for what can be a participle, `NOUN:Acc` for a
  * noun that can be in the accusative (`czekam na pociąg`, not `na dworcu`),
- * `NUM` for digits. Good enough to say "an infinitive follows"; it orders no
+ * `ADJ:Sup` for a superlative (`am schnellsten`), `NUM` for digits. Where
+ * nouns have a capital, one inside a sentence makes a noun (`am nächsten
+ * Morgen`), or `NOUN:Inf` of an infinitive. Good enough to say "an infinitive follows"; it orders no
  * entries.
  */
 export const dictionaryPieces = ({
@@ -150,10 +160,16 @@ export const dictionaryPieces = ({
 >): ReadonlyArray<TaggedPiece> => {
   // Of `bać się` too, which has no entry without its particle.
   const info = tokenInfos(db, language.context.reflexiveParticles);
-  return piecesOf(
+  const all = piecesOf(
     segmenterFor(language.code).segment(context),
     () => false,
-  ).map(({ text, start }) => {
+  );
+  return all.map(({ text, start }, i) => {
+    const hasCapital =
+      language.context.capitalNouns &&
+      /^\p{Lu}\p{Ll}/u.test(text) &&
+      i > 0 &&
+      /^[\p{L}\p{N},]/u.test(all[i - 1]!.text);
     const key = lookupKey(text);
     const rows = formRows(db, key);
     const { infinitive } = info(key);
@@ -165,16 +181,24 @@ export const dictionaryPieces = ({
         ),
       );
     // An infinitive first: `wird vergessen` is "will forget" too.
-    const tag =
-      infinitive && kindOf(rows[0]!.pos) === "VERB"
-        ? INFINITIVE
-        : labelled(MARKED_LABEL)
-          ? MARKED_INFINITIVE
-          : labelled(PARTICIPLE_LABEL)
-            ? PARTICIPLE
-            : inAccusative(rows, language)
-              ? ACCUSATIVE_NOUN
-              : (rows[0]?.pos ?? (/^\p{Nd}+$/u.test(text) ? "NUM" : "X"));
+    const isSuperlative = rows.some(
+      (row) =>
+        row.pos === "ADJ" &&
+        parseReadings(row.grammar, new Set()).some(
+          ({ label }) => label !== undefined && SUPERLATIVE_LABEL.test(label),
+        ),
+    );
+    const tagOf = (): string => {
+      if (hasCapital && infinitive) return NOUN_INFINITIVE;
+      if (infinitive && kindOf(rows[0]!.pos) === "VERB") return INFINITIVE;
+      if (labelled(MARKED_LABEL)) return MARKED_INFINITIVE;
+      if (labelled(PARTICIPLE_LABEL)) return PARTICIPLE;
+      if (inAccusative(rows, language)) return ACCUSATIVE_NOUN;
+      if (hasCapital && rows.some((row) => row.pos === "NOUN")) return "NOUN";
+      if (isSuperlative) return SUPERLATIVE;
+      return rows[0]?.pos ?? (/^\p{Nd}+$/u.test(text) ? "NUM" : "X");
+    };
+    const tag = tagOf();
     return { key, start, length: text.length, tag, scores: NO_SCORES };
   });
 };

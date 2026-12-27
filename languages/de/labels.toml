@@ -7,7 +7,7 @@ name = "construction"
 text = "A set pattern that German builds differently from English; its words are underlined in the sentence. The person in it changes: es gefällt mir is I like it, es gefällt dir you like it."
 
 ["form:dat"]
-text = "To or for whom: gib mir das Buch. Also the one who likes or feels something: das gefällt mir, mir ist kalt."
+text = "The person something is given to, told or done for: gib mir das Buch \"give me the book\". Always used after mit, von, zu, bei, aus and nach: mit mir \"with me\". Some verbs take it too: hilf mir \"help me\", das gefällt mir \"I like that\"."
 
 ["form:plural"]
 text = "The word you clicked is the noun's plural: Kinder is the plural of Kind \"child\", so it means \"children\". German plurals often change the word: Haus, Häuser; Mutter, Mütter."
@@ -31,12 +31,24 @@ text = "The word you clicked is the verb's -ing form: schlafend is \"sleeping\" 
 
 ["form:comparative"]
 name = "comparative"
-text = "The word you clicked says more: schneller is \"faster\" (schnell), wichtiger \"more important\" (wichtig)."
+text = "The \"-er\" or \"more\" form: schneller \"faster\", wichtiger \"more important\"."
 
 ["form:superlative"]
 name = "superlative"
-text = "The word you clicked says the most: der schnellste is \"the fastest\" (schnell), das Wichtigste \"the most important thing\" (wichtig)."
+text = "The \"-est\" or \"most\" form: der schnellste Zug \"the fastest train\", die wichtigste Frage \"the most important question\"."
 
 ["form:to-infinitive"]
 name = "to-infinitive"
-text = "The word you clicked has zu inside it: anzurufen is \"to call\" (anrufen), um ihn anzurufen \"in order to call him\"."
+text = "The infinitive with zu, like English \"to call\". Verbs that split take zu in the middle: anrufen becomes anzurufen. Other verbs keep it separate: zu kommen. Ich habe vergessen, ihn anzurufen \"I forgot to call him\"."
+
+["form:or plural"]
+name = "or plural"
+text = "This form is the same for one and for several: der Lehrer \"the teacher\", die Lehrer \"the teachers\"."
+
+["form:or past ptcp"]
+name = "or past ptcp"
+text = "This form can also be the past participle: das gehört mir \"that belongs to me\" (gehören), ich habe es gehört \"I heard it\" (hören)."
+
+["form:or comparative"]
+name = "or comparative"
+text = "This form can also be the comparative: ein schöner Tag \"a nice day\", schöner als gestern \"nicer than yesterday\"."

@@ -1346,6 +1346,30 @@
           "additionalProperties": false,
           "description": "How to tell nouns and names for people (`Referent=Person`). `someone` in the fourth column of `firstSenses.tsv` and `SOMEONE` in a pattern of `constructions.toml` need it."
         },
+        "prepositionNotes": {
+          "type": "object",
+          "properties": {
+            "prepositions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The prepositions a note may name, in their plain form (German `auf`, not `darauf`)."
+            },
+            "optional": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Words whose senses are as good without it, though Wiktionary's note doesn't say so (`arbeiten`), or a word and the preposition (`vorbeikommen auf`)."
+            }
+          },
+          "required": [
+            "prepositions"
+          ],
+          "additionalProperties": false,
+          "description": "A sense says which preposition goes with it, in the sentence or not, from Wiktionary's `+obj` notes and the fourth column of `firstSenses.tsv`: \"to wait (for) (with auf)\", and \"(also with nach)\" where an object without one does too. It tells the senses of a word apart (`bestehen aus`, `bestehen auf`). Lookups add no note of their own then."
+        },
         "lemmaSuffixes": {
           "type": "object",
           "additionalProperties": {
@@ -1657,6 +1681,54 @@
           },
           "description": "Words no verb follows (determiners that are never a pronoun: French `des`, `ces`, `mon`): after one, in its clause, a word's one-word verb entries come after its others (`des mesures` opens on the noun, not `mesurer`)."
         },
+        "nounOrVerb": {
+          "type": "object",
+          "properties": {
+            "keep": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Labels of verb forms that stay beside the noun (German `past ptcp`: `das Geschriebene`)."
+            },
+            "subjects": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Pronouns that open a clause with their verb right after (`Ich warte`): a lowercase word there shows no noun."
+            },
+            "shortForms": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Endings of a verb's form that is rarely written without its last vowel (German `hunger` for `hungere`): a noun spelled so goes before the verb, whose infinitive is the word and `n`."
+            },
+            "shortBefore": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Words that, right after it, make it the verb all the same (`ärger dich nicht`)."
+            },
+            "overAdjective": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Of those, nouns that go before an adjective spelled so too (`ärger`, of `arg`; not `alter`, of `alt`)."
+            }
+          },
+          "required": [
+            "keep",
+            "subjects",
+            "shortForms",
+            "shortBefore"
+          ],
+          "additionalProperties": false,
+          "description": "In a language that capitalises nouns, what tells a noun from a verb spelled alike (`nounOrVerb.ts`): a word with a capital inside a sentence that opens on its noun shows no verb, but for one whose infinitive it is (`Ich habe Hunger`, not `hungern`; `beim Essen` keeps `essen`)."
+        },
         "nextWord": {
           "type": "array",
           "items": {
@@ -1707,6 +1779,10 @@
                 },
                 "additionalProperties": false,
                 "description": "The clicked word is a pronoun, and the verb whose subject it is, by where it stands, ends in one of `endings` or is one of `verbs`, and none of `notVerbs`: all the rule asks. `objects` may stand before the verb with the subject still to come (`was machen sie?`) (German `sie kommen`, `kommen sie?`, `dass sie morgen kommen`, not `sie kommt`). A subject keeps no case label."
+              },
+              "noCase": {
+                "type": "boolean",
+                "description": "With `sense`: the entry loses its case label, which speaks of another of its senses (German `ihr` \"you\" is no dative)."
               },
               "next": {
                 "type": "string",
@@ -1807,6 +1883,13 @@
                       "type": "string"
                     },
                     "description": "One of these ends right before it, with punctuation between; a longer one is several words (Ukrainian `про те, що`)."
+                  },
+                  "earlierInClause": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "One of these is earlier in its clause (German `ich gebe ihr`)."
                   },
                   "earlier": {
                     "type": "array",

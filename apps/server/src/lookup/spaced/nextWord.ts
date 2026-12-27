@@ -100,6 +100,11 @@ const standsAt = (
   ) {
     return true;
   }
+  if (stands.earlierInClause.length > 0) {
+    for (let j = i; j > 0 && !s.tokens[j]!.breakBefore; j--) {
+      if (includes(stands.earlierInClause, s.tokens[j - 1]!.key)) return true;
+    }
+  }
   if (stands.earlier.length === 0) return false;
   for (let j = i; !opensSentence(s, j); j--) {
     if (includes(stands.earlier, s.tokens[j - 1]!.key)) return true;
@@ -364,7 +369,10 @@ const applied = (
     if (rule.pos !== undefined && chosen !== Math.min(...part)) return own;
     const { formGrammar: _, ...rest } = entries[chosen]!;
     // A subject is no dative: `ihr kommt`.
-    const entry = rule.subjectOf === undefined ? entries[chosen]! : { ...rest };
+    const entry =
+      rule.subjectOf === undefined && !rule.noCase
+        ? entries[chosen]!
+        : { ...rest };
     const at = senseAt(entry, rule.sense);
     entries = entries.with(chosen, {
       ...entry,

@@ -35,6 +35,15 @@ export const WiktextractSense = Schema.Struct({
    * (Tēzaurs' "Uzacis"); wiktextract has no such key.
    */
   see: Schema.optionalKey(Schema.Array(Schema.String)),
+  /** The templates of its notes; `+obj` names the preposition it takes (`prepositionNotes.ts`). */
+  info_templates: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        name: Schema.optionalKey(Schema.String),
+        args: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
+      }),
+    ),
+  ),
   /** Sentences that show the sense in use; read only where the pair keeps them (`Pair.examples`). */
   examples: Schema.optionalKey(
     Schema.Array(
