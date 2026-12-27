@@ -256,7 +256,7 @@ export const Context = doc(
     nominalizers: orDefault(
       doc(
         strings,
-        "With `capitalNouns`: words after which a capitalised infinitive is likely the verb used as a noun (`zum Binden`, `das Tragen`), so the verb keeps its place among the capitalised lemmas.",
+        "With `capitalNouns`: words after which a capitalised infinitive is likely the verb used as a noun (`zum Binden`, `das Tragen`), so the verb keeps its place among the capitalised lemmas. With `nounOrVerb`, a noun spelled as the word goes first (`das Leben`).",
       ),
       [],
     ),
@@ -619,7 +619,7 @@ export const Context = doc(
             "Verbs that make a tense with it, wherever they stand in the clause (German `haben`).",
           ),
         }),
-        'A word that ends its clause, or stands before one of these verbs there, and is both an adjective and a participle, opens on its verb where the clause has a form of one of them: German `hast du das gelernt?` is `lernen`, not `gelernt` "skilled".',
+        'A word that ends its clause, or stands before one of these verbs there, and is both an adjective and a participle, opens on its verb where the clause has a form of one of them: German `hast du das gelernt?` is `lernen`, not `gelernt` "skilled". So does another form of the verb that is the only verb of its clause: `das interessiert mich`.',
       ),
     ),
     verbFirst: Schema.optionalKey(

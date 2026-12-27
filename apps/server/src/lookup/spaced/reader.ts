@@ -11,6 +11,7 @@ import { orderByNextWord } from "./nextWord.ts";
 import { explained, named, type Step } from "./explain.ts";
 import { nounNext } from "./nounNext.ts";
 import { nounBeforeShortForm, nounOrVerb } from "./nounOrVerb.ts";
+import { orderParticiple } from "./participle.ts";
 import { orderByPartOfSpeech } from "./partOfSpeech.ts";
 import { narrowedByAgreement } from "./agreement.ts";
 import { placeHits } from "./place.ts";
@@ -28,11 +29,7 @@ import {
   type Sentence,
   sentenceOf,
 } from "./sentence.ts";
-import {
-  orderParticiple,
-  orderVerbFirst,
-  orderVerbOpening,
-} from "./verbFirst.ts";
+import { orderVerbFirst, orderVerbOpening } from "./verbFirst.ts";
 
 /**
  * Steps that order or narrow the word's own entries by the words around it,

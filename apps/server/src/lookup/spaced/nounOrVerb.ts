@@ -1,6 +1,8 @@
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
+import { putFirst } from "../common/putFirst.ts";
+import { agreesWithDeterminer } from "./determiners.ts";
 import { clickedIs, type Sentence } from "./sentence.ts";
 
 /**
@@ -66,6 +68,21 @@ export const nounOrVerb = (s: Sentence, own: LookupResult): LookupResult => {
   const [first] = own.entries;
   if (clickedIs(s, (word) => word.capitalInside)) {
     s.because?.("its capital makes it a noun");
+    // `das Leben` has a noun of its own, `das Tragen` only the verb's.
+    if (isVerb(first!)) {
+      const noun = own.entries.findIndex(
+        (entry) =>
+          entry.pos === "NOUN" &&
+          clickedIs(
+            s,
+            (word) =>
+              // Spelled so: `Mint` is no `MINT`.
+              entry.lemma.split(" ").at(-1) === word.text &&
+              agreesWithDeterminer(s, word, entry),
+          ),
+      );
+      return noun < 0 ? own : putFirst(own, [noun]);
+    }
     return first!.pos !== "NOUN"
       ? own
       : only(
