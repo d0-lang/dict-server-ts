@@ -14,11 +14,17 @@ const german = dictionary([
   ["dich", "PRON"],
   ["Schlaf", "NOUN"],
   ["schlafen", "VERB", ["schlaf"]],
-  ["Essen", "NOUN"],
   ["essen", "VERB"],
+  ["Essen", "NOUN"],
   ["das", "DET"],
   ["Binde", "NOUN", ["Binden"]],
   ["binden", "VERB"],
+  ["krachen", "VERB"],
+  ["Krachen", "NOUN", [], undefined, "noun", "Gender=Masc"],
+  ["schellen", "VERB"],
+  ["Schellen", "NOUN", [], undefined, "noun", "Number=Ptan"],
+  ["minten", "VERB"],
+  ["MINTEN", "NOUN"],
 ]);
 const lemmas = (word: string, context: string) =>
   lookupWord(german, languageOf("de_en"), word, context).entries.map(
@@ -37,6 +43,18 @@ describe("a German word that is a noun and a verb", () => {
     // However the client writes the word it asks for.
     assert.strictEqual(lemmas("essen", "Wann kommt das Essen?")[0], "Essen");
     assert.strictEqual(lemmas("Binden", "Er ist beim Binden.")[0], "binden");
+    // Of the gender the determiner has: `das Krachen` is no `der Krachen`.
+    assert.strictEqual(
+      lemmas("Krachen", "Das Krachen war laut.")[0],
+      "krachen",
+    );
+    assert.strictEqual(
+      lemmas("Krachen", "Er ist im Krachen.")[0],
+      "der Krachen",
+    );
+    assert.strictEqual(lemmas("Schellen", "Das Schellen.")[0], "schellen");
+    // Spelled as the word: `Mint` is no `MINT`.
+    assert.strictEqual(lemmas("Minten", "Ist das Minten?")[0], "minten");
   });
 
   it("is the verb right after the pronoun that opens the clause", () => {
