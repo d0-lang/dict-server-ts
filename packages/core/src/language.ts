@@ -177,7 +177,7 @@ export const Language = doc(
             ),
           }),
         ),
-        "Letters people often write in place of others, by mistake or as the word's other spelling. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`; Ukrainian `утратив` is `втратив`, `прогулялась` is `прогулялася`), unless its capital says it is a name.",
+        "Letters people often write in place of others, by mistake or as the word's other spelling. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`; Ukrainian `утратив` is `втратив`, `прогулялась` is `прогулялася`), unless its capital says it is a name. A word whose entries are all archaic opens on that word too (German `mußte` on `musste`).",
       ),
       [],
     ),

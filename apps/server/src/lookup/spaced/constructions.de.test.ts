@@ -49,6 +49,25 @@ describe("German constructions of words", () => {
     );
   });
 
+  it("read werden with a participle as what is done, not with an infinitive", () => {
+    assert.strictEqual(lemma("wird", "Das Haus wird gebaut."), "werden");
+    assert.isUndefined(lemma("wird", "Er wird ein Haus kaufen."));
+  });
+
+  it("see the zu inside a separable verb", () => {
+    assert.strictEqual(lemma("um", "Er kam, um Brot abzuholen."), "um … zu");
+  });
+
+  it("say after darauf that it points past the comma", () => {
+    const at = (context: string) =>
+      useCard(germanCards, "de_en", "darauf", context)?.lemma;
+    assert.strictEqual(
+      at("Ich warte darauf, dass er geht."),
+      "da(r)… , dass / zu",
+    );
+    assert.isUndefined(at("Ich warte darauf."));
+  });
+
   it("read vor as ago before how long, and as itself elsewhere", () => {
     const context = "Er ging vor zwei Jahren.";
     assert.match(card("vor", context)!.gloss!, /^ago/u);

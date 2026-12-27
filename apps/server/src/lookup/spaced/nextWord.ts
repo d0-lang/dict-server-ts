@@ -3,7 +3,9 @@ import { lookupKey } from "@dict/core/lookupKey";
 import { CaseClass } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { tokenInfos } from "../common/forms.ts";
+import { capitalisedInside } from "../common/tokenize.ts";
 import { ownEntries } from "../word/ownEntries.ts";
+import { contextRules } from "./contextRules.ts";
 import type { Sentence } from "./sentence.ts";
 
 type Rule = Language["context"]["nextWord"][number];
@@ -117,7 +119,88 @@ const otherVerb = (s: Sentence, i: number): boolean => {
     .some(({ key }, k) => from + k !== i && info(key).verbFirst);
 };
 
+/** What the word at `i` opens on, looked up alone. */
+const posAt = (s: Sentence, i: number): LookupEntry["pos"] | undefined => {
+  const { start, end } = s.tokens[i]!;
+  return ownEntries(s.db, s.language, s.context.slice(start, end)).entries[0]
+    ?.pos;
+};
+
+/** What may stand before the verb with its subject still to come (`dann kommen sie`). */
+const BEFORE_VERB: ReadonlySet<LookupEntry["pos"]> = new Set([
+  "ADV",
+  "SCONJ",
+  "CCONJ",
+  "PART",
+  "INTJ",
+]);
+
+/**
+ * The finite verb whose subject the pronoun at `i` is by where it stands:
+ * after a pronoun that opens the clause (`sie kommen`), before one with no
+ * subject yet (`dann kommen sie`), or at the end of a clause the pronoun
+ * stands second in (`dass sie morgen kommen`).
+ */
+const verbOfSubject = (
+  s: Sentence,
+  i: number,
+  objects: ReadonlyArray<string>,
+): number | undefined => {
+  const { tokens } = s;
+  // `und` opens a clause too (`Tom kam und sie gingen`).
+  const { conjunctions } = contextRules(s.language);
+  let from = i;
+  while (
+    from > 0 &&
+    !tokens[from]!.breakBefore &&
+    !conjunctions.has(tokens[from - 1]!.key)
+  ) {
+    from--;
+  }
+  if (from < i && conjunctions.has(tokens[from]!.key)) from++;
+  const verb = (j: number) => {
+    const { caseClass } = tokens[j]!;
+    if (
+      s.language.context.capitalNouns &&
+      caseClass !== CaseClass.Lower &&
+      !opensSentence(s, j)
+    ) {
+      return false;
+    }
+    const pos = posAt(s, j);
+    return pos === "VERB" || pos === "AUX";
+  };
+  const inClause = (j: number) =>
+    tokens[j] !== undefined && !tokens[j]!.breakBefore;
+  if (from === i) return inClause(i + 1) && verb(i + 1) ? i + 1 : undefined;
+  if (verb(i - 1)) {
+    for (let j = from; j < i - 1; j++) {
+      if (
+        !includes(objects, tokens[j]!.key) &&
+        !BEFORE_VERB.has(posAt(s, j) ?? "X")
+      ) {
+        return undefined;
+      }
+    }
+    return i - 1;
+  }
+  if (from !== i - 1) return undefined;
+  let last = i;
+  while (inClause(last + 1)) last++;
+  return last > i && verb(last) ? last : undefined;
+};
+
 const holdsAt = (s: Sentence, rule: Rule, i: number): boolean => {
+  if (rule.subjectOf !== undefined) {
+    const verb = verbOfSubject(s, i, rule.subjectOf.objects);
+    if (verb === undefined) return false;
+    const { key } = s.tokens[verb]!;
+    const { endings, verbs, notVerbs } = rule.subjectOf;
+    return (
+      !includes(notVerbs, key) &&
+      (includes(verbs, key) || endings.some((ending) => key.endsWith(ending)))
+    );
+  }
   if (
     i > 0 &&
     !s.tokens[i]!.breakBefore &&
@@ -206,6 +289,11 @@ export const readByNextWord = (s: Sentence, i: number): string | undefined =>
     (rule) => includes(rule.words, s.tokens[i]!.key) && holdsAt(s, rule, i),
   )?.opens;
 
+const CAPITAL = /^\p{Lu}/u;
+
+const senseAt = (entry: LookupEntry, starts: string): number =>
+  entry.senses.findIndex(({ glosses }) => glosses[0]?.startsWith(starts));
+
 /**
  * The word's own entries with the one the next word, or where it stands, asks
  * for first (`context.nextWord`): `من يعمل` opens on `مَنْ` "who", `من البيت` on `مِنْ`
@@ -213,14 +301,36 @@ export const readByNextWord = (s: Sentence, i: number): string | undefined =>
  * the short words written onto it (`ومن`: `و` and `من`). The next word is
  * looked up alone, so a sentence is read once and in no circle. Every
  * occurrence of the word must agree, when the click is ambiguous.
+ *
+ * Then the first rule that asks for a sense (`sie kommen`: "they"), which
+ * leads its entry. With `pos` it only speaks of a word that opens on that
+ * part of speech (`die sind nett`: "they", of the pronoun).
  */
 export const orderByNextWord = (
   s: Sentence,
   own: LookupResult,
 ): LookupResult => {
-  const rules = s.language.context.nextWord;
+  const { nextWord } = s.language.context;
+  return applied(
+    s,
+    applied(
+      s,
+      own,
+      nextWord.filter(({ sense }) => sense === undefined),
+    ),
+    nextWord.filter(({ sense }) => sense !== undefined),
+  );
+};
+
+/** `own` with what the first of `rules` that holds asks for first. */
+const applied = (
+  s: Sentence,
+  own: LookupResult,
+  rules: ReadonlyArray<Rule>,
+): LookupResult => {
   if (rules.length === 0 || s.clicked.length === 0) return own;
-  const { entries, segments } = own;
+  const { segments } = own;
+  let { entries } = own;
   const main = segments?.find((part) => part.entries?.includes(0));
   const keys = [lookupKey(s.word), lookupKey(main?.text ?? s.word)];
   const rule = rules.find(
@@ -229,16 +339,38 @@ export const orderByNextWord = (
       s.clicked.every((i) => holdsAt(s, one, i)),
   );
   if (rule === undefined) return own;
+  // `wo ist Ihr Chef?`, `können Sie`: the capital has said it already.
+  if (
+    rule.opens !== undefined &&
+    CAPITAL.test(entries[0]?.lemma ?? "") &&
+    !CAPITAL.test(rule.opens) &&
+    !NOMINAL.has(entries[0]!.pos) &&
+    capitalisedInside(s.context, s.tokens, s.clicked)
+  ) {
+    return own;
+  }
   const chosen = entries.findIndex(
     (entry) =>
       (rule.opens === undefined
         ? keys.includes(lookupKey(entry.lemma))
         : entry.lemma === rule.opens) &&
-      (rule.pos === undefined || entry.pos === rule.pos),
+      (rule.pos === undefined || entry.pos === rule.pos) &&
+      (rule.sense === undefined || senseAt(entry, rule.sense) >= 0),
   );
   // Only within its own segment, so that every segment keeps its positions.
   const part = main?.entries ?? entries.map((_, i) => i);
-  if (chosen <= 0 || !part.includes(chosen)) return own;
+  if (chosen < 0 || !part.includes(chosen)) return own;
+  if (rule.sense !== undefined) {
+    if (rule.pos !== undefined && chosen !== Math.min(...part)) return own;
+    const { formGrammar: _, ...rest } = entries[chosen]!;
+    // A subject is no dative: `ihr kommt`.
+    const entry = rule.subjectOf === undefined ? entries[chosen]! : { ...rest };
+    const at = senseAt(entry, rule.sense);
+    entries = entries.with(chosen, {
+      ...entry,
+      senses: [entry.senses[at]!, ...entry.senses.toSpliced(at, 1)],
+    });
+  } else if (chosen === 0) return own;
   const positions = [...part].sort((a, b) => a - b);
   const order = [chosen, ...positions.filter((i) => i !== chosen)];
   const moved = [...entries];

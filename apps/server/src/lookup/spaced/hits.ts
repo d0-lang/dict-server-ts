@@ -111,7 +111,15 @@ const FEATURES: ReadonlyArray<(s: Sentence) => ReadonlyArray<Hit>> = [
   // The hyphen-joined word it is part of (`что` in `что-нибудь`).
   (s) => hyphenEntryIds(s.db, s.word, s.context, s.language, s.at),
   // The separable verb it belongs to (`fängt ... an`).
-  (s) => separableEntryIds(s.db, s.word, s.context, s.language, s.at),
+  (s) =>
+    separableEntryIds(s.db, s.word, s.context, s.language, s.at).map((hit) =>
+      hit.grammar === undefined
+        ? hit
+        : {
+            ...hit,
+            mark: (entry) => ({ ...entry, formGrammar: hit.grammar! }),
+          },
+    ),
 ];
 
 /**

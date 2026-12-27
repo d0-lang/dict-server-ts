@@ -427,7 +427,7 @@
         ],
         "additionalProperties": false
       },
-      "description": "Letters people often write in place of others, by mistake or as the word's other spelling. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`; Ukrainian `утратив` is `втратив`, `прогулялась` is `прогулялася`), unless its capital says it is a name."
+      "description": "Letters people often write in place of others, by mistake or as the word's other spelling. A word nothing else finds, not even in its sentence, answers as the word with one of these put right, the first that finds one (Arabic `إنتظر` is `انتظر`, `المكتبه` is `المكتبة`; Ukrainian `утратив` is `втратив`, `прогулялась` is `прогулялася`), unless its capital says it is a name. A word whose entries are all archaic opens on that word too (German `mußte` on `musste`)."
     },
     "usualWords": {
       "type": "object",
@@ -1673,6 +1673,41 @@
                 "type": "string",
                 "description": "The entry (its headword) that comes first when the rule holds. Without it, the one whose headword is the clicked word (with `pos`: German `das` is a pronoun in `das ist gut`)."
               },
+              "sense": {
+                "type": "string",
+                "description": "How a sense of that entry starts, which comes first in it (German `sie kommen`: \"they\"). These rules come after the others; with `pos`, one speaks only of a word that opens on it."
+              },
+              "subjectOf": {
+                "type": "object",
+                "properties": {
+                  "endings": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "verbs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "notVerbs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "objects": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "description": "The clicked word is a pronoun, and the verb whose subject it is, by where it stands, ends in one of `endings` or is one of `verbs`, and none of `notVerbs`: all the rule asks. `objects` may stand before the verb with the subject still to come (`was machen sie?`) (German `sie kommen`, `kommen sie?`, `dass sie morgen kommen`, not `sie kommt`). A subject keeps no case label."
+              },
               "next": {
                 "type": "string",
                 "enum": [
@@ -1791,6 +1826,73 @@
             "additionalProperties": false
           },
           "description": "Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is \"who\" before a verb and \"from\" before a noun. The first rule that holds moves its entry first (`nextWord.ts`)."
+        },
+        "onlyAtEnd": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "word": {
+                "type": "string"
+              },
+              "pos": {
+                "type": "string"
+              },
+              "alone": {
+                "type": "boolean",
+                "description": "Only as a clause of its own (`Du kommst, nicht?`, not `Ich komme nicht.`)."
+              }
+            },
+            "required": [
+              "word",
+              "pos"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Entries a word has only at the end of a clause, by their UD tag, left out elsewhere in one: German `nicht` as the interjection \"right?\", `alle` as the adjective \"gone\"."
+        },
+        "determiners": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The determiners, as the text spells them."
+              },
+              "genders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The genders a singular noun after one has (`Neut`); none after one that is only plural (`zwei`)."
+              },
+              "plural": {
+                "type": "boolean",
+                "description": "Or the noun is plural (German `die`)."
+              },
+              "notNames": {
+                "type": "boolean",
+                "description": "A plural after one is no name (`keine Mauern`: walls, not the town), as it is none after any with an adjective between (`die nationalen Wahlen`)."
+              },
+              "after": {
+                "type": "string",
+                "enum": [
+                  "preposition",
+                  "noun"
+                ],
+                "description": "Only right after one (German `auf der Leiter`: feminine; `der Leiter` alone is masculine)."
+              }
+            },
+            "required": [
+              "words"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Determiners that say a noun's gender: of nouns spelled alike, the one of that gender comes first (German `das Steuer` the wheel, `die Steuer` the tax). A form that can be plural too (`or plural`) is one or the other after them. Adjectives may stand between. The first one that fits counts (`determiners.ts`)."
         },
         "participle": {
           "type": "object",
@@ -3345,6 +3447,10 @@
               "partly": {
                 "type": "string",
                 "description": "A form with rows that have none of the tags still gets the label, after this: Spanish `manda`, \"he sends\" and \"send!\", is `or command`. Without it, it gets none."
+              },
+              "variants": {
+                "type": "boolean",
+                "description": "A row that is one of several spellings of its cell counts against a label too, which it doesn't without it (`Freunde` beside `Freund`): German `erinnere`, beside `erinnre`, is \"I remind\" and \"remind!\"."
               },
               "lemma": {
                 "type": "string",

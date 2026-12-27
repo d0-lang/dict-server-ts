@@ -246,7 +246,9 @@ const setReadings = (
       const known = labels.get(key) ?? { list: [], all: true };
       labels.set(key, known);
       if (label === undefined) {
-        if (spellings.get(row.cell)!.size === 1) known.all = false;
+        if (set.variants || spellings.get(row.cell)!.size === 1) {
+          known.all = false;
+        }
       } else if (!known.list.includes(label)) known.list.push(label);
     }
   }

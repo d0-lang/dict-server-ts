@@ -239,9 +239,9 @@ wirst	AUX	form of werden: will, with another verb: you will see (du wirst sehen)
 wird	AUX	form of werden: will, with another verb: it will rain (es wird regnen) → werden | becomes, gets: it's getting cold (es wird kalt) | is, for what is done to it: the house is being built (das Haus wird gebaut)
 werdet	AUX	form of werden: will, with another verb: you will see (ihr werdet sehen) → werden | become, get: you're getting tired (ihr werdet müde) | are, for what is done to you: you're being asked (ihr werdet gefragt)
 war	AUX	past of sein: was: it was cold (es war kalt) → sein | had, with verbs of moving or changing: he had gone (er war gegangen)
-warst	AUX	past of sein: were → sein | had: you had come (du warst gekommen)
-waren	AUX	past of sein: were: we were tired (wir waren müde) → sein | had: they had come (sie waren gekommen)
-wart	AUX	past of sein: were → sein | had
+warst	AUX	past of sein: were → sein | had, with verbs of moving or changing: you had come (du warst gekommen)
+waren	AUX	past of sein: were: we were tired (wir waren müde) → sein | had, with verbs of moving or changing: they had come (sie waren gekommen)
+wart	AUX	past of sein: were → sein | had, with verbs of moving or changing
 wäre	AUX	form of sein for what is imagined: would be: that would be nice (das wäre schön) → sein | in an "if" that isn't true: if I were rich (wenn ich reich wäre) | would have, with verbs of moving or changing: he would have come (er wäre gekommen)
 wärst	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing
 wären	AUX	form of sein for what is imagined: would be, were: that would be two euros (das wären zwei Euro) → sein | would have, with verbs of moving or changing
@@ -258,10 +258,10 @@ hättest	AUX	form of haben for what is imagined: would have, had → haben | cou
 hätten	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
 hättet	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
 gehabt	AUX	form of haben: had: I was lucky (ich habe Glück gehabt) → haben
-wurde	AUX	past of werden: became, got: it got dark (es wurde dunkel) → werden | was done: the house was built (das Haus wurde gebaut)
-wurdest	AUX	past of werden: became → werden | were done
-wurden	AUX	past of werden: became → werden | were done: they were elected (sie wurden gewählt)
-wurdet	AUX	past of werden: became → werden | were done
+wurde	AUX	past of werden: became, got: it got dark (es wurde dunkel) → werden | was, for what was done to it: the house was built (das Haus wurde gebaut)
+wurdest	AUX	past of werden: became → werden | were, for what was done to you
+wurden	AUX	past of werden: became → werden | were, for what was done to them: they were elected (sie wurden gewählt)
+wurdet	AUX	past of werden: became → werden | were, for what was done to you
 würde	AUX	form of werden for what is imagined or asked politely: would: that would help (das würde helfen) → werden
 würdest	AUX	form of werden: would: would you help me? (würdest du mir helfen?) → werden
 würden	AUX	form of werden: would: would you please ... (würden Sie bitte ...) → werden
@@ -425,3 +425,7 @@ weiteren	ADJ	further, more, another: another attempt (einen weiteren Versuch)
 weiterer	ADJ	further, another: another point (ein weiterer Punkt)
 weiteres	ADJ	further, another: another year (ein weiteres Jahr) | ohne Weiteres: just like that, readily
 weiterem	ADJ	further, more: with more accessories (mit weiterem Zubehör)
+gern	ADV	with a verb, to like doing it: I like swimming (ich schwimme gern) | gladly, willingly, with pleasure
+gerne	ADV	with a verb, to like doing it: I like cooking (ich koche gerne) | gladly, willingly, with pleasure
+lieber	ADV	rather, better, the comparative of gern: I'd rather have tea (ich trinke lieber Tee) → gern
+liebsten	ADV	after am, best, most of all, the superlative of gern: I like tea best (am liebsten trinke ich Tee) → gern

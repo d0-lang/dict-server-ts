@@ -27,6 +27,11 @@ maxBetween = 2
 
 [sets]
 nicht = ["nicht"]
+there = [
+  "daran", "darauf", "daraus", "dabei", "dadurch", "dafür", "dagegen",
+  "damit", "danach", "darin", "darüber", "darum", "davon", "davor", "dazu",
+]
+poss = ["meiner", "deiner", "seiner", "ihrer", "unserer", "eurer", "Ihrer"]
 kein = ["kein", "keine", "keinen", "keinem", "keiner", "keines"]
 ein = ["ein", "eine", "einen", "einem", "einer", "eines"]
 # How long: `vor zwei Jahren`, `seit einer Woche`.
@@ -207,22 +212,22 @@ glosses = ["as … as: as cold as yesterday (so kalt wie gestern)"]
 
 [[pattern]]
 headword = "um … zu"
-pattern = ["um … [zu] [VERB:Inf]"]
+pattern = ["um … [zu] [VERB:Inf]", "um … [VERB:Zu]"]
 glosses = ["in order to, to: they stopped to rest (sie hielten an, um sich auszuruhen)"]
 
 [[pattern]]
 headword = "ohne … zu"
-pattern = ["ohne … [zu] [VERB:Inf]"]
+pattern = ["ohne … [zu] [VERB:Inf]", "ohne … [VERB:Zu]"]
 glosses = ["without … -ing: without asking (ohne zu fragen)"]
 
 [[pattern]]
 headword = "statt … zu"
-pattern = ["statt|anstatt … [zu] [VERB:Inf]"]
+pattern = ["statt|anstatt … [zu] [VERB:Inf]", "statt|anstatt … [VERB:Zu]"]
 glosses = ["instead of … -ing: instead of waiting (statt zu warten)"]
 
 [[pattern]]
 headword = "nicht brauchen … zu"
-pattern = ["brauchen* … $nicht … [zu] [VERB:Inf]", "$nicht … [zu] [VERB:Inf] brauchen*"]
+pattern = ["brauchen* … $nicht … [zu] [VERB:Inf]", "$nicht … [zu] [VERB:Inf] brauchen*", "brauchen* … $nicht … [VERB:Zu]", "$nicht … [VERB:Zu] brauchen*"]
 glosses = ["don't need to, don't have to: you don't need to wait (du brauchst nicht zu warten)"]
 
 [[pattern]]
@@ -261,3 +266,43 @@ id = "halb + hour"
 headword = "halb"
 pattern = ["halb [$hour]"]
 glosses = ["half an hour before the hour named: half past seven (halb acht), literally half of the eighth hour"]
+
+# `Das Haus wird gebaut`, beside `wird bauen` "will build".
+[[pattern]]
+id = "werden + participle"
+headword = "werden"
+pattern = ["wird|werden|werde|wirst|werdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf"]
+glosses = ["to be done, by someone unnamed: the bridge is being built (die Brücke wird gebaut), it was built (sie wurde gebaut)"]
+
+[[pattern]]
+headword = "an … Stelle"
+pattern = ["an $poss Stelle"]
+glosses = ["in someone's place, if I were them: in your place I would wait (an deiner Stelle würde ich warten)"]
+
+[[pattern]]
+headword = "es geht nichts über"
+pattern = ["(es) geht … nichts über", "geht … nichts über"]
+glosses = ["nothing beats, there's nothing better than: nothing beats a good book (es geht nichts über ein gutes Buch)"]
+
+# `Ich warte darauf, dass er kommt`: the preposition its verb takes, with the
+# clause for its noun. The word's own meaning ("on it") stays first.
+[[pattern]]
+headword = "da(r)… , dass / zu"
+pattern = ["$there … (,) (dass|daß|ob|wie)", "$there … (,) … (zu|VERB:Zu)"]
+coreFirst = true
+glosses = ["points ahead: the \"it\" is what comes after the comma, so English mostly drops it: I'm thinking of going (ich denke daran, zu gehen), he insists that she come (er besteht darauf, dass sie kommt)"]
+
+[[pattern]]
+headword = "schon immer"
+pattern = ["schon immer"]
+glosses = ["always, for as long as I remember: I've always wanted that (das wollte ich schon immer)"]
+
+[[pattern]]
+headword = "eine Menge"
+pattern = ["eine … Menge (NOUN|ADJ)"]
+glosses = ["a lot of: a lot of work (eine Menge Arbeit)"]
+
+[[pattern]]
+headword = "so, wie"
+pattern = ["so , wie"]
+glosses = ["the way, just as: leave it the way it is (lass es so, wie es ist)"]

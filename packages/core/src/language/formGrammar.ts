@@ -108,6 +108,13 @@ export const FormGrammar = doc(
                 'A form with rows that have none of the tags still gets the label, after this: Spanish `manda`, "he sends" and "send!", is `or command`. Without it, it gets none.',
               ),
             ),
+            variants: orDefault(
+              doc(
+                Schema.Boolean,
+                'A row that is one of several spellings of its cell counts against a label too, which it doesn\'t without it (`Freunde` beside `Freund`): German `erinnere`, beside `erinnre`, is "I remind" and "remind!".',
+              ),
+              false,
+            ),
             lemma: Schema.optionalKey(
               doc(
                 Schema.String,

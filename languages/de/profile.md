@@ -34,6 +34,11 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 - **A verb's preposition** (`rechnen mit`) brings up its sense second, about 40 lines read by hand. The preposition may stand before a verb that ends its clause.
 - **Cards** for words that mean something together (`nicht mehr`, `weder … noch`, `vor zwei Jahren` "ago", `nicht müssen` "don't have to", `es geht ihm schlecht`). A number, article or pronoun in them opens on itself.
 - **`noch einen Kaffee`** keeps "still, yet" first and "another" second: `noch eine andere Geschichte` is "still".
+- **`sie` and `ihr`** open on what their verb says (`subjectOf`): `sie kommen`, `kommen sie?`, `dass sie morgen kommen` is "they", `sie kommt` "she", `ihr kommt` "you" without the dative label. The endings decide, the place of the verb says whose they are. `Sie leisteten` at the start of a sentence can be the polite "you" too, which stands second.
+- **The article** says which of two nouns it is (`context.determiners`: `ans Steuer` the wheel) and whether one with a single form for both is plural (`die Schwimmer`, `Sklaven` alone is `or plural`). It passes a place name only for a plural after `keine`, a number or an adjective (`keine Mauern`): `kein Französisch` opened on a rare noun.
+- **Labels** for what an ending says: `superlative` (`der wichtigste Punkt` read as "important"), `to-infinitive` (`umzubringen`), `past` on a separable verb in two pieces. `erinnere` is no `command`: it is "I remind" too.
+- **`darauf, dass …`** gets a card second, that it points past the comma. `die`, `der` are "who" only after a comma. `nicht?` "right?" shows only where it is a clause of its own.
+- **Spellings before 1996** (`mußte`) open on today's word (`misspellings`), as their own entry only says they are old.
 - **Tried and dropped:** the participle's verb over the grammar file's own line (`gesehen` "seen"), which also put `fallen` over `gefallen`.
 
 ## Compounds
@@ -64,5 +69,5 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 - **Separable verbs missed:** a particle after a comma, or followed by `wie`.
 - **Phrases not placed:** a rest that is only an adverb (`daran liegen`), coordination, long gaps, `es geht um`.
 - **Trade-offs:** `die Deutschen` leads with the noun; "wanted to" lines lead where the verb is the main verb; unit lines lead for initials (`Hans M.`); names without an entry split as compounds (`Hemmer|ich`, `Got|land`); of `A|BC` and `AB|C`, word counts often take the common short word (`Hand|ballspieler`, `Buch|weizenmehl`); `Elb|tunnel` reads `Elb` "elf", which the counts (from film subtitles) rank above `Elbe`; `Öl` and `Ei` are never parts.
-- Superlatives read "superlative degree of wichtig", which the judge dislikes; the same goes for Russian comparatives.
+- Some superlatives have an entry of their own that reads "superlative degree of schön: beautiful".
 - English Wiktionary lacks some senses (`eben` "namely", `gehen um`, `setzen auf`, `jünger` "recent") and many compounds and loanwords.

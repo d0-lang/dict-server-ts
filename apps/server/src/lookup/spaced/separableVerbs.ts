@@ -49,7 +49,12 @@ const markedInfinitive = (
 };
 
 /** A separable verb's entry, and whether it is a reflexive one (`sich niederlassen`). */
-type Separable = { readonly id: number; readonly reflexive: boolean };
+type Separable = {
+  readonly id: number;
+  readonly reflexive: boolean;
+  /** What the form is (`past`, of `kam … zurück`). */
+  readonly grammar?: string;
+};
 
 /**
  * Verb entries of `particle` + `verb`, joined (`statt` + `fand`) or as a
@@ -92,7 +97,16 @@ const separableIds = (
         lemma.startsWith(particle) &&
         lemma !== particle &&
         (!exact || lemma === form)
-        ? [{ id: row.id, reflexive: isReflexive }]
+        ? [
+            {
+              id: row.id,
+              reflexive: isReflexive,
+              // An infinitive joined to the particle says nothing of the form.
+              ...(exact || row.grammar === null
+                ? {}
+                : { grammar: row.grammar }),
+            },
+          ]
         : [];
     });
   const found = [
@@ -404,8 +418,9 @@ export const separableEntryIds = (
       particle: number,
     ) => {
       const pronoun = pronounBetween(verb, particle);
-      const hitOf = ({ id, reflexive }: Separable) => ({
+      const hitOf = ({ id, reflexive, grammar }: Separable) => ({
         id,
+        ...(grammar === undefined ? {} : { grammar }),
         tokens:
           reflexive && pronoun !== undefined
             ? [verb, pronoun, particle]

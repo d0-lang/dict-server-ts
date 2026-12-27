@@ -9,6 +9,13 @@ target = "en"
 # is rarer in every text: `wollen` "to want" (woollen), `gerade` "just" (even),
 # `Namen` "name" (Namur). Of an adjective and its adverb, spelled alike, the
 # adverb where the adjective hardly stands without an ending (`wirklich`).
+# The spelling before 1996: `mußte`, `vermißte`. Its entry only says so. And
+# the spoken `schau'n`, `geh'n`.
+misspellings = [
+  { written = "ß", meant = "ss" },
+  { written = "'n", meant = "en", atEnd = true },
+]
+
 [usualWords]
 wollen = "wollen VERB"
 lass = "lassen VERB"
@@ -131,6 +138,13 @@ reflexive = "before"
 reflexiveParticle = "sich"
 
 [context]
+# `Du kommst, nicht?`, `die Milch ist alle`.
+onlyAtEnd = [
+  { word = "nicht", pos = "INTJ", alone = true },
+  { word = "oder", pos = "PART", alone = true },
+  { word = "was", pos = "INTJ", alone = true },
+  { word = "alle", pos = "ADJ" },
+]
 # The rest of a verb phrase goes to the end of the clause (`Er nimmt an der
 # Sitzung teil`), so a verb phrase's words may stand apart in German order.
 verbBracket = true
@@ -203,7 +217,72 @@ literalPhrases = [
   "sehr gut", "sich bewegen",
 ]
 # `Ich auch.` is "me too", `das habe ich auch gelesen` is not.
-clausePhrases = ["ich auch"]
+clausePhrases = ["ich auch", "was geht", "noch dazu"]
+
+# `sie kommen` is "they", `sie kommt` "she": the verb says which.
+[[context.nextWord]]
+words = ["sie"]
+opens = "sie"
+sense = "they"
+subjectOf = { endings = ["en", "rn", "ln"], verbs = ["sind", "tun"], objects = ["was", "wen", "wem", "das"] }
+
+# `ihr kommt` is "you", `mit ihr`, `ich gebe ihr` "her".
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "PRON"
+sense = "you"
+subjectOf = { endings = ["t"], verbs = ["seid"], notVerbs = [
+  "hat", "ist", "geht", "gefällt", "fehlt", "tut", "passt", "steht",
+], objects = ["was", "wen", "wem", "das"] }
+
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "PRON"
+sense = "her"
+stands = { after = [
+  "mit", "von", "zu", "bei", "nach", "aus", "vor", "hinter", "neben", "an",
+  "in", "auf", "unter", "über", "ich", "du", "er", "sie", "es", "wir", "man",
+  "sich", "habe", "hast", "bin", "werde",
+] }
+
+# `ihr Haus` is "her".
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "DET"
+next = "noun"
+
+# `Der ist nett`, `kennst du den?`: a pronoun is "who" only after a comma, or
+# after the preposition that follows one (`der Mann, mit dem ich kam`).
+[[context.nextWord]]
+words = ["der"]
+pos = "PRON"
+sense = "he"
+stands = { opensSentence = true, insideClause = true }
+notAfter = ["in", "an", "auf", "von", "mit", "bei", "zu", "aus", "nach", "vor", "über", "unter", "für", "durch", "um", "gegen", "ohne", "hinter", "neben"]
+
+[[context.nextWord]]
+words = ["die"]
+pos = "PRON"
+sense = "she"
+stands = { opensSentence = true, insideClause = true }
+notAfter = ["in", "an", "auf", "von", "mit", "bei", "zu", "aus", "nach", "vor", "über", "unter", "für", "durch", "um", "gegen", "ohne", "hinter", "neben"]
+
+[[context.nextWord]]
+words = ["den"]
+pos = "PRON"
+sense = "him"
+stands = { opensSentence = true, insideClause = true }
+notAfter = ["in", "an", "auf", "von", "mit", "bei", "zu", "aus", "nach", "vor", "über", "unter", "für", "durch", "um", "gegen", "ohne", "hinter", "neben"]
+
+[[context.nextWord]]
+words = ["dem"]
+pos = "PRON"
+sense = "to him"
+stands = { opensSentence = true, insideClause = true }
+notAfter = ["in", "an", "auf", "von", "mit", "bei", "zu", "aus", "nach", "vor", "über", "unter", "für", "durch", "um", "gegen", "ohne", "hinter", "neben"]
 
 # `das ist gut` is "that", `der Mann, der mich kennt` "who": the article
 # stands before a noun or its adjective, the pronoun before a verb, or another
@@ -255,6 +334,69 @@ words = [
 pos = "PRON"
 stands = { endsClause = true }
 
+# `ans Steuer` is the wheel, `die Steuer` the tax; `auf der Leiter` a ladder,
+# `der Leiter` a manager. After a noun, `der` is of either gender (`das Ende
+# der Leiter`).
+[[context.determiners]]
+words = ["das", "ans", "ins", "aufs", "fürs", "ums"]
+genders = ["Neut"]
+
+[[context.determiners]]
+words = [
+  "dem", "am", "im", "beim", "vom", "zum", "des", "ein", "einem", "eines",
+  "kein", "keinem", "dieses", "jedes", "diesem", "jedem", "mein", "meinem", "dein", "deinem",
+  "seinem", "ihrem", "unserem", "eurem",
+]
+genders = ["Masc", "Neut"]
+
+[[context.determiners]]
+words = ["einen", "keinen", "jeden", "meinen", "deinen", "seinen"]
+genders = ["Masc"]
+
+[[context.determiners]]
+words = ["den", "diesen", "ihren", "unseren", "euren"]
+genders = ["Masc"]
+plural = true
+
+[[context.determiners]]
+words = ["die"]
+genders = ["Fem"]
+plural = true
+
+[[context.determiners]]
+words = ["diese", "keine", "meine", "deine", "seine", "ihre", "unsere", "eure"]
+genders = ["Fem"]
+plural = true
+notNames = true
+
+[[context.determiners]]
+words = [
+  "alle", "allen", "aller", "viele", "vielen", "wenige", "einige", "einigen",
+  "mehrere", "mehreren", "beide", "beiden", "zwei", "drei", "vier", "fünf",
+  "sechs", "sieben", "acht", "neun", "zehn", "zwölf", "paar",
+]
+plural = true
+notNames = true
+
+[[context.determiners]]
+words = ["eine", "einer", "keiner", "zur", "jede"]
+genders = ["Fem"]
+
+[[context.determiners]]
+words = ["der"]
+after = "preposition"
+genders = ["Fem"]
+
+[[context.determiners]]
+words = ["der"]
+after = "noun"
+genders = ["Masc", "Fem"]
+plural = true
+
+[[context.determiners]]
+words = ["der"]
+genders = ["Masc"]
+
 # `zu gehen` is "to", `zu spät` "too", `zu mir` "to me".
 [[context.nextWord]]
 words = ["zu"]
@@ -266,6 +408,20 @@ words = ["zu"]
 pos = "ADV"
 next = "adjective"
 nextWords = ["viel", "viele", "vielen", "wenig", "wenige", "sehr"]
+
+# `damit du es verstehst` is "so that", `damit ist es gut` "with that".
+[[context.nextWord]]
+words = ["damit"]
+pos = "CCONJ"
+next = "notVerb"
+stands = { opensClause = true }
+
+# `recht weit` is "quite", `du hast recht` "right".
+[[context.nextWord]]
+words = ["recht"]
+pos = "ADV"
+next = "adjective"
+nextWords = ["viel", "viele", "gut"]
 
 # `Kann das sein?` is "to be", `sein Haus` "his".
 [[context.nextWord]]
@@ -415,9 +571,12 @@ pos = []
 # A plural noun form is labelled: German plurals change the word in ways a
 # reader can't guess (Kind → Kinder, Haus → Häuser, Mutter → Mütter), and
 # without the label `Kinder` reads as "child". Not `pl`: that is "plural
-# only", on `Eltern`. A form that is singular too (`Lehrer`) gets none.
+# only", on `Eltern`. A form that is singular too (`Lehrer`, `Sklaven`) is
+# `or plural`, until a determiner says which (`context.determiners`).
 [[formGrammar.tagged]]
 pos = ["noun"]
+onLemma = true
+partly = "or "
 tags = { plural = "plural" }
 
 # What a verb form says that the infinitive doesn't: `ging` is `past` of
@@ -428,7 +587,18 @@ tags = { plural = "plural" }
 [[formGrammar.tagged]]
 pos = ["verb"]
 rather = ["subjunctive"]
-tags = { preterite = "past", "subjunctive-ii" = "cond", "participle present" = "-ing", "imperative second-person" = "command" }
+tags = { preterite = "past", "subjunctive-ii" = "cond", "participle present" = "-ing" }
+
+# `erinnere`, beside `erinnre`, is "I remind" as well as "remind!".
+[[formGrammar.tagged]]
+pos = ["verb"]
+variants = true
+tags = { "imperative second-person" = "command" }
+
+# `umzubringen`: nothing else says the `zu` inside it.
+[[formGrammar.tagged]]
+pos = ["verb"]
+tags = { infinitive-zu = "to-infinitive" }
 
 # A participle without ge- is mostly the present too (`verkauft`, he sells):
 # `or past ptcp`.
@@ -436,6 +606,13 @@ tags = { preterite = "past", "subjunctive-ii" = "cond", "participle present" = "
 pos = ["verb"]
 partly = "or "
 tags = { "participle past" = "past ptcp" }
+
+# `der wichtigste Punkt`, `ein schnellerer Zug`: without it, only "important".
+# `schöner` is also `schön` with an ending (`ein schöner Tag`).
+[[formGrammar.tagged]]
+pos = ["adj"]
+partly = "or "
+tags = { comparative = "comparative", superlative = "superlative" }
 
 [pairs.en]
 # A short example with its English: easier than a definition ("strike (cessation

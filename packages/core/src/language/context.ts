@@ -309,6 +309,23 @@ export const Context = doc(
                 "The entry (its headword) that comes first when the rule holds. Without it, the one whose headword is the clicked word (with `pos`: German `das` is a pronoun in `das ist gut`).",
               ),
             ),
+            sense: Schema.optionalKey(
+              doc(
+                Schema.String,
+                'How a sense of that entry starts, which comes first in it (German `sie kommen`: "they"). These rules come after the others; with `pos`, one speaks only of a word that opens on it.',
+              ),
+            ),
+            subjectOf: Schema.optionalKey(
+              doc(
+                Schema.Struct({
+                  endings: orDefault(strings, []),
+                  verbs: orDefault(strings, []),
+                  notVerbs: orDefault(strings, []),
+                  objects: orDefault(strings, []),
+                }),
+                "The clicked word is a pronoun, and the verb whose subject it is, by where it stands, ends in one of `endings` or is one of `verbs`, and none of `notVerbs`: all the rule asks. `objects` may stand before the verb with the subject still to come (`was machen sie?`) (German `sie kommen`, `kommen sie?`, `dass sie morgen kommen`, not `sie kommt`). A subject keeps no case label.",
+              ),
+            ),
             next: Schema.optionalKey(
               doc(
                 Schema.Literals([
@@ -432,6 +449,60 @@ export const Context = doc(
           }),
         ),
         'Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is "who" before a verb and "from" before a noun. The first rule that holds moves its entry first (`nextWord.ts`).',
+      ),
+      [],
+    ),
+    onlyAtEnd: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            word: Schema.String,
+            pos: Schema.String,
+            alone: orDefault(
+              doc(
+                Schema.Boolean,
+                "Only as a clause of its own (`Du kommst, nicht?`, not `Ich komme nicht.`).",
+              ),
+              false,
+            ),
+          }),
+        ),
+        'Entries a word has only at the end of a clause, by their UD tag, left out elsewhere in one: German `nicht` as the interjection "right?", `alle` as the adjective "gone".',
+      ),
+      [],
+    ),
+    determiners: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            words: doc(strings, "The determiners, as the text spells them."),
+            genders: orDefault(
+              doc(
+                strings,
+                "The genders a singular noun after one has (`Neut`); none after one that is only plural (`zwei`).",
+              ),
+              [],
+            ),
+            plural: orDefault(
+              doc(Schema.Boolean, "Or the noun is plural (German `die`)."),
+              false,
+            ),
+            notNames: orDefault(
+              doc(
+                Schema.Boolean,
+                "A plural after one is no name (`keine Mauern`: walls, not the town), as it is none after any with an adjective between (`die nationalen Wahlen`).",
+              ),
+              false,
+            ),
+            after: Schema.optionalKey(
+              doc(
+                Schema.Literals(["preposition", "noun"]),
+                "Only right after one (German `auf der Leiter`: feminine; `der Leiter` alone is masculine).",
+              ),
+            ),
+          }),
+        ),
+        "Determiners that say a noun's gender: of nouns spelled alike, the one of that gender comes first (German `das Steuer` the wheel, `die Steuer` the tax). A form that can be plural too (`or plural`) is one or the other after them. Adjectives may stand between. The first one that fits counts (`determiners.ts`).",
       ),
       [],
     ),

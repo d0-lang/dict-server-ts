@@ -28,3 +28,15 @@ text = "The word you clicked is the verb's past participle: gegessen is \"eaten\
 ["form:-ing"]
 name = "-ing form"
 text = "The word you clicked is the verb's -ing form: schlafend is \"sleeping\" (schlafen)."
+
+["form:comparative"]
+name = "comparative"
+text = "The word you clicked says more: schneller is \"faster\" (schnell), wichtiger \"more important\" (wichtig)."
+
+["form:superlative"]
+name = "superlative"
+text = "The word you clicked says the most: der schnellste is \"the fastest\" (schnell), das Wichtigste \"the most important thing\" (wichtig)."
+
+["form:to-infinitive"]
+name = "to-infinitive"
+text = "The word you clicked has zu inside it: anzurufen is \"to call\" (anrufen), um ihn anzurufen \"in order to call him\"."
