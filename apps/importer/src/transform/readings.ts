@@ -249,8 +249,14 @@ export const pickPronunciations = (
   const withIpa = usable
     .filter((s) => s.ipa !== undefined && s.ipa !== "")
     .flatMap(splitForms)
-    // A suffix is written so whole (`-lich`).
-    .filter((s) => word.includes("-") || !PART_OF_WORD.test(s.ipa!));
+    // A suffix is written so whole (`-lich`), and Arabic `ال`, which has no
+    // other (`/al-/`).
+    .filter(
+      (s, _, all) =>
+        word.includes("-") ||
+        !PART_OF_WORD.test(s.ipa!) ||
+        all.every(({ ipa }) => PART_OF_WORD.test(ipa!)),
+    );
   const standardIpa = withIpa.filter(isStandard);
   const listed = (standardIpa.length > 0 ? standardIpa : withIpa).map(
     (s) => s.ipa!,
