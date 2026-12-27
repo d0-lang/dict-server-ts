@@ -130,6 +130,7 @@ describe("German constructions of words", () => {
   it("read wurde with a participle spelled as its infinitive", () => {
     assert.strictEqual(lemma("wurde", "Das Haus wurde verlassen."), "werden");
     assert.isUndefined(lemma("wurde", "Es wurde kalt und wir gehen."));
+    assert.isUndefined(lemma("wurde", "Er wurde erwachsen."));
     assert.isUndefined(lemma("wurde", "Es wurde schwer zu gehen."));
   });
 });

@@ -59,6 +59,10 @@ const pronouns = dictionary([
   ["dass", "CCONJ"],
   ["und", "CCONJ"],
   ["mit", "ADP"],
+  ["an", "ADP", ["am"]],
+  ["schreiben", "VERB", ["schreibt"]],
+  ["erklären", "VERB", ["erklärt"]],
+  ["Montag", "NOUN"],
   ["Haus", "NOUN"],
   ["Frau", "NOUN"],
 ]);
@@ -119,6 +123,33 @@ describe("German pronouns, by the verb", () => {
     assert.deepStrictEqual(opening("ihr", "So alt wie ihr."), ["you"]);
     assert.deepStrictEqual(opening("ihr", "Seht ihr Tom?"), ["you"]);
     assert.deepStrictEqual(opening("Ihr", "Wir sehen Ihr Haus."), ["your"]);
+  });
+
+  it("reads ihr by what else its clause holds", () => {
+    for (const context of [
+      // No other subject before the verb.
+      "Dann schreibt ihr das.",
+      "Am Montag schreibt ihr das.",
+      "Mir geht es gut. Und ihr?",
+      "Wir und ihr kommen.",
+      "Kommt, ihr beiden!",
+      "Kommt, ihr zwei!",
+    ]) {
+      assert.deepStrictEqual(opening("ihr", context), ["you"], context);
+    }
+    for (const context of [
+      "Tom schreibt ihr.",
+      "Wir kommen mit ihm und ihr.",
+      // `erklärt` is a participle here.
+      "Tom hat ihr das erklärt.",
+      "Tom gab ihr zwei.",
+    ]) {
+      assert.deepStrictEqual(
+        opening("ihr", context),
+        ["her, to her", "dat"],
+        context,
+      );
+    }
   });
 
   it("reads die as who only after a comma", () => {

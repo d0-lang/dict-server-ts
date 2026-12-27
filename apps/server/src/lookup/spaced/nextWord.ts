@@ -61,11 +61,19 @@ const inQuestion = (s: Sentence, i: number): boolean => {
 const opensQuestion = (s: Sentence, i: number): boolean =>
   (i === 0 || s.tokens[i]!.breakBefore) && inQuestion(s, i);
 
-/** The words of `words` (`про те`) are the ones right before the word at `i`. */
+/**
+ * The words of `words` (`про те`) are the ones right before the word at `i`;
+ * after a comma (`, und`) they open the clause.
+ */
 const endsAt = (s: Sentence, words: string, i: number): boolean => {
-  const keys = words.split(" ").map(lookupKey);
+  const opens = words.startsWith(", ");
+  const keys = (opens ? words.slice(2) : words).split(" ").map(lookupKey);
   const from = i - keys.length;
-  return from >= 0 && keys.every((key, k) => s.tokens[from + k]!.key === key);
+  return (
+    from >= 0 &&
+    keys.every((key, k) => s.tokens[from + k]!.key === key) &&
+    (!opens || from === 0 || s.tokens[from]!.breakBefore)
+  );
 };
 
 /** The word at `i` stands where the rule asks (`stands`). */
@@ -89,7 +97,7 @@ const standsAt = (
   if (
     i > 0 &&
     !token.breakBefore &&
-    includes(stands.after, s.tokens[i - 1]!.key)
+    stands.after.some((words) => endsAt(s, words, i))
   ) {
     return true;
   }
@@ -127,14 +135,30 @@ const otherVerb = (s: Sentence, i: number): boolean => {
 /** A verb of the clause of the word at `i` has the form it asks for (`clauseVerb`). */
 const agreesInClause = (
   s: Sentence,
-  { endings, verbs, notVerbs, objectVerbs }: NonNullable<Rule["clauseVerb"]>,
+  {
+    endings,
+    verbs,
+    notVerbs,
+    objectVerbs,
+    notWith,
+  }: NonNullable<Rule["clauseVerb"]>,
   i: number,
 ): boolean => {
+  let from = i;
+  while (from > 0 && !s.tokens[from]!.breakBefore) from--;
+  let to = i + 1;
+  while (to < s.tokens.length && !s.tokens[to]!.breakBefore) to++;
+  const clause = Array.from({ length: to - from }, (_, k) => from + k);
+  const other = clause.some((j) => includes(notWith, s.tokens[j]!.key));
   const agrees = (j: number): boolean => {
     const { key } = s.tokens[j]!;
     if (includes(verbs, key)) return true;
     return (
-      (j !== i - 1 || !includes(objectVerbs, key) || inQuestion(s, i)) &&
+      !other &&
+      (j !== i - 1 ||
+        !includes(objectVerbs, key) ||
+        inQuestion(s, i) ||
+        onlyAdverbials(s, from, j)) &&
       !includes(notVerbs, key) &&
       !nounByCapital(s, j) &&
       formRows(s.db, key).some(
@@ -151,13 +175,7 @@ const agreesInClause = (
       )
     );
   };
-  for (let j = i; j > 0 && !s.tokens[j]!.breakBefore; j--) {
-    if (agrees(j - 1)) return true;
-  }
-  for (let j = i + 1; j < s.tokens.length && !s.tokens[j]!.breakBefore; j++) {
-    if (agrees(j)) return true;
-  }
-  return false;
+  return clause.some((j) => j !== i && agrees(j));
 };
 
 /** The word at `j` is no verb, by its capital, where nouns have one. */
@@ -181,6 +199,22 @@ const BEFORE_VERB: ReadonlySet<LookupEntry["pos"]> = new Set([
   "PART",
   "INTJ",
 ]);
+
+/**
+ * The words from `from` up to the verb at `verb` hold no subject: adverbs, or a
+ * preposition up to its noun (`Am nächsten Montag schreibt …`). None at all is
+ * an order (`Geht ihr aus dem Weg!`).
+ */
+const onlyAdverbials = (s: Sentence, from: number, verb: number): boolean => {
+  let inPhrase = false;
+  for (let j = from; j < verb; j++) {
+    const pos = posAt(s, j) ?? "X";
+    if (inPhrase) inPhrase = !nounByCapital(s, j);
+    else if (pos === "ADP") inPhrase = true;
+    else if (!BEFORE_VERB.has(pos)) return false;
+  }
+  return verb > from && !inPhrase;
+};
 
 /**
  * The finite verb whose subject the pronoun at `i` is by where it stands:

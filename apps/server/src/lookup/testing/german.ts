@@ -229,6 +229,7 @@ export const germanCards = withConstructions(
     ["fehlen", "VERB", ["fehlt"]],
     ["müssen", "AUX", ["muss"]],
     ["verlassen", "VERB"],
+    ["erwachsen", "VERB", [], ["to arise"]],
     ["und", "CCONJ"],
     ["schlecht", "ADJ"],
     ["kalt", "ADJ"],

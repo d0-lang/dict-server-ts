@@ -274,11 +274,12 @@ pattern = ["halb [$hour]"]
 glosses = ["half an hour before the hour named: half past seven (halb acht), literally half of the eighth hour"]
 
 # `Das Haus wird gebaut`, beside `wird bauen` "will build". `verlassen` is
-# spelled as an infinitive, which `wurde` never takes.
+# spelled as an infinitive, which `wurde` never takes;
+# `wurde erwachsen` is an adjective.
 [[pattern]]
 id = "werden + participle"
 headword = "werden"
-pattern = ["wird|werden|werde|wirst|werdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet …!zu|und|oder|VERB|AUX [VERB:Inf] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON"]
+pattern = ["wird|werden|werde|wirst|werdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet …!zu|und|oder|VERB|AUX [VERB:Inf!erwachsen|verlegen] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON"]
 glosses = ["to be done, by someone unnamed: the bridge is being built (die Brücke wird gebaut), it was built (sie wurde gebaut)"]
 
 [[pattern]]

@@ -364,7 +364,7 @@ export const Context = doc(
                     "What stands in the verb's form for the ending of its infinitive.",
                   ),
                   verbs: orDefault(
-                    doc(strings, "Forms that are none of these."),
+                    doc(strings, "Forms the endings don't give."),
                     [],
                   ),
                   notVerbs: orDefault(
@@ -374,7 +374,14 @@ export const Context = doc(
                   objectVerbs: orDefault(
                     doc(
                       strings,
-                      "Forms that right before the word have it as their object as often (`Tom glaubt ihr`): there they only count in a question.",
+                      "Forms that right before the word have it as their object as often (`Tom glaubt ihr`): there they only count in a question, or after no more than adverbs and a preposition's noun (`Am Montag schreibt ihr einen Test`).",
+                    ),
+                    [],
+                  ),
+                  notWith: orDefault(
+                    doc(
+                      strings,
+                      "Forms of another person: beside one in the clause, only `verbs` count, since what else ends so is a participle (`Tom hat ihr alles erklärt`).",
                     ),
                     [],
                   ),
@@ -488,7 +495,10 @@ export const Context = doc(
                     false,
                   ),
                   after: orDefault(
-                    doc(strings, "It comes right after one of these."),
+                    doc(
+                      strings,
+                      "It comes right after one of these; a longer one is several words, and a comma before it says that it opens the clause (German `, und`: `Und ihr?`).",
+                    ),
                     [],
                   ),
                   afterComma: orDefault(
@@ -564,6 +574,13 @@ export const Context = doc(
               ),
               [],
             ),
+            singularFirst: orDefault(
+              doc(
+                Schema.Boolean,
+                "With `plural`: only where no singular of `genders` is spelled so (German `keinen Zeugen`: one witness; `meinen Kindern`: children).",
+              ),
+              false,
+            ),
             notNames: orDefault(
               doc(
                 Schema.Boolean,
@@ -576,6 +593,13 @@ export const Context = doc(
                 Schema.Literals(["preposition", "noun"]),
                 "Only right after one (German `auf der Leiter`: feminine; `der Leiter` alone is masculine).",
               ),
+            ),
+            afterWords: orDefault(
+              doc(
+                strings,
+                "Only right after one of these (German `mit den Sklaven`, a dative: more than one).",
+              ),
+              [],
             ),
           }),
         ),

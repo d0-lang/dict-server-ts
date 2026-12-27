@@ -1798,7 +1798,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "Forms that are none of these."
+                    "description": "Forms the endings don't give."
                   },
                   "notVerbs": {
                     "type": "array",
@@ -1812,7 +1812,14 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "Forms that right before the word have it as their object as often (`Tom glaubt ihr`): there they only count in a question."
+                    "description": "Forms that right before the word have it as their object as often (`Tom glaubt ihr`): there they only count in a question, or after no more than adverbs and a preposition's noun (`Am Montag schreibt ihr einen Test`)."
+                  },
+                  "notWith": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Forms of another person: beside one in the clause, only `verbs` count, since what else ends so is a participle (`Tom hat ihr alles erklärt`)."
                   }
                 },
                 "required": [
@@ -1916,7 +1923,7 @@
                     "items": {
                       "type": "string"
                     },
-                    "description": "It comes right after one of these."
+                    "description": "It comes right after one of these; a longer one is several words, and a comma before it says that it opens the clause (German `, und`: `Und ihr?`)."
                   },
                   "afterComma": {
                     "type": "array",
@@ -2005,6 +2012,10 @@
                 },
                 "description": "With `plural`: how a plural after one ends (German `den`, a dative: `den Lehrern`; `den Lehrer` is one). Any way, when empty."
               },
+              "singularFirst": {
+                "type": "boolean",
+                "description": "With `plural`: only where no singular of `genders` is spelled so (German `keinen Zeugen`: one witness; `meinen Kindern`: children)."
+              },
               "notNames": {
                 "type": "boolean",
                 "description": "A plural after one is no name (`keine Mauern`: walls, not the town), as it is none after any with an adjective between (`die nationalen Wahlen`)."
@@ -2016,6 +2027,13 @@
                   "noun"
                 ],
                 "description": "Only right after one (German `auf der Leiter`: feminine; `der Leiter` alone is masculine)."
+              },
+              "afterWords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Only right after one of these (German `mit den Sklaven`, a dative: more than one)."
               }
             },
             "required": [

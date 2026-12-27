@@ -277,14 +277,14 @@ subjectOf = { endings = ["t"], verbs = ["seid"], notVerbs = [
   "hat", "ist", "geht", "gefällt", "fehlt", "tut", "passt", "steht",
 ], objects = ["was", "wen", "wem", "das"] }
 
-# `ich denke wie ihr`.
+# `ich denke wie ihr`; `Und ihr?`, not `mit ihm und ihr`.
 [[context.nextWord]]
 words = ["ihr"]
 opens = "ihr"
 pos = "PRON"
 sense = "you"
 noCase = true
-stands = { after = ["wie", "als", "und"] }
+stands = { after = ["wie", "als", "wir und", ", und"] }
 
 [[context.nextWord]]
 words = ["ihr"]
@@ -297,6 +297,25 @@ stands = { after = [
   "sich", "habe", "hast", "bin", "werde",
 ], earlierInClause = ["ich", "du", "er", "sie", "es", "wir", "man"] }
 
+# `Kommt, ihr beiden!`; `ihr zwei` only where a clause opens: `gib ihr zwei
+# Stück`.
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "PRON"
+sense = "you"
+noCase = true
+nextWords = ["beide", "beiden"]
+
+[[context.nextWord]]
+words = ["ihr"]
+opens = "ihr"
+pos = "PRON"
+sense = "you"
+noCase = true
+stands = { opensClause = true }
+nextWords = ["zwei", "drei", "alle"]
+
 # `wenn ihr das macht` is "you", which is never dative; `Gib ihr das`, `Tom
 # half ihr` have no such verb.
 [[context.nextWord]]
@@ -306,18 +325,24 @@ pos = "PRON"
 sense = "you"
 noCase = true
 stands = { opensClause = true, insideClause = true }
-clauseVerb = { endings = { en = ["t", "et"], n = ["t"] }, verbs = [
+clauseVerb = { endings = { en = ["t", "et", "tet", "etet"], n = ["t", "tet"] }, verbs = [
   "habt", "seid", "werdet", "wollt", "könnt", "müsst", "müßt", "dürft", "sollt",
   "mögt", "wisst", "wißt", "hattet", "wart", "wurdet", "wolltet", "konntet",
   "musstet", "durftet", "solltet", "möchtet", "könntet", "würdet", "hättet",
   "wärt", "wäret", "wusstet", "wußtet", "wüsstet", "mußtet", "müßtet", "kanntet",
-  "dachtet", "kamt", "gingt", "saht", "nahmt",
+  "dachtet", "brachtet", "eßt", "kamt", "gingt", "saht", "nahmt", "gabt", "fandet",
+  "bliebt", "spracht", "schriebt", "fuhrt", "aßt", "trankt", "ließt", "hieltet",
 ], notVerbs = ["fehlt", "passt", "schmeckt", "reicht"], objectVerbs = [
   "glaubt", "antwortet", "folgt", "dankt", "sagt", "zeigt", "schenkt", "bringt",
   "schreibt", "schickt", "erzählt", "erklärt", "gehört", "droht", "vertraut",
   "kauft", "verzeiht", "ähnelt", "gehorcht", "begegnet", "schadet", "nützt",
   "bleibt", "legt", "stellt", "setzt", "macht", "tut", "geht", "steht",
   "erlaubt", "verbietet", "verspricht", "bietet", "leiht", "holt", "hört",
+], notWith = [
+  "habe", "hast", "hat", "haben", "hatte", "hattest", "hatten", "bin", "bist",
+  "ist", "sind", "war", "warst", "waren", "werde", "wirst", "wird", "werden",
+  "wurde", "wurdest", "wurden", "hätte", "hätten", "wäre", "wären", "würde",
+  "würden",
 ] }
 
 [[context.nextWord]]
@@ -335,7 +360,8 @@ pos = "PRON"
 sense = "her"
 stands = { opensClause = true, insideClause = true }
 
-# `Habt ihr Hunger?`: these verbs only go with "you", so the noun is no "her".
+# `Habt ihr Hunger?`: a statement or question with these has "you", so the noun
+# is no "her".
 [[context.nextWord]]
 words = ["ihr"]
 opens = "ihr"
@@ -459,8 +485,20 @@ words = [
   "den", "diesen", "keinen", "meinen", "deinen", "seinen", "ihren", "unseren",
   "euren",
 ]
+afterWords = ["mit", "von", "zu", "bei", "aus", "nach", "seit", "zwischen",
+  "unter"]
+plural = true
+pluralEndings = ["n", "s"]
+
+[[context.determiners]]
+words = [
+  "den", "diesen", "keinen", "meinen", "deinen", "seinen", "ihren", "unseren",
+  "euren",
+]
 genders = ["Masc"]
 plural = true
+# `keinen Zeugen` is one witness, `meinen Kindern` can only be children.
+singularFirst = true
 # The plural is a dative here: `den Sklaven`, `den Lehrern`, not `den Lehrer`.
 pluralEndings = ["n", "s"]
 

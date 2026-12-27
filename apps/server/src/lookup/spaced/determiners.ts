@@ -34,7 +34,13 @@ const ruleOf = (s: Sentence, at: number): Rule | undefined => {
       // `die Frau, die Wasser trinkt`: a relative pronoun.
       if (commaBefore) return undefined;
       const before = breakBefore || i === 0 ? undefined : i - 1;
-      const rule = rules.find(({ after }) => {
+      const rule = rules.find(({ after, afterWords }) => {
+        if (afterWords.length > 0) {
+          return (
+            before !== undefined &&
+            afterWords.some((word) => lookupKey(word) === s.tokens[before]!.key)
+          );
+        }
         if (after === undefined) return true;
         if (before === undefined) return false;
         return after === "noun"
@@ -111,14 +117,19 @@ export const orderByDeterminer = (
   ) {
     return own;
   }
-  const rule = ruleOf(s, s.clicked[0]!);
-  if (rule === undefined) return own;
+  const found = ruleOf(s, s.clicked[0]!);
+  if (found === undefined) return own;
   const key = lookupKey(s.word);
   // A noun of no known gender stays where it is.
   if (first.pos === "NOUN" && genderOf(first).length === 0) return own;
   const singular = (entry: LookupEntry): boolean =>
     entry.formGrammar !== labels.only &&
-    genderOf(entry).some((one) => rule.genders.includes(one));
+    genderOf(entry).some((one) => found.genders.includes(one));
+  const rule =
+    found.singularFirst &&
+    own.entries.some((entry) => entry.pos === "NOUN" && singular(entry))
+      ? { ...found, plural: false }
+      : found;
   const plural = ({ formGrammar, features }: LookupEntry): boolean =>
     rule.plural &&
     (rule.pluralEndings.length === 0 ||
@@ -140,17 +151,20 @@ export const orderByDeterminer = (
       ? 0
       : commonest(s, own.entries, fits);
   // The old dative, spelled as the plural (`zum Zwecke`), which it isn't.
-  const oldDative = chosen < 0 && !rule.plural && first.pos === "NOUN";
-  if (oldDative) {
-    chosen = own.entries.findIndex(
-      (entry) =>
-        entry.pos === "NOUN" &&
-        genderOf(entry).some((one) => rule.genders.includes(one)),
-    );
-  }
+  // Nor is it a rare noun of the same headword (`an diesem Orte`: `das Ort`).
+  const spelledAsPlural = (entry: LookupEntry): boolean =>
+    entry.pos === "NOUN" &&
+    entry.formGrammar === labels.only &&
+    genderOf(entry).some((one) => rule.genders.includes(one));
+  const oldDative =
+    !rule.plural &&
+    first.pos === "NOUN" &&
+    (chosen < 0 ||
+      (spelledAsPlural(first) && own.entries[chosen]!.lemma === first.lemma));
+  if (oldDative) chosen = own.entries.findIndex(spelledAsPlural);
   if (chosen < 0) return own;
   const { formGrammar, ...entry } = own.entries[chosen]!;
-  const settled = oldDative
+  const settled: LookupEntry = oldDative
     ? entry
     : formGrammar !== labels.also ||
         (singular(entry) && plural({ ...entry, formGrammar }))
@@ -158,8 +172,18 @@ export const orderByDeterminer = (
       : plural({ ...entry, formGrammar })
         ? { ...entry, formGrammar: labels.only }
         : entry;
-  return {
-    ...own,
-    entries: [settled, ...own.entries.toSpliced(chosen, 1)],
-  };
+  // The noun's other entries say the same number (`Tag`, `Bauer` have two).
+  const { formGrammar: number } = settled;
+  const others = own.entries.toSpliced(chosen, 1).map((other) => {
+    if (
+      other.pos !== "NOUN" ||
+      other.lemma !== settled.lemma ||
+      other.features !== settled.features
+    ) {
+      return other;
+    }
+    const { formGrammar: _, ...rest } = other;
+    return number === undefined ? rest : { ...rest, formGrammar: number };
+  });
+  return { ...own, entries: [settled, ...others] };
 };
