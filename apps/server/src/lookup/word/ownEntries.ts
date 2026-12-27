@@ -58,6 +58,13 @@ export const ownEntries = (
     language.usualWords,
     word,
     findEntriesWithCompounds(db, word, compoundRules(language), capitals),
+    capitals?.capitalInside
+      ? "inside"
+      : capitals !== undefined &&
+          language.context.capitalNouns &&
+          word === word.toLowerCase()
+        ? "none"
+        : undefined,
   );
   const found = declinedResult(db, language.declinedEndings, word, own) ?? own;
   const negated = negatedResult(

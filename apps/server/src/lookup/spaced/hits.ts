@@ -61,6 +61,19 @@ const takesCardsParticle = (s: Sentence, { tokens }: ContextHit): boolean => {
 };
 
 /**
+ * The phrase is a reflexive verb whose words a separable one has with its
+ * particle: `ich stelle mich vor` is `sich vorstellen`, not `sich stellen`.
+ */
+const lacksItsParticle = (s: Sentence, { tokens }: ContextHit): boolean =>
+  s.language.context.separableVerbs &&
+  separableEntryIds(s.db, s.word, s.context, s.language, s.at).some(
+    (hit) =>
+      hit.tokens.length > tokens.length &&
+      hit.tokens.length > 2 &&
+      tokens.every((i) => hit.tokens.includes(i)),
+  );
+
+/**
  * The features that find entries the sentence adds, in the order their
  * entries are shown. Each finds nothing in a language whose `language.toml`
  * doesn't turn it on.
@@ -91,14 +104,22 @@ const FEATURES: ReadonlyArray<(s: Sentence) => ReadonlyArray<Hit>> = [
   // The phrases it is part of (`и так далее`).
   (s) =>
     phraseEntryIds(s.db, s.word, s.context, s.language, s.at).filter(
-      (hit) => !takesCardsParticle(s, hit),
+      (hit) => !takesCardsParticle(s, hit) && !lacksItsParticle(s, hit),
     ),
   // The abbreviation it is a piece of (`т` in `т.д.`).
   (s) => abbreviationEntryIds(s.db, s.word, s.context, s.language, s.at),
   // The hyphen-joined word it is part of (`что` in `что-нибудь`).
   (s) => hyphenEntryIds(s.db, s.word, s.context, s.language, s.at),
   // The separable verb it belongs to (`fängt ... an`).
-  (s) => separableEntryIds(s.db, s.word, s.context, s.language, s.at),
+  (s) =>
+    separableEntryIds(s.db, s.word, s.context, s.language, s.at).map((hit) =>
+      hit.grammar === undefined
+        ? hit
+        : {
+            ...hit,
+            mark: (entry) => ({ ...entry, formGrammar: hit.grammar! }),
+          },
+    ),
 ];
 
 /**

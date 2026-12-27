@@ -7,6 +7,11 @@ describe("what after a word says one of its senses is meant", () => {
       preposition: "za",
       sure: false,
     });
+    assert.deepStrictEqual(parseTaken("^an"), {
+      preposition: "an",
+      first: true,
+      sure: false,
+    });
     assert.deepStrictEqual(parseTaken("za+acc!:someone,ktoś"), {
       preposition: "za",
       case: "acc",

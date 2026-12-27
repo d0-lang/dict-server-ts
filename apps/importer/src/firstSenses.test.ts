@@ -4,6 +4,7 @@ import { languageCodes } from "@dict/core/language";
 import { FormSource } from "@dict/core/schema";
 import { loadFirstSenses, parseFirstSenses } from "./firstSenses.ts";
 import type { WriterContext } from "./output/passes/context.ts";
+import type { LanguageRules } from "./transform/languages.ts";
 import { putFirstSenses } from "./output/passes/firstSenses.ts";
 
 /** A file with `entries`: [lemma, pos, senses]. */
@@ -33,11 +34,16 @@ const file = (
   return $client;
 };
 
-const run = (sqlite: WriterContext["sqlite"], text: string) => {
+const run = (
+  sqlite: WriterContext["sqlite"],
+  text: string,
+  prepositionNotes?: LanguageRules["prepositionNotes"],
+) => {
   const counts = { firstSensesUnmatched: 0 };
   putFirstSenses(
     { sqlite, counts } as unknown as WriterContext,
     parseFirstSenses(text, "test"),
+    { prepositionNotes } as unknown as LanguageRules,
   );
   return {
     unmatched: counts.firstSensesUnmatched,
@@ -150,5 +156,17 @@ describe("firstSenses.tsv", () => {
 
   it("is well formed for every language", () => {
     for (const code of languageCodes()) loadFirstSenses(code);
+  });
+
+  it("finds a sense by its text, not by the note a line added", () => {
+    const sqlite = file([["warten", "VERB", ["to wait for", "to wait"]]]);
+    const { senses } = run(
+      sqlite,
+      "warten\tVERB\tto wait\tauf\nwarten\tVERB\tto wait\tmit",
+      { prepositions: ["auf", "mit"], optional: [] },
+    );
+    assert.deepStrictEqual(senses, [
+      "warten VERB: to wait for | to wait (with auf, mit)",
+    ]);
   });
 });

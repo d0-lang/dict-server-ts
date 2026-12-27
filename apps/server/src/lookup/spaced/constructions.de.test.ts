@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { firstCard } from "../testing/dictionary.ts";
+import { firstCard, useCard } from "../testing/dictionary.ts";
 import { germanCards } from "../testing/german.ts";
 
 const card = (word: string, context: string) =>
@@ -22,5 +22,115 @@ describe("German construction cards", () => {
   it("gives a feeling its own gloss, past ist", () => {
     assert.strictEqual(card("kalt", "Mir ist kalt.")?.gloss, "I'm cold");
     assert.strictEqual(lemma("kalt", "Das Wasser ist kalt."), undefined);
+  });
+
+  it("tells how he feels from how he is doing", () => {
+    assert.strictEqual(lemma("schlecht", "Ihm ist schlecht."), "ihm schlecht");
+    assert.strictEqual(lemma("schlecht", "Es geht ihm schlecht."), "es geht …");
+    assert.strictEqual(lemma("geht", "Mir geht es gut."), "es geht …");
+  });
+});
+
+describe("German constructions of words", () => {
+  it("open on what the words mean together", () => {
+    assert.strictEqual(
+      lemma("mehr", "Er arbeitet nicht mehr hier."),
+      "nicht mehr",
+    );
+    assert.strictEqual(
+      lemma("mehr", "Es ist kein Brot mehr da."),
+      "kein … mehr",
+    );
+    assert.isUndefined(lemma("mehr", "Er arbeitet nicht mehr als ich."));
+    assert.strictEqual(lemma("um", "Er geht, um Brot zu kaufen."), "um … zu");
+    assert.strictEqual(
+      lemma("schwer", "Es fällt mir schwer."),
+      "schwer fallen",
+    );
+  });
+
+  it("read werden with a participle as what is done, not with an infinitive", () => {
+    assert.strictEqual(lemma("wird", "Das Haus wird gebaut."), "werden");
+    assert.isUndefined(lemma("wird", "Er wird ein Haus kaufen."));
+  });
+
+  it("see the zu inside a separable verb", () => {
+    assert.strictEqual(lemma("um", "Er kam, um Brot abzuholen."), "um … zu");
+  });
+
+  it("say after darauf that it points past the comma", () => {
+    const at = (context: string) =>
+      useCard(germanCards, "de_en", "darauf", context)?.lemma;
+    assert.strictEqual(
+      at("Ich warte darauf, dass er geht."),
+      "da(r)… , dass / zu",
+    );
+    assert.isUndefined(at("Ich warte darauf."));
+  });
+
+  it("read vor as ago before how long, and as itself elsewhere", () => {
+    const context = "Er ging vor zwei Jahren.";
+    assert.match(card("vor", context)!.gloss!, /^ago/u);
+    assert.isUndefined(lemma("vor", "Er ging vor das Haus."));
+    // The number was clicked for itself.
+    assert.isUndefined(lemma("zwei", context));
+  });
+
+  it("put another after still, which it may be too", () => {
+    const context = "Ich möchte noch einen Kaffee.";
+    assert.isUndefined(lemma("noch", context));
+    assert.strictEqual(
+      useCard(germanCards, "de_en", "noch", context)?.lemma,
+      "noch ein",
+    );
+  });
+
+  it("read am before a superlative and in ich bin am Arbeiten", () => {
+    const gloss = (context: string) => card("am", context)?.gloss;
+    const most = "Er läuft am schnellsten.";
+    assert.match(gloss(most)!, /^the most/u);
+    assert.isUndefined(lemma("schnellsten", most));
+    assert.isUndefined(gloss("Er kommt am schnellsten Tag."));
+    assert.match(gloss("Ich bin am Arbeiten.")!, /^in the middle/u);
+    assert.isUndefined(gloss("Ich bin am Leben."));
+    assert.isUndefined(gloss("Er läuft am Haus."));
+  });
+
+  it("read lassen with sich and an infinitive as what can be done", () => {
+    assert.strictEqual(
+      lemma("lässt", "Das lässt sich kaufen."),
+      "sich … lassen",
+    );
+    assert.strictEqual(
+      lemma("lässt", "Ob sich das kaufen lässt?"),
+      "sich … lassen",
+    );
+    assert.isUndefined(lemma("lässt", "Sie lässt ihn kaufen."));
+    // The verb was clicked for itself.
+    assert.isUndefined(lemma("kaufen", "Das lässt sich kaufen."));
+  });
+
+  it("take the sure dative of two pronouns, and no noun for a verb", () => {
+    assert.strictEqual(lemma("fehlt", "Ihr fehlt mir."), "mir fehlt");
+    assert.strictEqual(lemma("fehlt", "Ihr fehlt Brot."), "ihr fehlt");
+    assert.strictEqual(
+      lemma("schlecht", "Mir ist schlecht vom Gehen."),
+      "mir schlecht",
+    );
+  });
+
+  it("leave nicht nur to what it says", () => {
+    assert.strictEqual(
+      lemma("muss", "Er muss nicht arbeiten."),
+      "nicht müssen",
+    );
+    assert.isUndefined(lemma("muss", "Er muss nicht nur arbeiten."));
+  });
+
+  it("read wurde with a participle spelled as its infinitive", () => {
+    assert.strictEqual(lemma("wurde", "Das Haus wurde verlassen."), "werden");
+    assert.isUndefined(lemma("wurde", "Es wurde kalt und wir gehen."));
+    assert.isUndefined(lemma("wurde", "Er wurde erwachsen."));
+    assert.isUndefined(lemma("wurde", "Es wurde schwer zu gehen."));
   });
 });

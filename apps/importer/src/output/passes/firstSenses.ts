@@ -1,6 +1,12 @@
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { lookupKey } from "@dict/core/lookupKey";
 import type { FirstSense } from "../../firstSenses.ts";
+import { parseTaken } from "@dict/core/takes";
+import type { LanguageRules } from "../../transform/languages.ts";
+import {
+  withoutPrepositions,
+  withPrepositions,
+} from "../../transform/prepositionNotes.ts";
 import type { WriterContext } from "./context.ts";
 
 /** Tables with rows of an entry, by `entry_id`. */
@@ -54,12 +60,14 @@ export const putInSenseOrder = (
  * where the word has several of that part of speech (`droite` "straight line"
  * and "right"), its entry in the place of the first, by trading their ids,
  * which rank a word's entries. A line with prepositions only notes them on the
- * sense (`senses.takes`), for lookups in a sentence that has one. Run while `forms_entry_tmp` finds an entry's
+ * sense (`senses.takes`), for lookups in a sentence that has one, and in its
+ * text where the language says so (`import.prepositionNotes`). Run while `forms_entry_tmp` finds an entry's
  * forms, after the last pass that remembers an entry by its id.
  */
 export const putFirstSenses = (
   { sqlite, counts }: WriterContext,
   lines: ReadonlyArray<FirstSense>,
+  rules: LanguageRules,
 ) => {
   if (lines.length === 0) return;
   const senses = sqlite.query<
@@ -89,11 +97,18 @@ export const putFirstSenses = (
        )
      ) WHERE entry_id = ?1 AND idx = ?2`,
   );
+  const setGlosses = sqlite.prepare(
+    "UPDATE senses SET glosses = ?3 WHERE entry_id = ?1 AND idx = ?2",
+  );
   const renumber = renumberer(sqlite);
   for (const { lemma, pos, gloss, takes } of lines) {
     const rows = senses.all(lookupKey(lemma), lemma, pos);
-    const glosses = rows.map(
-      (row) => JSON.parse(row.glosses) as ReadonlyArray<string>,
+    // As the lines have them, without the note an earlier line or the
+    // transform added.
+    const glosses = rows.map((row) =>
+      (JSON.parse(row.glosses) as ReadonlyArray<string>).map((text) =>
+        withoutPrepositions(rules, text),
+      ),
     );
     const texts = glosses.map((lines) => lines.join("; "));
     // The whole sense before one that only starts so: `toilet`, not
@@ -114,6 +129,21 @@ export const putFirstSenses = (
     }
     if (takes !== undefined) {
       addTakes.run(named.id, named.idx, JSON.stringify(takes));
+      const plain = [
+        ...new Set(takes.map((one) => parseTaken(one)!.preposition)),
+      ].filter((one) => rules.prepositionNotes?.prepositions.includes(one));
+      if (plain.length > 0) {
+        const all = JSON.parse(named.glosses) as ReadonlyArray<string>;
+        const last = withPrepositions(rules, lemma, all.at(-1)!, {
+          prepositions: plain,
+          optional: false,
+        });
+        setGlosses.run(
+          named.id,
+          named.idx,
+          JSON.stringify([...all.slice(0, -1), last]),
+        );
+      }
       continue;
     }
     if (named.idx > 0) {

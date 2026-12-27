@@ -181,6 +181,8 @@ export type LanguageRules = {
     readonly tag?: string;
     readonly categories: ReadonlyArray<string>;
   };
+  /** Senses say which preposition goes with them (`prepositionNotes.ts`). */
+  readonly prepositionNotes?: Language["import"]["prepositionNotes"];
   /** Head template name -> what the lemma gets added (`ja-verb-suru` -> `する`). */
   readonly lemmaSuffixes?: Readonly<Record<string, string>>;
   /** Form tags naming the word in the other script (Chinese `Simplified-Chinese`): such forms are lemmas too. */

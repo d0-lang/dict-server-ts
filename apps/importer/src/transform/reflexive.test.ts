@@ -531,4 +531,21 @@ describe("reflexive senses labelled only `reflexive`", () => {
     ]);
     assert.isUndefined(freuen.reflexiveEntries?.[0]?.reflexiveForms);
   });
+
+  it("take a German sense with a dative pronoun, which stays on the verb too", () => {
+    const result = transformEntry(
+      de,
+      verb("de", "vorstellen", [
+        ["transitive", "to introduce"],
+        ["transitive, dative reflexive", "to imagine"],
+      ]),
+    );
+    assert.deepStrictEqual(reflexives(result), [
+      ["sich vorstellen", ["to imagine"]],
+    ]);
+    assert.deepStrictEqual(
+      result.entry?.senses.map((s) => s.glosses[0]),
+      ["to introduce", "to imagine"],
+    );
+  });
 });

@@ -25,6 +25,46 @@ between = [
 ]
 maxBetween = 2
 
+[sets]
+nicht = ["nicht"]
+# Spelled as infinitives, but `er ist am Leben` is alive, not busy living.
+things = [
+  "Leben", "Essen", "Abendessen", "Mittagessen", "Rücken", "Wagen", "Haken",
+  "Rahmen", "Laden", "Treffen", "Graben", "Eisen", "Ballen", "Rasen", "Rennen",
+  "Knoten", "Reifen", "Unternehmen", "Verbrechen", "Vermögen", "Schaden",
+]
+there = [
+  "daran", "darauf", "daraus", "dabei", "dadurch", "dafür", "dagegen",
+  "damit", "danach", "darin", "darüber", "darum", "davon", "davor", "dazu",
+]
+poss = ["meiner", "deiner", "seiner", "ihrer", "unserer", "eurer", "Ihrer"]
+kein = ["kein", "keine", "keinen", "keinem", "keiner", "keines"]
+ein = ["ein", "eine", "einen", "einem", "einer", "eines"]
+# How long: `vor zwei Jahren`, `seit einer Woche`.
+time = [
+  "Sekunden", "Minute", "Minuten", "Stunde", "Stunden", "Tag", "Tagen",
+  "Woche", "Wochen", "Monat", "Monaten", "Jahr", "Jahren", "Jahrzehnten",
+  "Jahrhunderten", "Weile", "Augenblick", "Moment", "Zeit",
+]
+times = [
+  "Sekunden", "Minuten", "Stunden", "Tagen", "Wochen", "Monaten", "Jahren",
+  "Jahrzehnten", "Jahrhunderten",
+]
+howmany = [
+  "einem", "einer", "ein", "paar", "einigen", "wenigen", "vielen", "mehreren",
+  "langer", "kurzer", "etwa", "ungefähr", "fast", "über", "genau", "knapp",
+  "gut", "halben",
+]
+hour = [
+  "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun",
+  "zehn", "elf", "zwölf",
+]
+dat = ["mir", "dir", "ihm", "ihr", "uns", "euch", "ihnen"]
+well = [
+  "gut", "schlecht", "besser", "schlechter", "super", "prima", "bestens",
+  "blendend", "großartig", "miserabel", "elend", "ähnlich", "genauso",
+]
+
 [[card]]
 id = "like"
 slot = "dat"
@@ -42,6 +82,8 @@ id = "feel"
 slot = "dat"
 words = ["kalt", "warm", "heiß", "schlecht", "übel", "langweilig", "schwindelig", "egal"]
 notBeforeVerb = true
+# `Es geht ihm schlecht` is how he is doing.
+notWith = ["geht", "ging", "ginge", "gegangen", "gehen"]
 # {literal} is the word's own literal reading, {others} other words.
 explanation = "How someone feels{literal}. Other feelings work the same way: {others}."
 others = ["kalt", "schlecht", "langweilig", "egal"]
@@ -59,3 +101,241 @@ examples = [
 "langweilig" = { gloss = "I'm bored", literal = "it's boring to someone" }
 "schwindelig" = { gloss = "I feel dizzy", literal = "it's dizzy to someone" }
 "egal" = { gloss = "I don't care", literal = "it's all the same to someone" }
+
+[[card]]
+id = "miss"
+slot = "dat"
+words = ["fehlt", "fehlst", "fehlen", "fehle", "fehlte", "fehlten", "gefehlt"]
+slotAfter = true
+glosses = ["I miss, or I don't have", "you miss, or you don't have", "he misses, or he doesn't have", "she misses, or she doesn't have", "we miss, or we don't have", "you miss, or you don't have", "they miss, or they don't have, or you (polite)"]
+explanation = "Someone misses a person or lacks a thing, literally “something is missing to someone”: du fehlst mir, I miss you; mir fehlt die Zeit, I don't have the time."
+examples = [
+  { text = "Meine Schwester fehlt mir sehr.", translation = "I miss my sister a lot." },
+  { text = "Uns fehlt noch ein Stuhl.", translation = "We're still one chair short." },
+]
+
+# Words that mean something only together, or something else than alone.
+
+[[pattern]]
+headword = "es geht …"
+pattern = [
+  "[$dat] gehen* es … $well", "gehen* es [$dat] … $well",
+  "es gehen* [$dat] … $well", "es [$dat] … $well gehen*",
+]
+glosses = ["how someone is doing: I'm fine (es geht mir gut), he isn't well (es geht ihm schlecht)"]
+
+[[pattern]]
+headword = "hätte gern"
+pattern = ["hätte|hätten|hättest|hättet … gern|gerne"]
+glosses = ["would like, the polite way to ask for something: I'd like a coffee (ich hätte gern einen Kaffee)"]
+
+[[pattern]]
+headword = "schwer fallen"
+pattern = ["fallen* … [$dat] … schwer", "[$dat] fallen* … schwer", "[$dat] … schwer fallen*"]
+glosses = ["to be hard for someone: getting up is hard for me (das Aufstehen fällt mir schwer)"]
+
+[[pattern]]
+headword = "leicht fallen"
+pattern = ["fallen* … [$dat] … leicht", "[$dat] fallen* … leicht", "[$dat] … leicht fallen*"]
+glosses = ["to be easy for someone: languages are easy for her (Sprachen fallen ihr leicht)"]
+
+[[pattern]]
+headword = "nicht mehr"
+pattern = ["$nicht mehr !als"]
+glosses = ["no longer, not anymore: he no longer works here (er arbeitet nicht mehr hier)"]
+
+[[pattern]]
+headword = "kein … mehr"
+pattern = ["[$kein] … mehr !als"]
+glosses = ["no more, none left: there's no bread left (es gibt kein Brot mehr)","no longer, not anymore: he isn't a child anymore (er ist kein Kind mehr)"]
+
+[[pattern]]
+headword = "nichts mehr"
+pattern = ["[nichts] … mehr !als"]
+glosses = ["nothing more, nothing left: there's nothing left to do (es gibt nichts mehr zu tun)"]
+
+[[pattern]]
+headword = "nie mehr"
+pattern = ["[nie|niemals] mehr"]
+glosses = ["never again: I'm never going there again (ich gehe nie mehr dorthin)"]
+
+[[pattern]]
+headword = "noch nie"
+pattern = ["noch nie|niemals"]
+glosses = ["never before, never yet: I've never been there (ich war noch nie dort)"]
+
+[[pattern]]
+headword = "noch ein"
+pattern = ["noch [$ein]"]
+coreFirst = true
+glosses = ["another, one more: another coffee (noch einen Kaffee)"]
+
+# `immer noch eine Chance` is still one, not another.
+[[pattern]]
+headword = "immer noch"
+pattern = ["immer noch ($ein)"]
+glosses = ["still: he's still a child (er ist immer noch ein Kind)"]
+
+[[pattern]]
+headword = "gar kein"
+pattern = ["gar [$kein]"]
+glosses = ["no … at all: no time at all (gar keine Zeit)"]
+
+[[pattern]]
+headword = "weder … noch"
+pattern = ["weder … noch"]
+glosses = ["neither … nor: neither meat nor fish (weder Fleisch noch Fisch)"]
+
+[[pattern]]
+headword = "entweder … oder"
+pattern = ["entweder … oder"]
+glosses = ["either … or: either today or tomorrow (entweder heute oder morgen)"]
+
+[[pattern]]
+headword = "sowohl … als auch"
+pattern = ["sowohl … als auch"]
+glosses = ["both … and: both summer and winter (sowohl im Sommer als auch im Winter)"]
+
+[[pattern]]
+headword = "sondern auch"
+pattern = ["sondern … auch"]
+glosses = ["but also, after nicht nur, not only: not only cheap but also good (nicht nur billig, sondern auch gut)"]
+
+[[pattern]]
+headword = "als ob"
+pattern = ["als ob"]
+glosses = ["as if: as if nothing had happened (als ob nichts passiert wäre)"]
+
+[[pattern]]
+headword = "so dass"
+pattern = ["so dass"]
+glosses = ["so that, with the result: it rained, so that we stayed at home (es regnete, so dass wir zu Hause blieben)"]
+
+[[pattern]]
+headword = "so … wie"
+pattern = ["so [ADJ|ADV] wie", "so viel|viele|wenig|wenige … wie", "genauso|ebenso [ADJ|ADV] wie"]
+glosses = ["as … as: as cold as yesterday (so kalt wie gestern)"]
+
+[[pattern]]
+headword = "um … zu"
+pattern = ["um … [zu] [VERB:Inf]", "um … [VERB:Zu]"]
+glosses = ["in order to, to: they stopped to rest (sie hielten an, um sich auszuruhen)"]
+
+[[pattern]]
+headword = "ohne … zu"
+pattern = ["ohne … [zu] [VERB:Inf]", "ohne … [VERB:Zu]"]
+glosses = ["without … -ing: without asking (ohne zu fragen)"]
+
+[[pattern]]
+headword = "statt … zu"
+pattern = ["statt|anstatt … [zu] [VERB:Inf]", "statt|anstatt … [VERB:Zu]"]
+glosses = ["instead of … -ing: instead of waiting (statt zu warten)"]
+
+[[pattern]]
+headword = "nicht brauchen … zu"
+pattern = ["brauchen* … $nicht …!nur|bloß [zu] [VERB:Inf]", "$nicht …!nur|bloß [zu] [VERB:Inf] brauchen*", "brauchen* … $nicht …!nur|bloß [VERB:Zu]", "$nicht …!nur|bloß [VERB:Zu] brauchen*"]
+glosses = ["don't need to, don't have to: you don't need to wait (du brauchst nicht zu warten)"]
+
+[[pattern]]
+headword = "nicht müssen"
+pattern = ["muss|musst|müssen|müsst|musste|mussten … $nicht !nur|bloß"]
+glosses = ["don't have to, needn't: we don't have to pay (wir müssen nicht bezahlen); must not is nicht dürfen"]
+
+[[pattern]]
+headword = "haben … zu"
+pattern = ["haben* …!VERB zu [VERB:Inf]"]
+coreFirst = true
+glosses = ["to have to do something, or to have something to do: I have a lot to say (ich habe viel zu sagen)"]
+
+[[pattern]]
+headword = "sein … zu"
+pattern = ["sein* … (ADJ|ADV) zu [VERB:Inf]", "sein* zu [VERB:Inf]"]
+coreFirst = true
+glosses = ["can be, or must be, done: the sea can be seen (das Meer ist zu sehen), hard to find (schwer zu finden)"]
+
+[[pattern]]
+id = "vor + how long"
+headword = "vor"
+pattern = ["vor [NUM] [$time]", "vor [$howmany] … [$time]", "vor [$times]"]
+coreFirst = false
+glosses = ["ago: two years ago (vor zwei Jahren)"]
+
+[[pattern]]
+id = "seit + how long"
+headword = "seit"
+pattern = ["seit [NUM] [$time]", "seit [$howmany] … [$time]", "seit [$times]"]
+coreFirst = false
+glosses = ["for, of something that goes on until now: I've lived here for two years (ich wohne seit zwei Jahren hier)"]
+
+[[pattern]]
+id = "halb + hour"
+headword = "halb"
+pattern = ["halb [$hour]"]
+glosses = ["half an hour before the hour named: half past seven (halb acht), literally half of the eighth hour"]
+
+# `Das Haus wird gebaut`, beside `wird bauen` "will build". `verlassen` is
+# spelled as an infinitive, which `wurde` never takes;
+# `wurde erwachsen` is an adjective.
+[[pattern]]
+id = "werden + participle"
+headword = "werden"
+pattern = ["wird|werden|werde|wirst|werdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet … [VERB:Part] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf", "wurde|wurden|wurdest|wurdet …!zu|und|oder|VERB|AUX [VERB:Inf!erwachsen|verlegen] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON"]
+glosses = ["to be done, by someone unnamed: the bridge is being built (die Brücke wird gebaut), it was built (sie wurde gebaut)"]
+
+[[pattern]]
+headword = "an … Stelle"
+pattern = ["an $poss Stelle"]
+glosses = ["in someone's place, if I were you, him, her: if I were you, I'd wait (an deiner Stelle würde ich warten)"]
+
+# `Das mag ich am liebsten`, not `am nächsten Tag`.
+[[pattern]]
+id = "am + superlative"
+headword = "am"
+coreFirst = false
+pattern = ["am [ADJ:Sup|meisten|wenigsten] !NOUN"]
+glosses = ["the most, -est: he runs fastest (er läuft am schnellsten), I like this best (das mag ich am liebsten)"]
+
+[[pattern]]
+id = "am + infinitive"
+headword = "am"
+coreFirst = false
+pattern = ["(sein*) … am [NOUN:Inf!$things]", "am [NOUN:Inf!$things] (sein*)"]
+glosses = ["in the middle of doing it, in speech: I'm working (ich bin am Arbeiten)"]
+
+[[pattern]]
+headword = "es geht nichts über"
+pattern = ["(es) geht … nichts über", "geht … nichts über"]
+glosses = ["nothing beats, there's nothing better than: nothing beats a good book (es geht nichts über ein gutes Buch)"]
+
+# `Ich warte darauf, dass er kommt`: the preposition its verb takes, with the
+# clause for its noun. The word's own meaning ("on it") stays first.
+[[pattern]]
+headword = "da(r)… , dass / zu"
+pattern = ["$there … (,) (dass|daß|ob|wie)", "$there … (,) … (zu|VERB:Zu)"]
+coreFirst = true
+glosses = ["points ahead: the \"it\" is what comes after the comma, so English mostly drops it: I'm thinking of going (ich denke daran, zu gehen), he insists that she come (er besteht darauf, dass sie kommt)"]
+
+[[pattern]]
+headword = "schon immer"
+pattern = ["schon immer"]
+glosses = ["always, for as long as I remember: I've always wanted that (das wollte ich schon immer)"]
+
+[[pattern]]
+headword = "eine Menge"
+pattern = ["eine … Menge (NOUN|ADJ)"]
+glosses = ["a lot of: a lot of work (eine Menge Arbeit)"]
+
+[[pattern]]
+headword = "so, wie"
+pattern = ["so , wie"]
+glosses = ["the way, just as: leave it the way it is (lass es so, wie es ist)"]
+
+# `Das lässt sich machen`; of a person as often the second, and
+# always in `Lassen Sie sich …`, which is no card.
+[[pattern]]
+headword = "sich … lassen"
+pattern = ["lassen* …!sie [sich] … [VERB:Inf]", "[sich] … [VERB:Inf] lassen*"]
+glosses = [
+  "can be done, it's possible: that can be done (das lässt sich machen)",
+  "to have it done, to let it be done to oneself: he gets his hair cut (er lässt sich die Haare schneiden)",
+]

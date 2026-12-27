@@ -274,6 +274,13 @@ export const Context = doc(
       ),
       [],
     ),
+    verbOpensBefore: orDefault(
+      doc(
+        strings,
+        "Words before which a clause opens on its verb (German subject and object pronouns: `Hast du Zeit?`, `Versuch es!`): there a word that opens on a noun opens on its verb instead (`haben`, not `die Hast`). For a language whose nouns are capitalised, as every sentence's first word is.",
+      ),
+      [],
+    ),
     verbBeforeJoined: orDefault(
       doc(
         strings,
@@ -288,6 +295,36 @@ export const Context = doc(
       ),
       [],
     ),
+    nounOrVerb: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          keep: doc(
+            strings,
+            "Labels of verb forms that stay beside the noun (German `past ptcp`: `das Geschriebene`).",
+          ),
+          subjects: doc(
+            strings,
+            "Pronouns that open a clause with their verb right after (`Ich warte`): a lowercase word there shows no noun.",
+          ),
+          shortForms: doc(
+            strings,
+            "Endings of a verb's form that is rarely written without its last vowel (German `hunger` for `hungere`): a noun spelled so goes before the verb, whose infinitive is the word and `n`.",
+          ),
+          shortBefore: doc(
+            strings,
+            "Words that, right after it, make it the verb all the same (`ärger dich nicht`).",
+          ),
+          overAdjective: orDefault(
+            doc(
+              strings,
+              "Of those, nouns that go before an adjective spelled so too (`ärger`, of `arg`; not `alter`, of `alt`).",
+            ),
+            [],
+          ),
+        }),
+        "In a language that capitalises nouns, what tells a noun from a verb spelled alike (`nounOrVerb.ts`): a word with a capital inside a sentence that opens on its noun shows no verb, but for one whose infinitive it is (`Ich habe Hunger`, not `hungern`; `beim Essen` keeps `essen`).",
+      ),
+    ),
     nextWord: orDefault(
       doc(
         Schema.Array(
@@ -296,9 +333,68 @@ export const Context = doc(
               strings,
               "The clicked words the rule is for, as the text spells them.",
             ),
-            opens: doc(
-              Schema.String,
-              "The entry (its headword) that comes first when the rule holds.",
+            opens: Schema.optionalKey(
+              doc(
+                Schema.String,
+                "The entry (its headword) that comes first when the rule holds. Without it, the one whose headword is the clicked word (with `pos`: German `das` is a pronoun in `das ist gut`).",
+              ),
+            ),
+            sense: Schema.optionalKey(
+              doc(
+                Schema.String,
+                'How a sense of that entry starts, which comes first in it (German `sie kommen`: "they"). These rules come after the others; with `pos`, one speaks only of a word that opens on it.',
+              ),
+            ),
+            subjectOf: Schema.optionalKey(
+              doc(
+                Schema.Struct({
+                  endings: orDefault(strings, []),
+                  verbs: orDefault(strings, []),
+                  notVerbs: orDefault(strings, []),
+                  objects: orDefault(strings, []),
+                }),
+                "The clicked word is a pronoun, and the verb whose subject it is, by where it stands, ends in one of `endings` or is one of `verbs`, and none of `notVerbs`: all the rule asks. `objects` may stand before the verb with the subject still to come (`was machen sie?`) (German `sie kommen`, `kommen sie?`, `dass sie morgen kommen`, not `sie kommt`). A subject keeps no case label.",
+              ),
+            ),
+            clauseVerb: Schema.optionalKey(
+              doc(
+                Schema.Struct({
+                  endings: doc(
+                    Schema.Record(Schema.String, strings),
+                    "What stands in the verb's form for the ending of its infinitive.",
+                  ),
+                  verbs: orDefault(
+                    doc(strings, "Forms the endings don't give."),
+                    [],
+                  ),
+                  notVerbs: orDefault(
+                    doc(strings, "Forms that rarely are its verb."),
+                    [],
+                  ),
+                  objectVerbs: orDefault(
+                    doc(
+                      strings,
+                      "Forms that right before the word have it as their object as often (`Tom glaubt ihr`): there they only count in a question, or after no more than adverbs and a preposition's noun (`Am Montag schreibt ihr einen Test`).",
+                    ),
+                    [],
+                  ),
+                  notWith: orDefault(
+                    doc(
+                      strings,
+                      "Forms of another person: beside one in the clause, only `verbs` count, since what else ends so is a participle (`Tom hat ihr alles erklärt`).",
+                    ),
+                    [],
+                  ),
+                }),
+                "With `stands`: a verb of the clause has the form the clicked pronoun asks for (German `wenn ihr das macht`, `Nachrichten findet ihr dort`: `en` is `t`; not `sie half ihr`).",
+              ),
+            ),
+            noCase: orDefault(
+              doc(
+                Schema.Boolean,
+                'With `sense`: the entry loses its case label, which speaks of another of its senses (German `ihr` "you" is no dative).',
+              ),
+              false,
             ),
             next: Schema.optionalKey(
               doc(
@@ -307,10 +403,14 @@ export const Context = doc(
                   "onlyVerb",
                   "notVerb",
                   "nominal",
+                  "noun",
+                  "function",
+                  "adjective",
+                  "infinitive",
                   "noInfinitive",
                   "noVerb",
                 ]),
-                'What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), anything else (`notVerb`), or a noun, name, adjective, determiner or number (`nominal`). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, "maybe", beside `Tom może przyjść`, "can"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, "eats", beside `kupiłem je`, "them").',
+                'What the next word, looked up alone, opens on: a verb (`verb`), a verb with no noun, adjective or name among its first entries (`onlyVerb`), anything else (`notVerb`), or a noun, name, adjective, determiner or number (`nominal`). `noun`: a word with a capital, where nouns have one (`capitalNouns`; German `wie Tom`, "like"). `function`: a pronoun, determiner, preposition or conjunction (German `der Mann, der mich kennt`). `adjective`: an adjective or adverb in its dictionary form (`zu spät`, "too"). `infinitive`: a verb\'s dictionary form (`zu gehen`, "to"). `noInfinitive`: words follow in the clause, and none is an infinitive (Polish `może Tom przyjdzie`, "maybe", beside `Tom może przyjść`, "can"). `noVerb`: no other word of the clause opens on a verb (Polish `Tom je obiad`, "eats", beside `kupiłem je`, "them").',
               ),
             ),
             begins: orDefault(
@@ -380,6 +480,13 @@ export const Context = doc(
                     doc(Schema.Boolean, "No word of its clause follows it."),
                     false,
                   ),
+                  insideClause: orDefault(
+                    doc(
+                      Schema.Boolean,
+                      "Another word of its clause stands before it (German `er sieht aus wie Tom`, not `ich weiß, wie Tom denkt`).",
+                    ),
+                    false,
+                  ),
                   alone: orDefault(
                     doc(
                       Schema.Boolean,
@@ -388,13 +495,23 @@ export const Context = doc(
                     false,
                   ),
                   after: orDefault(
-                    doc(strings, "It comes right after one of these."),
+                    doc(
+                      strings,
+                      "It comes right after one of these; a longer one is several words, and a comma before it says that it opens the clause (German `, und`: `Und ihr?`).",
+                    ),
                     [],
                   ),
                   afterComma: orDefault(
                     doc(
                       strings,
                       "One of these ends right before it, with punctuation between; a longer one is several words (Ukrainian `про те, що`).",
+                    ),
+                    [],
+                  ),
+                  earlierInClause: orDefault(
+                    doc(
+                      strings,
+                      "One of these is earlier in its clause (German `ich gebe ihr`).",
                     ),
                     [],
                   ),
@@ -414,6 +531,96 @@ export const Context = doc(
         'Words spelled alike that the next word tells apart, where it stands with no punctuation between: Arabic `من` is "who" before a verb and "from" before a noun. The first rule that holds moves its entry first (`nextWord.ts`).',
       ),
       [],
+    ),
+    onlyAtEnd: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            word: Schema.String,
+            pos: Schema.String,
+            alone: orDefault(
+              doc(
+                Schema.Boolean,
+                "Only as a clause of its own (`Du kommst, nicht?`, not `Ich komme nicht.`).",
+              ),
+              false,
+            ),
+          }),
+        ),
+        'Entries a word has only at the end of a clause, by their UD tag, left out elsewhere in one: German `nicht` as the interjection "right?", `alle` as the adjective "gone".',
+      ),
+      [],
+    ),
+    determiners: orDefault(
+      doc(
+        Schema.Array(
+          Schema.Struct({
+            words: doc(strings, "The determiners, as the text spells them."),
+            genders: orDefault(
+              doc(
+                strings,
+                "The genders a singular noun after one has (`Neut`); none after one that is only plural (`zwei`).",
+              ),
+              [],
+            ),
+            plural: orDefault(
+              doc(Schema.Boolean, "Or the noun is plural (German `die`)."),
+              false,
+            ),
+            pluralEndings: orDefault(
+              doc(
+                strings,
+                "With `plural`: how a plural after one ends (German `den`, a dative: `den Lehrern`; `den Lehrer` is one). Any way, when empty.",
+              ),
+              [],
+            ),
+            singularFirst: orDefault(
+              doc(
+                Schema.Boolean,
+                "With `plural`: only where no singular of `genders` is spelled so (German `keinen Zeugen`: one witness; `meinen Kindern`: children).",
+              ),
+              false,
+            ),
+            notNames: orDefault(
+              doc(
+                Schema.Boolean,
+                "A plural after one is no name (`keine Mauern`: walls, not the town), as it is none after any with an adjective between (`die nationalen Wahlen`).",
+              ),
+              false,
+            ),
+            after: Schema.optionalKey(
+              doc(
+                Schema.Literals(["preposition", "noun"]),
+                "Only right after one (German `auf der Leiter`: feminine; `der Leiter` alone is masculine).",
+              ),
+            ),
+            afterWords: orDefault(
+              doc(
+                strings,
+                "Only right after one of these (German `mit den Sklaven`, a dative: more than one).",
+              ),
+              [],
+            ),
+          }),
+        ),
+        "Determiners that say a noun's gender: of nouns spelled alike, the one of that gender comes first (German `das Steuer` the wheel, `die Steuer` the tax). A form that can be plural too (`or plural`) is one or the other after them. Adjectives may stand between. The first one that fits counts (`determiners.ts`).",
+      ),
+      [],
+    ),
+    participle: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          label: doc(
+            Schema.String,
+            "The label of `formGrammar.tagged` that a participle's form has (`past ptcp`).",
+          ),
+          after: doc(
+            strings,
+            "Verbs that make a tense with it, wherever they stand in the clause (German `haben`).",
+          ),
+        }),
+        'A word that ends its clause, or stands before one of these verbs there, and is both an adjective and a participle, opens on its verb where the clause has a form of one of them: German `hast du das gelernt?` is `lernen`, not `gelernt` "skilled".',
+      ),
     ),
     verbFirst: Schema.optionalKey(
       doc(

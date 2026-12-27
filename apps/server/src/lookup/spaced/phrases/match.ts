@@ -663,12 +663,40 @@ const placePhrase = (
   };
 };
 
+/** What a word is that only rarely is a verb's form (`schon`). */
+const GRAMMAR_POS: ReadonlySet<string> = new Set([
+  "ADP",
+  "ADV",
+  "CCONJ",
+  "DET",
+  "NUM",
+  "PART",
+  "PRON",
+  "SCONJ",
+]);
+
+/**
+ * The word at `i` is a grammar word that is only rarely a form of a verb
+ * (`ein`, `schon` and `mehr` of `einen`, `schonen` and `mehren`), and doesn't
+ * end its clause as that verb (`sie müssen sich einigen`).
+ */
+const isGrammarWord = (m: Matcher, i: number): boolean => {
+  const { key } = m.tokens[i]!;
+  const usual = m.info(key, CaseClass.Lower).words[0]?.pos;
+  return (
+    usual !== undefined &&
+    GRAMMAR_POS.has(usual) &&
+    !(m.info(key).verbLemma && endsClause(m.tokens, i, m.conjunctions))
+  );
+};
+
 /**
  * A reflexive pronoun alone is the verb's at `verb` (German order): right
  * after it, or with one word between (`freue mich`, `freue ich mich`), or
  * before it where the verb ends the clause, with only verbs after it
  * (`dass ich mich freue`, `ich habe mich gefreut`, `sich vollzogen hatte`).
- * Not a capitalised word inside the clause, which is a noun (`ein Wandel`).
+ * Not a capitalised word inside the clause, which is a noun (`ein Wandel`),
+ * nor a grammar word (`isGrammarWord`).
  */
 const reflexiveNear = (m: Matcher, verb: number, pronoun: number): boolean => {
   const token = m.tokens[verb]!;
@@ -680,6 +708,7 @@ const reflexiveNear = (m: Matcher, verb: number, pronoun: number): boolean => {
   ) {
     return false;
   }
+  if (isGrammarWord(m, verb)) return false;
   if (verb < pronoun) return pronoun - verb - 1 <= 1;
   for (let i = verb + 1; i < m.tokens.length; i++) {
     if (m.tokens[i]!.clause !== token.clause) return true;
@@ -770,6 +799,15 @@ const placeWords = (
       continue;
     }
     const last = phrase.tokens[n - 1]!;
+    // `Er kauft sich ein Eis`: no `sich einen`.
+    if (
+      m.bracket &&
+      phrase.verbEntry &&
+      all.slice(0, -1).every((p) => isReflexiveSlot(m, phrase, p)) &&
+      isGrammarWord(m, start + n - 1)
+    ) {
+      continue;
+    }
     if (
       m.bracket &&
       phrase.verbEntry &&

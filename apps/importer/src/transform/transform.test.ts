@@ -666,6 +666,27 @@ describe("transformEntry", () => {
     ]);
   });
 
+  it("leaves out how only a part of the word sounds", () => {
+    const heard = (word: string, ...ipa: ReadonlyArray<string>) =>
+      transformEntry(
+        pl,
+        entry({
+          word,
+          senses: [{ glosses: ["x"] }],
+          sounds: ipa.map((one) => ({ ipa: one })),
+        }),
+      ).entry?.pronunciations;
+    assert.deepStrictEqual(heard("dom", "[ˈdɔm]", "[-ɔm]", "[dɔ-]"), [
+      { kind: "ipa", value: "[ˈdɔm]" },
+    ]);
+    assert.deepStrictEqual(heard("dom", "/ˈdɔm/ [dɔ-]"), [
+      { kind: "ipa", value: "/ˈdɔm/" },
+    ]);
+    assert.deepStrictEqual(heard("-ość", "[-ɔɕt͡ɕ]"), [
+      { kind: "ipa", value: "[-ɔɕt͡ɕ]" },
+    ]);
+  });
+
   it("falls back to regional IPA when there is nothing standard", () => {
     const result = transformEntry(
       pl,

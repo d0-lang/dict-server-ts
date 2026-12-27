@@ -2,7 +2,7 @@
 
 Tier: **Reviewed** in principle (the user reads German), but the profile and grammar lines are not reviewed yet. No context benchmark; a segments benchmark exists.
 
-Gates (tier 1, run `t1-r8`, 2026-11-06): grammar 98.4%, content 93.4%, random 88.3%.
+Gates (tier 1, run `t1-r8`, 2026-11-06): grammar 98.4%, content 93.4%, random 88.3%. For learners (2,200 other words, 2026-12-27): 97.5 / 93.1 / 89.5, the grammar gate only just (16 of 641 fail), after two misses of this sample were fixed; before the round 97.3 / 92.8 / 89.0 on the same words. The right meaning is the first sense for 73.3%, before 70.2%.
 
 Corpus: `../corpus/de`, spoken and written; several of the speeches are on politics.
 
@@ -23,7 +23,28 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 
 - **Separable verbs:** a conjunction inside the clause no longer stops the search for the particle, and a capitalized word inside a sentence is never the verb or particle (`in der Hand` is not `handhaben`).
 - **Verb bracket** on.
-- `import.reflexive` not used yet.
+- **Reflexive verbs** are words of their own (`sich freuen`), a sense labelled "dative reflexive" too (`sich vorstellen` "to imagine"). A separable one is found from the verb, the pronoun and the particle (`Ich stelle mich vor`), before the plain verb. A grammar word is never the reflexive's verb (`kauft sich ein Eis` is no `sich einen`).
+
+## The first line, for learners
+
+- **No tagger.** Words spelled alike are told apart by the next word and by where they stand (`context.nextWord`): `das`, `der`, `die` before a verb or another grammar word are pronouns, `zu` before an infinitive "to", before an adjective "too", `als` opening a clause "when", `wie` before a noun "like". A capital makes the next word a noun, which decides most of it.
+- **`usualWords`** for forms that are nearly always one word, by hand. Not where the other word is common too (`glauben` is `der Glaube`).
+- **`gehört`, `gelernt`:** the participle is the verb where the clause has a form of `haben` (`context.participle`), and `das gehört mir` is `gehören` because its clause has no auxiliary.
+- **`literalPhrases`:** phrases that only mean their words (`sehr gut` is no school mark, `auf dem Sofa` no betting term).
+- **A verb's preposition** (`rechnen mit`) brings up its sense second, about 40 lines read by hand. The preposition may stand before a verb that ends its clause.
+- **Cards** for words that mean something together (`nicht mehr`, `weder … noch`, `vor zwei Jahren` "ago", `nicht müssen` "don't have to", `es geht ihm schlecht`). A number, article or pronoun in them opens on itself.
+- **`noch einen Kaffee`** keeps "still, yet" first and "another" second: `noch eine andere Geschichte` is "still".
+- **`sie` and `ihr`** open on what their verb says (`subjectOf`; for `ihr` also `clauseVerb`: "you" only where a verb of the clause has its form, `wenn ihr das macht`, else "her", `Gib ihr das`; on 4,000 translated sentences 96.5% right, before the round 78.3%): `sie kommen`, `kommen sie?`, `dass sie morgen kommen` is "they", `sie kommt` "she", `ihr kommt` "you" without the dative label. The endings decide, the place of the verb says whose they are. `Sie leisteten` at the start of a sentence can be the polite "you" too, which stands second.
+- **The article** says which of two nouns it is (`context.determiners`: `ans Steuer` the wheel) and whether one with a single form for both is plural (`die Schwimmer`, `Sklaven` alone is `or plural`). After `den`, `meinen` and the like such a noun is one (`keinen Zeugen`), but plural after `mit`, `von`, `unter` (`mit den Sklaven`). It passes a place name only for a plural after `keine`, a number or an adjective (`keine Mauern`): `kein Französisch` opened on a rare noun.
+- **Labels** for what an ending says: `superlative` (`der wichtigste Punkt` read as "important"), `to-infinitive` (`umzubringen`), `past` on a separable verb in two pieces. `erinnere` is no `command`: it is "I remind" too.
+- **`darauf, dass …`** gets a card second, that it points past the comma. `die`, `der` are "who" only after a comma. `nicht?` "right?" shows only where it is a clause of its own.
+- **Spellings before 1996** (`mußte`) open on today's word (`misspellings`), as their own entry only says they are old.
+- **Every sense that goes with a preposition says so**, in the sentence or not (`import.prepositionNotes`, decided with the user: it tells the senses apart), from Wiktionary's `+obj` and `firstSenses.tsv`: "(with auf)" where the sense needs it, "(also with nach)" where it does without. Named plainly, `auf` for `darauf` too. Wiktionary rarely marks what is optional, so the list of words that do without is read by hand; a noun always does.
+- **`context.nounOrVerb`:** `Hunger` with its capital inside a sentence shows no `hungern`; `ich warte` no `die Warte`. In lowercase the noun goes before a verb without its `e` (`die steuer`, for `ich steuere`), but not before `dich`.
+- **`am`** opens on "the most, -est" before a superlative with no noun after it, and on "in the middle of doing it" in `ich bin am Arbeiten`.
+- **`sich … lassen`** with an infinitive is a card ("can be done", then "to have it done"): `literalPhrases` hides Wiktionary's `sich lassen`.
+- **No cards for set phrases above a beginner's level** (`recht behalten`): the user's decision.
+- **Tried and dropped:** the participle's verb over the grammar file's own line (`gesehen` "seen"), which also put `fallen` over `gefallen`.
 
 ## Compounds
 
@@ -53,5 +74,5 @@ Corpus: `../corpus/de`, spoken and written; several of the speeches are on polit
 - **Separable verbs missed:** a particle after a comma, or followed by `wie`.
 - **Phrases not placed:** a rest that is only an adverb (`daran liegen`), coordination, long gaps, `es geht um`.
 - **Trade-offs:** `die Deutschen` leads with the noun; "wanted to" lines lead where the verb is the main verb; unit lines lead for initials (`Hans M.`); names without an entry split as compounds (`Hemmer|ich`, `Got|land`); of `A|BC` and `AB|C`, word counts often take the common short word (`Hand|ballspieler`, `Buch|weizenmehl`); `Elb|tunnel` reads `Elb` "elf", which the counts (from film subtitles) rank above `Elbe`; `Öl` and `Ei` are never parts.
-- Superlatives read "superlative degree of wichtig", which the judge dislikes; the same goes for Russian comparatives.
+- Some superlatives have an entry of their own that reads "superlative degree of schön: beautiful".
 - English Wiktionary lacks some senses (`eben` "namely", `gehen um`, `setzen auf`, `jünger` "recent") and many compounds and loanwords.

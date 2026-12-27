@@ -26,9 +26,11 @@ import { isHistorical, isLaterVariety } from "./languages.ts";
 import { isHeadingGloss, isKeptWhenAlone, seeTargets } from "./rules.ts";
 import {
   hasReflexiveParticle,
+  dativeReflexiveParticle,
   parentParticles,
   reflexiveParticle,
 } from "./reflexive.ts";
+import { prepositionNote, withPrepositions } from "./prepositionNotes.ts";
 import type { DerivedSense, FormOfLink, Line } from "./types.ts";
 
 /** What each sense of a line is: a gloss, a link to another word, a derived word's, or skipped, and why. */
@@ -148,7 +150,13 @@ const labelled = (
 const makeSenseGroups = () => {
   const groups = new Map<
     string,
-    { glosses: Set<string>; see: Set<string>; examples: Array<SenseExample> }
+    {
+      glosses: Set<string>;
+      see: Set<string>;
+      examples: Array<SenseExample>;
+      /** What a gloss shows with its preposition (`prepositionNotes.ts`). */
+      noted: Map<string, string>;
+    }
   >();
   return {
     groups,
@@ -157,6 +165,7 @@ const makeSenseGroups = () => {
       path: ReadonlyArray<string>,
       see: ReadonlyArray<string> = [],
       examples: ReadonlyArray<SenseExample> = [],
+      withNote: (gloss: string) => string = (gloss) => gloss,
     ) => {
       const head = path[0];
       if (head === undefined) return;
@@ -164,9 +173,12 @@ const makeSenseGroups = () => {
         glosses: new Set([head]),
         see: new Set<string>(),
         examples: [],
+        noted: new Map<string, string>(),
       };
       groups.set(head, group);
       path.forEach((gloss) => group.glosses.add(gloss));
+      const last = path.at(-1)!;
+      group.noted.set(last, withNote(group.noted.get(last) ?? last));
       see.forEach((word) => group.see.add(word));
       for (const example of examples) {
         if (group.examples.length >= MAX_EXAMPLES) break;
@@ -176,8 +188,8 @@ const makeSenseGroups = () => {
       }
     },
     senses: (): ReadonlyArray<ImportSense> =>
-      [...groups.values()].map(({ glosses, see, examples }) => ({
-        glosses: [...glosses],
+      [...groups.values()].map(({ glosses, see, examples, noted }) => ({
+        glosses: [...glosses].map((gloss) => noted.get(gloss) ?? gloss),
         see: [...see],
         ...(examples.length > 0 ? { examples } : {}),
       })),
@@ -595,14 +607,30 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
           particle === undefined &&
           isLaterVariety(rules, sense.tags) &&
           !senses.groups.has(path[0] ?? "");
-        (later ? laterSenses : own.senses).add(
-          path,
-          [
-            ...seeTargets(rules, outcome.gloss, sense.links ?? []),
-            ...(sense.see ?? []),
-          ].filter((word) => lookupKey(word) !== lemmaKey),
-          senseExamples(rules, sense),
-        );
+        const see = [
+          ...seeTargets(rules, outcome.gloss, sense.links ?? []),
+          ...(sense.see ?? []),
+        ].filter((word) => lookupKey(word) !== lemmaKey);
+        const examples = senseExamples(rules, sense);
+        const note = prepositionNote(rules, sense, line.pos);
+        const withNote = (text: string) =>
+          note === undefined
+            ? text
+            : withPrepositions(rules, lemma, text, note);
+        (later ? laterSenses : own.senses).add(path, see, examples, withNote);
+        // With its pronoun too: `sich vorstellen` "to imagine".
+        const also =
+          particle === undefined && !later && rules.reflexive !== undefined
+            ? dativeReflexiveParticle(rules, sense, isVerb)
+            : undefined;
+        if (also !== undefined && !hasReflexiveParticle(rules, lemma, also)) {
+          const reflexives = reflexive.get(also) ?? {
+            senses: makeSenseGroups(),
+            derived: [],
+          };
+          reflexive.set(also, reflexives);
+          reflexives.senses.add(path, see, examples, withNote);
+        }
         break;
       }
     }

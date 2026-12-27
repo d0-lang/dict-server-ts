@@ -49,7 +49,12 @@ const markedInfinitive = (
 };
 
 /** A separable verb's entry, and whether it is a reflexive one (`sich niederlassen`). */
-type Separable = { readonly id: number; readonly reflexive: boolean };
+type Separable = {
+  readonly id: number;
+  readonly reflexive: boolean;
+  /** What the form is (`past`, of `kam … zurück`). */
+  readonly grammar?: string;
+};
 
 /**
  * Verb entries of `particle` + `verb`, joined (`statt` + `fand`) or as a
@@ -92,7 +97,16 @@ const separableIds = (
         lemma.startsWith(particle) &&
         lemma !== particle &&
         (!exact || lemma === form)
-        ? [{ id: row.id, reflexive: isReflexive }]
+        ? [
+            {
+              id: row.id,
+              reflexive: isReflexive,
+              // An infinitive joined to the particle says nothing of the form.
+              ...(exact || row.grammar === null
+                ? {}
+                : { grammar: row.grammar }),
+            },
+          ]
         : [];
     });
   const found = [
@@ -323,6 +337,8 @@ const nearestVerb = (
  * A reflexive one needs a reflexive pronoun between the two that agrees with
  * its subject (`reflexiveAgrees`): `Sie lassen sich hier nieder`, not `Er
  * lässt mich hier nieder`, where it only comes after the word's own entries.
+ * With one, it comes before the plain verb, and a click on the pronoun finds it
+ * too (`Ich stelle mich vor`).
  * A verb opening its clause may be an imperative (`Komm doch mit!`), which
  * has no joined form: its infinitive joined to the particle counts too.
  *
@@ -341,21 +357,16 @@ export const separableEntryIds = (
   const { conjunctions, reflexive } = rules;
   const tokens = tokenize(context, locale);
   const info = tokenInfos(db);
-  /** A reflexive pronoun between the verb and its particle agrees with its subject. */
-  const pronounAgrees = (verb: number, particle: number): boolean => {
-    for (
-      let i = Math.min(verb, particle) + 1;
-      i < Math.max(verb, particle);
-      i++
-    ) {
-      if (
-        rules.reflexives?.has(tokens[i]!.key) === true &&
-        reflexiveAgrees(tokens, info, rules, i)
-      ) {
-        return true;
-      }
-    }
-    return false;
+  const isOwnPronoun = (i: number): boolean =>
+    rules.reflexives?.has(tokens[i]!.key) === true &&
+    reflexiveAgrees(tokens, info, rules, i);
+  /** The reflexive pronoun between the verb and its particle that agrees with its subject. */
+  const pronounBetween = (
+    verb: number,
+    particle: number,
+  ): number | undefined => {
+    for (let i = verb + 1; i < particle; i++) if (isOwnPronoun(i)) return i;
+    return undefined;
   };
   const clicks = positionsOf(tokens, word, locale, { context, at });
   /**
@@ -405,16 +416,26 @@ export const separableEntryIds = (
       found: ReadonlyArray<Separable>,
       verb: number,
       particle: number,
-    ) =>
+    ) => {
+      const pronoun = pronounBetween(verb, particle);
+      const hitOf = ({ id, reflexive, grammar }: Separable) => ({
+        id,
+        ...(grammar === undefined ? {} : { grammar }),
+        tokens:
+          reflexive && pronoun !== undefined
+            ? [verb, pronoun, particle]
+            : [verb, particle],
+        ...(reflexive && pronoun === undefined ? { after: true } : {}),
+      });
+      // With its pronoun it is the reflexive (`stelle mich vor`: `sich
+      // vorstellen`), and the plain verb says less.
+      const isOwn = (one: Separable) =>
+        one.reflexive === (pronoun !== undefined);
       hits.push(
-        ...found.map(({ id, reflexive }) => ({
-          id,
-          tokens: [verb, particle],
-          ...(reflexive && !pronounAgrees(verb, particle)
-            ? { after: true }
-            : {}),
-        })),
+        ...found.filter(isOwn).map(hitOf),
+        ...found.filter((one) => !isOwn(one)).map(hitOf),
       );
+    };
     const mayBeVerb = (i: number) =>
       !breaks.list(i + 1) &&
       !(
@@ -490,13 +511,29 @@ export const separableEntryIds = (
     return hits;
   };
   let lists: Breaks | undefined;
+  /** Past the commas of a list where the clause alone has none (`listBreaks`). */
+  const searchAround = (i: number): ReturnType<typeof search> => {
+    const breaks = plainBreaks(tokens);
+    const plain = search(i, breaks, false);
+    if (plain.length > 0 || !breaks.stoppedAtComma()) return plain;
+    lists ??= listBreaks({ db, language, context, tokens });
+    return search(i, lists, true);
+  };
   return uniqueHits(
     clicks.flatMap((clicked) => {
-      const breaks = plainBreaks(tokens);
-      const plain = search(clicked, breaks, false);
-      if (plain.length > 0 || !breaks.stoppedAtComma()) return plain;
-      lists ??= listBreaks({ db, language, context, tokens });
-      return search(clicked, lists, true);
+      // The clicked word is the pronoun: of a verb before it in its clause,
+      // which it stands near, and the particle after it.
+      if (isOwnPronoun(clicked)) {
+        for (let verb = clicked - 1; verb >= 0; verb--) {
+          if (tokens[verb + 1]!.breakBefore) break;
+          const hits = searchAround(verb).filter((hit) =>
+            hit.tokens.includes(clicked),
+          );
+          if (hits.length > 0) return hits;
+        }
+        return [];
+      }
+      return searchAround(clicked);
     }),
   );
 };

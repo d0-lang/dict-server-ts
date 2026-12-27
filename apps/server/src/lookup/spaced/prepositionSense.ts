@@ -21,7 +21,8 @@ import { isSomeone } from "./someone.ts";
  * (`senses.takes`), with the noun after them where that decides: `wyszedł za
  * drzwi` is "out the door", and `wyszedł za nią` can be "after her". The
  * sense says which preposition it is with, or a reader can't tell why it is
- * so far from the plain one: "to get married (with za + someone)".
+ * so far from the plain one: "to get married (with za + someone)". A line
+ * with `^` puts it first (`an der Wache vorbeikommen`: "to get past").
  */
 
 /** The lines of a sense, read. */
@@ -97,6 +98,32 @@ const opening = (s: Sentence): number | undefined => {
     if (!mayHaveVerb && isA(i, "VERB")) return undefined;
   }
   return start;
+};
+
+/**
+ * The words before the clicked one, nearest first, where a verb ends its
+ * clause with its own words before it (`context.verbBracket`): German `du
+ * kannst mit mir rechnen`, `dass es daraus besteht`.
+ */
+const before = (s: Sentence): ReadonlyArray<number> => {
+  if (!s.language.context.verbBracket) return [];
+  const at = s.clicked[0]!;
+  const posOf = (i: number) => formRows(s.db, s.tokens[i]!.key)[0]?.pos ?? "X";
+  const next = s.tokens[at + 1];
+  if (
+    next !== undefined &&
+    !next.breakBefore &&
+    !ENDS.has(posOf(at + 1)) &&
+    !s.language.context.clauseConjunctions.includes(next.key)
+  ) {
+    return [];
+  }
+  const words: Array<number> = [];
+  for (let i = at - 1; i >= 0 && words.length < MAX_WORDS; i--) {
+    if (s.tokens[i + 1]!.breakBefore || ENDS.has(posOf(i))) break;
+    words.push(i);
+  }
+  return words;
 };
 
 /** Whether the preposition at `i` is of a construction without the clicked word (`wyjść za godzinę`: `za + time`). */
@@ -209,9 +236,11 @@ export const sensesByPreposition = (
     Math.max(0, ...[...all].map((one) => fits(one, i)));
   // The nearest of them decides (`zwrócił się do nas o pomoc`).
   const first = opening(s);
-  const found = [...reach(s), ...(first === undefined ? [] : [first])].find(
-    (i) => best(taken, i) > 0 && !isOfAnother(s, i),
-  );
+  const found = [
+    ...reach(s),
+    ...before(s),
+    ...(first === undefined ? [] : [first]),
+  ].find((i) => best(taken, i) > 0 && !isOfAnother(s, i));
   if (found === undefined) return result;
   const ordered = (entry: LookupEntry): LookupEntry => {
     if (lacksParticle(s, entry)) return entry;
@@ -226,17 +255,23 @@ export const sensesByPreposition = (
     const line = takenBy(entry.senses[at]!)
       .map(takenOf)
       .find((one) => fits(one, found) === most);
-    const sense = withNote(
-      entry.senses[at]!,
-      s.tokens[found]!.key,
-      line,
-      s.language.target,
-    );
+    // The importer's note says it already (`import.prepositionNotes`).
+    const sense =
+      s.language.import.prepositionNotes !== undefined
+        ? entry.senses[at]!
+        : withNote(
+            entry.senses[at]!,
+            s.tokens[found]!.key,
+            line,
+            s.language.target,
+          );
     const others = entry.senses.filter((_, i) => i !== at);
     return sameEntry(entry, {
       ...entry,
       senses:
-        at === 0 ? [sense, ...others] : [others[0]!, sense, ...others.slice(1)],
+        at === 0 || line?.first
+          ? [sense, ...others]
+          : [others[0]!, sense, ...others.slice(1)],
     });
   };
   return { ...result, entries: result.entries.map(ordered) };

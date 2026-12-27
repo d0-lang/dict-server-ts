@@ -186,4 +186,12 @@ describe("reflexive verbs", () => {
       "sich wandeln",
     );
   });
+
+  it("takes no grammar word for the verb of a reflexive", () => {
+    const first = (word: string, context: string) =>
+      lemmas(german, "de_en", word, context)[0];
+    assert.strictEqual(first("ein", "Er kauft sich ein Schwein."), "ein");
+    assert.strictEqual(first("sich", "Sie kauften sich ein Ziel."), "sich");
+    assert.strictEqual(first("sich", "Sie müssen sich einen."), "sich einen");
+  });
 });

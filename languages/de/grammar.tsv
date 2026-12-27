@@ -22,7 +22,7 @@ der	PRON	who, which, that, for a masculine noun | he, that one: points back at s
 die	DET	the, for a feminine noun or plural nouns
 die	PRON	who, which, that, for a feminine or plural noun | she, they, that one, those: points back at someone just named
 das	DET	the, for a neuter noun
-das	PRON	which, that, for a neuter noun | this, that, it: points at a thing or at what was just said: that's true (das stimmt)
+das	PRON	this, that, it: points at a thing or at what was just said: that's true (das stimmt) | which, that, for a neuter noun: the book that I'm reading (das Buch, das ich lese)
 den	DET	the, for a masculine noun as the object | to the, for plural nouns
 den	PRON	whom, which, that, for a masculine noun | him, that one
 dem	DET	to the, for a masculine or neuter noun
@@ -71,7 +71,6 @@ sie	PRON	she | her | it, for a feminine noun | they | them
 Sie	PRON	you, politely, to one person or more; people you know well get du → du
 ihr	PRON	you, to several people you know well | her, to her | it, to it, for a feminine noun	sie: dat
 ihrer	PRON	of her, of them
-Ihrer	PRON	of you, politely
 ihnen	PRON	them, to them	Sie: dat
 Ihnen	PRON	you, to you, politely	Sie: dat
 es	PRON	it | there, it: a subject that means nothing: there is (es gibt), it's raining (es regnet)
@@ -112,6 +111,7 @@ Ihr	DET	your, politely
 Ihre	DET	your, politely
 Ihren	DET	your, politely
 Ihrem	DET	your, to your, politely
+Ihrer	DET	of your, to your, politely
 Ihres	DET	of your, politely
 unser	DET	our
 unsere	DET	our
@@ -207,31 +207,45 @@ nichts	PRON	nothing, not anything
 selbst	PRON	myself, yourself, himself, herself, itself, ourselves, themselves: stresses that it's that very one: I myself (ich selbst)
 
 ## Preposition + article contractions
-am	ADP	an and dem joined: on, at: on Monday (am Montag), by the river (am Fluss) | with a time of day: in the: in the morning (am Morgen), in the evening (am Abend)
+am	ADP	an and dem joined: on, at: on Monday (am Montag), by the river (am Fluss) → an | with a time of day: in the: in the morning (am Morgen), in the evening (am Abend)
 am	PART	the most, with a superlative: best (am besten) | in the middle of doing it, in speech: I'm working (ich bin am Arbeiten)
-im	ADP	in and dem joined: in the: in the house (im Haus), in May (im Mai)
-ins	ADP	in and das joined: into, to: to the cinema (ins Kino)
-zum	ADP	zu and dem joined: to the, for: to the station (zum Bahnhof), for example (zum Beispiel) | from a date on: as of 1 May (zum 1. Mai) | into a role: elected president (zum Präsidenten gewählt)
-zur	ADP	zu and der joined: to the: to school (zur Schule) | into a role: appointed chair (zur Vorsitzenden berufen)
-vom	ADP	von and dem joined: from the, of the, by the
-beim	ADP	bei and dem joined: at, near: at the doctor's (beim Arzt) | while doing it: while eating (beim Essen) | with, in the case of: with the new model (beim neuen Modell)
-ans	ADP	an and das joined: to, onto
-aufs	ADP	auf and das joined: onto, on
-übers	ADP	über and das joined: over, about
-fürs	ADP	für and das joined: for
+im	ADP	in and dem joined: in the: in the house (im Haus), in May (im Mai) → in
+ins	ADP	in and das joined: into, to: to the cinema (ins Kino) → in
+zum	ADP	zu and dem joined: to the, for: to the station (zum Bahnhof), for example (zum Beispiel) → zu | from a date on: as of 1 May (zum 1. Mai) | into a role: elected president (zum Präsidenten gewählt)
+zur	ADP	zu and der joined: to the: to school (zur Schule) → zu | into a role: appointed chair (zur Vorsitzenden berufen)
+vom	ADP	von and dem joined: from the, of the, by the → von
+beim	ADP	bei and dem joined: at, near: at the doctor's (beim Arzt) → bei | while doing it: while eating (beim Essen) | with, in the case of: with the new model (beim neuen Modell)
+ans	ADP	an and das joined: to, onto → an
+aufs	ADP	auf and das joined: onto, on → auf
+übers	ADP	über and das joined: over, about → über
+fürs	ADP	für and das joined: for → für
 
 ## Forms of sein, haben and werden
 # Past and subjunctive forms a reader can't connect to their tense by
 # themselves: Wiktionary's entry only says "to be". The protocol has no
-# inflection tables, so these are entries of their own.
-war	AUX	past of sein: was: it was cold (es war kalt) → sein | had, with verbs of moving or changing: he had gone (er war gegangen)
-warst	AUX	past of sein: were → sein | had: you had come (du warst gekommen)
-waren	AUX	past of sein: were: we were tired (wir waren müde) → sein | had: they had come (sie waren gekommen)
-wart	AUX	past of sein: were → sein | had
-wäre	AUX	form of sein for what is imagined: would be: that would be nice (das wäre schön) → sein | in an "if" that isn't true: if I were rich (wenn ich reich wäre) | would have, with verbs of moving or changing: he would have come (er wäre gekommen)
-wärst	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing
-wären	AUX	form of sein for what is imagined: would be, were: that would be two euros (das wären zwei Euro) → sein | would have, with verbs of moving or changing
-wärt	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing
+# inflection tables, so these are entries of their own. The present forms are
+# here for their second use: with another verb they make its past.
+bin	AUX	form of sein: am: I'm tired (ich bin müde) → sein | have, with verbs of moving or changing, and with sein and bleiben: I went, I have gone (ich bin gegangen)
+bist	AUX	form of sein: are: where are you? (wo bist du?) → sein | have, with verbs of moving or changing, and with sein and bleiben: you came, you have come (du bist gekommen)
+ist	AUX	form of sein: is: that is good (das ist gut) → sein | has, with verbs of moving or changing, and with sein and bleiben: he went, he has gone (er ist gegangen)
+sind	AUX	form of sein: are: we're here (wir sind hier) → sein | have, with verbs of moving or changing, and with sein and bleiben: they went, they have gone (sie sind gegangen)
+seid	AUX	form of sein: are: are you ready? (seid ihr fertig?) → sein | have, with verbs of moving or changing, and with sein and bleiben: you came, you have come (ihr seid gekommen)
+habe	AUX	form of haben: have: I have time (ich habe Zeit) → haben | have, with another verb, for what is past: I saw it, I have seen it (ich habe es gesehen)
+hast	AUX	form of haben: have: do you have time? (hast du Zeit?) → haben | have, with another verb, for what is past: did you see it? (hast du es gesehen?)
+hat	AUX	form of haben: has: she has a dog (sie hat einen Hund) → haben | has, with another verb, for what is past: he saw it, he has seen it (er hat es gesehen)
+habt	AUX	form of haben: have: do you have time? (habt ihr Zeit?) → haben | have, with another verb, for what is past: did you see it? (habt ihr es gesehen?)
+werde	AUX	form of werden: will, with another verb: I will come (ich werde kommen) → werden | become, get: I'm getting old (ich werde alt) | be, for what is done to me: I'm being asked (ich werde gefragt)
+wirst	AUX	form of werden: will, with another verb: you will see (du wirst sehen) → werden | become, get: you're getting old (du wirst alt) | are, for what is done to you: you're being asked (du wirst gefragt)
+wird	AUX	form of werden: will, with another verb: it will rain (es wird regnen) → werden | becomes, gets: it's getting cold (es wird kalt) | is, for what is done to it: the house is being built (das Haus wird gebaut)
+werdet	AUX	form of werden: will, with another verb: you will see (ihr werdet sehen) → werden | become, get: you're getting tired (ihr werdet müde) | are, for what is done to you: you're being asked (ihr werdet gefragt)
+war	AUX	past of sein: was: it was cold (es war kalt) → sein | had, with verbs of moving or changing, and with sein and bleiben: he had gone (er war gegangen)
+warst	AUX	past of sein: were → sein | had, with verbs of moving or changing, and with sein and bleiben: you had come (du warst gekommen)
+waren	AUX	past of sein: were: we were tired (wir waren müde) → sein | had, with verbs of moving or changing, and with sein and bleiben: they had come (sie waren gekommen)
+wart	AUX	past of sein: were → sein | had, with verbs of moving or changing, and with sein and bleiben
+wäre	AUX	form of sein for what is imagined: would be: that would be nice (das wäre schön) → sein | in an "if" that isn't true: if I were rich (wenn ich reich wäre) | would have, with verbs of moving or changing, and with sein and bleiben: he would have come (er wäre gekommen)
+wärst	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing, and with sein and bleiben
+wären	AUX	form of sein for what is imagined: would be, were: that would be two euros (das wären zwei Euro) → sein | would have, with verbs of moving or changing, and with sein and bleiben
+wärt	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing, and with sein and bleiben
 sei	AUX	form of sein that reports what someone said, without vouching for it: he says he is ill (er sagt, er sei krank) → sein | be!: be quiet! (sei still!) | es sei denn: unless
 seien	AUX	form of sein that reports what someone said: they are said to be satisfied (sie seien zufrieden) → sein | let's be: let's be honest (seien wir ehrlich)
 gewesen	AUX	form of sein: been: I have been there (ich bin dort gewesen) → sein
@@ -244,10 +258,10 @@ hättest	AUX	form of haben for what is imagined: would have, had → haben | cou
 hätten	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
 hättet	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
 gehabt	AUX	form of haben: had: I was lucky (ich habe Glück gehabt) → haben
-wurde	AUX	past of werden: became, got: it got dark (es wurde dunkel) → werden | was done: the house was built (das Haus wurde gebaut)
-wurdest	AUX	past of werden: became → werden | were done
-wurden	AUX	past of werden: became → werden | were done: they were elected (sie wurden gewählt)
-wurdet	AUX	past of werden: became → werden | were done
+wurde	AUX	past of werden: became, got: it got dark (es wurde dunkel) → werden | was, for what was done to it: the house was built (das Haus wurde gebaut)
+wurdest	AUX	past of werden: became → werden | were, for what was done to you
+wurden	AUX	past of werden: became → werden | were, for what was done to them: they were elected (sie wurden gewählt)
+wurdet	AUX	past of werden: became → werden | were, for what was done to you
 würde	AUX	form of werden for what is imagined or asked politely: would: that would help (das würde helfen) → werden
 würdest	AUX	form of werden: would: would you help me? (würdest du mir helfen?) → werden
 würden	AUX	form of werden: would: would you please ... (würden Sie bitte ...) → werden
@@ -363,6 +377,10 @@ TL	NOUN	teaspoon, in recipes: short for Teelöffel
 EL	NOUN	tablespoon, in recipes: short for Esslöffel
 ca.	ADV	about, roughly: short for circa: about 20 minutes (ca. 20 Minuten)
 
+## "The same", in one word or after am, im, zur
+selben	DET	same: at the same time (zur selben Zeit), in the same house (im selben Haus)
+selbe	DET	same: the same thing (das selbe)
+
 ## Set phrases English Wiktionary lacks
 zur Zeit	ADV	at the moment, now; also written zurzeit | in someone's time: in Goethe's time (zur Zeit Goethes)
 zum Ausdruck bringen	VERB	to express, to put into words
@@ -390,9 +408,15 @@ daran liegen	VERB	to be because of: that's because ... (das liegt daran, dass ..
 ## Words with a sense Wiktionary lacks
 nach	ADP	later in time or order: after the meal (nach dem Essen), after you (nach Ihnen) | going to a town, a country or a direction; for people and buildings German uses zu: to Berlin (nach Berlin) | nach Hause: home | as someone sees or says it, often after the noun: in my opinion (meiner Meinung nach) | what something smells, tastes or sounds like: smells of smoke (riecht nach Rauch) | what you ask about or look for: ask the way (nach dem Weg fragen)
 davon	ADV	away from the thing just mentioned: far from it (weit davon entfernt) | some out of a group or amount already named: two of them (zwei davon) | about the thing just mentioned: I've heard of it (ich habe davon gehört) | as a result of it: that makes you tired (davon wird man müde)
+damit	ADV	with it, with that: what are you doing with it? (was machst du damit?) | so, by that: so that is settled (damit ist das erledigt)
+damit	CCONJ	so that, in order that: so that you understand it (damit du es verstehst)
 relativ	ADV	relatively, fairly: fairly clearly (relativ deutlich)
 wesentlich	ADV	much, considerably, with a comparison: considerably fewer (wesentlich weniger) | essentially, in the main
 super	ADV	(colloquial) great, really well: that tastes great (das schmeckt super) | (colloquial) very, really: really simple (super simpel)
+als	CCONJ	than: bigger than me (größer als ich) | as, in the role of: as a teacher (als Lehrer) | but, other than: nothing but trouble (nichts als Ärger)
+als	SCONJ	when, for one time in the past: when I was a child (als ich ein Kind war) | as if, with a form like wäre or hätte: he acts as if he were ill (er tut, als wäre er krank)
+je	CCONJ	the, before a comparison, with desto or umso: the sooner the better (je früher, desto besser)
+desto	CCONJ	the, in the second half of je … desto: the sooner the better (je früher, desto besser)
 
 ## Declined forms of weiter "further"
 # Wiktionary has weiter only as an adverb, so these were forms of weit "wide".
@@ -401,3 +425,7 @@ weiteren	ADJ	further, more, another: another attempt (einen weiteren Versuch)
 weiterer	ADJ	further, another: another point (ein weiterer Punkt)
 weiteres	ADJ	further, another: another year (ein weiteres Jahr) | ohne Weiteres: just like that, readily
 weiterem	ADJ	further, more: with more accessories (mit weiterem Zubehör)
+gern	ADV	with a verb, to like doing it: I like swimming (ich schwimme gern) | gladly, willingly, with pleasure | easily, often: it often rains here (hier regnet es gern)
+gerne	ADV	with a verb, to like doing it: I like cooking (ich koche gerne) | gladly, willingly, with pleasure | easily, often: it often rains here (hier regnet es gerne)
+lieber	ADV	rather, better, the comparative of gern: I'd rather have tea (ich trinke lieber Tee) → gern
+liebsten	ADV	after am, best, most of all, the superlative of gern: I like tea best (am liebsten trinke ich Tee) → gern

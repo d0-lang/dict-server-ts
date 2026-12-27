@@ -59,7 +59,6 @@ describe("lookup with context", () => {
     const context = "Er sah die Spiele mit Freunden an.";
     assert.deepStrictEqual(lemmas(german, "de_en", "Spiele", context), [
       "Spiel",
-      "spielen",
     ]);
     assert.deepStrictEqual(
       lemmas(german, "de_en", "spielt", "Er spielt die Spiele an."),
@@ -104,6 +103,10 @@ describe("lookup with context", () => {
       "sich niederlassen",
       "lassen",
     ]);
+    assert.strictEqual(
+      lemmas(german, "de_en", "sich", context)[0],
+      "sich niederlassen",
+    );
     assert.deepStrictEqual(
       lemmas(german, "de_en", "lud", "Er lud Freunde, Nachbarn und mich ein."),
       ["einladen", "laden"],
@@ -322,5 +325,25 @@ describe("an imperative", () => {
       lemmas(german, "de_en", "komm", "Er sagt mir komm mit."),
       ["kommen"],
     );
+  });
+});
+
+describe("a separable verb with its reflexive pronoun", () => {
+  const first = (word: string, context: string) =>
+    lemmas(german, "de_en", word, context)[0];
+
+  it("is the reflexive, from any of its words", () => {
+    const context = "Ich stelle mich vor.";
+    for (const word of ["stelle", "mich", "vor"]) {
+      assert.strictEqual(first(word, context), "sich vorstellen");
+    }
+  });
+
+  it("is the plain verb where the pronoun is its object", () => {
+    assert.strictEqual(first("stelle", "Ich stelle dich vor."), "vorstellen");
+  });
+
+  it("leaves the reflexive without a particle", () => {
+    assert.strictEqual(first("stelle", "Ich stelle mich."), "sich stellen");
   });
 });

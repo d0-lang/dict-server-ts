@@ -573,9 +573,9 @@ const byWordFrequency = (
   );
 };
 
-/** Whether a form's stored label (`forms.grammar`) says it is a plural: `=plural`, or with a case `nom pl`. */
+/** Whether a form's stored label (`forms.grammar`) says it is a plural: `=plural`, or with a case `nom pl`; not `=or plural`, a singular too. */
 const isPluralLabel = (grammar: string | null): boolean =>
-  grammar !== null && /\bpl(ural)?\b/.test(grammar);
+  grammar !== null && /(?<!=or )\bpl(ural)?\b/.test(grammar);
 
 /** `CLEARLY_MORE_COMMON` for a rare word with forms besides the one looked up (`usualWordFirst`). */
 const FAR_MORE_COMMON = 20;

@@ -21,7 +21,7 @@ const cell = (form: string, ...tags: ReadonlyArray<string>) => ({
 
 describe("importWiktextract", () => {
   it.effect(
-    "labels a German noun's plural forms, but not one that is singular too",
+    "labels a German noun's plural forms, and one that is singular too as either",
     () =>
       Effect.gen(function* () {
         const dir = yield* tempDir;
@@ -85,6 +85,45 @@ describe("importWiktextract", () => {
                   cell("Lehrern", "dative", "plural"),
                 ],
               }),
+              line({
+                word: "erinnern",
+                pos: "verb",
+                senses: [{ glosses: ["to remind"] }],
+                forms: [
+                  cell("de-conj", "inflection-template"),
+                  ...["erinnere", "erinnre"].flatMap((form) => [
+                    cell(form, "first-person", "present", "singular"),
+                    cell(form, "imperative", "second-person", "singular"),
+                  ]),
+                ],
+              }),
+              line({
+                word: "kommen",
+                pos: "verb",
+                senses: [{ glosses: ["to come"] }],
+                forms: [
+                  cell("de-conj", "inflection-template"),
+                  cell("komm", "imperative", "second-person", "singular"),
+                ],
+              }),
+              line({
+                word: "abholen",
+                pos: "verb",
+                senses: [{ glosses: ["to fetch"] }],
+                forms: [
+                  cell("de-conj", "inflection-template"),
+                  cell("abzuholen", "infinitive", "infinitive-zu"),
+                ],
+              }),
+              line({
+                word: "wichtig",
+                pos: "adj",
+                senses: [{ glosses: ["important"] }],
+                forms: [
+                  cell("de-adecl", "inflection-template"),
+                  cell("wichtigste", "feminine", "singular", "superlative"),
+                ],
+              }),
             ].join("\n") + "\n",
           ),
         );
@@ -109,9 +148,14 @@ describe("importWiktextract", () => {
         assert.deepStrictEqual(grammar("Lehrern"), ["=plural"]);
         assert.deepStrictEqual(grammar("Freunde"), ["=plural"]);
         // The weak noun's singular too.
-        assert.deepStrictEqual(grammar("Menschen"), [null]);
+        assert.deepStrictEqual(grammar("Menschen"), ["=or plural"]);
         // `Lehrer` is the lemma, and singular too.
-        assert.deepStrictEqual(grammar("Lehrer"), [null]);
+        assert.deepStrictEqual(grammar("Lehrer"), ["=or plural"]);
+        // `erinnere` is "I remind" too, though its cells have two spellings.
+        assert.deepStrictEqual(grammar("erinnere"), [null]);
+        assert.deepStrictEqual(grammar("komm"), ["=command"]);
+        assert.deepStrictEqual(grammar("abzuholen"), ["=to-infinitive"]);
+        assert.deepStrictEqual(grammar("wichtigste"), ["=superlative"]);
         const german = readLanguage("de");
         assert.deepStrictEqual(formLabels(german, "=plural"), ["plural"]);
       }),
