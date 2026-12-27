@@ -296,7 +296,8 @@ export const copyGrammarPrincipalParts = ({ sqlite }: WriterContext) => {
  * entries with its grammar, when those have one set, so a lookup shows it
  * with them, not beside them: Polish `stać` "can afford" with `stać (stanę,
  * staniesz)`. A verb and its reflexives share them as they share forms, for
- * the table may stand on the reflexive's line only (`znaleźć się`).
+ * the table may stand on the reflexive's line only (`znaleźć się`). A verb
+ * stressed elsewhere is another one (`поно́сить`, `поноси́ть`).
  */
 export const copyEntryPrincipalParts = (
   { sqlite }: WriterContext,
@@ -322,7 +323,7 @@ export const copyEntryPrincipalParts = (
     "UPDATE entries SET principal_parts = ? WHERE id = ?",
   );
   const verbOf = (row: (typeof rows)[number]) =>
-    reflexiveVerbs.get(row.id) ?? lookupKey(row.lemma);
+    reflexiveVerbs.get(row.id) ?? row.lemma;
   for (const wordOf of [(row: (typeof rows)[number]) => row.lemma, verbOf]) {
     const keyOf = (row: (typeof rows)[number]) =>
       `${wordOf(row)}\u0000${row.pos}\u0000${row.features ?? ""}`;

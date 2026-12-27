@@ -392,6 +392,17 @@ describe("copyEntryPrincipalParts", () => {
     );
   });
 
+  it("gives none from a verb stressed elsewhere", () => {
+    const ponoshu = '["поношу́","поно́сишь"]';
+    assert.deepStrictEqual(
+      partsAfter([
+        [1, "поноси́ть", ponoshu],
+        [2, "поно́сить", null],
+      ]),
+      [ponoshu, null],
+    );
+  });
+
   it("gives a verb its reflexive's, where only that has a table", () => {
     const znajde = '["znajdę","znajdziesz","znalazł"]';
     assert.deepStrictEqual(
