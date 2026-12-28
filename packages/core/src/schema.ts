@@ -131,7 +131,7 @@ export const entries = sqliteTable("entries", {
   /**
    * JSON array of the forms a learner learns with the lemma, which the
    * headword shows after it (`likt (liek, lika)`: a Latvian 1st-conjugation
-   * verb's present and past, `писа́ть (пишу́, пи́шешь)`,
+   * verb's present and past, `скрести́ (скребу́, скребёшь)`,
    * `import.principalParts`), or null.
    */
   principalParts: text("principal_parts", { mode: "json" }).$type<

@@ -46,12 +46,14 @@ categories = [
   "Polish given names", "Polish surnames",
 ]
 
-# A verb's first and second person, where its infinitive doesn't tell them
-# (`pisać (piszę, piszesz)`, `chodzić (chodzę, chodzisz)`), and its past where
-# that is irregular too (`iść (idę, idziesz, szedł)`). Polish tables don't say
-# which person a form is, so its ending does; the present comes first.
+# A verb whose spelling changes in a way its infinitive doesn't tell shows its
+# first and second person (`skrobać (skrobię, skrobiesz)`). The 1,000
+# commonest show none (`pisać`): a learner learns those one by one, and the
+# popover is there to understand a text. Polish tables don't say which person a
+# form is, so its ending does; the present comes first.
 [[import.principalParts]]
 pos = "VERB"
+common = 1000
 except = ["być"]
 rows = [
   { tags = ["singular"], endings = ["ę", "m"] },
@@ -66,12 +68,6 @@ regular = [
   { ending = "ić", parts = ["ię", "isz"] },
   { ending = "lić", parts = ["lę", "lisz"] },
   { ending = "yć", parts = ["ę", "ysz"] },
-]
-[import.principalParts.irregular]
-row = { tags = ["masculine", "past", "singular"], endings = ["ł"] }
-regular = [
-  { ending = "ć", parts = ["ł"] },
-  { ending = "eć", parts = ["ał"] },
 ]
 
 [context]

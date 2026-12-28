@@ -13,7 +13,7 @@ Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда.
 - **ґ is not folded into г:** it would gain a few old spellings (`реґламент`) and merge real pairs (`ґрати` "bars", `грати` "to play").
 - No `optionalLetters`: the dump has no ё.
 - `standardPronNotes`: a few entries mark the standard IPA "Standard Ukrainian" beside regional ones.
-- **Key forms:** a verb whose infinitive doesn't tell its present shows its first and second person, and its past where that is irregular too: `писа́ти (пишу́, пи́шеш)`, `могти́ (мо́жу, мо́жеш, міг)`, but `ду́мати` (`import.principalParts` lists what is regular).
+- **Key forms:** a verb whose spelling changes in a way its infinitive doesn't tell shows its first and second person, `скребти́ (скребу́, скребе́ш)`, but the 1,000 commonest none (`писа́ти`): a learner learns those one by one (`import.principalParts`). Stress alone doesn't count.
 
 ## For learners
 

@@ -1,7 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 import { readLanguage } from "@dict/core/language";
 import type { WiktextractForm } from "../source/wiktextract.ts";
-import { importRules, type LanguageRules } from "./languages.ts";
+import { importRules } from "./languages.ts";
 import { principalPartsOf } from "./principalParts.ts";
 
 const table = (
@@ -24,13 +24,10 @@ describe("principal parts in Russian", () => {
       [you, "present second-person singular"],
       [past, "masculine past singular"],
     ]);
-  const parts = (
-    lemma: string,
-    forms: ReadonlyArray<WiktextractForm>,
-    rules: LanguageRules = ru,
-  ) => principalPartsOf(rules, "VERB", lemma, undefined, forms);
+  const parts = (lemma: string, forms: ReadonlyArray<WiktextractForm>) =>
+    principalPartsOf(ru, "VERB", lemma, undefined, forms);
 
-  it("shows a stem, a consonant or a stress the infinitive doesn't tell", () => {
+  it("shows a stem or a consonant the infinitive doesn't tell", () => {
     assert.deepStrictEqual(parts("писа́ть", verb("пишу́", "пи́шешь", "писа́л")), [
       "пишу́",
       "пи́шешь",
@@ -39,16 +36,19 @@ describe("principal parts in Russian", () => {
       parts("прости́ть", verb("прощу́", "прости́шь", "прости́л")),
       ["прощу́", "прости́шь"],
     );
-    assert.deepStrictEqual(
-      parts("получи́ть", verb("получу́", "полу́чишь", "получи́л")),
-      ["получу́", "полу́чишь"],
-    );
+    assert.deepStrictEqual(parts("жать", verb("жму́", "жмёшь", "жа́л")), [
+      "жму",
+      "жмёшь",
+    ]);
   });
 
   it("shows none that follow from the infinitive", () => {
     for (const [lemma, me, you, past] of [
       ["де́лать", "де́лаю", "де́лаешь", "де́лал"],
       ["говори́ть", "говорю́", "говори́шь", "говори́л"],
+      // stress alone doesn't count
+      ["получи́ть", "получу́", "полу́чишь", "получи́л"],
+      ["тяну́ть", "тяну́", "тя́нешь", "тяну́л"],
       ["реши́ть", "решу́", "реши́шь", "реши́л"],
       ["рисова́ть", "рису́ю", "рису́ешь", "рисова́л"],
       ["верну́ться", "верну́сь", "вернёшься", "верну́лся"],
@@ -59,17 +59,11 @@ describe("principal parts in Russian", () => {
     }
   });
 
-  it("adds an irregular past, one syllable without its mark", () => {
-    assert.deepStrictEqual(parts("мочь", verb("могу́", "мо́жешь", "мо́г")), [
-      "могу́",
-      "мо́жешь",
-      "мог",
-    ]);
-    assert.deepStrictEqual(parts("поня́ть", verb("пойму́", "поймёшь", "по́нял")), [
-      "пойму́",
-      "поймёшь",
-      "по́нял",
-    ]);
+  it("shows no past", () => {
+    assert.deepStrictEqual(
+      parts("обрести́", verb("обрету́", "обретёшь", "обрёл")),
+      ["обрету́", "обретёшь"],
+    );
   });
 
   it("reads a perfective's future, past the empty present", () => {
@@ -92,35 +86,6 @@ describe("principal parts in Russian", () => {
     assert.isUndefined(parts("победи́ть", verb("-", "победи́шь", "победи́л")));
     assert.isUndefined(parts("быть", verb("есть", "есть", "бы́л")));
   });
-
-  it("shows a second table's forms beside the first where text has them", () => {
-    const forms = [
-      ...table([
-        ["дви́гаюсь", "first-person present singular"],
-        ["дви́гаешься", "present second-person singular"],
-        ["дви́гается", "present singular third-person"],
-      ]),
-      ...table([
-        ["дви́жусь", "first-person present singular"],
-        ["дви́жешься", "present second-person singular"],
-        ["дви́жется", "present singular third-person"],
-      ]),
-    ];
-    const counted = (counts: Record<string, number>) => ({
-      ...ru,
-      wordCount: (form: string) => counts[form] ?? 0,
-    });
-    assert.deepStrictEqual(
-      parts("дви́гаться", forms, counted({ двигается: 1317, движется: 2364 })),
-      ["дви́гаюсь/дви́жусь", "дви́гаешься/дви́жешься"],
-    );
-    // a rare variant stays out, and what is left follows from the infinitive
-    assert.deepStrictEqual(
-      parts("дви́гаться", forms, counted({ двигается: 1317, движется: 20 })),
-      [],
-    );
-    assert.deepStrictEqual(parts("дви́гаться", forms), []);
-  });
 });
 
 describe("principal parts in Ukrainian", () => {
@@ -138,20 +103,15 @@ describe("principal parts in Ukrainian", () => {
       ]),
     );
 
-  it("shows a moved stress, and no regular past of one syllable", () => {
-    assert.deepStrictEqual(parts("говори́ти", "говорю́", "гово́риш", "говори́в"), [
-      "говорю́",
-      "гово́риш",
-    ]);
+  it("shows a stem or a consonant, not a moved stress", () => {
+    assert.deepStrictEqual(
+      parts("говори́ти", "говорю́", "гово́риш", "говори́в"),
+      [],
+    );
     assert.deepStrictEqual(parts("зна́ти", "зна́ю", "зна́єш", "знав"), []);
     assert.deepStrictEqual(parts("взя́ти", "візьму́", "ві́зьмеш", "взяв"), [
       "візьму́",
       "ві́зьмеш",
-    ]);
-    assert.deepStrictEqual(parts("могти́", "мо́жу", "мо́жеш", "міг"), [
-      "мо́жу",
-      "мо́жеш",
-      "міг",
     ]);
   });
 });
@@ -186,7 +146,6 @@ describe("principal parts in Polish", () => {
     assert.deepStrictEqual(parts("iść", "idę", "idziesz", "szedł"), [
       "idę",
       "idziesz",
-      "szedł",
     ]);
   });
 

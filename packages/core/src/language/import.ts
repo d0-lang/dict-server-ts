@@ -408,18 +408,16 @@ export const Import = doc(
             regular: orDefault(
               doc(
                 Schema.Array(regularParts),
-                "How a word's forms follow from its lemma. One whose `rows` do shows none: Russian `де́лать` has `де́лаю`, `де́лаешь`, but `писа́ть` `пишу́`, `пи́шешь`. The longest `ending` the lemma has decides, and any of its lines will do.",
+                "How a word's forms follow from its lemma. One whose `rows` do shows none: Russian `де́лать` has `де́лаю`, `де́лаешь`, but `скрести́` `скребу́`, `скребёшь`. Written without stress marks, which don't count. The longest `ending` the lemma has decides, and any of its lines will do.",
               ),
               [],
             ),
-            irregular: Schema.optionalKey(
+            common: orDefault(
               doc(
-                Schema.Struct({
-                  row: partRow,
-                  regular: Schema.Array(regularParts),
-                }),
-                "One more form, shown after the others only where it doesn't follow from the lemma: the Russian past of `идти́`, `шёл`, not that of `писа́ть`, `писа́л`.",
+                Schema.Number,
+                "How many of the commonest words of the part of speech, by word counts, show none: a learner learns those one by one.",
               ),
+              0,
             ),
             except: orDefault(
               doc(
@@ -430,7 +428,7 @@ export const Import = doc(
             ),
           }),
         ),
-        "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (liek, lika)`, `iet (eju, gāju)`), a Slavic verb's first and second person (`писа́ть (пишу́, пи́шешь)`), from its table (`entries.principal_parts`). A word gets them only when it has every row. Where a verb has several tables, the forms of each that word counts say is in use stand together (`дви́гаться (дви́гаюсь/дви́жусь, …)`).",
+        "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (liek, lika)`, `iet (eju, gāju)`), a rarer Slavic verb's first and second person (`скрести́ (скребу́, скребёшь)`), from its table (`entries.principal_parts`). A word gets them only when it has every row.",
       ),
       [],
     ),
