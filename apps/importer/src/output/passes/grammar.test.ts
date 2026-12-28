@@ -6,7 +6,6 @@ import {
   addGrammarSenses,
   copyEntryPrincipalParts,
   copyGrammarPrincipalParts,
-  dropEmptyPrincipalParts,
   replaceGrammarWords,
 } from "./grammar.ts";
 
@@ -361,7 +360,6 @@ describe("copyEntryPrincipalParts", () => {
     }
     const ctx = { sqlite } as unknown as WriterContext;
     copyEntryPrincipalParts(ctx, new Map(reflexives));
-    dropEmptyPrincipalParts(ctx);
     return sqlite
       .query<{ parts: string | null }, []>(
         "SELECT principal_parts AS parts FROM entries ORDER BY id",
@@ -388,7 +386,7 @@ describe("copyEntryPrincipalParts", () => {
         [2, "тыкать", "[]"],
         [3, "тыкать", null],
       ]),
-      ['["тычу","тычешь"]', null, null],
+      ['["тычу","тычешь"]', "[]", null],
     );
   });
 

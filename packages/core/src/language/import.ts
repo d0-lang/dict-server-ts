@@ -415,7 +415,7 @@ export const Import = doc(
             common: orDefault(
               doc(
                 Schema.Number,
-                "How many of the commonest words of the part of speech, by word counts, show none: a learner learns those one by one.",
+                "How many of the commonest words of the part of speech, by word counts, show none: a learner learns those one by one. Two of one spelling with different forms still show them, to be told apart.",
               ),
               0,
             ),

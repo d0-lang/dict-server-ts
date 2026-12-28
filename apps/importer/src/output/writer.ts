@@ -26,7 +26,6 @@ import {
   copyEntryPrincipalParts,
   copyGrammarPrincipalParts,
   copyGrammarPronunciations,
-  dropEmptyPrincipalParts,
   dropUnreachedEntries,
   replaceGrammarWords,
 } from "./passes/grammar.ts";
@@ -355,7 +354,6 @@ export const makeWriter = (
         copyEntryPrincipalParts(ctx, store.reflexiveVerbs);
       }
       copyGrammarPrincipalParts(ctx);
-      dropEmptyPrincipalParts(ctx);
       replaceGrammarWords(ctx);
       replaceNumerals(ctx);
       dropUnreachedEntries(ctx);

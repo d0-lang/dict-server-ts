@@ -341,10 +341,3 @@ export const copyEntryPrincipalParts = (
     }
   }
 };
-
-/** Entries whose forms follow from the lemma, an empty list until here, have none to show. */
-export const dropEmptyPrincipalParts = ({ sqlite }: WriterContext) => {
-  sqlite.run(
-    "UPDATE entries SET principal_parts = NULL WHERE principal_parts = '[]'",
-  );
-};

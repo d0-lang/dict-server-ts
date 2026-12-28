@@ -1,13 +1,15 @@
 import type { Database } from "bun:sqlite";
-import { lookupKey } from "@dict/core/lookupKey";
+import { lookupKey, withoutStress } from "@dict/core/lookupKey";
 import { GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { LanguageRules } from "../transform/languages.ts";
 
 /**
  * The commonest words of a part of speech lose their principal parts
- * (`import.principalParts`: `common`), every entry of the word alike. Runs
- * after `addFrequencies`. A word of several has no frequency: Polish `bać się`
- * counts as often as its forms occur (`boję`).
+ * (`import.principalParts`: `common`), every entry of the word alike. Not
+ * verbs of one infinitive whose forms differ by more than stress, which show
+ * apart by them: `stać (stoję, stoisz)` "to stand", `stać (stanę, staniesz)` "to become".
+ * Runs after `addFrequencies`. A word of several has no frequency: Polish
+ * `bać się` counts as often as its forms occur (`boję`).
  */
 export const dropCommonPrincipalParts = (
   sqlite: Database,
@@ -38,6 +40,11 @@ export const dropCommonPrincipalParts = (
          FROM entries WHERE pos = ?`,
       )
       .all(pos);
+    const sets = new Map<string, Set<string>>();
+    for (const { lemma, sourcePos, parts } of rows) {
+      if (parts === null || sourcePos === GRAMMAR_SOURCE_POS) continue;
+      sets.set(lemma, (sets.get(lemma) ?? new Set()).add(withoutStress(parts)));
+    }
     const words = new Map<string, number>();
     for (const { lemma, sourcePos, frequency } of rows) {
       if (frequency === null || sourcePos === GRAMMAR_SOURCE_POS) continue;
@@ -47,7 +54,7 @@ export const dropCommonPrincipalParts = (
     const least =
       [...words.values()].toSorted((a, b) => b - a)[common - 1] ?? 0;
     for (const { id, lemma, parts } of rows) {
-      if (parts === null) continue;
+      if (parts === null || (sets.get(lemma)?.size ?? 0) > 1) continue;
       const frequency =
         words.get(lookupKey(lemma)) ??
         formsOf
@@ -56,4 +63,11 @@ export const dropCommonPrincipalParts = (
       if (frequency >= least) drop.run(id);
     }
   }
+};
+
+/** Entries whose forms follow from the lemma, an empty list until here, have none to show. */
+export const dropEmptyPrincipalParts = (sqlite: Database): void => {
+  sqlite.run(
+    "UPDATE entries SET principal_parts = NULL WHERE principal_parts = '[]'",
+  );
 };
