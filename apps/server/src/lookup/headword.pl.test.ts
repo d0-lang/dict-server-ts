@@ -47,4 +47,26 @@ describe("Polish verbs with their key forms", () => {
       ["bać się (boję, boisz)", ["to be afraid"]],
     ]);
   });
+
+  it("links a form's card to the verb that has the form", () => {
+    const stac = dictionary([
+      verb("stać", "to stand", "Imp", ["stoję", "stoisz"], ["stoi", "stał"]),
+      verb("stać", "to become", "Perf", ["stanę", "staniesz"], ["stał"]),
+      ["stoi", "VERB", [], ["stands"], "grammar"],
+      ["stał", "VERB", [], ["stood"], "grammar"],
+    ]);
+    stac.$client.run(
+      "UPDATE senses SET see = '[\"stać\"]' WHERE entry_id IN (3, 4)",
+    );
+    const see = (word: string) =>
+      lookupWord(stac, languageOf("pl_en"), word).entries.find(
+        ({ lemma }) => lemma === word,
+      )?.senses[0]?.see;
+    assert.deepStrictEqual(see("stoi"), ["stać (stoję, stoisz)"]);
+    // both verbs' past
+    assert.deepStrictEqual(see("stał"), [
+      "stać (stoję, stoisz)",
+      "stać (stanę, staniesz)",
+    ]);
+  });
 });

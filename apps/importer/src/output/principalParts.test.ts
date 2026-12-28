@@ -2,7 +2,7 @@ import { assert, describe, it } from "@effect/vitest";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import { caseClass } from "@dict/core/lookupKey";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
-import { dropCommonPrincipalParts } from "./commonWords.ts";
+import { dropCommonPrincipalParts } from "./principalParts.ts";
 
 describe("dropCommonPrincipalParts", () => {
   /** [lemma, frequency, form, source_pos] */
@@ -59,6 +59,20 @@ describe("dropCommonPrincipalParts", () => {
     assert.strictEqual(kept(verbs, 0).length, 4);
     // fewer verbs than that: all are common
     assert.deepStrictEqual(kept(verbs, 9), []);
+  });
+
+  it("keeps them on two verbs of one infinitive, which they tell apart", () => {
+    assert.deepStrictEqual(
+      kept(
+        [
+          ["stać", 900, "stoję"],
+          ["stać", 800, "stanę"],
+          ["pisać", 700, "piszę"],
+        ],
+        3,
+      ),
+      ["stać", "stać"],
+    );
   });
 
   it("counts a verb of two words by its forms", () => {

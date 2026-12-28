@@ -104,22 +104,29 @@ export const headwordOf = (
   };
 };
 
+const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
+
 /**
  * The headwords a `see` word stands for: those of its entries, the ones
  * spelled exactly so first (the verb `fahren`, not the noun `Fahren`), then
  * those of `pos`; an auxiliary's word is its verb (`est` → `être`, not
- * `l'être` "being"). A word with two headwords (`der See`, `die See`) gives both.
+ * `l'être` "being"). A word with two headwords (`der See`, `die See`) gives
+ * both, unless only one has `from`, the word that points at it, in its own
+ * table: Polish `stoi` is a form of `stać (stoję, stoisz)`, not of `stać
+ * (stanę, staniesz)`.
  */
 const seeHeadwords = (
   db: DictionaryDb,
   language: Language,
   word: string,
   pos: string,
+  from: string,
 ): ReadonlyArray<string> => {
   const key = lookupKey(word);
   const rows = db.$client
     .query<
       {
+        id: number;
         lemma: string;
         pos: string;
         features: string | null;
@@ -127,7 +134,7 @@ const seeHeadwords = (
       },
       [string, number]
     >(
-      `SELECT e.lemma, e.pos, e.features, e.principal_parts AS parts
+      `SELECT e.id, e.lemma, e.pos, e.features, e.principal_parts AS parts
        FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND f.source = ?2 ORDER BY e.id`,
     )
@@ -140,20 +147,34 @@ const seeHeadwords = (
     own.length === 0 && pos === "AUX"
       ? spelled.filter((row) => row.pos === "VERB")
       : own;
-  const heads = (samePos.length > 0 ? samePos : spelled).map(
-    (row) =>
-      headwordOf(
-        language,
-        row.lemma,
-        row.pos,
-        row.features,
-        row.parts === null ? [] : JSON.parse(row.parts),
-      ).lemma,
+  const headsOf = (some: typeof rows) =>
+    unique(
+      some.map(
+        (row) =>
+          headwordOf(
+            language,
+            row.lemma,
+            row.pos,
+            row.features,
+            row.parts === null ? [] : JSON.parse(row.parts),
+          ).lemma,
+      ),
+    );
+  const named = samePos.length > 0 ? samePos : spelled;
+  const heads = headsOf(named);
+  if (heads.length === 0) return [word];
+  if (heads.length === 1) return heads;
+  const having = new Set(
+    db.$client
+      .query<{ id: number }, [string, number]>(
+        "SELECT entry_id AS id FROM forms WHERE form = ?1 AND source = ?2",
+      )
+      .all(lookupKey(from), FormSource.Inflection)
+      .map(({ id }) => id),
   );
-  return heads.length > 0 ? [...new Set(heads)] : [word];
+  const owners = headsOf(named.filter(({ id }) => having.has(id)));
+  return owners.length > 0 ? owners : heads;
 };
-
-const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
 
 /**
  * The first recording of `audio`, in each format it was sent in (items with
@@ -349,7 +370,7 @@ export const presentResult = (
               ...sense,
               see: unique(
                 sense.see.flatMap((word) =>
-                  seeHeadwords(db, language, word, entry.pos),
+                  seeHeadwords(db, language, word, entry.pos, entry.lemma),
                 ),
               ),
             },
