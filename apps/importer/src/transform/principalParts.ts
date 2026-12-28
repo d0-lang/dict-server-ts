@@ -61,7 +61,7 @@ const follows = (
 /**
  * The forms learned with the lemma (`import.principalParts`): for a word
  * whose part of speech and grammar fit a rule, the first form of each of its
- * rows (`lieku`, `liku` of `likt`, a 1st-conjugation verb; `скребу́`,
+ * rows (`liek`, `lika` of `likt`, a 1st-conjugation verb; `скребу́`,
  * `скребёшь` of `скрести́`). Empty where they follow from the lemma (`де́лаю`
  * of `де́лать`), undefined when no rule fits or a row has no form.
  */

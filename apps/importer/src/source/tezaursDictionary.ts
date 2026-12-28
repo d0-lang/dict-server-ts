@@ -4,7 +4,7 @@ import type {
   WiktextractForm,
   WiktextractSense,
 } from "./wiktextract.ts";
-import { classTags } from "./tezaurs.ts";
+import { classTags, tezaursPageUrl } from "./tezaurs.ts";
 import { zipTextStream } from "./zip.ts";
 
 /**
@@ -27,14 +27,6 @@ import { zipTextStream } from "./zip.ts";
  * The file is TEI with one element per line (a quote may run over a few),
  * which this reads line by line, without an XML parser.
  */
-
-/** The line's page on tezaurs.lv: an entry's id without the edition (`runāt:1`, `mwe:34136`). */
-export const tezaursPageUrl = (id: string): string => {
-  const local = id.replace(/^tezaurs_[^_]+_[^_]+__/, "");
-  const at = local.lastIndexOf("__");
-  const path = at < 0 ? local : `${local.slice(0, at)}:${local.slice(at + 2)}`;
-  return `https://tezaurs.lv/${encodeURIComponent(path).replaceAll("%3A", ":")}`;
-};
 
 /**
  * The part of speech of a name Tēzaurs gives none (`Austrija`, `Pauls`):

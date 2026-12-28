@@ -107,7 +107,7 @@ export type LanguageRules = {
     readonly ending: string;
     readonly endings: ReadonlyArray<string>;
   }>;
-  /** Forms learned with the lemma, by the word's grammar (`likt (lieku, liku)`): see `principalPartsOf`. */
+  /** Forms learned with the lemma, by the word's grammar (`likt (liek, lika)`): see `principalPartsOf`. */
   readonly principalParts?: Language["import"]["principalParts"];
   /** Form-gloss openings that keep an entry of their own (`passive`, `active participle`): see `isOwnEntryGloss`. */
   readonly ownEntryForms?: ReadonlyArray<string>;

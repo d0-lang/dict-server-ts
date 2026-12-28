@@ -424,7 +424,7 @@ export const Import = doc(
             ),
           }),
         ),
-        "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (lieku, liku)`, `iet (eju, gāju)`), a rarer Slavic verb's first and second person (`скрести́ (скребу́, скребёшь)`), from its table (`entries.principal_parts`). A word gets them only when it has every row.",
+        "Forms a learner learns with the lemma, which the headword shows after it, where the lemma doesn't tell them: a Latvian 1st-conjugation verb's present and past (`likt (liek, lika)`, `iet (iet, gāja)`), a rarer Slavic verb's first and second person (`скрести́ (скребу́, скребёшь)`), from its table (`entries.principal_parts`). A word gets them only when it has every row.",
       ),
       [],
     ),

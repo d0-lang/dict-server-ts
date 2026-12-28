@@ -52,7 +52,7 @@ export type ImportEntry = {
   readonly features?: string;
   /** A noun or a name for a person (`import.people`). Apart from `features`, by which lines of one word are told apart. */
   readonly person?: true;
-  /** The forms learned with the lemma (`import.principalParts`): `lieku`, `liku` of `likt`. Empty where they follow from it. */
+  /** The forms learned with the lemma (`import.principalParts`): `liek`, `lika` of `likt`. Empty where they follow from it. */
   readonly principalParts?: ReadonlyArray<string>;
   /**
    * For a word `derivedWords` spelled (`izmantojot`), its base as shown

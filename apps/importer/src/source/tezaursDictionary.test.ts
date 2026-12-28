@@ -11,8 +11,8 @@ import {
   phraseSpellings,
   tezaursDictionaryReader,
   tezaursLines,
-  tezaursPageUrl,
 } from "./tezaursDictionary.ts";
+import { tezaursPageUrl } from "./tezaurs.ts";
 import type { WiktextractEntry } from "./wiktextract.ts";
 
 const props = (grams: Record<string, string>) =>

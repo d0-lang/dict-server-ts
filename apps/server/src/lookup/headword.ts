@@ -61,7 +61,7 @@ const impliedValues = (
 
 /**
  * The headword of an entry. Its `principalParts` follow the lemma in
- * brackets (`likt (lieku, liku)`), where it has them.
+ * brackets (`likt (liek, lika)`), where it has them.
  */
 export const headwordOf = (
   language: Language,
@@ -427,7 +427,7 @@ export const presentResult = (
 
 /**
  * A lookup of a headword as `see` writes it, with its article (`der See`) or
- * its principal parts (`likt (lieku, liku)`): the word to look up, and the
+ * its principal parts (`likt (liek, lika)`): the word to look up, and the
  * whole string its entries must show.
  */
 export const headwordLookup = (

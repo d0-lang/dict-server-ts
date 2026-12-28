@@ -333,7 +333,7 @@ describe("copyGrammarPrincipalParts", () => {
         JSON.stringify(value),
         id,
       ]);
-    parts(2, ["piekrītu", "piekritu"]);
+    parts(2, ["piekrīt", "piekrita"]);
     parts(4, ["tieku", "tiku"]);
     parts(5, ["tīku", "tiku"]);
     parts(8, ["поношу́", "поно́сишь"]);
@@ -344,7 +344,7 @@ describe("copyGrammarPrincipalParts", () => {
           "SELECT principal_parts AS parts FROM entries WHERE id = ?",
         )
         .get(id)?.parts;
-    assert.strictEqual(of(1), JSON.stringify(["piekrītu", "piekritu"]));
+    assert.strictEqual(of(1), JSON.stringify(["piekrīt", "piekrita"]));
     // two words, two sets: the line is neither's
     assert.strictEqual(of(3), null);
     // a word stressed elsewhere is another one; a line without a mark fits
