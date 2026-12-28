@@ -21,6 +21,7 @@ import { parseTaken } from "@dict/core/takes";
  * (`@dict/core/takes`):
  *
  *     wyjść	VERB	to get married	za+acc!:someone
+ *     tratar	VERB	to try, to seek	de:verb
  *
  * Such a line moves nothing in the file: a lookup puts the sense second,
  * after the plain one, where the sentence has one of them with the word

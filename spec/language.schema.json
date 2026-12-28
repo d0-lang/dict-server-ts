@@ -1709,6 +1709,20 @@
           },
           "description": "With `capitalNouns`: words after which a capitalised infinitive is likely the verb used as a noun (`zum Binden`, `das Tragen`), so the verb keeps its place among the capitalised lemmas. With `nounOrVerb`, a noun spelled as the word goes first (`das Leben`)."
         },
+        "timeNouns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Nouns of time, by lemma. A preposition with one before the verb says when, not which of its senses is meant: Russian `На следующий день он показал мне город` is not \"to point (with на)\"."
+        },
+        "prepositionPronouns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Pronouns merged with a preposition, and the preposition: Spanish `conmigo` is `con`, so `cuento contigo` shows \"to rely (with con)\". Not `contractions`, which phrases match too: `de acuerdo contigo` is \"agreeing\", not `de acuerdo con` \"according to\"."
+        },
         "contractions": {
           "type": "object",
           "additionalProperties": {

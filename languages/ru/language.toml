@@ -53,6 +53,8 @@ regular = [
 ]
 
 [context]
+# `на следующий день`, `в это время` before the verb say when it is done.
+timeNouns = ["время", "момент", "минута", "час", "день", "утро", "вечер", "ночь", "неделя", "месяц", "год", "век", "раз", "весна", "лето", "осень", "зима", "секунда", "выходные", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"]
 # Hyphen-joined words (`что-нибудь`, `по-русски`, `какого-то`): the segmenter
 # splits them, so with context the parts are joined back into one word.
 hyphenWords = true

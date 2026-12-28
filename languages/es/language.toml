@@ -161,6 +161,8 @@ impersonal = { pronoun = "se", markers = ["que"], label = "impersonal se", subje
 # ending in one of them still matches: `a partir del`, `además del`,
 # `debido al`, `junto al`.
 contractions = { del = "de", al = "a" }
+# `cuento contigo` is "to rely", as `cuento con Ana` is.
+prepositionPronouns = { conmigo = "con", contigo = "con", consigo = "con" }
 # The noun whose lemma a word is ranks before the verb whose form it is
 # (`trata` "trafficking" before `tratar`, `cuenta` "account" before
 # `contar`). The neighbouring word says which one the sentence means.

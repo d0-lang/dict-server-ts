@@ -407,6 +407,8 @@ regular = [
 ]
 
 [context]
+# `на цей раз`, `в той час` before the verb say when it is done.
+timeNouns = ["час", "момент", "хвилина", "година", "день", "ранок", "вечір", "ніч", "тиждень", "місяць", "рік", "століття", "раз", "весна", "літо", "осінь", "зима", "секунда", "мить", "вихідні", "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота", "неділя"]
 # Hyphen-joined words (`будь-який`, `по-українськи`, `хто-небудь`): 290 such
 # lemmas. The segmenter splits them, so with context the parts are joined back.
 hyphenWords = true

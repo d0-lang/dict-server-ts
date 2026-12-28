@@ -260,6 +260,20 @@ export const Context = doc(
       ),
       [],
     ),
+    timeNouns: orDefault(
+      doc(
+        strings,
+        'Nouns of time, by lemma. A preposition with one before the verb says when, not which of its senses is meant: Russian `На следующий день он показал мне город` is not "to point (with на)".',
+      ),
+      [],
+    ),
+    prepositionPronouns: orDefault(
+      doc(
+        Schema.Record(Schema.String, Schema.String),
+        'Pronouns merged with a preposition, and the preposition: Spanish `conmigo` is `con`, so `cuento contigo` shows "to rely (with con)". Not `contractions`, which phrases match too: `de acuerdo contigo` is "agreeing", not `de acuerdo con` "according to".',
+      ),
+      {},
+    ),
     contractions: orDefault(
       doc(
         Schema.Record(Schema.String, Schema.String),

@@ -60,6 +60,12 @@ pattern = ["ir* a [VERB:Inf|AUX:Inf]"]
 glosses = ["going to: it's going to rain (va a llover)", "go and: she went to see him (fue a verlo)"]
 
 [[pattern]]
+headword = "se trata de"
+# Only "it": `se tratan de tú` is "to treat, to address".
+pattern = ["se trata|trataba|trate|tratara|tratase|tratará|trataría|trató de|del"]
+glosses = ["it's about, it's a matter of: it's about money (se trata de dinero)"]
+
+[[pattern]]
 id = "acabar de + verb"
 headword = "acabar de"
 pattern = ["acabar* de [VERB:Inf|AUX:Inf]"]

@@ -345,3 +345,80 @@ villano	ADJ	villainous, rude, bad-mannered
 viral	ADJ	viral (spread by word of mouth)
 vocal	ADJ	related to the voice
 ética	NOUN	ethics; morality
+# A fourth column names the prepositions that say a sense is meant: `Cuento con mis
+# amigos` is "to rely", `Trata de salir` "to try".
+# Such a line leaves the order alone; a lookup puts the sense second where the
+# sentence has the preposition (packages/core/src/takes.ts). From the
+# prepositions after the commonest words in translated sentences (Tatoeba,
+# 2026-12-28); each line is read on sentences.
+acabar	VERB	to end up (eventually	por
+acabar	VERB	to finish, to put	con
+acceder	VERB	to accede, to agree, to concur	~a:verb,petición
+acostarse	VERB	to sleep with	con
+acostumbrado	ADJ	accustomed to, used	a
+andar	VERB	to ride	en:bicicleta,bici,moto,patín,caballo
+aspirar	VERB	to aspire, to desire	a
+caer	VERB	to fall on (to occur	en:lunes,martes,miércoles,jueves,viernes,sábado,domingo,fecha
+cambiar	VERB	to exchange, to trade	~por
+cargar	VERB	to carry (to lift	con
+chocar	VERB	to bump (into), to collide	con|contra
+conformarse	VERB	to be satisfied	con
+confundir	VERB	to mistake, to confuse, to mix	~con
+constar	VERB	to consist, to be	de
+contar	VERB	to rely	con:-dedo
+dar	VERB	to consider, assume	por:hecho,sentado,muerto,perdido,terminado,seguro,supuesto,cierto
+dar	VERB	to encounter; to find	con
+dejar	VERB	to cease, stop	de:verb
+desembocar	VERB	to flow out	en:mar,río,océano,lago
+deshacerse	VERB	to get rid of, to ditch, to dispose	de
+disponer	VERB	to have at one's	de
+echar	VERB	to fire, dismiss	de:trabajo,empleo
+echar	VERB	to kick out, expel, throw	de:casa,clase,bar,habitación
+echar	VERB	to start off, begin	a:verb
+esperar	VERB	to expect	de
+esperar	VERB	to wait, wait	a|por
+exponer	VERB	to expose	~a
+faltar	VERB	to be absent, to be	a:clase,escuela,trabajo,reunión,cita
+faltar	VERB	to remain	~para
+libre	ADJ	free (without; not	de
+listo	ADJ	ready, set, all	para
+meterse	VERB	to meddle, interfere, to get	en:asunto,vida,conversación,discusión
+meterse	VERB	to mess with	con
+mirar	VERB	to face, overlook	a:mar,parque,calle,norte,sur,oeste,jardín,río,plaza,patio|hacia:mar,parque,calle,norte,sur,oeste,jardín,río,plaza,patio
+montar	VERB	to ride	en|a:bicicleta,bici,caballo,moto
+oler	VERB	to smell (emit	a
+parecerse	VERB	to be like, to take	a
+partir	VERB	to go away, leave, depart	a:-autoridad|hacia|para
+pasar	VERB	to begin a process	a:ser
+pasar	VERB	to go through, to pass	por
+pasarse	VERB	to stop by, to swing	por
+pegar	VERB	to hit; strike	a:-intestino,pierna,pared,puerta,nevera,papel
+ponerse	VERB	to start doing	a:verb
+presumir	VERB	to boast, to brag, to show	de
+proceder	VERB	to come from	de
+quedar	VERB	to agree on	en:verb,eso
+quedar	VERB	to be left; to remain	~por:verb
+renunciar	VERB	to quit, to resign	a:trabajo,puesto,cargo,empleo
+responder	VERB	to answer for, to be	por:-teléfono,carta,correo,escrito|de:-manera,forma,modo
+romper	VERB	to begin to do	a:verb
+romper	VERB	to break up, terminate	con
+saber	VERB	to taste (i.e.	a:-edad,noche,día,quién,dónde,cuál,cuándo,cuánto,hora,distancia
+salir	VERB	to go out with, see, be	con:-abrigo,paraguas,ropa,perro,calor,frío,tormenta,lluvia,tiempo,retraso
+seguro	ADJ	certain; sure; positive;	de
+servir	VERB	to be of use, to be	para
+servir	VERB	to serve (to usefully	de|como
+terminar	VERB	to end up, to wind	~por:verb
+terminar	VERB	to put an end	con
+tirar	VERB	to pull, to tug	de
+tocar	VERB	to be someone's	a:mí,ti,él,ella,nosotros,nosotras,vosotros,vosotras,ellos,ellas,usted,ustedes,quién
+tocar	VERB	to knock	a:puerta
+tomar	VERB	to take (consider);	por:-sorpresa,respuesta,sentado,noche,mañana,tarde,derecha,izquierda
+tratar	VERB	to be about	de:-verb
+tratar	VERB	to deal with	con:-cuidado,respeto,rigor,cariño,amabilidad
+tratar	VERB	to treat (to handle, behave	a
+tratar	VERB	to try, to seek, to attempt, to strive, to endeavor	~de:verb
+velar	VERB	to look after, look	por
+venir	VERB	to come from, originate	de
+vivir	VERB	to make a living, to live	de
+volver	VERB	to do again	a:verb
+volverse	VERB	to turn	hacia

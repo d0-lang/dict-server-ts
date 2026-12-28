@@ -390,3 +390,55 @@ volgare	ADJ	vulgar, coarse, sleazy
 voto	NOUN	vote, ballot
 water	NOUN	water closet, toilet
 zoccola	NOUN	whore, slut
+# A fourth column names the prepositions that say a sense is meant: `Lo scambiarono
+# per un altro` is "to mistake for", `Tende a dimenticare` "to tend".
+# Such a line leaves the order alone; a lookup puts the sense second where the
+# sentence has the preposition (packages/core/src/takes.ts). From the
+# prepositions after the commonest words in translated sentences (Tatoeba,
+# 2026-12-28); each line is read on sentences.
+accedere	VERB	to enter, to access;	a
+andare	VERB	to be agreeable	di:verb
+appoggiare	VERB	to lean on, to lean	a|contro|su
+assicurarsi	VERB	to make sure, assure	di
+assistere	VERB	to witness	a
+cercare	VERB	to try	di:verb
+confinare	VERB	to border, to be	con
+contrario	ADJ	opposed, against	a
+convenire	VERB	to suit, to be	a
+dipendente	ADJ	addicted	da
+diretto	ADJ	on one's way, going	a|verso
+disporre	VERB	to have at one's	di
+finire	VERB	to end up (doing	per:verb
+finire	VERB	to end up (somewhere)	in:prigione,galera,carcere,ospedale
+girare	VERB	to roam; to wander;	per
+mettersi	VERB	to date (become	con
+mettersi	VERB	to start, begin, set	a:verb,lavoro
+occuparsi	VERB	to see to, take	di
+passare	VERB	to be thought	per:idiota,stupido,scemo,pazzo,ricco,genio
+passare	VERB	to go over or through	per
+portare	VERB	to lead or drive	a:conclusione,guerra,disastro,risultato
+prendere	VERB	(sometimes with per)	per:pazzo,matto,stupido,idiota,scemo,fesso,cretino,ladro,bugiardo,turista,straniero,americano,francese
+prendere	VERB	to eat, drink, ingest	da:bere,mangiare
+provvedere	VERB	to provide for, to arrange	a
+puntare	VERB	to aim, to strive	a
+puntare	VERB	to bet, stake, gamble	su:cavallo,rosso,nero
+puntare	VERB	to count on, to rely	su:-cavallo,rosso,nero
+ridere	VERB	to laugh at	di
+rimanere	VERB	to be left	~da:verb
+risalire	VERB	to date back	a
+rispondere	VERB	to be responsible	di:-sì,no,verb
+salire	VERB	to ride, to mount, to board	su:treno,autobus,auto,macchina,aereo,nave,barca,bicicletta,taxi,tram,moto
+scambiare	VERB	to mistake for, take	~per
+scoppiare	VERB	to burst out, to break	in:lacrima,risata,pianto|~a:verb
+sentirsi	VERB	to feel like, feel	~di:verb
+sfociare	VERB	to result (in)	in
+sicuro	ADJ	certain; sure	di
+stare	VERB	to be about to	per:verb
+tendere	VERB	to tend	~a:verb
+tenere	VERB	to like or love	a:-verb,sicuro,corda,mente,bada,freno,casa,distanza
+tornare	VERB	to start (doing	a:verb
+trattare	VERB	to be about, to deal	di
+trattare	VERB	to deal, to have	con:-rispetto,gentilezza,cura,cautela,attenzione,dolcezza,freddezza,affetto,amore,disprezzo
+uscire	VERB	to date	con:-tempo,freddo,pioggia,ombrello,cane,amico,amica,famiglia,collega,macchina,frequenza
+venire	VERB	to originate	da:-solo,me,te,lui,lei,noi,voi,loro,medico,dottore
+vivere	VERB	to subsist, to be	di
