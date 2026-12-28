@@ -8,7 +8,7 @@ Corpus: `../corpus/pl`. Written texts are mostly Wikipedia; news and blogs would
 
 - No marks or letter variants to normalize.
 - Default `[headword]` labels (gender, animacy, aspect, number); no articles.
-- **Key forms:** a verb whose infinitive doesn't tell its present shows its first and second person, and its past where that is irregular too: `pisać (piszę, piszesz)`, `iść (idę, idziesz, szedł)`, but `czytać` (`import.principalParts` lists what is regular). Wiktextract doesn't say which person a Polish form is, so the rule goes by endings. Two verbs of one infinitive show apart by them: `wysłać (wyślę, wyślesz)` "to send", `wysłać (wyścielę, wyścielesz)` "to line".
+- **Key forms:** a verb whose spelling changes in a way its infinitive doesn't tell shows its first and second person, `skrobać (skrobię, skrobiesz)`, but the 1,000 commonest none (`pisać`): a learner learns those one by one (`import.principalParts`). Wiktextract doesn't say which person a Polish form is, so the rule goes by endings.
 
 ## For a reader who knows none of it
 

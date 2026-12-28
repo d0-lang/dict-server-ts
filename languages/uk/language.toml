@@ -379,12 +379,14 @@ meant = "і"
 written = "ï"
 meant = "ї"
 
-# A verb's first and second person, where its infinitive doesn't tell them
-# (`писа́ти (пишу́, пи́шеш)`, `говори́ти (говорю́, гово́риш)`), and its past
-# where that is irregular too (`могти́ (мо́жу, мо́жеш, міг)`). `бути` has one form.
+# A verb whose spelling changes in a way its infinitive doesn't tell shows its
+# first and second person (`скребти́ (скребу́, скребе́ш)`). The 1,000 commonest show
+# none (`писа́ти`): a learner learns those one by one, and the popover is there to
+# understand a text. `бути` has one form.
 [[import.principalParts]]
 pos = "VERB"
-except = ["бути"]
+common = 1000
+except = ["бути", "бутися"]
 rows = [
   { tags = ["first-person", "singular"] },
   { tags = ["second-person", "singular"] },
@@ -393,31 +395,15 @@ regular = [
   { ending = "ти", parts = ["ю", "єш"] },
   { ending = "тися", parts = ["юся", "єшся"] },
   { ending = "увати", parts = ["ую", "уєш"] },
-  { ending = "ува́ти", parts = ["у́ю", "у́єш"] },
   { ending = "уватися", parts = ["уюся", "уєшся"] },
-  { ending = "ува́тися", parts = ["у́юся", "у́єшся"] },
   { ending = "ювати", parts = ["юю", "юєш"] },
-  { ending = "юва́ти", parts = ["ю́ю", "ю́єш"] },
   { ending = "юватися", parts = ["ююся", "юєшся"] },
-  { ending = "юва́тися", parts = ["ю́юся", "ю́єшся"] },
   { ending = "нути", parts = ["ну", "неш"] },
-  { ending = "ну́ти", parts = ["ну́", "не́ш"] },
   { ending = "нутися", parts = ["нуся", "нешся"] },
-  { ending = "ну́тися", parts = ["ну́ся", "не́шся"] },
   { ending = "ити", parts = ["ю", "иш"] },
   { ending = "ити", parts = ["у", "иш"] },
-  { ending = "и́ти", parts = ["ю́", "и́ш"] },
-  { ending = "и́ти", parts = ["у́", "и́ш"] },
   { ending = "итися", parts = ["юся", "ишся"] },
   { ending = "итися", parts = ["уся", "ишся"] },
-  { ending = "и́тися", parts = ["ю́ся", "и́шся"] },
-  { ending = "и́тися", parts = ["у́ся", "и́шся"] },
-]
-[import.principalParts.irregular]
-row = { tags = ["masculine", "past", "singular"] }
-regular = [
-  { ending = "ти", parts = ["в"] },
-  { ending = "тися", parts = ["вся"] },
 ]
 
 [context]

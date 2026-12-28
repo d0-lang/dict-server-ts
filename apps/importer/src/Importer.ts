@@ -31,6 +31,7 @@ import {
   prepareOutput,
   publish,
 } from "./output/finalize.ts";
+import { dropCommonPrincipalParts } from "./output/commonWords.ts";
 import { addFrequencies } from "./output/frequency.ts";
 import { addTextShares } from "./output/textShares.ts";
 import { readCamelMorph } from "./source/camelMorph.ts";
@@ -497,22 +498,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     },
     catch: importFailure("cannot read the constructions file"),
   });
-  const wordCounts =
-    options.frequency !== undefined &&
-    (rules.supplements ?? []).includes("frequencywords")
-      ? yield* readWordCounts(options.frequency)
-      : undefined;
   // A suffix the grammar file lists keeps its table (`てます` of `ている`):
   // the grammar line shows it.
   const withGrammar = {
     ...rules,
     grammarWords: new Set(grammar.map((entry) => lookupKey(entry.lemma))),
-    ...(wordCounts === undefined
-      ? {}
-      : {
-          wordCount: (form: string) =>
-            wordCounts.counts.get(lookupKey(form)) ?? 0,
-        }),
   };
   const grammarSpellings = new Set(
     grammar.flatMap((entry) => [entry.lemma, ...(entry.forms ?? [])]),
@@ -677,6 +667,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     ],
     camelMorph,
   );
+  const wordCounts =
+    options.frequency !== undefined &&
+    (rules.supplements ?? []).includes("frequencywords")
+      ? yield* readWordCounts(options.frequency)
+      : undefined;
   if (wordCounts !== undefined) {
     addFrequencies(
       db.$client,
@@ -684,6 +679,11 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
         ? wordCounts.counts
         : splitCounts(db.$client, rules.attached, wordCounts.counts),
       writer.reflexiveVerbs,
+    );
+    dropCommonPrincipalParts(
+      db.$client,
+      rules.principalParts ?? [],
+      wordCounts.counts,
     );
   }
   if (camelMorph !== undefined && wordCounts !== undefined) {
