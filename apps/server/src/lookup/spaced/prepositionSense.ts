@@ -159,12 +159,20 @@ const objectByPlace = ({ language }: Sentence): boolean =>
 /**
  * Whether the verb's object stands between the clicked word and the
  * preposition after it: a noun, or a pronoun that isn't joined to the verb
- * (`so nulla di lui`, not `sers-toi de`).
+ * (`so nulla di lui`, not `sers-toi de`). Before an infinitive a pronoun is
+ * mostly the subject (`trate usted de descansar`, `si misero tutti a ridere`).
  */
-const afterObject = (s: Sentence, { index }: Word): boolean =>
+const afterObject = (
+  s: Sentence,
+  { index }: Word,
+  beforeInfinitive: boolean,
+): boolean =>
   s.words.slice(s.clicked[0]! + 1, index).some((word) => {
     const pos = plainPos(s, word);
-    return pos === "NOUN" || (pos === "PRON" && !word.joinedBefore);
+    return (
+      pos === "NOUN" ||
+      (pos === "PRON" && !beforeInfinitive && !word.joinedBefore)
+    );
   });
 
 /** Most words of a set phrase around a preposition (`de vez en cuando`). */
@@ -351,7 +359,12 @@ export const sensesByPreposition = (
     // another (`vuelvo a casa a comer` is not "to do again").
     const names =
       one.object !== undefined && !one.object.not && !one.object.verb;
-    if (!names && !one.past && objectByPlace(s) && afterObject(s, word))
+    if (
+      !names &&
+      !one.past &&
+      objectByPlace(s) &&
+      afterObject(s, word, one.object?.verb === true && !one.object.not)
+    )
       return NO_FIT;
     if (formGrammar === undefined) {
       return one.object === undefined ? PLAIN_FIT : NO_FIT;

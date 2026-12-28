@@ -66,6 +66,7 @@ const spanish = dictionary([
   ["moto", "NOUN"],
   ["a", "NOUN"],
   ["una", "DET"],
+  ["todos", "PRON"],
   ["de una", "ADV"],
   ["mujer", "NOUN"],
   ["pronto", "ADV"],
@@ -154,6 +155,10 @@ describe("a Spanish verb's preposition", () => {
   it("isn't the one after the verb's object for an infinitive", () => {
     const quedamos = (context: string) => second("quedar", "quedamos", context);
     assert.strictEqual(quedamos("Quedamos en moto en salir."), "to remain");
+    assert.strictEqual(
+      quedamos("Quedamos todos en salir."),
+      "to agree on (with en + verb)",
+    );
   });
 
   it("has a note that says what the line names there", () => {

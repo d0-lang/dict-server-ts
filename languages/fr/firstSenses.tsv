@@ -511,7 +511,7 @@ zen	ADJ	extremely relaxed and collected
 # commonest words in translated sentences (Tatoeba, 2026-12-28); each line is
 # read on sentences.
 appeler	VERB	to call for, summon	à:grève,calme,paix,aide,révolte
-arriver	VERB	to be able to, to manage	à:verb
+arriver	VERB	to be able to, to manage	~à:verb
 assister	VERB	to attend, to be	à
 compter	VERB	to count on	sur:-doigt
 confondre	VERB	to confuse (one	~avec
@@ -523,7 +523,7 @@ disposer	VERB	to have at one's	de
 débarrasser	VERB	to rid, to relieve	~de
 défendre	VERB	to forbid	~de:verb
 entendre	VERB	to mean	par
-finir	VERB	to end up	par:verb
+finir	VERB	to end up	~par:verb
 fort	ADJ	(informal) skilled, proficient, successful, sometimes	en:math,maths,mathématiques,anglais,français,physique,chimie,histoire,langue,sport,calcul,dessin,musique,science
 frapper	VERB	to knock (e.g.	à:porte,fenêtre,vitre,carreau
 jouer	VERB	to play (produce	de:-rôle,tour,heure,malchance
@@ -557,9 +557,9 @@ se servir	VERB	to use, make	de
 servir	VERB	to be used for	à:-table,boire,manger
 songer	VERB	to think (about), consider	à
 sonner	VERB	to ring	à:porte
-tendre	VERB	to tend	à:verb
+tendre	VERB	to tend	~à:verb
 tenir	VERB	to be attached	à:-main,bras,jour,distance,verb,écart,courant,horaire,disposition,côté,coté,cœur
-tenir	VERB	to hold dear, to be	à:verb
+tenir	VERB	to hold dear, to be	~à:verb
 tirer	VERB	to shoot	sur:-corde,levier,ficelle,manche,poignée,laisse,nappe,gâchette,sangle,bateau,cigarette
 tomber	VERB	to bump into, to come	sur:-tête,sol,genou,dos,cul,fesse,derrière,glace,table,route,terre,plancher,toit,côté,pied,chemin
 tourner	VERB	to revolve around; to orbit	autour

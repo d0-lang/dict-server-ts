@@ -353,7 +353,7 @@ vocal	ADJ	related to the voice
 # 2026-12-28); each line is read on sentences.
 acabar	VERB	to end up (eventually	por
 acabar	VERB	to finish, to put	con
-acceder	VERB	to accede, to agree, to concur	a:verb,petición
+acceder	VERB	to accede, to agree, to concur	~a:verb,petición
 acostarse	VERB	to sleep with	con
 acostumbrado	ADJ	accustomed to, used	a
 andar	VERB	to ride	en:bicicleta,bici,moto,patín,caballo
@@ -407,7 +407,7 @@ salir	VERB	to go out with, see, be	con:-abrigo,paraguas,ropa,perro,calor,frío,t
 seguro	ADJ	certain; sure; positive;	de
 servir	VERB	to be of use, to be	para
 servir	VERB	to serve (to usefully	de|como
-terminar	VERB	to end up, to wind	por:verb
+terminar	VERB	to end up, to wind	~por:verb
 terminar	VERB	to put an end	con
 tirar	VERB	to pull, to tug	de
 tocar	VERB	to be someone's	a:mí,ti,él,ella,nosotros,nosotras,vosotros,vosotras,ellos,ellas,usted,ustedes,quién
@@ -416,7 +416,7 @@ tomar	VERB	to take (consider);	por:-sorpresa,respuesta,sentado,noche,mañana,tar
 tratar	VERB	to be about	de:-verb
 tratar	VERB	to deal with	con:-cuidado,respeto,rigor,cariño,amabilidad
 tratar	VERB	to treat (to handle, behave	a
-tratar	VERB	to try, to seek, to attempt, to strive, to endeavor	de:verb
+tratar	VERB	to try, to seek, to attempt, to strive, to endeavor	~de:verb
 velar	VERB	to look after, look	por
 venir	VERB	to come from, originate	de
 vivir	VERB	to make a living, to live	de
