@@ -1,6 +1,7 @@
 import { type UdPos } from "@dict/core/schema";
 import { lookupKey } from "@dict/core/lookupKey";
-import { type FormRow, formRows } from "../common/forms.ts";
+import { type FormRow, formRows, isInfinitive } from "../common/forms.ts";
+import { isCutInfinitive } from "../word/attachedPronouns.ts";
 import { contextRules } from "./contextRules.ts";
 import { elidedHost } from "./phrases/matcher.ts";
 import type { Sentence, Word } from "./sentence.ts";
@@ -72,20 +73,32 @@ export const objectsAfter = (
 ): ReadonlyArray<Part> =>
   upTo(partsAfter(s, preposition), ["DET", "ADJ", "NUM", "ADV"]);
 
+/** An infinitive, also a reflexive's without its pronoun (`souvenir` of `se souvenir`), or with pronouns written on. */
+const isInfinitivePart = (s: Sentence, { key, rows }: Part): boolean =>
+  isInfinitive(rows, key) ||
+  rows.some(
+    ({ pos, lemma }) =>
+      pos === "VERB" &&
+      contextRules(s.language).isReflexiveLemma(lemma) &&
+      lookupKey(lemma).split(/[ ']/u).slice(1).join(" ") === key,
+  ) ||
+  isCutInfinitive(s.db, s.language, key);
+
 /**
  * An infinitive follows, with its pronouns and "not" (`de le faire`, `di non
- * farlo`): after a preposition no other verb form does. One that is a noun
- * too is the verb without an article (`à manger`).
+ * farlo`; not `de quién eres`). One that is a noun too is the verb without an
+ * article (`à manger`).
  */
 export const infinitiveAfter = (s: Sentence, preposition: Word): boolean => {
   const parts = partsAfter(s, preposition);
-  const isVerb = (one: Part) => isOneOf(one, ["VERB", "AUX"]);
+  const verb = upTo(parts, ["DET", "PRON", "ADV", "PART"]).find(
+    (one) => one.rows.length === 0 || isOneOf(one, ["VERB", "AUX"]),
+  );
+  if (verb !== undefined && isInfinitivePart(s, verb)) return true;
   const next = parts[0];
   return (
-    upTo(parts, ["DET", "PRON", "ADV", "PART"]).some(isVerb) ||
-    (next?.rows.some(
-      ({ pos, lemma }) => pos === "VERB" && lookupKey(lemma) === next.key,
-    ) === true &&
-      !isMerged(s, preposition))
+    next !== undefined &&
+    !isMerged(s, preposition) &&
+    isInfinitive(next.rows, next.key)
   );
 };

@@ -64,7 +64,7 @@ export type ContextRules = {
   readonly contracted: (key: string) => string | undefined;
   /** Elided words are written onto the next word (`elision`: `l'encontre`). */
   readonly elision: boolean;
-  /** The lemma is of a reflexive entry (`se passer`, `acostarse`; `import.reflexive`). */
+  /** The lemma is of a reflexive entry (`se passer`, `acostarse`, `darse cuenta`; `import.reflexive`). */
   readonly isReflexiveLemma: (lemma: string) => boolean;
   /** The pronouns reflexive entries are written with (`import.reflexiveForms`): `me`, `m'`. */
   readonly reflexivePronouns: ReadonlySet<string>;
@@ -83,7 +83,7 @@ const writtenReflexives = ({
     isReflexiveLemma: (lemma) =>
       particle !== "" &&
       (reflexive === "suffix"
-        ? lemma.endsWith(particle)
+        ? lemma.split(" ")[0]!.endsWith(particle)
         : lemma.startsWith(`${particle} `) ||
           (elided[particle] !== undefined &&
             lemma.startsWith(elided[particle]))),

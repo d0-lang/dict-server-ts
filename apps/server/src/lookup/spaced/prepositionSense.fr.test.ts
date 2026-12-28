@@ -45,6 +45,24 @@ const french = dictionary([
     ["passe"],
     ["to happen", "to elapse", { gloss: "to do without", takes: ["de"] }],
   ],
+  [
+    "jouer",
+    "VERB",
+    ["joue"],
+    ["to play", "to act", { gloss: "to play (music)", takes: ["de"] }],
+  ],
+  [
+    "essayer",
+    "VERB",
+    ["essaie"],
+    ["to try on", "to test", { gloss: "to try", takes: ["de:verb"] }],
+  ],
+  ["se souvenir", "VERB", ["souvenir"]],
+  ["se", "PRON", ["me"]],
+  ["montrer", "VERB", ["montre"]],
+  ["et", "CCONJ"],
+  ["il", "PRON"],
+  ["d'abord", "ADV"],
   ["sur", "ADP"],
   ["avec", "ADP"],
   ["à", "ADP"],
@@ -128,6 +146,23 @@ describe("a French verb's preposition", () => {
     assert.notMatch(
       seSense("Il se passe de temps en temps."),
       /^to do without/u,
+    );
+    assert.notMatch(
+      seSense("Il me montre et il passe de la corde."),
+      /^to do without/u,
+    );
+  });
+
+  it("isn't one in an adverb written as one word", () => {
+    const joue = (context: string) => second("jouer", "joue", context);
+    assert.strictEqual(joue("Il joue d'abord."), "to act");
+    assert.strictEqual(joue("Il joue du temps."), "to play (music) (with de)");
+  });
+
+  it("finds a reflexive's infinitive", () => {
+    assert.strictEqual(
+      second("essayer", "essaie", "Il essaie de se souvenir."),
+      "to try (with de + verb)",
     );
   });
 });

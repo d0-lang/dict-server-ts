@@ -155,7 +155,10 @@ const isVerbRow = (row: FormRow) => row.pos === "VERB" || row.pos === "AUX";
  * line's verb is a finite form (`devi`, `fa`, `está`), which it gives an
  * entry of its own.
  */
-const isInfinitive = (rows: ReadonlyArray<FormRow>, key: string): boolean =>
+export const isInfinitive = (
+  rows: ReadonlyArray<FormRow>,
+  key: string,
+): boolean =>
   rows.some(
     (row) =>
       isVerbRow(row) &&

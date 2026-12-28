@@ -39,6 +39,15 @@ const spanish = dictionary([
     ["to count", "to tell", { gloss: "to rely", takes: ["con"] }],
   ],
   ["salir", "VERB"],
+  ["hacer", "VERB"],
+  ["arrepentirse", "VERB"],
+  ["ser", "AUX", ["eres"]],
+  ["vivir", "VERB", ["vive"]],
+  ["lo", "PRON"],
+  ["me", "PRON"],
+  ["quién", "PRON"],
+  ["cómo", "ADV"],
+  ["eso", "PRON"],
   ["guerra", "NOUN"],
   ["hora", "NOUN"],
   ["favor", "NOUN"],
@@ -63,6 +72,24 @@ describe("a Spanish verb's preposition", () => {
     assert.strictEqual(trata("Trata de salir."), "to try (with de + verb)");
     assert.strictEqual(trata("Trata de no salir."), "to try (with de + verb)");
     assert.strictEqual(trata("Trata de la guerra."), "to be about (with de)");
+  });
+
+  it("knows an infinitive with pronouns written onto it", () => {
+    for (const context of ["Trata de hacerlo.", "Trata de arrepentirme."]) {
+      assert.strictEqual(
+        second("tratar", "trata", context),
+        "to try (with de + verb)",
+      );
+    }
+  });
+
+  it("takes no other verb form for an infinitive", () => {
+    for (const context of ["Trata de quién eres.", "Trata de cómo vive."]) {
+      assert.strictEqual(
+        second("tratar", "trata", context),
+        "to be about (with de)",
+      );
+    }
   });
 
   it("isn't one inside a set phrase", () => {

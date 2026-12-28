@@ -17,6 +17,7 @@ import {
   plainPos,
   prepositionOf,
 } from "./prepositionObject.ts";
+import { elidedHost } from "./phrases/matcher.ts";
 import type { Sentence, Word } from "./sentence.ts";
 import { isSomeone } from "./someone.ts";
 
@@ -94,8 +95,8 @@ const opening = (s: Sentence, word: Word): Word | undefined => {
     return undefined;
   }
   const mayHaveVerb = lookupKey(word.rows[0]?.lemma ?? "") === word.key;
-  // Else what opens it is seldom the verb's own (`A mí me parece`, `Des
-  // activistes tentent de …`).
+  // Else what opens it is seldom the verb's own (`A Tom se le olvidó`, `Por
+  // eso se quedó`, `Des activistes tentent de …`): of about 60 on Tatoeba, 4 were.
   if (objectByPlace(s) && !word.inQuestion) return undefined;
   return mayHaveVerb ||
     !before.slice(1).some(({ firstPos }) => firstPos === "VERB")
@@ -155,8 +156,13 @@ const OPENED: ReadonlySet<string> = new Set(["ADV", "ADJ", "INTJ"]);
  * favor`, `después de`. Only where the object is told by its place: with
  * cases, phrases go with their verb too (Polish `mówić po angielsku`).
  */
-const isInPhrase = (s: Sentence, { index }: Word): boolean => {
+const isInPhrase = (s: Sentence, { index, key }: Word): boolean => {
   const clicked = s.clicked[0]!;
+  // One written as a single word (`d'abord`, `d'habitude`).
+  if (elidedHost(s.language.elision, key) !== undefined) {
+    const own = formRows(s.db, key)[0];
+    if (own !== undefined && OPENED.has(own.pos)) return true;
+  }
   for (let from = Math.max(index - MAX_PHRASE + 2, 0); from <= index; from++) {
     const last = Math.min(from + MAX_PHRASE, s.words.length) - 1;
     for (let to = Math.max(from + 1, index); to <= last; to++) {
@@ -177,18 +183,31 @@ const isOfAnother = (s: Sentence, { key, index }: Word): boolean =>
     s.clicked[0]!,
   ) === false;
 
+/** The words of the clicked one's clause that no "and" stands before or after. */
+const partAround = (word: Word): ReadonlyArray<Word> => {
+  const part = [word];
+  const joins = ({ firstPos }: Word) => firstPos === "CCONJ";
+  for (let one = word.before; one && !joins(one); one = one.before) {
+    part.push(one);
+  }
+  for (let one = word.after; one && !joins(one); one = one.after) {
+    part.push(one);
+  }
+  return part;
+};
+
 /**
  * A reflexive verb without its particle in the clause (`wziąć się` "to come
  * from", in `wziął łyk z puszki`), or without a pronoun, also one written
  * onto another word (`se passer` in `elle passe trop de temps`, not in `je
- * m'en passe`; `acostarse` in `acostarme`).
+ * m'en passe`, nor in `il me montre et il passe`; `acostarse` in `acostarme`).
  */
 const lacksParticle = (s: Sentence, { lemma, pos }: LookupEntry): boolean => {
-  const { clause } = s.words[s.clicked[0]!]!;
+  const word = s.words[s.clicked[0]!]!;
   const { isReflexiveLemma, reflexivePronouns } = contextRules(s.language);
   if (pos === "VERB" && reflexivePronouns.size > 0 && isReflexiveLemma(lemma)) {
     const suffix = s.language.import.reflexive === "suffix";
-    return !clause.some(({ key, index }) =>
+    return !partAround(word).some(({ key, index }) =>
       [...reflexivePronouns].some(
         (pronoun) =>
           key === pronoun ||
@@ -200,7 +219,7 @@ const lacksParticle = (s: Sentence, { lemma, pos }: LookupEntry): boolean => {
   return s.language.context.reflexiveParticles.some(
     (particle) =>
       lemma.endsWith(` ${particle}`) &&
-      !clause.some(({ key }) => key === lookupKey(particle)),
+      !word.clause.some(({ key }) => key === lookupKey(particle)),
   );
 };
 

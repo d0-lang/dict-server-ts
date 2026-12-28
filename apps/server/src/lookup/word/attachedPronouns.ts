@@ -7,7 +7,7 @@ import {
   type LookupEntry,
   type LookupResult,
 } from "../common/entries.ts";
-import { formRows } from "../common/forms.ts";
+import { formRows, isInfinitive } from "../common/forms.ts";
 import { reflexiveOf } from "../common/reflexives.ts";
 
 type Settings = NonNullable<Language["attachedPronouns"]>;
@@ -97,6 +97,25 @@ const hostForm = (
             ))),
     ),
   );
+
+/**
+ * `key` is an infinitive with pronouns written onto it (`hacerlo`,
+ * `arrepentirme`, `farlo`), or cut short before the next word (`far`).
+ */
+export const isCutInfinitive = (
+  db: DictionaryDb,
+  language: Language,
+  key: string,
+): boolean => {
+  const settings = language.attachedPronouns;
+  if (settings === undefined) return false;
+  return [[], ...endings(settings, key)]
+    .flatMap((pronouns) =>
+      spellings(settings, key.slice(0, key.length - pronouns.join("").length)),
+    )
+    .flatMap((host) => [host, lookupKey(reflexiveOf(language, host))])
+    .some((host) => isInfinitive(formRows(db, host), host));
+};
 
 /** `hosts`, the verb's entries, with its reflexive's placed as `pronouns` say (`attachedPronounsResult`). */
 const withReflexive = (
