@@ -424,7 +424,7 @@ puntare	VERB	to aim, to strive	a
 puntare	VERB	to bet, stake, gamble	su:cavallo,rosso,nero
 puntare	VERB	to count on, to rely	su:-cavallo,rosso,nero
 ridere	VERB	to laugh at	di
-rimanere	VERB	to be left	da:verb
+rimanere	VERB	to be left	~da:verb
 risalire	VERB	to date back	a
 rispondere	VERB	to be responsible	di:-sì,no,verb
 salire	VERB	to ride, to mount, to board	su:treno,autobus,auto,macchina,aereo,nave,barca,bicicletta,taxi,tram,moto
@@ -438,7 +438,7 @@ tendere	VERB	to tend	a:verb
 tenere	VERB	to like or love	a:-verb,sicuro,corda,mente,bada,freno,casa,distanza
 tornare	VERB	to start (doing	a:verb
 trattare	VERB	to be about, to deal	di
-trattare	VERB	to deal, to have	con
+trattare	VERB	to deal, to have	con:-rispetto,gentilezza,cura,cautela,attenzione,dolcezza,freddezza
 uscire	VERB	to date	con:-tempo,freddo,pioggia,ombrello,cane,amico,amica,famiglia,collega,macchina,frequenza
 venire	VERB	to originate	da:-solo,me,te,lui,lei,noi,voi,loro,medico,dottore
 vivere	VERB	to subsist, to be	di

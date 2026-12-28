@@ -33,6 +33,9 @@ const russian = dictionary([
   ],
   ["сле́дующий", "ADJ", ["следующий"]],
   ["он", "PRON"],
+  ["у́тро", "NOUN", ["утро"]],
+  ["сле́дующее", "NOUN", ["следующее"]],
+  ["сле́дующий", "ADJ", ["следующее"]],
   grammarLine("э́то", "DET", "nom, acc"),
   inCase("день", "день", "nom sg, acc sg"),
   grammarLine("на", "ADP", "+acc"),
@@ -57,6 +60,7 @@ it("isn't one that says when, before the verb", () => {
       .senses[1]!.glosses[0];
   assert.strictEqual(second("На мост он показал."), "to point (with на)");
   assert.strictEqual(second("На следующий день он показал мост."), "to reveal");
+  assert.strictEqual(second("На следующее утро он показал мост."), "to reveal");
 });
 
 it("may be with это alone, which the grammar file gives its cases", () => {

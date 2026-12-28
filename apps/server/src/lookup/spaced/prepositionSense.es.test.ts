@@ -30,7 +30,11 @@ const spanish = dictionary([
     "saber",
     "VERB",
     ["sabe"],
-    ["to know", "to be able to", { gloss: "to taste", takes: ["a:-hora"] }],
+    [
+      "to know",
+      "to be able to",
+      { gloss: "to taste", takes: ["a:-quién,hora"] },
+    ],
   ],
   [
     "contar",
@@ -145,6 +149,11 @@ describe("a Spanish verb's preposition", () => {
       second("diretto", "diretto", "Diretto a Tom."),
       "bound for (with a)",
     );
+  });
+
+  it("isn't the one after the verb's object for an infinitive", () => {
+    const quedamos = (context: string) => second("quedar", "quedamos", context);
+    assert.strictEqual(quedamos("Quedamos en moto en salir."), "to remain");
   });
 
   it("has a note that says what the line names there", () => {

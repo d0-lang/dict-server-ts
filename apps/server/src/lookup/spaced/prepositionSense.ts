@@ -69,6 +69,26 @@ const reach = (word: Word, isAdjective: boolean): ReadonlyArray<Word> => {
   return words;
 };
 
+/** Most words from a preposition to its noun of time (`в это самое время`). */
+const MAX_TO_TIME = 3;
+
+/**
+ * A noun of time stands after the preposition (`context.timeNouns`). What
+ * stands between may be a noun first (`в настоящее время`: "the present").
+ */
+const saysWhen = (s: Sentence, preposition: Word): boolean => {
+  const timeNouns = keysOf(s.language.context.timeNouns);
+  if (timeNouns.size === 0) return false;
+  let one = preposition.after;
+  for (let n = 0; one !== undefined && n < MAX_TO_TIME; one = one.after, n++) {
+    if (one.rows.some(({ lemma }) => timeNouns.has(lookupKey(lemma)))) {
+      return true;
+    }
+    if (!one.canBe("ADJ", "DET", "NUM")) return false;
+  }
+  return false;
+};
+
 /**
  * The preposition that opens the clicked word's clause, in a question or with
  * its noun put first (`Na kogo liczysz?`, `Na gitarze gra Tom`). It is not
@@ -99,15 +119,7 @@ const opening = (s: Sentence, word: Word): Word | undefined => {
   // Else what opens it is seldom the verb's own (`A Tom se le olvidó`, `Por
   // eso se quedó`, `Des activistes tentent de …`): of about 60 on Tatoeba, 4 were.
   if (objectByPlace(s) && !word.inQuestion) return undefined;
-  const timeNouns = keysOf(s.language.context.timeNouns);
-  if (
-    timeNouns.size > 0 &&
-    objectsAfter(s, first).some(({ rows }) =>
-      rows.some(({ lemma }) => timeNouns.has(lookupKey(lemma))),
-    )
-  ) {
-    return undefined;
-  }
+  if (saysWhen(s, first)) return undefined;
   return mayHaveVerb ||
     !before.slice(1).some(({ firstPos }) => firstPos === "VERB")
     ? first
@@ -335,7 +347,10 @@ export const sensesByPreposition = (
   const numbers = new Set(Object.values(formGrammar?.numbers ?? {}));
   const fits = (one: Taken, word: Word): Fit => {
     if (prepositionOf(s, word) !== lookupKey(one.preposition)) return NO_FIT;
-    const names = one.object !== undefined && !one.object.not;
+    // The noun a line names is the preposition's; an infinitive may be of
+    // another (`vuelvo a casa a comer` is not "to do again").
+    const names =
+      one.object !== undefined && !one.object.not && !one.object.verb;
     if (!names && !one.past && objectByPlace(s) && afterObject(s, word))
       return NO_FIT;
     if (formGrammar === undefined) {
@@ -377,9 +392,12 @@ export const sensesByPreposition = (
     if (not) return NO_FIT;
     if (byName === undefined) return { score: 2, named: "verb" };
     if (someone) return { score: 2, named: "someone" };
-    return byName.rows[0]?.pos === "PRON"
-      ? { score: 2 }
-      : { score: 2, named: "something" };
+    const pos = byName.rows[0]?.pos;
+    if (pos === "PRON") return { score: 2 };
+    return {
+      score: 2,
+      named: pos === "VERB" || pos === "AUX" ? "verb" : "something",
+    };
   };
   const best = (all: ReadonlyArray<Taken>, word: Word): number =>
     Math.max(0, ...all.map((one) => fits(one, word).score));
