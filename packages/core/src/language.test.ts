@@ -102,6 +102,7 @@ describe("language records", () => {
       infinitiveMarkers: [],
       clauseConjunctions: [],
       participleStemEndings: [],
+      prepositionPronouns: {},
       contractions: {},
       verbAfter: [],
       afterOpeningVerb: [],

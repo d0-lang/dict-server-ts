@@ -32,6 +32,12 @@ const spanish = dictionary([
     ["sabe"],
     ["to know", "to be able to", { gloss: "to taste", takes: ["a:-hora"] }],
   ],
+  [
+    "contar",
+    "VERB",
+    ["cuento"],
+    ["to count", "to tell", { gloss: "to rely", takes: ["con"] }],
+  ],
   ["salir", "VERB"],
   ["guerra", "NOUN"],
   ["hora", "NOUN"],
@@ -63,6 +69,13 @@ describe("a Spanish verb's preposition", () => {
     const espera = (context: string) => second("esperar", "espera", context);
     assert.strictEqual(espera("Espera por Tom."), "to wait (with por)");
     assert.strictEqual(espera("Espera por favor."), "to expect");
+  });
+
+  it("may be merged with a pronoun", () => {
+    assert.strictEqual(
+      second("contar", "cuento", "Cuento contigo."),
+      "to rely (with con)",
+    );
   });
 
   it("may open a question, not a statement", () => {

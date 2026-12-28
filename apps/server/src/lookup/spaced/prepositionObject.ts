@@ -11,9 +11,11 @@ import type { Sentence, Word } from "./sentence.ts";
  * infinitive. In one that has, `nounAfter` finds the noun.
  */
 
-/** The preposition of a word it is merged with or written onto: `à` of `au`, `de` of `d'argent`. */
+/** The preposition of a word it is merged with or written onto: `à` of `au`, `de` of `d'argent`, `con` of `conmigo`. */
 export const prepositionOf = (s: Sentence, { key }: Word): string =>
-  contextRules(s.language).contracted(key) ?? key;
+  s.language.context.prepositionPronouns[key] ??
+  contextRules(s.language).contracted(key) ??
+  key;
 
 /** It is a preposition merged with an article (`au`, `des`), not only elided (`d'où`). */
 const isMerged = (s: Sentence, { key }: Word): boolean =>
