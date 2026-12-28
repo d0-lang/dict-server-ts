@@ -1,5 +1,6 @@
 import { lookupKey } from "@dict/core/lookupKey";
 import { parseTaken, type Taken } from "@dict/core/takes";
+import { formRows } from "../common/forms.ts";
 import {
   type LookupEntry,
   type LookupResult,
@@ -7,8 +8,15 @@ import {
   sameEntry,
   takenBy,
 } from "../common/entries.ts";
+import { contextRules } from "./contextRules.ts";
 import { constructionAround } from "./patterns.ts";
 import { nounAfter, takes } from "./prepositionCase.ts";
+import {
+  infinitiveAfter,
+  objectsAfter,
+  plainPos,
+  prepositionOf,
+} from "./prepositionObject.ts";
 import type { Sentence, Word } from "./sentence.ts";
 import { isSomeone } from "./someone.ts";
 
@@ -86,6 +94,9 @@ const opening = (s: Sentence, word: Word): Word | undefined => {
     return undefined;
   }
   const mayHaveVerb = lookupKey(word.rows[0]?.lemma ?? "") === word.key;
+  // Else what opens it is seldom the verb's own (`A mí me parece`, `Des
+  // activistes tentent de …`).
+  if (objectByPlace(s) && !word.inQuestion) return undefined;
   return mayHaveVerb ||
     !before.slice(1).some(({ firstPos }) => firstPos === "VERB")
     ? first
@@ -114,21 +125,84 @@ const before = (s: Sentence, word: Word): ReadonlyArray<Word> => {
   return end < 0 ? near : near.slice(0, end);
 };
 
+/**
+ * The language tells a verb's object by its place, not by a case (French,
+ * Spanish, Italian): it stands right after the verb, and a preposition after
+ * it is mostly its own (`dar un paseo con`, not `dar con` "to find").
+ */
+const objectByPlace = ({ language }: Sentence): boolean =>
+  language.formGrammar?.pos.length === 0 && !language.context.verbBracket;
+
+/**
+ * Whether the verb's object stands between the clicked word and the
+ * preposition after it: a noun, or a pronoun that isn't joined to the verb
+ * (`so nulla di lui`, not `sers-toi de`).
+ */
+const afterObject = (s: Sentence, { index }: Word): boolean =>
+  s.words.slice(s.clicked[0]! + 1, index).some((word) => {
+    const pos = plainPos(s, word);
+    return pos === "NOUN" || (pos === "PRON" && !word.joinedBefore);
+  });
+
+/** Most words of a set phrase around a preposition (`de vez en cuando`). */
+const MAX_PHRASE = 4;
+
+/** What a set phrase a preposition opens is, not an article or a conjunction (`de la`, `de que`). */
+const OPENED: ReadonlySet<string> = new Set(["ADV", "ADJ", "INTJ"]);
+
+/**
+ * Whether the preposition is in a set phrase without the clicked word: `por
+ * favor`, `después de`. Only where the object is told by its place: with
+ * cases, phrases go with their verb too (Polish `mówić po angielsku`).
+ */
+const isInPhrase = (s: Sentence, { index }: Word): boolean => {
+  const clicked = s.clicked[0]!;
+  for (let from = Math.max(index - MAX_PHRASE + 2, 0); from <= index; from++) {
+    const last = Math.min(from + MAX_PHRASE, s.words.length) - 1;
+    for (let to = Math.max(from + 1, index); to <= last; to++) {
+      const words = s.words.slice(from, to + 1);
+      // Nor one across a comma, nor one of the clicked word's own.
+      if (words.slice(1).some(({ opensClause }) => opensClause)) break;
+      if (from <= clicked && clicked <= to) continue;
+      const rows = formRows(s.db, words.map(({ key }) => key).join(" "));
+      if (rows.some(({ pos }) => from < index || OPENED.has(pos))) return true;
+    }
+  }
+  return false;
+};
+
 /** Whether the preposition is of a construction without the clicked word (`wyjść za godzinę`: `za + time`). */
 const isOfAnother = (s: Sentence, { key, index }: Word): boolean =>
   constructionAround({ ...s, word: key, clicked: [index] })?.has(
     s.clicked[0]!,
   ) === false;
 
-/** A reflexive verb without its particle in the clause (`wziąć się` "to come from", in `wziął łyk z puszki`). */
-const lacksParticle = (s: Sentence, { lemma }: LookupEntry): boolean =>
-  s.language.context.reflexiveParticles.some(
+/**
+ * A reflexive verb without its particle in the clause (`wziąć się` "to come
+ * from", in `wziął łyk z puszki`), or without a pronoun, also one written
+ * onto another word (`se passer` in `elle passe trop de temps`, not in `je
+ * m'en passe`; `acostarse` in `acostarme`).
+ */
+const lacksParticle = (s: Sentence, { lemma, pos }: LookupEntry): boolean => {
+  const { clause } = s.words[s.clicked[0]!]!;
+  const { isReflexiveLemma, reflexivePronouns } = contextRules(s.language);
+  if (pos === "VERB" && reflexivePronouns.size > 0 && isReflexiveLemma(lemma)) {
+    const suffix = s.language.import.reflexive === "suffix";
+    return !clause.some(({ key, index }) =>
+      [...reflexivePronouns].some(
+        (pronoun) =>
+          key === pronoun ||
+          (pronoun.endsWith("'") && key.startsWith(pronoun)) ||
+          (suffix && index === s.clicked[0] && key.endsWith(pronoun)),
+      ),
+    );
+  }
+  return s.language.context.reflexiveParticles.some(
     (particle) =>
       lemma.endsWith(` ${particle}`) &&
-      !s.words[s.clicked[0]!]!.clause.some(
-        ({ key }) => key === lookupKey(particle),
-      ),
+      !clause.some(({ key }) => key === lookupKey(particle)),
   );
+};
 
 /** The note's words in the languages glosses are written in; one without them gets no note. */
 const NOTE: Readonly<
@@ -138,9 +212,20 @@ const NOTE: Readonly<
       readonly with: string;
       readonly someone: string;
       readonly something: string;
+      readonly verb: string;
     }
   >
-> = { en: { with: "with", someone: "someone", something: "something" } };
+> = {
+  en: {
+    with: "with",
+    someone: "someone",
+    something: "something",
+    verb: "verb",
+  },
+};
+
+/** Wiktionary's own notes of a preposition: `[with o (+ accusative) ‘what’]`, `(+ sur)`, `(from: від + genitive)`. */
+const NOTES = [/\[with ([^\]]*)\]/g, /\((?:with |[^():]*: |\s*\+ )([^()]*)/g];
 
 /**
  * `sense` with a note of the preposition `line` found, unless Wiktionary's own
@@ -157,15 +242,17 @@ const withNote = (
 ): LookupSense => {
   const last = sense.glosses.at(-1)!;
   const words = NOTE[target];
-  const named = [
-    ...sense.glosses.join(" ").matchAll(/\[with ([^\]]*)\]/g),
-  ].some(([, note]) => note!.split(/[^\p{L}\p{M}]+/u).includes(preposition));
+  const named = NOTES.some((note) =>
+    [...sense.glosses.join(" ").matchAll(note)].some(([, inside]) =>
+      inside!.split(/[^\p{L}\p{M}]+/u).includes(preposition),
+    ),
+  );
   if (words === undefined || named) return sense;
   const object = line?.object;
   const noun =
     object === undefined || object.not
       ? ""
-      : ` + ${object.someone ? words.someone : words.something}`;
+      : ` + ${object.verb ? words.verb : object.someone ? words.someone : words.something}`;
   return {
     ...sense,
     glosses: [
@@ -195,7 +282,10 @@ export const sensesByPreposition = (
    * noun, 1 when it doesn't name any, 0 when they aren't.
    */
   const fits = (one: Taken, word: Word): 0 | 1 | 2 => {
-    if (word.key !== lookupKey(one.preposition)) return 0;
+    if (prepositionOf(s, word) !== lookupKey(one.preposition)) return 0;
+    const names = one.object !== undefined && !one.object.not;
+    if (!names && !one.past && objectByPlace(s) && afterObject(s, word))
+      return 0;
     if (formGrammar === undefined) return one.object === undefined ? 1 : 0;
     if (one.case === undefined && one.object === undefined) return 1;
     const cases = takes(word, numbers);
@@ -208,14 +298,23 @@ export const sensesByPreposition = (
     );
     if (one.sure && others.some((kase) => noun?.cases.has(kase))) return 0;
     if (one.object === undefined) return 1;
-    const { not, someone, lemmas } = one.object;
+    const { not, someone, verb, lemmas } = one.object;
     const object = noun?.word ?? word.next;
-    if (object === undefined) return not ? 1 : 0;
-    const { key, rows } = object;
+    // Without cases, any word up to the noun (`à la porte`).
+    const objects =
+      formGrammar.pos.length === 0
+        ? objectsAfter(s, word)
+        : object === undefined
+          ? []
+          : [object];
     const isNamed =
-      lemmas.has(key) ||
-      rows.some((row) => lemmas.has(row.lemma)) ||
-      (someone && isSomeone(s.db, numbers, key, one.case));
+      objects.some(
+        ({ key, rows }) =>
+          lemmas.has(key) ||
+          rows.some((row) => lemmas.has(lookupKey(row.lemma))) ||
+          (someone && isSomeone(s.db, numbers, key, one.case)),
+      ) ||
+      (verb && infinitiveAfter(s, word));
     return not ? (isNamed ? 0 : 1) : isNamed ? 2 : 0;
   };
   const best = (all: ReadonlyArray<Taken>, word: Word): number =>
@@ -227,7 +326,15 @@ export const sensesByPreposition = (
     ...reach(word),
     ...before(s, word),
     ...(first === undefined ? [] : [first]),
-  ].find((one) => best(taken, one) > 0 && !isOfAnother(s, one));
+  ].find((one) => {
+    const most = best(taken, one);
+    // One that names the noun is surely meant.
+    return (
+      most > 0 &&
+      !isOfAnother(s, one) &&
+      (most === 2 || !objectByPlace(s) || !isInPhrase(s, one))
+    );
+  });
   if (found === undefined) return result;
   const ordered = (entry: LookupEntry): LookupEntry => {
     if (lacksParticle(s, entry)) return entry;
@@ -246,7 +353,12 @@ export const sensesByPreposition = (
     const sense =
       s.language.import.prepositionNotes !== undefined
         ? entry.senses[at]!
-        : withNote(entry.senses[at]!, found.key, line, s.language.target);
+        : withNote(
+            entry.senses[at]!,
+            prepositionOf(s, found),
+            line,
+            s.language.target,
+          );
     const others = entry.senses.filter((_, i) => i !== at);
     return sameEntry(entry, {
       ...entry,

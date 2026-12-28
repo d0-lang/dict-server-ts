@@ -504,3 +504,65 @@ zen	ADJ	extremely relaxed and collected
 éprouver	VERB	to feel, experience
 épuiser	VERB	to exhaust, to wear out
 établir	VERB	to establish, to set up (a business, government,
+# A fourth column names the prepositions that say a sense is meant: `Il compte
+# sur moi` is "to count on", `Elle tient à toi` "to be fond of". Such a line
+# leaves the order alone; a lookup puts the sense second where the sentence has the
+# preposition (packages/core/src/takes.ts). From the prepositions after the
+# commonest words in translated sentences (Tatoeba, 2026-12-28); each line is
+# read on sentences.
+appeler	VERB	to call for, summon	à:grève,calme,paix,aide,révolte
+arriver	VERB	to be able to, to manage	à:verb
+assister	VERB	to attend, to be	à
+compter	VERB	to count on	sur
+confondre	VERB	to confuse (one	~avec
+convenir	VERB	to suit; to be	à
+coucher	VERB	to sleep with	avec
+craquer	VERB	to fall for, to become	pour
+croire	VERB	to believe, to have	en
+disposer	VERB	to have at one's	de
+débarrasser	VERB	to rid, to relieve	~de
+défendre	VERB	to forbid	de:verb
+entendre	VERB	to mean	par
+finir	VERB	to end up	par
+fort	ADJ	(informal) skilled, proficient, successful, sometimes	en:math,maths,mathématiques,anglais,français,physique,chimie,histoire,langue,sport,calcul,dessin,musique,science
+frapper	VERB	to knock (e.g.	à:porte,fenêtre,vitre,carreau
+jouer	VERB	to play (produce	de:-rôle
+marcher	VERB	to step	sur
+monter	VERB	to get on, get	dans:train,bus,voiture,avion,taxi,bateau,car,camion,métro|à:bord
+monter	VERB	to ride (a horse)	à:cheval,vélo,bicyclette,moto
+ouvrir	VERB	to open onto, to overlook, to look	sur:-table,sept
+passer	VERB	to pass, to go	par:-jour,semaine,mois,an,année,heure,nuit
+passer	VERB	to stop by; to pop	chez
+porter	VERB	to be about, to concern	sur:-dos,épaule,tête,visage,main,bras,moi,toi,lui,elle,nous,vous,eux,elles,soi,compte,feuille,commode
+pousser	VERB	to urge on, encourage	à:verb
+prévenir	VERB	to notify, to warn, to forewarn	~de
+recourir	VERB	to resort	à
+remettre	VERB	to hand over, tender, hand	~à:-plus,demain,temps,place,heure,lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche,semaine,mois,verb
+remettre	VERB	to put off, postpone	à:plus,demain,lundi,mardi,mercredi,jeudi,vendredi,samedi,dimanche,semaine,mois
+renoncer	VERB	to renounce, to waive	à
+rentrer	VERB	to collide (with), crash	dans:mur,arbre,poteau,camion
+reposer	VERB	to be based on	sur:-table,lit,sol,épaule,canapé,laurier
+retourner	VERB	to return; to go	à:maison,école|à|chez|dans|en
+revenir	VERB	to recant, to go	sur:-pas,terre,lieu
+répondre	VERB	to answer for	de
+répondre	VERB	to reply, to answer	à
+s'entendre	VERB	to have good	avec
+s'ouvrir	VERB	to open onto, to lead	sur
+se faire	VERB	to become used	à:idée,vie,climat,ça,cela
+se passer	VERB	to do without	de:-chose,truc
+se remettre	VERB	to take up again, start	à
+se rendre	VERB	to make one's	à:-police,évidence,ennemi,compte|chez|en|dans
+se servir	VERB	to use, make	de
+servir	VERB	to be used for	à:-table,boire,manger
+songer	VERB	to think (about), consider	à
+sonner	VERB	to ring	à:porte
+tendre	VERB	to tend	à:verb
+tenir	VERB	to be attached	à:-main,bras,jour,distance,verb,écart,courant,horaire,disposition,côté,coté,cœur
+tenir	VERB	to hold dear, to be	à:verb
+tirer	VERB	to shoot	sur:-corde,levier,ficelle,manche,poignée,laisse,nappe,gâchette,sangle,bateau,cigarette
+tomber	VERB	to bump into, to come	sur:-tête,sol,genou,dos,cul,fesse,derrière,glace,table,route,terre,plancher,toit,côté,pied,chemin
+tourner	VERB	to revolve around; to orbit	autour
+traiter	VERB	to call, to label	de:menteur,idiot,lâche,fou,imbécile,traître,voleur,raciste,con,salaud,pute,salope,crétin
+traiter	VERB	to deal with, to handle, to be	de:-menteur,idiot,lâche,fou,imbécile,traître,voleur,raciste,con,salaud,pute,salope,crétin
+veiller	VERB	to look after, see	à
+veiller	VERB	to watch over	sur

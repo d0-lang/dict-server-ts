@@ -1,0 +1,79 @@
+import { assert, describe, it } from "@effect/vitest";
+import { lookupWord } from "../lookup.ts";
+import { dictionary, languageOf } from "../testing/dictionary.ts";
+
+const spanish = dictionary([
+  [
+    "tratar",
+    "VERB",
+    ["trata"],
+    [
+      "to treat",
+      "to handle",
+      { gloss: "to be about", takes: ["de:-verb"] },
+      { gloss: "to try", takes: ["de:verb"] },
+    ],
+  ],
+  [
+    "esperar",
+    "VERB",
+    ["espera"],
+    ["to hope", "to expect", { gloss: "to wait", takes: ["por"] }],
+  ],
+  [
+    "parecerse",
+    "VERB",
+    ["parece"],
+    ["to seem", "to appear", { gloss: "to be like", takes: ["a"] }],
+  ],
+  [
+    "saber",
+    "VERB",
+    ["sabe"],
+    ["to know", "to be able to", { gloss: "to taste", takes: ["a:-hora"] }],
+  ],
+  ["salir", "VERB"],
+  ["guerra", "NOUN"],
+  ["hora", "NOUN"],
+  ["favor", "NOUN"],
+  ["Tom", "PROPN"],
+  ["por favor", "ADV"],
+  ["qué", "DET"],
+  ["el", "DET", ["la"]],
+  ["no", "ADV"],
+  ["de", "ADP"],
+  ["por", "ADP"],
+  ["a", "ADP"],
+]);
+
+const second = (lemma: string, word: string, context: string) =>
+  lookupWord(spanish, languageOf("es_en"), word, context).entries.find(
+    (entry) => entry.lemma === lemma,
+  )?.senses[1]?.glosses[0];
+
+describe("a Spanish verb's preposition", () => {
+  it("tells an infinitive from a noun", () => {
+    const trata = (context: string) => second("tratar", "trata", context);
+    assert.strictEqual(trata("Trata de salir."), "to try (with de + verb)");
+    assert.strictEqual(trata("Trata de no salir."), "to try (with de + verb)");
+    assert.strictEqual(trata("Trata de la guerra."), "to be about (with de)");
+  });
+
+  it("isn't one inside a set phrase", () => {
+    const espera = (context: string) => second("esperar", "espera", context);
+    assert.strictEqual(espera("Espera por Tom."), "to wait (with por)");
+    assert.strictEqual(espera("Espera por favor."), "to expect");
+  });
+
+  it("may open a question, not a statement", () => {
+    const parece = (context: string) => second("parecerse", "parece", context);
+    assert.strictEqual(parece("¿A qué se parece?"), "to be like (with a)");
+    assert.strictEqual(parece("A Tom se parece."), "to appear");
+  });
+
+  it("is checked against the noun after a question word", () => {
+    const sabe = (context: string) => second("saber", "sabe", context);
+    assert.strictEqual(sabe("¿A qué sabe?"), "to taste (with a)");
+    assert.strictEqual(sabe("Sabe a qué hora."), "to be able to");
+  });
+});

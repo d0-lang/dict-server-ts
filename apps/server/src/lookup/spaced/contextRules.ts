@@ -64,11 +64,41 @@ export type ContextRules = {
   readonly contracted: (key: string) => string | undefined;
   /** Elided words are written onto the next word (`elision`: `l'encontre`). */
   readonly elision: boolean;
+  /** The lemma is of a reflexive entry (`se passer`, `acostarse`; `import.reflexive`). */
+  readonly isReflexiveLemma: (lemma: string) => boolean;
+  /** The pronouns reflexive entries are written with (`import.reflexiveForms`): `me`, `m'`. */
+  readonly reflexivePronouns: ReadonlySet<string>;
   /** Short words are written onto the next or the last (`attached`: `وعلى` is `على`). */
   readonly attached: Language["attached"];
 };
 
 /** `context.contractions` by lookup key: whole forms (`du`), and elided ones (`qu'`) longest first. */
+/** How the importer writes reflexive entries, read back. */
+const writtenReflexives = ({
+  import: { reflexive, reflexiveParticle, reflexiveForms },
+}: Language): Pick<ContextRules, "isReflexiveLemma" | "reflexivePronouns"> => {
+  const elided = reflexiveForms?.elided ?? {};
+  const particle = reflexiveParticle ?? "";
+  return {
+    isReflexiveLemma: (lemma) =>
+      particle !== "" &&
+      (reflexive === "suffix"
+        ? lemma.endsWith(particle)
+        : lemma.startsWith(`${particle} `) ||
+          (elided[particle] !== undefined &&
+            lemma.startsWith(elided[particle]))),
+    // The pronoun is the last word of `je me`, and written on in `-toi`.
+    reflexivePronouns: new Set([
+      ...(reflexiveForms?.rows ?? []).flatMap(({ before = [], after = [] }) =>
+        [...before, ...after].map((words) =>
+          lookupKey(words.split(/[\s-]/u).at(-1)!),
+        ),
+      ),
+      ...Object.values(elided).map(lookupKey),
+    ]),
+  };
+};
+
 const contractedForms = (
   contractions: Readonly<Record<string, string>>,
 ): ((key: string) => string | undefined) => {
@@ -166,6 +196,7 @@ export const contextRules = (language: Language): ContextRules => {
     noVerbAfter: new Set(context.noVerbAfter.map(lookupKey)),
     contracted: contractedForms(context.contractions),
     elision: language.elision,
+    ...writtenReflexives(language),
     attached: language.attached,
   };
   rulesByLanguage.set(language, rules);

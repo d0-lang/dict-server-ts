@@ -12,17 +12,42 @@ describe("what after a word says one of its senses is meant", () => {
       first: true,
       sure: false,
     });
+    assert.deepStrictEqual(parseTaken("~por"), {
+      preposition: "por",
+      past: true,
+      sure: false,
+    });
     assert.deepStrictEqual(parseTaken("za+acc!:someone,ktoś"), {
       preposition: "za",
       case: "acc",
       sure: true,
-      object: { not: false, someone: true, lemmas: new Set(["ktoś"]) },
+      object: {
+        not: false,
+        someone: true,
+        verb: false,
+        lemmas: new Set(["ktoś"]),
+      },
     });
     assert.deepStrictEqual(parseTaken("na+acc:-ucho"), {
       preposition: "na",
       case: "acc",
       sure: false,
-      object: { not: true, someone: false, lemmas: new Set(["ucho"]) },
+      object: {
+        not: true,
+        someone: false,
+        verb: false,
+        lemmas: new Set(["ucho"]),
+      },
+    });
+    assert.deepStrictEqual(parseTaken("de:-verb,Бра́т"), {
+      preposition: "de",
+      sure: false,
+      object: {
+        not: true,
+        someone: false,
+        verb: true,
+        lemmas: new Set(["брат"]),
+      },
     });
   });
 

@@ -763,3 +763,61 @@
 ви́повнитися	VERB	to turn
 пока́з	NOUN	showing
 одягну́ти	VERB	to put on
+# A fourth column names the prepositions that say a sense is meant: `Я розраховую на
+# тебе` is "to count on", `вступити до клубу` "to join".
+# Such a line leaves the order alone; a lookup puts the sense second where the
+# sentence has the preposition (packages/core/src/takes.ts). From the
+# prepositions after the commonest words in translated sentences (Tatoeba,
+# 2026-12-28); each line is read on sentences.
+болі́ти	VERB	to cheer, to root	за+acc
+взя́тися	VERB	to set about, to set	за+acc:-кермо,меч
+вихо́дити	VERB	to marry	за+acc!:someone
+вка́зувати	VERB	to point to, to point	на+acc
+вказа́ти	VERB	to point to, to point	на+acc
+всти́гнути	VERB	to arrive in	на+acc
+всти́гнути	VERB	to keep pace, to keep	за+ins
+встига́ти	VERB	to arrive in	на+acc
+встига́ти	VERB	to keep pace, to keep	за+ins
+вступа́ти	VERB	to join (become	до|в+acc:-сила|у+acc:-сила
+вступи́ти	VERB	to join (become	до|в+acc:-сила|у+acc:-сила
+відмо́вити	VERB	to dissuade, to talk	від
+відмо́витися	VERB	to abandon, to abdicate, to disclaim, to disown, to give	від
+відмовля́тися	VERB	to abandon, to abdicate, to disclaim, to disown, to give	від
+відста́ти	VERB	to leave alone, to let	від+gen:someone
+відстава́ти	VERB	to leave alone, to let	від+gen:someone
+віта́ти	VERB	to congratulate	з+ins|із+ins|зі+ins
+гра́ти	VERB	to play a musical	на+loc
+довести́	VERB	to bring, to drive, to lead	до:-кінець,закінчення
+дово́дити	VERB	to bring, to drive, to lead	до:-кінець,закінчення
+діли́ти	VERB	to share, to exchange	з
+зайти́	VERB	to call in, to drop	до+gen:someone
+зайти́	VERB	to come and fetch, to drop	за+ins
+захо́дити	VERB	to call in, to drop	до+gen:someone
+захо́дити	VERB	to come and fetch, to drop	за+ins
+зверну́ти	VERB	to turn, to direct, to address	на+acc:-вулиця,дорога,шлях
+зверта́ти	VERB	to turn, to direct, to address	на+acc:-вулиця,дорога,шлях
+звільни́ти	VERB	to discharge, to dismiss, to fire, to let	з:робота,посада,служба
+звільни́тися	VERB	to resign, to quit	з:робота,посада,служба
+ката́тися	VERB	to ride (on skis, skates, bicycle, or snowboard)	на+loc:лижа,лижі,ковзан,ковзани,велосипед,кінь
+навча́тися	VERB	to study; to train;	в+loc|у+loc|на+loc
+наступи́ти	VERB	to step on, to tread	на+acc
+обхо́дитися	VERB	to treat, to handle	з+ins
+обійти́ся	VERB	to treat, to handle	з+ins
+перейти́	VERB	to switch (from	на+acc:-світло,бік,сторона
+перехо́дити	VERB	to switch (from	на+acc:-світло,бік,сторона
+пово́дитися	VERB	to treat someone/something	з+ins|із+ins|зі+ins
+пові́рити	VERB	to believe [with в	в+acc|у+acc
+привіта́ти	VERB	to congratulate	з+ins|із+ins|зі+ins
+підпи́суватися	VERB	to subscribe	на+acc
+підписа́тися	VERB	to subscribe	на+acc
+підхо́дити	VERB	to suit, to be	для
+підійти́	VERB	to suit, to be	для
+розрахо́вувати	VERB	to count on, to reckon	на+acc
+свари́тися	VERB	to rail, to inveigh	на+acc
+скла́стися	VERB	to consist, to be	з+gen|із+gen|зі+gen
+склада́тися	VERB	to consist, to be	з+gen|із+gen|зі+gen
+ску́чити	VERB	to feel longing, to long	за+ins|без
+скуча́ти	VERB	to feel longing, to long	за+ins|без
+спира́тися	VERB	to base oneself, to rely, to rest	на+acc
+утри́матися	VERB	to abstain, to refrain, to hold	від
+утри́муватися	VERB	to abstain, to refrain, to hold	від

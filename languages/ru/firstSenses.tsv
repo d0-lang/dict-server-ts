@@ -723,3 +723,95 @@
 ю́ноша	NOUN	young man
 явля́ться	VERB	to be [with instrumental ‘something’] (often use
 язы́к	NOUN	language
+# A fourth column names the prepositions that say a sense is meant: `Он с ней
+# хорошо обращается` is "to treat", `кататься на коньках` "to ride on skates".
+# Such a line leaves the order alone; a lookup puts the sense second where the
+# sentence has the preposition (packages/core/src/takes.ts). From the
+# prepositions after the commonest words in translated sentences (Tatoeba,
+# 2026-12-28); each line is read on sentences.
+боле́ть	VERB	to cheer, to root	за+acc
+бра́ться	VERB	to set about;	за+acc
+ве́рить	VERB	to believe, to have	в+acc
+вид	NOUN	sight, view	на+acc
+вы́йти	VERB	to leave, to drop	из:команда,партия,состав,игра,организация
+вы́ступить	VERB	to advocate for	за+acc
+выступа́ть	VERB	to advocate for	за+acc
+выходи́ть	VERB	to face	на+acc:море,сад,парк,двор,юг,север,запад,восток,река
+дели́ть	VERB	to share, to exchange	с+ins|со+ins
+держа́ться	VERB	to keep, to stick	от
+довести́	VERB	to drive, to reduce, to bring, to carry	до:-конец
+доводи́ть	VERB	to drive, to reduce, to bring, to carry	до:-конец
+доста́ть	VERB	to reach, to touch	до
+достава́ть	VERB	to reach, to touch	до
+ждать	VERB	to expect, to wait	от
+загляну́ть	VERB	to drop in (on), to look	к+dat
+зайти́	VERB	to pick up, to fetch	за+ins
+заходи́ть	VERB	to pick up, to fetch	за+ins
+ката́ться	VERB	to ride on skis, skates, bicycle, or snowboard	на+prep:лыжа,конёк,велосипед,лошадь,мотоцикл,самокат,сноуборд,санки
+наде́яться	VERB	to rely	на+acc:-лучшее,лучший,чудо,что
+напа́сть	VERB	to come across, to come	на+acc:след,идея,мысль
+наступа́ть	VERB	to tread, to step	на+acc
+наступи́ть	VERB	to tread, to step	на+acc
+обойти́сь	VERB	to be able to do	без
+обойти́сь	VERB	to treat	с+ins
+обраща́ться	VERB	to treat, to handle, to manage	с+ins|со+ins
+обходи́ться	VERB	to be able to do	без
+обходи́ться	VERB	to treat	с+ins
+одолжи́ть	VERB	to borrow (to receive	у+gen:someone
+опере́ться	VERB	to rely (on), to depend	на+acc
+опира́ться	VERB	to rely (on), to depend	на+acc
+остана́вливаться	VERB	to dwell on	на+prep:вопрос,тема,проблема,деталь
+остана́вливаться	VERB	to put up, to stop, to stay	в+prep:гостиница,отель,мотель,хостел|у+gen:someone
+останови́ться	VERB	to dwell (on)	на+prep:вопрос,тема,проблема,деталь
+останови́ться	VERB	to put up (at)	в+prep:гостиница,отель,мотель,хостел|у+gen:someone
+отве́тить	VERB	to be responsible	за+acc
+отвеча́ть	VERB	to be responsible	за+acc
+отказа́ться	VERB	to abandon	от
+относи́ться	VERB	to concern, to relate, to apply	к+dat:дело,вопрос,тема,проблема,категория,группа,класс,вид
+относи́ться	VERB	to date from	к+dat:век,эпоха,период,число
+отста́ть	VERB	to let alone, to leave	от+gen:someone
+отстава́ть	VERB	to let alone, to leave	от+gen:someone
+перейти́	VERB	to pass on (to), to proceed	к+dat
+переходи́ть	VERB	to pass on (to), to proceed	к+dat
+пове́рить	VERB	to believe, to have	в+acc
+подойти́	VERB	to fit, to suit, to match, to be	для
+подпи́сываться	VERB	to subscribe, to take	на+acc
+подписа́ться	VERB	to subscribe, to take	на+acc
+подходи́ть	VERB	to come up (to), to approach, to go	к+dat
+пока́зывать	VERB	to point (at)	на+acc
+показа́ть	VERB	to point	на+acc
+порва́ть	VERB	to break off	с+ins|со+ins
+поспо́рить	VERB	to bet, to wager	на+acc:-тема
+поста́вить	VERB	to wager, to place	на+acc:лошадь
+поступа́ть	VERB	to enter, to join, to matriculate	в+acc
+поступа́ть	VERB	to treat (with), to deal	с+ins
+поступи́ть	VERB	to enter, to join, to matriculate	в+acc
+поступи́ть	VERB	to treat (with), to deal	с+ins
+привести́	VERB	to bring, to put, to set	в+acc:порядок,ярость,восторг,движение,отчаяние
+привести́	VERB	to result, to lead, to bring	к+dat:-someone
+приня́ть	VERB	to admit, to accept	в+acc:школа,университет,партия,клуб
+разбира́ться	VERB	to deal with, to sort	с+ins
+разобра́ться	VERB	to deal with, to sort	с+ins
+разобра́ться	VERB	to understand, to see	в+prep
+расста́ться	VERB	to break up	с+ins:someone
+сади́ться	VERB	to take, to board, to get	на+acc:поезд,автобус,самолёт,метро|в+acc:поезд,автобус,самолёт,машина,такси
+скуча́ть	VERB	to long for, to miss	по
+следи́ть	VERB	to keep an eye	за+ins:-здоровье,фигура,порядок
+следи́ть	VERB	to look after	за+ins:здоровье,фигура,порядок
+смея́ться	VERB	to laugh at (над	над|надо
+смотре́ть	VERB	to look, to gaze	на+acc|в+acc
+состоя́ть	VERB	to be a member	в+prep:брак,партия,клуб,союз,организация,отношение,группа,команда,Евросоюз
+спо́рить	VERB	to bet, to wager	на+acc:-тема
+ста́вить	VERB	to wager, to place	на+acc:лошадь
+счита́ть	VERB	to count	до
+счита́ться	VERB	to settle accounts	с+ins
+уйти́	VERB	to resign, to retire	с+gen:работа,должность,пост,служба|на+acc:пенсия|в+acc:отставка
+ука́зывать	VERB	to point	на+acc
+указа́ть	VERB	to point	на+acc
+успе́ть	VERB	to catch (a train, bus)	на+acc:поезд,автобус,самолёт,урок
+успе́ть	VERB	to make it, to arrive	к
+успева́ть	VERB	to arrive in	к
+успева́ть	VERB	to catch (a train, bus)	на+acc:поезд,автобус,самолёт,урок
+успева́ть	VERB	to keep pace	за+ins
+уха́живать	VERB	to court, to date	за+ins:девушка,женщина
+уходи́ть	VERB	to resign, to retire	с+gen:работа,должность,пост,служба|на+acc:пенсия|в+acc:отставка
