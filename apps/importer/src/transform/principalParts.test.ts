@@ -199,14 +199,10 @@ describe("principal parts in Latvian", () => {
     ]);
   });
 
-  it("shows the first where the third is the infinitive", () => {
+  it("shows it where it is the infinitive too", () => {
     assert.deepStrictEqual(parts("iet", "Irreg", "eju gāju iet gāja"), [
-      "eju",
-      "gāju",
+      "iet",
+      "gāja",
     ]);
-    assert.deepStrictEqual(
-      parts("skriet", "Conj1", "skrienu skrēju skrien skrēja"),
-      ["skrien", "skrēja"],
-    );
   });
 });

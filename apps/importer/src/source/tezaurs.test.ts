@@ -12,6 +12,7 @@ import {
   classTags,
   readTezaurs,
   type Tezaurs,
+  tezaursPageUrl,
   tezaursReader,
   withTezaursClass,
   withTezaursForms,
@@ -38,10 +39,11 @@ const entry = (
   lemma: string,
   own: Record<string, string>,
   forms: ReadonlyArray<string>,
+  id = `${lemma}__1`,
 ) => `  <entry type="supplemental">
    <form>
     <ref>
-     <ptr target="tezaurs_2026_3__${lemma}__1__lexeme_1"/>
+     <ptr target="tezaurs_2026_3__${id}__lexeme_1"/>
     </ref>
     <orth type="lemma">${lemma}</orth>
     <gramGrp type="properties">
@@ -240,6 +242,44 @@ describe("Tēzaurs", () => {
         { lemma: "Juta", pos: "PROPN", gender: "feminine" },
       ],
     );
+  });
+
+  it("gives a line of its own dictionary the forms of its entry", () => {
+    const present = (stem: string) => [
+      form(stem, {
+        Izteiksme: "Īstenības",
+        Laiks: "Tagadne",
+        Persona: "3",
+        Noliegums: "Nē",
+      }),
+    ];
+    const reader = tezaursReader();
+    for (const text of [
+      entry("patikt", VERB, present("patiek"), "patikt__2"),
+      entry("patikt", VERB, present("patīk"), "patikt__1"),
+      // an entry whose headword is another form (`aknas` of `akna`)
+      entry("tīkt", VERB, present("tīk"), "tīkties__1"),
+      entry("tīkt", VERB, present("tīkst"), "tīkt__1"),
+    ]) {
+      text.split("\n").forEach(reader.line);
+    }
+    const formsOf = (word: string, page?: string) =>
+      withTezaursForms(
+        reader.result(),
+        line(
+          word,
+          "verb",
+          page === undefined
+            ? {}
+            : { page_url: tezaursPageUrl(`tezaurs_2026_3__${page}`) },
+        ),
+      ).forms?.map(({ form }) => form);
+    assert.deepStrictEqual(formsOf("patikt", "patikt__1"), ["patīk"]);
+    assert.deepStrictEqual(formsOf("patikt", "patikt__2"), ["patiek"]);
+    assert.deepStrictEqual(formsOf("tīkt", "tīkties__1"), ["tīk"]);
+    // an entry without forms, and a line of Wiktionary's
+    assert.deepStrictEqual(formsOf("patikt", "patikt__3"), ["patiek", "patīk"]);
+    assert.deepStrictEqual(formsOf("patikt"), ["patiek", "patīk"]);
   });
 
   it("keeps a negated form only when it is not ne and another form", () => {

@@ -76,8 +76,6 @@ export const principalPartsOf = (
   const rule = (rules.principalParts ?? []).find(
     (rule) =>
       rule.pos === pos &&
-      (rule.endings.length === 0 ||
-        rule.endings.some((ending) => lemma.endsWith(ending))) &&
       Object.entries(rule.features).every(([name, values]) =>
         values.some(
           (value) =>

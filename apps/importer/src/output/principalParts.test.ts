@@ -32,7 +32,6 @@ describe("dropCommonPrincipalParts", () => {
         {
           pos: "VERB",
           features: {},
-          endings: [],
           rows: [],
           regular: [],
           common,

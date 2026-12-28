@@ -22,9 +22,22 @@ import { zipTextStream } from "./zip.ts";
  * line by line, without an XML parser.
  */
 
+/** An entry's page on tezaurs.lv: its id without the edition (`runāt:1`, `mwe:34136`). */
+export const tezaursPageUrl = (id: string): string => {
+  const local = id.replace(/^tezaurs_[^_]+_[^_]+__/, "");
+  const at = local.lastIndexOf("__");
+  const path = at < 0 ? local : `${local.slice(0, at)}:${local.slice(at + 2)}`;
+  return `https://tezaurs.lv/${encodeURIComponent(path).replaceAll("%3A", ":")}`;
+};
+
 /** A word of Tēzaurs: its lemma, part of speech, gender, class, and forms as table rows. */
 export type TezaursWord = {
   readonly lemma: string;
+  /**
+   * Its dictionary entry's page (`tezaursPageUrl`), which tells homonyms
+   * apart: `patikt:1` "to like", `patikt:2` "to move somewhere".
+   */
+  readonly page?: string;
   readonly pos: UdPos;
   readonly gender?: "masculine" | "feminine";
   /** How it declines or conjugates, as line tags (`classTags`). */
@@ -172,6 +185,8 @@ export const formTags = (grams: Grams): ReadonlyArray<string> | undefined => {
 };
 
 const ORTH = /<orth>([^<]*)<\/orth>/;
+/** The id of the dictionary entry a word is of (`tezaurs_2026_3__patikt__2__lexeme_245983`). */
+const ENTRY = /<ptr target="([^"]*)__lexeme_/;
 const LEMMA = /<orth type="lemma">([^<]*)<\/orth>/;
 const GRAM = /<gram type="([^"]*)">([^<]*)<\/gram>/;
 const EDITION = /<title>([^<]*)<\/title>/;
@@ -202,6 +217,7 @@ export const tezaursReader = () => {
   let edition = "";
   let inEdition = false;
   let lemma: string | undefined;
+  let page: string | undefined;
   let word: Record<string, string> = {};
   let rows: Array<WiktextractForm> = [];
   // Negated forms, kept at the entry's end unless `ne` and one of its rows.
@@ -225,6 +241,7 @@ export const tezaursReader = () => {
     const tags = sharedClassTags(word);
     const entry: TezaursWord = {
       lemma,
+      ...(page === undefined ? {} : { page }),
       pos:
         pos === "NOUN" && word.Lietvārda_tips === "Īpašvārds" ? "PROPN" : pos,
       ...(gender === undefined ? {} : { gender }),
@@ -266,6 +283,7 @@ export const tezaursReader = () => {
   const line = (text: string) => {
     if (text.includes("<entry ")) {
       lemma = undefined;
+      page = undefined;
       word = {};
       rows = [];
       negated = [];
@@ -304,6 +322,11 @@ export const tezaursReader = () => {
       return;
     }
     if (lemma === undefined) {
+      const target = ENTRY.exec(text);
+      if (target !== null) {
+        page = tezaursPageUrl(textOf(target[1]!));
+        return;
+      }
       const found = LEMMA.exec(text);
       if (found !== null) {
         lemma = textOf(found[1]!);
@@ -489,20 +512,30 @@ const isFormLine = (raw: WiktextractEntry): boolean => {
   );
 };
 
-/** Tēzaurs' words the line is: its lemma, part of speech, and gender where both say. */
+/**
+ * Tēzaurs' words the line is: its lemma, part of speech, and gender where
+ * both say; for a line of Tēzaurs' own dictionary only those of its entry,
+ * where there are any (`patikt` "to like" has `patīk`, `patikt` "to move
+ * somewhere" `patiek`).
+ */
 const tezaursWordsOf = (
   tezaurs: Tezaurs,
   raw: WiktextractEntry,
 ): ReadonlyArray<TezaursWord> => {
   const pos = toUdPos(raw.pos);
   const gender = lineGender(raw);
-  return (tezaurs.words.get(raw.word) ?? []).filter(
+  const words = (tezaurs.words.get(raw.word) ?? []).filter(
     (word) =>
       word.pos === pos &&
       (gender === undefined ||
         word.gender === undefined ||
         word.gender === gender),
   );
+  const own =
+    raw.page_url === undefined
+      ? []
+      : words.filter((word) => word.page === raw.page_url);
+  return own.length > 0 ? own : words;
 };
 
 /** A tag that says how a word declines or conjugates (`classTags`, Wiktionary's `declension-2`). */
@@ -560,8 +593,8 @@ export const withTezaursClass = (
  * lines' words and other spellings: `frakcija` NOUN, whose line has its
  * forms), and
  * Tēzaurs has the word with its part of speech (and gender, where both say):
- * every such word's forms, once each, a name's in the singular only and
- * none a common word has too.
+ * every such word's forms (`tezaursWordsOf`), once each, a name's in the
+ * singular only and none a common word has too.
  */
 export const withTezaursForms = (
   tezaurs: Tezaurs,

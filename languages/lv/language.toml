@@ -112,18 +112,8 @@ supplements = ["frequencywords", "tezaurs"]
 # infinitive (`likt`, `liek`, `lika`; `celt`, `ceļ`, `cēla`), nor an irregular
 # one's (`dot`, `dod`, `deva`): the headword shows the third person of each, as
 # the Latvian Language Agency's verb tables do. Every verb has one (`snigt` "to
-# snow" has no first), and the other persons follow from it. Only `iet` and its
-# prefixed verbs show the first (`eju`, `gāju`): their third is the infinitive.
-# 2nd and 3rd conjugation verbs follow their class's endings.
-[[import.principalParts]]
-pos = "VERB"
-features = { VerbClass = ["Irreg"] }
-endings = ["iet", "ieties"]
-rows = [
-  { tags = ["first-person", "indicative", "present", "singular"] },
-  { tags = ["first-person", "indicative", "past", "singular"] },
-]
-
+# snow" has no first), and the other persons follow from it. 2nd and 3rd
+# conjugation verbs follow their class's endings.
 [[import.principalParts]]
 pos = "VERB"
 features = { VerbClass = ["Conj1", "Irreg"] }
