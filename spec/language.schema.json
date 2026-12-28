@@ -1011,14 +1011,14 @@
                   "properties": {
                     "ending": {
                       "type": "string",
-                      "description": "What the lemma ends in (`ова́ть`)."
+                      "description": "What the lemma ends in (`овать`), without stress marks."
                     },
                     "parts": {
                       "type": "array",
                       "items": {
                         "type": "string"
                       },
-                      "description": "What stands in its place in each form, in the order of the rows (`у́ю`, `у́ешь`). Stress counts, unless the lemma has no mark."
+                      "description": "What stands in its place in each form, in the order of the rows (`ую`, `уешь`), without stress marks either."
                     }
                   },
                   "required": [

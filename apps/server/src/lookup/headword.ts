@@ -111,9 +111,10 @@ const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
  * spelled exactly so first (the verb `fahren`, not the noun `Fahren`), then
  * those of `pos`; an auxiliary's word is its verb (`est` → `être`, not
  * `l'être` "being"). A word with two headwords (`der See`, `die See`) gives
- * both, unless only one has `from`, the word that points at it, in its own
- * table: Polish `stoi` is a form of `stać (stoję, stoisz)`, not of `stać
- * (stanę, staniesz)`.
+ * both, unless only one has `from`, the word of the same part of speech that
+ * points at it, in its own table: Polish `stoi` is a form of `stać (stoję,
+ * stoisz)`, not of `stać (stanę, staniesz)`; the noun `stanie` "standing",
+ * spelled like a form of the second, is of both.
  */
 const seeHeadwords = (
   db: DictionaryDb,
@@ -163,7 +164,7 @@ const seeHeadwords = (
   const named = samePos.length > 0 ? samePos : spelled;
   const heads = headsOf(named);
   if (heads.length === 0) return [word];
-  if (heads.length === 1) return heads;
+  if (heads.length === 1 || samePos.length === 0) return heads;
   const having = new Set(
     db.$client
       .query<{ id: number }, [string, number]>(

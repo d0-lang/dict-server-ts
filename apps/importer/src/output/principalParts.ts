@@ -9,7 +9,7 @@ import type { LanguageRules } from "../transform/languages.ts";
  * verbs of one infinitive whose forms differ by more than stress, which show
  * apart by them: `stać (stoję, stoisz)` "to stand", `stać (stanę, staniesz)` "to become".
  * Runs after `addFrequencies`. A word of several has no frequency: Polish
- * `bać się` counts as often as its forms occur (`boję`).
+ * `bać się` counts as often as its forms occur (`boję`), of its entries the most.
  */
 export const dropCommonPrincipalParts = (
   sqlite: Database,
@@ -53,14 +53,19 @@ export const dropCommonPrincipalParts = (
     }
     const least =
       [...words.values()].toSorted((a, b) => b - a)[common - 1] ?? 0;
+    const several = new Map<string, number>();
+    for (const { id, lemma, parts } of rows) {
+      const key = lookupKey(lemma);
+      if (parts === null || words.has(key)) continue;
+      const count = formsOf
+        .all(id)
+        .reduce((sum, { form }) => sum + (counts.get(form) ?? 0), 0);
+      several.set(key, Math.max(several.get(key) ?? 0, count));
+    }
     for (const { id, lemma, parts } of rows) {
       if (parts === null || (sets.get(lemma)?.size ?? 0) > 1) continue;
-      const frequency =
-        words.get(lookupKey(lemma)) ??
-        formsOf
-          .all(id)
-          .reduce((sum, { form }) => sum + (counts.get(form) ?? 0), 0);
-      if (frequency >= least) drop.run(id);
+      const key = lookupKey(lemma);
+      if ((words.get(key) ?? several.get(key) ?? 0) >= least) drop.run(id);
     }
   }
 };

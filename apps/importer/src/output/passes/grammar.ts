@@ -1,4 +1,4 @@
-import { lookupKey } from "@dict/core/lookupKey";
+import { lookupKey, withoutStress } from "@dict/core/lookupKey";
 import {
   FormSource,
   GRAMMAR_SOURCE_POS,
@@ -281,8 +281,17 @@ export const copyGrammarPrincipalParts = ({ sqlite }: WriterContext) => {
     "UPDATE entries SET principal_parts = ? WHERE id = ?",
   );
   for (const line of lines) {
-    const all = own.all(lookupKey(line.lemma), line.pos);
-    // The word stressed as the line is, where there is one (`писа́ть`, not `пи́сать`).
+    // Not a word stressed elsewhere (`поноси́ть`, not `поно́сить`), and the one
+    // stressed as the line is, where there is one.
+    const isUnstressed = (lemma: string) => withoutStress(lemma) === lemma;
+    const all = own
+      .all(lookupKey(line.lemma), line.pos)
+      .filter(
+        ({ lemma }) =>
+          lemma === line.lemma ||
+          isUnstressed(lemma) ||
+          isUnstressed(line.lemma),
+      );
     const same = all.filter(({ lemma }) => lemma === line.lemma);
     const parts = new Set(
       (same.length > 0 ? same : all).map(({ parts }) => parts),
