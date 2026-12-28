@@ -5,8 +5,8 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import { dropCommonPrincipalParts } from "./principalParts.ts";
 
 describe("dropCommonPrincipalParts", () => {
-  /** [lemma, frequency, form, source_pos] */
-  type Verb = readonly [string, number | null, string, string?];
+  /** [lemma, frequency, principal part, source_pos, form, by default that part] */
+  type Verb = readonly [string, number | null, string, string?, string?];
 
   /** The lemmas that keep their forms when the `common` commonest lose them. */
   const kept = (
@@ -15,17 +15,19 @@ describe("dropCommonPrincipalParts", () => {
     counts: Readonly<Record<string, number>> = {},
   ) => {
     const { $client: sqlite } = createDictionaryFile(":memory:");
-    verbs.forEach(([lemma, frequency, form, sourcePos = "verb"], i) => {
-      sqlite.run(
-        `INSERT INTO entries (id, lemma, pos, source_pos, etymology, case_class, frequency, principal_parts)
+    verbs.forEach(
+      ([lemma, frequency, part, sourcePos = "verb", form = part], i) => {
+        sqlite.run(
+          `INSERT INTO entries (id, lemma, pos, source_pos, etymology, case_class, frequency, principal_parts)
          VALUES (?, ?, 'VERB', ?, 0, ?, ?, ?)`,
-        [i, lemma, sourcePos, caseClass(lemma), frequency, `["${form}"]`],
-      );
-      sqlite.run(
-        "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
-        [form, i, FormSource.Inflection],
-      );
-    });
+          [i, lemma, sourcePos, caseClass(lemma), frequency, `["${part}"]`],
+        );
+        sqlite.run(
+          "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+          [form, i, FormSource.Inflection],
+        );
+      },
+    );
     dropCommonPrincipalParts(
       sqlite,
       [
@@ -100,5 +102,14 @@ describe("dropCommonPrincipalParts", () => {
       ),
       ["скрести́", "скрести́"],
     );
+  });
+
+  it("counts a word of several once, whichever entry has its forms", () => {
+    const verbs: ReadonlyArray<Verb> = [
+      ["pisać", 900, "piszę"],
+      ["znaleźć się", null, "znajdę"],
+      ["znaleźć się", null, "znajdę", "verb", "się"],
+    ];
+    assert.deepStrictEqual(kept(verbs, 1, { znajdę: 5000 }), []);
   });
 });

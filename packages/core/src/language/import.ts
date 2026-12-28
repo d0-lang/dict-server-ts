@@ -27,10 +27,13 @@ const partRow = Schema.Struct({
 
 /** Forms that follow from a lemma. */
 const regularParts = Schema.Struct({
-  ending: doc(Schema.String, "What the lemma ends in (`ова́ть`)."),
+  ending: doc(
+    Schema.String,
+    "What the lemma ends in (`овать`), without stress marks.",
+  ),
   parts: doc(
     strings,
-    "What stands in its place in each form, in the order of the rows (`у́ю`, `у́ешь`). Stress counts, unless the lemma has no mark.",
+    "What stands in its place in each form, in the order of the rows (`ую`, `уешь`), without stress marks either.",
   ),
 });
 

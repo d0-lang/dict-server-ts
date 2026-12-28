@@ -313,6 +313,9 @@ describe("copyGrammarPrincipalParts", () => {
         [3, "tikt", "VERB", GRAMMAR_SOURCE_POS],
         [4, "tikt", "VERB", "verb"],
         [5, "tikt", "VERB", "verb"],
+        [6, "поно́сить", "VERB", GRAMMAR_SOURCE_POS],
+        [7, "поносить", "VERB", GRAMMAR_SOURCE_POS],
+        [8, "поноси́ть", "VERB", "verb"],
       ],
       [
         ["piekrist", 1, FormSource.Lemma],
@@ -320,6 +323,9 @@ describe("copyGrammarPrincipalParts", () => {
         ["tikt", 3, FormSource.Lemma],
         ["tikt", 4, FormSource.Lemma],
         ["tikt", 5, FormSource.Lemma],
+        ["поносить", 6, FormSource.Lemma],
+        ["поносить", 7, FormSource.Lemma],
+        ["поносить", 8, FormSource.Lemma],
       ],
     );
     const parts = (id: number, value: ReadonlyArray<string>) =>
@@ -330,6 +336,7 @@ describe("copyGrammarPrincipalParts", () => {
     parts(2, ["piekrīt", "piekrita"]);
     parts(4, ["tieku", "tiku"]);
     parts(5, ["tīku", "tiku"]);
+    parts(8, ["поношу́", "поно́сишь"]);
     copyGrammarPrincipalParts({ sqlite } as unknown as WriterContext);
     const of = (id: number) =>
       sqlite
@@ -340,6 +347,9 @@ describe("copyGrammarPrincipalParts", () => {
     assert.strictEqual(of(1), JSON.stringify(["piekrīt", "piekrita"]));
     // two words, two sets: the line is neither's
     assert.strictEqual(of(3), null);
+    // a word stressed elsewhere is another one; a line without a mark fits
+    assert.strictEqual(of(6), null);
+    assert.strictEqual(of(7), JSON.stringify(["поношу́", "поно́сишь"]));
   });
 });
 
