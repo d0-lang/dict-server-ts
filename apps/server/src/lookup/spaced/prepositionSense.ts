@@ -18,7 +18,7 @@ import {
   prepositionOf,
 } from "./prepositionObject.ts";
 import { elidedHost } from "./phrases/matcher.ts";
-import type { Sentence, Word } from "./sentence.ts";
+import { keysOf, type Sentence, type Word } from "./sentence.ts";
 import { isSomeone } from "./someone.ts";
 
 /**
@@ -53,11 +53,13 @@ const ENDS = new Set(["VERB", "AUX", "CCONJ"]);
 /**
  * The words after the clicked one, as far as a preposition can be its own.
  * One after an adjective's noun is the noun's (`zły wpływ na dzieci`, "a bad
- * influence on").
+ * influence on"), where the word is an adjective here (not `he cambiado el
+ * coche por`). A preposition can be a noun first (`a`, the letter).
  */
-const reach = (word: Word): ReadonlyArray<Word> => {
-  const ends = ({ firstPos = "X" }: Word) =>
-    ENDS.has(firstPos) || (word.firstPos === "ADJ" && firstPos === "NOUN");
+const reach = (word: Word, isAdjective: boolean): ReadonlyArray<Word> => {
+  const ends = (one: Word) =>
+    ENDS.has(one.firstPos ?? "X") ||
+    (isAdjective && one.firstPos === "NOUN" && !one.canBe("ADP"));
   const words: Array<Word> = [];
   let one = word.after;
   while (one !== undefined && words.length < MAX_WORDS && !ends(one)) {
@@ -70,10 +72,9 @@ const reach = (word: Word): ReadonlyArray<Word> => {
 /**
  * The preposition that opens the clicked word's clause, in a question or with
  * its noun put first (`Na kogo liczysz?`, `Na gitarze gra Tom`). It is not
- * the word's where another verb than "to be" stands
- * between, unless the word is an
- * infinitive, which has one (`Na kogo jesteś zły?`, `Do kogo chcesz
- * napisać?`).
+ * the word's where another verb than "to be" stands between, unless the word
+ * is an infinitive, which has one (`Na kogo jesteś zły?`, `Do kogo chcesz
+ * napisać?`), nor with a noun of time (`context.timeNouns`: `в это время`).
  */
 const opening = (s: Sentence, word: Word): Word | undefined => {
   let first = word;
@@ -98,6 +99,15 @@ const opening = (s: Sentence, word: Word): Word | undefined => {
   // Else what opens it is seldom the verb's own (`A Tom se le olvidó`, `Por
   // eso se quedó`, `Des activistes tentent de …`): of about 60 on Tatoeba, 4 were.
   if (objectByPlace(s) && !word.inQuestion) return undefined;
+  const timeNouns = keysOf(s.language.context.timeNouns);
+  if (
+    timeNouns.size > 0 &&
+    objectsAfter(s, first).some(({ rows }) =>
+      rows.some(({ lemma }) => timeNouns.has(lookupKey(lemma))),
+    )
+  ) {
+    return undefined;
+  }
   return mayHaveVerb ||
     !before.slice(1).some(({ firstPos }) => firstPos === "VERB")
     ? first
@@ -152,6 +162,20 @@ const MAX_PHRASE = 4;
 const OPENED: ReadonlySet<string> = new Set(["ADV", "ADJ", "INTJ"]);
 
 /**
+ * Whether the word belongs to a noun after it, so that it and the preposition
+ * are no phrase: `trata de una mujer` (`de una` "in one go"), `dispose de deux
+ * heures` (`de deux` "secondly").
+ */
+const opensNoun = (s: Sentence, word: Word): boolean => {
+  const pos = plainPos(s, word);
+  const next = word.after && plainPos(s, word.after);
+  if (pos === "DET" || pos === "NUM") {
+    return next === "NOUN" || next === "ADJ" || next === "DET";
+  }
+  return pos === "ADV" && next === "NOUN";
+};
+
+/**
  * Whether the preposition is in a set phrase without the clicked word: `por
  * favor`, `después de`. Only where the object is told by its place: with
  * cases, phrases go with their verb too (Polish `mówić po angielsku`).
@@ -171,7 +195,12 @@ const isInPhrase = (s: Sentence, { index, key }: Word): boolean => {
       if (words.slice(1).some(({ opensClause }) => opensClause)) break;
       if (from <= clicked && clicked <= to) continue;
       const rows = formRows(s.db, words.map(({ key }) => key).join(" "));
-      if (rows.some(({ pos }) => from < index || OPENED.has(pos))) return true;
+      if (
+        rows.some(({ pos }) => from < index || OPENED.has(pos)) &&
+        !(from === index && opensNoun(s, words.at(-1)!))
+      ) {
+        return true;
+      }
     }
   }
   return false;
@@ -223,15 +252,27 @@ const lacksParticle = (s: Sentence, { lemma, pos }: LookupEntry): boolean => {
   );
 };
 
+/** What a line's preposition stands with, as its note says it. */
+type Named = "someone" | "something" | "verb";
+
+/**
+ * How well a line's preposition and what follows it are in the sentence: 2
+ * when that is what the line names, 1 when it names none, 0 when they aren't.
+ */
+type Fit = {
+  readonly score: 0 | 1 | 2;
+  /** Of what the line names, what stands there; a pronoun (`eso`, `mí`) says enough itself. */
+  readonly named?: Named | undefined;
+};
+const NO_FIT: Fit = { score: 0 };
+const PLAIN_FIT: Fit = { score: 1 };
+
 /** The note's words in the languages glosses are written in; one without them gets no note. */
 const NOTE: Readonly<
   Record<
     string,
     {
-      readonly with: string;
-      readonly someone: string;
-      readonly something: string;
-      readonly verb: string;
+      readonly [word in Named | "with"]: string;
     }
   >
 > = {
@@ -247,7 +288,7 @@ const NOTE: Readonly<
 const NOTES = [/\[with ([^\]]*)\]/g, /\((?:with |[^():]*: |\s*\+ )([^()]*)/g];
 
 /**
- * `sense` with a note of the preposition `line` found, unless Wiktionary's own
+ * `sense` with a note of the preposition found, unless Wiktionary's own
  * names it (`[with o (+ accusative) ‘what’]`). Where the line names the noun
  * after it, the note says whether that is someone or something: `wpadł na
  * kolegę` is "to run into (with na + someone)", `wpadł na pomysł` "to hit upon
@@ -256,7 +297,7 @@ const NOTES = [/\[with ([^\]]*)\]/g, /\((?:with |[^():]*: |\s*\+ )([^()]*)/g];
 const withNote = (
   sense: LookupSense,
   preposition: string,
-  line: Taken | undefined,
+  object: Named | undefined,
   target: string,
 ): LookupSense => {
   const last = sense.glosses.at(-1)!;
@@ -267,11 +308,7 @@ const withNote = (
     ),
   );
   if (words === undefined || named) return sense;
-  const object = line?.object;
-  const noun =
-    object === undefined || object.not
-      ? ""
-      : ` + ${object.verb ? words.verb : object.someone ? words.someone : words.something}`;
+  const noun = object === undefined ? "" : ` + ${words[object]}`;
   return {
     ...sense,
     glosses: [
@@ -296,27 +333,29 @@ export const sensesByPreposition = (
   if (taken.length === 0) return result;
   const { formGrammar } = s.language;
   const numbers = new Set(Object.values(formGrammar?.numbers ?? {}));
-  /**
-   * How well a word and its noun are `one`: 2 when it names that
-   * noun, 1 when it doesn't name any, 0 when they aren't.
-   */
-  const fits = (one: Taken, word: Word): 0 | 1 | 2 => {
-    if (prepositionOf(s, word) !== lookupKey(one.preposition)) return 0;
+  const fits = (one: Taken, word: Word): Fit => {
+    if (prepositionOf(s, word) !== lookupKey(one.preposition)) return NO_FIT;
     const names = one.object !== undefined && !one.object.not;
     if (!names && !one.past && objectByPlace(s) && afterObject(s, word))
-      return 0;
-    if (formGrammar === undefined) return one.object === undefined ? 1 : 0;
-    if (one.case === undefined && one.object === undefined) return 1;
+      return NO_FIT;
+    if (formGrammar === undefined) {
+      return one.object === undefined ? PLAIN_FIT : NO_FIT;
+    }
+    if (one.case === undefined && one.object === undefined) return PLAIN_FIT;
     const cases = takes(word, numbers);
     const noun = nounAfter(s, word, numbers, cases);
-    if (one.case !== undefined && noun?.cases.has(one.case) !== true) return 0;
+    if (one.case !== undefined && noun?.cases.has(one.case) !== true) {
+      return NO_FIT;
+    }
     // A man's accusative is spelled as the genitive (`za brata`), which the
     // preposition rarely takes: it leaves no doubt.
     const others = [...cases].filter(
       (kase) => kase !== one.case && kase !== formGrammar.cases.genitive,
     );
-    if (one.sure && others.some((kase) => noun?.cases.has(kase))) return 0;
-    if (one.object === undefined) return 1;
+    if (one.sure && others.some((kase) => noun?.cases.has(kase))) {
+      return NO_FIT;
+    }
+    if (one.object === undefined) return PLAIN_FIT;
     const { not, someone, verb, lemmas } = one.object;
     const object = noun?.word ?? word.next;
     // Without cases, any word up to the noun (`à la porte`).
@@ -326,23 +365,29 @@ export const sensesByPreposition = (
         : object === undefined
           ? []
           : [object];
-    const isNamed =
-      objects.some(
-        ({ key, rows }) =>
-          lemmas.has(key) ||
-          rows.some((row) => lemmas.has(lookupKey(row.lemma))) ||
-          (someone && isSomeone(s.db, numbers, key, one.case)),
-      ) ||
-      (verb && infinitiveAfter(s, word));
-    return not ? (isNamed ? 0 : 1) : isNamed ? 2 : 0;
+    const byName = objects.find(
+      ({ key, rows }) =>
+        lemmas.has(key) ||
+        rows.some((row) => lemmas.has(lookupKey(row.lemma))) ||
+        (someone && isSomeone(s.db, numbers, key, one.case)),
+    );
+    if (byName === undefined && !(verb && infinitiveAfter(s, word))) {
+      return not ? PLAIN_FIT : NO_FIT;
+    }
+    if (not) return NO_FIT;
+    if (byName === undefined) return { score: 2, named: "verb" };
+    if (someone) return { score: 2, named: "someone" };
+    return byName.rows[0]?.pos === "PRON"
+      ? { score: 2 }
+      : { score: 2, named: "something" };
   };
   const best = (all: ReadonlyArray<Taken>, word: Word): number =>
-    Math.max(0, ...all.map((one) => fits(one, word)));
+    Math.max(0, ...all.map((one) => fits(one, word).score));
   // The nearest of them decides (`zwrócił się do nas o pomoc`).
   const word = s.words[s.clicked[0]!]!;
   const first = opening(s, word);
   const found = [
-    ...reach(word),
+    ...reach(word, result.entries[0]?.pos === "ADJ"),
     ...before(s, word),
     ...(first === undefined ? [] : [first]),
   ].find((one) => {
@@ -350,8 +395,9 @@ export const sensesByPreposition = (
     // One that names the noun is surely meant.
     return (
       most > 0 &&
-      !isOfAnother(s, one) &&
-      (most === 2 || !objectByPlace(s) || !isInPhrase(s, one))
+      (objectByPlace(s)
+        ? most === 2 || (!isOfAnother(s, one) && !isInPhrase(s, one))
+        : !isOfAnother(s, one))
     );
   });
   if (found === undefined) return result;
@@ -367,7 +413,7 @@ export const sensesByPreposition = (
     const at = scores.indexOf(most);
     const line = takenBy(entry.senses[at]!)
       .map(takenOf)
-      .find((one) => fits(one, found) === most);
+      .find((one) => fits(one, found).score === most);
     // The importer's note says it already (`import.prepositionNotes`).
     const sense =
       s.language.import.prepositionNotes !== undefined
@@ -375,7 +421,7 @@ export const sensesByPreposition = (
         : withNote(
             entry.senses[at]!,
             prepositionOf(s, found),
-            line,
+            line && fits(line, found).named,
             s.language.target,
           );
     const others = entry.senses.filter((_, i) => i !== at);

@@ -513,7 +513,7 @@ zen	ADJ	extremely relaxed and collected
 appeler	VERB	to call for, summon	à:grève,calme,paix,aide,révolte
 arriver	VERB	to be able to, to manage	à:verb
 assister	VERB	to attend, to be	à
-compter	VERB	to count on	sur
+compter	VERB	to count on	sur:-doigt
 confondre	VERB	to confuse (one	~avec
 convenir	VERB	to suit; to be	à
 coucher	VERB	to sleep with	avec
@@ -523,10 +523,10 @@ disposer	VERB	to have at one's	de
 débarrasser	VERB	to rid, to relieve	~de
 défendre	VERB	to forbid	de:verb
 entendre	VERB	to mean	par
-finir	VERB	to end up	par
+finir	VERB	to end up	par:verb
 fort	ADJ	(informal) skilled, proficient, successful, sometimes	en:math,maths,mathématiques,anglais,français,physique,chimie,histoire,langue,sport,calcul,dessin,musique,science
 frapper	VERB	to knock (e.g.	à:porte,fenêtre,vitre,carreau
-jouer	VERB	to play (produce	de:-rôle
+jouer	VERB	to play (produce	de:-rôle,tour,heure,malchance
 marcher	VERB	to step	sur
 monter	VERB	to get on, get	dans:train,bus,voiture,avion,taxi,bateau,car,camion,métro|à:bord
 monter	VERB	to ride (a horse)	à:cheval,vélo,bicyclette,moto
@@ -545,14 +545,14 @@ rentrer	VERB	to collide (with), crash	dans:mur,arbre,poteau,camion
 reposer	VERB	to be based on	sur:-table,lit,sol,épaule,canapé,laurier
 retourner	VERB	to return; to go	à:maison,école|à|chez|dans|en
 revenir	VERB	to recant, to go	sur:-pas,terre,lieu
-répondre	VERB	to answer for	de
+répondre	VERB	to answer for	de:-voix,ton,manière,façon,signe,air
 répondre	VERB	to reply, to answer	à
 s'entendre	VERB	to have good	avec
 s'ouvrir	VERB	to open onto, to lead	sur
 se faire	VERB	to become used	à:idée,vie,climat,ça,cela
-se passer	VERB	to do without	de:-chose,truc
+se passer	VERB	to do without	de:-chose,truc,drôle,bon,événement,spécial
 se remettre	VERB	to take up again, start	à
-se rendre	VERB	to make one's	à:-police,évidence,ennemi,compte|chez|en|dans
+se rendre	VERB	to make one's	à:travail|en:ville|à:-police,évidence,ennemi,compte|chez|en|dans
 se servir	VERB	to use, make	de
 servir	VERB	to be used for	à:-table,boire,manger
 songer	VERB	to think (about), consider	à
@@ -563,7 +563,7 @@ tenir	VERB	to hold dear, to be	à:verb
 tirer	VERB	to shoot	sur:-corde,levier,ficelle,manche,poignée,laisse,nappe,gâchette,sangle,bateau,cigarette
 tomber	VERB	to bump into, to come	sur:-tête,sol,genou,dos,cul,fesse,derrière,glace,table,route,terre,plancher,toit,côté,pied,chemin
 tourner	VERB	to revolve around; to orbit	autour
-traiter	VERB	to call, to label	de:menteur,idiot,lâche,fou,imbécile,traître,voleur,raciste,con,salaud,pute,salope,crétin
-traiter	VERB	to deal with, to handle, to be	de:-menteur,idiot,lâche,fou,imbécile,traître,voleur,raciste,con,salaud,pute,salope,crétin
+traiter	VERB	to call, to label	de:menteur,idiot,lâche,fou,imbécile,traître,voleur,raciste,con,salaud,pute,salope,crétin,tricheur,égoïste,fasciste,hypocrite,nom
+traiter	VERB	to deal with, to handle, to be	de:-menteur,idiot,lâche,fou,imbécile,traître,voleur,raciste,con,salaud,pute,salope,crétin,tricheur,égoïste,fasciste,hypocrite,nom,haut,façon,manière
 veiller	VERB	to look after, see	à
 veiller	VERB	to watch over	sur

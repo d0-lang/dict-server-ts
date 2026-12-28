@@ -145,19 +145,19 @@
 ## Demonstratives
 э́тот	DET	this, that
 э́та	DET	this, that
-э́то	DET	this, that
-э́то	PRON	this, that, it: this is my house (это мой дом), what is it? (что это?) | stands where English says "is", since Russian has no "is" in the present: Moscow is the capital (Москва — это столица)
+э́то	DET	this, that	nom, acc
+э́то	PRON	this, that, it: this is my house (это мой дом), what is it? (что это?) | stands where English says "is", since Russian has no "is" in the present: Moscow is the capital (Москва — это столица)	nom, acc
 э́то	PART	is, are: Moscow is the capital (Москва — это столица) | puts weight on who or what: it was he who said it (это он сказал) | adds surprise to a question: where have you been? (где это ты был?)
 э́ти	DET	these, those	=plural
-э́того	DET	this, that: this year (этого года)
-э́того	PRON	this, that, it: I don't want that (я этого не хочу), because of this (из-за этого)
+э́того	DET	this, that: this year (этого года)	gen, acc
+э́того	PRON	this, that, it: I don't want that (я этого не хочу), because of this (из-за этого)	gen
 э́той	DET	this, that
-э́тому	DET	this, that, to this: to this house (к этому дому)
-э́тому	PRON	this, that, to it: I don't believe it (я этому не верю), I'm glad of that (я этому рад)
-э́тим	DET	this, that, with this: with this man (с этим человеком)
-э́тим	PRON	this, that, with it: what do you mean by that? (что ты этим хочешь сказать?), before this (перед этим)
-э́том	DET	this, that: this year (в этом году)
-э́том	PRON	this, that, it: I know about it (я знаю об этом)
+э́тому	DET	this, that, to this: to this house (к этому дому)	dat
+э́тому	PRON	this, that, to it: I don't believe it (я этому не верю), I'm glad of that (я этому рад)	dat
+э́тим	DET	this, that, with this: with this man (с этим человеком)	ins, dat
+э́тим	PRON	this, that, with it: what do you mean by that? (что ты этим хочешь сказать?), before this (перед этим)	ins
+э́том	DET	this, that: this year (в этом году)	prep
+э́том	PRON	this, that, it: I know about it (я знаю об этом)	prep
 э́ту	DET	this, that
 э́тих	DET	these, those	=plural
 э́тими	DET	these, those	=plural
@@ -206,8 +206,8 @@
 ## Quantifiers and indefinites
 весь	DET	all, the whole, the entire
 вся	DET	all, the whole
-всё	PRON	everything, all: everything is fine (всё хорошо)
-всё	DET	all, the whole
+всё	PRON	everything, all: everything is fine (всё хорошо)	nom, acc
+всё	DET	all, the whole	nom, acc
 все	PRON	everyone, all: everyone knows (все знают)
 все	DET	all: all people (все люди)	=plural
 всего́	DET	all, the whole | of everything

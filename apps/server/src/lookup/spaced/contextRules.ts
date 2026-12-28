@@ -72,7 +72,6 @@ export type ContextRules = {
   readonly attached: Language["attached"];
 };
 
-/** `context.contractions` by lookup key: whole forms (`du`), and elided ones (`qu'`) longest first. */
 /** How the importer writes reflexive entries, read back. */
 const writtenReflexives = ({
   import: { reflexive, reflexiveParticle, reflexiveForms },
@@ -99,6 +98,7 @@ const writtenReflexives = ({
   };
 };
 
+/** `context.contractions` by lookup key: whole forms (`du`), and elided ones (`qu'`) longest first. */
 const contractedForms = (
   contractions: Readonly<Record<string, string>>,
 ): ((key: string) => string | undefined) => {

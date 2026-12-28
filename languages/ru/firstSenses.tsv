@@ -731,32 +731,32 @@
 # 2026-12-28); each line is read on sentences.
 боле́ть	VERB	to cheer, to root	за+acc
 бра́ться	VERB	to set about;	за+acc
-ве́рить	VERB	to believe, to have	в+acc
+ве́рить	VERB	to believe, to have	в+acc|во+acc
 вид	NOUN	sight, view	на+acc
 вы́йти	VERB	to leave, to drop	из:команда,партия,состав,игра,организация
-вы́ступить	VERB	to advocate for	за+acc
-выступа́ть	VERB	to advocate for	за+acc
+вы́ступить	VERB	to advocate for	за+acc:-сборная,команда,клуб
+выступа́ть	VERB	to advocate for	за+acc:-сборная,команда,клуб
 выходи́ть	VERB	to face	на+acc:море,сад,парк,двор,юг,север,запад,восток,река
 дели́ть	VERB	to share, to exchange	с+ins|со+ins
-держа́ться	VERB	to keep, to stick	от
+держа́ться	VERB	to keep, to stick	от:-страх,боль,ужас,усталость
 довести́	VERB	to drive, to reduce, to bring, to carry	до:-конец
 доводи́ть	VERB	to drive, to reduce, to bring, to carry	до:-конец
 доста́ть	VERB	to reach, to touch	до
 достава́ть	VERB	to reach, to touch	до
 ждать	VERB	to expect, to wait	от
-загляну́ть	VERB	to drop in (on), to look	к+dat
+загляну́ть	VERB	to drop in (on), to look	к+dat|ко+dat
 зайти́	VERB	to pick up, to fetch	за+ins
 заходи́ть	VERB	to pick up, to fetch	за+ins
 ката́ться	VERB	to ride on skis, skates, bicycle, or snowboard	на+prep:лыжа,конёк,велосипед,лошадь,мотоцикл,самокат,сноуборд,санки
-наде́яться	VERB	to rely	на+acc:-лучшее,лучший,чудо,что
+наде́яться	VERB	to rely	на+acc:-лучшее,лучший,чудо,что,помощь,успех,встреча,понимание
 напа́сть	VERB	to come across, to come	на+acc:след,идея,мысль
 наступа́ть	VERB	to tread, to step	на+acc
 наступи́ть	VERB	to tread, to step	на+acc
 обойти́сь	VERB	to be able to do	без
-обойти́сь	VERB	to treat	с+ins
-обраща́ться	VERB	to treat, to handle, to manage	с+ins|со+ins
+обойти́сь	VERB	to treat	с+ins|со+ins
+обраща́ться	VERB	to treat, to handle, to manage	с+ins:-вопрос,просьба,жалоба,предложение|со+ins:-вопрос,просьба,жалоба,предложение
 обходи́ться	VERB	to be able to do	без
-обходи́ться	VERB	to treat	с+ins
+обходи́ться	VERB	to treat	с+ins|со+ins
 одолжи́ть	VERB	to borrow (to receive	у+gen:someone
 опере́ться	VERB	to rely (on), to depend	на+acc
 опира́ться	VERB	to rely (on), to depend	на+acc
@@ -771,29 +771,29 @@
 относи́ться	VERB	to date from	к+dat:век,эпоха,период,число
 отста́ть	VERB	to let alone, to leave	от+gen:someone
 отстава́ть	VERB	to let alone, to leave	от+gen:someone
-перейти́	VERB	to pass on (to), to proceed	к+dat
-переходи́ть	VERB	to pass on (to), to proceed	к+dat
-пове́рить	VERB	to believe, to have	в+acc
+перейти́	VERB	to pass on (to), to proceed	к+dat|ко+dat
+переходи́ть	VERB	to pass on (to), to proceed	к+dat|ко+dat
+пове́рить	VERB	to believe, to have	в+acc|во+acc
 подойти́	VERB	to fit, to suit, to match, to be	для
 подпи́сываться	VERB	to subscribe, to take	на+acc
 подписа́ться	VERB	to subscribe, to take	на+acc
-подходи́ть	VERB	to come up (to), to approach, to go	к+dat
+подходи́ть	VERB	to come up (to), to approach, to go	к+dat|ко+dat
 пока́зывать	VERB	to point (at)	на+acc
 показа́ть	VERB	to point	на+acc
 порва́ть	VERB	to break off	с+ins|со+ins
 поспо́рить	VERB	to bet, to wager	на+acc:-тема
 поста́вить	VERB	to wager, to place	на+acc:лошадь
 поступа́ть	VERB	to enter, to join, to matriculate	в+acc
-поступа́ть	VERB	to treat (with), to deal	с+ins
+поступа́ть	VERB	to treat (with), to deal	с+ins|со+ins
 поступи́ть	VERB	to enter, to join, to matriculate	в+acc
-поступи́ть	VERB	to treat (with), to deal	с+ins
+поступи́ть	VERB	to treat (with), to deal	с+ins|со+ins
 привести́	VERB	to bring, to put, to set	в+acc:порядок,ярость,восторг,движение,отчаяние
 привести́	VERB	to result, to lead, to bring	к+dat:-someone
 приня́ть	VERB	to admit, to accept	в+acc:школа,университет,партия,клуб
-разбира́ться	VERB	to deal with, to sort	с+ins
-разобра́ться	VERB	to deal with, to sort	с+ins
-разобра́ться	VERB	to understand, to see	в+prep
-расста́ться	VERB	to break up	с+ins:someone
+разбира́ться	VERB	to deal with, to sort	с+ins|со+ins
+разобра́ться	VERB	to deal with, to sort	с+ins|со+ins
+разобра́ться	VERB	to understand, to see	в+prep|во+prep
+расста́ться	VERB	to break up	с+ins:someone|со+ins:someone
 сади́ться	VERB	to take, to board, to get	на+acc:поезд,автобус,самолёт,метро|в+acc:поезд,автобус,самолёт,машина,такси
 скуча́ть	VERB	to long for, to miss	по
 следи́ть	VERB	to keep an eye	за+ins:-здоровье,фигура,порядок

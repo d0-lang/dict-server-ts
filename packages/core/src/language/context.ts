@@ -260,6 +260,13 @@ export const Context = doc(
       ),
       [],
     ),
+    timeNouns: orDefault(
+      doc(
+        strings,
+        'Nouns of time, by lemma. A preposition with one before the verb says when, not which of its senses is meant: Russian `На следующий день он показал мне город` is not "to point (with на)".',
+      ),
+      [],
+    ),
     prepositionPronouns: orDefault(
       doc(
         Schema.Record(Schema.String, Schema.String),

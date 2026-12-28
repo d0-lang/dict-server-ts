@@ -62,11 +62,11 @@
 
 ## Demonstratives
 # Wiktionary sends every form to цей "this" and той "that", so plurals read as singular.
-це	PRON	this, it, that: it's good (це добре), what is this? (що це?) | stands where English says "is", since Ukrainian has no "is" in the present: this is my brother (це мій брат)
-це	DET	this: this city (це місто)
+це	PRON	this, it, that: it's good (це добре), what is this? (що це?) | stands where English says "is", since Ukrainian has no "is" in the present: this is my brother (це мій брат)	nom, acc
+це	DET	this: this city (це місто)	nom, acc
 ці	DET	these: these people (ці люди)
 цих	DET	these, of these: in these countries (у цих країнах)
-цим	DET	this, with this: with this (з цим) | these, to these
+цим	DET	this, with this: with this (з цим) | these, to these	ins, dat
 ци́ми	DET	these, with these | with time words, this, recent: this weekend (цими вихідними), these days (цими днями)
 оці́	DET	these here, pointing: these things here (оці речі)
 та	CCONJ	and: you and I (ти та я) | but: wanted to, but couldn't (хотів, та не зміг)
@@ -107,8 +107,8 @@
 яки́ми	PRON	which, what | whom, which: the friends I came with (друзі, з якими я прийшов)	ins
 
 ## Quantifiers and indefinites
-все	DET	all, the whole: all my life (все життя)
-все	PRON	everything, all: everything is fine (все добре)
+все	DET	all, the whole: all my life (все життя)	nom, acc
+все	PRON	everything, all: everything is fine (все добре)	nom, acc
 все	ADV	still, keeps doing it: keeps working (все працює), still (все ще) | more and more, with a comparison: more and more (все більше), better and better (все краще)
 всі	DET	all: all people (всі люди)
 всі	PRON	everyone, all: everyone knows (всі знають)
@@ -463,10 +463,10 @@
 ціє́ї	DET	this, of this: after this night (після цієї ночі)
 цій	DET	this: in this room (в цій кімнаті)
 ціє́ю	DET	this: with this woman (з цією жінкою)
-цього́	DET	this, of this: this year (цього року)
-цього́	PRON	this, that: I don't want this (я не хочу цього)
-цьому́	DET	this: in this house (в цьому домі)
-цьому́	PRON	this, that: in this (в цьому)
+цього́	DET	this, of this: this year (цього року)	gen, acc
+цього́	PRON	this, that: I don't want this (я не хочу цього)	gen
+цьому́	DET	this: in this house (в цьому домі)	dat, loc
+цьому́	PRON	this, that: in this (в цьому)	dat, loc
 той	DET	that: that man (той чоловік) | the one: the one who (той, хто) | той самий: the same
 ту	DET	that: that book (ту книгу)
 тіє́ї	DET	that, of that: that night (тієї ночі)
@@ -553,8 +553,8 @@
 всіма́	DET	all
 усіма́	PRON	everyone, all: with everyone (з усіма)
 усіма́	DET	all
-усе́	PRON	everything, all: everything is fine (усе добре)
-усе́	DET	all, the whole: all my life (усе життя)
+усе́	PRON	everything, all: everything is fine (усе добре)	nom, acc
+усе́	DET	all, the whole: all my life (усе життя)	nom, acc
 щось	PRON	something, anything: do you want anything? (хочеш щось?)	nom, acc
 чого́сь	PRON	something, anything: something like that (чогось такого)	gen
 чи́мось	PRON	something	ins

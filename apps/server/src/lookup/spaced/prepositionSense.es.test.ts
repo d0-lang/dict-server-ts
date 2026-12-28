@@ -38,6 +38,35 @@ const spanish = dictionary([
     ["cuento"],
     ["to count", "to tell", { gloss: "to rely", takes: ["con"] }],
   ],
+  [
+    "cambiar",
+    "VERB",
+    ["cambiado"],
+    ["to change", "to turn", { gloss: "to exchange", takes: ["~por"] }],
+  ],
+  ["cambiado", "ADJ"],
+  [
+    "diretto",
+    "ADJ",
+    [],
+    ["direct", "straight", { gloss: "bound for", takes: ["a"] }],
+  ],
+  [
+    "quedar",
+    "VERB",
+    ["quedamos"],
+    ["to stay", "to remain", { gloss: "to agree on", takes: ["en:verb,eso"] }],
+  ],
+  ["haber", "AUX", ["he"]],
+  ["coche", "NOUN"],
+  ["moto", "NOUN"],
+  ["a", "NOUN"],
+  ["una", "DET"],
+  ["de una", "ADV"],
+  ["mujer", "NOUN"],
+  ["pronto", "ADV"],
+  ["de pronto", "ADV"],
+  ["en", "ADP"],
   ["salir", "VERB"],
   ["hacer", "VERB"],
   ["arrepentirse", "VERB"],
@@ -96,6 +125,35 @@ describe("a Spanish verb's preposition", () => {
     const espera = (context: string) => second("esperar", "espera", context);
     assert.strictEqual(espera("Espera por Tom."), "to wait (with por)");
     assert.strictEqual(espera("Espera por favor."), "to expect");
+  });
+
+  it("isn't one of a phrase its noun's article ends", () => {
+    const trata = (context: string) => second("tratar", "trata", context);
+    assert.strictEqual(trata("Trata de una mujer."), "to be about (with de)");
+    assert.strictEqual(trata("Trata de pronto."), "to handle");
+  });
+
+  it("stands after the object of a participle that can be an adjective", () => {
+    assert.strictEqual(
+      second("cambiar", "cambiado", "He cambiado el coche por una moto."),
+      "to exchange (with por)",
+    );
+  });
+
+  it("may be spelled as a noun, after an adjective", () => {
+    assert.strictEqual(
+      second("diretto", "diretto", "Diretto a Tom."),
+      "bound for (with a)",
+    );
+  });
+
+  it("has a note that says what the line names there", () => {
+    const quedamos = (context: string) => second("quedar", "quedamos", context);
+    assert.strictEqual(
+      quedamos("Quedamos en salir."),
+      "to agree on (with en + verb)",
+    );
+    assert.strictEqual(quedamos("Quedamos en eso."), "to agree on (with en)");
   });
 
   it("may be merged with a pronoun", () => {

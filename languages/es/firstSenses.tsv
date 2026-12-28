@@ -384,7 +384,7 @@ libre	ADJ	free (without; not	de
 listo	ADJ	ready, set, all	para
 meterse	VERB	to meddle, interfere, to get	en:asunto,vida,conversación,discusión
 meterse	VERB	to mess with	con
-mirar	VERB	to face, overlook	a:mar,parque,calle,norte,sur,este,oeste,jardín,río,plaza,patio|hacia:mar,parque,calle,norte,sur,este,oeste,jardín,río,plaza,patio
+mirar	VERB	to face, overlook	a:mar,parque,calle,norte,sur,oeste,jardín,río,plaza,patio|hacia:mar,parque,calle,norte,sur,oeste,jardín,río,plaza,patio
 montar	VERB	to ride	en|a:bicicleta,bici,caballo,moto
 oler	VERB	to smell (emit	a
 parecerse	VERB	to be like, to take	a
@@ -399,7 +399,7 @@ proceder	VERB	to come from	de
 quedar	VERB	to agree on	en:verb,eso
 quedar	VERB	to be left; to remain	por:verb
 renunciar	VERB	to quit, to resign	a:trabajo,puesto,cargo,empleo
-responder	VERB	to answer for, to be	por|de
+responder	VERB	to answer for, to be	por:-teléfono,carta,correo,escrito|de:-manera,forma,modo
 romper	VERB	to begin to do	a:verb
 romper	VERB	to break up, terminate	con
 saber	VERB	to taste (i.e.	a:-edad,noche,día,qué,quién,dónde,cuál,cuándo,cuánto,hora
@@ -410,7 +410,7 @@ servir	VERB	to serve (to usefully	de|como
 terminar	VERB	to end up, to wind	por:verb
 terminar	VERB	to put an end	con
 tirar	VERB	to pull, to tug	de
-tocar	VERB	to be someone's	a:mí,ti,él,ella,nosotros,ellos,ellas,usted,ustedes
+tocar	VERB	to be someone's	a:mí,ti,él,ella,nosotros,nosotras,vosotros,vosotras,ellos,ellas,usted,ustedes,quién
 tocar	VERB	to knock	a:puerta
 tomar	VERB	to take (consider);	por:-sorpresa,respuesta,sentado,noche,mañana,tarde,derecha,izquierda
 tratar	VERB	to be about	de:-verb
