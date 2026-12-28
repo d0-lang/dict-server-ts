@@ -10,7 +10,7 @@ import {
 import type { MakeEntry } from "./entry.ts";
 import type { LanguageRules } from "./languages.ts";
 import { suffixReflexive } from "./reflexive.ts";
-import { principalPartsOf } from "./forms.ts";
+import { principalPartsOf } from "./principalParts.ts";
 import { taggedReadings } from "./formGrammar.ts";
 import type { ImportEntry, Line } from "./types.ts";
 
@@ -141,7 +141,13 @@ export const spelledWords = (
   const reflexiveParts =
     reflexive === undefined
       ? undefined
-      : principalPartsOf(rules, "VERB", features, reflexive.rows);
+      : principalPartsOf(
+          rules,
+          "VERB",
+          shownReflexive,
+          features,
+          reflexive.rows,
+        );
   return {
     suffixReflexive:
       reflexive === undefined

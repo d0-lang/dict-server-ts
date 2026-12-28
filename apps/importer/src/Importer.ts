@@ -32,6 +32,10 @@ import {
   publish,
 } from "./output/finalize.ts";
 import { addFrequencies } from "./output/frequency.ts";
+import {
+  dropCommonPrincipalParts,
+  dropEmptyPrincipalParts,
+} from "./output/principalParts.ts";
 import { addTextShares } from "./output/textShares.ts";
 import { readCamelMorph } from "./source/camelMorph.ts";
 import { splitCounts } from "./output/attachedCounts.ts";
@@ -679,7 +683,13 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
         : splitCounts(db.$client, rules.attached, wordCounts.counts),
       writer.reflexiveVerbs,
     );
+    dropCommonPrincipalParts(
+      db.$client,
+      rules.principalParts ?? [],
+      wordCounts.counts,
+    );
   }
+  dropEmptyPrincipalParts(db.$client);
   if (camelMorph !== undefined && wordCounts !== undefined) {
     addTextShares(
       db.$client,

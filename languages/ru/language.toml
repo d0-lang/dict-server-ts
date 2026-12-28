@@ -25,6 +25,33 @@ supplements = ["frequencywords"]
 # "the name of the letter У"): beginners read them as meanings of the word.
 skippedPos = ["character", "letter-name"]
 
+# A verb whose spelling changes in a way its infinitive doesn't tell shows its
+# first and second person (`скрести́ (скребу́, скребёшь)`). The 1,000 commonest show
+# none (`писа́ть`): a learner learns those one by one, and the popover is there to
+# understand a text. `быть` has one form.
+[[import.principalParts]]
+pos = "VERB"
+common = 1000
+except = ["быть"]
+rows = [
+  { tags = ["first-person", "singular"] },
+  { tags = ["second-person", "singular"] },
+]
+regular = [
+  { ending = "ть", parts = ["ю", "ешь"] },
+  { ending = "ться", parts = ["юсь", "ешься"] },
+  { ending = "овать", parts = ["ую", "уешь"] },
+  { ending = "оваться", parts = ["уюсь", "уешься"] },
+  { ending = "нуть", parts = ["ну", "нешь"] },
+  { ending = "нуть", parts = ["ну", "нёшь"] },
+  { ending = "нуться", parts = ["нусь", "нешься"] },
+  { ending = "нуться", parts = ["нусь", "нёшься"] },
+  { ending = "ить", parts = ["ю", "ишь"] },
+  { ending = "ить", parts = ["у", "ишь"] },
+  { ending = "иться", parts = ["юсь", "ишься"] },
+  { ending = "иться", parts = ["усь", "ишься"] },
+]
+
 [context]
 # Hyphen-joined words (`что-нибудь`, `по-русски`, `какого-то`): the segmenter
 # splits them, so with context the parts are joined back into one word.

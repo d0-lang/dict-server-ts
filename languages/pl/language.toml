@@ -46,6 +46,30 @@ categories = [
   "Polish given names", "Polish surnames",
 ]
 
+# A verb whose spelling changes in a way its infinitive doesn't tell shows its
+# first and second person (`skrobać (skrobię, skrobiesz)`). The 1,000
+# commonest show none (`pisać`): a learner learns those one by one, and the
+# popover is there to understand a text. Polish tables don't say which person a
+# form is, so its ending does; the present comes first.
+[[import.principalParts]]
+pos = "VERB"
+common = 1000
+except = ["być"]
+rows = [
+  { tags = ["singular"], endings = ["ę", "m"] },
+  { tags = ["singular"], endings = ["sz"] },
+]
+regular = [
+  { ending = "ać", parts = ["am", "asz"] },
+  { ending = "ować", parts = ["uję", "ujesz"] },
+  { ending = "ywać", parts = ["uję", "ujesz"] },
+  { ending = "iwać", parts = ["uję", "ujesz"] },
+  { ending = "nąć", parts = ["nę", "niesz"] },
+  { ending = "ić", parts = ["ię", "isz"] },
+  { ending = "lić", parts = ["lę", "lisz"] },
+  { ending = "yć", parts = ["ę", "ysz"] },
+]
+
 [context]
 # Negation puts the verb's object in the genitive (`mieć znaczenie` -> `nie ma
 # znaczenia`), so a negated verb phrase is matched with its other words in any

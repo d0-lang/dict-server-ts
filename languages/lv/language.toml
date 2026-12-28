@@ -117,8 +117,8 @@ supplements = ["frequencywords", "tezaurs"]
 pos = "VERB"
 features = { VerbClass = ["Conj1", "Irreg"] }
 rows = [
-  ["first-person", "indicative", "present", "singular"],
-  ["first-person", "indicative", "past", "singular"],
+  { tags = ["first-person", "indicative", "present", "singular"] },
+  { tags = ["first-person", "indicative", "past", "singular"] },
 ]
 # A reflexive verb is the verb with a suffix (`sākt` "to begin", `sākties`
 # "to begin" of something that begins by itself), and Wiktionary has an entry

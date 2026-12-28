@@ -8,6 +8,7 @@ Corpus: `../corpus/pl`. Written texts are mostly Wikipedia; news and blogs would
 
 - No marks or letter variants to normalize.
 - Default `[headword]` labels (gender, animacy, aspect, number); no articles.
+- **Key forms:** a verb whose spelling changes in a way its infinitive doesn't tell shows its first and second person, `skrobać (skrobię, skrobiesz)`, but the 1,000 commonest none (`pisać`): a learner learns those one by one (`import.principalParts`). Two verbs of one infinitive show apart by them, common or not: `stać (stoję, stoisz)` "to stand", `stać (stanę, staniesz)` "to become". Wiktextract doesn't say which person a Polish form is, so the rule goes by endings.
 
 ## For a reader who knows none of it
 

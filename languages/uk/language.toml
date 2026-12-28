@@ -379,6 +379,32 @@ meant = "і"
 written = "ï"
 meant = "ї"
 
+# A verb whose spelling changes in a way its infinitive doesn't tell shows its
+# first and second person (`скребти́ (скребу́, скребе́ш)`). The 1,000 commonest show
+# none (`писа́ти`): a learner learns those one by one, and the popover is there to
+# understand a text. `бути` has one form.
+[[import.principalParts]]
+pos = "VERB"
+common = 1000
+except = ["бути", "бутися"]
+rows = [
+  { tags = ["first-person", "singular"] },
+  { tags = ["second-person", "singular"] },
+]
+regular = [
+  { ending = "ти", parts = ["ю", "єш"] },
+  { ending = "тися", parts = ["юся", "єшся"] },
+  { ending = "увати", parts = ["ую", "уєш"] },
+  { ending = "уватися", parts = ["уюся", "уєшся"] },
+  { ending = "ювати", parts = ["юю", "юєш"] },
+  { ending = "юватися", parts = ["ююся", "юєшся"] },
+  { ending = "нути", parts = ["ну", "неш"] },
+  { ending = "нутися", parts = ["нуся", "нешся"] },
+  { ending = "ити", parts = ["ю", "иш"] },
+  { ending = "ити", parts = ["у", "иш"] },
+  { ending = "итися", parts = ["юся", "ишся"] },
+  { ending = "итися", parts = ["уся", "ишся"] },
+]
 
 [context]
 # Hyphen-joined words (`будь-який`, `по-українськи`, `хто-небудь`): 290 such

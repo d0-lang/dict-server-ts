@@ -48,7 +48,7 @@ output/       entries        ->  the SQLite file  (makeWriter)
 2. `senses.ts`: each sense where it belongs: the entry's own, a reflexive's, out of use, historical, a later variety's, a link to another word.
 3. `forms.ts`: the forms it is found by, and what each is in the grammar.
 4. `reflexive.ts`: a reflexive's forms with its pronoun.
-5. `entry.ts` builds the entries; `spelled.ts` the words spelled from this one (`sākties`, `runāšana`).
+5. `entry.ts` builds the entries, with the forms a headword shows (`principalParts.ts`: `скрести́ (скребу́, скребёшь)`; `output/principalParts.ts` takes them from the commonest words); `spelled.ts` the words spelled from this one (`sākties`, `runāšana`).
 
 **`output/writer.ts`**:
 

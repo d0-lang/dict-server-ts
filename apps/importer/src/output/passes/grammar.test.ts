@@ -4,6 +4,7 @@ import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import type { WriterContext } from "./context.ts";
 import {
   addGrammarSenses,
+  copyEntryPrincipalParts,
   copyGrammarPrincipalParts,
   replaceGrammarWords,
 } from "./grammar.ts";
@@ -312,6 +313,9 @@ describe("copyGrammarPrincipalParts", () => {
         [3, "tikt", "VERB", GRAMMAR_SOURCE_POS],
         [4, "tikt", "VERB", "verb"],
         [5, "tikt", "VERB", "verb"],
+        [6, "поно́сить", "VERB", GRAMMAR_SOURCE_POS],
+        [7, "поносить", "VERB", GRAMMAR_SOURCE_POS],
+        [8, "поноси́ть", "VERB", "verb"],
       ],
       [
         ["piekrist", 1, FormSource.Lemma],
@@ -319,6 +323,9 @@ describe("copyGrammarPrincipalParts", () => {
         ["tikt", 3, FormSource.Lemma],
         ["tikt", 4, FormSource.Lemma],
         ["tikt", 5, FormSource.Lemma],
+        ["поносить", 6, FormSource.Lemma],
+        ["поносить", 7, FormSource.Lemma],
+        ["поносить", 8, FormSource.Lemma],
       ],
     );
     const parts = (id: number, value: ReadonlyArray<string>) =>
@@ -329,6 +336,7 @@ describe("copyGrammarPrincipalParts", () => {
     parts(2, ["piekrītu", "piekritu"]);
     parts(4, ["tieku", "tiku"]);
     parts(5, ["tīku", "tiku"]);
+    parts(8, ["поношу́", "поно́сишь"]);
     copyGrammarPrincipalParts({ sqlite } as unknown as WriterContext);
     const of = (id: number) =>
       sqlite
@@ -339,5 +347,81 @@ describe("copyGrammarPrincipalParts", () => {
     assert.strictEqual(of(1), JSON.stringify(["piekrītu", "piekritu"]));
     // two words, two sets: the line is neither's
     assert.strictEqual(of(3), null);
+    // a word stressed elsewhere is another one; a line without a mark fits
+    assert.strictEqual(of(6), null);
+    assert.strictEqual(of(7), JSON.stringify(["поношу́", "поно́сишь"]));
+  });
+});
+
+describe("copyEntryPrincipalParts", () => {
+  const partsAfter = (
+    entries: ReadonlyArray<[number, string, string | null]>,
+    reflexives: ReadonlyArray<[number, string]> = [],
+  ) => {
+    const sqlite = file(
+      entries.map(([id, lemma]) => [id, lemma, "VERB", "verb"]),
+      [],
+    );
+    for (const [id, , parts] of entries) {
+      sqlite.run("UPDATE entries SET principal_parts = ? WHERE id = ?", [
+        parts,
+        id,
+      ]);
+    }
+    const ctx = { sqlite } as unknown as WriterContext;
+    copyEntryPrincipalParts(ctx, new Map(reflexives));
+    return sqlite
+      .query<{ parts: string | null }, []>(
+        "SELECT principal_parts AS parts FROM entries ORDER BY id",
+      )
+      .all()
+      .map(({ parts }) => parts);
+  };
+  const stane = '["stanę","staniesz"]';
+
+  it("gives an entry without a table the forms of the word's other one", () => {
+    assert.deepStrictEqual(
+      partsAfter([
+        [1, "stać", stane],
+        [2, "stać", null],
+      ]),
+      [stane, stane],
+    );
+  });
+
+  it("gives none where the word has two sets, one of them regular", () => {
+    assert.deepStrictEqual(
+      partsAfter([
+        [1, "тыкать", '["тычу","тычешь"]'],
+        [2, "тыкать", "[]"],
+        [3, "тыкать", null],
+      ]),
+      ['["тычу","тычешь"]', "[]", null],
+    );
+  });
+
+  it("gives none from a verb stressed elsewhere", () => {
+    const ponoshu = '["поношу́","поно́сишь"]';
+    assert.deepStrictEqual(
+      partsAfter([
+        [1, "поноси́ть", ponoshu],
+        [2, "поно́сить", null],
+      ]),
+      [ponoshu, null],
+    );
+  });
+
+  it("gives a verb its reflexive's, where only that has a table", () => {
+    const znajde = '["znajdę","znajdziesz","znalazł"]';
+    assert.deepStrictEqual(
+      partsAfter(
+        [
+          [1, "znaleźć", null],
+          [2, "znaleźć się", znajde],
+        ],
+        [[2, "znaleźć"]],
+      ),
+      [znajde, znajde],
+    );
   });
 });
