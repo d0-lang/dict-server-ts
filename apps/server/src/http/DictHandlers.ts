@@ -32,10 +32,10 @@ const LegalCheckLive = Layer.effect(
     const served = yield* servedLegal(config).pipe(Effect.orDie);
     return (httpEffect) =>
       Effect.gen(function* () {
-        const seen = (yield* HttpServerRequest.HttpServerRequest).headers[
-          "x-legal"
-        ];
-        if (seen !== undefined && seen.trim() !== served) {
+        const seen =
+          (yield* HttpServerRequest.HttpServerRequest).headers["x-legal"] ??
+          "none";
+        if (seen.trim() !== served) {
           return yield* Effect.fail(
             new LegalChanged({ error: "legal_changed" }),
           );

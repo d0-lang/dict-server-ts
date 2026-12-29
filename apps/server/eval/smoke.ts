@@ -104,7 +104,12 @@ if (
 const meta = JSON.parse(new TextDecoder().decode(body)) as {
   nonce: string;
   languages: Array<string>;
+  legal?: { privacy_hash: string; tos_hash: string };
 };
+const legal =
+  meta.legal === undefined
+    ? "none"
+    : `${meta.legal.privacy_hash} ${meta.legal.tos_hash}`;
 if (meta.nonce !== nonce) failures.push("get-meta: the nonce is not ours");
 if ([...meta.languages].sort().join() !== pairs.join()) {
   failures.push(
@@ -118,7 +123,7 @@ for (const pair of pairs) {
   for (const word of lemmas) {
     const response = await fetch(`${base}/v1/lookup`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Legal": legal },
       body: JSON.stringify({ word, lang: pair }),
     });
     const result = response.ok
