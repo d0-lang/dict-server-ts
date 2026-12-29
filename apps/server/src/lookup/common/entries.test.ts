@@ -234,11 +234,10 @@ const counted = (
       [i + 1, JSON.stringify([`${lemma} ${pos}`])],
     );
     for (const [form, source] of forms) {
-      db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
-        form,
-        i + 1,
-        source,
-      ]);
+      db.$client.run(
+        "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+        [form, i + 1, source],
+      );
     }
   });
   return findEntriesByForm(db, word).map(
@@ -710,14 +709,17 @@ describe("a rare entry of the word's own", () => {
         [id, JSON.stringify([text])],
       );
     const form = (id: number, text: string, label: string | null) =>
-      db.$client.run("INSERT INTO forms VALUES (?, ?, ?, ?)", [
-        text,
-        id,
-        text === (id === 1 ? word : usual)
-          ? FormSource.Lemma
-          : FormSource.Inflection,
-        label,
-      ]);
+      db.$client.run(
+        "INSERT INTO forms (form, entry_id, source, grammar) VALUES (?, ?, ?, ?)",
+        [
+          text,
+          id,
+          text === (id === 1 ? word : usual)
+            ? FormSource.Lemma
+            : FormSource.Inflection,
+          label,
+        ],
+      );
     entry(1, word, own[0]);
     sense(1, gloss);
     form(1, word, null);

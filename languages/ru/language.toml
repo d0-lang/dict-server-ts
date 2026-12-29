@@ -18,6 +18,7 @@ standardPronNotes = []
 untrustedFormTags = ["error-unrecognized-form"]
 # Russian stress is unpredictable, and learners need it to say the word.
 stressedLemmas = true
+markedForms = true
 # Word counts from film and TV subtitles: lookups put a clearly more common
 # word first (`лет` gives `год` "year" before `ле́то` "summer").
 supplements = ["frequencywords"]
@@ -53,6 +54,11 @@ regular = [
 ]
 
 [context]
+# After two, three and four these are `два часа́`, `три шага́`, which the tables
+# leave out (`о́коло ча́са`). `коли` is `коли́` in the dictionary, mostly `ко́ли`
+# "if" in books, `полноте` "come now" always `по́лноте`. `самого` has one line
+# in the grammar file, but is `самого́` "himself" or `са́мого` "the very".
+leftUnmarked = ["часа", "шага", "ряда", "следа", "шара", "самого", "самому", "коли", "полноте"]
 # `на следующий день`, `в это время` before the verb say when it is done.
 timeNouns = ["время", "момент", "минута", "час", "день", "утро", "вечер", "ночь", "неделя", "месяц", "год", "век", "раз", "весна", "лето", "осень", "зима", "секунда", "выходные", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"]
 # Hyphen-joined words (`что-нибудь`, `по-русски`, `какого-то`): the segmenter

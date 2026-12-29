@@ -422,4 +422,6 @@ export type Segment = {
 export type LookupResult = {
   readonly entries: ReadonlyArray<LookupEntry>;
   readonly segments?: ReadonlyArray<Segment>;
+  /** The word with its stress marks (`spaced/marked.ts`). */
+  readonly marked?: string;
 };

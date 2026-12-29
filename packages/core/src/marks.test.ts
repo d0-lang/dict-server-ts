@@ -1,0 +1,65 @@
+import { assert, describe, it } from "@effect/vitest";
+import {
+  formatMarks,
+  marksOf,
+  parseMarks,
+  withDots,
+  withMarks,
+} from "./marks.ts";
+
+describe("marksOf", () => {
+  it("says which letter has the stress", () => {
+    assert.strictEqual(marksOf("руки́"), "4\u0301");
+    assert.strictEqual(marksOf("ї́жа"), "1\u0301");
+  });
+
+  it("needs none on a word of one vowel or with ё", () => {
+    assert.strictEqual(marksOf("дом"), "0");
+    assert.strictEqual(marksOf("ещё"), "0");
+  });
+
+  it("doesn't know a word without a mark, or with two", () => {
+    assert.isUndefined(marksOf("Иваново"));
+    assert.isUndefined(marksOf("тво́ро́г"));
+  });
+
+  it("needs one stress in a hyphen-joined word", () => {
+    assert.strictEqual(marksOf("по-ру́сски"), "5\u0301");
+    assert.strictEqual(marksOf("кто́-нибудь"), "3\u0301");
+    assert.isUndefined(marksOf("кто-нибудь"));
+  });
+
+  it("leaves a secondary stress out", () => {
+    assert.strictEqual(marksOf("кѝносту́дия"), "7\u0301");
+  });
+});
+
+describe("withMarks", () => {
+  it("keeps the word's capitals and marks", () => {
+    assert.strictEqual(withMarks("Руки", "4\u0301"), "Руки́");
+    assert.strictEqual(withMarks("РУКИ", "2\u0301"), "РУ́КИ");
+    assert.strictEqual(withMarks("руки́", "4\u0301"), "руки́");
+    assert.isUndefined(withMarks("ру́ки", "4\u0301"));
+  });
+
+  it("writes the dots a text leaves out", () => {
+    const marks = withDots(marksOf("ещё")!, "ещё");
+    assert.strictEqual(withMarks("Еще", marks), "Ещё");
+    assert.strictEqual(withMarks("ещё", marks), "ещё");
+  });
+});
+
+describe("formatMarks", () => {
+  it("keeps what the form is only where that tells the ways apart", () => {
+    const gen = { marks: "4\u0301", readings: ["gen sg"] };
+    const nom = { marks: "2\u0301", readings: ["nom pl"] };
+    const acc = { marks: "2\u0301", readings: ["acc pl"] };
+    const text = formatMarks([gen, nom, acc]);
+    assert.strictEqual(text, "4\u0301 gen sg; 2\u0301 nom pl, acc pl");
+    assert.deepStrictEqual(parseMarks(text), [
+      gen,
+      { marks: "2\u0301", readings: ["nom pl", "acc pl"] },
+    ]);
+    assert.strictEqual(formatMarks([nom, acc]), "2\u0301");
+  });
+});

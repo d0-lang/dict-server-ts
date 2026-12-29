@@ -2,6 +2,7 @@ import type { Database } from "bun:sqlite";
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
 import type { Degree } from "../transform/rules.ts";
+import { makeFormMarks } from "./formMarks.ts";
 import type { DerivedSense, ImportEntry } from "../transform/types.ts";
 
 /** `senses.also_pos` of a sense: its other parts of speech, or null for none. */
@@ -198,6 +199,8 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     }
   };
 
+  const marks = makeFormMarks(sqlite);
+
   const counts: WriterCounts = {
     entries: 0,
     mergedLines: 0,
@@ -388,6 +391,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
       counts.pronunciations++;
     }
     addReadings(state.id, entry.formReadings ?? []);
+    marks.addToEntry(state.id, entry.marked ?? []);
     if (entry.reflexiveOf !== undefined) {
       reflexiveVerbs.set(state.id, lookupKey(entry.reflexiveOf));
     }
@@ -470,6 +474,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     addPages,
     addReadings,
     writeFormGrammar,
+    marks,
     writeEntry,
     settled,
     /** The id of the entry `entry` is part of, if it was written. */

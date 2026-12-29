@@ -18,18 +18,16 @@ const file = (words: ReadonlyArray<Word>) => {
       i + 1,
       reading,
     ]);
-    db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
-      lemma,
-      i + 1,
-      FormSource.Lemma,
-    ]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+      [lemma, i + 1, FormSource.Lemma],
+    );
     // A word in kana is its own reading.
     if (reading === lemma) return;
-    db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
-      reading,
-      i + 1,
-      source,
-    ]);
+    db.$client.run(
+      "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+      [reading, i + 1, source],
+    );
   });
   return db.$client;
 };

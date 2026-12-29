@@ -21,7 +21,7 @@ const ALLOWED: Readonly<Record<Package, ReadonlyArray<Package>>> = {
   "@dict/importer": ["@dict/core"],
   "@dict/server": ["@dict/core"],
 };
-/** Extra imports allowed from test files. */
+/** Extra imports allowed from test files, and from the helpers they share. */
 const ALLOWED_IN_TESTS: Readonly<Record<Package, ReadonlyArray<Package>>> = {
   "@dict/core": [],
   "@dict/importer": [],
@@ -50,9 +50,10 @@ describe("workspace boundaries", () => {
     const wrong: Array<string> = [];
     for (const file of [...sources("packages"), ...sources("apps")]) {
       const from = packageOf(file)!;
+      const forTests = file.endsWith(".test.ts") || file.includes("/testing/");
       const allowed = [
         ...ALLOWED[from],
-        ...(file.endsWith(".test.ts") ? ALLOWED_IN_TESTS[from] : []),
+        ...(forTests ? ALLOWED_IN_TESTS[from] : []),
       ];
       const text = readFileSync(join(ROOT, file), "utf8");
       for (const [, spec] of text.matchAll(IMPORT)) {

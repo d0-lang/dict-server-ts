@@ -12,7 +12,7 @@ Corpus: `../corpus/ru`, mostly openly licensed or official written texts, few vi
 
 ## Spelling and headword
 
-- **Stress marks.** 86% of raw forms carry them and running text has none, so `lookupKey` drops U+0301 and U+0300 from words with Cyrillic letters. The lemma shown keeps its stress (`stressedLemmas`).
+- **Stress marks.** 86% of raw forms carry them and running text has none, so `lookupKey` drops U+0301 and U+0300 from words with Cyrillic letters. The lemma shown keeps its stress (`stressedLemmas`), and so does each form (`markedForms`), for a lookup's `marked`: `руки́` in `без руки`. A word that can be said two ways there gets none (`замок`), nor do those of `leftUnmarked`. On Wiktionary's own accented examples (`eval/marked-bench.ts`) 89% of words get a mark, 99.8% of them the editor's.
 - **ё and е.** Most texts write `е`, so every `ё` form is also indexed with `е`, ranked after real `е` spellings. Lemmas keep `ё`.
 - **Pre-reform spellings** (tagged `dated`) are kept: they collide with nothing, and readers of older text need them.
 - **Key forms:** a verb whose spelling changes in a way its infinitive doesn't tell shows its first and second person, `скрести́ (скребу́, скребёшь)`, but the 1,000 commonest none (`писа́ть`): a learner learns those one by one (`import.principalParts`). Stress alone doesn't count (`дружи́ть`). Two verbs of one infinitive show apart by them, common or not: `жать (жму, жмёшь)` "to press", `жать (жну, жнёшь)` "to reap".

@@ -570,6 +570,13 @@ export const Import = doc(
       ),
       false,
     ),
+    markedForms: orDefault(
+      doc(
+        Schema.Boolean,
+        "Texts leave out where a word is stressed, and the dictionary's tables say it: each form keeps its marks (`forms.marks`), and a lookup says how the word in the text is said (`marked`: `руки́` for `руки`), when only one way is possible.",
+      ),
+      false,
+    ),
     headwordGenders: orDefault(
       doc(
         Schema.Boolean,

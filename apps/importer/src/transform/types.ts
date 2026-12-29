@@ -1,4 +1,4 @@
-import type { FormReading } from "./formGrammar.ts";
+import type { FormReading, MarkedReading } from "./formGrammar.ts";
 import type { PronKind, SenseExample, UdPos } from "@dict/core/schema";
 import type { Degree, SkippedSenseReason } from "./rules.ts";
 import type { WiktextractEntry } from "../source/wiktextract.ts";
@@ -32,6 +32,8 @@ export type ImportEntry = {
   readonly forms: ReadonlyArray<string>;
   /** What forms are in the grammar (`бра́ту` `dat sg`, `formGrammar`), lemma included. */
   readonly formReadings?: ReadonlyArray<FormReading>;
+  /** How forms are said (`import.markedForms`), lemma included. */
+  readonly marked?: ReadonlyArray<MarkedReading>;
   /** Senses whose gloss only names another word; the writer adds its meaning. */
   readonly derived: ReadonlyArray<DerivedSense>;
   /** Normalized verbal nouns from the table, used only if they have no entry. */
@@ -201,6 +203,11 @@ export type TransformResult = {
   /** For `rules.wordCompounds`: the line's compound modifier, from its etymology (`compoundModifier`). */
   readonly modifier?: CompoundModifier;
   readonly formOf: ReadonlyArray<FormOfLink>;
+  /** For `import.markedForms`: how the forms of a line that is only links are said. */
+  readonly linkMarks?: {
+    readonly sourcePos: string;
+    readonly marked: ReadonlyArray<MarkedReading>;
+  };
   /** Distinct parent glosses of this line, to spot new templates across words. */
   readonly parentGlosses: ReadonlyArray<string>;
   readonly skippedSenses: Readonly<Record<SkippedSenseReason, number>>;

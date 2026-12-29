@@ -1218,6 +1218,10 @@
           "type": "boolean",
           "description": "Show the lemma with its stress marks: the headword's `canonical` form, when it spells the same word. Lookups still match unstressed text."
         },
+        "markedForms": {
+          "type": "boolean",
+          "description": "Texts leave out where a word is stressed, and the dictionary's tables say it: each form keeps its marks (`forms.marks`), and a lookup says how the word in the text is said (`marked`: `руки́` for `руки`), when only one way is possible."
+        },
         "headwordGenders": {
           "type": "boolean",
           "description": "With `headwordInflections`, an adjective or determiner also has the genders its headword line gives as forms (Italian `bancario`, feminine `bancaria`, `bancari`, `bancarie`), where Wiktionary often has no page for them or only a noun's (`piccole` \"plural of piccola\", a small beer). A noun's other gender stays another word (`attore`, `attrice`). Off where most of those forms have pages of their own: a form both reach then opens on the adjective, by dump order (French `journaux` on \"daily\")."
@@ -2103,6 +2107,20 @@
           ],
           "additionalProperties": false,
           "description": "With `partOfSpeech`, in a language that leaves the subject unsaid: a sentence may open with its verb, which the tagger, learned from newspapers, often takes for a noun (`Trabajo en casa`, `Gioco a calcio`). A clause with no other verb that opens with a word that can be either, before an article or a pronoun, or in the speaker's form before a preposition or an adverb, opens on the verb."
+        },
+        "markedAfterPreposition": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "With `import.markedForms`: words a preposition right before them moves the stress of, as they are said there (Ukrainian `те́бе`: `у те́бе`, but `бачу тебе́`). One listed in two ways may be either there, and gets no mark."
+        },
+        "leftUnmarked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "With `import.markedForms`: words the tables give one stress and texts another, so they get no mark (Russian `часа`: `ча́са`, but `два часа́`)."
         },
         "phrasesAfterWord": {
           "type": "array",

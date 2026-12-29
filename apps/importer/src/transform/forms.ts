@@ -19,6 +19,8 @@ import { hiragana } from "@dict/core/kana";
 import { declinedForms } from "./derivedWords.ts";
 import {
   type FormReading,
+  type MarkedReading,
+  markedReadings,
   tableReadings,
   taggedReadings,
 } from "./formGrammar.ts";
@@ -298,8 +300,27 @@ export type LineForms = {
   /** ... from the table and from tags. */
   readonly formReadings: ReadonlyArray<FormReading>;
   readonly participles: ReadonlyArray<string>;
+  /** How the forms and the lemma are said (`markedReadings`). */
+  readonly marked: ReadonlyArray<MarkedReading>;
   /** The word written in the language's other script (`otherScriptTags`). */
   readonly scriptForms: ReadonlyArray<string>;
+};
+
+/**
+ * A table's locative without the preposition some tables write before it:
+ * Russian `в саду́` is `саду́`, a form of its own beside the dative `са́ду`.
+ */
+const withoutPreposition = (
+  lemma: string,
+  form: WiktextractForm,
+): WiktextractForm => {
+  if (form.source === undefined || !form.tags?.includes("locative")) {
+    return form;
+  }
+  const word = /^\p{L}{1,2} (\S+)$/u.exec(form.form.trim())?.[1];
+  return word === undefined || /\s/u.test(lemma)
+    ? form
+    : { ...form, form: word };
 };
 
 /**
@@ -325,9 +346,9 @@ export const readForms = (
       (reading !== undefined && key.startsWith(hiragana(lookupKey(reading))))
     );
   };
-  const rawForms = (raw.forms ?? []).filter(
-    (form) => added === "" || spellsWord(form),
-  );
+  const rawForms = (raw.forms ?? [])
+    .map((form) => withoutPreposition(lemma, form))
+    .filter((form) => added === "" || spellsWord(form));
   const collected = collectForms(rules, lemma, rawForms, raw.pos);
   const forms =
     added === ""
@@ -391,6 +412,14 @@ export const readForms = (
     ),
     ...tagged,
   ];
+  const marked = markedReadings(
+    rules,
+    raw.pos,
+    rawForms,
+    new Set([...forms, lemmaKey]),
+    features,
+    keepTableForm,
+  );
   // A page without a table (`arhitektūra`) gets the forms `declensions`
   // spells, kept, like declined participles, only where no other entry has them.
   const participles = [
@@ -417,6 +446,7 @@ export const readForms = (
     tagged,
     formReadings,
     participles,
+    marked,
     scriptForms,
   };
 };
