@@ -25,7 +25,7 @@ export class LookupBodyErrors extends HttpApiMiddleware.Service<LookupBodyErrors
 
 /**
  * Answers a lookup whose `X-Legal` names other legal texts than the served ones with `412 legal_changed`, before
- * anything of the request is decoded.
+ * anything of the request is decoded. A missing header counts as `none`.
  */
 export class LegalCheck extends HttpApiMiddleware.Service<LegalCheck>()(
   "server/api/LegalCheck",
