@@ -6,8 +6,9 @@ import {
   marksOf,
   parseMarks,
   withMarks,
+  withoutLoneStress,
 } from "@dict/core/marks";
-import { CaseClass, FormSource } from "@dict/core/schema";
+import { CaseClass, FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
 import {
   isArchaic,
   type LookupEntry,
@@ -19,13 +20,14 @@ import { clickedIs, keysOf, type Sentence, type Word } from "./sentence.ts";
 type MarkedRow = {
   readonly lemma: string;
   readonly pos: string;
+  readonly sourcePos: string;
   readonly marks: string | null;
 };
 
 const markedRows = (db: DictionaryDb, word: string): ReadonlyArray<MarkedRow> =>
   db.$client
     .query<MarkedRow, [string]>(
-      `SELECT e.lemma, e.pos, f.marks FROM forms f JOIN entries e ON e.id = f.entry_id
+      `SELECT e.lemma, e.pos, e.source_pos AS sourcePos, f.marks FROM forms f JOIN entries e ON e.id = f.entry_id
        WHERE f.form = ?1 AND f.source NOT IN (${FormSource.Spelled}, ${FormSource.Abbreviation})`,
     )
     .all(lookupKey(word));
@@ -141,7 +143,9 @@ const insideHyphens = (db: DictionaryDb, s: Sentence): Joined | undefined => {
       for (const way of parseMarks(marks)) {
         const marked = withMarks(whole, way.marks);
         const part = parts.findIndex(({ index }) => index === clicked);
-        if (marked !== undefined) said.add(marked.split("-")[part]!);
+        if (marked !== undefined) {
+          said.add(withoutLoneStress(marked.split("-")[part]!));
+        }
       }
     }
   }
@@ -199,8 +203,18 @@ const markedWord = (
     return undefined;
   }
   const rows = markedRows(db, word);
-  const rowsOf = (entry: LookupEntry) =>
-    rows.filter(({ lemma, pos }) => lemma === entry.lemma && pos === entry.pos);
+  // A line of the grammar file decides for its word: `ещё`, which a page
+  // also spells `еще́`.
+  const rowsOf = (entry: LookupEntry) => {
+    const own = rows.filter(
+      ({ lemma, pos }) => lemma === entry.lemma && pos === entry.pos,
+    );
+    const lines = own.filter(
+      ({ sourcePos, marks }) =>
+        sourcePos === GRAMMAR_SOURCE_POS && marks !== null,
+    );
+    return lines.length > 0 ? lines : own;
+  };
   const own = entries.filter(
     (entry) => !isArchaic(entry) && rowsOf(entry).length > 0,
   );

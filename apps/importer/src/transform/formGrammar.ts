@@ -2,7 +2,7 @@ import { parseFeatures } from "@dict/core/features";
 import { formatReading, type Reading } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
-import { marksOf } from "@dict/core/marks";
+import { marksOf, UNKNOWN_MARKS } from "@dict/core/marks";
 import type { WiktextractForm } from "../source/wiktextract.ts";
 import type { LanguageRules } from "./languages.ts";
 import { participleForms, verbalNounForms } from "./participles.ts";
@@ -71,8 +71,9 @@ const caseReading = (
 /**
  * How each form is said (`import.markedForms`): the marks the dump writes on
  * it (`marksOf`), with its case for a noun, as `tableReadings` names it:
- * `руки` is `руки́` as `gen sg`, `ру́ки` as `nom pl`. A form whose rows all
- * leave the stress out is not in the list.
+ * `руки` is `руки́` as `gen sg`, `ру́ки` as `nom pl`. A case no row writes
+ * with its stress is there with none (`UNKNOWN_MARKS`), so that the stress of
+ * another case isn't taken for its own.
  */
 export const markedReadings = (
   rules: LanguageRules,
@@ -88,12 +89,12 @@ export const markedReadings = (
     : undefined;
   const animacy = parseFeatures(features ?? "")["Animacy"] ?? [];
   const seen = new Set<string>();
-  return rawForms.flatMap((form) => {
+  const readings = rawForms.flatMap((form) => {
     const tags = form.tags ?? [];
     const key = lookupKey(form.form);
     if (!forms.has(key) || !keep(form)) return [];
-    const marks = marksOf(form.form);
-    if (marks === undefined || isOtherAnimacy(tags, animacy)) return [];
+    if (isOtherAnimacy(tags, animacy)) return [];
+    const marks = marksOf(form.form) ?? UNKNOWN_MARKS;
     const kase = tags.find((tag) => grammar?.cases[tag] !== undefined);
     const number = tags.find((tag) => grammar?.numbers[tag] !== undefined);
     const reading =
@@ -107,6 +108,17 @@ export const markedReadings = (
       { form: key, marks, ...(reading === undefined ? {} : { reading }) },
     ];
   });
+  return readings.filter(
+    ({ form, marks, reading }) =>
+      marks !== UNKNOWN_MARKS ||
+      (reading !== undefined &&
+        !readings.some(
+          (other) =>
+            other.form === form &&
+            other.reading === reading &&
+            other.marks !== UNKNOWN_MARKS,
+        )),
+  );
 };
 
 /**
