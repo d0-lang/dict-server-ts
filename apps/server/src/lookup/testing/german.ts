@@ -285,37 +285,6 @@ export const germanCards = withConstructions(
       { berühmt: "=past ptcp" },
     ],
     [
-      "berühmt",
-      "ADJ",
-      ["berühmter"],
-      ["famous"],
-      "adj",
-      undefined,
-      undefined,
-      { berühmter: "=comparative" },
-    ],
-    [
-      "schließen",
-      "VERB",
-      ["geschlossen"],
-      ["to close"],
-      "verb",
-      undefined,
-      undefined,
-      { geschlossen: "=past ptcp" },
-    ],
-    [
-      "geschlossen",
-      "ADJ",
-      ["geschlossener"],
-      ["closed"],
-      "adj",
-      undefined,
-      undefined,
-      { geschlossener: "=comparative" },
-    ],
-    ["gebaut", "ADJ", [], ["built"]],
-    [
       "bestimmen",
       "VERB",
       ["bestimmt"],
@@ -344,16 +313,3 @@ export const germanCards = withConstructions(
   ]),
   "de",
 );
-
-// `berühmen` is hardly in use, `schließen` is commoner than `geschlossen`.
-for (const [lemma, pos, frequency] of [
-  ["berühmt", "ADJ", 100],
-  ["gebaut", "ADJ", 100],
-  ["geschlossen", "ADJ", 100],
-  ["schließen", "VERB", 100],
-] as const) {
-  germanCards.$client.run(
-    "UPDATE entries SET frequency = ? WHERE lemma = ? AND pos = ?",
-    [frequency, lemma, pos],
-  );
-}

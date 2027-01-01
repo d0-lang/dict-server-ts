@@ -101,12 +101,10 @@ modal = [
   "sollten", "darf", "darfst", "dürfen", "dürft", "durfte", "durften",
   "dürfte", "dürften", "will", "willst", "wollen", "wollte", "wollten",
 ]
-# What one becomes, not what is done to one, though a verb's participle or
-# infinitive too. Most such words are found by their counts
-# (`VERB:Part:Adj`: `berühmt`, `verrückt`); these are not.
+# What one becomes, not what is done to one, though a verb's participle too.
 state = [
-  "aufgeregt", "bekannt", "erwachsen", "gerecht", "verlegen", "vertraut",
-  "verzweifelt",
+  "aufgeregt", "bekannt", "beliebt", "berühmt", "betrunken", "erwachsen",
+  "gerecht", "kompliziert", "verlegen", "verrückt", "vertraut", "verzweifelt",
 ]
 well = [
   "gut", "schlecht", "besser", "schlechter", "super", "prima", "bestens",
@@ -375,16 +373,16 @@ glosses = ["half an hour before the hour named: half past seven (halb acht), lit
 
 # `Das Haus wird gebaut`, beside `wird bauen` "will build". `verlassen` is
 # spelled as an infinitive, which neither `wurde` nor `muss … werden` ever
-# takes. `Wurde bekannt`, `wird erwachsen` are adjectives; `bestimmt`
+# takes. `Wurde bekannt`, `wird erwachsen` are adjectives: `$state`; `bestimmt`
 # is "surely" except at the end.
 [[pattern]]
 id = "werden + participle"
 headword = "werden"
 pattern = [
-  "$wird …… [VERB:Part!VERB:Part:Adj|$state|bestimmt] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf",
+  "$wird …… [VERB:Part!$state|bestimmt] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|VERB:Inf",
   "$wird …… [bestimmt] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON|ADP|NUM|PART",
   "$wurde ……!zu|und|oder|VERB|AUX [VERB:Inf!$state] !VERB|AUX|DET|NOUN|ADJ|ADV|PRON",
-  "[VERB:Part!VERB:Part:Adj|$state] (zu) werden", "[VERB:Part!VERB:Part:Adj|$state] $wird",
+  "[VERB:Part!$state] (zu) werden", "[VERB:Part!$state] $wird",
   "[VERB:Inf!$state] (zu) werden", "[VERB:Inf!$state] $wurde",
   "($modal) ……!und|oder [VERB:Inf!$state] werden",
 ]

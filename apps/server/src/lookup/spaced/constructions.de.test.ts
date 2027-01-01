@@ -210,7 +210,6 @@ describe("German constructions of words", () => {
       ["werden", "Das Haus muss bald verlassen werden."],
       ["werden", "Das Haus ist zu schwer, um gebaut zu werden."],
       ["wird", "Das Haus wird von uns bestimmt."],
-      ["wurde", "Das Haus wurde geschlossen."],
     ] as const) {
       assert.strictEqual(lemma(word, context), "werden", context);
     }
@@ -220,7 +219,6 @@ describe("German constructions of words", () => {
     for (const [word, context] of [
       ["wurde", "Er wurde schnell berühmt."],
       ["werden", "Er will berühmt werden."],
-      ["wurde", "Ich weiß, dass er berühmt wurde."],
       ["wird", "Er wird bestimmt für uns kaufen."],
       ["wird", "Er wird kaufen, was für uns gebaut ist."],
       ["wird", "Er wird das Haus verlassen."],

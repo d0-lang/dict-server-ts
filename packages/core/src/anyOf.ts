@@ -10,7 +10,7 @@ export type AnyOf = {
 /** Named lists of words and tags, which a pattern names with `$`. */
 export type Sets = Readonly<Record<string, ReadonlyArray<string>>>;
 
-const TAG = /^(?:\p{Lu}{3,}|X)(?::\p{L}+-?)*$/u;
+const TAG = /^(?:\p{Lu}{3,}|X)(?::\p{L}+-?)?$/u;
 
 /** A pattern's words, with its `$sets` spelled out: `ich|du|$modal`. */
 export const spelledOut = (text: string, sets: Sets): ReadonlyArray<string> =>

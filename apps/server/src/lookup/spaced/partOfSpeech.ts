@@ -104,44 +104,6 @@ const NO_SCORES = new Float32Array();
 /** `formGrammar.tagged`'s labels for participles (`pass ptcp`). */
 const PARTICIPLE_LABEL = /\bptcp\b/u;
 
-/** A participle that is an adjective first (German `berühmt`): still a `VERB:Part`. */
-const ADJECTIVE_PARTICIPLE = "VERB:Part:Adj";
-
-/** How much commoner than its verb an adjective is to come first. */
-const ADJECTIVE_LEAD = 4;
-
-/**
- * The participle is an adjective of its own, which says what one is or
- * becomes: it has degrees (`berühmter`, not `gebauter`), and its verb is far
- * rarer (`verrücken`, not `schließen` of `geschlossen`) or not in use
- * (`berühmen`).
- */
-const isAdjectiveFirst = (
-  db: DictionaryDb,
-  rows: ReturnType<typeof formRows>,
-): boolean => {
-  const counted = (ofPos: string) => {
-    const ids = rows
-      .filter((row) => kindOf(row.pos) === ofPos && !row.lemma.includes(" "))
-      .map((row) => row.id);
-    return db.$client
-      .query<{ frequency: number | null; hasDegrees: number }, [string]>(
-        `SELECT frequency, EXISTS (
-           SELECT 1 FROM forms WHERE entry_id = entries.id AND grammar = '=comparative'
-         ) AS hasDegrees
-         FROM entries WHERE id IN (SELECT value FROM json_each(?))`,
-      )
-      .all(JSON.stringify(ids));
-  };
-  const verb = Math.max(0, ...counted("VERB").map((one) => one.frequency ?? 0));
-  return counted("ADJ").some(
-    ({ frequency, hasDegrees }) =>
-      hasDegrees === 1 &&
-      frequency !== null &&
-      frequency >= ADJECTIVE_LEAD * verb,
-  );
-};
-
 /** Its label for an infinitive with the marker inside (German `umzubringen`). */
 const MARKED_LABEL = /^to-infinitive$/u;
 
@@ -201,9 +163,7 @@ const dictionaryTag = (
   // An infinitive first: `wird vergessen` is "will forget" too.
   if (infinitive && kindOf(rows[0]!.pos) === "VERB") return INFINITIVE;
   if (isLabelled("VERB", MARKED_LABEL)) return MARKED_INFINITIVE;
-  if (isLabelled("VERB", PARTICIPLE_LABEL)) {
-    return isAdjectiveFirst(db, rows) ? ADJECTIVE_PARTICIPLE : PARTICIPLE;
-  }
+  if (isLabelled("VERB", PARTICIPLE_LABEL)) return PARTICIPLE;
   if (inAccusative(rows, language)) return ACCUSATIVE_NOUN;
   if (asNoun && rows.some((row) => row.pos === "NOUN")) return "NOUN";
   if (isLabelled("ADJ", SUPERLATIVE_LABEL)) return SUPERLATIVE;
@@ -220,8 +180,7 @@ const keptTags = new WeakMap<DictionaryDb, Map<string, string>>();
  * `pattern` cards in a language without a tagger (Polish, whose treebanks
  * aren't free to learn from): its first entry's part of speech, `VERB:Inf` for
  * an infinitive, `VERB:Zu` for one with its marker inside (German
- * `umzubringen`), `VERB:Part` for what can be a participle
- * (`VERB:Part:Adj` for one that is an adjective first), `NOUN:Acc` for a
+ * `umzubringen`), `VERB:Part` for what can be a participle, `NOUN:Acc` for a
  * noun that can be in the accusative (`czekam na pociąg`, not `na dworcu`),
  * `ADJ:Sup` for a superlative (`am schnellsten`), `NUM` for digits. Where
  * nouns have a capital, one inside a sentence makes a noun (`am nächsten

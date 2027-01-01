@@ -25,13 +25,6 @@ describe("a construction's pattern", () => {
     ]);
   });
 
-  it("names a part of speech as closely as it likes", () => {
-    const [participle] = parsePattern("VERB:Part!VERB:Part:Adj|plus", sets);
-    assert.deepStrictEqual(participle!.tags, ["VERB:Part"]);
-    assert.deepStrictEqual(participle!.not.tags, ["VERB:Part:Adj"]);
-    assert.deepStrictEqual([...participle!.not.words], ["plus"]);
-  });
-
   it("keeps a gap free of the words after !", () => {
     const [ne, pas] = parsePattern("$ne …!$neg pas", sets);
     assert.deepStrictEqual([...ne!.words], ["ne", "n'"]);
