@@ -37,7 +37,8 @@ const VOWEL = /[аеёиоуыэюяіїє]/iu;
  * The marks of `spelling`, a form as a dictionary writes it, or undefined
  * when it doesn't say where the stress is: a word of two vowels or more with
  * none marked (`Иваново`), or with two (`тво́ро́г`, which may be either).
- * `ё` is always stressed, and needs no mark besides. In a hyphen-joined word
+ * `ё` is always stressed, and needs no mark besides, nor does a word's only
+ * vowel, which some tables mark and others don't (`де́нь`, `день`). In a hyphen-joined word
  * one part may have none (`кто́-нибудь`).
  */
 export const marksOf = (spelling: string): string | undefined => {
@@ -55,6 +56,9 @@ export const marksOf = (spelling: string): string | undefined => {
     ) {
       return undefined;
     }
+  }
+  if (letters.filter((letter) => VOWEL.test(letter)).length < 2) {
+    return NO_MARKS;
   }
   const marks = letters.flatMap((letter, i) =>
     letter.includes(ACUTE) ? [`${i + 1}${ACUTE}`] : [],

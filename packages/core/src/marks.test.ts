@@ -15,6 +15,7 @@ describe("marksOf", () => {
 
   it("needs none on a word of one vowel or with ё", () => {
     assert.strictEqual(marksOf("дом"), "0");
+    assert.strictEqual(marksOf("де́нь"), "0");
     assert.strictEqual(marksOf("ещё"), "0");
   });
 

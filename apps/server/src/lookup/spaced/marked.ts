@@ -50,9 +50,10 @@ const isName = (lemma: string): boolean => caseClass(lemma) !== CaseClass.Lower;
 /**
  * The entries whose capitals fit the word: a word in lowercase is no name
  * where it is another word too (`или` "or", not the river `Или`), and one
- * with a capital inside its sentence is a name (`Кнута`, "Knut's", not "of a
- * whip"): one the dictionary may not have, and where it has one, the capital
- * may still be a word's (`на́шего Се́вера`, not the man's name `Севе́р`).
+ * with a capital inside its sentence is only a name (`Україна`, not the old
+ * word for "borderland"), which the dictionary may not have (`Кнута`,
+ * "Knut's", not "of a whip"). Where it has one, but the lookup opens on the
+ * word, either may be meant (`на́шего Се́вера`, not the man's name `Севе́р`).
  */
 const asWritten = (
   word: string,
@@ -63,11 +64,9 @@ const asWritten = (
     const words = own.filter(({ lemma }) => !isName(lemma));
     return words.length > 0 ? words : own;
   }
-  return s !== undefined &&
-    clickedIs(s, (one) => one.capitalInside) &&
-    !own.some(({ lemma }) => isName(lemma))
-    ? []
-    : own;
+  if (s === undefined || !clickedIs(s, (one) => one.capitalInside)) return own;
+  const names = own.filter(({ lemma }) => isName(lemma));
+  return names.length > 0 && !isName(own[0]!.lemma) ? own : names;
 };
 
 /**

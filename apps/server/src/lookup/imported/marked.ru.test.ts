@@ -63,6 +63,11 @@ const LINES = [
     ]),
     pos: "name",
   },
+  noun("орёл", "орёл", "eagle", [cell("орла́", "genitive", "singular")]),
+  {
+    ...noun("Орла", "О́рла", "a river", []),
+    pos: "name",
+  },
   noun("кнут", "кнут", "whip", [cell("кнута́", "genitive", "singular")]),
   {
     ...noun("творог", "тво́рог", "curd cheese", []),
@@ -233,8 +238,9 @@ describe("how a Russian word is said", () => {
           ["севера", "без севера"],
           ["Севера", "без Севера"],
           ["Кнута", "без Кнута"],
+          ["Орла", "без Орла"],
         ]),
-        ["се́вера", undefined, undefined],
+        ["се́вера", undefined, undefined, "О́рла"],
       );
     }),
   );
