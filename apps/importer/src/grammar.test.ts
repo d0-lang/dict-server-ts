@@ -410,6 +410,10 @@ describe("formGloss", () => {
       ],
       ["command of iść: go", "go"],
       ["plural of dziecko: children", "children"],
+      [
+        "future of być: I will be; with a verb, I will",
+        "I will be; with a verb, I will",
+      ],
     ] as const) {
       assert.strictEqual(formGloss(sense, ["x"]), gloss);
     }
@@ -424,7 +428,8 @@ describe("formGloss", () => {
         senses.forEach((sense, i) => {
           const gloss = formGloss(sense, see?.[i] ?? []);
           const uses = (text: string) => text.split(";").length;
-          if (gloss === undefined || !/^(?:past|form) of /u.test(sense)) return;
+          if (gloss === undefined || !/^(?:past|future|form) of /u.test(sense))
+            return;
           assert.strictEqual(uses(gloss), uses(sense), `${lang} ${lemma}`);
         });
       }

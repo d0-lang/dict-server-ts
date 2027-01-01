@@ -252,11 +252,10 @@ export const formGloss = (
   see: ReadonlyArray<string>,
 ): string | undefined => {
   if (see.length !== 1) return undefined;
-  const last = /^(.+); (?:a )?(?:past|form|command|plural) of \S+$/u.exec(
-    sense,
-  );
+  const last =
+    /^(.+); (?:a )?(?:past|future|form|command|plural) of \S+$/u.exec(sense);
   const first =
-    /^(?:past|form|command|plural) of [^\s,:]+(?:,? ([^:]+))?(?:: (.+))?$/u.exec(
+    /^(?:past|future|form|command|plural) of [^\s,:]+(?:,? ([^:]+))?(?:: (.+))?$/u.exec(
       sense,
     );
   const meaning = last?.[1] ?? first?.[2];
