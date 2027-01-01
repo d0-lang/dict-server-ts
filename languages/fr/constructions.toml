@@ -520,3 +520,8 @@ glosses = ["there is only, there are only: there's only one (il n'y en a qu'un)"
 headword = "on dirait"
 pattern = ["on dirait"]
 glosses = ["it looks like, you'd think: it looks like rain (on dirait qu'il va pleuvoir)"]
+
+[[pattern]]
+headword = "s'y mettre"
+pattern = ["$se y mettre*"]
+glosses = ["get down to it, start doing it: let's get started (on s'y met)"]

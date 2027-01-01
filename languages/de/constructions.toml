@@ -150,7 +150,8 @@ headword = "es gibt"
 pattern = [
   "es gibt|gab|gäbe|gebe !$dat", "!$giver gibt|gab|gäbe|gebe es !$dat",
   "es …!$dat|es gibt|gab|gäbe|gebe !$dat", "!$giver es $aux …!$dat|es geben|gegeben",
-  "gibt's|gab's", "!$giver $aux es …!$dat geben|gegeben", "!$giver es …!$dat geben|gegeben $aux",
+  "gibt's|gab's", "!$giver $aux es …!$dat geben|gegeben",
+  "!$giver $aux es …!$dat nicht …!$dat geben|gegeben", "!$giver es …!$dat geben|gegeben $aux",
 ]
 glosses = ["there is, there are: there's no milk (es gibt keine Milch), there were wolves here (hier gab es Wölfe)"]
 
