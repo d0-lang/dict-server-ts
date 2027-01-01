@@ -515,3 +515,8 @@ glosses = ["it is, for the weather: it's cold (il fait froid)"]
 headword = "il n'y a … que"
 pattern = ["$il $ne y avoir* …!$neg $que", "$il $ne y en avoir* …!$neg $que"]
 glosses = ["there is only, there are only: there's only one (il n'y en a qu'un)"]
+
+[[pattern]]
+headword = "on dirait"
+pattern = ["on dirait"]
+glosses = ["it looks like, you'd think: it looks like rain (on dirait qu'il va pleuvoir)"]

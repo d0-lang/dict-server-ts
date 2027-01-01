@@ -30,34 +30,35 @@
 # Wiktionary's `ir` conjunction and particle ("also, even", `ir ... ir`
 # "both ... and") are left out: a reader of everyday Latvian doesn't meet them,
 # and they took second place in the popover of one of the commonest words.
-ir	AUX	form of būt: is, are: it's big (tas ir liels) → būt | there is, there are: there's a shop here (te ir veikals) | with a dative, has: I have a dog (man ir suns) | with a past participle, has done: has written (ir uzrakstījis) | with a jā- verb, must: I have to work (man ir jāstrādā)
+būt	VERB+	to be: it's big (tas ir liels) | there is, there are: there's a shop here (te ir veikals) | with a dative, to have: I have a dog (man ir suns) | with a past participle, to have done: he has written (viņš ir uzrakstījis) | with a jā- verb, to have to, must: I have to work (man ir jāstrādā)
+ir	AUX	form of būt: is, are; with a dative, has; with a jā- verb, must: it's big (tas ir liels), I have a dog (man ir suns), I have to work (man ir jāstrādā) → būt
 nav	AUX	form of būt: is not, are not → būt | there is no, there are no: there's no time (nav laika) | with a dative, has no: I have no money (man nav naudas) | with a past participle, hasn't done: he hasn't seen it (viņš to nav redzējis) | with a jā- verb, needn't: you don't have to wait (tev nav jāgaida)
-esmu	AUX	form of būt: am: I'm at home (esmu mājās) → būt | with a past participle, have done: I have seen (esmu redzējis)
-esi	AUX	form of būt: are, to one person: you're at home (tu esi mājās) → būt | have done: you have been (esi bijis)
-esam	AUX	form of būt: are: we're here (mēs esam šeit) → būt | have done: we have seen (esam redzējuši)
-esat	AUX	form of būt: are, to several people or politely to one → būt | have done
+esmu/esu	AUX	form of būt: am; with a past participle, have: I'm at home (esmu mājās), I have seen (esmu redzējis) → būt
+esi	AUX	form of būt: are, to one person; with a past participle, have: you're at home (tu esi mājās), you have been (esi bijis) → būt
+esam	AUX	form of būt: are; with a past participle, have: we're here (mēs esam šeit), we have seen (esam redzējuši) → būt
+esat	AUX	form of būt: are, to several or politely; with a past participle, have → būt
 neesmu	AUX	form of būt: am not → būt | haven't done: I haven't seen it (neesmu redzējis)
-bija	AUX	form of būt: was, were → būt | there was, there were | with a dative, had: I had a car (man bija mašīna) | with a past participle, had done: he had left (viņš bija aizgājis) | with a jā- verb, had to: we had to wait (mums bija jāgaida)
-biju	AUX	form of būt: was: I was at home (biju mājās) → būt | had done: I had forgotten (biju aizmirsis)
+bija/bij	AUX	form of būt: was, were; with a dative, had; with a jā- verb, had to: I had a car (man bija mašīna), he had left (viņš bija aizgājis), we had to wait (mums bija jāgaida) → būt
+biju	AUX	form of būt: was; with a past participle, had: I was at home (biju mājās), I had forgotten (biju aizmirsis) → būt
 biji	AUX	form of būt: were, to one person → būt
 bijām	AUX	form of būt: were: we were there (mēs bijām tur) → būt
 bijāt	AUX	form of būt: were, to several people or politely to one → būt
 nebija	AUX	form of būt: was not, were not → būt | there was no, there were no | with a dative, had no: I had no time (man nebija laika)
-būs	AUX	form of būt: will be: it will be cold (būs auksts) → būt | there will be | with a dative, will have: I will have time (man būs laiks) | with a past participle, will have done: he will have left (viņš būs aizgājis) | with a jā- verb, will have to: you'll have to wait (tev būs jāgaida)
+būs	AUX	form of būt: will be; with a dative, will have; with jā-, will have to: it will be cold (būs auksts), I will have time (man būs laiks), you'll have to wait (tev būs jāgaida) → būt
 būšu	AUX	form of būt: will be: I'll be at home (būšu mājās) → būt
 būsi	AUX	form of būt: will be, to one person → būt
 būsim	AUX	form of būt: will be: we'll be there (būsim tur) → būt
 būsiet/būsit	AUX	form of būt: will be, to several people or politely to one → būt
 nebūs	AUX	form of būt: will not be → būt | there will be no | with a dative, will have no: I won't have time (man nebūs laika)
-būtu	AUX	form of būt: would be: it would be good (būtu labi) → būt | with a dative, would have: we would have time (mums būtu laiks) | with a past participle, would have done: I would have done it (es to būtu izdarījis) | with a jā- verb, would have to: it would have to be done (būtu jāizdara)
+būtu	AUX	form of būt: would be; with a dative, would have; with jā-, would have to: it would be good (būtu labi), we would have time (mums būtu laiks), it would have to be done (būtu jāizdara) → būt
 nebūtu	AUX	form of būt: would not be → būt | with a dative, would have no: I wouldn't have time (man nebūtu laika) | would not have done | with a jā- verb, wouldn't have to
-jābūt	AUX	form of būt: must be, has to be: it must be ready (tam ir jābūt gatavam) → būt | with a dative, must have: you must have time (tev jābūt laikam)
+jābūt	AUX	form of būt: must be, has to be; with a dative, must have: it must be ready (tam ir jābūt gatavam), you must have time (tev jābūt laikam) → būt
 bijis/bijusi/bijuši/bijušas	AUX	form of būt: been: has been (ir bijis), has been there (ir bijusi tur) → būt | with a dative, had: I have had time (man ir bijis laiks)
 
 ## Forms of varēt, gribēt and others Wiktionary sends elsewhere
 # `var` reached `varš` "copper" first, and `varam`, `redzam`, `ejam` their
 # adverbial participles before the verb.
-var	VERB	form of varēt: can, is able to: you can go (var iet) → varēt | it's possible, may: it may rain (var līt)
+var	VERB	form of varēt: can, is able to; it's possible, may: you can go (var iet), it may rain (var līt) → varēt
 varu	VERB	form of varēt: I can → varēt
 vari	VERB	form of varēt: you can, to one person → varēt
 varam	VERB	form of varēt: we can → varēt
@@ -65,8 +66,8 @@ varat	VERB	form of varēt: you can, to several people or politely to one → var
 varētu	VERB	form of varēt: could, might: it could be (varētu būt) → varēt
 gribētu	VERB	form of gribēt: would like: I'd like coffee (es gribētu kafiju) → gribēt
 redzam	VERB	form of redzēt: we see → redzēt
-ejam	VERB	form of iet: we go → iet | let's go: let's go home (ejam mājās)
-teiksim	VERB	form of teikt: we will say → teikt | let's say, for example: let's say tomorrow (teiksim, rīt)
+ejam	VERB	form of iet: we go; let's go: let's go home (ejam mājās) → iet
+teiksim	VERB	form of teikt: we will say; let's say, for example: let's say tomorrow (teiksim, rīt) → teikt
 atrodas/atrodos/atrodamies/atradās/atradīsies	VERB	form of atrasties: is, is located, is found: the building is in the centre (ēka atrodas centrā) → atrasties
 
 ## Personal pronouns

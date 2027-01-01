@@ -49,6 +49,33 @@ describe("German constructions of words", () => {
     );
   });
 
+  it("open on es geht um and es gibt, whatever the form and the order", () => {
+    for (const [word, context] of [
+      ["ging", "Es ging um Geld."],
+      ["geht", "Worum geht es hier?"],
+      ["geht", "Ich weiß, dass es um Geld geht."],
+    ] as const) {
+      assert.strictEqual(lemma(word, context), "es geht um …", context);
+    }
+    for (const [word, context] of [
+      ["gab", "Früher gab es hier Wölfe."],
+      ["gegeben", "Das hat es noch nie gegeben."],
+      ["gibt", "Ich weiß, dass es hier Wölfe gibt."],
+    ] as const) {
+      assert.strictEqual(lemma(word, context), "es gibt", context);
+    }
+    // "He gives it back", "she gave it to her", "it gives me energy"
+    assert.isUndefined(lemma("gibt", "Er gibt es zurück."));
+    assert.isUndefined(lemma("gegeben", "Sie hat es ihr gegeben."));
+    assert.isUndefined(lemma("gibt", "Es gibt mir Energie."));
+    assert.isUndefined(lemma("geht", "Der Bus geht um acht."));
+  });
+
+  it("tell what something is considered from what counts more", () => {
+    assert.strictEqual(lemma("gilt", "Er gilt als Experte."), "gelten als");
+    assert.isUndefined(lemma("gilt", "Das gilt mehr als früher."));
+  });
+
   it("read werden with a participle as what is done, not with an infinitive", () => {
     assert.strictEqual(lemma("wird", "Das Haus wird gebaut."), "werden");
     assert.isUndefined(lemma("wird", "Er wird ein Haus kaufen."));

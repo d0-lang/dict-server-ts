@@ -201,7 +201,8 @@ const PatternCard = Schema.Struct({
    * - `venir*`: any form of the verb.
    * - `…`: up to `MAX_GAP` words of the same clause, or none; `…!pas|$que` none
    *   of these, nor of a part of speech (`…!VERB`).
-   * - `!w|NOUN`, at the end: the next word is none of these.
+   * - `!w|NOUN`, at the end: the next word is none of these; at the start, the
+   *   word before (`er gibt es` is "he gives it").
    * - `VERB!venir*|parler*`: any verb but these; `NOUN!NOUN:Ins` any noun but
    *   one that can be in the instrumental.
    * - `(x)`: has to stand there, but is no part of the construction.
@@ -264,6 +265,8 @@ export type PatternPart = {
   readonly gap?: { readonly not: AnyOf };
   /** What may not follow it at once. */
   readonly notBefore?: AnyOf;
+  /** What may not stand right before it, in the same clause. */
+  readonly notAfter?: AnyOf;
 } & AnyOf;
 
 /** Most words a `…` stands for. */
@@ -279,7 +282,8 @@ export const parsePattern = (
   const parts: Array<PatternPart> = [];
   let gap: PatternPart["gap"];
   const texts = pattern.trim().split(/\s+/u);
-  const end = texts.at(-1)!.startsWith("!") ? texts.pop()!.slice(1) : undefined;
+  const start = texts[0]!.startsWith("!") ? texts.shift()!.slice(1) : undefined;
+  const end = texts.at(-1)?.startsWith("!") ? texts.pop()!.slice(1) : undefined;
   for (const text of texts) {
     if (text.startsWith("…")) {
       gap = {
@@ -304,6 +308,9 @@ export const parsePattern = (
   }
   if (!parts.some((part) => part.role === "word") || gap !== undefined) {
     throw new Error(`${pattern} needs a word, and no … at its end`);
+  }
+  if (start !== undefined) {
+    parts.unshift({ ...parts.shift()!, notAfter: anyOf(start) });
   }
   if (end !== undefined) {
     parts.push({ ...parts.pop()!, notBefore: anyOf(end) });

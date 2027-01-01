@@ -60,6 +60,17 @@ hour = [
   "zehn", "elf", "zwölf",
 ]
 dat = ["mir", "dir", "ihm", "ihr", "uns", "euch", "ihnen"]
+# Who gives something, before `gibt es`: `er gibt es zurück`.
+giver = [
+  "ich", "du", "er", "sie", "man", "wer", "es", "jemand", "niemand", "keiner",
+  "jeder",
+]
+# Before a verb at the end: `das hat es gegeben`.
+aux = [
+  "hat", "hatte", "habe", "hätte", "wird", "werde", "würde", "soll", "sollte",
+  "solle", "kann", "könne", "konnte", "könnte", "muss", "müsse", "musste",
+  "müsste", "darf", "dürfe", "durfte", "dürfte", "mag", "möge",
+]
 well = [
   "gut", "schlecht", "besser", "schlechter", "super", "prima", "bestens",
   "blendend", "großartig", "miserabel", "elend", "ähnlich", "genauso",
@@ -123,6 +134,45 @@ pattern = [
   "es gehen* [$dat] … $well", "es [$dat] … $well gehen*",
 ]
 glosses = ["how someone is doing: I'm fine (es geht mir gut), he isn't well (es geht ihm schlecht)"]
+
+# Not `der Flug geht um acht`, nor what the word order leaves open: `er hat es
+# ihr gegeben` "gave it to her".
+[[pattern]]
+headword = "es geht um …"
+pattern = [
+  "es gehen* …!VERB um|darum", "gehen* es …!VERB um|darum", "um|darum|worum … gehen* es",
+  "es …!VERB um|darum … gehen*", "worum es … gehen*", "$aux es …!VERB um|darum … gehen*",
+]
+glosses = ["it's about, what matters is: it's about money (es geht um Geld)"]
+
+[[pattern]]
+headword = "es gibt"
+pattern = [
+  "es gibt|gab|gäbe|gebe !$dat", "!$giver gibt|gab|gäbe|gebe es !$dat",
+  "es …!$dat|es gibt|gab|gäbe|gebe !$dat", "!$giver es $aux …!$dat|es geben|gegeben",
+  "gibt's|gab's", "!$giver $aux es …!$dat geben|gegeben", "!$giver es …!$dat geben|gegeben $aux",
+]
+glosses = ["there is, there are: there's no milk (es gibt keine Milch), there were wolves here (hier gab es Wölfe)"]
+
+[[pattern]]
+headword = "gelten als"
+pattern = ["gelten* …!mehr als", "als …!VERB gelten*"]
+glosses = ["to be considered: he's considered an expert (er gilt als Experte)"]
+
+[[pattern]]
+headword = "sprechen für"
+pattern = ["sprechen* … für|dafür", "dafür|wofür … sprechen*", "für …!und|oder|VERB sprechen* !über|mit|von"]
+glosses = ["to be a reason for something, or to speak for someone: that speaks in his favour (das spricht für ihn)"]
+
+[[pattern]]
+headword = "hätte … können"
+pattern = ["hätte|hätten|hättest|hättet … [VERB:Inf] können", "hätte|hätten|hättest|hättet … können"]
+glosses = ["could have, but didn't: he could have come (er hätte kommen können)"]
+
+[[pattern]]
+headword = "hätte … sollen / müssen"
+pattern = ["hätte|hätten|hättest|hättet … sollen|müssen"]
+glosses = ["should have, but didn't: you should have asked (du hättest fragen sollen)"]
 
 [[pattern]]
 headword = "hätte gern"

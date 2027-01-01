@@ -436,3 +436,8 @@ id = "se me + verb"
 headword = "se me"
 pattern = ["se me|te|le|nos|os|les [olvidar*|caer*|perder*|romper*|ocurrir*|escapar*|acabar*|quemar*|morir*|quedar*|pasar*|estropear*|cerrar*]", "se me|te|le|nos|os|les haber* [olvidado|caído|perdido|roto|ocurrido|escapado|acabado|quemado|muerto|quedado|pasado|estropeado|cerrado]"]
 glosses = ["it happens to someone by accident; me, te, le … say to whom, and the verb goes with the thing: I dropped the keys, literally “the keys fell on me” (se me cayeron las llaves)"]
+
+[[pattern]]
+headword = "sea … sea"
+pattern = ["sea|sean …!que|como (,) sea|sean"]
+glosses = ["whether … or: whether today or tomorrow (sea hoy, sea mañana)"]

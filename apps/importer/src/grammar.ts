@@ -252,10 +252,13 @@ export const formGloss = (
   see: ReadonlyArray<string>,
 ): string | undefined => {
   if (see.length !== 1) return undefined;
-  const last = /^(.+); (?:a )?(?:past|form) of \S+$/u.exec(sense);
-  const first = /^(?:past|form) of [^\s,:]+(?:,? ([^:]+))?(?:: (.+))?$/u.exec(
+  const last = /^(.+); (?:a )?(?:past|form|command|plural) of \S+$/u.exec(
     sense,
   );
+  const first =
+    /^(?:past|form|command|plural) of [^\s,:]+(?:,? ([^:]+))?(?:: (.+))?$/u.exec(
+      sense,
+    );
   const meaning = last?.[1] ?? first?.[2];
   const said = last === null ? first?.[1] : undefined;
   // Alone it must say that it is no meaning: "used after que".
@@ -298,11 +301,15 @@ const wordsOf = (text: string): ReadonlyArray<string> =>
 type IsExample = (text: string) => boolean;
 
 /**
- * An example has the line's word, or is in another script than its English; a
- * note (`it (neuter)`) is neither.
+ * An example has the line's word, in a form the file has a line for (`ir` of
+ * `būt`) too, or is in another script than its English; a note (`it
+ * (neuter)`) is neither.
  */
-const isExampleOf = ({ lemma, forms = [] }: GrammarEntry): IsExample => {
-  const words = [lemma, ...forms].flatMap(wordsOf);
+const isExampleOf = (
+  { lemma, forms = [] }: GrammarEntry,
+  otherForms: ReadonlyArray<string> = [],
+): IsExample => {
+  const words = [lemma, ...forms, ...otherForms].flatMap(wordsOf);
   return (text) =>
     /[^\p{Script=Latin}\P{L}]/u.test(text) || hasWord(text, words);
 };
@@ -382,9 +389,15 @@ const lineExamples = (
 export const withLineExamples = (
   entries: ReadonlyArray<GrammarEntry>,
   ownLanguage = false,
-): ReadonlyArray<GrammarEntry> =>
-  entries.map((entry) => {
-    const isExample = isExampleOf(entry);
+): ReadonlyArray<GrammarEntry> => {
+  const formsOf = new Map<string, Array<string>>();
+  for (const { lemma, see = [] } of entries) {
+    for (const word of see.flat()) {
+      formsOf.set(word, [...(formsOf.get(word) ?? []), lemma]);
+    }
+  }
+  return entries.map((entry) => {
+    const isExample = isExampleOf(entry, formsOf.get(entry.lemma));
     const split = entry.senses.map((sense) =>
       lineExamples(sense, isExample, ownLanguage),
     );
@@ -396,6 +409,7 @@ export const withLineExamples = (
         }
       : entry;
   });
+};
 
 /**
  * A `[[pattern]]` or `[[verbForm]]` card the same way: its glosses are written

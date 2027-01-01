@@ -211,6 +211,9 @@ export const germanCards = withConstructions(
   dictionary([
     ...datives,
     ["gehen", "VERB", ["geht", "ging"]],
+    ["geben", "VERB", ["gibt", "gab", "gegeben"]],
+    ["gelten", "VERB", ["gilt"]],
+    ["um", "ADP"],
     ["es", "PRON"],
     ["schwer", "ADJ"],
     ["fallen", "VERB", ["fällt"]],

@@ -411,3 +411,8 @@ glosses = ["both … and: both he and she (sia lui sia lei, sia lui che lei)"]
 headword = "o … o"
 pattern = ["o … o"]
 glosses = ["either … or: either today or tomorrow (o oggi o domani)"]
+
+[[pattern]]
+headword = "può darsi"
+pattern = ["può darsi"]
+glosses = ["maybe, it may be: maybe he's right (può darsi che abbia ragione)"]
