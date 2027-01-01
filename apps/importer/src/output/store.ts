@@ -21,6 +21,8 @@ export type WriterCounts = {
   pronunciations: number;
   /** distinct form-of / alt-of links staged for the fallback */
   formOfLinks: number;
+  /** links dropped as copied from another word's page (`dropMistakenLinks`) */
+  mistakenLinks: number;
   /** entries kept although all their senses belong to a historical stage */
   historicalEntries: number;
   shortForSenses: number;
@@ -209,6 +211,7 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
     senses: 0,
     pronunciations: 0,
     formOfLinks: 0,
+    mistakenLinks: 0,
     historicalEntries: 0,
     shortForSenses: 0,
     oldSenses: 0,

@@ -612,6 +612,13 @@ export const Import = doc(
       ),
       false,
     ),
+    dropMistakenLinks: orDefault(
+      doc(
+        Schema.Boolean,
+        'Form pages copied from another word\'s and not corrected are left out: Wiktionary\'s `fatiguée` is "feminine singular of parlé", so it opened on `parler` "to speak", and German `Wachstumsraten` is "plural of Inflationsrate". A page counts as one when its word is also a form of another word (`fatigué`) by an ending with which the named word has a form of its own (`parlée`). Only for a word that starts with another letter than the one it names. Off where pages name a word\'s other spelling or an irregular form\'s word the same way (Ukrainian `внук` and `онук`), or where no mistake was found.',
+      ),
+      false,
+    ),
     meaningsFirst: orDefault(
       doc(
         Schema.Boolean,

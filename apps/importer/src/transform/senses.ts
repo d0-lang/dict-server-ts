@@ -271,6 +271,8 @@ type SenseOutcome =
       }>;
       readonly pointer?: true;
       readonly marked?: true;
+      /** See `FormOfLink.altOf`. */
+      readonly altOf?: true;
       /** See `FormOfLink.gloss`. */
       readonly gloss?: string;
       /** See `FormOfLink.reading`. */
@@ -378,6 +380,7 @@ const classifySense = (
         written: l.word.normalize("NFC").trim(),
       })),
       ...(isMarked(tags) ? { marked: true as const } : {}),
+      ...((sense.alt_of ?? []).length > 0 ? { altOf: true as const } : {}),
       ...(rules.shortForMeanings === true &&
       gloss !== undefined &&
       SHORT_FOR_MEANING.test(gloss)
@@ -576,6 +579,7 @@ export const sortSenses = (rules: LanguageRules, line: Line): SortedSenses => {
               sourcePos: raw.pos,
               ...(outcome.pointer ? { pointer: true as const } : {}),
               ...(outcome.marked ? { marked: true as const } : {}),
+              ...(outcome.altOf ? { altOf: true as const } : {}),
               ...(outcome.gloss !== undefined ? { gloss: outcome.gloss } : {}),
               ...(outcome.reading !== undefined
                 ? { reading: outcome.reading }

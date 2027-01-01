@@ -30,6 +30,8 @@ export type ImportStats = {
     letterVariant: number;
   };
   readonly formOfLinks: number;
+  /** Links dropped as copied from another word's page (`fatiguée` of `parlé`). */
+  readonly mistakenLinks: number;
   readonly formOfUnresolved: number;
   readonly historicalEntries: number;
   /** "short for X: meaning" glosses kept as senses, X having no entry. */

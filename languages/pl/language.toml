@@ -11,6 +11,8 @@ negationPrefix = "nie"
 
 [import]
 formLines = true
+# Wiktionary's `ciarek` says it is a form of `tarka`, copied from that word's page.
+dropMistakenLinks = true
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
 skippedPos = ["character", "letter-name"]
