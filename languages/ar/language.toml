@@ -234,6 +234,8 @@ skippedPos = ["character", "letter-name", "symbol", "punct", "root"]
 # The headword with its vowels, which the text leaves out: the reader can't
 # say the word without them.
 stressedLemmas = true
+# `و` "and" is /wa/, noted as standard, before the dialects' /wɪ/.
+standardPronNotes = ["MSA"]
 # How to say it, in Latin letters (`kitāb`).
 readingTags = ["romanization"]
 # Word counts from film and TV subtitles: lookups put a clearly more common
