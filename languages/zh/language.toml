@@ -33,7 +33,7 @@ varieties = { others = ["Cantonese", "Hokkien", "Min", "Hakka", "Wu", "Teochew",
 readingSounds = [["Mandarin", "Pinyin"], ["Mandarin", "Standard", "Pinyin"], ["Mandarin", "Pinyin", "Standard-Chinese"]]
 # IPA of standard Mandarin (tagged Mandarin and Standard-Chinese), not of
 # the dozens of other varieties and cities a line may give (我: Chengdu,
-# Xi'an, Cantonese, Hokkien, Wu...).
+# Xi'an, Cantonese, Hokkien, Wu...), and none where it gives only theirs.
 standardPronTags = ["Mandarin", "Standard-Chinese"]
 # Where a sense is used, which the gloss doesn't say: Classical and literary
 # senses (之 "(literary) to go") read in formal writing, and words of Taiwan

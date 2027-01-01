@@ -108,13 +108,16 @@ export const makeWriter = (
 
   // Sounds of form-of-only lines (`va`), for the words the grammar file lists.
   sqlite.run(`CREATE TEMP TABLE form_of_sounds (
+    line  INTEGER NOT NULL,
     form  TEXT NOT NULL,
+    lemma TEXT NOT NULL,
     pos   TEXT NOT NULL,
     kind  TEXT NOT NULL,
     value TEXT NOT NULL
   )`);
+  let soundLines = 0;
   const insertSound = sqlite.prepare(
-    "INSERT INTO form_of_sounds (form, pos, kind, value) VALUES (?, ?, ?, ?)",
+    "INSERT INTO form_of_sounds (line, form, lemma, pos, kind, value) VALUES (?, ?, ?, ?, ?, ?)",
   );
   const grammarKeys = new Set(
     files.grammar.map((entry) => lookupKey(entry.lemma)),
@@ -213,8 +216,16 @@ export const makeWriter = (
         if (item.modifier !== undefined) modifiers.push(item.modifier);
         const sounds = item.formOfSounds;
         if (sounds !== undefined && grammarKeys.has(sounds.form)) {
+          soundLines++;
           for (const pron of sounds.pronunciations) {
-            insertSound.run(sounds.form, sounds.pos, pron.kind, pron.value);
+            insertSound.run(
+              soundLines,
+              sounds.form,
+              sounds.lemma,
+              sounds.pos,
+              pron.kind,
+              pron.value,
+            );
           }
         }
         if (item.entry !== undefined) writeEntry(item.entry);

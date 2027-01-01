@@ -196,7 +196,9 @@ export const dropUnreachedEntries = ({ sqlite, counts }: WriterContext) => {
  * which have no entry to keep them. An `AUX` line also takes a verb's (`est`
  * "is": /ɛ/, the verb form, not `est` "east", the noun: /ɛst/). A word whose
  * part of speech Wiktionary doesn't give it is left without: another entry
- * spelled alike may sound otherwise. Runs before `replaceGrammarWords` drops
+ * spelled alike may sound otherwise. Of these it takes one's IPA, as an entry
+ * has: the first written as the line is (`أَنْتِ`, not `أَنْتَ`), else the first.
+ * Runs before `replaceGrammarWords` drops
  * the entries the lines replace. Reads `form_of_sounds`.
  */
 export const copyGrammarPronunciations = ({
@@ -211,8 +213,14 @@ export const copyGrammarPronunciations = ({
        ORDER BY id`,
     )
     .all();
-  const own = sqlite.query<{ kind: string; value: string }, [string, string]>(
-    `SELECT p.kind, p.value FROM forms f
+  type Sound = {
+    readonly source: number;
+    readonly lemma: string;
+    readonly kind: string;
+    readonly value: string;
+  };
+  const own = sqlite.query<Sound, [string, string]>(
+    `SELECT e.id AS source, e.lemma, p.kind, p.value FROM forms f
      JOIN entries e ON e.id = f.entry_id
      JOIN pronunciations p ON p.entry_id = e.id
      WHERE f.form = ?1 AND f.source = ${FormSource.Lemma}
@@ -220,11 +228,8 @@ export const copyGrammarPronunciations = ({
        AND e.pos IN (SELECT value FROM json_each(?2))
      ORDER BY e.id, p.idx`,
   );
-  const formOf = sqlite.query<
-    { kind: string; value: string },
-    [string, string]
-  >(
-    `SELECT kind, value FROM form_of_sounds
+  const formOf = sqlite.query<Sound, [string, string]>(
+    `SELECT -line AS source, lemma, kind, value FROM form_of_sounds
      WHERE form = ?1 AND pos IN (SELECT value FROM json_each(?2))
      ORDER BY rowid`,
   );
@@ -237,7 +242,11 @@ export const copyGrammarPronunciations = ({
       line.pos === "AUX" ? ["AUX", "VERB"] : [line.pos],
     );
     const seen = new Set<string>();
-    for (const pron of [...own.all(key, pos), ...formOf.all(key, pos)]) {
+    const sounds = [...own.all(key, pos), ...formOf.all(key, pos)];
+    const ipa = sounds.filter(({ kind }) => kind === "ipa");
+    const said = ipa.find(({ lemma }) => lemma === line.lemma) ?? ipa[0];
+    for (const pron of sounds) {
+      if (pron.kind === "ipa" && pron.source !== said!.source) continue;
       const k = `${pron.kind}\u0000${pron.value}`;
       // One reading: the first, as an entry has.
       if (
