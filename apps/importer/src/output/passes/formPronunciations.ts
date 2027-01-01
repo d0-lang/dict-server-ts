@@ -105,6 +105,10 @@ export const writeFormPronunciations = (
   const hasForm = sqlite.query<{ one: number }, [string, number]>(
     "SELECT 1 AS one FROM forms WHERE form = ? AND entry_id = ?",
   );
+  // No grammar on the line: another spelling of the word, not what it is in it.
+  const hasSpelling = sqlite.query<{ one: number }, [string, number]>(
+    "SELECT 1 AS one FROM forms WHERE form = ? AND entry_id = ? AND grammar IS NULL",
+  );
   const insert = sqlite.prepare(
     "INSERT OR IGNORE INTO form_pronunciations (form, entry_id, marks, ipa, audio) VALUES (?, ?, ?, ?, ?)",
   );
@@ -130,7 +134,9 @@ export const writeFormPronunciations = (
       const isOther = ({ pos: otherPos, lemma: other }: Owner): boolean =>
         samePos(otherPos, pos) && lookupKey(other) !== key;
       // `letta` links to `letto`, a form of `leggere`, `längere` to `lang`,
-      // whose form `länger` is, and `setzt` to `setzen`, of `sich setzen`.
+      // whose form `länger` is, and `setzt` to `setzen`, of `sich setzen`. But
+      // `kost` of `kosen` isn't that of `kosten`, spelled as the past of `kosen`.
+      const isOf = pos === "VERB" ? hasSpelling : hasForm;
       const isRelated = (target: string): boolean =>
         hasForm.get(target, id) !== null ||
         owners.some(
@@ -138,7 +144,7 @@ export const writeFormPronunciations = (
             isOther(other) &&
             lookupKey(other.lemma) === target &&
             ((pos === "VERB" && isReflexivePair(target, key)) ||
-              hasForm.get(key, other.id) !== null),
+              isOf.get(key, other.id) !== null),
         );
       const related = some.filter((line) => [...line.targets].some(isRelated));
       // `capiti` of `capitare` is not that of `capire`.

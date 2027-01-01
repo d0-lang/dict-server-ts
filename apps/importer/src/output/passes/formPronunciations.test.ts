@@ -178,6 +178,27 @@ describe("how a form sounds", () => {
         ]),
         ["citati of citare: /t͡ʃiˈta.ti/", "citati of citarsi: /t͡ʃiˈta.ti/"],
       );
+      // `kosten` is spelled as a past of `kosen`, and is another verb.
+      const conjugated = (form: string, ...tags: ReadonlyArray<string>) => ({
+        form,
+        tags: ["indicative", ...tags],
+        source: "conjugation",
+      });
+      const kost = conjugated("kost", "present", "singular", "third-person");
+      assert.deepStrictEqual(
+        yield* soundsOf("de", [
+          {
+            ...verb("kosen", "to caress", "/ˈkoːzn̩/"),
+            forms: [
+              kost,
+              conjugated("kosten", "first-person", "plural", "preterite"),
+            ],
+          },
+          { ...verb("kosten", "to cost", "/ˈkɔstn̩/"), forms: [kost] },
+          formOf("kost", "verb", "kosen", ["/koːst/"]),
+        ]),
+        ["kost of kosen: /koːst/"],
+      );
       // `letto` is a form of `leggere` itself.
       assert.deepStrictEqual(
         yield* soundsOf("it", [
