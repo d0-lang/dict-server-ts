@@ -170,15 +170,15 @@ const isTagged = (tag: string, one: string): boolean =>
 
 const QUOTE = /^[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"']+$/u;
 
-/** An ordinal's period (`im 17. Jahrhundert`), which ends no clause. */
-const isOrdinalPeriod = (
+/** An ordinal's period (`im 17. Jahrhundert`) or an abbreviation's, which ends no clause. */
+const isInnerPeriod = (
   { tokens }: Sentence,
   pieces: ReadonlyArray<TaggedPiece>,
   i: number,
 ): boolean =>
   pieces[i]!.key === "." &&
   tokens.some(
-    (token) => token.ordinalBefore && token.start === pieces[i + 1]?.start,
+    (token) => token.periodInside && token.start === pieces[i + 1]?.start,
   );
 
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
@@ -260,7 +260,7 @@ const matchFrom = (
       if (
         part.gap &&
         ((part.gap.whole && QUOTE.test(piece.key)) ||
-          isOrdinalPeriod(s, pieces, i))
+          isInnerPeriod(s, pieces, i))
       ) {
         i++;
         continue;

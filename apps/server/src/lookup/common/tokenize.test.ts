@@ -3,9 +3,12 @@ import { positionsOf, tokenize } from "./tokenize.ts";
 
 describe("tokenize", () => {
   it("ends no clause at the period of an ordinal", () => {
-    const ordinals = { after: ["am", "der"], before: ["mai"] };
+    const periods = {
+      ordinals: { after: ["am", "der"], before: ["mai"] },
+      abbreviations: [],
+    };
     const clauses = (text: string) =>
-      tokenize(text, "de", ordinals).at(-1)!.clause + 1;
+      tokenize(text, "de", periods).at(-1)!.clause + 1;
     assert.strictEqual(clauses("am 17. Oktober"), 1);
     assert.strictEqual(clauses("am 17.\u00a0Oktober"), 1);
     assert.strictEqual(clauses("am 3. und 4. Oktober"), 1);
@@ -13,6 +16,24 @@ describe("tokenize", () => {
     assert.strictEqual(clauses("Er wird 18. Gäste kamen"), 2);
     assert.strictEqual(clauses("bis 1866. Danach"), 2);
     assert.strictEqual(tokenize("am 17. Oktober", "de").at(-1)!.clause, 1);
+  });
+
+  it("ends no clause at the period of an abbreviation", () => {
+    const abbreviations = ["art", "ca", "vgl", "z", "z. b"];
+    const clauses = (text: string) =>
+      tokenize(text, "de", {
+        ordinals: { after: ["der"], before: [] },
+        abbreviations,
+      }).at(-1)!.clause + 1;
+    assert.strictEqual(clauses("nach Art. 5 wird"), 1);
+    assert.strictEqual(clauses("sind z. B. Kräuter"), 1);
+    assert.strictEqual(clauses("sind z.\u00a0B. Kräuter"), 1);
+    assert.strictEqual(clauses("sind z.B. Kräuter"), 1);
+    // `b` alone is not one
+    assert.strictEqual(clauses("die Atome A und B. Jetzt"), 2);
+    // nor is the number after one an ordinal
+    assert.strictEqual(clauses("vgl. Art. 5. Dann"), 2);
+    assert.strictEqual(clauses("ca., und"), 2);
   });
 
   it("splits a word at a period between letters, as browsers do", () => {

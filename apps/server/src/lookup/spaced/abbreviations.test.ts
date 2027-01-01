@@ -18,9 +18,9 @@ describe("lookup with context", () => {
         "д",
       ]);
     }
-    assert.deepStrictEqual(lemmas(german, "de_en", "z", "Obst, z.B. Äpfel."), [
-      "z. B.",
-    ]);
+    for (const context of ["Obst, z.B. Äpfel.", "Obst, z.\u00a0B. Äpfel."]) {
+      assert.deepStrictEqual(lemmas(german, "de_en", "z", context), ["z. B."]);
+    }
     // an initial before a name isn't an abbreviation the dictionary has
     assert.deepStrictEqual(
       lemmas(russian, "ru_en", "т", "Т.Голикова: добрый день!"),

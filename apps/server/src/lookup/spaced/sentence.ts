@@ -133,7 +133,7 @@ export class Word {
     const last = this.#tokens[this.index - 1];
     return (
       last === undefined ||
-      (!this.#token.ordinalBefore &&
+      (!this.#token.periodInside &&
         SENTENCE_END.test(
           this.#query.context.slice(last.end, this.#token.start),
         ))
@@ -146,7 +146,7 @@ export class Word {
     let from = this.#token.end;
     for (const token of this.#tokens.slice(this.index + 1)) {
       if (
-        !token.ordinalBefore &&
+        !token.periodInside &&
         SENTENCE_END.test(context.slice(from, token.start))
       )
         break;
@@ -228,7 +228,7 @@ export type Sentence = SentenceQuery & {
 
 export const sentenceOf = (query: SentenceQuery): Sentence => {
   const { context, at, word, language } = query;
-  const tokens = tokenize(context, language.code, language.context.ordinals);
+  const tokens = tokenize(context, language.code, language.context);
   const words: Array<Word> = [];
   for (let i = 0; i < tokens.length; i++) {
     words.push(new Word(query, tokens, words, i));

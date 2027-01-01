@@ -220,6 +220,12 @@ ordinals.before = [
   "august", "september", "oktober", "november", "dezember", "jahrhundert",
   "jahrhunderts", "jahrhunderten",
 ]
+# Their period ends no clause. Not `usw.`, `etc.`, `Chr.` or `Uhr.`, which end sentences.
+abbreviations = [
+  "z", "z. b", "d", "d. h", "u", "u. a", "i", "i. d", "v", "bzw", "ca", "vgl",
+  "sog", "evtl", "ggf", "inkl", "geb", "lat", "engl", "griech", "mio", "mrd",
+  "st", "hl", "dr", "prof", "art", "abs", "abb", "bgbl", "bd", "nr",
+]
 # These are often written apart from a verb after them, and mean the same
 # (`kaputt gegangen`, `kennen gelernt`). `Gut geschrieben`, `offen gelassen`
 # and the like mean something else joined.
