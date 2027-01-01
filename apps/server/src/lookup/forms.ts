@@ -1,6 +1,6 @@
 import { caseClass, lookupKey, withoutStress } from "@dict/core/lookupKey";
 import { type FormMarks, parseMarks, withMarks } from "@dict/core/marks";
-import { CaseClass } from "@dict/core/schema";
+import { CaseClass, MAX_FORM_GLOSS } from "@dict/core/schema";
 import {
   type EntryForm,
   firstRecording,
@@ -78,7 +78,9 @@ const saidForms = (
   if (form === undefined || lookupKey(form.word) === lookupKey(entry.lemma)) {
     return [];
   }
-  const word = capitalisedAs(form.word, entry.lemma);
+  // A stress the text writes is its own word's (`стои́т` of `стоя́ть`), not
+  // that of every entry spelled so (`сто́ить`: `сто́ит`).
+  const word = withoutStress(capitalisedAs(form.word, entry.lemma));
   const ways: ReadonlyArray<{
     readonly marks: string | undefined;
     readonly readings: ReadonlyArray<string>;
@@ -178,11 +180,22 @@ export const foldFormLines = (result: LookupResult): FoldedResult => {
     if (words.length === 0 || words.some(({ found }) => found.length === 0)) {
       return;
     }
+    // `стоит` is "costs, is worth" and "should, it's worth it", both of `сто́ить`.
+    const glosses = new Map<number, string>();
     for (const { gloss, found } of words) {
       for (const i of found) {
-        const { lemma, pron } = line;
-        if (!lines.has(i)) lines.set(i, { lemma, pron, gloss });
+        const before = glosses.get(i);
+        glosses.set(i, before === undefined ? gloss : `${before}; ${gloss}`);
       }
+    }
+    if (
+      [...glosses.values()].some((gloss) => [...gloss].length > MAX_FORM_GLOSS)
+    ) {
+      return;
+    }
+    const { lemma, pron } = line;
+    for (const [i, gloss] of glosses) {
+      if (!lines.has(i)) lines.set(i, { lemma, pron, gloss });
     }
     const instead = [...new Set(words.flatMap(({ found }) => found))];
     shownBy.set(at, instead[0]!);

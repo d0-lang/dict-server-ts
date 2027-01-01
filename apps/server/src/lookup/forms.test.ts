@@ -179,6 +179,19 @@ describe("forms of an entry", () => {
     assert.deepStrictEqual(lookup(db, "lv_en", "iesim"), [{ lemma: "iet" }]);
   });
 
+  it("has its own stress, not the one the text writes", () => {
+    const db = dictionary([
+      ["стоя́ть", "VERB", ["стоит"], ["to stand"]],
+      ["сто́ить", "VERB", ["стоит"], ["to cost"]],
+    ]);
+    marked(db, "стоя́ть", "стоит", "4́");
+    marked(db, "сто́ить", "стоит", "3́");
+    assert.deepStrictEqual(
+      lookup(db, "ru_en", "стои́т").map(({ forms }) => forms![0]!.text),
+      ["стои́т", "сто́ит"],
+    );
+  });
+
   it("is written with the headword's capitals, not the sentence's", () => {
     const db = dictionary([["Mutter", "NOUN", ["Mütter"], ["mother"]]]);
     sounds(db, "Mutter", "Mütter", { "": "/ˈmʏtɐ/" });
@@ -244,6 +257,30 @@ describe("a grammar-file line that only says what a form is", () => {
     assert.deepStrictEqual(
       lookup(db, "de_en", "ging").map(({ lemma }) => lemma),
       ["ging", "gehen"],
+    );
+  });
+
+  it("gives its word every gloss it has of it, if they fit", () => {
+    const costs = (should: string) => {
+      const db = dictionary([
+        ["стоит", "VERB", [], ["costs; a form of сто́ить", should], "grammar"],
+        ["сто́ить", "VERB", ["стоит"], ["to cost"]],
+      ]);
+      line(db, "стоит", [
+        ["costs", "сто́ить"],
+        [should, "сто́ить"],
+      ]);
+      return lookup(db, "ru_en", "стоит");
+    };
+    assert.deepStrictEqual(costs("should"), [
+      {
+        lemma: "сто́ить",
+        forms: [{ text: "стоит", gloss: "costs; should" }],
+      },
+    ]);
+    assert.deepStrictEqual(
+      costs("s".repeat(60)).map(({ lemma }) => lemma),
+      ["стоит", "сто́ить"],
     );
   });
 

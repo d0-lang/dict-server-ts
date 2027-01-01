@@ -145,6 +145,9 @@ export type SenseExample = {
   readonly translation?: string;
 };
 
+/** The longest `gloss` a form may have in the protocol (`senses.form_gloss`), in characters. */
+export const MAX_FORM_GLOSS = 60;
+
 /**
  * Ordered senses; `glosses` is a JSON array of strings (never empty), `see` a
  * JSON array of words with an entry, or null, `examples` a JSON array of

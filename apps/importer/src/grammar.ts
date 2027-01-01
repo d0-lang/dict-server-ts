@@ -4,7 +4,12 @@ import type { ConstructionEntry } from "@dict/core/constructions";
 import { LANGUAGES_DIR } from "@dict/core/language";
 import type { Reading } from "@dict/core/formGrammar";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
-import { type SenseExample, UD_POS, type UdPos } from "@dict/core/schema";
+import {
+  MAX_FORM_GLOSS,
+  type SenseExample,
+  UD_POS,
+  type UdPos,
+} from "@dict/core/schema";
 
 /**
  * Hand-written entries for a language's grammar words (articles, pronouns,
@@ -233,9 +238,6 @@ export const loadGrammar = (
       )
     : [];
 };
-
-/** The longest `gloss` a form may have in the protocol. */
-const MAX_FORM_GLOSS = 60;
 
 /**
  * The form in English, for a sense that only says what a form of another word
