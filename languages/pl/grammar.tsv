@@ -324,21 +324,21 @@ byście	PART	you would, to several people | so that you, in żebyście or abyśc
 # has no inflection tables.
 jestem	AUX	form of być: I am: I'm at home (jestem w domu) → być
 jesteś	AUX	form of być: you are → być
-jest	AUX	form of być: is; he, she or it is: he is at home (on jest w domu) → być | there is: there's a problem (jest problem)
+jest	AUX	form of być: is; he, she or it is; there is: he is at home (on jest w domu), there's a problem (jest problem) → być
 jesteśmy	AUX	form of być: we are → być
 jesteście	AUX	form of być: you are, to several people → być
-są	AUX	form of być: are: they are at home (oni są w domu) → być | there are
-był	AUX	past of być: was; he was: he was at home (był w domu), was built (był zbudowany) → być | there was: there was a problem (był problem)
-była	AUX	past of być: was; she was: she was at home (była w domu) → być | there was
-było	AUX	past of być: it was, was: it was cold (było zimno) → być | there was, there were: there were many people (było dużo ludzi)
+są	AUX	form of być: are; there are: they are at home (oni są w domu) → być
+był	AUX	past of być: was; he was; there was: he was at home (był w domu), was built (był zbudowany), there was a problem (był problem) → być
+była	AUX	past of być: was; she was; there was: she was at home (była w domu) → być
+było	AUX	past of być: it was, was; there was, there were: it was cold (było zimno), there were many people (było dużo ludzi) → być
 byli	AUX	past of być: were, for men or mixed groups → być
 były	AUX	past of być: were, for women, children, animals or things → być
-będę	AUX	future of być: I will be → być | with a verb, I will: I will read (będę czytać)
-będziesz	AUX	future of być: you will be → być | with a verb, you will
-będzie	AUX	future of być: will be; he, she or it will be: it will be cold (będzie zimno) → być | with a verb, he, she or it will: he will work (będzie pracował) | there will be
-będziemy	AUX	future of być: we will be → być | with a verb, we will
-będziecie	AUX	future of być: you will be, to several people → być | with a verb, you will
-będą	AUX	future of być: they will be → być | with a verb, they will
+będę	AUX	future of być: I will be; with a verb, I will: I will read (będę czytać) → być
+będziesz	AUX	future of być: you will be; with a verb, you will → być
+będzie	AUX	future of być: will be, there will be; with a verb, will: it will be cold (będzie zimno), he will work (będzie pracował) → być
+będziemy	AUX	future of być: we will be; with a verb, we will → być
+będziecie	AUX	future of być: you will be, to several people; with a verb, you will → być
+będą	AUX	future of być: they will be; with a verb, they will → być
 byłby	AUX	form of być: would be: he would be happy (byłby szczęśliwy) → być
 byłaby	AUX	form of być: would be → być
 byłoby	AUX	form of być: would be, it would be: it would be better (byłoby lepiej) → być
@@ -356,24 +356,24 @@ mogą	VERB	form of móc: they can, may → móc
 mógł	VERB	past of móc: he could, was able to: he couldn't sleep (nie mógł spać) → móc
 mogła	VERB	past of móc: she could, was able to → móc
 mogli	VERB	past of móc: they could, were able to → móc
-mam	VERB	form of mieć: I have: I have a cat (mam kota) → mieć | I am to, I should: what should I do? (co mam zrobić?)
-masz	VERB	form of mieć: you have: have you got time? (masz czas?) → mieć | here you are, handing something over
-ma	VERB	form of mieć: has; he, she or it has: she has a brother (ona ma brata) → mieć | is, with an age: she is two years old (ona ma dwa lata) | is to, is supposed to: he's supposed to come (ma przyjść)
+mam	VERB	form of mieć: I have; I am to, I should: I have a cat (mam kota), what should I do? (co mam zrobić?) → mieć
+masz	VERB	form of mieć: you have; here you are, handing something over: have you got time? (masz czas?) → mieć
+ma	VERB	form of mieć: has; is, with an age; is to, is supposed to: she has a brother (ona ma brata), she is two years old (ona ma dwa lata), he's supposed to come (ma przyjść) → mieć
 mamy	VERB	form of mieć: we have → mieć
 mają	VERB	form of mieć: they have → mieć
 chcę	VERB	form of chcieć: I want: I want to go home (chcę iść do domu) → chcieć
 chcesz	VERB	form of chcieć: you want: do you want some coffee? (chcesz kawy?) → chcieć
-chce	VERB	form of chcieć: wants; he, she or it wants → chcieć | chce się: feel like it: I'm thirsty (chce mi się pić)
+chce	VERB	form of chcieć: wants; he, she or it wants; with się, feels like it: I'm thirsty (chce mi się pić) → chcieć
 chcemy	VERB	form of chcieć: we want → chcieć
 chcą	VERB	form of chcieć: they want → chcieć
 wiem	VERB	form of wiedzieć: I know: I don't know (nie wiem) → wiedzieć
 wiesz	VERB	form of wiedzieć: you know: you know what? (wiesz co?) → wiedzieć
 wie	VERB	form of wiedzieć: knows; he, she or it knows → wiedzieć
 idę	VERB	form of iść: I go, I'm going, on foot: I'm going home (idę do domu) → iść
-idzie	VERB	form of iść: goes, is going; he, she or it goes → iść | is going, of how things go: how's it going? (jak idzie?)
+idzie	VERB	form of iść: goes, is going, also of how things go: how's it going? (jak idzie?) → iść
 idą	VERB	form of iść: they go, are going → iść
 szedł	VERB	past of iść: he was going, was walking → iść
-da	VERB	form of dać: will give → dać | da się: it can be done: it can't be done (nie da się)
+da	VERB	form of dać: will give; with się, can be done: it can't be done (nie da się) → dać
 
 ## Connectives and intensifiers with a sense Wiktionary lacks
 czyli	PART	that is, in other words: two, i.e. a pair (dwa, czyli para) | so, which means: so now we add (czyli teraz dodajemy)
@@ -449,18 +449,19 @@ byłyśmy	AUX	past of być: we were, said by women → być
 byliście	AUX	past of być: you were, to several people → być
 byłbym	AUX	form of być: I would be, said by a man → być
 byłabym	AUX	form of być: I would be, said by a woman → być
-bądź	AUX	command of być: be: be careful (bądź ostrożny) → być | in bądź co bądź: after all
-miałem	VERB	past of mieć: I had, said by a man → mieć | I was supposed to
-miałam	VERB	past of mieć: I had, said by a woman → mieć | I was supposed to
-miałeś	VERB	past of mieć: you had, to a man → mieć | you were supposed to
-miałaś	VERB	past of mieć: you had, to a woman → mieć | you were supposed to
-miał	VERB	past of mieć: he had → mieć | was supposed to: he was supposed to come (miał przyjść)
-miała	VERB	past of mieć: she had → mieć | was supposed to
-miało	VERB	past of mieć: it had → mieć | was supposed to
-mieliśmy	VERB	past of mieć: we had → mieć | we were supposed to
-mieliście	VERB	past of mieć: you had, to several people → mieć | you were supposed to
-mieli	VERB	past of mieć: they had → mieć | were supposed to
-miały	VERB	past of mieć: they had, of women, children, animals or things → mieć | were supposed to
+bądź	AUX	command of być: be: be careful (bądź ostrożny) → być
+bądź	CCONJ	or, more formal than lub: once or twice (raz bądź dwa razy)
+miałem	VERB	past of mieć: I had, said by a man; I was supposed to → mieć
+miałam	VERB	past of mieć: I had, said by a woman; I was supposed to → mieć
+miałeś	VERB	past of mieć: you had, to a man; you were supposed to → mieć
+miałaś	VERB	past of mieć: you had, to a woman; you were supposed to → mieć
+miał	VERB	past of mieć: he had; was supposed to: he was supposed to come (miał przyjść) → mieć
+miała	VERB	past of mieć: she had; was supposed to → mieć
+miało	VERB	past of mieć: it had; was supposed to → mieć
+mieliśmy	VERB	past of mieć: we had; we were supposed to → mieć
+mieliście	VERB	past of mieć: you had, to several people; you were supposed to → mieć
+mieli	VERB	past of mieć: they had; were supposed to → mieć
+miały	VERB	past of mieć: they had, not of men; were supposed to → mieć
 macie	VERB	form of mieć: you have, to several people → mieć
 możecie	VERB	form of móc: you can, to several people → móc
 mogłem	VERB	past of móc: I could, said by a man → móc
@@ -507,7 +508,7 @@ chodźmy	VERB	form of chodzić: let's go: let's go home (chodźmy do domu) → c
 musi	VERB	form of musieć: has to, must; he, she or it has to: he has to work (musi pracować) → musieć
 gra	VERB	form of grać: plays: he plays the guitar (gra na gitarze) → grać
 działa	VERB	form of działać: works, runs: the phone doesn't work (telefon nie działa) → działać
-znaczy	VERB	form of znaczyć: means: what does it mean? (co to znaczy?) → znaczyć | I mean, that is, a filler in speech
+znaczy	VERB	form of znaczyć: means; I mean, that is, a filler in speech: what does it mean? (co to znaczy?) → znaczyć
 pada	VERB	form of padać: it's raining, snowing: it's raining (pada deszcz) → padać
 stoi	VERB	form of stać: stands, is standing → stać
 dzieci	NOUN	plural of dziecko: children → dziecko
@@ -525,7 +526,7 @@ trzeba	VERB	one has to, it's necessary: we have to go (trzeba iść) | is needed
 można	VERB	one can, it's allowed: one can swim here (można tu pływać), may I? (czy można?)
 wolno	VERB	it's allowed, one may: smoking isn't allowed here (tu nie wolno palić)
 wolno	ADV	slowly: speak slowly (mów wolno)
-należy	VERB	one should, with a verb: one should remember (należy pamiętać) | form of należeć: belongs: it belongs to me (to należy do mnie) → należeć
+należy	VERB	form of należeć: one should, with a verb; belongs: one should remember (należy pamiętać), it belongs to me (to należy do mnie) → należeć
 warto	VERB	it's worth, with a verb: it's worth trying (warto spróbować)
 wystarczy	VERB	form of wystarczyć: is enough: that's enough (to wystarczy), it's enough to ask (wystarczy zapytać) → wystarczyć
 powinien	VERB	he should, ought to: he should rest (powinien odpocząć)
@@ -692,7 +693,7 @@ dziewiąta	ADJ	form of dziewiąty: ninth → dziewiąty
 dziesiąta	ADJ	form of dziesiąty: tenth → dziesiąty
 jedenasta	ADJ	form of jedenasty: eleventh → jedenasty
 dwunasta	ADJ	form of dwunasty: twelfth → dwunasty
-pomocy	NOUN	form of pomoc: help: I need help (potrzebuję pomocy) → pomoc | a cry for help: help!
+pomocy	NOUN	form of pomoc: help; help!, a cry for it: I need help (potrzebuję pomocy) → pomoc
 miast	NOUN	form of miasto: cities, towns: many cities (wiele miast) → miasto
 woli	VERB	form of woleć: prefers: he prefers tea (woli herbatę) → woleć
 weź	VERB	command of wziąć: take: take this (weź to) → wziąć
@@ -727,8 +728,8 @@ pochodzisz	VERB	form of pochodzić: you come from: where do you come from? (ską
 pochodzą	VERB	form of pochodzić: they come from → pochodzić
 pochodził	VERB	past of pochodzić: he came from → pochodzić
 pochodziła	VERB	past of pochodzić: she came from → pochodzić
-para	NOUN	pair, couple | steam
-pary	NOUN	form of para: pairs, couples; of a pair, of a couple → para | steam, of steam
+para	NOUN+	pair, couple: a pair of shoes (para butów)
+pary	NOUN	form of para: pairs, couples; of a pair, of a couple; steam, of steam → para
 zła	ADJ	form of zły: bad; angry, of a woman → zły
 złe	ADJ	form of zły: bad → zły
 palenie	NOUN	smoking: no smoking (zakaz palenia) | burning

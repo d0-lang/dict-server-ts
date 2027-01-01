@@ -49,6 +49,71 @@ describe("German constructions of words", () => {
     );
   });
 
+  it("open on es geht um and es gibt, whatever the form and the order", () => {
+    for (const [word, context] of [
+      ["ging", "Es ging um Geld."],
+      ["geht", "Worum geht es hier?"],
+      ["geht", "Ich weiß, dass es um Geld geht."],
+    ] as const) {
+      assert.strictEqual(lemma(word, context), "es geht um …", context);
+    }
+    for (const [word, context] of [
+      ["gab", "Früher gab es hier Wölfe."],
+      ["gegeben", "Das hat es noch nie gegeben."],
+      ["gibt", "Ich weiß, dass es hier Wölfe gibt."],
+    ] as const) {
+      assert.strictEqual(lemma(word, context), "es gibt", context);
+    }
+    assert.strictEqual(lemma("ging", "Ihm ging es ums Geld."), "es geht um …");
+    assert.strictEqual(lemma("gibt", "In Berlin gibt es Brot."), "es gibt");
+    for (const [word, context] of [
+      ["gibt", "Im Haus gibt es Brot."],
+      ["gegeben", "In Berlin hat es Brot gegeben."],
+      ["gegeben", "Früher hat es in dem Haus Brot gegeben."],
+    ] as const) {
+      assert.strictEqual(lemma(word, context), "es gibt", context);
+    }
+    assert.isUndefined(lemma("gegeben", "Peter hat es dem Kind gegeben."));
+    assert.isUndefined(lemma("geht", "Morgen geht es um halb acht los."));
+    // "It leaves at eight", "Peter gave it up", "it gives him"
+    assert.isUndefined(lemma("geht", "Um acht Uhr geht es los."));
+    assert.isUndefined(lemma("geht", "Morgen geht es um acht los."));
+    assert.isUndefined(lemma("gab", "Peter gab es auf."));
+    // "He gives it back", "she gave it to her", "it gives me energy"
+    assert.isUndefined(lemma("gibt", "Er gibt es zurück."));
+    assert.isUndefined(lemma("gegeben", "Sie hat es ihr gegeben."));
+    assert.isUndefined(lemma("gibt", "Es gibt mir Energie."));
+    assert.isUndefined(lemma("geht", "Der Bus geht um acht."));
+  });
+
+  it("tell what something is considered from what counts more", () => {
+    assert.strictEqual(lemma("gilt", "Er gilt als Experte."), "gelten als");
+    assert.strictEqual(
+      lemma("gilt", "Er gilt nicht mehr als Experte."),
+      "gelten als",
+    );
+    for (const context of [
+      "Er gilt heute nicht mehr als Experte.",
+      "Er gilt nicht länger als Experte.",
+      "Er gilt früher als Experte.",
+    ]) {
+      assert.strictEqual(lemma("gilt", context), "gelten als", context);
+    }
+    assert.isUndefined(lemma("gilt", "Das gilt nicht länger als zwei Jahre."));
+    assert.isUndefined(lemma("gilt", "Das gilt mehr als früher."));
+    assert.isUndefined(lemma("gilt", "Das gilt länger als früher."));
+  });
+
+  it("tell what speaks for it from who speaks", () => {
+    assert.strictEqual(
+      lemma("spricht", "Das spricht für ihn."),
+      "sprechen für",
+    );
+    assert.isUndefined(
+      lemma("spricht", "Er spricht und dankte allen für Brot."),
+    );
+  });
+
   it("read werden with a participle as what is done, not with an infinitive", () => {
     assert.strictEqual(lemma("wird", "Das Haus wird gebaut."), "werden");
     assert.isUndefined(lemma("wird", "Er wird ein Haus kaufen."));

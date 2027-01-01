@@ -26,6 +26,11 @@ between = [
 maxBetween = 2
 
 [sets]
+# Before `als` it compares: `das gilt länger als erwartet`.
+more = [
+  "mehr", "weniger", "länger", "kürzer", "strenger", "stärker", "besser",
+  "öfter", "häufiger", "sowohl", "anders",
+]
 nicht = ["nicht"]
 # Spelled as infinitives, but `er ist am Leben` is alive, not busy living.
 things = [
@@ -60,6 +65,30 @@ hour = [
   "zehn", "elf", "zwölf",
 ]
 dat = ["mir", "dir", "ihm", "ihr", "uns", "euch", "ihnen"]
+# Who gives something, before `gibt es`: `er gibt es zurück`.
+giver = [
+  "ich", "du", "er", "sie", "man", "wer", "es", "jemand", "niemand", "keiner",
+  "jeder",
+]
+# After `gibt es` it is given to someone, or back: `mein Vater gibt es zurück`.
+given = [
+  "mir", "dir", "ihm", "ihr", "uns", "euch", "ihnen", "dem", "einem",
+  "zurück", "weiter", "bekannt",
+]
+# Before a name `gibt es` may still come after: `in Berlin gibt es`, `den Staat
+# Israel gibt es`.
+place = [
+  "in", "im", "an", "am", "auf", "aus", "bei", "nach", "von", "vor", "mit",
+  "für", "zwischen", "um", "zu", "zum", "zur", "seit", "ab", "bis", "ohne",
+  "außer", "über", "unter", "neben", "hinter", "gegen", "laut", "dank",
+  "wegen", "trotz",
+]
+# Before a verb at the end: `das hat es gegeben`.
+aux = [
+  "hat", "hatte", "habe", "hätte", "wird", "werde", "würde", "soll", "sollte",
+  "solle", "kann", "könne", "konnte", "könnte", "muss", "müsse", "musste",
+  "müsste", "darf", "dürfe", "durfte", "dürfte", "mag", "möge",
+]
 well = [
   "gut", "schlecht", "besser", "schlechter", "super", "prima", "bestens",
   "blendend", "großartig", "miserabel", "elend", "ähnlich", "genauso",
@@ -123,6 +152,55 @@ pattern = [
   "es gehen* [$dat] … $well", "es [$dat] … $well gehen*",
 ]
 glosses = ["how someone is doing: I'm fine (es geht mir gut), he isn't well (es geht ihm schlecht)"]
+
+# Not `der Flug geht um acht`, nor what the word order leaves open: `er hat es
+# ihr gegeben` "gave it to her".
+[[pattern]]
+headword = "es geht um …"
+pattern = [
+  "es gehen* …!VERB um|ums|darum !NUM|$hour|halb|viertel|kurz|punkt|mitternacht", "gehen* es …!VERB um|ums|darum !NUM|$hour|halb|viertel|kurz|punkt|mitternacht",
+  "es gehen* …!VERB um (NUM|$hour) (NOUN!Uhr)", "gehen* es …!VERB um (NUM|$hour) (NOUN!Uhr)",
+  "um|ums|darum|worum …!NUM|$hour|Uhr gehen* es", "um|ums|darum|worum …!NUM|$hour|Uhr geht's|ging's",
+  "geht's|ging's …!VERB um|ums|darum !NUM|$hour|halb|viertel|kurz|punkt|mitternacht",
+  "es …!VERB um|ums|darum … gehen*", "worum es … gehen*", "$aux es …!VERB um|ums|darum … gehen*",
+]
+glosses = ["it's about, what matters is: it's about money (es geht um Geld)"]
+
+[[pattern]]
+headword = "es gibt"
+pattern = [
+  "es gibt|gab|gäbe|gebe !$dat", "!$giver|PROPN gibt|gab|gäbe|gebe es !$given",
+  "($place|den) … (PROPN) gibt|gab|gäbe|gebe es !$given",
+  "es …!$dat|es gibt|gab|gäbe|gebe !$dat", "!$giver es $aux …!$dat|es geben|gegeben",
+  "gibt's|gab's !$given", "!$giver|PROPN $aux es geben|gegeben",
+  "!$giver|PROPN $aux es (ADP|DET|NOUN|PROPN|ADV|ADJ|PRON|NUM|PART|CCONJ!$given) …!$dat geben|gegeben",
+  "($place|den) … (PROPN) $aux es (ADP|DET|NOUN|PROPN|ADV|ADJ|PRON|NUM|PART|CCONJ!$given) …!$dat geben|gegeben",
+  "!$giver|PROPN $aux es …!$given nicht …!$dat geben|gegeben", "!$giver es …!$dat geben|gegeben $aux",
+]
+glosses = ["there is, there are: there's no milk (es gibt keine Milch), there were wolves here (hier gab es Wölfe)"]
+
+[[pattern]]
+headword = "gelten als"
+pattern = ["gelten* …!$more als !auch", "gelten* … $nicht mehr als", "gelten* … $nicht länger als !NUM|VERB|$ein", "als …!VERB gelten*"]
+glosses = ["to be considered: he's considered an expert (er gilt als Experte)"]
+
+[[pattern]]
+headword = "sprechen für"
+pattern = [
+  "sprechen* …!VERB|mit|zu für|dafür", "dafür|wofür … sprechen*",
+  "für …!und|oder|VERB sprechen* !über|mit|von|ich|du|er|wir|ihr",
+]
+glosses = ["to be a reason for something, or to speak for someone: that speaks in his favour (das spricht für ihn)"]
+
+[[pattern]]
+headword = "hätte … können"
+pattern = ["hätte|hätten|hättest|hättet … [VERB:Inf] können", "hätte|hätten|hättest|hättet … können"]
+glosses = ["could have, but didn't: he could have come (er hätte kommen können)"]
+
+[[pattern]]
+headword = "hätte … sollen / müssen"
+pattern = ["hätte|hätten|hättest|hättet … sollen|müssen"]
+glosses = ["should have, but didn't: you should have asked (du hättest fragen sollen)"]
 
 [[pattern]]
 headword = "hätte gern"

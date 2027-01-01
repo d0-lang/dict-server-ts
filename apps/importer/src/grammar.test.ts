@@ -402,8 +402,48 @@ describe("formGloss", () => {
     }
   });
 
+  it("is all the line says of it, and a command's or a plural's too", () => {
+    for (const [sense, gloss] of [
+      [
+        "form of sein: is; has, with verbs of moving or changing",
+        "is; has, with verbs of moving or changing",
+      ],
+      ["command of iść: go", "go"],
+      ["plural of dziecko: children", "children"],
+      [
+        "future of być: I will be; with a verb, I will",
+        "I will be; with a verb, I will",
+      ],
+    ] as const) {
+      assert.strictEqual(formGloss(sense, ["x"]), gloss);
+    }
+  });
+
+  // A card whose word is shown instead of it would lose what is cut.
+  it("is the whole line in every file", () => {
+    for (const lang of ["de", "es", "fr", "it", "lv", "pl", "ru", "uk"]) {
+      for (const { lemma, senses, see } of withLineExamples(
+        loadGrammar(lang),
+      )) {
+        senses.forEach((sense, i) => {
+          const links = see?.[i] ?? [];
+          const said = sense
+            .replace(/^(?:past|future|form|command|plural) of \S+[:,]? ?/u, "")
+            .replace(/; (?:a )?(?:past|form) of \S+$/u, "");
+          // A line with only examples says nothing of its own (`nade`).
+          if (said === sense || said === "" || links.length !== 1) return;
+          assert.strictEqual(
+            formGloss(sense, links)?.replace(/^used /u, ""),
+            said,
+            `${lang} ${lemma}`,
+          );
+        });
+      }
+    }
+  });
+
   it("is none for a sense that says more, or names no one word", () => {
-    assert.isUndefined(formGloss("es ging um: it was about", ["gehen"]));
+    assert.isUndefined(formGloss("sieht aus: looks", ["sehen"]));
     assert.isUndefined(formGloss("goes", ["aller"]));
     assert.isUndefined(formGloss("past of gehen: went", []));
     assert.isUndefined(formGloss("form of a: x", ["a", "b"]));

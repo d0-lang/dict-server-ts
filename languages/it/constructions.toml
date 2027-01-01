@@ -411,3 +411,13 @@ glosses = ["both … and: both he and she (sia lui sia lei, sia lui che lei)"]
 headword = "o … o"
 pattern = ["o … o"]
 glosses = ["either … or: either today or tomorrow (o oggi o domani)"]
+
+[[pattern]]
+headword = "può darsi"
+pattern = ["può darsi"]
+glosses = ["maybe, it may be: maybe he's right (può darsi che abbia ragione)"]
+
+[[pattern]]
+headword = "dovuto a"
+pattern = ["!$avere dovuto|dovuta|dovuti|dovute a|ad|al|allo|alla|all'|ai|agli|alle"]
+glosses = ["due to, because of: due to the rain (dovuto alla pioggia)"]

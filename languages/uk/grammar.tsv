@@ -154,18 +154,18 @@
 ## Forms of бути and могти
 був	AUX	past of бути: was: he was at home (він був вдома) → бути
 була́	AUX	past of бути: was: she was at home (вона була вдома) → бути
-було́	AUX	past of бути: was, it was: it was quiet (було тихо) → бути | there was, there were: there were many people (було багато людей)
+було́	AUX	past of бути: was, it was; there was, there were: it was quiet (було тихо), there were many people (було багато людей) → бути
 були́	AUX	past of бути: were: we were at home (ми були вдома) → бути
-бу́ду	AUX	future of бути: I will be → бути | with a verb, I will: I will read (я буду читати)
-бу́деш	AUX	future of бути: you will be → бути | with a verb, you will
-бу́де	AUX	future of бути: will be: it will rain tomorrow (завтра буде дощ) → бути | with a verb, will: he will work (він буде працювати) | there will be
-бу́демо	AUX	future of бути: we will be → бути | with a verb, we will | let's: let's hope (будемо сподіватися)
-бу́дете	AUX	future of бути: you will be → бути | with a verb, you will
-бу́дуть	AUX	future of бути: they will be → бути | with a verb, they will: they will work (будуть працювати)
-будь	AUX	form of бути: be!: be careful (будь обережний) → бути | будь ласка: please | in будь який, any: any question (будь яке питання)
+бу́ду	AUX	future of бути: I will be; with a verb, I will: I will read (я буду читати) → бути
+бу́деш	AUX	future of бути: you will be; with a verb, you will → бути
+бу́де	AUX	future of бути: will be, there will be; with a verb, will: it will rain tomorrow (завтра буде дощ), he will work (він буде працювати) → бути
+бу́демо	AUX	future of бути: we will be; with a verb, we will; let's: let's hope (будемо сподіватися) → бути
+бу́дете	AUX	future of бути: you will be; with a verb, you will → бути
+бу́дуть	AUX	future of бути: they will be; with a verb, they will: they will work (будуть працювати) → бути
+будь	AUX	form of бути: be!; before який, any: be careful (будь обережний), any question (будь яке питання) → бути
 мо́же	AUX	form of могти: can, may: he can come (він може прийти) → могти
 мо́же	PART	maybe, perhaps: maybe tomorrow (може, завтра), maybe he'll come (може, він прийде)
-міг	AUX	past of могти: could, was able to: he couldn't sleep (він не міг спати) → могти | міг би: could, might
+міг	AUX	past of могти: could, was able to: he couldn't sleep (він не міг спати) → могти
 могла́	AUX	past of могти: could, was able to → могти
 могло́	AUX	past of могти: could: it could have been worse (могло бути гірше) → могти
 могли́	AUX	past of могти: could, were able to → могти
@@ -180,14 +180,14 @@
 хо́че	VERB	form of хотіти: wants → хотіти
 хо́чемо	VERB	form of хотіти: we want → хотіти
 хо́чуть	VERB	form of хотіти: they want → хотіти
-йде	VERB	form of йти: goes, is going, walks: he's going home (він йде додому) → йти | of rain, or of a film, is falling, is on; Ukrainian rain "goes": it's raining (йде дощ) | мова йде про: it's about: it's about money (мова йде про гроші)
+йде	VERB	form of йти: goes, is going, walks; of rain or a film, is on: he's going home (він йде додому), it's raining (йде дощ) → йти
 йдуть	VERB	form of йти: go, are going → йти
 йшов	VERB	past of йти: was going, was walking → йти
 йшла	VERB	past of йти: was going, was walking → йти
 йшли	VERB	past of йти: were going, were walking → йти
 пішо́в	VERB	past of піти: went, left: he went home (він пішов додому) → піти
 пішла́	VERB	past of піти: went, left → піти
-пішли́	VERB	past of піти: went, left → піти | let's go: let's go home (пішли додому)
+пішли́	VERB	past of піти: went, left; let's go: let's go home (пішли додому) → піти
 їсть	VERB	form of їсти: eats → їсти
 їдя́ть	VERB	form of їсти: they eat → їсти
 даду́ть	VERB	form of дати: they will give → дати
@@ -204,7 +204,7 @@
 
 факти́чно	ADV	actually, in fact | in effect, virtually: virtually destroyed (фактично знищила)
 ## Forms a reader can't connect to their base
-ро́ку	NOUN	year, a form of рік: in 2024 (2024 року), last year (минулого року) → рік | a form of рок, rock music or fate → рок
+ро́ку	NOUN	form of рік: year: in 2024 (2024 року), last year (минулого року) → рік | form of рок: of rock music → рок
 
 ## Abbreviations
 англ.	ADJ	English: short for англійська, англійською
@@ -598,8 +598,8 @@
 
 ## Forms of common verbs, whose own page or base word doesn't show it
 є	AUX	form of бути: is, am, are, mostly left out in Ukrainian: he is a teacher (він є вчителем) → бути
-є	VERB	there is, there are: there are questions (є питання) | with у, someone has: I have time (у мене є час) | form of бути: is, am, are: he is a teacher (він є вчителем) → бути
-бу́дьте	AUX	command of бути: be, to several people or politely: be careful (будьте обережні) → бути | будьте ласкаві: please
+є	VERB	form of бути: there is, there are; with у, someone has; is, am, are: there are questions (є питання), I have time (у мене є час), he is a teacher (він є вчителем) → бути
+бу́дьте	AUX	form of бути: be!, to several or politely; with ласкаві, please: be careful (будьте обережні) → бути
 мо́жете	AUX	form of могти: you can, to several people or politely → могти
 дава́й	PART	let's, with a verb: let's go (давай підемо) | come on, go ahead: come on! (ну давай!) | command of давати: give → давати
 дава́йте	PART	let's, with a verb, to several people or politely: let's start (давайте почнемо) | come on, go ahead | command of давати: give → давати

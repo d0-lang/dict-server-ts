@@ -20,4 +20,8 @@ describe("Spanish construction cards", () => {
   it("needs the pronoun right before the verb", () => {
     assert.strictEqual(lemma("gusta", "Eso gusta a todos."), undefined);
   });
+
+  it("open on lo siento, not on feeling it", () => {
+    assert.strictEqual(card("siento", "Lo siento mucho.")?.lemma, "lo siento");
+  });
 });

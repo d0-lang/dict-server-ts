@@ -37,6 +37,12 @@ describe("Ukrainian construction cards", () => {
     assert.isUndefined(lemma("можна", "Тобі не можна не робити це."));
   });
 
+  it("reads мова йде про with its topic first too", () => {
+    for (const context of ["Мова йде про гроші.", "Про що йде мова?"]) {
+      assert.strictEqual(lemma("йде", context), "мова йде про", context);
+    }
+  });
+
   it("takes a person as the slot, not a thing (`onlySomeone`)", () => {
     assert.strictEqual(lemma("є", "У брата є час."), "у брата є");
     assert.notStrictEqual(lemma("є", "У столу є час."), "у столу є");

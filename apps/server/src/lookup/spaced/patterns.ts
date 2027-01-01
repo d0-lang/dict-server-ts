@@ -219,6 +219,10 @@ const matchFrom = (
   if (!fits(parts[0]!, from) || isHyphenated(s, pieces[from]!)) {
     return undefined;
   }
+  const { notAfter } = parts[0]!;
+  if (notAfter && pieces[from - 1] && isAnyOf(notAfter, from - 1)) {
+    return undefined;
+  }
   const at = [from];
   for (const part of parts.slice(1)) {
     let i = at.at(-1)! + 1;

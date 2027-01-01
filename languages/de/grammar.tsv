@@ -4,9 +4,12 @@
 # particle and auxiliary entries for every word listed here; nouns, verbs and
 # other content words stay. Case matters (Sie / sie).
 # Irregular verb forms a reader can't connect to their infinitive get lines of
-# their own (`gab` "gave", `ging` "went"): the protocol has no inflection
-# tables. "→ geben" links the line to its verb, which the popover still shows
-# after it; a VERB line replaces Wiktionary's other verbs for the word.
+# their own (`gab` "gave", `ging` "went"). "→ geben" links the line to its
+# verb, whose entry shows the English beside the form, so a line says every
+# use of its form in one sense, after semicolons, 60 characters in all; a
+# VERB line replaces Wiktionary's other verbs for the word. What any form of
+# the verb means with other words (`es geht um`) is a [[pattern]] in
+# constructions.toml.
 # See apps/importer/src/grammar.ts.
 #
 # Each sense explains what the word does, for a learner reading it next to
@@ -225,43 +228,43 @@ fürs	ADP	für and das joined: for → für
 # themselves: Wiktionary's entry only says "to be". The protocol has no
 # inflection tables, so these are entries of their own. The present forms are
 # here for their second use: with another verb they make its past.
-bin	AUX	form of sein: am: I'm tired (ich bin müde) → sein | have, with verbs of moving or changing, and with sein and bleiben: I went, I have gone (ich bin gegangen)
-bist	AUX	form of sein: are: where are you? (wo bist du?) → sein | have, with verbs of moving or changing, and with sein and bleiben: you came, you have come (du bist gekommen)
-ist	AUX	form of sein: is: that is good (das ist gut) → sein | has, with verbs of moving or changing, and with sein and bleiben: he went, he has gone (er ist gegangen)
-sind	AUX	form of sein: are: we're here (wir sind hier) → sein | have, with verbs of moving or changing, and with sein and bleiben: they went, they have gone (sie sind gegangen)
-seid	AUX	form of sein: are: are you ready? (seid ihr fertig?) → sein | have, with verbs of moving or changing, and with sein and bleiben: you came, you have come (ihr seid gekommen)
-habe	AUX	form of haben: have: I have time (ich habe Zeit) → haben | have, with another verb, for what is past: I saw it, I have seen it (ich habe es gesehen)
-hast	AUX	form of haben: have: do you have time? (hast du Zeit?) → haben | have, with another verb, for what is past: did you see it? (hast du es gesehen?)
-hat	AUX	form of haben: has: she has a dog (sie hat einen Hund) → haben | has, with another verb, for what is past: he saw it, he has seen it (er hat es gesehen)
-habt	AUX	form of haben: have: do you have time? (habt ihr Zeit?) → haben | have, with another verb, for what is past: did you see it? (habt ihr es gesehen?)
-werde	AUX	form of werden: will, with another verb: I will come (ich werde kommen) → werden | become, get: I'm getting old (ich werde alt) | be, for what is done to me: I'm being asked (ich werde gefragt)
-wirst	AUX	form of werden: will, with another verb: you will see (du wirst sehen) → werden | become, get: you're getting old (du wirst alt) | are, for what is done to you: you're being asked (du wirst gefragt)
-wird	AUX	form of werden: will, with another verb: it will rain (es wird regnen) → werden | becomes, gets: it's getting cold (es wird kalt) | is, for what is done to it: the house is being built (das Haus wird gebaut)
-werdet	AUX	form of werden: will, with another verb: you will see (ihr werdet sehen) → werden | become, get: you're getting tired (ihr werdet müde) | are, for what is done to you: you're being asked (ihr werdet gefragt)
-war	AUX	past of sein: was: it was cold (es war kalt) → sein | had, with verbs of moving or changing, and with sein and bleiben: he had gone (er war gegangen)
-warst	AUX	past of sein: were → sein | had, with verbs of moving or changing, and with sein and bleiben: you had come (du warst gekommen)
-waren	AUX	past of sein: were: we were tired (wir waren müde) → sein | had, with verbs of moving or changing, and with sein and bleiben: they had come (sie waren gekommen)
-wart	AUX	past of sein: were → sein | had, with verbs of moving or changing, and with sein and bleiben
-wäre	AUX	form of sein for what is imagined: would be: that would be nice (das wäre schön) → sein | in an "if" that isn't true: if I were rich (wenn ich reich wäre) | would have, with verbs of moving or changing, and with sein and bleiben: he would have come (er wäre gekommen)
-wärst	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing, and with sein and bleiben
-wären	AUX	form of sein for what is imagined: would be, were: that would be two euros (das wären zwei Euro) → sein | would have, with verbs of moving or changing, and with sein and bleiben
-wärt	AUX	form of sein for what is imagined: would be, were → sein | would have, with verbs of moving or changing, and with sein and bleiben
-sei	AUX	form of sein that reports what someone said, without vouching for it: he says he is ill (er sagt, er sei krank) → sein | be!: be quiet! (sei still!) | es sei denn: unless
-seien	AUX	form of sein that reports what someone said: they are said to be satisfied (sie seien zufrieden) → sein | let's be: let's be honest (seien wir ehrlich)
+bin	AUX	form of sein: am; have, with verbs of moving or changing: I'm tired (ich bin müde), I went (ich bin gegangen) → sein
+bist	AUX	form of sein: are; have, with verbs of moving or changing: where are you? (wo bist du?), you came (du bist gekommen) → sein
+ist	AUX	form of sein: is; has, with verbs of moving or changing: that is good (das ist gut), he went (er ist gegangen) → sein
+sind	AUX	form of sein: are; have, with verbs of moving or changing: we're here (wir sind hier), they went (sie sind gegangen) → sein
+seid	AUX	form of sein: are; have, with verbs of moving or changing: are you ready? (seid ihr fertig?), you came (ihr seid gekommen) → sein
+habe	AUX	form of haben: have; with another verb, makes the past: I have time (ich habe Zeit), I saw it (ich habe es gesehen) → haben
+hast	AUX	form of haben: have; with another verb, makes the past: do you have time? (hast du Zeit?), did you see it? (hast du es gesehen?) → haben
+hat	AUX	form of haben: has; with another verb, makes the past: she has a dog (sie hat einen Hund), he saw it (er hat es gesehen) → haben
+habt	AUX	form of haben: have; with another verb, makes the past: do you have time? (habt ihr Zeit?), did you see it? (habt ihr es gesehen?) → haben
+werde	AUX	form of werden: will; become, get; am, for what is done to me: I will come (ich werde kommen), I'm getting old (ich werde alt), I'm being asked (ich werde gefragt) → werden
+wirst	AUX	form of werden: will; become, get; are, for what is done to you: you will see (du wirst sehen), you're getting old (du wirst alt), you're being asked (du wirst gefragt) → werden
+wird	AUX	form of werden: will; becomes, gets; is, for what is done to it: it will rain (es wird regnen), it's getting cold (es wird kalt), the house is being built (das Haus wird gebaut) → werden
+werdet	AUX	form of werden: will; become, get; are, for what is done to you: you will see (ihr werdet sehen), you're getting tired (ihr werdet müde), you're being asked (ihr werdet gefragt) → werden
+war	AUX	past of sein: was; had, with verbs of moving or changing: it was cold (es war kalt), he had gone (er war gegangen) → sein
+warst	AUX	past of sein: were; had, with verbs of moving or changing: you had come (du warst gekommen) → sein
+waren	AUX	past of sein: were; had, with verbs of moving or changing: we were tired (wir waren müde), they had come (sie waren gekommen) → sein
+wart	AUX	past of sein: were; had, with verbs of moving or changing → sein
+wäre	AUX	form of sein: would be, were; would have, with verbs of moving: that would be nice (das wäre schön), if I were rich (wenn ich reich wäre), he would have come (er wäre gekommen) → sein
+wärst	AUX	form of sein: would be, were; would have, with verbs of moving → sein
+wären	AUX	form of sein: would be, were; would have, with verbs of moving: that would be two euros (das wären zwei Euro) → sein
+wärt	AUX	form of sein: would be, were; would have, with verbs of moving → sein
+sei	AUX	form of sein: is, in what someone said; be!: he says he is ill (er sagt, er sei krank), be quiet! (sei still!) → sein
+seien	AUX	form of sein: are, in what someone said; with wir, let's be: they are said to be satisfied (sie seien zufrieden), let's be honest (seien wir ehrlich) → sein
 gewesen	AUX	form of sein: been: I have been there (ich bin dort gewesen) → sein
-hatte	AUX	past of haben: had: I had no time (ich hatte keine Zeit) → haben | had done: she had eaten (sie hatte gegessen)
-hattest	AUX	past of haben: had → haben | had done
-hatten	AUX	past of haben: had → haben | had done: we had waited (wir hatten gewartet)
-hattet	AUX	past of haben: had → haben | had done
-hätte	AUX	form of haben for what is wished, imagined or said politely: I'd like a coffee (ich hätte gern einen Kaffee) → haben | in an "if" that isn't true: if I had time (wenn ich Zeit hätte) | with können, sollen, müssen, could have or should have, but didn't: he could have come (er hätte kommen können)
-hättest	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
-hätten	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
-hättet	AUX	form of haben for what is imagined: would have, had → haben | could have, should have, but didn't
+hatte	AUX	past of haben: had: I had no time (ich hatte keine Zeit), she had eaten (sie hatte gegessen) → haben
+hattest	AUX	past of haben: had → haben
+hatten	AUX	past of haben: had: we had waited (wir hatten gewartet) → haben
+hattet	AUX	past of haben: had → haben
+hätte	AUX	form of haben: would have, had, of what is wished or imagined: if I had time (wenn ich Zeit hätte), he would have helped (er hätte geholfen) → haben
+hättest	AUX	form of haben: would have, had, of what is wished or imagined → haben
+hätten	AUX	form of haben: would have, had, of what is wished or imagined → haben
+hättet	AUX	form of haben: would have, had, of what is wished or imagined → haben
 gehabt	AUX	form of haben: had: I was lucky (ich habe Glück gehabt) → haben
-wurde	AUX	past of werden: became, got: it got dark (es wurde dunkel) → werden | was, for what was done to it: the house was built (das Haus wurde gebaut)
-wurdest	AUX	past of werden: became → werden | were, for what was done to you
-wurden	AUX	past of werden: became → werden | were, for what was done to them: they were elected (sie wurden gewählt)
-wurdet	AUX	past of werden: became → werden | were, for what was done to you
+wurde	AUX	past of werden: became, got; was, for what was done to it: it got dark (es wurde dunkel), the house was built (das Haus wurde gebaut) → werden
+wurdest	AUX	past of werden: became, got; were, for what was done to you → werden
+wurden	AUX	past of werden: became, got; were, for what was done to them: they were elected (sie wurden gewählt) → werden
+wurdet	AUX	past of werden: became, got; were, for what was done to you → werden
 würde	AUX	form of werden for what is imagined or asked politely: would: that would help (das würde helfen) → werden
 würdest	AUX	form of werden: would: would you help me? (würdest du mir helfen?) → werden
 würden	AUX	form of werden: would: would you please ... (würden Sie bitte ...) → werden
@@ -270,15 +273,15 @@ worden	AUX	form of werden: been, in "has been done": it has been built (es ist g
 geworden	AUX	form of werden: become, got: it has got cold (es ist kalt geworden) → werden
 
 ## Present, past and subjunctive forms of the modal verbs
-kann	AUX	form of können: can, is able to: I can swim (ich kann schwimmen) → können | may be, might: that may be (das kann sein)
+kann	AUX	form of können: can, is able to; may, might: I can swim (ich kann schwimmen), that may be (das kann sein) → können
 kannst	AUX	form of können: can → können
-muss	AUX	form of müssen: must, has to: I have to go (ich muss gehen) → müssen | must be: a confident guess: that must be hard (das muss schwer sein)
+muss	AUX	form of müssen: must, has to; must be, a confident guess: I have to go (ich muss gehen), that must be hard (das muss schwer sein) → müssen
 musst	AUX	form of müssen: must, have to; with nicht, don't have to, not "must not": you have to go (du musst gehen), you don't have to (du musst nicht) → müssen
 darf	AUX	form of dürfen: may, is allowed to: may I? (darf ich?); with nicht, must not → dürfen
 will	AUX	form of wollen: wants to, not the English "will": I want to go home (ich will nach Hause) → wollen
 willst	AUX	form of wollen: want to, not the English "will": what do you want? (was willst du?) → wollen
-soll	AUX	form of sollen: should, is to, because someone else wants it: what should I do? (was soll ich tun?) → sollen | is said to: he's said to be rich (er soll reich sein)
-mag	AUX	form of mögen: likes: I like coffee (ich mag Kaffee) → mögen | may, a guess: that may be (das mag sein)
+soll	AUX	form of sollen: should, is to; is said to: what should I do? (was soll ich tun?), he's said to be rich (er soll reich sein) → sollen
+mag	AUX	form of mögen: likes; may, a guess: I like coffee (ich mag Kaffee), that may be (das mag sein) → mögen
 konnte	AUX	past of können: could, was able to: I couldn't sleep (ich konnte nicht schlafen) → können
 konnten	AUX	past of können: could, were able to → können
 könnte	AUX	form of können for what is imagined: could, might: that could be true (das könnte stimmen) → können
@@ -287,49 +290,49 @@ musste	AUX	past of müssen: had to: I had to go (ich musste gehen) → müssen
 mussten	AUX	past of müssen: had to → müssen
 müsste	AUX	form of müssen for what you'd expect: should, would have to: that should be enough (das müsste reichen) → müssen
 müssten	AUX	form of müssen for what you'd expect: should, would have to → müssen
-sollte	AUX	form of sollen: should, ought to: you should sleep (du solltest schlafen) → sollen | was supposed to: he was supposed to come (er sollte kommen) | should it, if: should it rain (sollte es regnen)
-sollten	AUX	form of sollen: should, ought to → sollen | were supposed to
+sollte	AUX	form of sollen: should, ought to; was supposed to; if it should: you should sleep (du solltest schlafen), he was supposed to come (er sollte kommen), should it rain (sollte es regnen) → sollen
+sollten	AUX	form of sollen: should, ought to; were supposed to; if they should → sollen
 solltest	AUX	form of sollen: should, ought to → sollen
-wollte	AUX	past of wollen: wanted to: I wanted to call you (ich wollte dich anrufen) → wollen | softens a request: I wanted to ask whether ... (ich wollte fragen, ob ...)
+wollte	AUX	past of wollen: wanted to; also makes a request softer: I wanted to call you (ich wollte dich anrufen), I wanted to ask whether ... (ich wollte fragen, ob ...) → wollen
 wollten	AUX	past of wollen: wanted to → wollen
 durfte	AUX	past of dürfen: was allowed to → dürfen
 durften	AUX	past of dürfen: were allowed to → dürfen
-dürfte	AUX	form of dürfen: would be allowed to → dürfen | probably: a careful guess: that should probably be enough (das dürfte reichen)
-dürften	AUX	form of dürfen: would be allowed to → dürfen | probably: a careful guess
+dürfte	AUX	form of dürfen: would be allowed to; probably, a careful guess: that should probably be enough (das dürfte reichen) → dürfen
+dürften	AUX	form of dürfen: would be allowed to; probably, a careful guess → dürfen
 möchte	AUX	form of mögen: would like, the polite way to say what you want: I'd like a coffee (ich möchte einen Kaffee) → mögen
 möchten	AUX	form of mögen: would like: would you like a drink? (möchten Sie etwas trinken?) → mögen
 möchtest	AUX	form of mögen: would like → mögen
 mochte	AUX	past of mögen: liked: I liked him (ich mochte ihn) → mögen
 
 ## Forms of the commonest strong verbs
-gibt	VERB	form of geben: gives → geben | es gibt: there is, there are: there's no milk (es gibt keine Milch)
-gab	VERB	past of geben: gave → geben | es gab: there was, there were
-gegeben	VERB	form of geben: given → geben | es hat gegeben: there has been, there was
+gibt	VERB	form of geben: gives → geben
+gab	VERB	past of geben: gave → geben
+gegeben	VERB	form of geben: given → geben
 weiß	VERB	form of wissen: knows, as a fact; knowing a person or place is kennen: I know (ich weiß) → wissen
 weißt	VERB	form of wissen: know, as a fact: do you know? (weißt du?) → wissen
 wusste	VERB	past of wissen: knew → wissen
 kam	VERB	past of kommen: came → kommen
 kamen	VERB	past of kommen: came → kommen
-ging	VERB	past of gehen: went → gehen | es ging um: it was about
+ging	VERB	past of gehen: went → gehen
 gingen	VERB	past of gehen: went → gehen
 gegangen	VERB	form of gehen: gone, left: he has gone (er ist gegangen) → gehen
-sieht	VERB	form of sehen: sees → sehen | sieht aus: looks: she looks tired (sie sieht müde aus)
+sieht	VERB	form of sehen: sees → sehen
 sah	VERB	past of sehen: saw → sehen
 gesehen	VERB	form of sehen: seen, saw: I saw him (ich habe ihn gesehen) → sehen
 nimmt	VERB	form of nehmen: takes: he takes the bus (er nimmt den Bus) → nehmen
 nahm	VERB	past of nehmen: took → nehmen
 genommen	VERB	form of nehmen: taken, took → nehmen
-fand	VERB	past of finden: found → finden | thought, as an opinion: I thought it was good (ich fand es gut)
+fand	VERB	past of finden: found; thought, as an opinion: I thought it was good (ich fand es gut) → finden
 gefunden	VERB	form of finden: found → finden
-stand	VERB	past of stehen: stood → stehen | stand in: was written in: it was in the paper (es stand in der Zeitung)
+stand	VERB	past of stehen: stood; was written, in a book or paper: it was in the paper (es stand in der Zeitung) → stehen
 standen	VERB	past of stehen: stood → stehen
 lag	VERB	past of liegen: lay, was lying: the book was on the table (das Buch lag auf dem Tisch) → liegen
 blieb	VERB	past of bleiben: stayed, remained: he stayed at home (er blieb zu Hause) → bleiben
-hält	VERB	form of halten: holds, stops: the bus stops here (der Bus hält hier) → halten | hält für: takes it for, thinks: he thinks it's right (er hält es für richtig)
-lässt	VERB	form of lassen: lets, leaves → lassen | has it done by someone else: she has the car repaired (sie lässt das Auto reparieren)
-ließ	VERB	past of lassen: let, left → lassen | had it done by someone else
+hält	VERB	form of halten: holds, stops; with für, takes it for, thinks: the bus stops here (der Bus hält hier), he thinks it's right (er hält es für richtig) → halten
+lässt	VERB	form of lassen: lets, leaves; has it done by someone else: she has the car repaired (sie lässt das Auto reparieren) → lassen
+ließ	VERB	past of lassen: let, left; had it done by someone else → lassen
 trat	VERB	past of treten: stepped, kicked: he stepped into the room (er trat ins Zimmer) → treten
-spricht	VERB	form of sprechen: speaks, talks → sprechen | spricht für: is a reason to believe or support something: that speaks in his favour (das spricht für ihn)
+spricht	VERB	form of sprechen: speaks, talks → sprechen
 sprach	VERB	past of sprechen: spoke, talked → sprechen
 gesprochen	VERB	form of sprechen: spoken, talked: we talked about it (wir haben darüber gesprochen) → sprechen
 bekam	VERB	past of bekommen: got, received; not "became", which is wurde: I got a letter (ich bekam einen Brief) → bekommen
@@ -339,15 +342,15 @@ brachte	VERB	past of bringen: brought → bringen
 gebracht	VERB	form of bringen: brought → bringen
 dachte	VERB	past of denken: thought: I thought you were coming (ich dachte, du kommst) → denken
 gedacht	VERB	form of denken: thought: I thought of you (ich habe an dich gedacht) → denken
-tat	VERB	past of tun: did → tun | es tat mir leid: I was sorry
+tat	VERB	past of tun: did → tun
 getan	VERB	form of tun: done, did: what have you done? (was hast du getan?) → tun
-fällt	VERB	form of fallen: falls → fallen | fällt auf: stands out; fällt schwer: is hard for someone
+fällt	VERB	form of fallen: falls → fallen
 fiel	VERB	past of fallen: fell → fallen
-gilt	VERB	form of gelten: counts, applies: that applies to everyone (das gilt für alle) → gelten | gilt als: is considered: he's considered an expert (er gilt als Experte)
-galt	VERB	past of gelten: counted, applied → gelten | galt als: was considered
+gilt	VERB	form of gelten: counts, applies: that applies to everyone (das gilt für alle) → gelten
+galt	VERB	past of gelten: counted, applied → gelten
 begann	VERB	past of beginnen: began, started → beginnen
-trifft	VERB	form of treffen: meets, hits → treffen | trifft zu: is true, applies
-läuft	VERB	form of laufen: runs, walks → laufen | of a film or a plan, is on, is going: the film is on (der Film läuft), how's it going? (wie läuft's?)
+trifft	VERB	form of treffen: meets, hits → treffen
+läuft	VERB	form of laufen: runs, walks; is on, is going, of a film or a plan: the film is on (der Film läuft), how's it going? (wie läuft's?) → laufen
 hilft	VERB	form of helfen: helps → helfen
 zog	VERB	past of ziehen: pulled; moved, to a new home: she moved to Berlin (sie zog nach Berlin) → ziehen
 gezogen	VERB	form of ziehen: pulled, moved → ziehen
