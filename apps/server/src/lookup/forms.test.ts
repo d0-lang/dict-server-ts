@@ -134,6 +134,14 @@ describe("forms of an entry", () => {
     });
   });
 
+  it("has only the way the text writes", () => {
+    const [first] = lookup(ruka(), "ru_en", "ру́ки");
+    assert.deepStrictEqual(
+      first!.forms!.map(({ text }) => text),
+      ["ру́ки"],
+    );
+  });
+
   it("orders the forms as their labels are, whatever order the table has", () => {
     const db = ruka();
     marked(db, "рука́", "руки", "2́ nom pl, acc pl; 4́ gen sg");

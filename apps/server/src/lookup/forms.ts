@@ -64,8 +64,8 @@ type FormLine = Pick<LookupEntry, "lemma" | "pron"> & {
 
 /**
  * The forms `entry` was found by: one for each way of saying it that fits the
- * sentence, or only `marked`, where the lookup knows which it is. None for an
- * entry found by its headword.
+ * sentence, or only the one the text writes or `marked`, where the lookup knows
+ * which it is. None for an entry found by its headword.
  */
 const saidForms = (
   entry: LookupEntry,
@@ -125,10 +125,8 @@ const saidForms = (
       gloss: line?.gloss,
     };
   });
-  const only = said.filter(
-    ({ text }) =>
-      marked !== undefined && text.toLowerCase() === marked.toLowerCase(),
-  );
+  const meant = (written === word ? marked : written)?.toLowerCase();
+  const only = said.filter(({ text }) => text.toLowerCase() === meant);
   return only.length > 0 ? only : said;
 };
 
