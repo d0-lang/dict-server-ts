@@ -126,6 +126,8 @@ extrem = "extrem ADV"
 
 [import]
 formLines = true
+# Wiktionary's `Wachstumsraten` says it is a form of `Inflationsrate`, copied from that word's page.
+dropMistakenLinks = true
 # "to wait (for) (with auf)", "to search (also with nach)": which preposition
 # goes with a sense tells it from the others. Wiktionary marks what may stand
 # without one, but for these, read by hand.

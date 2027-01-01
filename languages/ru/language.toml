@@ -11,6 +11,8 @@ optionalLetters = [["ё", "е"]]
 
 [import]
 formLines = true
+# Wiktionary's `весёлые` says it is a form of `зелёный`, copied from that word's page.
+dropMistakenLinks = true
 # Old East Slavic is a separate language in the dump (orv).
 historicalStages = []
 standardPronNotes = []

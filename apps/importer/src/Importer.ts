@@ -775,6 +775,7 @@ export const importWiktextract = Effect.fn("importWiktextract")(function* (
     droppedForms: tally.droppedForms,
     forms,
     formOfLinks: writer.counts.formOfLinks,
+    mistakenLinks: writer.counts.mistakenLinks,
     formOfUnresolved: formOf.unresolved,
     historicalEntries: writer.counts.historicalEntries,
     shortForSenses: writer.counts.shortForSenses,

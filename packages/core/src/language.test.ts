@@ -70,6 +70,7 @@ describe("language records", () => {
       unmarkedStressForms: false,
       headwordInflections: false,
       verbChainsThroughEntries: false,
+      dropMistakenLinks: false,
       supplements: [],
       supplementFirst: false,
       supplementSenses: false,

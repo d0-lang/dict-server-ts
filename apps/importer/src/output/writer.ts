@@ -35,6 +35,7 @@ import {
   resolveFormOf,
   resolveRedirectedLinks,
 } from "./passes/links.ts";
+import { dropMistakenLinks } from "./passes/mistakenLinks.ts";
 import { separateSingleItems } from "./passes/singleItems.ts";
 import { putFirstSenses, putInSenseOrder } from "./passes/firstSenses.ts";
 import { replaceNumerals } from "./passes/numerals.ts";
@@ -327,6 +328,9 @@ export const makeWriter = (
     // The word in the other script is a lemma before any link resolves, so a
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);
+    if (rules.dropMistakenLinks === true) {
+      counts.mistakenLinks = dropMistakenLinks(ctx);
+    }
     followLinkChains(ctx);
     // Before a definition writes a noun with its article.
     sqlite.transaction(() => elideAsFirstWord(ctx))();

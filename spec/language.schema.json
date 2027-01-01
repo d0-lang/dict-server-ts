@@ -1267,6 +1267,10 @@
           "type": "boolean",
           "description": "A verb form's chain of links goes on through a word with entries but no verb entry, by that word's own verb links: French `partie` is \"feminine singular of parti\", whose entries are an adjective and a noun and whose verb line is \"past participle of partir\", so `partie` also reaches `partir`. Otherwise a chain stops at any word with an entry. Off where a participle used as an adjective is mostly read as one: the verb it reaches then ranks with the adjective, and often first (German `naheliegende`, Russian `удаленный`)."
         },
+        "dropMistakenLinks": {
+          "type": "boolean",
+          "description": "Form pages copied from another word's and not corrected are left out: Wiktionary's `fatiguée` is \"feminine singular of parlé\", so it opened on `parler` \"to speak\", and German `Wachstumsraten` is \"plural of Inflationsrate\". A page counts as one when its word is also a form of another word (`fatigué`) by an ending with which the named word has a form of its own (`parlée`). Only for a word that starts with another letter than the one it names. Off where pages name a word's other spelling or an irregular form's word the same way (Ukrainian `внук` and `онук`), or where no mistake was found."
+        },
         "meaningsFirst": {
           "type": "boolean",
           "description": "Whether a sense that says how the word is made (\"verbal noun of كَاتَبَ\") goes after the word's meanings (\"book\"), as a comparative's does. The dump puts it first, since a table of the word's derivation opens the page."

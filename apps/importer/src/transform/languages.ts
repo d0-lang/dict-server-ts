@@ -148,6 +148,8 @@ export type LanguageRules = {
   readonly headwordInflections?: boolean;
   /** A verb form's chain goes on through a word with no verb entry (`partie` -> `parti` -> `partir`). */
   readonly verbChainsThroughEntries?: boolean;
+  /** Links a page has by mistake from another word's are dropped (`fatiguée` of `parlé`). */
+  readonly dropMistakenLinks?: boolean;
   /** Data read besides Wiktionary (`jmdict`, `frequencywords`). */
   readonly supplements?: ReadonlyArray<Supplement>;
   /** How many times as common a word must be to rank before a word spelled as the form (`moreCommonThanSpelled`). */

@@ -194,6 +194,43 @@ const LINES = [
       },
     ],
   },
+  // The participle's page was copied from `parlée`.
+  {
+    word: "parler",
+    pos: "verb",
+    senses: [{ glosses: ["to speak"] }],
+  },
+  {
+    word: "parlé",
+    pos: "verb",
+    senses: [
+      {
+        glosses: ["past participle of parler"],
+        form_of: [{ word: "parler" }],
+        tags: ["form-of", "participle", "past"],
+      },
+    ],
+  },
+  { word: "fatigué", pos: "adj", senses: [{ glosses: ["tired"] }] },
+  ...(
+    [
+      ["parlée", "verb", "parlé", "feminine singular"],
+      ["parlées", "verb", "parlé", "feminine plural"],
+      ["fatiguée", "adj", "fatigué", "feminine singular"],
+      ["fatiguées", "adj", "fatigué", "feminine plural"],
+      ["fatiguée", "verb", "parlé", "feminine singular"],
+    ] as const
+  ).map(([word, pos, lemma, form]) => ({
+    word,
+    pos,
+    senses: [
+      {
+        glosses: [`${form} of ${lemma}`],
+        form_of: [{ word: lemma }],
+        tags: [...form.split(" "), "form-of"],
+      },
+    ],
+  })),
 ].map((line) => JSON.stringify({ lang_code: "fr", ...line }));
 
 /** Lines for two irregular forms, each pointing at its verb, and `est`. */
@@ -337,5 +374,15 @@ describe("French import with lines for irregular verb forms", () => {
           "audio https://upload.wikimedia.org/Fr-est.ogg",
         ]);
       }).pipe(Effect.scoped),
+  );
+});
+
+describe("a form page copied from another word's", () => {
+  it.effect("gives its word nothing of the other", () =>
+    Effect.gen(function* () {
+      const db = yield* imported;
+      assert.deepStrictEqual(entriesOf(db, "fatiguée"), ["fatigué ADJ"]);
+      assert.deepStrictEqual(entriesOf(db, "parlée"), ["parler VERB"]);
+    }).pipe(Effect.scoped),
   );
 });
