@@ -123,22 +123,36 @@ const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
 
 /**
  * The words a line of the grammar file points at, if it only says what a form
- * is (`senses.form_gloss`): `wcześnie` of `wcześniej` "earlier". Lookups show
- * the word's entry in its place (`foldFormLines`).
+ * is (`senses.form_gloss`): `wcześnie` of `wcześniej` "earlier". Lookups of
+ * `line` show the word's entry in its place (`foldFormLines`) where they find
+ * it: `jego` isn't among the forms of `go`, and stays.
  */
 const formLineWords = (
   db: DictionaryDb,
   id: number,
+  line: string,
 ): ReadonlyArray<string> | undefined => {
+  const found = new Set(
+    db.$client
+      .query<{ lemma: string }, [string, number]>(
+        `SELECT e.lemma FROM forms f JOIN entries e ON e.id = f.entry_id
+         WHERE f.form = ?1 AND e.id <> ?2`,
+      )
+      .all(lookupKey(line), id)
+      .map(({ lemma }) => lookupKey(lemma)),
+  );
   const senses = db.$client
     .query<{ see: string | null; gloss: string | null }, [number]>(
       "SELECT see, form_gloss AS gloss FROM senses WHERE entry_id = ?1",
     )
     .all(id);
-  return senses.length > 0 && senses.every(({ gloss }) => gloss !== null)
-    ? senses.flatMap(({ see }) =>
-        see === null ? [] : (JSON.parse(see) as ReadonlyArray<string>),
-      )
+  const words = senses.flatMap(({ see }) =>
+    see === null ? [] : (JSON.parse(see) as ReadonlyArray<string>),
+  );
+  return words.length > 0 &&
+    senses.every(({ gloss }) => gloss !== null) &&
+    words.every((word) => found.has(lookupKey(word)))
+    ? words
     : undefined;
 };
 
@@ -201,7 +215,7 @@ const seeHeadwords = (
     );
   const named = samePos.length > 0 ? samePos : spelled;
   if (!asLine) {
-    const words = named.map(({ id }) => formLineWords(db, id));
+    const words = named.map(({ id }) => formLineWords(db, id, word));
     if (words.length > 0 && words.every((some) => some !== undefined)) {
       return unique(
         words

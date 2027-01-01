@@ -14,6 +14,13 @@ type FormLine = {
   readonly audio: ReadonlyArray<string>;
 };
 
+/** An entry a form is of. */
+type Owner = {
+  readonly id: number;
+  readonly lemma: string;
+  readonly pos: string;
+};
+
 const samePos = (a: string, b: string): boolean =>
   (a === "AUX" ? "VERB" : a) === (b === "AUX" ? "VERB" : b);
 
@@ -42,8 +49,9 @@ const alike = (lines: ReadonlyArray<FormLine>): boolean =>
  * `form_pronunciations`: each entry's forms sound as their own pages say
  * (`ging`, "preterite of gehen": /ɡɪŋ/). Of a form's lines with the entry's
  * part of speech, those that link to its word count (`convient` of `convenir`,
- * not of `convier`), or all when none does and all sound alike, unless they
- * link to another word with the form that is no form of this one. None where two words spelled alike have
+ * not of `convier`), or to a relative of it (`letto` of `leggere`), or all when none
+ * does and all sound alike, unless they link to another word with the form.
+ * None where two words spelled alike have
  * it and it is said in two ways, as a link doesn't say which it is of (`Bands`:
  * of `der Band` /bants/, of `die Band` /bɛnts/). In a language
  * with marked forms, one for each way the form is said (`руки́`, `ру́ки`), and
@@ -90,10 +98,7 @@ export const writeFormPronunciations = (
     }
     return withOwnAudio([...lines.values()]);
   };
-  const entries = sqlite.query<
-    { id: number; lemma: string; pos: string },
-    [string]
-  >(
+  const entries = sqlite.query<Owner, [string]>(
     `SELECT e.id, e.lemma, e.pos FROM forms f JOIN entries e ON e.id = f.entry_id
      WHERE f.form = ? AND f.source IN (${FormSource.Inflection}, ${FormSource.FormOf}, ${FormSource.Degree})`,
   );
@@ -122,21 +127,34 @@ export const writeFormPronunciations = (
           samePos(other.pos, pos) &&
           lookupKey(other.lemma) === key,
       );
-      // `capiti` of `capitare` is not that of `capire`, but `setzt` of `setzen`
-      // is that of `sich setzen`, which has `setzen` as a form.
+      const isOther = ({ pos: otherPos, lemma: other }: Owner): boolean =>
+        samePos(otherPos, pos) && lookupKey(other) !== key;
+      // `letta` links to `letto`, a form of `leggere`, `längere` to `lang`,
+      // whose form `länger` is, and `setzt` to `setzen`, of `sich setzen`.
+      const isRelated = (target: string): boolean =>
+        hasForm.get(target, id) !== null ||
+        owners.some(
+          (other) =>
+            isOther(other) &&
+            lookupKey(other.lemma) === target &&
+            ((pos === "VERB" && isReflexivePair(target, key)) ||
+              hasForm.get(key, other.id) !== null),
+        );
+      const related = some.filter((line) => [...line.targets].some(isRelated));
+      // `capiti` of `capitare` is not that of `capire`.
       const ofOther = some.some((line) =>
-        owners.some((other) => {
-          const target = lookupKey(other.lemma);
-          return (
-            samePos(other.pos, pos) &&
-            line.targets.has(target) &&
-            !isReflexivePair(target, key) &&
-            hasForm.get(target, id) === null
-          );
-        }),
+        owners.some(
+          (other) => isOther(other) && line.targets.has(lookupKey(other.lemma)),
+        ),
       );
       const own =
-        linked.length > 0 ? linked : !ofOther && alike(some) ? some : [];
+        linked.length > 0
+          ? linked
+          : alike(related)
+            ? related
+            : !ofOther && alike(some)
+              ? some
+              : [];
       for (const marks of new Set(own.map((line) => line.marks))) {
         const said = own.filter((line) => line.marks === marks);
         if (twin && !alike(said)) continue;

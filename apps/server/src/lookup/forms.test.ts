@@ -318,6 +318,13 @@ describe("a grammar-file line that only says what a form is", () => {
     ]);
     const [first] = lookupWord(db, languageOf("pl_en"), "pierw").entries;
     assert.deepStrictEqual(first!.senses[0]!.see, ["wcześnie"]);
+    // A line the lookup shows, as it doesn't find the word.
+    db.$client.run("DELETE FROM forms WHERE form = ? AND entry_id = ?", [
+      "wcześniej",
+      ids(db, "wcześnie")[0]!,
+    ]);
+    const [again] = lookupWord(db, languageOf("pl_en"), "pierw").entries;
+    assert.deepStrictEqual(again!.senses[0]!.see, ["wcześniej"]);
   });
 
   it("stays when one of its senses says more", () => {
