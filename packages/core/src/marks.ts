@@ -103,15 +103,16 @@ export const withMarks = (word: string, marks: string): string | undefined => {
   return letters
     .map((letter, i) => {
       const own = letter.normalize("NFD");
-      const missing = [...(added.get(i) ?? "")].filter(
-        (mark) => !own.includes(mark),
+      const marks = added.get(i) ?? "";
+      // A `ё` needs no stress besides its dots.
+      const isYo = /^е/iu.test(own) && (own + marks).includes(DIAERESIS);
+      const missing = [...marks].filter(
+        (mark) => !own.includes(mark) && !(isYo && mark === ACUTE),
       );
-      // The dots first, or they don't make a `ё`, which needs no stress besides.
-      return letter + missing.sort().reverse().join("");
+      return letter + missing.join("");
     })
     .join("")
-    .normalize("NFC")
-    .replaceAll(`ё${ACUTE}`, "ё");
+    .normalize("NFC");
 };
 
 /** The ways of saying a form that `forms.marks` holds. */
