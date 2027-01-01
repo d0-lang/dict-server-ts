@@ -204,6 +204,8 @@ describe("German constructions of words", () => {
     for (const [word, context] of [
       ["wird", "Das Haus wird mit uns in zwei Jahren am Tag gebaut."],
       ["wurde", "Das Haus wurde im 17. Jahrhundert gebaut."],
+      ["wurde", "Das Haus wurde in seinem 50. Jahr gebaut."],
+      ["wurde", "Das Haus wurde in einem 2. Versuch gebaut."],
       ["wird", "Das Haus wird am 3. und 4. Tag gebaut."],
       ["wird", "Das Haus wird für uns als „Brot“ gebaut."],
       ["wird", "Ich weiß, dass hier ein Haus gebaut wird."],
