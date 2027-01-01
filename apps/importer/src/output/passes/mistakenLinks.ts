@@ -4,6 +4,10 @@ import type { WriterContext } from "./context.ts";
 /** How many of a word's forms a mistaken page gives another word: its own, and the one its table adds (`fatiguée`, `fatiguées`). */
 const STRAY_FORMS = 2;
 
+/** A link as `dropMistakenLinks` is told of it. */
+export const linkKey = (form: string, lemma: string): string =>
+  `${form}\u0000${lemma}`;
+
 const firstLetter = (word: string): string | undefined =>
   word.normalize("NFD")[0];
 
@@ -23,12 +27,17 @@ const sharedStart = (a: string, b: string): number => {
  *   homographs and spellings are many there, and mistakes few;
  * - a form the word's own table lists;
  * - a prefix written or left out (`gedachte` of `denken` and of `gedenken`);
- * - one spelling of a word naming another (`afflouer`, `renflouer`);
+ * - a page that says "alternative form of" (`altOf`, by `linkKey`: Polish
+ *   `harnasić` of `bić się`), and the forms of one spelling naming another
+ *   (`afflouera` of `renflouer`);
  * - a word more of whose forms name the other (Spanish `vete`, `andate` of
  *   `ir`): a mistake is one page's.
  * Returns how many links were dropped.
  */
-export const dropMistakenLinks = ({ sqlite }: WriterContext): number => {
+export const dropMistakenLinks = (
+  { sqlite }: WriterContext,
+  altOf: ReadonlySet<string>,
+): number => {
   // Dropped again below, so the passes after this one read the links in the
   // order they always did.
   sqlite.run("CREATE INDEX form_of_pending_lemma ON form_of_pending(lemma)");
@@ -84,6 +93,7 @@ export const dropMistakenLinks = ({ sqlite }: WriterContext): number => {
   };
   const isMistaken = (form: string, lemma: string, pos: string): boolean =>
     firstLetter(form) !== firstLetter(lemma) &&
+    !altOf.has(linkKey(form, lemma)) &&
     inTable.get(form, lemma) === null &&
     [...new Set(wordsOf.all(form).map((other) => other.lemma))].some(
       (word) =>
@@ -95,8 +105,8 @@ export const dropMistakenLinks = ({ sqlite }: WriterContext): number => {
         formsNaming.get(word, lemma)!.n <= STRAY_FORMS,
     );
 
-  // All are found before any is dropped, as `fatiguée`'s link shows that
-  // `fatiguées` has one of the same page.
+  // All are found before any is dropped, so the order of the links changes
+  // nothing.
   const mistaken = sqlite
     .query<{ form: string; lemma: string; pos: string }, []>(
       `SELECT form, lemma, source_pos AS pos FROM form_of_pending

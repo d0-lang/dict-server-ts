@@ -231,6 +231,18 @@ const LINES = [
       },
     ],
   })),
+  // Made up: a page that says another word is its spelling is no mistake.
+  {
+    word: "fatiguées",
+    pos: "verb",
+    senses: [
+      {
+        glosses: ["alternative form of parlé"],
+        alt_of: [{ word: "parlé" }],
+        tags: ["alt-of", "alternative"],
+      },
+    ],
+  },
 ].map((line) => JSON.stringify({ lang_code: "fr", ...line }));
 
 /** Lines for two irregular forms, each pointing at its verb, and `est`. */
@@ -382,6 +394,10 @@ describe("a form page copied from another word's", () => {
     Effect.gen(function* () {
       const db = yield* imported;
       assert.deepStrictEqual(entriesOf(db, "fatiguée"), ["fatigué ADJ"]);
+      assert.deepStrictEqual(entriesOf(db, "fatiguées"), [
+        "parler VERB",
+        "fatigué ADJ",
+      ]);
       assert.deepStrictEqual(entriesOf(db, "parlée"), ["parler VERB"]);
     }).pipe(Effect.scoped),
   );

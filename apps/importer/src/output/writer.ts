@@ -35,7 +35,7 @@ import {
   resolveFormOf,
   resolveRedirectedLinks,
 } from "./passes/links.ts";
-import { dropMistakenLinks } from "./passes/mistakenLinks.ts";
+import { dropMistakenLinks, linkKey } from "./passes/mistakenLinks.ts";
 import { separateSingleItems } from "./passes/singleItems.ts";
 import { putFirstSenses, putInSenseOrder } from "./passes/firstSenses.ts";
 import { replaceNumerals } from "./passes/numerals.ts";
@@ -190,8 +190,14 @@ export const makeWriter = (
   /** Links a lemma's own line marks, marked again once all are in. */
   const outOfUseLinks: Array<FormOfLink> = [];
 
+  /** Links of `alt-of` senses, which `dropMistakenLinks` keeps. */
+  const altOfLinks = new Set<string>();
+
   const writeLinks = (links: ReadonlyArray<FormOfLink>) => {
     for (const link of links) {
+      if (link.altOf === true && rules.dropMistakenLinks === true) {
+        altOfLinks.add(linkKey(link.form, link.lemma));
+      }
       if (link.gloss !== undefined) meaningLinks.push(link);
       if (link.outOfUse === true) outOfUseLinks.push(link);
       counts.formOfLinks += insertPending.run(
@@ -329,7 +335,7 @@ export const makeWriter = (
     // marked variant (`个` on `搿`) sees that it reaches a word (`個`).
     if (otherScript) addRedirects(ctx);
     if (rules.dropMistakenLinks === true) {
-      counts.mistakenLinks = dropMistakenLinks(ctx);
+      counts.mistakenLinks = dropMistakenLinks(ctx, altOfLinks);
     }
     followLinkChains(ctx);
     // Before a definition writes a noun with its article.

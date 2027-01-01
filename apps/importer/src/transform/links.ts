@@ -25,9 +25,13 @@ export const dedupeLinks = (links: ReadonlyArray<FormOfLink>) => {
       kept.gloss === undefined && other.gloss !== undefined
         ? { ...kept, gloss: other.gloss }
         : kept;
-    // A lemma's own label (`outOfUse`) holds whichever link is kept.
-    const merged =
-      other.outOfUse === true ? { ...rest, outOfUse: true as const } : rest;
+    // A lemma's own label (`outOfUse`) and an `alt-of` sense hold whichever
+    // link is kept.
+    const merged = {
+      ...rest,
+      ...(other.outOfUse === true ? { outOfUse: true as const } : {}),
+      ...(other.altOf === true ? { altOf: true as const } : {}),
+    };
     byKey.set(
       k,
       written === undefined ||

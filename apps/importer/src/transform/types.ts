@@ -155,6 +155,8 @@ export type FormOfLink = {
    * links the two plainly (`armi` lists `arme` as its other spelling).
    */
   readonly outOfUse?: true;
+  /** From an `alt-of` sense ("alternative form of bić się"): another word for the lemma, not a form copied from a page (`dropMistakenLinks`). */
+  readonly altOf?: true;
   /**
    * The sense's own meaning, when its gloss gives one after the word it
    * points at ("short for Klausurarbeit: a formal written exam"): the word

@@ -2,10 +2,15 @@ import { assert, describe, it } from "@effect/vitest";
 import { createDictionaryFile } from "@dict/core/DictionaryDb";
 import { FormSource } from "@dict/core/schema";
 import type { WriterContext } from "./context.ts";
-import { dropMistakenLinks } from "./mistakenLinks.ts";
+import { dropMistakenLinks, linkKey } from "./mistakenLinks.ts";
 
 type Word = readonly [lemma: string, pos: string, forms: ReadonlyArray<string>];
-type Link = readonly [form: string, lemma: string, pos: string];
+type Link = readonly [
+  form: string,
+  lemma: string,
+  pos: string,
+  kind?: "pointer" | "marked" | "altOf",
+];
 
 /** The links left of `links`, in a file with `words`. */
 const left = (words: ReadonlyArray<Word>, links: ReadonlyArray<Link>) => {
@@ -26,10 +31,23 @@ const left = (words: ReadonlyArray<Word>, links: ReadonlyArray<Link>) => {
   sqlite.run(
     "CREATE TEMP TABLE form_of_pending (form TEXT, lemma TEXT, source_pos TEXT, pointer INTEGER, marked INTEGER)",
   );
-  for (const link of links) {
-    sqlite.run("INSERT INTO form_of_pending VALUES (?, ?, ?, 0, 0)", [...link]);
+  for (const [form, lemma, pos, kind] of links) {
+    sqlite.run("INSERT INTO form_of_pending VALUES (?, ?, ?, ?, ?)", [
+      form,
+      lemma,
+      pos,
+      kind === "pointer" ? 1 : 0,
+      kind === "marked" ? 1 : 0,
+    ]);
   }
-  const dropped = dropMistakenLinks({ sqlite } as WriterContext);
+  const dropped = dropMistakenLinks(
+    { sqlite } as WriterContext,
+    new Set(
+      links.flatMap(([form, lemma, , kind]) =>
+        kind === "altOf" ? [linkKey(form, lemma)] : [],
+      ),
+    ),
+  );
   const rest = sqlite
     .query<{ link: string }, []>(
       "SELECT form || ' -> ' || lemma AS link FROM form_of_pending",
@@ -140,5 +158,65 @@ describe("a link is kept", () => {
       ["smossi", "commuovere", "verb"],
       ["smosso", "commuovere", "verb"],
     ],
+  );
+  /** Dropped as an inflection's link; each case below changes one thing. */
+  const rates = [
+    ["wachstumsrate", "noun", ["wachstumsraten"]],
+    ["inflationsrate", "noun", ["inflationsraten"]],
+  ] as const;
+  keeps('of a page that says "alternative form of"', rates, [
+    ["wachstumsraten", "inflationsrate", "noun", "altOf"],
+  ]);
+  keeps("only worded as one", rates, [
+    ["wachstumsraten", "inflationsrate", "noun", "pointer"],
+  ]);
+  keeps("of a marked spelling", rates, [
+    ["wachstumsraten", "inflationsrate", "noun", "marked"],
+  ]);
+  keeps("of another part of speech than the named word's form", rates, [
+    ["wachstumsraten", "inflationsrate", "verb"],
+  ]);
+  keeps(
+    "to a word whose own table lists the form",
+    [
+      ["wachstumsrate", "noun", ["wachstumsraten"]],
+      ["inflationsrate", "noun", ["inflationsraten", "wachstumsraten"]],
+    ],
+    [["wachstumsraten", "inflationsrate", "noun"]],
+  );
+  keeps(
+    "where a prefix is left out",
+    [
+      ["naître", "verb", ["naîtra"]],
+      ["renaître", "verb", ["renaîtra"]],
+    ],
+    [["naîtra", "renaître", "verb"]],
+  );
+  keeps(
+    "where the named word is a spelling of the other",
+    [
+      ["chauffeur", "noun", ["chauffeure"]],
+      ["schofför", "noun", ["schofföre"]],
+    ],
+    [
+      ["schofför", "chauffeur", "noun"],
+      ["chauffeure", "schofför", "noun"],
+    ],
+  );
+  keeps(
+    "where the two words take different endings",
+    [
+      ["sagen", "verb", ["sagt"]],
+      ["malor", "verb", ["malt"]],
+    ],
+    [["sagt", "malor", "verb"]],
+  );
+  keeps(
+    "where the form and the other word share one letter",
+    [
+      ["bin", "verb", ["bar"]],
+      ["sin", "verb", ["sar"]],
+    ],
+    [["bar", "sin", "verb"]],
   );
 });
