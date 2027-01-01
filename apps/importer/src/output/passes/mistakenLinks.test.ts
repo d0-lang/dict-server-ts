@@ -173,6 +173,17 @@ describe("a link is kept", () => {
   keeps("of a marked spelling", rates, [
     ["wachstumsraten", "inflationsrate", "noun", "marked"],
   ]);
+  keeps(
+    "where only a marked spelling makes the form another word's",
+    [
+      ["wachstumsrate", "noun", []],
+      ["inflationsrate", "noun", ["inflationsraten"]],
+    ],
+    [
+      ["wachstumsraten", "inflationsrate", "noun"],
+      ["wachstumsraten", "wachstumsrate", "noun", "marked"],
+    ],
+  );
   keeps("of another part of speech than the named word's form", rates, [
     ["wachstumsraten", "inflationsrate", "verb"],
   ]);
