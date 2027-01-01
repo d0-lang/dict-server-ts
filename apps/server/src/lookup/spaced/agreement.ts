@@ -22,28 +22,30 @@ export const isSmallNumber = (
 /** Most words between a number and the noun it counts that are read. */
 const MAX_AMONG = 8;
 
-const isNoun = ({ rows }: Word): boolean =>
-  rows.length > 0 && rows.every(({ pos }) => pos === "NOUN" || pos === "PROPN");
-
 /**
  * Whether a small number may count the noun `word`: one stands before it in
  * its sentence, past commas and any words (`две недавно построенные, самые
- * высокие трубы`) but another noun, which the number counts then (`две сестры
- * и грязные руки`). Not that of `две с половиной`.
+ * высокие трубы`) but another noun it may count, which is in the genitive and
+ * has no preposition (`две сестры и грязные руки`, not `две покрытые ржавчиной
+ * старые трубы`, `две с половиной новые трубы`).
  */
-const isCounted = (
-  { words }: Sentence,
-  word: Word,
-  small: ReadonlyArray<string>,
-): boolean => {
-  const isSmall = (i: number) =>
-    words[i] !== undefined && isSmallNumber(words[i], small);
+const isCounted = ({ words, language }: Sentence, word: Word): boolean => {
+  const { smallNumbers, cases, numbers } = language.formGrammar!;
+  const numberNames = new Set(Object.values(numbers));
+  const canBeCounted = ({ rows, before }: Word): boolean =>
+    rows.length > 0 &&
+    rows.every(({ pos }) => pos === "NOUN" || pos === "PROPN") &&
+    rows.some(({ grammar }) =>
+      parseReadings(grammar, numberNames).some(
+        (r) => r.case === cases["genitive"],
+      ),
+    ) &&
+    before?.canBe("ADP") !== true;
   for (let i = word.index; !words[i]!.opensSentence; i--) {
     const before = words[i - 1]!;
-    if (isSmall(i - 1) || word.index - i >= MAX_AMONG) return true;
-    if (isNoun(before)) {
-      return isSmall(i - 3) && words[i - 2]!.canBe("ADP");
-    }
+    if (isSmallNumber(before, smallNumbers)) return true;
+    if (word.index - i >= MAX_AMONG) return true;
+    if (canBeCounted(before)) return false;
   }
   return false;
 };
@@ -78,7 +80,7 @@ export const narrowedByAgreement = (
           (r) => r.label !== undefined && says.has(r.label),
         ),
       );
-      if (isPlural) return !isCounted(s, clicked, formGrammar!.smallNumbers);
+      if (isPlural) return !isCounted(s, clicked);
     }
     return false;
   };
