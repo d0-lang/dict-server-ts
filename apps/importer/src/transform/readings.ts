@@ -95,6 +95,12 @@ const taggedReading = (
   return form?.form.trim();
 };
 
+/** `shuō` of `shuō (shuo¹)`, and `měnggǔ` of `měnggǔ [Phonetic: ménggǔ`. */
+const withoutNumbers = (zhPron: string | undefined): string | undefined =>
+  zhPron?.replace(/\s*[([].*$/u, "").trim() || undefined;
+
+const IPA_TAG = "Sinological-IPA";
+
 /** The reading a sound gives, if it is one (`readingSounds`): `shuō` of `shuō (shuo¹)`. */
 const readingOf = (
   rules: LanguageRules,
@@ -103,9 +109,7 @@ const readingOf = (
   const isReading = rules.readingSounds?.some(
     (set) => tags.length === set.length && set.every((t) => tags.includes(t)),
   );
-  return isReading
-    ? zh_pron?.replace(/\s*\(.*$/u, "").trim() || undefined
-    : undefined;
+  return isReading ? withoutNumbers(zh_pron) : undefined;
 };
 
 /**
@@ -233,25 +237,66 @@ const ipaOfKana = (
   return [soundsLike, spelledAlike].map(ownBy).find((own) => own.length > 0);
 };
 
+/** Readings that only say how another sounds in speech: `suóyǐ` of `所以` suǒyǐ. */
+const SPOKEN_READING: ReadonlyArray<string> = [
+  "phonetic",
+  "toneless-final-syllable-variant",
+];
+
 /**
- * The IPAs of `reading` (`shuō`, or `zhuàn, chuán`), where each follows the
- * reading it spells (`readingSounds`: Chinese pinyin): `傳` "biography" is
- * zhuàn, and its page reads chuán first. Undefined when none is its.
+ * The IPA of `reading` (`shuō`, or `zhuàn, chuán`: of the first that has one),
+ * where each follows the reading it spells (`readingSounds`: Chinese pinyin):
+ * `傳` "biography" is zhuàn, and its page reads chuán first. A reading whose
+ * tags say more (`Taiwan`, `variant`) has its own IPA too, and of several in a
+ * row each has the IPA in its place (`地質學`: dìzhìxué, dìzhixué, then their
+ * two IPAs). Undefined when none is its.
  */
 const ipaAfterReading = (
   rules: LanguageRules,
   sounds: ReadonlyArray<WiktextractSound>,
   reading: string,
+  isStandard: (sound: WiktextractSound) => boolean,
 ): ReadonlyArray<string> | undefined => {
-  const readings = new Set(reading.split(", "));
-  let last: string | undefined;
-  const own = sounds.flatMap((sound) => {
-    last = readingOf(rules, sound) ?? last;
-    return sound.ipa !== undefined && last !== undefined && readings.has(last)
-      ? [sound.ipa]
-      : [];
-  });
-  return own.length > 0 ? own : undefined;
+  const kinds = new Set([...(rules.readingSounds ?? []).flat(), IPA_TAG]);
+  const required = new Set(rules.standardPronTags);
+  // Where it is said (`Taiwan`), which a reading and its IPA share.
+  const where = ({ tags = [] }: WiktextractSound) =>
+    tags.filter((tag) => required.has(tag) || !kinds.has(tag)).join();
+  const runs: Array<{
+    readings: Array<{ text: string; where: string }>;
+    ipas: Array<WiktextractSound & { readonly ipa: string }>;
+  }> = [];
+  for (const sound of sounds) {
+    const { zh_pron, tags = [], ipa } = sound;
+    const text = withoutNumbers(zh_pron);
+    if (ipa !== undefined) {
+      runs.at(-1)?.ipas.push({ ...sound, ipa });
+    } else if (
+      text !== undefined &&
+      !SPOKEN_READING.some((tag) => tags.includes(tag)) &&
+      rules.readingSounds?.some((set) => set.every((t) => tags.includes(t)))
+    ) {
+      if (runs.at(-1)?.ipas.length !== 0) runs.push({ readings: [], ipas: [] });
+      runs.at(-1)!.readings.push({ text, where: where(sound) });
+    }
+  }
+  const said = runs.flatMap(({ readings, ipas }) =>
+    ipas.map((sound) => {
+      const there = readings.filter((one) => one.where === where(sound));
+      const beside = ipas.filter((one) => where(one) === where(sound));
+      const at = there.length - beside.length + beside.indexOf(sound);
+      const of = there[Math.max(at, 0)] ?? readings.at(-1)!;
+      return { of: of.text, ipa: sound.ipa, standard: isStandard(sound) };
+    }),
+  );
+  const own = reading
+    .split(", ")
+    .flatMap((one) =>
+      said.filter(({ of }) => of.toLowerCase() === one.toLowerCase()),
+    );
+  const first = own.find(({ standard }) => standard);
+  if (first !== undefined) return [first.ipa];
+  return own.length > 0 ? own.map(({ ipa }) => ipa) : undefined;
 };
 
 /** A URL's last part, decoded; undefined when its escapes are malformed. */
@@ -352,7 +397,7 @@ export const pickPronunciations = (
       ? undefined
       : (rules.readingSounds ?? []).length === 0
         ? ipaOfKana(usable, reading)
-        : ipaAfterReading(rules, usable, reading);
+        : ipaAfterReading(rules, usable, reading, hasRequired);
   const withIpa = usable
     .filter(
       ({ ipa }) =>

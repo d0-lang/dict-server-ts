@@ -10,6 +10,9 @@ describe("the IPA with the vowels the word is written with", () => {
       ["كِتَاب", ["/kut.taːb/", "/ki.taːb/"], "/ki.taːb/"],
       ["عَمَّرَ", ["/ʕa.ma.ra/", "/ʕam.ma.ra/"], "/ʕam.ma.ra/"],
       ["عَمَرَ", ["/ʕam.ma.ra/", "/ʕa.ma.ra/"], "/ʕa.ma.ra/"],
+      ["اللَّٰه", ["[ɫɫɑː]", "[ɑɫˈɫɑː]"], "[ɑɫˈɫɑː]"],
+      ["إسْكَنْدَر", ["/skan.dar/", "/ʔis.kan.dar/"], "/ʔis.kan.dar/"],
+      ["اِسْم", ["/ʔa.sim/", "/ism/"], "/ism/"],
       ["قُرْآن", ["/qa.raʔ/", "/qur.ʔaːn/"], "/qur.ʔaːn/"],
     ] as const) {
       assert.deepStrictEqual(vowelledAs(word, listed), [own], word);

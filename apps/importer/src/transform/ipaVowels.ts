@@ -23,6 +23,21 @@ const DOUBLED = /([^aɑæɐiɪeuʊo.ˈˌ/])[ˤʰ]?[.ˈˌ]?\1|[^aɑæɐiɪeuʊo]�
 const spelled = (text: string, letters: ReadonlyMap<string, string>): string =>
   [...text].map((letter) => letters.get(letter) ?? "").join("");
 
+/** An alif a word opens with that no mark says the vowel of: `الله`, `إسْكَنْدَر`. */
+const UNMARKED_ALIF = /^[اٱأإ](?![\u064b-\u0650])/u;
+
+/**
+ * Whether an IPA with the vowels `said` can be `word`, written with `vowels`:
+ * an unmarked alif at its start is any one vowel, `إ` an `i`.
+ */
+const isSaid = (word: string, vowels: string, said: string): boolean => {
+  const alif = UNMARKED_ALIF.exec(word)?.[0];
+  if (alif === undefined) return said === vowels;
+  return (
+    said.slice(1) === vowels && (alif === "إ" ? said[0] === "i" : said !== "")
+  );
+};
+
 /**
  * The IPAs in `listed` with the vowels `word` is written with, and its doubled
  * consonants, if any have them: `مَرْكَز` is `/mar.kaz/`, and its page lists
@@ -36,7 +51,9 @@ export const vowelledAs = (
   const vowels = spelled(word, VOWEL_MARKS);
   if (vowels === "") return listed;
   const doubled = word.match(SHADDA)?.length ?? 0;
-  const fits = listed.filter((ipa) => spelled(ipa, IPA_VOWELS) === vowels);
+  const fits = listed.filter((ipa) =>
+    isSaid(word, vowels, spelled(ipa, IPA_VOWELS)),
+  );
   const both = fits.filter(
     (ipa) => (ipa.match(DOUBLED)?.length ?? 0) === doubled,
   );
