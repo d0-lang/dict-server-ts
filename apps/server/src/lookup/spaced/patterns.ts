@@ -168,20 +168,27 @@ const isInCase = (
 const isTagged = (tag: string, one: string): boolean =>
   tag === one || tag.startsWith(`${one}:`);
 
+const QUOTE = /^[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"']+$/u;
+
 /**
  * Quotes, brackets and the dot of an ordinal are inside a clause: `wird oft als
- * „Gesetz“ bezeichnet`, `wurde im 17. Jahrhundert zerstört`.
+ * „Gesetz“ bezeichnet`, `wurde im 17. Jahrhundert zerstört`, not `Er wird 18.
+ * Das Haus …`.
  */
 const isInsideClause = (
+  { context }: Sentence,
   pieces: ReadonlyArray<TaggedPiece>,
   i: number,
 ): boolean => {
   const { key } = pieces[i]!;
+  const next = pieces[i + 1];
   return (
-    /^[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"']+$/u.test(key) ||
+    QUOTE.test(key) ||
     (key === "." &&
       /^\p{Nd}{1,2}$/u.test(pieces[i - 1]?.key ?? "") &&
-      pieces[i + 1] !== undefined)
+      next !== undefined &&
+      (/^(?:NOUN|PROPN)/u.test(next.tag) ||
+        /^\p{Ll}/u.test(context.slice(next.start))))
   );
 };
 
@@ -233,10 +240,18 @@ const matchFrom = (
   };
   // What may not follow is asked of each word a gap may end at: in `wird
   // bestimmt morgen geliefert` the participle is the one that ends the clause.
-  const fits = (part: PatternPart, i: number): boolean =>
-    isAnyOf(part, i) &&
-    !isAnyOf(part.not, i) &&
-    !(part.notBefore && pieces[i + 1] && isAnyOf(part.notBefore, i + 1));
+  const fits = (part: PatternPart, i: number): boolean => {
+    if (!isAnyOf(part, i) || isAnyOf(part.not, i)) return false;
+    let next = i + 1;
+    // past a quote that opened in the gap: `wird als „gebaut“ gelten`
+    if (
+      part.gap?.whole &&
+      pieces.slice(from, i).some(({ key }) => QUOTE.test(key))
+    ) {
+      while (QUOTE.test(pieces[next]?.key ?? "")) next++;
+    }
+    return !(part.notBefore && pieces[next] && isAnyOf(part.notBefore, next));
+  };
   if (!fits(parts[0]!, from) || isHyphenated(s, pieces[from]!)) {
     return undefined;
   }
@@ -252,7 +267,7 @@ const matchFrom = (
     const beforeVerb = part.tags.some(isVerb);
     while (pieces[i] !== undefined && !fits(part, i)) {
       const piece = pieces[i]!;
-      if (part.gap?.whole && isInsideClause(pieces, i)) {
+      if (part.gap?.whole && isInsideClause(s, pieces, i)) {
         i++;
         continue;
       }

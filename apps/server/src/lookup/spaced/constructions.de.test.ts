@@ -204,12 +204,14 @@ describe("German constructions of words", () => {
     for (const [word, context] of [
       ["wird", "Das Haus wird mit uns in zwei Jahren am Tag gebaut."],
       ["wurde", "Das Haus wurde im 17. Jahrhundert gebaut."],
+      ["wird", "Das Haus wird am 3. und 4. Tag gebaut."],
       ["wird", "Das Haus wird für uns als „Brot“ gebaut."],
       ["wird", "Ich weiß, dass hier ein Haus gebaut wird."],
       ["werden", "Das Haus muss gebaut werden."],
       ["werden", "Das Haus muss bald verlassen werden."],
       ["werden", "Das Haus ist zu schwer, um gebaut zu werden."],
       ["wird", "Das Haus wird von uns bestimmt."],
+      ["wird", "„Das Haus wird gebaut“ kaufen wir."],
     ] as const) {
       assert.strictEqual(lemma(word, context), "werden", context);
     }
@@ -222,6 +224,9 @@ describe("German constructions of words", () => {
       ["wird", "Er wird bestimmt für uns kaufen."],
       ["wird", "Er wird kaufen, was für uns gebaut ist."],
       ["wird", "Er wird das Haus verlassen."],
+      ["wird", "Er wird 18. Das Haus ist gebaut."],
+      ["wird", "Das Haus wird als „gebaut“ gehen."],
+      ["wird", "Er wird für uns kaufen und das Haus ist gebaut."],
     ] as const) {
       assert.isUndefined(lemma(word, context), context);
     }
