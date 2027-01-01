@@ -106,10 +106,12 @@ export const withMarks = (word: string, marks: string): string | undefined => {
       const missing = [...(added.get(i) ?? "")].filter(
         (mark) => !own.includes(mark),
       );
-      return letter + missing.join("");
+      // The dots first, or they don't make a `ё`, which needs no stress besides.
+      return letter + missing.sort().reverse().join("");
     })
     .join("")
-    .normalize("NFC");
+    .normalize("NFC")
+    .replaceAll(`ё${ACUTE}`, "ё");
 };
 
 /** The ways of saying a form that `forms.marks` holds. */

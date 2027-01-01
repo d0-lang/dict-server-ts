@@ -45,7 +45,7 @@ export const FormGrammar = doc(
     smallNumbers: orDefault(
       doc(
         strings,
-        "Numbers a noun is in another form after than a plural adjective between them says, as written: Russian `две новые книги` (`кни́ги`, gen sg, not `книги́`), Ukrainian `дві нові книжки` (`кни́жки`, as the genitive is said).",
+        "Numbers a noun is in another form after than a plural adjective between them says, as written: Russian `две новые трубы` (`трубы́`, gen sg, not `тру́бы`), Ukrainian `дві нові книжки` (`кни́жки`, as the genitive is said).",
       ),
       [],
     ),
