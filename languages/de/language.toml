@@ -210,7 +210,7 @@ imperativeStem = { pronouns = ["dich", "dir"], infinitiveEndings = ["en", "n"], 
 # (`Er fand gestern statt` -> `stattfinden`), whichever of the two was clicked.
 separableVerbs = true
 # `Am 17. Oktober`, `der 1. FC`: a number's period ends no clause after one of
-# these words or before one it counts.
+# these words or before one it counts. Not `eine`, as in a grade: `eine 3.`
 ordinals.after = [
   "am", "an", "im", "ins", "vom", "zum", "zur", "beim", "der", "die", "das",
   "den", "dem", "des",
@@ -221,6 +221,8 @@ ordinals.after = [
   "unser", "unsere", "unserer", "unseren", "unserem", "unseres",
   "euer", "eure", "eurer", "euren", "eurem", "eures",
   "jede", "jeder", "jeden", "jedem", "jedes",
+  "diese", "dieser", "diesen", "diesem", "dieses",
+  "ein", "einer", "einen", "einem", "eines",
 ]
 ordinals.before = [
   "januar", "jänner", "februar", "märz", "april", "mai", "juni", "juli",
