@@ -2,6 +2,19 @@ import { assert, describe, it } from "@effect/vitest";
 import { positionsOf, tokenize } from "./tokenize.ts";
 
 describe("tokenize", () => {
+  it("ends no clause at the period of an ordinal", () => {
+    const ordinals = { after: ["am", "der"], before: ["mai"] };
+    const clauses = (text: string) =>
+      tokenize(text, "de", ordinals).at(-1)!.clause + 1;
+    assert.strictEqual(clauses("am 17. Oktober"), 1);
+    assert.strictEqual(clauses("am 17.\u00a0Oktober"), 1);
+    assert.strictEqual(clauses("am 3. und 4. Oktober"), 1);
+    assert.strictEqual(clauses("Köln, 5. Mai"), 2);
+    assert.strictEqual(clauses("Er wird 18. Gäste kamen"), 2);
+    assert.strictEqual(clauses("bis 1866. Danach"), 2);
+    assert.strictEqual(tokenize("am 17. Oktober", "de").at(-1)!.clause, 1);
+  });
+
   it("splits a word at a period between letters, as browsers do", () => {
     const tokens = tokenize("груши и т.д. лежали", "ru");
     assert.deepStrictEqual(

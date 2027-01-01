@@ -14,6 +14,8 @@ export type Token = {
   readonly joinedBefore: boolean;
   /** Only a period, and at most one space, stands between this word and the one before (`т.д.`, `z. B.`). */
   readonly dottedBefore: boolean;
+  /** The word before is an ordinal (`am 17. Oktober`): its period ends no clause. */
+  readonly ordinalBefore: boolean;
   /** Only a comma stands between this word and the one before. */
   readonly commaBefore: boolean;
   /** Where the word starts and ends in the text, as UTF-16 indexes. */
@@ -38,6 +40,20 @@ const ABBREVIATION_PERIOD = /^\. ?$/u;
  */
 const INNER_PERIOD = /(?<=\p{L})\.(?=\p{L})/u;
 
+/** `context.ordinals`: what shows that a number with a period is an ordinal. */
+export type Ordinals = {
+  /** Words it stands after (`am 17. Oktober`), as keys. */
+  readonly after: ReadonlyArray<string>;
+  /** Words it counts, with nothing of `after` before it (`Köln, 5. September`), as keys. */
+  readonly before: ReadonlyArray<string>;
+};
+
+/** A number of up to three digits; a year ends its sentence (`bis 1866.`). */
+const ORDINAL = /^\p{Nd}{1,3}$/u;
+
+/** Its period, often with a no-break space after it. */
+const ORDINAL_PERIOD = /^\.\s*$/u;
+
 const segmenters = new Map<string, Intl.Segmenter>();
 
 export const segmenterFor = (locale: string): Intl.Segmenter => {
@@ -59,15 +75,16 @@ const RECENT_TOKENIZATIONS = 4096;
 
 const recentTokens = new Map<string, ReadonlyArray<Token>>();
 
-/** The words of `text`, normalized with `lookupKey`. */
+/** The words of `text`, normalized with `lookupKey`. `ordinals` are the locale's. */
 export const tokenize = (
   text: string,
   locale: string,
+  ordinals?: Ordinals,
 ): ReadonlyArray<Token> => {
-  const key = `${locale}\u0000${text}`;
+  const key = `${locale}${ordinals ? "." : ""}\u0000${text}`;
   const kept = recentTokens.get(key);
   if (kept !== undefined) return kept;
-  const tokens = wordsOf(text, locale);
+  const tokens = wordsOf(text, locale, ordinals);
   if (recentTokens.size >= RECENT_TOKENIZATIONS) {
     recentTokens.delete(recentTokens.keys().next().value!);
   }
@@ -75,7 +92,11 @@ export const tokenize = (
   return tokens;
 };
 
-const wordsOf = (text: string, locale: string): ReadonlyArray<Token> => {
+const wordsOf = (
+  text: string,
+  locale: string,
+  ordinals: Ordinals | undefined,
+): ReadonlyArray<Token> => {
   const tokens: Array<Token> = [];
   let clause = 0;
   let between = "";
@@ -104,18 +125,31 @@ const wordsOf = (text: string, locale: string): ReadonlyArray<Token> => {
       innerOnly &&= inner;
       continue;
     }
+    const key = lookupKey(segment);
+    // A sentence starts with a capital, so `3. und` is an ordinal either way.
+    const ordinalBefore =
+      ordinals !== undefined &&
+      ORDINAL_PERIOD.test(between) &&
+      ORDINAL.test(tokens.at(-1)?.key ?? "") &&
+      (/^\p{Ll}/u.test(segment) ||
+        ordinals.before.includes(key) ||
+        ordinals.after.includes(tokens.at(-2)?.key ?? "") ||
+        // `am 3. und 4. Mai`
+        tokens.at(-2)?.ordinalBefore === true);
     const breakBefore =
       tokens.length > 0 &&
+      !ordinalBefore &&
       !(innerOnly && between !== "") &&
       CLAUSE_BREAK.test(between);
     if (breakBefore) clause++;
     tokens.push({
-      key: lookupKey(segment),
+      key,
       caseClass: caseClass(segment),
       clause,
       breakBefore,
       joinedBefore: tokens.length > 0 && JOINING_HYPHEN.test(between),
       dottedBefore: tokens.length > 0 && ABBREVIATION_PERIOD.test(between),
+      ordinalBefore,
       commaBefore: tokens.length > 0 && /^[,،]$/u.test(between.trim()),
       start,
       end: offset,
@@ -145,7 +179,7 @@ export const phraseWords = (
     ? form
         .split(" ")
         .map((key) => ({ key, breakBefore: false, joinedBefore: false }))
-    : wordsOf(form, locale);
+    : wordsOf(form, locale, undefined);
 
 /** Where the client clicked: the context as sent, and `at` from the protocol. */
 export type Click = {
@@ -215,7 +249,10 @@ export const capitalisedInside = (
       tokens[i]!.caseClass === CaseClass.Capitalised &&
       [...tokens[i]!.key].length > 1 &&
       /^\P{L}*[\p{Ll}\p{Lu}\p{Lt}]/u.test(tokens[i]!.key) &&
-      !SENTENCE_START.test(context.slice(tokens[i - 1]!.end, tokens[i]!.start)),
+      (tokens[i]!.ordinalBefore ||
+        !SENTENCE_START.test(
+          context.slice(tokens[i - 1]!.end, tokens[i]!.start),
+        )),
   );
 
 /** Every occurrence follows, in its clause, one of `words` (`zum Binden`). */

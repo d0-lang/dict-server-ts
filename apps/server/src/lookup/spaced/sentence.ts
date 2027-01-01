@@ -133,14 +133,26 @@ export class Word {
     const last = this.#tokens[this.index - 1];
     return (
       last === undefined ||
-      SENTENCE_END.test(this.#query.context.slice(last.end, this.#token.start))
+      (!this.#token.ordinalBefore &&
+        SENTENCE_END.test(
+          this.#query.context.slice(last.end, this.#token.start),
+        ))
     );
   }
 
   /** Its sentence ends in a question mark. */
   get inQuestion(): boolean {
-    const rest = this.#query.context.slice(this.#token.end);
-    const end = SENTENCE_END.exec(rest)?.[0];
+    const { context } = this.#query;
+    let from = this.#token.end;
+    for (const token of this.#tokens.slice(this.index + 1)) {
+      if (
+        !token.ordinalBefore &&
+        SENTENCE_END.test(context.slice(from, token.start))
+      )
+        break;
+      from = token.end;
+    }
+    const end = SENTENCE_END.exec(context.slice(from))?.[0];
     return end === "?" || end === "؟";
   }
 
@@ -216,7 +228,7 @@ export type Sentence = SentenceQuery & {
 
 export const sentenceOf = (query: SentenceQuery): Sentence => {
   const { context, at, word, language } = query;
-  const tokens = tokenize(context, language.code);
+  const tokens = tokenize(context, language.code, language.context.ordinals);
   const words: Array<Word> = [];
   for (let i = 0; i < tokens.length; i++) {
     words.push(new Word(query, tokens, words, i));

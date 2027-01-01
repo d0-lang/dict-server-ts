@@ -218,6 +218,12 @@ export const Context = doc(
       ),
       [],
     ),
+    ordinals: Schema.optionalKey(
+      doc(
+        Schema.Struct({ after: strings, before: strings }),
+        "For a language that writes ordinals with a period and nouns with a capital, so the period looks like a sentence's end: a number's period ends no clause after one of the words in `after` (`am 17. Oktober`), before one in `before` (`Köln, 5. September`), or before a word with a small letter. Words as keys, in lowercase.",
+      ),
+    ),
     infinitiveMarkers: orDefault(
       doc(
         strings,

@@ -209,6 +209,17 @@ imperativeStem = { pronouns = ["dich", "dir"], infinitiveEndings = ["en", "n"], 
 # Separable verbs: the finite verb with its particle at the end of the clause
 # (`Er fand gestern statt` -> `stattfinden`), whichever of the two was clicked.
 separableVerbs = true
+# `Am 17. Oktober`, `der 1. FC`: a number's period ends no clause after one of
+# these words or before one it counts.
+ordinals.after = [
+  "am", "an", "im", "ins", "vom", "zum", "zur", "beim", "der", "die", "das",
+  "den", "dem", "des",
+]
+ordinals.before = [
+  "januar", "jänner", "februar", "märz", "april", "mai", "juni", "juli",
+  "august", "september", "oktober", "november", "dezember", "jahrhundert",
+  "jahrhunderts", "jahrhunderten",
+]
 # These are often written apart from a verb after them, and mean the same
 # (`kaputt gegangen`, `kennen gelernt`). `Gut geschrieben`, `offen gelassen`
 # and the like mean something else joined.

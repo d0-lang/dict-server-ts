@@ -170,28 +170,16 @@ const isTagged = (tag: string, one: string): boolean =>
 
 const QUOTE = /^[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"']+$/u;
 
-/**
- * Quotes, brackets and the dot of an ordinal are inside a clause: `wird oft als
- * „Gesetz“ bezeichnet`, `wurde im 17. Jahrhundert zerstört`, not `Er wird 18.
- * Gäste kamen …`.
- */
-const isInsideClause = (
-  { context }: Sentence,
+/** An ordinal's period (`im 17. Jahrhundert`), which ends no clause. */
+const isOrdinalPeriod = (
+  { tokens }: Sentence,
   pieces: ReadonlyArray<TaggedPiece>,
   i: number,
-): boolean => {
-  const { key } = pieces[i]!;
-  const next = pieces[i + 1];
-  return (
-    QUOTE.test(key) ||
-    (key === "." &&
-      /^\p{Nd}{1,2}$/u.test(pieces[i - 1]?.key ?? "") &&
-      next !== undefined &&
-      ((/^(?:NOUN|PROPN)/u.test(next.tag) &&
-        /^(?:ADP|DET|CCONJ)/u.test(pieces[i - 2]?.tag ?? "")) ||
-        /^\p{Ll}/u.test(context.slice(next.start))))
+): boolean =>
+  pieces[i]!.key === "." &&
+  tokens.some(
+    (token) => token.ordinalBefore && token.start === pieces[i + 1]?.start,
   );
-};
 
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
@@ -268,7 +256,12 @@ const matchFrom = (
     const beforeVerb = part.tags.some(isVerb);
     while (pieces[i] !== undefined && !fits(part, i)) {
       const piece = pieces[i]!;
-      if (part.gap?.whole && isInsideClause(s, pieces, i)) {
+      // inside a clause: `wird oft als „Gesetz“ bezeichnet`
+      if (
+        part.gap &&
+        ((part.gap.whole && QUOTE.test(piece.key)) ||
+          isOrdinalPeriod(s, pieces, i))
+      ) {
         i++;
         continue;
       }

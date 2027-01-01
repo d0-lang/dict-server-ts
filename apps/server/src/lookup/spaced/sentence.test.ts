@@ -71,4 +71,16 @@ describe("the rules", () => {
     );
     assert.deepStrictEqual(wrong, []);
   });
+
+  it("goes on past the period of an ordinal", () => {
+    const { words } = sentenceOf({
+      db: german,
+      language: languageOf("de_en"),
+      word: "Kommt",
+      context: "Kommt er am 3. Mai?",
+    });
+    const mai = words.at(-1)!;
+    assert.isTrue(words[0]!.inQuestion);
+    assert.isTrue(!mai.opensSentence && mai.capitalInside);
+  });
 });

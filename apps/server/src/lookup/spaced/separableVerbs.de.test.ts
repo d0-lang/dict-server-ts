@@ -22,6 +22,23 @@ describe("lookup with context", () => {
     );
   });
 
+  it("keeps a separable verb together across a date", () => {
+    for (const context of [
+      "Die Sitzung fand am 17. Oktober statt.",
+      "Die Sitzung fand vom 3. bis 5. Mai statt.",
+    ]) {
+      assert.deepStrictEqual(
+        lemmas(german, "de_en", "fand", context),
+        ["stattfinden", "finden"],
+        context,
+      );
+    }
+    assert.deepStrictEqual(
+      lemmas(german, "de_en", "fand", "Er fand Nummer 3. Gäste kamen statt."),
+      ["finden"],
+    );
+  });
+
   it("only takes a particle at the end of its clause", () => {
     assert.deepStrictEqual(
       lemmas(german, "de_en", "geht", "Er geht mit ihr ins Kino."),
