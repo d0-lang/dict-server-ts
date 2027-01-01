@@ -2,6 +2,7 @@ import { parseFeatures } from "@dict/core/features";
 import { formatReading, type Reading } from "@dict/core/formGrammar";
 import type { Language } from "@dict/core/language";
 import { lookupKey } from "@dict/core/lookupKey";
+import { marksOf, UNKNOWN_MARKS } from "@dict/core/marks";
 import type { WiktextractForm } from "../source/wiktextract.ts";
 import type { LanguageRules } from "./languages.ts";
 import { participleForms, verbalNounForms } from "./participles.ts";
@@ -11,6 +12,13 @@ import { withoutInnerStress } from "./stress.ts";
 export type FormReading = {
   readonly form: string;
   readonly reading: string;
+};
+
+/** A form with the marks on it (`@dict/core/marks`), and what it is then. */
+export type MarkedReading = {
+  readonly form: string;
+  readonly marks: string;
+  readonly reading?: string;
 };
 
 /** `formGrammar` of `language.toml`. */
@@ -35,6 +43,82 @@ const tableRows = (
     }
     return form.source !== undefined && !historical && keep(form);
   });
+};
+
+/** Whether a row is only for nouns of the animacy the noun isn't (`мам` "accusative, animate"). */
+const isOtherAnimacy = (
+  tags: ReadonlyArray<string>,
+  animacy: ReadonlyArray<string>,
+): boolean =>
+  animacy.length > 0 &&
+  ((tags.includes("inanimate") && !animacy.includes("Inan")) ||
+    (tags.includes("animate") && !animacy.includes("Anim")));
+
+/** The reading of a row with the case tag `kase` and the number tag `number` (`gen sg`). */
+const caseReading = (
+  grammar: FormGrammar,
+  kase: string,
+  number: string | undefined,
+): string => {
+  const reading: Reading = {
+    case: grammar.cases[kase]!,
+    ...(number === undefined ? {} : { number: grammar.numbers[number]! }),
+    tags: [],
+  };
+  return formatReading(reading);
+};
+
+/**
+ * How each form is said (`import.markedForms`): the marks the dump writes on
+ * it (`marksOf`), with its case for a noun, as `tableReadings` names it:
+ * `руки` is `руки́` as `gen sg`, `ру́ки` as `nom pl`. A case no row writes
+ * with its stress is there with none (`UNKNOWN_MARKS`), so that the stress of
+ * another case isn't taken for its own.
+ */
+export const markedReadings = (
+  rules: LanguageRules,
+  pos: string,
+  rawForms: ReadonlyArray<WiktextractForm>,
+  forms: ReadonlySet<string>,
+  features: string | undefined,
+  keep: (form: WiktextractForm) => boolean,
+): ReadonlyArray<MarkedReading> => {
+  if (rules.markedForms !== true) return [];
+  const grammar = rules.formGrammar?.pos.includes(pos)
+    ? rules.formGrammar
+    : undefined;
+  const animacy = parseFeatures(features ?? "")["Animacy"] ?? [];
+  const seen = new Set<string>();
+  const readings = rawForms.flatMap((form) => {
+    const tags = form.tags ?? [];
+    const key = lookupKey(form.form);
+    if (!forms.has(key) || !keep(form)) return [];
+    if (isOtherAnimacy(tags, animacy)) return [];
+    const marks = marksOf(form.form) ?? UNKNOWN_MARKS;
+    const kase = tags.find((tag) => grammar?.cases[tag] !== undefined);
+    const number = tags.find((tag) => grammar?.numbers[tag] !== undefined);
+    const reading =
+      grammar === undefined || kase === undefined
+        ? undefined
+        : caseReading(grammar, kase, number);
+    const known = `${key}\u0000${marks}\u0000${reading}`;
+    if (seen.has(known)) return [];
+    seen.add(known);
+    return [
+      { form: key, marks, ...(reading === undefined ? {} : { reading }) },
+    ];
+  });
+  return readings.filter(
+    ({ form, marks, reading }) =>
+      marks !== UNKNOWN_MARKS ||
+      (reading !== undefined &&
+        !readings.some(
+          (other) =>
+            other.form === form &&
+            other.reading === reading &&
+            other.marks !== UNKNOWN_MARKS,
+        )),
+  );
 };
 
 /**
@@ -76,13 +160,7 @@ export const tableReadings = (
     const tags = form.tags ?? [];
     const kase = tags.find((tag) => grammar.cases[tag] !== undefined);
     if (kase === undefined) return [];
-    if (
-      animacy.length > 0 &&
-      ((tags.includes("inanimate") && !animacy.includes("Inan")) ||
-        (tags.includes("animate") && !animacy.includes("Anim")))
-    ) {
-      return [];
-    }
+    if (isOtherAnimacy(tags, animacy)) return [];
     const key = lookupKey(form.form);
     if (key !== lemmaKey && !forms.has(key)) return [];
     const number = numberOf(tags);
@@ -92,12 +170,7 @@ export const tableReadings = (
     ) {
       return [];
     }
-    const reading: Reading = {
-      case: grammar.cases[kase]!,
-      ...(number === undefined ? {} : { number: grammar.numbers[number]! }),
-      tags: [],
-    };
-    const text = formatReading(reading);
+    const text = caseReading(grammar, kase, number);
     if (seen.has(`${key}\u0000${text}`)) return [];
     seen.add(`${key}\u0000${text}`);
     return [{ form: key, reading: text }];

@@ -6,6 +6,7 @@
   "exports": {
     "./schema": "./src/schema.ts",
     "./lookupKey": "./src/lookupKey.ts",
+    "./marks": "./src/marks.ts",
     "./kana": "./src/kana.ts",
     "./hangul": "./src/hangul.ts",
     "./DictionaryDb": "./src/DictionaryDb.ts",

@@ -44,18 +44,20 @@ const estimate = (
       [i + 1, see === undefined ? null : JSON.stringify([see])],
     );
     forms.forEach((form, j) =>
-      db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
-        lookupKey(form),
-        i + 1,
-        j === 0 ? FormSource.Lemma : FormSource.Inflection,
-      ]),
+      db.$client.run(
+        "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+        [
+          lookupKey(form),
+          i + 1,
+          j === 0 ? FormSource.Lemma : FormSource.Inflection,
+        ],
+      ),
     );
     for (const form of formOf) {
-      db.$client.run("INSERT INTO forms VALUES (?, ?, ?, NULL)", [
-        lookupKey(form),
-        i + 1,
-        FormSource.FormOf,
-      ]);
+      db.$client.run(
+        "INSERT INTO forms (form, entry_id, source) VALUES (?, ?, ?)",
+        [lookupKey(form), i + 1, FormSource.FormOf],
+      );
     }
   });
   addFrequencies(db.$client, new Map(Object.entries(counts)), reflexiveVerbs);

@@ -50,6 +50,7 @@ CREATE TABLE forms (
   entry_id INTEGER NOT NULL,
   source   INTEGER NOT NULL,
   grammar  TEXT,
+  marks    TEXT,
   PRIMARY KEY (form, entry_id)
 ) WITHOUT ROWID;
 CREATE INDEX forms_with_grammar ON forms (entry_id) WHERE grammar IS NOT NULL;

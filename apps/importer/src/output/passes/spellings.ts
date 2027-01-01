@@ -1,3 +1,4 @@
+import { markVariants } from "../formMarks.ts";
 import { FormSource } from "@dict/core/schema";
 import type { WriterContext } from "./context.ts";
 
@@ -65,6 +66,7 @@ export const addLetterVariants = ({
        WHERE instr(form, ?1) > 0`,
       [letter, plain],
     ).changes;
+    markVariants(sqlite, letter, plain);
     // A row the plain spelling already had takes the grammar too: `нее`, a
     // form-of row of `неё`, and `жены` (`gen sg`), which is also what `жёны`
     // is (`nom pl`). Not where its own says who does it: Arabic `اشترى` is "he

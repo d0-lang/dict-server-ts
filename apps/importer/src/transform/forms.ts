@@ -19,6 +19,8 @@ import { hiragana } from "@dict/core/kana";
 import { declinedForms } from "./derivedWords.ts";
 import {
   type FormReading,
+  type MarkedReading,
+  markedReadings,
   tableReadings,
   taggedReadings,
 } from "./formGrammar.ts";
@@ -32,7 +34,7 @@ import { participleForms, verbalNounForms } from "./participles.ts";
 
 /** A line's forms from its table and headword line, and the grammar its entry has. */
 
-/** Normalized forms to index for a lemma, declined participles apart, and how many raw forms were dropped. */
+/** Normalized forms to index for a lemma, declined participles apart, the raw forms they are from, and how many were dropped. */
 const collectForms = (
   rules: LanguageRules,
   lemma: string,
@@ -41,6 +43,7 @@ const collectForms = (
 ): {
   readonly forms: ReadonlyArray<string>;
   readonly participles: ReadonlyArray<string>;
+  readonly kept: ReadonlySet<WiktextractForm>;
   readonly dropped: number;
 } => {
   // Tables only of a historical stage (`historicalTables`: Japanese
@@ -59,6 +62,7 @@ const collectForms = (
   const lemmaKey = lookupKey(lemma);
   const forms = new Set<string>();
   const participles = new Set<string>();
+  const kept = new Set<WiktextractForm>();
   let dropped = 0;
   // A table whose every cell is a dash (Ukrainian `монета`), not a missing
   // table: without one, the headword line holds other words too (German `der`
@@ -88,6 +92,7 @@ const collectForms = (
       dropped++;
       continue;
     }
+    kept.add(form);
     const key = lookupKey(form.form);
     const keys =
       rules.unmarkedStressForms && !unmarkedCells.has(cell(form))
@@ -111,6 +116,7 @@ const collectForms = (
     participles: [...participles].filter(
       (form) => !forms.has(form) && form !== lemmaKey,
     ),
+    kept,
     dropped,
   };
 };
@@ -282,6 +288,18 @@ const isUntaggedPlural = (
       ({ tags }) => tags?.includes("form-of") && tags.includes("plural"),
     ) === true);
 
+/**
+ * A row of the headword line that is the headword itself, not a form: how it
+ * is said, one row for each way (`за́вжди`, `завжди́`).
+ */
+const spellsHeadword = (
+  lemmaKey: string,
+  { form, source, tags = [] }: WiktextractForm,
+): boolean =>
+  source === undefined &&
+  tags.some((tag) => tag === "canonical" || tag === "alternative") &&
+  lookupKey(form) === lemmaKey;
+
 /** What `readForms` finds in a line's forms. */
 export type LineForms = {
   /** The table rows read, those that spell the word when something is added to it. */
@@ -298,8 +316,27 @@ export type LineForms = {
   /** ... from the table and from tags. */
   readonly formReadings: ReadonlyArray<FormReading>;
   readonly participles: ReadonlyArray<string>;
+  /** How the forms and the lemma are said (`markedReadings`). */
+  readonly marked: ReadonlyArray<MarkedReading>;
   /** The word written in the language's other script (`otherScriptTags`). */
   readonly scriptForms: ReadonlyArray<string>;
+};
+
+/**
+ * A table's locative without the preposition some tables write before it:
+ * Russian `в саду́` is `саду́`, a form of its own beside the dative `са́ду`.
+ */
+const withoutPreposition = (
+  lemma: string,
+  form: WiktextractForm,
+): WiktextractForm => {
+  if (form.source === undefined || !form.tags?.includes("locative")) {
+    return form;
+  }
+  const word = /^\p{L}{1,2} (\S+)$/u.exec(form.form.trim())?.[1];
+  return word === undefined || /\s/u.test(lemma)
+    ? form
+    : { ...form, form: word };
 };
 
 /**
@@ -325,9 +362,9 @@ export const readForms = (
       (reading !== undefined && key.startsWith(hiragana(lookupKey(reading))))
     );
   };
-  const rawForms = (raw.forms ?? []).filter(
-    (form) => added === "" || spellsWord(form),
-  );
+  const rawForms = (raw.forms ?? [])
+    .map((form) => withoutPreposition(lemma, form))
+    .filter((form) => added === "" || spellsWord(form));
   const collected = collectForms(rules, lemma, rawForms, raw.pos);
   const forms =
     added === ""
@@ -391,6 +428,14 @@ export const readForms = (
     ),
     ...tagged,
   ];
+  const marked = markedReadings(
+    rules,
+    raw.pos,
+    rawForms,
+    new Set([...forms, lemmaKey]),
+    features,
+    (form) => collected.kept.has(form) || spellsHeadword(lemmaKey, form),
+  );
   // A page without a table (`arhitektūra`) gets the forms `declensions`
   // spells, kept, like declined participles, only where no other entry has them.
   const participles = [
@@ -417,6 +462,7 @@ export const readForms = (
     tagged,
     formReadings,
     participles,
+    marked,
     scriptForms,
   };
 };

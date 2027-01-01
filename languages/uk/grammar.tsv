@@ -671,7 +671,7 @@
 до то́го як	SCONJ	before: before the war began (до того як почалася війна)
 пе́ред тим як	SCONJ	before: before you go (перед тим як підеш)
 
-із-за	ADP	because of: because of the rain (із-за дощу) | from behind
+із-за	ADP	because of: because of the rain (із-за дощу) | from behind	+gen
 той са́мий	DET	the same: at the same time (у той самий час)
 
 ## Set phrases
@@ -745,8 +745,8 @@
 допоки	SCONJ	until; while, as long as
 отакий	DET	such, like this: that's the way it is (отака справа)
 отаке	PRON	such a thing: well, well! (отаке!)
-з-за	ADP	from behind; because of
-з-під	ADP	from under
+з-за	ADP	from behind; because of	+gen
+з-під	ADP	from under	+gen
 з-по́між	ADP	from among
 по́між	ADP	among, between
 за́для	ADP	for the sake of

@@ -579,6 +579,20 @@ export const Context = doc(
         "With `partOfSpeech`, in a language that leaves the subject unsaid: a sentence may open with its verb, which the tagger, learned from newspapers, often takes for a noun (`Trabajo en casa`, `Gioco a calcio`). A clause with no other verb that opens with a word that can be either, before an article or a pronoun, or in the speaker's form before a preposition or an adverb, opens on the verb.",
       ),
     ),
+    markedAfterPreposition: orDefault(
+      doc(
+        Schema.Array(Schema.String),
+        "With `import.markedForms`: words a preposition right before them moves the stress of, as they are said there (Ukrainian `те́бе`: `у те́бе`, but `бачу тебе́`). One listed in two ways may be either there, and gets no mark.",
+      ),
+      [],
+    ),
+    leftUnmarked: orDefault(
+      doc(
+        strings,
+        "With `import.markedForms`: words the tables give one stress and texts another, so they get no mark (Russian `часа`: `ча́са`, but `два часа́`).",
+      ),
+      [],
+    ),
     phrasesAfterWord: orDefault(
       doc(
         strings,

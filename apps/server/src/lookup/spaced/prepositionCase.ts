@@ -7,6 +7,7 @@ import { CaseClass, type UdPos } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
 import { putFirst } from "../common/putFirst.ts";
+import { isSmallNumber } from "./agreement.ts";
 import type { Sentence, Word } from "./sentence.ts";
 
 /**
@@ -65,13 +66,13 @@ export const prepositionBefore = (
   return undefined;
 };
 
-/** The cases a word takes as a preposition (`у`: `gen`). */
+/** The cases a word takes as a preposition (`у`: `gen`; the `за` of `из-за` too, as the whole does). */
 export const takes = (
-  { rows }: Word,
+  { wholeRows }: Word,
   numbers: ReadonlySet<string>,
 ): ReadonlySet<string> =>
   new Set(
-    rows.flatMap((row) =>
+    wholeRows.flatMap((row) =>
       parseReadings(row.grammar, numbers).flatMap((r) =>
         r.takes === undefined ? [] : [r.takes],
       ),
@@ -106,7 +107,11 @@ export const narrowedByPreposition = (
     accusative !== undefined &&
     genitive !== undefined &&
     taken.has(accusative) &&
-    between.some(({ key }) => DIGITS.test(key) && decidesCase(key))
+    between.some(
+      (one) =>
+        (DIGITS.test(one.key) && decidesCase(one.key)) ||
+        isSmallNumber(one, formGrammar.smallNumbers),
+    )
   ) {
     taken.add(genitive);
   }

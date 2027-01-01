@@ -16,7 +16,8 @@ import { compoundRules } from "./word/compounds/split.ts";
  * 2. Otherwise the language's reader (`reader.ts`) reads the word, alone or
  *    in the sentence the client sent (`context`).
  * 3. The entries become headwords as the protocol sends them
- *    (`presentResult`).
+ *    (`presentResult`), with how the word is said where the reader knows it
+ *    (`spaced/marked.ts`).
  */
 export const lookupWord = (
   db: DictionaryDb,
@@ -55,8 +56,11 @@ export const lookupWord = (
     context === undefined || context.trim() === ""
       ? reader.alone({ db, language, word })
       : reader.inSentence({ db, language, word, context, at, because });
-  return presentResult(db, language, entries, {
-    word,
-    ...(context !== undefined ? { context } : {}),
-  });
+  return {
+    ...presentResult(db, language, entries, {
+      word,
+      ...(context !== undefined ? { context } : {}),
+    }),
+    ...(entries.marked !== undefined ? { marked: entries.marked } : {}),
+  };
 };

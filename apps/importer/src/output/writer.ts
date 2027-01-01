@@ -206,6 +206,7 @@ export const makeWriter = (
         readonly suffixReflexive?: ImportEntry;
         readonly derivedWords?: ReadonlyArray<ImportEntry>;
         readonly formOf: ReadonlyArray<FormOfLink>;
+        readonly linkMarks?: TransformResult["linkMarks"];
         readonly redirect?: Redirect;
         readonly formOfSounds?: TransformResult["formOfSounds"];
         readonly modifier?: CompoundModifier;
@@ -244,6 +245,8 @@ export const makeWriter = (
         for (const entry of item.derivedWords ?? [])
           later.spelledWords.push(entry);
         writeLinks(item.formOf);
+        if (item.linkMarks !== undefined)
+          store.marks.addToLinks(item.linkMarks);
       }
     },
   );
@@ -256,6 +259,7 @@ export const makeWriter = (
     insertSense: store.insertSense,
     insertForm: store.insertForm,
     addPages: store.addPages,
+    moveMarks: store.marks.move,
     optionalLetters: rules.optionalLetters ?? [],
     joinedLabels: new Set(
       (rules.formGrammar?.tagged ?? []).flatMap(({ joined, tags }) =>
@@ -371,6 +375,7 @@ export const makeWriter = (
       addUnspacedAbbreviations(ctx);
       addAbbreviations(ctx);
       store.writeFormGrammar();
+      if (rules.markedForms === true) store.marks.write(ctx.optionalLetters);
       // Before the variants, which are made of the forms.
       if (rules.singleItems !== undefined) {
         separateSingleItems(ctx, rules.singleItems);

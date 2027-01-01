@@ -98,6 +98,7 @@ export const LookupSegment = Schema.Struct({
 export type LookupBody = {
   readonly entries: ReadonlyArray<LookupEntry>;
   readonly segments?: ReadonlyArray<typeof LookupSegment.Type>;
+  readonly marked?: string;
 };
 
 export class LookupResponse extends Schema.Class<LookupResponse>(
@@ -105,6 +106,8 @@ export class LookupResponse extends Schema.Class<LookupResponse>(
 )({
   entries: Schema.Array(LookupEntry),
   segments: Schema.optionalKey(Schema.Array(LookupSegment)),
+  /** The word as sent with the marks that say how it is said (`руки́`). */
+  marked: Schema.optionalKey(Schema.String),
 }) {}
 
 /** What a label means: `name` at most 60 characters, `text` at most 1000. */

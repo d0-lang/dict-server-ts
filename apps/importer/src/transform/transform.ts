@@ -1,5 +1,6 @@
 import { compoundModifier } from "./compounds.ts";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
+import { marksOf } from "@dict/core/marks";
 import type { WiktextractEntry } from "../source/wiktextract.ts";
 import { entryMaker } from "./entry.ts";
 import { readForms } from "./forms.ts";
@@ -10,7 +11,13 @@ import { lineReading, pickPronunciations } from "./readings.ts";
 import { pronounForms } from "./reflexive.ts";
 import { noSkips, sortSenses } from "./senses.ts";
 import { spelledWords } from "./spelled.ts";
-import type { FormOfLink, ImportEntry, TransformResult } from "./types.ts";
+import type { MarkedReading } from "./formGrammar.ts";
+import type {
+  FormOfLink,
+  ImportEntry,
+  Line,
+  TransformResult,
+} from "./types.ts";
 
 /**
  * Nothing from this line but, for a soft redirect, its targets: a page about
@@ -35,6 +42,15 @@ const noEntry = (raw: WiktextractEntry): TransformResult => {
         }
       : {}),
   };
+};
+
+/** How the line's own word is said, as its headword line writes it. */
+const lemmaMarks = ({
+  lemmaKey,
+  shownLemma,
+}: Line): ReadonlyArray<MarkedReading> => {
+  const marks = marksOf(shownLemma);
+  return marks === undefined ? [] : [{ form: lemmaKey, marks }];
 };
 
 /**
@@ -180,6 +196,14 @@ const transformWord = (
         ? { historicalEntry }
         : {}),
       ...withOutOfUse,
+      ...(rules.markedForms === true
+        ? {
+            linkMarks: {
+              sourcePos: raw.pos,
+              marked: [...lemmaMarks(line), ...read.marked],
+            },
+          }
+        : {}),
       formOf: dedupeLinks([
         ...formOf.map((link) =>
           link.form === lemmaKey ? withTable(link, lemmaKey) : link,

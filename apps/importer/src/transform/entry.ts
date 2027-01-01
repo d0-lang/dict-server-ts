@@ -86,6 +86,9 @@ export const entryMaker =
         : particle !== undefined && tagged.length > 0
           ? { formReadings: tagged }
           : {}),
+      ...(particle === undefined && read.marked.length > 0
+        ? { marked: read.marked }
+        : {}),
       ...(features !== undefined ? { features } : {}),
       ...(isPerson(rules, raw, line.pos) ? { person: true as const } : {}),
       // A reflexive's with a word of its own are the verb's: `bać się (boję, boisz)`.

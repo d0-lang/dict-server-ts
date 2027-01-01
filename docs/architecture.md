@@ -31,6 +31,7 @@ A reader (`common/reader.ts`) reads a word alone and in its sentence. The two ne
 6. `hyphenSplit.ts`: a hyphen-joined word written onto an elided word, found from a piece of it (`midi` of `l'après-midi`), is split as the whole word: `l'` + `après-midi`.
 7. `prepositionSense.ts`: a preposition with the word puts the sense it says is meant second, after the plain one (`wyszła za kolegę`: `wyjść` "to walk out", then "to get married"), from the lines of `firstSenses.tsv` that name one, with its noun's case and which noun it is where those decide (`@dict/core/takes`; not `wyszedł za drzwi`, "out the door"), or first with `^` (`an der Wache vorbeikommen`, "to get past"). In a language that tells a verb's object by its place (French, Spanish, Italian), `prepositionObject.ts` finds the noun or the infinitive after it (`trata de salir` "to try", `trata de la guerra` "to be about"), and one after the verb's object is the object's own, and one in a set phrase (`por favor`) says nothing. One with a noun of time before the verb (`context.timeNouns`: `на следующий день он показал`) says when. The importer writes the preposition into the sense where the language says so (`prepositionNotes.ts`: "to wait (for) (with auf)"). `someone.ts` tells the people, whom the importer marks (`import.people`).
 8. Nothing found: maybe a form of a word the dictionary gives no part of speech (`word/untypedEndings.ts`: `reģistrēti` is `reģistrēts`), or a word written with a common mistake (`word/misspellings.ts`: Arabic `إنتظر` is `انتظر`).
+9. `marked.ts`: how the word is said there (the protocol's `marked`), in a language whose texts leave the stress out (`import.markedForms`): `без руки` is `руки́`. Every entry of the word still there has a say, and it is left out unless all agree, since a client writes it on the page.
 
 **`analyzed/reader.ts`**: `analyzer/` cuts the sentence into morphemes (`analyzer.ts`: the backend, Lindera, Kiwi or the dictionary's own words, then variants, kana verbs, runs it cuts wrong, rereading), `click.ts` finds the word around the clicked piece, and `STEPS` are tried in order until one answers: phrase, construction, known piece, number, single word, piece of a one-morpheme word, across words, piece in a word, the word around. The number step reads a number and its counter the dictionary lacks by `counterReadings.ts` (`3匹` さんびき). A grammar-file phrase that `grammarAfter` lists only answers after the word its rule asks for (`grammarAfter.ts`: うちに "while" after 若い or の, not in うちに帰る). The answer's parts come from `parts/`. Those of a piece cut across words (`はま` of `は|まだ`) are numbered by word (`acrossWords.ts`), so the client opens the word that was clicked. Whichever step answers, `nounUse.ts` puts a noun's entries before its adjective entries where a particle marks it a noun (`危険も`) and after them before the copula (`暇だ`), `firstEntry.ts` puts a conjunction before its particle only where a clause starts (`でも高い`, `子供でも`), `linesAlone.ts` leaves a particle or an auxiliary only its lines in the grammar file (`で` is not also 出る), `senseUse.ts` opens a grammar line on the sense its neighbours tell (いいな, 行くな), and its form labels are added (`行きゃ`).
 
@@ -46,7 +47,7 @@ output/       entries        ->  the SQLite file  (makeWriter)
 
 1. `lemma.ts`, `readings.ts`: the word, as written and as shown, and its reading.
 2. `senses.ts`: each sense where it belongs: the entry's own, a reflexive's, out of use, historical, a later variety's, a link to another word.
-3. `forms.ts`: the forms it is found by, and what each is in the grammar.
+3. `forms.ts`: the forms it is found by, what each is in the grammar, and where its stress is (`markedReadings` in `formGrammar.ts`).
 4. `reflexive.ts`: a reflexive's forms with its pronoun.
 5. `entry.ts` builds the entries, with the forms a headword shows (`principalParts.ts`: `скрести́ (скребу́, скребёшь)`; `output/principalParts.ts` takes them from the commonest words); `spelled.ts` the words spelled from this one (`sākties`, `runāšana`).
 
@@ -54,7 +55,8 @@ output/       entries        ->  the SQLite file  (makeWriter)
 
 1. `fileEntries.ts`: the language's own files (grammar, numerals, cards), first.
 2. `writeBatch`: each batch of lines, merged into entries by word (`store.ts`). Entries that need the whole dump wait (`Later`).
-3. `finish`: the passes in `output/passes/`, in the order `finish` lists them. Each pass is one file and reads its own settings.
+3. `formMarks.ts`: how each form is said, once all of them are in place (`import.markedForms`).
+4. `finish`: the passes in `output/passes/`, in the order `finish` lists them. Each pass is one file and reads its own settings.
 
 ## Where a new rule goes
 

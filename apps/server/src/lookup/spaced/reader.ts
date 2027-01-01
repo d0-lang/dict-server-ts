@@ -9,6 +9,7 @@ import { orderByNeighbours } from "./neighbours.ts";
 import { withoutEndEntries } from "./onlyAtEnd.ts";
 import { orderByWordRules } from "./wordRules.ts";
 import { explained, named, type Step } from "./explain.ts";
+import { withMarked } from "./marked.ts";
 import { nounNext } from "./nounNext.ts";
 import { nounBeforeShortForm, nounOrVerb } from "./nounOrVerb.ts";
 import { orderParticiple } from "./participle.ts";
@@ -136,7 +137,8 @@ const lastResort = (
  * A hyphen-joined word written onto an elided word is split as a whole
  * (`hyphenSplit.ts`). A word nothing finds may be a form of one without a
  * part of speech (`untypedEndings.ts`), or written with a common mistake
- * (`misspellings.ts`), unless its capital says it is a name.
+ * (`misspellings.ts`), unless its capital says it is a name. Last, how the
+ * word is said there (`marked.ts`).
  */
 export const spacedReader: Reader = {
   alone: ({ db, language, word }) => {
@@ -146,7 +148,7 @@ export const spacedReader: Reader = {
       ownOrPhrase(db, language, word),
     );
     return own.entries.length > 0
-      ? own
+      ? withMarked(db, language, word, own)
       : (lastResort(db, language, word) ?? own);
   },
   inSentence: (query) => {
@@ -172,6 +174,6 @@ export const spacedReader: Reader = {
       s.because?.("no entry is spelled so: read as a form or misspelling");
     }
     if (s.because !== undefined) explain(s, last ?? own, last ?? found);
-    return last ?? found;
+    return last ?? withMarked(s.db, s.language, s.word, found, s);
   },
 };

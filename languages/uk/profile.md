@@ -9,7 +9,7 @@ Corpus: `../corpus/uk`, videos, Wikipedia and Українська правда.
 ## Spelling and headword
 
 - **Apostrophes:** texts write `’`, `ʼ` and `‘` for the dump's `'`; `lookupKey` reads them alike, for every language.
-- **Stress:** `lookupKey` drops it; `stressedLemmas` shows it.
+- **Stress:** `lookupKey` drops it; `stressedLemmas` shows it, and `markedForms` keeps it on each form, for a lookup's `marked`. A preposition moves it in pronouns (`тебе́`, `у те́бе`: `markedAfterPreposition`). On Wiktionary's own accented examples (`eval/marked-bench.ts`) 81% of words get a mark, 99% of them the editor's; most of the rest are said both ways.
 - **ґ is not folded into г:** it would gain a few old spellings (`реґламент`) and merge real pairs (`ґрати` "bars", `грати` "to play").
 - No `optionalLetters`: the dump has no ё.
 - `standardPronNotes`: a few entries mark the standard IPA "Standard Ukrainian" beside regional ones.
