@@ -15,6 +15,7 @@ import { encliticResult } from "./enclitics.ts";
 import { katakanaResult } from "./katakana.ts";
 import { misspelledResult } from "./misspellings.ts";
 import { negatedResult } from "./negationPrefix.ts";
+import { rareFormsLast } from "./rareForms.ts";
 import { usualFirst } from "./usualWords.ts";
 import { prefixedVerb } from "./verbPrefix.ts";
 
@@ -57,7 +58,11 @@ export const ownEntries = (
   const own = usualFirst(
     language.usualWords,
     word,
-    findEntriesWithCompounds(db, word, compoundRules(language), capitals),
+    rareFormsLast(
+      language,
+      word,
+      findEntriesWithCompounds(db, word, compoundRules(language), capitals),
+    ),
     capitals?.capitalInside
       ? "inside"
       : capitals !== undefined &&

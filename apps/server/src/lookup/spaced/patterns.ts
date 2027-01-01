@@ -168,6 +168,23 @@ const isInCase = (
 const isTagged = (tag: string, one: string): boolean =>
   tag === one || tag.startsWith(`${one}:`);
 
+/**
+ * Quotes, brackets and the dot of an ordinal are inside a clause: `wird oft als
+ * „Gesetz“ bezeichnet`, `wurde im 17. Jahrhundert zerstört`.
+ */
+const isInsideClause = (
+  pieces: ReadonlyArray<TaggedPiece>,
+  i: number,
+): boolean => {
+  const { key } = pieces[i]!;
+  return (
+    /^[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"']+$/u.test(key) ||
+    (key === "." &&
+      /^\p{Nd}{1,2}$/u.test(pieces[i - 1]?.key ?? "") &&
+      pieces[i + 1] !== undefined)
+  );
+};
+
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
 /**
@@ -214,8 +231,12 @@ const matchFrom = (
       (lemmas.size > 0 && verbs(i).some((lemma) => lemmas.has(lemma)))
     );
   };
+  // What may not follow is asked of each word a gap may end at: in `wird
+  // bestimmt morgen geliefert` the participle is the one that ends the clause.
   const fits = (part: PatternPart, i: number): boolean =>
-    isAnyOf(part, i) && !isAnyOf(part.not, i);
+    isAnyOf(part, i) &&
+    !isAnyOf(part.not, i) &&
+    !(part.notBefore && pieces[i + 1] && isAnyOf(part.notBefore, i + 1));
   if (!fits(parts[0]!, from) || isHyphenated(s, pieces[from]!)) {
     return undefined;
   }
@@ -226,10 +247,15 @@ const matchFrom = (
   const at = [from];
   for (const part of parts.slice(1)) {
     let i = at.at(-1)! + 1;
-    const last = part.gap === undefined ? i : i + MAX_GAP;
+    const last =
+      part.gap === undefined ? i : part.gap.whole ? Infinity : i + MAX_GAP;
     const beforeVerb = part.tags.some(isVerb);
     while (pieces[i] !== undefined && !fits(part, i)) {
       const piece = pieces[i]!;
+      if (part.gap?.whole && isInsideClause(pieces, i)) {
+        i++;
+        continue;
+      }
       if (isBreak(piece) || (part.gap && isAnyOf(part.gap.not, i))) {
         return undefined;
       }
@@ -247,9 +273,6 @@ const matchFrom = (
     }
     at.push(i);
   }
-  const next = at.at(-1)! + 1;
-  const { notBefore } = parts.at(-1)!;
-  if (pieces[next] && notBefore && isAnyOf(notBefore, next)) return undefined;
   return at;
 };
 

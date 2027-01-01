@@ -83,6 +83,7 @@ describe("language records", () => {
     });
     assert.deepStrictEqual(language.context, {
       verbBracket: false,
+      apartParticles: [],
       hyphenWords: false,
       reflexives: [],
       reflexiveSubjects: {},

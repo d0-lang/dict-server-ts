@@ -16,6 +16,10 @@ misspellings = [
   { written = "'n", meant = "en", atEnd = true },
 ]
 
+# `führt` is `führen`, not `ihr führt` "you would drive"; `gelangt` is
+# `gelangen`, not `ihr gelangt` "you succeeded".
+rareForms = { labels = ["cond", "past"], endings = ["t"] }
+
 [usualWords]
 wollen = "wollen VERB"
 lass = "lassen VERB"
@@ -43,6 +47,16 @@ jungen = "jung ADJ"
 frischen = "frisch ADJ"
 dunkeln = "dunkel ADJ"
 schienen = "scheinen VERB"
+# `ich führe`, `ich dränge`, before what one would do (`fahren`, `dringen`).
+"führe" = "führen VERB"
+"dränge" = "drängen VERB"
+"bürge" = "bürgen VERB"
+verziehe = "verziehen VERB"
+# Where `rareForms` would take a slang or regional verb instead.
+suchtest = "suchen VERB"
+schliefst = "schlafen VERB"
+schlieft = "schlafen VERB"
+schienst = "scheinen VERB"
 sprich = "sprechen VERB"
 aus = "aus ADP"
 denn = "denn ADV"
@@ -167,6 +181,7 @@ reflexive = "before"
 reflexiveParticle = "sich"
 
 [context]
+speaker = { words = ["ich"], command = "command" }
 # `Du kommst, nicht?`, `die Milch ist alle`.
 onlyAtEnd = [
   { word = "nicht", pos = "INTJ", alone = true },
@@ -192,6 +207,10 @@ imperativeStem = { pronouns = ["dich", "dir"], infinitiveEndings = ["en", "n"], 
 # Separable verbs: the finite verb with its particle at the end of the clause
 # (`Er fand gestern statt` -> `stattfinden`), whichever of the two was clicked.
 separableVerbs = true
+# These are often written apart from a verb after them, and mean the same
+# (`kaputt gegangen`, `kennen gelernt`). `Gut geschrieben`, `offen gelassen`
+# and the like mean something else joined.
+apartParticles = ["kaputt", "kennen", "weh", "schief", "sauber", "verloren", "übrig", "zunichte"]
 # Words that may follow the clause's last word without punctuation, so the
 # bracket and a separable particle can end there (`rief an und ging`).
 clauseConjunctions = ["und", "oder", "aber", "sondern", "denn", "sowie", "bzw"]
@@ -310,6 +329,10 @@ afterInfinitive = [
   "kann", "können", "könnte", "könnten", "konnte", "muss", "müssen", "musste",
   "müsste", "soll", "sollen", "sollte", "sollten", "wird", "werden", "würde",
   "würden", "wollen", "will", "wollte", "darf", "mag", "und", "oder", "als",
+]
+colour = [
+  "schwarz", "rot", "blau", "grün", "gelb", "grau", "braun", "rosa", "gold",
+  "silber", "orange",
 ]
 comparative = [
   "mehr", "weniger", "besser", "länger", "früher", "später", "älter", "größer",
@@ -679,6 +702,16 @@ pos = "CCONJ"
 [[context.wordRule]]
 when = ["um (zu)"]
 pos = "CCONJ"
+
+# `weiß und rot`, `der Schnee ist weiß`, not "knows".
+[[context.wordRule]]
+when = [
+  "weiß (und|oder) ($colour)",
+  "($colour) (und|oder) weiß",
+  "($colour) weiß",
+  "(ist|sind|war|waren|ganz|strahlend|halb) weiß",
+]
+pos = "ADJ"
 
 [headword]
 # Learners learn a noun with its article: der Hund, die See, das Band. Plural-

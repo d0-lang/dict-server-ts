@@ -41,6 +41,14 @@ describe("a construction's pattern", () => {
     assert.deepStrictEqual([...door!.notBefore!.words], ["w"]);
   });
 
+  it("reads …… as a gap of the whole clause", () => {
+    const [, near] = parsePattern("ne … pas", sets);
+    assert.isFalse(near!.gap!.whole);
+    const [, far] = parsePattern("ne ……!plus pas", sets);
+    assert.isTrue(far!.gap!.whole);
+    assert.deepStrictEqual([...far!.gap!.not.words], ["plus"]);
+  });
+
   it("says what may not stand before or after it", () => {
     const [ne, pas] = parsePattern("!$neg|w ne pas !NOUN", sets);
     assert.deepStrictEqual([...ne!.notAfter!.words], ["pas", "plus", "w"]);

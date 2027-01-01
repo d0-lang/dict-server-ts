@@ -436,6 +436,31 @@
       },
       "description": "Forms several words share that are nearly always one of them, each with that word as it is spelled in the dictionary (stress marks may be left out), and its part of speech where another entry is spelled so (Ukrainian `жила` is `жити`, not `жила` \"vein\"; `жаль` is `жаль VERB`). It comes first, whatever the counts say. A rule of `context.wordRule` still decides after it. Not for a form whose readings are both common: that takes such a rule."
     },
+    "rareForms": {
+      "type": "object",
+      "properties": {
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Labels of a verb's form (`cond`)."
+        },
+        "endings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the rare ones of them end in."
+        }
+      },
+      "required": [
+        "labels",
+        "endings"
+      ],
+      "additionalProperties": false,
+      "description": "Forms of a verb that are rarely written, so that another verb with the form as an ordinary one goes first, whatever the counts say: German `führt` is `führen` \"to lead\", not what `ihr` would do of `fahren`."
+    },
     "katakanaWords": {
       "type": "boolean",
       "description": "A word of two or more letters written in katakana alone, with no entry of its own, finds the entries of its hiragana spelling (Japanese `タマ`: `たま`'s `玉`, `球`, `魂`): a native word written in katakana for slang or emphasis, which the dictionary lists in kanji and hiragana only."
@@ -1671,6 +1696,13 @@
           "type": "boolean",
           "description": "Separable verbs: the finite verb with its particle at the end of the clause (`fand ... statt` -> `stattfinden`)."
         },
+        "apartParticles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "With `separableVerbs`: first parts also written apart right before their verb, with the same meaning (`kaputt gegangen` -> `kaputtgehen`, `kennen gelernt` -> `kennenlernen`). Not one that means something else apart: `gut geschrieben` is \"well written\", `gutgeschrieben` \"credited\"."
+        },
         "infinitiveMarkers": {
           "type": "array",
           "items": {
@@ -1939,6 +1971,28 @@
             "additionalProperties": false
           },
           "description": "Words spelled alike that the words around them tell apart: Arabic `من` is \"who\" before a verb and \"from\" before a noun. The first rule that holds moves its entry first (`wordRules.ts`)."
+        },
+        "speaker": {
+          "type": "object",
+          "properties": {
+            "words": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The speaker's pronoun."
+            },
+            "command": {
+              "type": "string",
+              "description": "The label of a command."
+            }
+          },
+          "required": [
+            "words",
+            "command"
+          ],
+          "additionalProperties": false,
+          "description": "A verb's form with the speaker as its subject in the clause is no command, though it is spelled as one: German `ich hab`, `find ich gut`, for `habe`, `finde`."
         },
         "onlyAtEnd": {
           "type": "array",

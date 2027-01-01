@@ -189,6 +189,21 @@ export const Language = doc(
       ),
       {},
     ),
+    rareForms: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          labels: doc(
+            Schema.Array(Schema.String),
+            "Labels of a verb's form (`cond`).",
+          ),
+          endings: doc(
+            Schema.Array(Schema.String),
+            "What the rare ones of them end in.",
+          ),
+        }),
+        'Forms of a verb that are rarely written, so that another verb with the form as an ordinary one goes first, whatever the counts say: German `führt` is `führen` "to lead", not what `ihr` would do of `fahren`.',
+      ),
+    ),
     katakanaWords: orDefault(
       doc(
         Schema.Boolean,

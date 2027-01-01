@@ -1,5 +1,5 @@
 import { assert, describe, it } from "@effect/vitest";
-import { lemmas } from "../testing/dictionary.ts";
+import { dictionary, lemmas } from "../testing/dictionary.ts";
 import { german } from "../testing/german.ts";
 
 describe("lookup with context", () => {
@@ -345,5 +345,32 @@ describe("a separable verb with its reflexive pronoun", () => {
 
   it("leaves the reflexive without a particle", () => {
     assert.strictEqual(first("stelle", "Ich stelle mich."), "sich stellen");
+  });
+});
+
+describe("a separable verb written apart", () => {
+  const apart = dictionary([
+    ["kaputt", "ADJ"],
+    ["gut", "ADJ"],
+    ["gehen", "VERB", ["gegangen"]],
+    ["kaputtgehen", "VERB", ["kaputtgegangen"]],
+    ["schreiben", "VERB", ["geschrieben"]],
+    ["gutschreiben", "VERB", ["gutgeschrieben"]],
+  ]);
+  const first = (word: string, context: string) =>
+    lemmas(apart, "de_en", word, context)[0];
+
+  it("is found from either part where both spellings mean the same", () => {
+    const context = "Das Auto ist kaputt gegangen.";
+    assert.strictEqual(first("gegangen", context), "kaputtgehen");
+    assert.strictEqual(first("kaputt", context), "kaputtgehen");
+    assert.strictEqual(first("kaputt", "Kaputt, gegangen."), "kaputt");
+  });
+
+  it("isn't where they don't: gut geschrieben is well written", () => {
+    assert.strictEqual(
+      first("geschrieben", "Das ist gut geschrieben."),
+      "schreiben",
+    );
   });
 });
