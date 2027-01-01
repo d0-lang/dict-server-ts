@@ -56,6 +56,45 @@ describe("the one IPA of an entry", () => {
       { other: "いう" },
     ];
     assert.deepStrictEqual(ipaOf("ja", "言う", say, "いう"), ["[jɯ̟ː]"]);
+    // Written こう, which the page writes こー.
+    const year = [
+      { ipa: "[ka̠ɕːi]" },
+      { ipa: "[ko̞ːɕi]" },
+      { other: "かっし" },
+      { other: "こーし" },
+    ];
+    assert.deepStrictEqual(ipaOf("ja", "甲子", year, "こうし"), ["[ko̞ːɕi]"]);
+    const justice = [
+      { ipa: "[se̞ːɡʲi]" },
+      { ipa: "[se̞iɡʲi]" },
+      { other: "せーぎ" },
+      { other: "せいぎ" },
+    ];
+    assert.deepStrictEqual(ipaOf("ja", "正義", justice, "せいぎ"), [
+      "[se̞iɡʲi]",
+    ]);
+  });
+
+  it("is that of the pinyin shown, which comes before it", () => {
+    const pinyin = (zh_pron: string) => ({
+      zh_pron,
+      tags: ["Mandarin", "Standard-Chinese", "Pinyin"],
+    });
+    const mandarin = (ipa: string) => ({
+      ipa,
+      tags: ["Mandarin", "Standard-Chinese", "Sinological-IPA"],
+    });
+    const pass = [
+      pinyin("chuán"),
+      mandarin("/ʈ͡ʂʰu̯än³⁵/"),
+      pinyin("zhuàn"),
+      mandarin("/ʈ͡ʂu̯än⁵¹/"),
+    ];
+    const of = (reading: string) => ipaOf("zh", "傳", pass, reading);
+    assert.deepStrictEqual(of("zhuàn"), ["/ʈ͡ʂu̯än⁵¹/"]);
+    assert.deepStrictEqual(of("chuán"), ["/ʈ͡ʂʰu̯än³⁵/"]);
+    assert.deepStrictEqual(of("chuán, zhuàn"), ["/ʈ͡ʂʰu̯än³⁵/"]);
+    assert.deepStrictEqual(of("zhuān"), ["/ʈ͡ʂʰu̯än³⁵/"]);
   });
 
   it("is the taught accent's where every one names a region", () => {
