@@ -61,6 +61,7 @@ export const entryMaker =
         raw.word,
         raw.sounds ?? [],
         withAdded(reading, added),
+        shownLemma,
       ),
       // A reflexive entry is found by the verb's forms, the verb itself included.
       forms:

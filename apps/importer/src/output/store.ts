@@ -72,6 +72,8 @@ export type WriterCounts = {
 };
 
 type EntryState = {
+  /** The IPA it has, and whether its own page gave it, not its verb's. */
+  ipa?: { readonly ownPage: boolean; readonly values: ReadonlyArray<string> };
   readonly id: number;
   /** Each sense's glosses, with its index and its other parts of speech. */
   readonly glosses: Map<
@@ -315,6 +317,33 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
   /** Lines with the same key are one entry. */
   const entryKey = (entry: ImportEntry) =>
     `${entry.lemma}\u0000${entry.sourcePos}\u0000${entry.etymology}\u0000${grammarOf(entry) ?? ""}`;
+  const dropIpa = sqlite.prepare(
+    "DELETE FROM pronunciations WHERE entry_id = ? AND kind = 'ipa' AND value = ?",
+  );
+  /**
+   * Whether the entry takes the IPA of `entry`, one more of its lines. One
+   * line's is enough: the first's, whose reading is shown too (Chinese `招`,
+   * `zhāo` before `qiáo`), but a reflexive's own page knows better than its
+   * verb (Italian `rompersi`), whose IPA then goes.
+   */
+  const oneLinesIpa = (state: EntryState, entry: ImportEntry): boolean => {
+    const ipa = entry.pronunciations.flatMap(({ kind, value }) =>
+      kind === "ipa" ? [value] : [],
+    );
+    if (ipa.length === 0) return false;
+    const ownPage = entry.reflexiveOf === undefined;
+    if (state.ipa === undefined) {
+      state.ipa = { ownPage, values: ipa };
+      return true;
+    }
+    if (state.ipa.ownPage || !ownPage) return false;
+    for (const value of state.ipa.values) {
+      if (ipa.includes(value)) continue;
+      counts.pronunciations -= dropIpa.run(state.id, value).changes;
+    }
+    state.ipa = { ownPage, values: ipa };
+    return true;
+  };
   const writeEntry = (entry: ImportEntry) => {
     if (entry.conjugates === true) conjugating.add(lookupKey(entry.lemma));
     const features = grammarOf(entry);
@@ -383,9 +412,10 @@ export const makeEntryStore = (sqlite: Database, reflexive: boolean) => {
       state.glosses.set(k, { idx: state.glosses.size, alsoPos });
       counts.senses++;
     }
+    const keepsIpa = oneLinesIpa(state, entry);
     for (const pron of entry.pronunciations) {
       const k = `${pron.kind}\u0000${pron.value}`;
-      if (state.prons.has(k)) continue;
+      if (state.prons.has(k) || (pron.kind === "ipa" && !keepsIpa)) continue;
       insertPron.run(state.id, state.prons.size, pron.kind, pron.value);
       state.prons.add(k);
       counts.pronunciations++;

@@ -20,6 +20,6 @@ describe("an IPA of a word's beginning or end", () => {
 
   it("stays where there is no other, and with a suffix", () => {
     assert.deepStrictEqual(ipaOf("ar", "ال", "/al-/"), ["/al-/"]);
-    assert.include(ipaOf("de", "-lich", "/lɪç/", "/-lɪç/"), "/-lɪç/");
+    assert.deepStrictEqual(ipaOf("de", "-lich", "/-lɪç/"), ["/-lɪç/"]);
   });
 });

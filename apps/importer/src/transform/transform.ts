@@ -178,6 +178,7 @@ const transformWord = (
       raw.word,
       raw.sounds ?? [],
       withAdded(reading, added),
+      line.shownLemma,
     );
     return {
       entry: undefined,
@@ -185,6 +186,7 @@ const transformWord = (
         ? {
             formOfSounds: {
               form: lemmaKey,
+              lemma: line.shownLemma,
               pos: line.pos,
               pronunciations: sounds,
             },

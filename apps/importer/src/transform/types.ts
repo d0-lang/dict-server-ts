@@ -224,6 +224,8 @@ export type TransformResult = {
    */
   readonly formOfSounds?: {
     readonly form: string;
+    /** The word as the line shows it (`самого́`). */
+    readonly lemma: string;
     readonly pos: UdPos;
     readonly pronunciations: ImportEntry["pronunciations"];
   };

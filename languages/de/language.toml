@@ -142,6 +142,8 @@ skippedPos = ["character", "letter-name"]
 # not tags on German senses.
 historicalStages = []
 standardPronNotes = []
+# November: /noˈfɛmbɐ/ (Austria) comes before /noˈvɛmbɐ/ (Germany).
+homePronTags = ["Germany"]
 # "short for Klausurarbeit: a formal written exam": Klausurarbeit has no entry,
 # so Klausur keeps the meaning (3 of 12 such senses in the dump).
 shortForMeanings = true

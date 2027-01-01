@@ -28,6 +28,11 @@ historicalStages = []
 # The few notes on pronunciations are regional (Spain, Andalusia, Latin
 # America, Catalan speakers): nothing to keep as the standard.
 standardPronNotes = []
+# Pronunciations come as regional variants with nothing naming the region,
+# each written phonemically and phonetically: llave has eight, the most 40 (YouTube).
+# The first is Spain's; θ words also keep Latin America's s, which most
+# speakers use: ciudad /θjuˈdad/ /sjuˈdad/, piscina /pisˈθina/ /piˈsina/.
+ipaAlsoReplacing = [["sθ", "s"], ["θ", "s"]]
 # 604 table rows are tagged `error-unrecognized-form`, and they are wrong: the
 # combined forms of one-syllable verbs (`vete` and `vele` under `ver`, `date`
 # under `dar`, `sete` under `ser`) and `este`, `aquel` as forms of `ese`.
@@ -88,13 +93,6 @@ compound = { tags = ["participle", "past", "masculine", "singular"], before = [
   "me he", "te has", "se ha", "nos hemos", "os habéis", "se han",
   "me había", "te habías", "se había", "nos habíamos", "os habíais", "se habían",
 ] }
-
-# Pronunciations come as regional variants with nothing naming the region,
-# each written phonemically and phonetically: llave has eight, the most 40 (YouTube).
-# The first is Spain's; θ words also keep Latin America's s, which most
-# speakers use: ciudad /θjuˈdad/ /sjuˈdad/, piscina /pisˈθina/ /piˈsina/.
-[import.firstIpa]
-alsoReplacing = [["sθ", "s"], ["θ", "s"]]
 
 [headword]
 # Learners learn a noun with its article: el libro, la casa, el/la estudiante.
