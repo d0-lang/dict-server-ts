@@ -54,8 +54,8 @@ export type Periods = {
   readonly abbreviations: ReadonlyArray<string>;
 };
 
-/** A number of up to three digits; a year ends its sentence (`bis 1866.`). */
-const ORDINAL = /^\p{Nd}{1,3}$/u;
+/** A number of up to three digits, or a date (`17.10.`); a year ends its sentence (`bis 1866.`). */
+const ORDINAL = /^\p{Nd}{1,3}(?:\.\p{Nd}{1,2})?$/u;
 
 /** Its period, or an abbreviation's, often with a no-break space after it. */
 const PERIOD = /^\.\s*$/u;

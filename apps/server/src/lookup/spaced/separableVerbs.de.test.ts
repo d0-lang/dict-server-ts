@@ -26,6 +26,8 @@ describe("lookup with context", () => {
     for (const context of [
       "Die Sitzung fand am 17. Oktober statt.",
       "Die Sitzung fand vom 3. bis 5. Mai statt.",
+      "Die Sitzung fand am 17.10. statt.",
+      "Die Sitzung fand an seinem 50. Geburtstag statt.",
     ]) {
       assert.deepStrictEqual(
         lemmas(german, "de_en", "fand", context),

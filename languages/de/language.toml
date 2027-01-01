@@ -214,6 +214,13 @@ separableVerbs = true
 ordinals.after = [
   "am", "an", "im", "ins", "vom", "zum", "zur", "beim", "der", "die", "das",
   "den", "dem", "des",
+  "mein", "meine", "meiner", "meinen", "meinem", "meines",
+  "dein", "deine", "deiner", "deinen", "deinem", "deines",
+  "sein", "seine", "seiner", "seinen", "seinem", "seines",
+  "ihr", "ihre", "ihrer", "ihren", "ihrem", "ihres",
+  "unser", "unsere", "unserer", "unseren", "unserem", "unseres",
+  "euer", "eure", "eurer", "euren", "eurem", "eures",
+  "jede", "jeder", "jeden", "jedem", "jedes",
 ]
 ordinals.before = [
   "januar", "jänner", "februar", "märz", "april", "mai", "juni", "juli",
