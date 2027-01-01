@@ -158,6 +158,34 @@ describe("how a form sounds", () => {
         ]),
         ["capiti of capitare: /ˈkapiti/"],
       );
+      const withParticiple = (
+        word: string,
+        ipa: string,
+        ...participle: ReadonlyArray<string>
+      ) => ({
+        ...verb(word, `[${word}]`, ipa),
+        forms: participle.map((form) => ({
+          form,
+          tags: ["participle", "past"],
+          source: "conjugation",
+        })),
+      });
+      assert.deepStrictEqual(
+        yield* soundsOf("it", [
+          withParticiple("citare", "/t͡ʃiˈta.re/", "citati"),
+          withParticiple("citarsi", "/t͡ʃiˈtar.si/", "citati"),
+          formOf("citati", "verb", "citare", ["/t͡ʃiˈta.ti/"]),
+        ]),
+        ["citati of citare: /t͡ʃiˈta.ti/", "citati of citarsi: /t͡ʃiˈta.ti/"],
+      );
+      // `letto` is a form of `leggere` itself.
+      assert.deepStrictEqual(
+        yield* soundsOf("it", [
+          withParticiple("leggere", "/ˈlɛd.d͡ʒe.re/", "letto", "letta"),
+          formOf("letta", "verb", "letto", ["/ˈlɛt.ta/"]),
+        ]),
+        ["letta of leggere: /ˈlɛt.ta/"],
+      );
     }),
   );
 

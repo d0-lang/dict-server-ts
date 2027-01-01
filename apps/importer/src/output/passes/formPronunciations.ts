@@ -29,6 +29,10 @@ const withOwnAudio = (
   }));
 };
 
+/** `citare` and `citarsi`: a verb and its reflexive, said alike but for the ending. */
+const isReflexivePair = (a: string, b: string): boolean =>
+  a.startsWith(b.slice(0, -1)) || b.startsWith(a.slice(0, -1));
+
 /** Whether `lines` all say the form in one way. */
 const alike = (lines: ReadonlyArray<FormLine>): boolean =>
   new Set(lines.map(({ marks, ipa }) => JSON.stringify([marks, ipa]))).size ===
@@ -39,7 +43,7 @@ const alike = (lines: ReadonlyArray<FormLine>): boolean =>
  * (`ging`, "preterite of gehen": /ɡɪŋ/). Of a form's lines with the entry's
  * part of speech, those that link to its word count (`convient` of `convenir`,
  * not of `convier`), or all when none does and all sound alike, unless they
- * link to another word with the form. None where two words spelled alike have
+ * link to another word with the form that is no form of this one. None where two words spelled alike have
  * it and it is said in two ways, as a link doesn't say which it is of (`Bands`:
  * of `der Band` /bants/, of `die Band` /bɛnts/). In a language
  * with marked forms, one for each way the form is said (`руки́`, `ру́ки`), and
@@ -93,6 +97,9 @@ export const writeFormPronunciations = (
     `SELECT e.id, e.lemma, e.pos FROM forms f JOIN entries e ON e.id = f.entry_id
      WHERE f.form = ? AND f.source IN (${FormSource.Inflection}, ${FormSource.FormOf}, ${FormSource.Degree})`,
   );
+  const hasForm = sqlite.query<{ one: number }, [string, number]>(
+    "SELECT 1 AS one FROM forms WHERE form = ? AND entry_id = ?",
+  );
   const insert = sqlite.prepare(
     "INSERT OR IGNORE INTO form_pronunciations (form, entry_id, marks, ipa, audio) VALUES (?, ?, ?, ?, ?)",
   );
@@ -115,19 +122,24 @@ export const writeFormPronunciations = (
           samePos(other.pos, pos) &&
           lookupKey(other.lemma) === key,
       );
-      const ofOthers = some.some((line) =>
-        owners.some(({ lemma }) => line.targets.has(lookupKey(lemma))),
+      // `capiti` of `capitare` is not that of `capire`, but `setzt` of `setzen`
+      // is that of `sich setzen`, which has `setzen` as a form.
+      const ofOther = some.some((line) =>
+        owners.some((other) => {
+          const target = lookupKey(other.lemma);
+          return (
+            samePos(other.pos, pos) &&
+            line.targets.has(target) &&
+            !isReflexivePair(target, key) &&
+            hasForm.get(target, id) === null
+          );
+        }),
       );
       const own =
-        linked.length > 0
-          ? twin && !alike(linked)
-            ? []
-            : linked
-          : !ofOthers && alike(some)
-            ? some
-            : [];
+        linked.length > 0 ? linked : !ofOther && alike(some) ? some : [];
       for (const marks of new Set(own.map((line) => line.marks))) {
         const said = own.filter((line) => line.marks === marks);
+        if (twin && !alike(said)) continue;
         const ipa = said.find((line) => line.ipa.length > 0)?.ipa ?? [];
         const audio = said.find((line) => line.audio.length > 0)?.audio ?? [];
         if (ipa.length + audio.length > 0) {
