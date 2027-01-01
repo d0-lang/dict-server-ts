@@ -57,8 +57,9 @@ regular = [
 # After two, three and four these are `два часа́`, `три шага́`, which the tables
 # leave out (`о́коло ча́са`). `коли` is `коли́` in the dictionary, mostly `ко́ли`
 # "if" in books, `полноте` "come now" always `по́лноте`. `самого` has one line
-# in the grammar file, but is `самого́` "himself" or `са́мого` "the very".
-leftUnmarked = ["часа", "шага", "ряда", "следа", "шара", "самого", "самому", "коли", "полноте"]
+# in the grammar file, but is `самого́` "himself" or `са́мого` "the very", and
+# `у́же` "narrower" none, beside `уже́` "already".
+leftUnmarked = ["часа", "шага", "ряда", "следа", "шара", "самого", "самому", "коли", "полноте", "уже"]
 # `на следующий день`, `в это время` before the verb say when it is done.
 timeNouns = ["время", "момент", "минута", "час", "день", "утро", "вечер", "ночь", "неделя", "месяц", "год", "век", "раз", "весна", "лето", "осень", "зима", "секунда", "выходные", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"]
 # Hyphen-joined words (`что-нибудь`, `по-русски`, `какого-то`): the segmenter
@@ -159,8 +160,10 @@ cases = { nominative = "nom", genitive = "gen", dative = "dat", accusative = "ac
 numbers = { singular = "sg", plural = "pl" }
 # Without a preposition before it, `Анне` (dat sg, prep sg) is a dative.
 onlyAfterPreposition = ["prepositional", "locative"]
-# The noun after one is a genitive the preposition didn't ask for (`за несколько минут`).
+# The noun after one is a genitive singular (`две новые трубы́`), though an
+# adjective between them is plural.
 smallNumbers = ["2", "3", "4", "два", "две", "три", "четыре", "оба", "обе", "полтора", "полторы"]
+# The noun after one is a genitive the preposition didn't ask for (`за несколько минут`).
 quantifiers = ["несколько", "много", "мало", "сколько", "столько"]
 
 # A verb's form says who does it and when, and Russian often leaves the

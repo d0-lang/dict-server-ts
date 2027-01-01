@@ -7,6 +7,7 @@ import { CaseClass, type UdPos } from "@dict/core/schema";
 import type { LookupEntry, LookupResult } from "../common/entries.ts";
 import { formRows } from "../common/forms.ts";
 import { putFirst } from "../common/putFirst.ts";
+import { isSmallNumber } from "./agreement.ts";
 import type { Sentence, Word } from "./sentence.ts";
 
 /**
@@ -106,7 +107,11 @@ export const narrowedByPreposition = (
     accusative !== undefined &&
     genitive !== undefined &&
     taken.has(accusative) &&
-    between.some(({ key }) => DIGITS.test(key) && decidesCase(key))
+    between.some(
+      (one) =>
+        (DIGITS.test(one.key) && decidesCase(one.key)) ||
+        isSmallNumber(one, formGrammar.smallNumbers),
+    )
   ) {
     taken.add(genitive);
   }

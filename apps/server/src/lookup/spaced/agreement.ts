@@ -10,20 +10,51 @@ const AGREES: ReadonlySet<UdPos> = new Set(["ADJ", "DET"]);
 const MAX_BEFORE = 3;
 
 /** A small number in digits ends in one, but not `12`: `22 новые книги`. */
-const isSmallNumber = (word: Word, small: ReadonlyArray<string>): boolean =>
+export const isSmallNumber = (
+  word: Word,
+  small: ReadonlyArray<string>,
+): boolean =>
   word.isOneOf(small) ||
   (/^\d+$/u.test(word.key) &&
     !/1\d$/u.test(word.key) &&
     small.includes(word.key.at(-1)!));
+
+/** Words that can stand between a number and the noun it counts, besides the noun's own: `две новые и самые высокие трубы`. */
+const AMONG: ReadonlySet<UdPos> = new Set([
+  ...AGREES,
+  "ADV",
+  "PRON",
+  "CCONJ",
+  "PART",
+]);
+
+/** Most of them that are read. */
+const MAX_AMONG = 8;
+
+/**
+ * Whether a small number may count the noun `word`, past commas and all the
+ * words that can stand between them.
+ */
+const isCounted = (
+  { words }: Sentence,
+  word: Word,
+  small: ReadonlyArray<string>,
+): boolean => {
+  for (let i = word.index - 1; i >= 0; i--) {
+    const one = words[i]!;
+    if (isSmallNumber(one, small) || word.index - i > MAX_AMONG) return true;
+    if (!one.rows.some((row) => AMONG.has(row.pos))) return false;
+  }
+  return false;
+};
 
 /**
  * A noun after an adjective or a determiner that is plural is plural too:
  * `книги` is `gen sg` or `nom/acc pl`, `новые книги` only the second. The
  * word before says so by the label `formGrammar.tagged` gives a plural
  * (`plural`), which the grammar file gives determiners too. A
- * number of `formGrammar.smallNumbers` before them unsays it: `две очень новые
- * книги` is `gen sg`; so do more words than are read, as one may be before
- * them. A noun with no plural reading keeps what it has, as a word's label can be
+ * number of `formGrammar.smallNumbers` before them unsays it (`isCounted`):
+ * `две очень новые книги` is `gen sg`. A noun with no plural reading keeps what it has, as a word's label can be
  * another word's (`все`, also a spelling of `всё`, in `все время`).
  */
 export const narrowedByAgreement = (
@@ -38,22 +69,18 @@ export const narrowedByAgreement = (
     formGrammar!.tagged.flatMap((set) => set.tags["plural"] ?? []),
   );
   const saysPlural = (): boolean => {
-    const { wordsBefore } = s.words[s.clicked[0]!]!;
-    let found = false;
-    for (const [i, word] of wordsBefore.entries()) {
-      if (isSmallNumber(word, formGrammar!.smallNumbers)) return false;
+    const clicked = s.words[s.clicked[0]!]!;
+    for (const word of clicked.wordsBefore.slice(0, MAX_BEFORE)) {
       const agreeing = word.rows.filter((row) => AGREES.has(row.pos));
-      // An adverb is an adjective's own, which a number may be before.
-      const isAdverb = found && word.rows.some((row) => row.pos === "ADV");
-      if (agreeing.length === 0 && !isAdverb) return found;
-      if (i === MAX_BEFORE) return false;
-      found ||= agreeing.some((row) =>
+      if (agreeing.length === 0) return false;
+      const isPlural = agreeing.some((row) =>
         parseReadings(row.grammar, numbers).some(
           (r) => r.label !== undefined && says.has(r.label),
         ),
       );
+      if (isPlural) return !isCounted(s, clicked, formGrammar!.smallNumbers);
     }
-    return found;
+    return false;
   };
   const several = result.entries.some((entry) => {
     const found = new Set(
