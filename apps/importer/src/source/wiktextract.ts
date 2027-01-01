@@ -76,6 +76,8 @@ export const WiktextractSound = Schema.Struct({
   tags: Tags,
   /** Regional variant label, e.g. "Central Greater Poland". */
   note: Schema.optionalKey(Schema.String),
+  /** What the sound before it spells, in kana (Japanese `そと` after `[so̞to̞]`). */
+  other: Schema.optionalKey(Schema.String),
   /** A Chinese romanization or IPA (`shuō (shuo¹)`), the kind in `tags` (`Pinyin`). */
   zh_pron: Schema.optionalKey(Schema.String),
 });

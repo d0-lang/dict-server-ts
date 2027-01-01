@@ -19,6 +19,8 @@ skippedPos = ["character", "letter-name"]
 # tags on French senses.
 historicalStages = []
 standardPronNotes = []
+# dur: /dyʁ/ (Europe), /d͡zʏʁ/ (Canada).
+homePronTags = ["France", "Europe", "Paris"]
 # Wiktionary's older recordings (Fr-maison.ogg) say `une maison`, `la maison`
 # or `maison`, and most common words have one; Lingua Libre's say the word.
 wordRecordings = { prefix = "LL-", accent = "France", hyphenatedSpeakers = ["Jérémy-Günther-Heinz Jähnick", "X-Javier"] }
