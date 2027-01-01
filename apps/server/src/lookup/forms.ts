@@ -78,9 +78,10 @@ const saidForms = (
   if (form === undefined || lookupKey(form.word) === lookupKey(entry.lemma)) {
     return [];
   }
+  const written = capitalisedAs(form.word, entry.lemma);
   // A stress the text writes is its own word's (`стои́т` of `стоя́ть`), not
   // that of every entry spelled so (`сто́ить`: `сто́ит`).
-  const word = withoutStress(capitalisedAs(form.word, entry.lemma));
+  const word = withoutStress(written);
   const ways: ReadonlyArray<{
     readonly marks: string | undefined;
     readonly readings: ReadonlyArray<string>;
@@ -112,7 +113,7 @@ const saidForms = (
     const audio = firstRecording(sound?.audio ?? line?.pron?.audio ?? []);
     return {
       text,
-      plain: text === word,
+      plain: text === word || text === written,
       grammar: grammar.length === 0 ? undefined : grammar.join(", "),
       pron:
         ipa.length + audio.length === 0

@@ -187,8 +187,13 @@ describe("forms of an entry", () => {
     marked(db, "стоя́ть", "стоит", "4́");
     marked(db, "сто́ить", "стоит", "3́");
     assert.deepStrictEqual(
-      lookup(db, "ru_en", "стои́т").map(({ forms }) => forms![0]!.text),
+      lookup(db, "ru_en", "стоит").map(({ forms }) => forms![0]!.text),
       ["стои́т", "сто́ит"],
+    );
+    // The page has the first already.
+    assert.deepStrictEqual(
+      lookup(db, "ru_en", "стои́т").map(({ forms }) => forms?.[0]?.text),
+      [undefined, "сто́ит"],
     );
   });
 
