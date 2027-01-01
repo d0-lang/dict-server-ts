@@ -53,6 +53,7 @@ schienen = "scheinen VERB"
 "bürge" = "bürgen VERB"
 verziehe = "verziehen VERB"
 # Where `rareForms` would take a slang or regional verb instead.
+suchtet = "suchen VERB"
 suchtest = "suchen VERB"
 schliefst = "schlafen VERB"
 schlieft = "schlafen VERB"
