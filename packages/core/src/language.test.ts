@@ -65,6 +65,7 @@ describe("language records", () => {
       meaningsFirst: false,
       stressedLemmas: false,
       markedForms: false,
+      formLines: false,
       headwordGenders: false,
       unmarkedStressForms: false,
       headwordInflections: false,

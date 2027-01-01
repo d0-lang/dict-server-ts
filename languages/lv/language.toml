@@ -82,6 +82,7 @@ unlessStemEnding = ["a", "ā", "e", "ē", "i", "ī", "o", "u", "ū"]
 endings = ["a", "am", "u", "ā", "i", "iem", "us", "os", "as", "ai", "ām", "ās", "ais", "ajam", "o", "ajā", "ie", "ajiem", "ajos", "ajai", "ajām", "ajās"]
 
 [import]
+formLines = true
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
 skippedPos = ["character", "letter-name"]

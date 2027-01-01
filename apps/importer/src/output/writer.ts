@@ -160,7 +160,12 @@ export const makeWriter = (
            OR grammar IS NOT excluded.grammar))`,
   );
 
-  const addingLines = writeFileEntries(store, files, otherScript);
+  const addingLines = writeFileEntries(
+    store,
+    files,
+    otherScript,
+    rules.formLines === true,
+  );
 
   const later: Later = {
     historicalEntries: [],
@@ -387,7 +392,9 @@ export const makeWriter = (
       dropUnreachedEntries(ctx);
       keepReachedArchaicForms(store, ctx.optionalLetters);
       // Once each form's rows are final.
-      writeFormPronunciations(ctx, rules.markedForms === true);
+      if (rules.formLines === true) {
+        writeFormPronunciations(ctx, rules.markedForms === true);
+      }
     })();
     // Once no form or entry is dropped any more.
     resolveSee(ctx);

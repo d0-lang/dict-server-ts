@@ -229,6 +229,7 @@ when = [
 opens = "فَضَّلَ"
 
 [import]
+formLines = true
 # A letter's own line: readers take it for a meaning of the word (`و` "and").
 skippedPos = ["character", "letter-name", "symbol", "punct", "root"]
 # The headword with its vowels, which the text leaves out: the reader can't

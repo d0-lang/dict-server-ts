@@ -85,6 +85,8 @@ export type LanguageRules = {
   readonly stressedLemmas?: boolean;
   /** Forms keep the stress marks the dump writes on them (`forms.marks`). */
   readonly markedForms?: boolean;
+  /** The file says what an entry's forms are and how they sound, for the protocol's `forms`. */
+  readonly formLines?: boolean;
   readonly shortForMeanings?: boolean;
   /** With `headwordInflections`, an adjective's or determiner's headword genders are forms too (`bancaria` of `bancario`). */
   readonly headwordGenders?: boolean;

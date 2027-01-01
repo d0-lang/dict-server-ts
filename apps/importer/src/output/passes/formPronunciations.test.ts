@@ -108,6 +108,18 @@ describe("how a form sounds", () => {
     }),
   );
 
+  it.effect("isn't kept in a language that doesn't inflect", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(
+        yield* soundsOf("en", [
+          verb("go", "to move", "/ɡəʊ/", ["goes"]),
+          formOf("goes", "verb", "go", ["/ɡəʊz/"]),
+        ]),
+        [],
+      );
+    }),
+  );
+
   const hand = {
     word: "рука",
     pos: "noun",

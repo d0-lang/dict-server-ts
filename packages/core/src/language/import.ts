@@ -577,6 +577,13 @@ export const Import = doc(
       ),
       false,
     ),
+    formLines: orDefault(
+      doc(
+        Schema.Boolean,
+        "The language inflects, so an entry found by a form says which (the protocol's `forms`): the file keeps how each form sounds (`form_pronunciations`) and which `grammar.tsv` lines only say what a form is (`senses.form_gloss`), which the word's own entry replaces. Not for one whose other spellings are mostly variants of the word (Japanese `日本` of `大和`, Chinese `有` of `又`).",
+      ),
+      false,
+    ),
     headwordGenders: orDefault(
       doc(
         Schema.Boolean,

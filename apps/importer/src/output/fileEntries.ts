@@ -30,13 +30,15 @@ export type LanguageFiles = {
  * The entries of the language's own files, written before the dump so they
  * come first in import order, and never merged with Wiktionary's lines.
  * `otherScript`: the language is written in two scripts, so a grammar line's
- * other spelling is a lemma. Gives the entries of the `+` lines, for
+ * other spelling is a lemma. `formLines`: a line says whether it is only a form
+ * of another word (`senses.form_gloss`). Gives the entries of the `+` lines, for
  * `addGrammarSenses`.
  */
 export const writeFileEntries = (
   store: EntryStore,
   files: LanguageFiles,
   otherScript: boolean,
+  formLines: boolean,
 ): ReadonlyArray<number> => {
   const { sqlite, counts, insertEntry, insertSense, insertPron, insertForm } =
     store;
@@ -89,7 +91,7 @@ export const writeFileEntries = (
           JSON.stringify([sense]),
           see.length > 0 ? JSON.stringify(see) : null,
           examples.length > 0 ? JSON.stringify(examples) : null,
-          formGloss(sense, see) ?? null,
+          (formLines ? formGloss(sense, see) : undefined) ?? null,
         );
         counts.senses++;
       });
