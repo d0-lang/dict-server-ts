@@ -219,13 +219,16 @@ export type TransformResult = {
   };
   /**
    * The sounds of a line that is only form-of links (`va`, "inflection of
-   * aller"), which has no entry to keep them: a grammar-file line for the
-   * word takes them (`copyGrammarPronunciations`).
+   * aller"), which has no entry to keep them: the word's entry has them for
+   * the form (`writeFormPronunciations`), and a grammar-file line for the
+   * form takes them (`copyGrammarPronunciations`).
    */
   readonly formOfSounds?: {
     readonly form: string;
     /** The word as the line shows it (`самого́`). */
     readonly lemma: string;
+    /** The words it is a form of, as `lookupKey` writes them. */
+    readonly targets: ReadonlyArray<string>;
     readonly pos: UdPos;
     readonly pronunciations: ImportEntry["pronunciations"];
   };

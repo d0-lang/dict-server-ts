@@ -1,4 +1,8 @@
-import { parseReadings, readingLabels } from "@dict/core/formGrammar";
+import {
+  MERGE_SPLIT_FROM,
+  parseReadings,
+  readingLabels,
+} from "@dict/core/formGrammar";
 import { romanizeHangul } from "@dict/core/hangul";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { hiragana } from "@dict/core/kana";
@@ -13,8 +17,19 @@ import { headwordArticles, withArticle } from "@dict/core/headword";
 import type { Language } from "@dict/core/language";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
 import { FormSource } from "@dict/core/schema";
-import type { Audio, LookupEntry, LookupResult } from "./common/entries.ts";
+import {
+  type Audio,
+  firstRecording,
+  type LookupEntry,
+  type LookupResult,
+} from "./common/entries.ts";
 import { pageUrl } from "./common/sources.ts";
+import {
+  entryForms,
+  foldFormLines,
+  type SaidForm,
+  shownForms,
+} from "./forms.ts";
 import { inScriptOrder, withOtherSpellings } from "./scripts.ts";
 
 /**
@@ -178,21 +193,6 @@ const seeHeadwords = (
 };
 
 /**
- * The first recording of `audio`, in each format it was sent in (items with
- * the same `source` are one recording): the one the client plays, and so
- * the only one whose file page it credits. `Hund` has three on Wiktionary.
- */
-const firstRecording = (audio: ReadonlyArray<Audio>): Array<Audio> => {
-  const first = audio[0];
-  if (first === undefined) return [];
-  return audio.filter((item) =>
-    first.source === undefined
-      ? item.url === first.url
-      : item.source === first.source,
-  );
-};
-
-/**
  * Labels per grammar, per language. A dictionary has few distinct grammars
  * (`labels.ts` reads them all for get-labels), so this stays small.
  */
@@ -201,10 +201,14 @@ const labelsOfGrammar = new WeakMap<
   Map<string, ReadonlyArray<string>>
 >();
 
-/** The labels of what a form is in its entry's grammar (`gen sg`, `acc sg`). */
+/**
+ * The labels of what a form is in its entry's grammar (`gen sg`, `acc sg`);
+ * `split`: one of the forms the entry has.
+ */
 export const formLabels = (
   language: Language,
   grammar: string | undefined,
+  split = false,
 ): ReadonlyArray<string> => {
   const settings = language.formGrammar;
   if (settings === undefined || grammar === undefined) return [];
@@ -213,29 +217,53 @@ export const formLabels = (
     known = new Map();
     labelsOfGrammar.set(language, known);
   }
-  let labels = known.get(grammar);
+  const key = `${split ? "split " : ""}${grammar}`;
+  let labels = known.get(key);
   if (labels === undefined) {
     labels = readingLabels(
       parseReadings(grammar, new Set(Object.values(settings.numbers))),
       Object.values(settings.cases),
       Object.values(settings.numbers),
+      split ? MERGE_SPLIT_FROM : undefined,
     );
-    known.set(grammar, labels);
+    known.set(key, labels);
   }
   return labels;
 };
 
-/**
- * `result` as the protocol sends it: each entry with its headword and labels,
- * `see` words written as their targets' headwords, and entries that share a
- * headword (and segment) merged in the order they first appear.
- */
+/** Orders what forms are as their labels are ordered: by number, then by case (`gen sg` before `nom pl`). */
+const byGrammar = (
+  { formGrammar }: Language,
+  a: string | undefined,
+  b: string | undefined,
+): number => {
+  if (formGrammar === undefined || a === undefined || b === undefined) return 0;
+  const numbers = Object.values(formGrammar.numbers);
+  const cases = Object.values(formGrammar.cases);
+  const rank = (grammar: string) =>
+    Math.min(
+      ...parseReadings(grammar, new Set(numbers)).map(
+        (r) =>
+          (r.number === undefined ? 0 : numbers.indexOf(r.number)) *
+            cases.length +
+          (r.case === undefined ? 0 : cases.indexOf(r.case)),
+      ),
+    );
+  return rank(a) - rank(b);
+};
+
 /** What the reader clicked: the word and its sentence, if sent. */
 export type ClickedText = {
   readonly word: string;
   readonly context?: string;
 };
 
+/**
+ * `result` as the protocol sends it: each entry with its headword and labels,
+ * the form that was looked up (`forms.ts`), `see` words written as their
+ * targets' headwords, and entries that share a headword (and segment) merged
+ * in the order they first appear.
+ */
 export const presentResult = (
   db: DictionaryDb,
   language: Language,
@@ -253,6 +281,8 @@ export const presentResult = (
     grammar: ReadonlyArray<string>;
     /** What the form is in each merged entry's grammar (`forms.grammar`). */
     formGrammar: Array<string>;
+    /** Each merged entry's forms (`saidForms`). */
+    forms: Array<SaidForm>;
     /** Labels the lookup added (`て form`). */
     labels: ReadonlyArray<string>;
     match: ReadonlyArray<string> | undefined;
@@ -276,6 +306,7 @@ export const presentResult = (
         ])
       : { lemma: entry.lemma, otherScript: undefined, used: entry.lemma };
   });
+  const folded = foldFormLines(result);
   const order = language.headword.otherSpellings
     ? inScriptOrder(
         db,
@@ -286,8 +317,8 @@ export const presentResult = (
           used: spelled[i]!.used,
           lemma: entry.lemma,
         })),
-      )
-    : result.entries.map((_, i) => i);
+      ).filter((i) => !folded.shownBy.has(i))
+    : folded.order;
   for (const i of order) {
     const entry = result.entries[i]!;
     const segment = segmentOf.get(i);
@@ -337,6 +368,7 @@ export const presentResult = (
         pos: entry.pos,
         grammar: head.labels,
         formGrammar: [],
+        forms: [],
         labels: entry.labels ?? [],
         match: entry.match,
         ipa: [],
@@ -363,8 +395,9 @@ export const presentResult = (
     if (entry.formGrammar !== undefined) {
       target.formGrammar.push(entry.formGrammar);
     }
+    target.forms.push(...folded.formsOf(i));
     target.senses.push(
-      ...entry.senses.map((sense) =>
+      ...entry.senses.map(({ formGloss: _, ...sense }) =>
         sense.see === undefined
           ? sense
           : {
@@ -382,14 +415,21 @@ export const presentResult = (
   const entries: Array<LookupEntry> = merged.map((entry) => {
     // The headword's grammar, labels the lookup added (`construction`), then
     // last what the form is, one label per reading (`m anim nom pl gen sg`).
+    // Two forms of it each have their own (`gen sg` and `nom/acc pl`).
+    const split = new Set(entry.forms.map(({ text }) => text)).size > 1;
+    const forms = entryForms(
+      entry.forms.toSorted((a, b) => byGrammar(language, a.grammar, b.grammar)),
+      (grammar) => formLabels(language, grammar, split),
+    );
+    const ofForms = forms.flatMap((form) => form.labels ?? []);
     const labels = unique([
       ...entry.grammar,
       ...entry.labels,
-      ...formLabels(
-        language,
-        entry.formGrammar.length > 0 ? entry.formGrammar.join(", ") : undefined,
-      ),
+      ...(ofForms.length > 0
+        ? ofForms
+        : formLabels(language, entry.formGrammar.join(", ") || undefined)),
     ]);
+    const shown = shownForms(entry.lemma, forms);
     const reading =
       entry.reading ??
       (language.headword.romanized ? romanized(entry.lemma) : undefined);
@@ -402,6 +442,7 @@ export const presentResult = (
       lemma: entry.lemma,
       pos: entry.pos,
       ...(labels.length > 0 ? { labels } : {}),
+      ...(shown.length > 0 ? { forms: shown } : {}),
       ...(Object.keys(pron).length > 0 ? { pron } : {}),
       senses: entry.senses,
       ...(entry.sources.length > 0 ? { sources: entry.sources } : {}),
@@ -410,7 +451,11 @@ export const presentResult = (
   });
   const segments = result.segments?.map((segment) => {
     const remapped = [
-      ...new Set((segment.entries ?? []).map((i) => newIndex.get(i)!)),
+      ...new Set(
+        (segment.entries ?? []).map((i) =>
+          newIndex.get(folded.shownBy.get(i) ?? i)!,
+        ),
+      ),
     ];
     // Ranked by the text's script, the segment's entries are in that order.
     const indexes = language.headword.otherSpellings

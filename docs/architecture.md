@@ -11,7 +11,7 @@ apps/server         /v1/lookup        ->  entries, from that file
 ## A lookup (`apps/server/src/lookup/`)
 
 ```
-lookup.ts       a headword with its article?  ->  reader.alone / reader.inSentence  ->  headwords (headword.ts)
+lookup.ts       a headword with its article?  ->  reader.alone / reader.inSentence  ->  headwords (headword.ts) and the form looked up (forms.ts)
 reader.ts       which reader a language takes: analyzed/ if language.toml names an analyzer, else spaced/
 word/           a word's own entries, no sentence: forms, compounds, declined endings, elision, a negation prefix, a verb's prefix, pronouns written onto a verb, the word a form nearly always is (both readers start here)
 spaced/         the reader of languages written with spaces
@@ -56,7 +56,8 @@ output/       entries        ->  the SQLite file  (makeWriter)
 1. `fileEntries.ts`: the language's own files (grammar, numerals, cards), first.
 2. `writeBatch`: each batch of lines, merged into entries by word (`store.ts`). Entries that need the whole dump wait (`Later`).
 3. `formMarks.ts`: how each form is said, once all of them are in place (`import.markedForms`).
-4. `finish`: the passes in `output/passes/`, in the order `finish` lists them. Each pass is one file and reads its own settings.
+4. `passes/formPronunciations.ts`: how each form sounds, from its own page.
+5. `finish`: the passes in `output/passes/`, in the order `finish` lists them. Each pass is one file and reads its own settings.
 
 ## Where a new rule goes
 

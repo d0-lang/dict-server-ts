@@ -34,6 +34,7 @@ CREATE TABLE senses (
   examples TEXT,
   also_pos TEXT,
   takes    TEXT,
+  form_gloss TEXT,
   PRIMARY KEY (entry_id, idx)
 ) WITHOUT ROWID;
 
@@ -54,6 +55,15 @@ CREATE TABLE forms (
   PRIMARY KEY (form, entry_id)
 ) WITHOUT ROWID;
 CREATE INDEX forms_with_grammar ON forms (entry_id) WHERE grammar IS NOT NULL;
+
+CREATE TABLE form_pronunciations (
+  form     TEXT NOT NULL,
+  entry_id INTEGER NOT NULL,
+  marks    TEXT NOT NULL,
+  ipa      TEXT,
+  audio    TEXT,
+  PRIMARY KEY (form, entry_id, marks)
+) WITHOUT ROWID;
 
 CREATE TABLE archaic_forms (
   form     TEXT NOT NULL,

@@ -43,22 +43,38 @@ export class Moved extends Schema.Class<Moved>("server/domain/Moved")({
   new_source: Schema.String,
 }) {}
 
+const Audio = Schema.Struct({
+  url: Schema.String,
+  /** The page that credits the recording (its Commons file page). */
+  source: Schema.optionalKey(Schema.String),
+});
+
 export const LookupEntry = Schema.Struct({
   lemma: Schema.String,
   pos: Schema.String,
   labels: Schema.optionalKey(Schema.Array(Schema.String)),
+  /** The form of the headword that was looked up, one for each way of saying it. */
+  forms: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        text: Schema.String,
+        /** Those of the entry's `labels` that are about this form. */
+        labels: Schema.optionalKey(Schema.Array(Schema.String)),
+        pron: Schema.optionalKey(
+          Schema.Struct({
+            ipa: Schema.optionalKey(Schema.Array(Schema.String)),
+            audio: Schema.optionalKey(Schema.Array(Audio)),
+          }),
+        ),
+        /** The form in the target language (`went`). */
+        gloss: Schema.optionalKey(Schema.String),
+      }),
+    ),
+  ),
   pron: Schema.optionalKey(
     Schema.Struct({
       ipa: Schema.optionalKey(Schema.Array(Schema.String)),
-      audio: Schema.optionalKey(
-        Schema.Array(
-          Schema.Struct({
-            url: Schema.String,
-            /** The page that credits the recording (its Commons file page). */
-            source: Schema.optionalKey(Schema.String),
-          }),
-        ),
-      ),
+      audio: Schema.optionalKey(Schema.Array(Audio)),
       reading: Schema.optionalKey(Schema.String),
     }),
   ),

@@ -1,18 +1,14 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
 import { caseClass, lookupKey } from "@dict/core/lookupKey";
-import {
-  type FormMarks,
-  marksOf,
-  parseMarks,
-  withMarks,
-} from "@dict/core/marks";
+import { marksOf, parseMarks, withMarks } from "@dict/core/marks";
 import { CaseClass, FormSource } from "@dict/core/schema";
 import {
   isArchaic,
   type LookupEntry,
   type LookupResult,
 } from "../common/entries.ts";
+import { fittingWays } from "../forms.ts";
 import { clickedIs, keysOf, type Sentence, type Word } from "./sentence.ts";
 
 /** A `forms` row of the word: whose form it is, and how it is said then. */
@@ -29,21 +25,6 @@ const markedRows = (db: DictionaryDb, word: string): ReadonlyArray<MarkedRow> =>
        WHERE f.form = ?1 AND f.source NOT IN (${FormSource.Spelled}, ${FormSource.Abbreviation})`,
     )
     .all(lookupKey(word));
-
-/**
- * The ways of saying the form that fit what `entry` says it is (`gen sg`), or
- * all when none does. One the dictionary says nothing of may be any.
- */
-const fitting = (
-  ways: ReadonlyArray<FormMarks>,
-  entry: LookupEntry,
-): ReadonlyArray<FormMarks> => {
-  const readings = new Set(entry.formGrammar?.split(", "));
-  const fits = (way: FormMarks) => way.readings.some((r) => readings.has(r));
-  return ways.some(fits)
-    ? ways.filter((way) => way.readings.length === 0 || fits(way))
-    : ways;
-};
 
 const isName = (lemma: string): boolean => caseClass(lemma) !== CaseClass.Lower;
 
@@ -208,7 +189,7 @@ const markedWord = (
   for (const entry of asWritten(word, own, s)) {
     for (const { marks } of rowsOf(entry)) {
       if (marks === null) return undefined;
-      for (const way of fitting(parseMarks(marks), entry)) {
+      for (const way of fittingWays(parseMarks(marks), entry.formGrammar)) {
         const marked = withMarks(word, way.marks);
         if (marked !== undefined) usual.add(marked);
       }

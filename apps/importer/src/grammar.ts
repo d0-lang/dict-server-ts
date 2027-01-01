@@ -234,6 +234,37 @@ export const loadGrammar = (
     : [];
 };
 
+/** The longest `gloss` a form may have in the protocol. */
+const MAX_FORM_GLOSS = 60;
+
+/**
+ * The form in English, for a sense that only says what a form of another word
+ * is (its one `see` word): "went" of `past of gehen: went`, "could" of
+ * `could; a form of мочь`, "after que: that he go" of `form of aller after
+ * que: that he go`. Undefined for any other sense, whose line says more. What
+ * is too long loses what comes after a semicolon, then when it is used.
+ */
+export const formGloss = (
+  sense: string,
+  see: ReadonlyArray<string>,
+): string | undefined => {
+  if (see.length !== 1) return undefined;
+  const last = /^(.+); (?:a )?(?:past|form) of \S+$/u.exec(sense);
+  const first = /^(?:past|form) of [^\s,:]+(?:,? ([^:]+))?(?:: (.+))?$/u.exec(
+    sense,
+  );
+  const when = last === null ? first?.[1] : undefined;
+  const meaning = last?.[1] ?? first?.[2];
+  const short = meaning?.split(";")[0];
+  return [
+    [when, meaning],
+    [when, short],
+    [undefined, short],
+  ]
+    .map((parts) => parts.filter((part) => part !== undefined).join(": "))
+    .find((gloss) => gloss !== "" && [...gloss].length <= MAX_FORM_GLOSS);
+};
+
 /** Most examples a sense shows, as the protocol allows. */
 const MAX_EXAMPLES = 3;
 

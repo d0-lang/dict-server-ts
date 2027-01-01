@@ -1,0 +1,146 @@
+import { lookupKey } from "@dict/core/lookupKey";
+import { marksOf, withDots } from "@dict/core/marks";
+import { FormSource } from "@dict/core/schema";
+import { isStressedElsewhere } from "../../transform/ipaStress.ts";
+import type { WriterContext } from "./context.ts";
+
+/** A line of a form's page that is only links, with what it says of the sound. */
+type FormLine = {
+  readonly targets: ReadonlySet<string>;
+  readonly pos: string;
+  /** How the form is said there (`forms.marks`), "" where the line doesn't say. */
+  readonly marks: string;
+  readonly ipa: ReadonlyArray<string>;
+  readonly audio: ReadonlyArray<string>;
+};
+
+const samePos = (a: string, b: string): boolean =>
+  (a === "AUX" ? "VERB" : a) === (b === "AUX" ? "VERB" : b);
+
+/** `lines` without the recordings that lines stressed elsewhere have too: a page has one for all. */
+const withOwnAudio = (
+  lines: ReadonlyArray<FormLine>,
+): ReadonlyArray<FormLine> => {
+  const shared = (url: string, marks: string) =>
+    lines.some((other) => other.marks !== marks && other.audio.includes(url));
+  return lines.map((line) => ({
+    ...line,
+    audio: line.audio.filter((url) => !shared(url, line.marks)),
+  }));
+};
+
+/**
+ * `form_pronunciations`: each entry's forms sound as their own pages say
+ * (`ging`, "preterite of gehen": /ɡɪŋ/). Of a form's lines with the entry's
+ * part of speech, those that link to its word count (`convient` of `convenir`,
+ * not of `convier`), or all when none does and all sound alike. In a language
+ * with marked forms, one for each way the form is said (`руки́`, `ру́ки`), and
+ * none for an IPA stressed on another vowel: a wrong stress is worse than
+ * none. A form written without its optional letters (`жены` for `жёны`)
+ * sounds as the full one. Reads `form_of_sounds`.
+ */
+export const writeFormPronunciations = (
+  { sqlite, optionalLetters }: WriterContext,
+  markedForms: boolean,
+) => {
+  const rows = sqlite.query<
+    {
+      line: number;
+      lemma: string;
+      targets: string;
+      pos: string;
+      kind: string;
+      value: string;
+    },
+    [string]
+  >(
+    `SELECT line, lemma, targets, pos, kind, value FROM form_of_sounds
+     WHERE form = ? AND kind <> 'reading' ORDER BY rowid`,
+  );
+  const linesOf = (form: string): ReadonlyArray<FormLine> => {
+    const lines = new Map<
+      number,
+      FormLine & { ipa: Array<string>; audio: Array<string> }
+    >();
+    for (const row of rows.all(form)) {
+      const line = lines.get(row.line) ?? {
+        targets: new Set(JSON.parse(row.targets) as ReadonlyArray<string>),
+        pos: row.pos,
+        marks: markedForms ? (marksOf(row.lemma) ?? "") : "",
+        ipa: [],
+        audio: [],
+      };
+      lines.set(row.line, line);
+      if (row.kind === "audio") line.audio.push(row.value);
+      else if (!markedForms || !isStressedElsewhere(row.lemma, row.value)) {
+        line.ipa.push(row.value);
+      }
+    }
+    return withOwnAudio([...lines.values()]);
+  };
+  const entries = sqlite.query<
+    { id: number; lemma: string; pos: string },
+    [string]
+  >(
+    `SELECT e.id, e.lemma, e.pos FROM forms f JOIN entries e ON e.id = f.entry_id
+     WHERE f.form = ? AND f.source IN (${FormSource.Inflection}, ${FormSource.FormOf}, ${FormSource.Degree})`,
+  );
+  const insert = sqlite.prepare(
+    "INSERT OR IGNORE INTO form_pronunciations (form, entry_id, marks, ipa, audio) VALUES (?, ?, ?, ?, ?)",
+  );
+  const column = (values: ReadonlyArray<string>) =>
+    values.length === 0 ? null : JSON.stringify(values);
+  const forms = sqlite
+    .query<{ form: string }, []>("SELECT DISTINCT form FROM form_of_sounds")
+    .all();
+  for (const { form } of forms) {
+    const owners = entries.all(form);
+    if (owners.length === 0) continue;
+    const lines = linesOf(form);
+    for (const { id, lemma, pos } of owners) {
+      const some = lines.filter((line) => samePos(line.pos, pos));
+      const linked = some.filter((line) => line.targets.has(lookupKey(lemma)));
+      const alike =
+        new Set(some.map(({ marks, ipa }) => JSON.stringify([marks, ipa])))
+          .size === 1;
+      const own = linked.length > 0 ? linked : alike ? some : [];
+      for (const marks of new Set(own.map((line) => line.marks))) {
+        const said = own.filter((line) => line.marks === marks);
+        const ipa = said.find((line) => line.ipa.length > 0)?.ipa ?? [];
+        const audio = said.find((line) => line.audio.length > 0)?.audio ?? [];
+        if (ipa.length + audio.length > 0) {
+          insert.run(form, id, marks, column(ipa), column(audio));
+        }
+      }
+    }
+  }
+  for (const [letter, plain] of optionalLetters) {
+    const full = sqlite
+      .query<
+        {
+          form: string;
+          id: number;
+          marks: string;
+          ipa: string | null;
+          audio: string | null;
+        },
+        [string, string]
+      >(
+        `SELECT p.form, p.entry_id AS id, p.marks, p.ipa, p.audio
+         FROM form_pronunciations p
+         WHERE instr(p.form, ?1) > 0 AND EXISTS (
+           SELECT 1 FROM forms f
+           WHERE f.form = replace(p.form, ?1, ?2) AND f.entry_id = p.entry_id)`,
+      )
+      .all(letter, plain);
+    for (const { form, id, marks, ipa, audio } of full) {
+      insert.run(
+        form.replaceAll(letter, plain),
+        id,
+        markedForms ? withDots(marks, form) : marks,
+        ipa,
+        audio,
+      );
+    }
+  }
+};

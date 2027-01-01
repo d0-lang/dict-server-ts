@@ -94,13 +94,16 @@ export const narrowReadings = (
 /** From this many case labels, a form's are merged by number (`readingLabels`). */
 const MERGE_FROM = 3;
 
+/** The same for one of an entry's forms, whose labels stand beside another's (`руки́` and `ру́ки`). */
+export const MERGE_SPLIT_FROM = 2;
+
 /** A form that is this many cases or more in every number is indeclinable. */
 const INDECLINABLE_FROM = 6;
 
 /**
  * The labels a form's readings show next to its headword, in `caseOrder`:
  * one per reading with a case (`gen sg`, `acc pl` for `го́да`, `dat` and
- * `prep` for `мне`), or, from three, one per number, its cases joined by `/`
+ * `prep` for `мне`), or, from three (`mergeFrom`), one per number, its cases joined by `/`
  * (`gen/dat/loc sg`, `nom/acc pl` for `історії`), in `numberOrder`; a form
  * that is the same six or more cases in every number is `indeclinable`
  * (`какао`). Then the labels with no case, in the order given (`plural`).
@@ -110,6 +113,7 @@ export const readingLabels = (
   readings: ReadonlyArray<Reading>,
   caseOrder: ReadonlyArray<string>,
   numberOrder: ReadonlyArray<string> = [],
+  mergeFrom = MERGE_FROM,
 ): ReadonlyArray<string> => {
   const cased = readings
     .flatMap((r) =>
@@ -129,7 +133,7 @@ export const readingLabels = (
     [cases.join("/"), ...(number === undefined ? [] : [number])].join(" ");
   return [
     ...new Set([
-      ...(cased.length < MERGE_FROM
+      ...(cased.length < mergeFrom
         ? cased.map(({ kase, number }) => label([kase], number))
         : mergedLabels(cased, numberOrder, label)),
       ...readings.flatMap((r) => (r.label === undefined ? [] : [r.label])),

@@ -187,6 +187,7 @@ const transformWord = (
             formOfSounds: {
               form: lemmaKey,
               lemma: line.shownLemma,
+              targets: [...targets.keys()],
               pos: line.pos,
               pronunciations: sounds,
             },
