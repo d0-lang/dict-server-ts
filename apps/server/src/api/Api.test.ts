@@ -3,10 +3,11 @@ import { Effect, Layer } from "effect";
 import { HttpApiTest } from "effect/http-api";
 import { HttpServer } from "effect/http";
 import { Api } from "./Api.ts";
-import { DictHandlersMemory } from "../http/testing.ts";
+import { dictHandlersMemory } from "../http/testing.ts";
 
+// Without legal texts, as this client names none.
 const HandlersLayer = Layer.mergeAll(
-  DictHandlersMemory,
+  dictHandlersMemory({ includeLegal: false }),
   HttpServer.layerServices,
 );
 const makeClient = HttpApiTest.groups(Api, ["dict"]);

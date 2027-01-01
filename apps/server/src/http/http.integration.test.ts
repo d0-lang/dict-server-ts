@@ -291,11 +291,27 @@ describe("HTTP API", () => {
     }
   });
 
-  const lookupRaw = (body: string) =>
+  /** The `X-Legal` of a client that has seen the served texts. */
+  const seenLegal = async () => {
+    const meta = await handler(
+      new Request("http://localhost/v1/get-meta", {
+        headers: { "X-Nonce": "n" },
+      }),
+    );
+    const { legal } = (await meta.json()) as {
+      legal: { privacy_hash: string; tos_hash: string };
+    };
+    return `${legal.privacy_hash} ${legal.tos_hash}`;
+  };
+
+  const lookupRaw = async (body: string) =>
     handler(
       new Request("http://localhost/v1/lookup", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Legal": await seenLegal(),
+        },
         body,
       }),
     );
@@ -497,25 +513,16 @@ describe("HTTP API", () => {
       }),
     );
 
-  it("POST /v1/lookup answers an X-Legal naming the served texts, and one without it", async () => {
-    const meta = await handler(
-      new Request("http://localhost/v1/get-meta", {
-        headers: { "X-Nonce": "n" },
-      }),
-    );
-    const { legal } = (await meta.json()) as {
-      legal: { privacy_hash: string; tos_hash: string };
-    };
-    for (const seen of [`${legal.privacy_hash} ${legal.tos_hash}`, undefined]) {
-      const response = await lookupSeen(handler, seen);
-      assert.strictEqual(response.status, 200);
-    }
+  it("POST /v1/lookup answers an X-Legal naming the served texts", async () => {
+    const response = await lookupSeen(handler, await seenLegal());
+    assert.strictEqual(response.status, 200);
   });
 
   it("POST /v1/lookup answers other texts with 412 legal_changed, before checking the body", async () => {
     for (const [seen, body] of [
       ["0".repeat(64) + " " + "0".repeat(64), undefined],
       ["none", undefined],
+      [undefined, undefined],
       ["none", { word: "", lang: "xx_en" }],
     ] as const) {
       const response = await lookupSeen(handler, seen, body);
@@ -545,10 +552,14 @@ describe("HTTP API", () => {
     }
   });
 
-  it("POST /v1/lookup on a server without legal texts takes X-Legal none only", async () => {
+  it("POST /v1/lookup on a server without legal texts takes X-Legal none, or no header", async () => {
     const bare = makeWebHandler(dictHandlersMemory({ includeLegal: false }));
     try {
       assert.strictEqual((await lookupSeen(bare.handler, "none")).status, 200);
+      assert.strictEqual(
+        (await lookupSeen(bare.handler, undefined)).status,
+        200,
+      );
       assert.strictEqual(
         (await lookupSeen(bare.handler, "a".repeat(64) + " " + "b".repeat(64)))
           .status,
