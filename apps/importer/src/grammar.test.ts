@@ -387,7 +387,7 @@ describe("formGloss", () => {
       ["past of gehen: went", "went"],
       ["could, was able to; a form of мочь", "could, was able to"],
       ["form of aller after que: that he go", "after que: that he go"],
-      ["form of être after que, for wishes", "after que, for wishes"],
+      ["form of être after que, for wishes", "used after que, for wishes"],
       // Too long whole: without what follows a semicolon, then without when.
       [
         "past of fare, in written stories: did, made; with another verb, had it done",

@@ -243,8 +243,9 @@ export const loadGrammar = (
  * The form in English, for a sense that only says what a form of another word
  * is (its one `see` word): "went" of `past of gehen: went`, "could" of
  * `could; a form of мочь`, "after que: that he go" of `form of aller after
- * que: that he go`. Undefined for any other sense, whose line says more. What
- * is too long loses what comes after a semicolon, then when it is used.
+ * que: that he go`, "used after que" where the line gives no more. Undefined
+ * for any other sense, whose line says more. What is too long loses what comes
+ * after a semicolon, then when it is used.
  */
 export const formGloss = (
   sense: string,
@@ -255,8 +256,11 @@ export const formGloss = (
   const first = /^(?:past|form) of [^\s,:]+(?:,? ([^:]+))?(?:: (.+))?$/u.exec(
     sense,
   );
-  const when = last === null ? first?.[1] : undefined;
   const meaning = last?.[1] ?? first?.[2];
+  const said = last === null ? first?.[1] : undefined;
+  // Alone it must say that it is no meaning: "used after que".
+  const when =
+    meaning === undefined ? said?.replace(/^after /u, "used $&") : said;
   const short = meaning?.split(";")[0];
   return [
     [when, meaning],
