@@ -29,6 +29,8 @@ const markedInfinitive = ({ key, rows }: Word, marker: string): boolean => {
 type Separable = {
   readonly id: number;
   readonly reflexive: boolean;
+  /** The verb without its particle (`führen` of `fortführen`), as a key. */
+  readonly base: string;
   /** What the form is (`past`, of `kam … zurück`). */
   readonly grammar?: string;
 };
@@ -80,6 +82,7 @@ const separableIds = (
             {
               id: row.id,
               reflexive: isReflexive,
+              base: lemma.slice(particle.length),
               // An infinitive joined to the particle says nothing of the form.
               ...(exact || row.grammar === null
                 ? {}
@@ -98,6 +101,32 @@ const separableIds = (
     ...infinitives
       .flatMap((form) => entries(form, true))
       .filter((entry) => !seen.has(entry.id) && seen.add(entry.id)),
+  ];
+};
+
+/**
+ * `found`, with the verb `verb` is alone first where that is an ordinary form
+ * and the first one's is not (`rareForms`): `führt` is `führen`, not what
+ * `ihr` would do of `fahren`, so `führt … fort` is `fortführen`, though
+ * `fortfahren` is commoner.
+ */
+const rareFormLast = (
+  { language }: Sentence,
+  verb: Word,
+  found: ReadonlyArray<Separable>,
+): ReadonlyArray<Separable> => {
+  const [first] = found;
+  if (
+    !language.rareForms?.labels.some((label) => first?.grammar === `=${label}`)
+  ) {
+    return found;
+  }
+  const alone = lookupKey(verb.alone.entries[0]?.lemma ?? "");
+  const isOrdinary = (one: Separable) =>
+    one.base === alone && one.grammar === undefined;
+  return [
+    ...found.filter(isOrdinary),
+    ...found.filter((one) => !isOrdinary(one)),
   ];
 };
 
@@ -407,7 +436,11 @@ class Search {
     // Where an imperative stands.
     const opens =
       verb.before === undefined || conjunctions.has(verb.before.key);
-    return separableIds(this.#s.db, verb.key, particle.key, reflexive, opens);
+    return rareFormLast(
+      this.#s,
+      verb,
+      separableIds(this.#s.db, verb.key, particle.key, reflexive, opens),
+    );
   }
 
   #hitsOf(
