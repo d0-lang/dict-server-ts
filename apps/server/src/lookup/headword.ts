@@ -122,6 +122,27 @@ export const headwordOf = (
 const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
 
 /**
+ * The words a line of the grammar file points at, if it only says what a form
+ * is (`senses.form_gloss`): `wcześnie` of `wcześniej` "earlier". Lookups show
+ * the word's entry in its place (`foldFormLines`).
+ */
+const formLineWords = (
+  db: DictionaryDb,
+  id: number,
+): ReadonlyArray<string> | undefined => {
+  const senses = db.$client
+    .query<{ see: string | null; gloss: string | null }, [number]>(
+      "SELECT see, form_gloss AS gloss FROM senses WHERE entry_id = ?1",
+    )
+    .all(id);
+  return senses.length > 0 && senses.every(({ gloss }) => gloss !== null)
+    ? senses.flatMap(({ see }) =>
+        see === null ? [] : (JSON.parse(see) as ReadonlyArray<string>),
+      )
+    : undefined;
+};
+
+/**
  * The headwords a `see` word stands for: those of its entries, the ones
  * spelled exactly so first (the verb `fahren`, not the noun `Fahren`), then
  * those of `pos`; an auxiliary's word is its verb (`est` → `être`, not
@@ -129,7 +150,8 @@ const unique = (values: ReadonlyArray<string>) => [...new Set(values)];
  * both, unless only one has `from`, the word of the same part of speech that
  * points at it, in its own table: Polish `stoi` is a form of `stać (stoję,
  * stoisz)`, not of `stać (stanę, staniesz)`; the noun `stanie` "standing",
- * spelled like a form of the second, is of both.
+ * spelled like a form of the second, is of both. A form with a line of its own
+ * stands for the word it is a form of (`formLineWords`), unless `asLine`.
  */
 const seeHeadwords = (
   db: DictionaryDb,
@@ -137,6 +159,7 @@ const seeHeadwords = (
   word: string,
   pos: string,
   from: string,
+  asLine = false,
 ): ReadonlyArray<string> => {
   const key = lookupKey(word);
   const rows = db.$client
@@ -177,6 +200,16 @@ const seeHeadwords = (
       ),
     );
   const named = samePos.length > 0 ? samePos : spelled;
+  if (!asLine) {
+    const words = named.map(({ id }) => formLineWords(db, id));
+    if (words.length > 0 && words.every((some) => some !== undefined)) {
+      return unique(
+        words
+          .flat()
+          .flatMap((one) => seeHeadwords(db, language, one, pos, word, true)),
+      );
+    }
+  }
   const heads = headsOf(named);
   if (heads.length === 0) return [word];
   if (heads.length === 1 || samePos.length === 0) return heads;
@@ -306,7 +339,18 @@ export const presentResult = (
         ])
       : { lemma: entry.lemma, otherScript: undefined, used: entry.lemma };
   });
-  const folded = foldFormLines(result);
+  const heads = result.entries.map((entry, i) =>
+    headwordOf(
+      language,
+      spelled[i]!.lemma,
+      entry.pos,
+      entry.features,
+      entry.principalParts,
+    ),
+  );
+  const folded = foldFormLines(result, (i) =>
+    JSON.stringify([heads[i], result.entries[i]!.pos]),
+  );
   const order = language.headword.otherSpellings
     ? inScriptOrder(
         db,
@@ -322,14 +366,7 @@ export const presentResult = (
   for (const i of order) {
     const entry = result.entries[i]!;
     const segment = segmentOf.get(i);
-    const lemma = spelled[i]!.lemma;
-    const head = headwordOf(
-      language,
-      lemma,
-      entry.pos,
-      entry.features,
-      entry.principalParts,
-    );
+    const head = heads[i]!;
     // A context entry stays apart from an own entry with the same headword,
     // and what a character means from the word it spells (`的` "target" in
     // compounds, and `的` "-ic", both てき). What the form is in each entry's

@@ -120,6 +120,47 @@ describe("how a form sounds", () => {
     }),
   );
 
+  it.effect("is none where words spelled alike say it in two ways", () =>
+    Effect.gen(function* () {
+      const band = (gloss: string) => ({
+        word: "Band",
+        pos: "noun",
+        senses: [{ glosses: [gloss] }],
+        forms: [{ form: "Bands", tags: ["genitive"] }],
+        sounds: [{ ipa: "/bant/" }],
+      });
+      const volume = { ...band("volume"), etymology_number: 1 };
+      const group = { ...band("music group"), etymology_number: 2 };
+      const page = (ipa: string) => formOf("Bands", "noun", "Band", [ipa]);
+      assert.deepStrictEqual(
+        yield* soundsOf("de", [
+          volume,
+          group,
+          page("/bants/"),
+          page("/bɛnts/"),
+        ]),
+        [],
+      );
+      assert.deepStrictEqual(
+        yield* soundsOf("de", [volume, group, page("/bants/")]),
+        ["bands of Band: /bants/", "bands of Band: /bants/"],
+      );
+    }),
+  );
+
+  it.effect("is not that of another word with the form", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(
+        yield* soundsOf("it", [
+          verb("capitare", "to happen", "/kapiˈtare/", ["capiti"]),
+          verb("capire", "to understand", "/kaˈpire/", ["capiti"]),
+          formOf("capiti", "verb", "capitare", ["/ˈkapiti/"]),
+        ]),
+        ["capiti of capitare: /ˈkapiti/"],
+      );
+    }),
+  );
+
   const hand = {
     word: "рука",
     pos: "noun",

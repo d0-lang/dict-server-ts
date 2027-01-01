@@ -5,6 +5,7 @@ import { writeModifiers } from "./passes/modifiers.ts";
 import { writeOldSenses } from "./passes/oldSenses.ts";
 import { keepShortForGlosses } from "./passes/shortFor.ts";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
+import { lookupKey } from "@dict/core/lookupKey";
 import type { SupplementEntry } from "../source/supplement.ts";
 import type { LanguageRules } from "../transform/languages.ts";
 import type {
@@ -118,6 +119,11 @@ export const makeWriter = (
     value TEXT NOT NULL
   )`);
   let soundLines = 0;
+  const grammarKeys = new Set(
+    files.grammar.map((entry) => lookupKey(entry.lemma)),
+  );
+  const keepsSounds = (form: string): boolean =>
+    rules.formLines === true || grammarKeys.has(form);
   const insertSound = sqlite.prepare(
     "INSERT INTO form_of_sounds (line, form, lemma, targets, pos, kind, value) VALUES (?, ?, ?, ?, ?, ?, ?)",
   );
@@ -220,7 +226,7 @@ export const makeWriter = (
         if (item.redirect !== undefined) redirects.push(item.redirect);
         if (item.modifier !== undefined) modifiers.push(item.modifier);
         const sounds = item.formOfSounds;
-        if (sounds !== undefined) {
+        if (sounds !== undefined && keepsSounds(sounds.form)) {
           soundLines++;
           const targets = JSON.stringify(sounds.targets);
           for (const pron of sounds.pronunciations) {

@@ -56,8 +56,7 @@ output/       entries        ->  the SQLite file  (makeWriter)
 1. `fileEntries.ts`: the language's own files (grammar, numerals, cards), first.
 2. `writeBatch`: each batch of lines, merged into entries by word (`store.ts`). Entries that need the whole dump wait (`Later`).
 3. `formMarks.ts`: how each form is said, once all of them are in place (`import.markedForms`).
-4. `passes/formPronunciations.ts`: how each form sounds, from its own page.
-5. `finish`: the passes in `output/passes/`, in the order `finish` lists them. Each pass is one file and reads its own settings.
+4. `finish`: the passes in `output/passes/`, in the order `finish` lists them (`formPronunciations.ts`, how each form sounds on its own page, comes once no form is dropped any more). Each pass is one file and reads its own settings.
 
 ## Where a new rule goes
 

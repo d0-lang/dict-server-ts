@@ -29,11 +29,19 @@ const withOwnAudio = (
   }));
 };
 
+/** Whether `lines` all say the form in one way. */
+const alike = (lines: ReadonlyArray<FormLine>): boolean =>
+  new Set(lines.map(({ marks, ipa }) => JSON.stringify([marks, ipa]))).size ===
+  1;
+
 /**
  * `form_pronunciations`: each entry's forms sound as their own pages say
  * (`ging`, "preterite of gehen": /ɡɪŋ/). Of a form's lines with the entry's
  * part of speech, those that link to its word count (`convient` of `convenir`,
- * not of `convier`), or all when none does and all sound alike. In a language
+ * not of `convier`), or all when none does and all sound alike, unless they
+ * link to another word with the form. None where two words spelled alike have
+ * it and it is said in two ways, as a link doesn't say which it is of (`Bands`:
+ * of `der Band` /bants/, of `die Band` /bɛnts/). In a language
  * with marked forms, one for each way the form is said (`руки́`, `ру́ки`), and
  * none for an IPA stressed on another vowel: a wrong stress is worse than
  * none. A form written without its optional letters (`жены` for `жёны`)
@@ -100,10 +108,24 @@ export const writeFormPronunciations = (
     for (const { id, lemma, pos } of owners) {
       const some = lines.filter((line) => samePos(line.pos, pos));
       const linked = some.filter((line) => line.targets.has(lookupKey(lemma)));
-      const alike =
-        new Set(some.map(({ marks, ipa }) => JSON.stringify([marks, ipa])))
-          .size === 1;
-      const own = linked.length > 0 ? linked : alike ? some : [];
+      const key = lookupKey(lemma);
+      const twin = owners.some(
+        (other) =>
+          other.id !== id &&
+          samePos(other.pos, pos) &&
+          lookupKey(other.lemma) === key,
+      );
+      const ofOthers = some.some((line) =>
+        owners.some(({ lemma }) => line.targets.has(lookupKey(lemma))),
+      );
+      const own =
+        linked.length > 0
+          ? twin && !alike(linked)
+            ? []
+            : linked
+          : !ofOthers && alike(some)
+            ? some
+            : [];
       for (const marks of new Set(own.map((line) => line.marks))) {
         const said = own.filter((line) => line.marks === marks);
         const ipa = said.find((line) => line.ipa.length > 0)?.ipa ?? [];
