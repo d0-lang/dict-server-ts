@@ -5,8 +5,13 @@ import { pickPronunciations } from "./readings.ts";
 
 type Sound = Parameters<typeof pickPronunciations>[2][number];
 
-const ipaOf = (lang: string, word: string, sounds: ReadonlyArray<Sound>) =>
-  pickPronunciations(importRules(readLanguage(lang)), word, sounds)
+const ipaOf = (
+  lang: string,
+  word: string,
+  sounds: ReadonlyArray<Sound>,
+  reading?: string,
+) =>
+  pickPronunciations(importRules(readLanguage(lang)), word, sounds, reading)
     .filter(({ kind }) => kind === "ipa")
     .map(({ value }) => value);
 
@@ -23,6 +28,34 @@ describe("the one IPA of an entry", () => {
       ]),
       ["[hɛ]"],
     );
+  });
+
+  it("is that of the reading shown", () => {
+    const outside = [{ ipa: "[to̞]" }, { ipa: "[so̞to̞]" }, { other: "そと" }];
+    assert.deepStrictEqual(ipaOf("ja", "外", outside, "そと"), ["[so̞to̞]"]);
+    assert.deepStrictEqual(ipaOf("ja", "外", outside, "ほか"), ["[to̞]"]);
+    const rare = [{ ipa: "[kʲi]" }, { ipa: "[ke̞]" }, { other: "き" }];
+    assert.deepStrictEqual(ipaOf("ja", "希", rare, "き"), ["[kʲi]"]);
+    const power = [
+      { ipa: "[d͡ʑĩn̺ɾʲikʲi]" },
+      { ipa: "[d͡ʑĩn̺ɾʲo̞kɯ̟]" },
+      { other: "じんりき" },
+      { other: "じんりょく" },
+    ];
+    assert.deepStrictEqual(ipaOf("ja", "人力", power, "じんりき"), [
+      "[d͡ʑĩn̺ɾʲikʲi]",
+    ]);
+    assert.deepStrictEqual(ipaOf("ja", "人力", power, "じんりょく"), [
+      "[d͡ʑĩn̺ɾʲo̞kɯ̟]",
+    ]);
+    // Written いう, said ゆう.
+    const say = [
+      { ipa: "[jɯ̟ː]" },
+      { other: "ゆう" },
+      { ipa: "[iɯ̟]" },
+      { other: "いう" },
+    ];
+    assert.deepStrictEqual(ipaOf("ja", "言う", say, "いう"), ["[jɯ̟ː]"]);
   });
 
   it("is the taught accent's where every one names a region", () => {
