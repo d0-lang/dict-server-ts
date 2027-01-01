@@ -184,3 +184,30 @@ describe("German words spelled alike, by the next word", () => {
     assert.strictEqual(first("als", "Er ist älter als ich."), "than");
   });
 });
+
+describe("German weiß, by the next word", () => {
+  const colours = dictionary([
+    ["weiß", "VERB", [], ["knows"]],
+    ["weiß", "ADJ", [], ["white"]],
+    ["rot", "ADJ"],
+    ["und", "CCONJ"],
+    ["oder", "CCONJ"],
+    ["sein", "VERB", ["ist"]],
+    ["ich", "PRON"],
+    ["Wand", "NOUN"],
+    ["die", "DET"],
+  ]);
+  const weiß = (context: string) =>
+    lookupWord(colours, languageOf("de_en"), "weiß", context).entries[0]?.pos;
+
+  it("is the colour beside another colour, and after is", () => {
+    assert.strictEqual(weiß("Die Wand, weiß und rot."), "ADJ");
+    assert.strictEqual(weiß("Rot oder weiß?"), "ADJ");
+    assert.strictEqual(weiß("Die Wand ist weiß."), "ADJ");
+  });
+
+  it("is the verb anywhere else", () => {
+    assert.strictEqual(weiß("Ich weiß und ich."), "VERB");
+    assert.strictEqual(weiß("Ich weiß."), "VERB");
+  });
+});

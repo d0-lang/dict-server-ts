@@ -215,7 +215,7 @@ am	PART	the most, with a superlative: best (am besten) | in the middle of doing 
 im	ADP	in and dem joined: in the: in the house (im Haus), in May (im Mai) → in
 ins	ADP	in and das joined: into, to: to the cinema (ins Kino) → in
 zum	ADP	zu and dem joined: to the, for: to the station (zum Bahnhof), for example (zum Beispiel) → zu | from a date on: as of 1 May (zum 1. Mai) | into a role: elected president (zum Präsidenten gewählt)
-zur	ADP	zu and der joined: to the: to school (zur Schule) → zu | into a role: appointed chair (zur Vorsitzenden berufen)
+zur	ADP	zu and der joined: to the, for: to school (zur Schule), for safety (zur Sicherheit) → zu | into a role: appointed chair (zur Vorsitzenden berufen)
 vom	ADP	von and dem joined: from the, of the, by the → von
 beim	ADP	bei and dem joined: at, near: at the doctor's (beim Arzt) → bei | while doing it: while eating (beim Essen) | with, in the case of: with the new model (beim neuen Modell)
 ans	ADP	an and das joined: to, onto → an
@@ -233,6 +233,7 @@ bist	AUX	form of sein: are; have, with verbs of moving or changing: where are yo
 ist	AUX	form of sein: is; has, with verbs of moving or changing: that is good (das ist gut), he went (er ist gegangen) → sein
 sind	AUX	form of sein: are; have, with verbs of moving or changing: we're here (wir sind hier), they went (sie sind gegangen) → sein
 seid	AUX	form of sein: are; have, with verbs of moving or changing: are you ready? (seid ihr fertig?), you came (ihr seid gekommen) → sein
+hab	AUX	form of haben, habe in speech: have; with another verb, makes the past: I have time (ich hab Zeit), I saw it (ich hab's gesehen) → haben
 habe	AUX	form of haben: have; with another verb, makes the past: I have time (ich habe Zeit), I saw it (ich habe es gesehen) → haben
 hast	AUX	form of haben: have; with another verb, makes the past: do you have time? (hast du Zeit?), did you see it? (hast du es gesehen?) → haben
 hat	AUX	form of haben: has; with another verb, makes the past: she has a dog (sie hat einen Hund), he saw it (er hat es gesehen) → haben
@@ -409,7 +410,7 @@ außer Kraft treten	VERB	to stop being in force, to lapse
 daran liegen	VERB	to be because of: that's because ... (das liegt daran, dass ...)
 
 ## Words with a sense Wiktionary lacks
-nach	ADP	later in time or order: after the meal (nach dem Essen), after you (nach Ihnen) | going to a town, a country or a direction; for people and buildings German uses zu: to Berlin (nach Berlin) | nach Hause: home | as someone sees or says it, often after the noun: in my opinion (meiner Meinung nach) | what something smells, tastes or sounds like: smells of smoke (riecht nach Rauch) | what you ask about or look for: ask the way (nach dem Weg fragen)
+nach	ADP	later in time or order: after the meal (nach dem Essen), after you (nach Ihnen) | going to a town, a country or a direction; for people and buildings German uses zu: to Berlin (nach Berlin) | nach Hause: home | according to, often after the noun: by law (nach dem Gesetz), in my opinion (meiner Meinung nach) | what something smells, tastes or sounds like: smells of smoke (riecht nach Rauch) | what you ask about or look for: ask the way (nach dem Weg fragen)
 davon	ADV	away from the thing just mentioned: far from it (weit davon entfernt) | some out of a group or amount already named: two of them (zwei davon) | about the thing just mentioned: I've heard of it (ich habe davon gehört) | as a result of it: that makes you tired (davon wird man müde)
 damit	ADV	with it, with that: what are you doing with it? (was machst du damit?) | so, by that: so that is settled (damit ist das erledigt)
 damit	CCONJ	so that, in order that: so that you understand it (damit du es verstehst)

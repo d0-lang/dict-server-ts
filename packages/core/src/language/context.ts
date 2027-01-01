@@ -211,6 +211,13 @@ export const Context = doc(
       ),
       false,
     ),
+    apartParticles: orDefault(
+      doc(
+        strings,
+        'With `separableVerbs`: first parts also written apart right before their verb, with the same meaning (`kaputt gegangen` -> `kaputtgehen`, `kennen gelernt` -> `kennenlernen`). Not one that means something else apart: `gut geschrieben` is "well written", `gutgeschrieben` "credited".',
+      ),
+      [],
+    ),
     infinitiveMarkers: orDefault(
       doc(
         strings,
@@ -428,6 +435,15 @@ export const Context = doc(
         'Words spelled alike that the words around them tell apart: Arabic `من` is "who" before a verb and "from" before a noun. The first rule that holds moves its entry first (`wordRules.ts`).',
       ),
       [],
+    ),
+    speaker: Schema.optionalKey(
+      doc(
+        Schema.Struct({
+          words: doc(strings, "The speaker's pronoun."),
+          command: doc(Schema.String, "The label of a command."),
+        }),
+        "A verb's form with the speaker as its subject in the clause is no command, though it is spelled as one: German `ich hab`, `find ich gut`, for `habe`, `finde`.",
+      ),
     ),
     onlyAtEnd: orDefault(
       doc(

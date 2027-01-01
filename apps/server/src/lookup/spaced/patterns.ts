@@ -168,6 +168,31 @@ const isInCase = (
 const isTagged = (tag: string, one: string): boolean =>
   tag === one || tag.startsWith(`${one}:`);
 
+const QUOTE = /^[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"']+$/u;
+
+/**
+ * Quotes, brackets and the dot of an ordinal are inside a clause: `wird oft als
+ * „Gesetz“ bezeichnet`, `wurde im 17. Jahrhundert zerstört`, not `Er wird 18.
+ * Gäste kamen …`.
+ */
+const isInsideClause = (
+  { context }: Sentence,
+  pieces: ReadonlyArray<TaggedPiece>,
+  i: number,
+): boolean => {
+  const { key } = pieces[i]!;
+  const next = pieces[i + 1];
+  return (
+    QUOTE.test(key) ||
+    (key === "." &&
+      /^\p{Nd}{1,2}$/u.test(pieces[i - 1]?.key ?? "") &&
+      next !== undefined &&
+      ((/^(?:NOUN|PROPN)/u.test(next.tag) &&
+        /^(?:ADP|DET|CCONJ)/u.test(pieces[i - 2]?.tag ?? "")) ||
+        /^\p{Ll}/u.test(context.slice(next.start))))
+  );
+};
+
 const isVerb = (tag: string) => /^(?:VERB|AUX)/u.test(tag);
 
 /**
@@ -214,8 +239,20 @@ const matchFrom = (
       (lemmas.size > 0 && verbs(i).some((lemma) => lemmas.has(lemma)))
     );
   };
-  const fits = (part: PatternPart, i: number): boolean =>
-    isAnyOf(part, i) && !isAnyOf(part.not, i);
+  // What may not follow is asked of each word a gap may end at: in `wird
+  // bestimmt morgen geliefert` the participle is the one that ends the clause.
+  const fits = (part: PatternPart, i: number): boolean => {
+    if (!isAnyOf(part, i) || isAnyOf(part.not, i)) return false;
+    let next = i + 1;
+    // past a quote that opened in the gap: `wird als „gebaut“ gelten`
+    if (
+      part.gap?.whole &&
+      pieces.slice(from, i).some(({ key }) => QUOTE.test(key))
+    ) {
+      while (QUOTE.test(pieces[next]?.key ?? "")) next++;
+    }
+    return !(part.notBefore && pieces[next] && isAnyOf(part.notBefore, next));
+  };
   if (!fits(parts[0]!, from) || isHyphenated(s, pieces[from]!)) {
     return undefined;
   }
@@ -226,10 +263,15 @@ const matchFrom = (
   const at = [from];
   for (const part of parts.slice(1)) {
     let i = at.at(-1)! + 1;
-    const last = part.gap === undefined ? i : i + MAX_GAP;
+    const last =
+      part.gap === undefined ? i : part.gap.whole ? Infinity : i + MAX_GAP;
     const beforeVerb = part.tags.some(isVerb);
     while (pieces[i] !== undefined && !fits(part, i)) {
       const piece = pieces[i]!;
+      if (part.gap?.whole && isInsideClause(s, pieces, i)) {
+        i++;
+        continue;
+      }
       if (isBreak(piece) || (part.gap && isAnyOf(part.gap.not, i))) {
         return undefined;
       }
@@ -247,9 +289,6 @@ const matchFrom = (
     }
     at.push(i);
   }
-  const next = at.at(-1)! + 1;
-  const { notBefore } = parts.at(-1)!;
-  if (pieces[next] && notBefore && isAnyOf(notBefore, next)) return undefined;
   return at;
 };
 

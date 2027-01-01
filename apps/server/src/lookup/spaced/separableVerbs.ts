@@ -269,6 +269,9 @@ const listBreaks = (s: Sentence): Breaks => {
  * A verb opening its clause may be an imperative (`Komm doch mit!`), which
  * has no joined form: its infinitive joined to the particle counts too.
  *
+ * A few first parts are written apart right before the verb too, with the
+ * same meaning (`context.apartParticles`: `kaputt gegangen`).
+ *
  * Nothing in a language without separable verbs (`context.separableVerbs`).
  */
 export const separableEntryIds = (s: Sentence): ReadonlyArray<ContextHit> =>
@@ -309,8 +312,26 @@ class Search {
     return [];
   }
 
+  /** `word` is a verb right after its first part, or that part (`context.apartParticles`: `kaputt gegangen`). */
+  #apart(word: Word): ReadonlyArray<ContextHit> {
+    const pairs = [
+      [word.before, word],
+      [word, word.after],
+    ] as const;
+    return pairs.flatMap(([particle, verb]) =>
+      particle !== undefined &&
+      verb !== undefined &&
+      particle.isOneOf(this.#s.language.context.apartParticles) &&
+      !verb.capitalInside
+        ? this.#hitsOf(this.#separable(verb, particle), verb, particle)
+        : [],
+    );
+  }
+
   /** Past the commas of a list where the clause alone has none (`listBreaks`). */
   #around(word: Word): ReadonlyArray<ContextHit> {
+    const apart = this.#apart(word);
+    if (apart.length > 0) return apart;
     const breaks = plainBreaks();
     const plain = [
       ...this.#asVerb(word, breaks),

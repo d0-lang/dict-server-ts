@@ -30,6 +30,7 @@ import {
   type Sentence,
   sentenceOf,
 } from "./sentence.ts";
+import { withoutCommandOfSpeaker } from "./speaker.ts";
 import { orderVerbFirst, orderVerbOpening } from "./verbFirst.ts";
 
 /**
@@ -52,6 +53,8 @@ const OWN_STEPS: ReadonlyArray<Step> = Object.entries({
   participle: orderParticiple,
   // Its capital says it is a noun, `ich` before it that it is a verb.
   nounOrVerb,
+  // `ich` in its clause says it is no command (`ich hab Zeit`).
+  speaker: withoutCommandOfSpeaker,
   // The words around it, or where it stands, tell it from another spelled
   // alike (`من يعمل`: "who", not "from").
   wordRules: orderByWordRules,

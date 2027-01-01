@@ -200,7 +200,8 @@ const PatternCard = Schema.Struct({
    *   file's `sets`. An elided word is a word (`n'`, `qu'`).
    * - `venir*`: any form of the verb.
    * - `…`: up to `MAX_GAP` words of the same clause, or none; `…!pas|$que` none
-   *   of these, nor of a part of speech (`…!VERB`).
+   *   of these, nor of a part of speech (`…!VERB`). `……`: as many as the
+   *   clause has (German `wird … gebaut`, whose verb ends it).
    * - `!w|NOUN`, at the end: the next word is none of these; at the start, the
    *   word before (`er gibt es` is "he gives it").
    * - `VERB!venir*|parler*`: any verb but these; `NOUN!NOUN:Ins` any noun but
@@ -261,8 +262,8 @@ export type PatternPart = {
   readonly role: "word" | "verb" | "around";
   /** None of these, though `AnyOf` says so. */
   readonly not: AnyOf;
-  /** Words that may stand before it: any but `not`, up to `MAX_GAP`; undefined when it follows at once. */
-  readonly gap?: { readonly not: AnyOf };
+  /** Words that may stand before it: any but `not`, up to `MAX_GAP`, or as many as there are (`whole`); undefined when it follows at once. */
+  readonly gap?: { readonly not: AnyOf; readonly whole: boolean };
   /** What may not follow it at once. */
   readonly notBefore?: AnyOf;
   /** What may not stand right before it, in the same clause. */
@@ -286,8 +287,10 @@ export const parsePattern = (
   const end = texts.at(-1)?.startsWith("!") ? texts.pop()!.slice(1) : undefined;
   for (const text of texts) {
     if (text.startsWith("…")) {
+      const but = text.replace(/^…+/u, "");
       gap = {
-        not: text.startsWith("…!") ? anyOf(text.slice(2)) : nothing,
+        not: but.startsWith("!") ? anyOf(but.slice(1)) : nothing,
+        whole: text.startsWith("……"),
       };
       continue;
     }

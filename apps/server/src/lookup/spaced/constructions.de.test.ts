@@ -1,5 +1,6 @@
 import { assert, describe, it } from "@effect/vitest";
-import { firstCard, useCard } from "../testing/dictionary.ts";
+import { lookupWord } from "../lookup.ts";
+import { firstCard, languageOf, useCard } from "../testing/dictionary.ts";
 import { germanCards } from "../testing/german.ts";
 
 const card = (word: string, context: string) =>
@@ -197,5 +198,57 @@ describe("German constructions of words", () => {
     assert.isUndefined(lemma("wurde", "Es wurde kalt und wir gehen."));
     assert.isUndefined(lemma("wurde", "Er wurde erwachsen."));
     assert.isUndefined(lemma("wurde", "Es wurde schwer zu gehen."));
+  });
+
+  it("read werden as what is done to the end of its clause", () => {
+    for (const [word, context] of [
+      ["wird", "Das Haus wird mit uns in zwei Jahren am Tag gebaut."],
+      ["wurde", "Das Haus wurde im 17. Jahrhundert gebaut."],
+      ["wird", "Das Haus wird am 3. und 4. Tag gebaut."],
+      ["wird", "Das Haus wird für uns als „Brot“ gebaut."],
+      ["wird", "Ich weiß, dass hier ein Haus gebaut wird."],
+      ["werden", "Das Haus muss gebaut werden."],
+      ["werden", "Das Haus muss bald verlassen werden."],
+      ["werden", "Das Haus ist zu schwer, um gebaut zu werden."],
+      ["wird", "Das Haus wird von uns bestimmt."],
+      ["wird", "„Das Haus wird gebaut“ kaufen wir."],
+    ] as const) {
+      assert.strictEqual(lemma(word, context), "werden", context);
+    }
+  });
+
+  it("leave werden to what one becomes, and to what one will do", () => {
+    for (const [word, context] of [
+      ["wurde", "Er wurde schnell berühmt."],
+      ["werden", "Er will berühmt werden."],
+      ["wird", "Er wird bestimmt für uns kaufen."],
+      ["wird", "Er wird kaufen, was für uns gebaut ist."],
+      ["wird", "Er wird das Haus verlassen."],
+      ["wird", "Er wird 18. Für uns gebaut."],
+      ["wird", "Er wird 18. Tag für Tag gebaut."],
+      ["wird", "Das Haus wird als „gebaut“ gehen."],
+      ["wird", "Er wird für uns kaufen und das Haus ist gebaut."],
+    ] as const) {
+      assert.isUndefined(lemma(word, context), context);
+    }
+  });
+
+  it("read haben with zu after it, or inside its infinitive", () => {
+    for (const context of [
+      "Ich weiß, was ich zu kaufen habe.",
+      "Ich habe ihn abzuholen.",
+      "Ich weiß, dass ich ihn abzuholen habe.",
+    ]) {
+      assert.include(
+        lookupWord(
+          germanCards,
+          languageOf("de_en"),
+          "habe",
+          context,
+        ).entries.map((entry) => entry.lemma),
+        "haben … zu",
+        context,
+      );
+    }
   });
 });
