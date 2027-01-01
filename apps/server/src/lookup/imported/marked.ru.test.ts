@@ -120,6 +120,38 @@ const LINES = [
       cell("лу́чшему", "dative", "masculine", "singular"),
     ],
   },
+  noun("нога", "нога́", "leg", [
+    cell("ноги́", "genitive", "singular"),
+    cell("ноги", "nominative", "plural"),
+  ]),
+  noun("жена", "жена́", "wife", [
+    cell("жены", "genitive", "singular"),
+    cell("жёны", "nominative", "plural"),
+  ]),
+  noun("сестра", "сестра́", "sister", [
+    cell("сестры́", "genitive", "singular"),
+    cell("сёстры", "nominative", "plural"),
+  ]),
+  {
+    ...noun("берёста", "берёста", "birch bark", []),
+    forms: [
+      { form: "берёста", tags: ["canonical"] },
+      { form: "береста́", tags: ["alternative"] },
+    ],
+  },
+  {
+    word: "кто-нибудь",
+    pos: "pron",
+    senses: [{ glosses: ["anybody"] }],
+    forms: [{ form: "кто́-нибудь", tags: ["canonical"] }],
+  },
+  {
+    word: "высокий",
+    pos: "adj",
+    senses: [{ glosses: ["high"] }],
+    forms: [cell("высо́кие", "nominative", "plural")],
+  },
+  { word: "очень", pos: "adv", senses: [{ glosses: ["very"] }] },
   { word: "без", pos: "prep", senses: [{ glosses: ["without"] }] },
   { word: "в", pos: "prep", senses: [{ glosses: ["in"] }] },
   {
@@ -212,6 +244,40 @@ describe("how a Russian word is said", () => {
     }),
   );
 
+  it.effect("is left out where one case of the form has no stress", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(
+        yield* marks([
+          ["ноги"],
+          ["ноги", "без ноги"],
+          ["жены"],
+          ["жены", "без жены"],
+          ["сестры"],
+          ["сестры", "без сестры"],
+          ["береста"],
+        ]),
+        [
+          undefined,
+          "ноги́",
+          undefined,
+          undefined,
+          undefined,
+          "сестры́",
+          undefined,
+        ],
+      );
+    }),
+  );
+
+  it.effect("needs none on a part of one vowel", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(
+        yield* marks([["кто", "кто-нибудь"], ["кто-нибудь"]]),
+        [undefined, "кто́-нибудь"],
+      );
+    }),
+  );
+
   it.effect("keeps the stress of forms another entry takes over", () =>
     Effect.gen(function* () {
       assert.deepStrictEqual(yield* marks([["лучшему"]]), ["лу́чшему"]);
@@ -253,8 +319,25 @@ describe("how a Russian word is said", () => {
           ["дерева", "из-за дерева"],
           ["трубы", "пожарные трубы"],
           ["трубы", "две пожарные трубы"],
+          ["трубы", "22 пожарные трубы"],
+          ["трубы", "12 пожарные трубы"],
+          ["трубы", "очень высокие трубы"],
+          ["трубы", "две очень высокие трубы"],
+          ["трубы", "две очень высокие пожарные трубы"],
+          ["трубы", "две очень высокие высокие пожарные трубы"],
         ]),
-        ["де́рева", "де́рева", "тру́бы", undefined],
+        [
+          "де́рева",
+          "де́рева",
+          "тру́бы",
+          undefined,
+          undefined,
+          "тру́бы",
+          "тру́бы",
+          undefined,
+          undefined,
+          undefined,
+        ],
       );
     }),
   );

@@ -86,12 +86,14 @@ const copyAt = (
   }
 };
 
-/** The editor's `word` and `marked` are said alike; `ё` needs no accent. */
+/** The editor's `word` and `marked` are said alike; `ё` needs no accent of its own. */
 const same = (marked: string, word: string): boolean => {
-  const bare = (text: string) => text.normalize("NFD").replaceAll(ACUTE, "");
-  return /ё/iu.test(word)
-    ? bare(marked) === bare(word)
-    : marked.normalize("NFD") === word.normalize("NFD");
+  const bare = (text: string) =>
+    text
+      .normalize("NFC")
+      .replaceAll(`ё${ACUTE}`, "ё")
+      .replaceAll(`Ё${ACUTE}`, "Ё");
+  return bare(marked) === bare(word);
 };
 
 const client = new Database(join(DATA_DIR, `${lang}_en.sqlite`), {
