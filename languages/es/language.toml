@@ -19,6 +19,7 @@ me = ["1st person", "1st person/3rd person"]
 nos = ["1st person plural"]
 
 [import]
+formLines = true
 # A letter's own line and the noun naming it: beginners read them as meanings
 # of the word.
 skippedPos = ["character", "letter-name"]

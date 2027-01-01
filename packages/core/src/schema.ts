@@ -16,7 +16,7 @@ import {
  * is stored as `PRAGMA user_version`. The constants here are mirrored in
  * `spec/dictionary/format.json` (checked by `format.test.ts`).
  */
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 
 /** Universal Dependencies part-of-speech tags (https://universaldependencies.org/u/pos/). */
 export const UD_POS = [
@@ -145,6 +145,9 @@ export type SenseExample = {
   readonly translation?: string;
 };
 
+/** The longest `gloss` a form may have in the protocol (`senses.form_gloss`), in characters. */
+export const MAX_FORM_GLOSS = 60;
+
 /**
  * Ordered senses; `glosses` is a JSON array of strings (never empty), `see` a
  * JSON array of words with an entry, or null, `examples` a JSON array of
@@ -154,6 +157,8 @@ export type SenseExample = {
  * JSON array of the prepositions that say the word is meant in that sense,
  * each with the case and the nouns after it where those decide (Polish
  * `wyjść` "to get married": `za+acc!:someone`, as `takes.ts` reads them), or
+ * null. `formGloss` is, for a grammar-file line that only says what a form of
+ * another word is (`ging`, `see` `gehen`), the form in English ("went"), or
  * null.
  */
 export const senses = sqliteTable(
@@ -170,6 +175,7 @@ export const senses = sqliteTable(
     >(),
     alsoPos: text("also_pos", { mode: "json" }).$type<ReadonlyArray<string>>(),
     takes: text("takes", { mode: "json" }).$type<ReadonlyArray<string>>(),
+    formGloss: text("form_gloss"),
   },
   (t) => [primaryKey({ columns: [t.entryId, t.idx] })],
 );
@@ -263,6 +269,24 @@ export const forms = sqliteTable(
 );
 
 /**
+ * How a form that is not the headword sounds, from its own page (`ging`:
+ * `/ɡɪŋ/`), for the entry it is a form of. `marks` is the way of saying it
+ * that is meant, as `forms.marks` writes it (`руки` is `4́` or `2́`), or ""
+ * where a form is said in one way. `ipa` and `audio` are JSON arrays, or null.
+ */
+export const formPronunciations = sqliteTable(
+  "form_pronunciations",
+  {
+    form: text("form").notNull(),
+    entryId: integer("entry_id").notNull(),
+    marks: text("marks").notNull(),
+    ipa: text("ipa", { mode: "json" }).$type<ReadonlyArray<string>>(),
+    audio: text("audio", { mode: "json" }).$type<ReadonlyArray<string>>(),
+  },
+  (t) => [primaryKey({ columns: [t.form, t.entryId, t.marks] })],
+);
+
+/**
  * Forms an archaic entry (`Style=Arch`) shares with a word in use, which
  * only a lookup of the form reads, after the words in use: `tuszę` is
  * `tusza` "carcass", then `tuszyć` "to hope". Phrases, separable verbs and
@@ -339,6 +363,7 @@ export const schema = {
   senses,
   pronunciations,
   forms,
+  formPronunciations,
   archaicForms,
   modifiers,
   oldSenses,

@@ -1222,6 +1222,10 @@
           "type": "boolean",
           "description": "Texts leave out where a word is stressed, and the dictionary's tables say it: each form keeps its marks (`forms.marks`), and a lookup says how the word in the text is said (`marked`: `руки́` for `руки`), when only one way is possible."
         },
+        "formLines": {
+          "type": "boolean",
+          "description": "The language inflects, so an entry found by a form says which (the protocol's `forms`): the file keeps how each form sounds (`form_pronunciations`) and which `grammar.tsv` lines only say what a form is (`senses.form_gloss`), which the word's own entry replaces. Not for one whose other spellings are mostly variants of the word (Japanese `日本` of `大和`, Chinese `有` of `又`)."
+        },
         "headwordGenders": {
           "type": "boolean",
           "description": "With `headwordInflections`, an adjective or determiner also has the genders its headword line gives as forms (Italian `bancario`, feminine `bancaria`, `bancari`, `bancarie`), where Wiktionary often has no page for them or only a noun's (`piccole` \"plural of piccola\", a small beer). A noun's other gender stays another word (`attore`, `attrice`). Off where most of those forms have pages of their own: a form both reach then opens on the adjective, by dump order (French `journaux` on \"daily\")."

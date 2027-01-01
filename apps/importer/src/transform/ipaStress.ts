@@ -36,6 +36,18 @@ const ipaStress = (ipa: string): Stress => {
   return { vowels, on };
 };
 
+/** Whether `ipa` is stressed on another vowel than `word` is written with. */
+export const isStressedElsewhere = (word: string, ipa: string): boolean => {
+  const written = writtenStress(word);
+  const said = ipaStress(ipa);
+  return (
+    written.on.length > 0 &&
+    said.on.length > 0 &&
+    written.vowels === said.vowels &&
+    written.on.join(" ") !== said.on.join(" ")
+  );
+};
+
 /**
  * `listed` without those stressed on another vowel than `word` is written
  * with (Russian `самого́`: `[səmɐˈvo]`, not `[ˈsaməvə]` of `са́мого`), where one

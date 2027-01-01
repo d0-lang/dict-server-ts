@@ -4,7 +4,12 @@ import type { ConstructionEntry } from "@dict/core/constructions";
 import { LANGUAGES_DIR } from "@dict/core/language";
 import type { Reading } from "@dict/core/formGrammar";
 import { cleanWord, lookupKey } from "@dict/core/lookupKey";
-import { type SenseExample, UD_POS, type UdPos } from "@dict/core/schema";
+import {
+  MAX_FORM_GLOSS,
+  type SenseExample,
+  UD_POS,
+  type UdPos,
+} from "@dict/core/schema";
 
 /**
  * Hand-written entries for a language's grammar words (articles, pronouns,
@@ -232,6 +237,38 @@ export const loadGrammar = (
         `languages/${lang}/grammar.tsv`,
       )
     : [];
+};
+
+/**
+ * The form in English, for a sense that only says what a form of another word
+ * is (its one `see` word): "went" of `past of gehen: went`, "could" of
+ * `could; a form of мочь`, "after que: that he go" of `form of aller after
+ * que: that he go`, "used after que" where the line gives no more. Undefined
+ * for any other sense, whose line says more. What is too long loses what comes
+ * after a semicolon, then when it is used.
+ */
+export const formGloss = (
+  sense: string,
+  see: ReadonlyArray<string>,
+): string | undefined => {
+  if (see.length !== 1) return undefined;
+  const last = /^(.+); (?:a )?(?:past|form) of \S+$/u.exec(sense);
+  const first = /^(?:past|form) of [^\s,:]+(?:,? ([^:]+))?(?:: (.+))?$/u.exec(
+    sense,
+  );
+  const meaning = last?.[1] ?? first?.[2];
+  const said = last === null ? first?.[1] : undefined;
+  // Alone it must say that it is no meaning: "used after que".
+  const when =
+    meaning === undefined ? said?.replace(/^after /u, "used $&") : said;
+  const short = meaning?.split(";")[0];
+  return [
+    [when, meaning],
+    [when, short],
+    [undefined, short],
+  ]
+    .map((parts) => parts.filter((part) => part !== undefined).join(": "))
+    .find((gloss) => gloss !== "" && [...gloss].length <= MAX_FORM_GLOSS);
 };
 
 /** Most examples a sense shows, as the protocol allows. */

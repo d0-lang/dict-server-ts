@@ -46,6 +46,7 @@ import {
   yieldToOtherEntries,
 } from "./passes/outOfUse.ts";
 import { elideAsFirstWord } from "./passes/elision.ts";
+import { writeFormPronunciations } from "./passes/formPronunciations.ts";
 import { markPeople } from "./passes/people.ts";
 import { addParticipleForms } from "./passes/participles.ts";
 import { addRedirects } from "./passes/redirects.ts";
@@ -106,21 +107,25 @@ export const makeWriter = (
     PRIMARY KEY (form, lemma, source_pos)
   ) WITHOUT ROWID`);
 
-  // Sounds of form-of-only lines (`va`), for the words the grammar file lists.
+  // Sounds of form-of-only lines (`va`), for the entries they are forms of
+  // and the words the grammar file lists.
   sqlite.run(`CREATE TEMP TABLE form_of_sounds (
     line  INTEGER NOT NULL,
     form  TEXT NOT NULL,
     lemma TEXT NOT NULL,
+    targets TEXT NOT NULL,
     pos   TEXT NOT NULL,
     kind  TEXT NOT NULL,
     value TEXT NOT NULL
   )`);
   let soundLines = 0;
-  const insertSound = sqlite.prepare(
-    "INSERT INTO form_of_sounds (line, form, lemma, pos, kind, value) VALUES (?, ?, ?, ?, ?, ?)",
-  );
   const grammarKeys = new Set(
     files.grammar.map((entry) => lookupKey(entry.lemma)),
+  );
+  const keepsSounds = (form: string): boolean =>
+    rules.formLines === true || grammarKeys.has(form);
+  const insertSound = sqlite.prepare(
+    "INSERT INTO form_of_sounds (line, form, lemma, targets, pos, kind, value) VALUES (?, ?, ?, ?, ?, ?, ?)",
   );
 
   // Two links between the same words: the less weak one wins whole, as in
@@ -161,7 +166,12 @@ export const makeWriter = (
            OR grammar IS NOT excluded.grammar))`,
   );
 
-  const addingLines = writeFileEntries(store, files, otherScript);
+  const addingLines = writeFileEntries(
+    store,
+    files,
+    otherScript,
+    rules.formLines === true,
+  );
 
   const later: Later = {
     historicalEntries: [],
@@ -216,13 +226,15 @@ export const makeWriter = (
         if (item.redirect !== undefined) redirects.push(item.redirect);
         if (item.modifier !== undefined) modifiers.push(item.modifier);
         const sounds = item.formOfSounds;
-        if (sounds !== undefined && grammarKeys.has(sounds.form)) {
+        if (sounds !== undefined && keepsSounds(sounds.form)) {
           soundLines++;
+          const targets = JSON.stringify(sounds.targets);
           for (const pron of sounds.pronunciations) {
             insertSound.run(
               soundLines,
               sounds.form,
               sounds.lemma,
+              targets,
               sounds.pos,
               pron.kind,
               pron.value,
@@ -293,6 +305,7 @@ export const makeWriter = (
     // The passes find and move forms by entry; the shipped file has no use for
     // that index, so it is dropped again before the file is compacted.
     sqlite.run("CREATE INDEX forms_entry_tmp ON forms(entry_id)");
+    sqlite.run("CREATE INDEX form_of_sounds_form ON form_of_sounds(form)");
     // After every other line's entry, so they rank last among the word's.
     sqlite.transaction(() => later.laterEntries.forEach(writeEntry))();
     // Words that depend on others, which may come later in the dump.
@@ -384,6 +397,10 @@ export const makeWriter = (
       takeSharedSpellings(store, rules.analyzed ?? false);
       dropUnreachedEntries(ctx);
       keepReachedArchaicForms(store, ctx.optionalLetters);
+      // Once each form's rows are final.
+      if (rules.formLines === true) {
+        writeFormPronunciations(ctx, rules.markedForms === true);
+      }
     })();
     // Once no form or entry is dropped any more.
     resolveSee(ctx);

@@ -10,6 +10,7 @@ target = "en"
 optionalLetters = [["ё", "е"]]
 
 [import]
+formLines = true
 # Old East Slavic is a separate language in the dump (orv).
 historicalStages = []
 standardPronNotes = []

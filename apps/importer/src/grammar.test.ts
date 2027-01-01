@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { LANGUAGES_DIR } from "@dict/core/language";
 import {
+  formGloss,
   loadGrammar,
   parseGrammarFile,
   withCardExamples,
@@ -377,5 +378,34 @@ describe("withLineExamples", () => {
         },
       ],
     );
+  });
+});
+
+describe("formGloss", () => {
+  it("is the form in English, with when it is used", () => {
+    for (const [sense, gloss] of [
+      ["past of gehen: went", "went"],
+      ["could, was able to; a form of мочь", "could, was able to"],
+      ["form of aller after que: that he go", "after que: that he go"],
+      ["form of être after que, for wishes", "used after que, for wishes"],
+      // Too long whole: without what follows a semicolon, then without when.
+      [
+        "past of fare, in written stories: did, made; with another verb, had it done",
+        "in written stories: did, made",
+      ],
+      [
+        "form of لَيْسَ for a feminine noun or for things in the plural: is not, are not",
+        "is not, are not",
+      ],
+    ] as const) {
+      assert.strictEqual(formGloss(sense, ["x"]), gloss);
+    }
+  });
+
+  it("is none for a sense that says more, or names no one word", () => {
+    assert.isUndefined(formGloss("es ging um: it was about", ["gehen"]));
+    assert.isUndefined(formGloss("goes", ["aller"]));
+    assert.isUndefined(formGloss("past of gehen: went", []));
+    assert.isUndefined(formGloss("form of a: x", ["a", "b"]));
   });
 });

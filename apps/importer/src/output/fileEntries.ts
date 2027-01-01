@@ -9,7 +9,7 @@ import {
   GRAMMAR_SOURCE_POS,
   NUMERAL_SOURCE_POS,
 } from "@dict/core/schema";
-import type { GrammarEntry } from "../grammar.ts";
+import { formGloss, type GrammarEntry } from "../grammar.ts";
 import type { FirstSense } from "../firstSenses.ts";
 import type { NumeralEntry } from "../numerals.ts";
 import type { EntryStore } from "./store.ts";
@@ -30,25 +30,23 @@ export type LanguageFiles = {
  * The entries of the language's own files, written before the dump so they
  * come first in import order, and never merged with Wiktionary's lines.
  * `otherScript`: the language is written in two scripts, so a grammar line's
- * other spelling is a lemma. Gives the entries of the `+` lines, for
+ * other spelling is a lemma. `formLines`: a line says whether it is only a form
+ * of another word (`senses.form_gloss`). Gives the entries of the `+` lines, for
  * `addGrammarSenses`.
  */
 export const writeFileEntries = (
   store: EntryStore,
   files: LanguageFiles,
   otherScript: boolean,
+  formLines: boolean,
 ): ReadonlyArray<number> => {
-  const {
-    sqlite,
-    counts,
-    insertEntry,
-    insertSense,
-    insertSourceSense,
-    insertPron,
-    insertForm,
-  } = store;
+  const { sqlite, counts, insertEntry, insertSense, insertPron, insertForm } =
+    store;
   const { grammar, numerals, constructions } = files;
   const adding: Array<number> = [];
+  const insertLineSense = sqlite.prepare(
+    "INSERT INTO senses (entry_id, idx, glosses, see, examples, form_gloss) VALUES (?, ?, ?, ?, ?, ?)",
+  );
   /** Grammar-file entries are not merged with Wiktionary lines. */
   sqlite.transaction(() => {
     for (const entry of grammar) {
@@ -87,13 +85,13 @@ export const writeFileEntries = (
       entry.senses.forEach((sense, idx) => {
         const see = entry.see?.[idx] ?? [];
         const examples = entry.examples?.[idx] ?? [];
-        insertSourceSense.run(
+        insertLineSense.run(
           id,
           idx,
           JSON.stringify([sense]),
           see.length > 0 ? JSON.stringify(see) : null,
-          null,
           examples.length > 0 ? JSON.stringify(examples) : null,
+          (formLines ? formGloss(sense, see) : undefined) ?? null,
         );
         counts.senses++;
       });

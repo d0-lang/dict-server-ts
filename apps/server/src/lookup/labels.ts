@@ -4,6 +4,7 @@ import {
 } from "@dict/core/constructions";
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import {
+  MERGE_SPLIT_FROM,
   narrowReadings,
   parseReadings,
   readingLabels,
@@ -17,6 +18,7 @@ import {
   type LabelExplanation,
 } from "@dict/core/labels";
 import type { Language } from "@dict/core/language";
+import { parseMarks } from "@dict/core/marks";
 import { headwordOf } from "./headword.ts";
 
 /**
@@ -108,8 +110,9 @@ export const pairLabels = (
 
 /**
  * The case labels the file's forms can show (`gen sg`, `dat`, `gen/dat/loc
- * sg`): each row's, each of its readings' alone, and its readings narrowed
- * to what each preposition takes (`narrowedByPreposition`).
+ * sg`): each row's, those of each way it is said (`руки́`, `ру́ки`), each of
+ * its readings' alone, and its readings narrowed to what each preposition
+ * takes (`narrowedByPreposition`).
  */
 const formLabelsOf = (
   db: DictionaryDb,
@@ -119,13 +122,28 @@ const formLabelsOf = (
   if (settings === undefined) return new Set();
   const numbers = new Set(Object.values(settings.numbers));
   const order = Object.values(settings.cases);
-  const grammars = db.$client
+  const waysReadings = db.$client
+    .query<{ marks: string }, []>(
+      "SELECT DISTINCT marks FROM forms WHERE instr(marks, '; ') > 0",
+    )
+    .all()
+    .flatMap(({ marks }) => parseMarks(marks))
+    .flatMap(({ readings }) =>
+      readings.length === 0 ? [] : [readings.join(", ")],
+    );
+  const rowReadings = db.$client
     .query<{ grammar: string }, []>(
       `SELECT grammar FROM forms WHERE grammar IS NOT NULL
        UNION SELECT grammar FROM archaic_forms WHERE grammar IS NOT NULL`,
     )
-    .all()
-    .map(({ grammar }) => parseReadings(grammar, numbers));
+    .all();
+  const readingsOf = (some: ReadonlyArray<string>) =>
+    [...new Set(some)].map((grammar) => parseReadings(grammar, numbers));
+  const waysGrammars = readingsOf(waysReadings);
+  const grammars = [
+    ...readingsOf(rowReadings.map(({ grammar }) => grammar)),
+    ...waysGrammars,
+  ];
   // What prepositions take, and with the genitive too where they take the
   // accusative (after a number, `на 5 людей`). All rows of a word together,
   // as in `prepositionCase.ts`: Russian `в` has a line for each case.
@@ -160,8 +178,14 @@ const formLabelsOf = (
   ];
   const labelsOf = (readings: ReadonlyArray<Reading>) =>
     readingLabels(readings, order, [...numbers]);
-  return new Set(
-    grammars.flatMap((readings) => [
+  const splitLabelsOf = (readings: ReadonlyArray<Reading>) =>
+    readingLabels(readings, order, [...numbers], MERGE_SPLIT_FROM);
+  return new Set([
+    ...waysGrammars.flatMap((readings) => [
+      ...splitLabelsOf(readings),
+      ...taken.flatMap((set) => splitLabelsOf(narrowReadings(readings, set))),
+    ]),
+    ...grammars.flatMap((readings) => [
       ...labelsOf(readings),
       ...readings.flatMap((r) => labelsOf([r])),
       ...taken.flatMap((set) => labelsOf(narrowReadings(readings, set))),
@@ -173,5 +197,5 @@ const formLabelsOf = (
           ...taken.flatMap((set) => labelsOf(narrowReadings(some, set))),
         ]),
     ]),
-  );
+  ]);
 };

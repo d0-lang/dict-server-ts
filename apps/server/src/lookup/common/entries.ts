@@ -1,6 +1,6 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
-import type { SenseExample, UdPos } from "@dict/core/schema";
+import { FormSource, type SenseExample, type UdPos } from "@dict/core/schema";
 import {
   byWordFrequency,
   commonnesses,
@@ -40,6 +40,10 @@ export type LookupEntry = {
    * (`forms.grammar`: `gen sg, acc sg`), which it shows as labels.
    */
   readonly formGrammar?: string;
+  /** Until `presentResult`: the form the entry was found by, where it is not its headword. */
+  readonly form?: MatchedForm;
+  /** The form of the headword that was looked up, one for each way of saying it. */
+  readonly forms?: ReadonlyArray<EntryForm>;
   /** For an entry the context adds: the parts of `context` it covers. */
   readonly match?: ReadonlyArray<string>;
   readonly pron?: {
@@ -51,6 +55,11 @@ export type LookupEntry = {
     readonly glosses: ReadonlyArray<string>;
     readonly see?: ReadonlyArray<string>;
     readonly examples?: ReadonlyArray<SenseExample>;
+    /**
+     * Until `presentResult`: the sense only says what a form of its `see`
+     * word is (`senses.form_gloss`: "went"), which that word's entry shows.
+     */
+    readonly formGloss?: string;
   }>;
   /**
    * Until `presentResult`: the titles of the Wiktionary pages the entry is
@@ -59,6 +68,34 @@ export type LookupEntry = {
   readonly pages?: ReadonlyArray<string>;
   /** Links to the pages the entry is built from. */
   readonly sources?: ReadonlyArray<string>;
+};
+
+/** How a form sounds (`form_pronunciations`), for one way of saying it. */
+export type FormSound = {
+  /** As `forms.marks` writes it, "" where there is one way. */
+  readonly marks: string;
+  readonly ipa: ReadonlyArray<string>;
+  readonly audio: ReadonlyArray<Audio>;
+};
+
+/** A form an entry was found by, and what its rows say of it. */
+export type MatchedForm = {
+  /** The word as looked up. */
+  readonly word: string;
+  /** `forms.marks`: how it is said. */
+  readonly marks?: string;
+  readonly sounds: ReadonlyArray<FormSound>;
+};
+
+/** An entry's `forms` item, as the protocol sends it. */
+export type EntryForm = {
+  readonly text: string;
+  readonly labels?: ReadonlyArray<string>;
+  readonly pron?: {
+    readonly ipa?: ReadonlyArray<string>;
+    readonly audio?: ReadonlyArray<Audio>;
+  };
+  readonly gloss?: string;
 };
 
 /** A recording: the file, and the page that credits it. */
@@ -158,6 +195,7 @@ type SenseRow = {
   readonly see: string | null;
   readonly examples: string | null;
   readonly takes: string | null;
+  readonly formGloss: string | null;
 };
 
 type PronRow = {
@@ -230,7 +268,7 @@ export const loadEntries = (
   const senseRows = byEntry(
     db.$client
       .query<SenseRow, [string]>(
-        `SELECT entry_id AS entryId, glosses, see, examples, takes FROM senses
+        `SELECT entry_id AS entryId, glosses, see, examples, takes, form_gloss AS formGloss FROM senses
          WHERE entry_id IN (SELECT value FROM json_each(?1)) ORDER BY entry_id, idx`,
       )
       .all(list),
@@ -251,12 +289,7 @@ export const loadEntries = (
     const ipa = prons.filter((p) => p.kind === "ipa").map((p) => p.value);
     const audio = prons
       .filter((p) => p.kind === "audio")
-      .map((p): Audio => {
-        const source = commonsFilePage(p.value);
-        return source === undefined
-          ? { url: p.value }
-          : { url: p.value, source };
-      });
+      .map((p) => recording(p.value));
     const reading = prons.find((p) => p.kind === "reading")?.value;
     const pron = {
       ...(ipa.length > 0 ? { ipa } : {}),
@@ -294,6 +327,7 @@ export const loadEntries = (
             ? { see: JSON.parse(s.see) as ReadonlyArray<string> }
             : {}),
           ...(examples.length > 0 ? { examples } : {}),
+          ...(s.formGloss !== null ? { formGloss: s.formGloss } : {}),
         };
         if (s.takes !== null) {
           senseTakes.set(sense, JSON.parse(s.takes) as ReadonlyArray<string>);
@@ -306,19 +340,98 @@ export const loadEntries = (
   });
 };
 
-/** Entries by id, each with what the form is in its grammar (`formGrammar`). */
-const loadWithGrammar = (
+/**
+ * The first recording of `audio`, in each format it was sent in (items with
+ * the same `source` are one recording): the one the client plays, and so
+ * the only one whose file page it credits. `Hund` has three on Wiktionary.
+ */
+export const firstRecording = (
+  audio: ReadonlyArray<Audio>,
+): ReadonlyArray<Audio> => {
+  const first = audio[0];
+  if (first === undefined) return [];
+  return audio.filter((item) =>
+    first.source === undefined
+      ? item.url === first.url
+      : item.source === first.source,
+  );
+};
+
+const recording = (url: string): Audio => {
+  const source = commonsFilePage(url);
+  return source === undefined ? { url } : { url, source };
+};
+
+/** How the entries `word` is a form of say it, by `entries.id`; not those it is the headword of. */
+const matchedForms = (
   db: DictionaryDb,
+  word: string,
+): ReadonlyMap<number, MatchedForm> => {
+  const rows = db.$client
+    .query<
+      {
+        id: number;
+        marks: string | null;
+        said: string | null;
+        ipa: string | null;
+        audio: string | null;
+      },
+      [string]
+    >(
+      `SELECT f.entry_id AS id, f.marks, p.marks AS said, p.ipa, p.audio
+       FROM forms f
+       LEFT JOIN form_pronunciations p ON p.form = f.form AND p.entry_id = f.entry_id
+       WHERE f.form = ?1 AND f.source NOT IN (${FormSource.Lemma}, ${FormSource.Redirect}, ${FormSource.Abbreviation})`,
+    )
+    .all(lookupKey(word));
+  const forms = new Map<
+    number,
+    MatchedForm & { readonly sounds: Array<FormSound> }
+  >();
+  for (const { id, marks, said, ipa, audio } of rows) {
+    const form = forms.get(id) ?? {
+      word: cleanWord(word),
+      ...(marks === null ? {} : { marks }),
+      sounds: [],
+    };
+    forms.set(id, form);
+    if (said === null) continue;
+    const list = (json: string | null) =>
+      json === null ? [] : (JSON.parse(json) as ReadonlyArray<string>);
+    form.sounds.push({
+      marks: said,
+      ipa: list(ipa),
+      audio: list(audio).map(recording),
+    });
+  }
+  return forms;
+};
+
+/**
+ * Entries by id, each with what the form `word` is in its grammar
+ * (`formGrammar`) and how it is said (`form`).
+ */
+const loadForms = (
+  db: DictionaryDb,
+  word: string,
   rows: ReadonlyArray<{ readonly id: number; readonly grammar: string | null }>,
-): ReadonlyArray<LookupEntry> =>
-  loadEntries(
+): ReadonlyArray<LookupEntry> => {
+  if (rows.length === 0) return [];
+  const forms = matchedForms(db, word);
+  return loadEntries(
     db,
     rows.map((row) => row.id),
   ).map((entry, i) => {
-    const grammar = rows[i]!.grammar;
-    if (grammar === null) return entry;
-    return sameEntry(entry, { ...entry, formGrammar: grammar });
+    const { id, grammar } = rows[i]!;
+    const form = forms.get(id);
+    if (grammar === null && form === undefined) return entry;
+    return sameEntry(entry, {
+      ...entry,
+      ...(grammar === null ? {} : { formGrammar: grammar }),
+      ...(form === undefined ? {} : { form }),
+    });
   });
+};
 
 /**
  * All entries a surface word resolves to (deinflection included), ranked by
@@ -345,8 +458,9 @@ export const findEntriesByForm = (
   } = {},
 ): ReadonlyArray<LookupEntry> =>
   dropRedundantSynonyms(
-    loadWithGrammar(
+    loadForms(
       db,
+      word,
       rankedIds(
         db,
         lookupKey(word),
@@ -391,7 +505,7 @@ export const weighedEntries = (
       !isLetterRow(row) &&
       !isAffixRow(row),
   );
-  return loadWithGrammar(db, rows).map((entry, i) => ({
+  return loadForms(db, word, rows).map((entry, i) => ({
     entry,
     weight: weights.get(rows[i]!)!,
     line: rows[i]!.line === 1 && marksAllowRow(written, rows[i]!),
@@ -408,7 +522,7 @@ export const archaicEntries = (
   db: DictionaryDb,
   word: string,
 ): ReadonlyArray<LookupEntry> =>
-  loadWithGrammar(db, archaicRows(db, lookupKey(word)));
+  loadForms(db, word, archaicRows(db, lookupKey(word)));
 
 /** How the word as sent splits into parts; see `segments` in the protocol. */
 export type Segment = {
