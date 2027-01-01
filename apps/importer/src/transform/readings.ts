@@ -160,6 +160,57 @@ const firstIpa = (
   return other === undefined ? [first] : [first, other];
 };
 
+/** How many vowels a Japanese IPA has, a long one two. */
+const vowelsOf = (ipa: string): number =>
+  ipa
+    .match(/[aeiouɯɨ]\p{M}*ː?/gu)
+    ?.reduce((sum, vowel) => sum + (vowel.endsWith("ː") ? 2 : 1), 0) ?? 0;
+
+/** The same for kana: each has one but ん, っ and the small ones of `きゃ`. */
+const vowelsOfKana = (kana: string): number =>
+  hiragana(kana).replace(/[んっゃゅょぁぃぅぇぉ]/gu, "").length;
+
+const KANA = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
+
+/** Kana as it sounds, to compare: `いう` is said `ゆう` (`言う`). */
+const soundsLike = (kana: string): string =>
+  hiragana(kana).replaceAll("いう", "ゆう");
+
+/**
+ * The IPAs of `reading`, where the page writes after a run of them what each
+ * spells, in the same order (Japanese `人力`: `[…ɾʲikʲi]`, `[…ɾʲo̞kɯ̟]`, then
+ * じんりき, じんりょく). Where some of the kana are missing, the first IPA
+ * with as many vowels (`外`: `[to̞]`, `[so̞to̞]`, then そと). Undefined when none
+ * is its.
+ */
+const ipaOfReading = (
+  sounds: ReadonlyArray<WiktextractSound>,
+  reading: string,
+): ReadonlyArray<string> | undefined => {
+  const runs: Array<{ ipa: Array<string>; kana: Array<string> }> = [];
+  for (const { ipa, other } of sounds) {
+    if (ipa !== undefined) {
+      if (runs.at(-1)?.kana.length !== 0) runs.push({ ipa: [], kana: [] });
+      runs.at(-1)!.ipa.push(ipa);
+    } else if (other !== undefined && KANA.test(other)) {
+      const kana = soundsLike(other);
+      if (runs.at(-1)?.kana.includes(kana) === false) {
+        runs.at(-1)!.kana.push(kana);
+      }
+    }
+  }
+  const own = runs.flatMap(({ ipa, kana }) => {
+    const at = kana.indexOf(soundsLike(reading));
+    if (at < 0) return [];
+    const said =
+      kana.length < ipa.length
+        ? ipa.find((one) => vowelsOf(one) === vowelsOfKana(reading))
+        : (ipa[at] ?? ipa.at(-1));
+    return said === undefined ? [] : [said];
+  });
+  return own.length > 0 ? own : undefined;
+};
+
 /** A URL's last part, decoded; undefined when its escapes are malformed. */
 const fileName = (url: string): string | undefined => {
   try {
@@ -253,7 +304,14 @@ export const pickPronunciations = (
     (required.length > 0
       ? hasRequired(s) && !(s.tags ?? []).includes("variant")
       : (s.tags ?? []).every((t) => /^standard$/iu.test(t)));
+  const ofReading =
+    reading === undefined ? undefined : ipaOfReading(usable, reading);
   const withIpa = usable
+    .filter(
+      ({ ipa }) =>
+        ofReading === undefined ||
+        (ipa !== undefined && ofReading.includes(ipa)),
+    )
     .filter((s) => s.ipa !== undefined && s.ipa !== "")
     .flatMap(splitForms)
     // A suffix is written so whole (`-lich`), and Arabic `ال`, which has no
