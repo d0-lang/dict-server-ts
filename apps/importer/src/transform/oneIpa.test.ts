@@ -97,6 +97,40 @@ describe("the one IPA of an entry", () => {
     assert.deepStrictEqual(of("zhuān"), ["/ʈ͡ʂʰu̯än³⁵/"]);
   });
 
+  it("is that of a reading whose tags say where it is said", () => {
+    const row = (one: object, ...tags: ReadonlyArray<string>) => ({
+      ...one,
+      tags: ["Mandarin", "Standard-Chinese", ...tags],
+    });
+    const ripe = [
+      row({ zh_pron: "shú" }, "Pinyin", "variant"),
+      row({ ipa: "/ʂu³⁵/" }, "Sinological-IPA", "variant"),
+      row({ zh_pron: "shóu" }, "Pinyin", "Mainland-China", "colloquial"),
+      row({ ipa: "/ʂoʊ̯³⁵/" }, "Sinological-IPA"),
+    ];
+    assert.deepStrictEqual(ipaOf("zh", "熟", ripe, "shú, shóu"), ["/ʂu³⁵/"]);
+    assert.deepStrictEqual(ipaOf("zh", "熟", ripe, "shóu"), ["/ʂoʊ̯³⁵/"]);
+    // Two in a row, then an IPA of each.
+    const geology = [
+      row({ zh_pron: "dìzhìxué" }, "Pinyin"),
+      row({ zh_pron: "dìzhixué" }, "Pinyin"),
+      row({ ipa: "/ʈ͡ʂɻ̩⁵¹/" }, "Sinological-IPA"),
+      row({ ipa: "/ɖ͡ʐ̥ɻ̩¹/" }, "Sinological-IPA"),
+    ];
+    assert.deepStrictEqual(ipaOf("zh", "地質學", geology, "dìzhìxué"), [
+      "/ʈ͡ʂɻ̩⁵¹/",
+    ]);
+    // How suǒyǐ sounds in speech, not a reading of its own.
+    const so = [
+      row({ zh_pron: "suǒyǐ" }, "Pinyin"),
+      row({ zh_pron: "suóyǐ" }, "Pinyin", "phonetic"),
+      row({ ipa: "/su̯ɔ²¹⁴⁻³⁵ i²¹⁴⁻²¹⁽⁴⁾/" }, "Sinological-IPA"),
+    ];
+    assert.deepStrictEqual(ipaOf("zh", "所以", so, "suǒyǐ"), [
+      "/su̯ɔ²¹⁴⁻³⁵ i²¹⁴⁻²¹⁽⁴⁾/",
+    ]);
+  });
+
   it("is the taught accent's where every one names a region", () => {
     const november = [
       { ipa: "/noˈfɛmbɐ/", tags: ["Austria"] },
