@@ -4,7 +4,9 @@ import {
   marksOf,
   parseMarks,
   withDots,
+  UNKNOWN_MARKS,
   withMarks,
+  withoutLoneStress,
 } from "./marks.ts";
 
 describe("marksOf", () => {
@@ -47,6 +49,19 @@ describe("withMarks", () => {
     const marks = withDots(marksOf("ещё")!, "ещё");
     assert.strictEqual(withMarks("Еще", marks), "Ещё");
     assert.strictEqual(withMarks("ещё", marks), "ещё");
+    const both = withDots("4\u0301", "ночёвывал");
+    assert.strictEqual(withMarks("ночевывал", both), "ночёвывал");
+    assert.strictEqual(withMarks("НОЧЕВЫВАЛ", both), "НОЧЁВЫВАЛ");
+    assert.strictEqual(withMarks("ночё\u0301вывал", both), "ночё\u0301вывал");
+    assert.strictEqual(withMarks("їжа", "1\u0301"), "ї\u0301жа");
+  });
+});
+
+describe("withoutLoneStress", () => {
+  it("leaves the only vowel of a word without one", () => {
+    assert.strictEqual(withoutLoneStress("кто́"), "кто");
+    assert.strictEqual(withoutLoneStress("всё"), "всё");
+    assert.strictEqual(withoutLoneStress("мо́ему"), "мо́ему");
   });
 });
 
@@ -62,5 +77,15 @@ describe("formatMarks", () => {
       { marks: "2\u0301", readings: ["nom pl", "acc pl"] },
     ]);
     assert.strictEqual(formatMarks([nom, acc]), "2\u0301");
+  });
+
+  it("keeps a form no one says how to say beside one that is", () => {
+    const gen = { marks: "4\u0301", readings: ["gen sg"] };
+    const nom = { marks: UNKNOWN_MARKS, readings: ["nom pl"] };
+    const text = formatMarks([gen, nom]);
+    assert.strictEqual(text, "4\u0301 gen sg; ? nom pl");
+    assert.deepStrictEqual(parseMarks(text), [gen, nom]);
+    assert.strictEqual(withMarks("руки", UNKNOWN_MARKS), "руки");
+    assert.strictEqual(withDots(UNKNOWN_MARKS, "жёны"), UNKNOWN_MARKS);
   });
 });

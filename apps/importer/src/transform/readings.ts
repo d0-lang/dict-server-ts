@@ -1,4 +1,5 @@
 import { stressedAs } from "./ipaStress.ts";
+import { vowelledAs } from "./ipaVowels.ts";
 import { hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import { isHistorical, type LanguageRules } from "./languages.ts";
@@ -94,6 +95,23 @@ const taggedReading = (
   return form?.form.trim();
 };
 
+/** `shuō` of `shuō (shuo¹)`, and `měnggǔ` of `měnggǔ [Phonetic: ménggǔ`. */
+const withoutNumbers = (zhPron: string | undefined): string | undefined =>
+  zhPron?.replace(/\s*[([].*$/u, "").trim() || undefined;
+
+const IPA_TAG = "Sinological-IPA";
+
+/** The reading a sound gives, if it is one (`readingSounds`): `shuō` of `shuō (shuo¹)`. */
+const readingOf = (
+  rules: LanguageRules,
+  { zh_pron, tags = [] }: WiktextractSound,
+): string | undefined => {
+  const isReading = rules.readingSounds?.some(
+    (set) => tags.length === set.length && set.every((t) => tags.includes(t)),
+  );
+  return isReading ? withoutNumbers(zh_pron) : undefined;
+};
+
 /**
  * The headword's reading from its sounds (`readingSounds`: Chinese pinyin,
  * `shuō` of `shuō (shuo¹)`), each distinct one in order, joined with `, `.
@@ -104,16 +122,11 @@ const soundReading = (
   earlier: ReadonlySet<string>,
   etymologyReading: string | undefined,
 ): string | undefined => {
-  const sets = rules.readingSounds ?? [];
-  if (sets.length === 0) return undefined;
-  const sameSet = (tags: ReadonlyArray<string>, set: ReadonlyArray<string>) =>
-    tags.length === set.length && set.every((t) => tags.includes(t));
+  if ((rules.readingSounds ?? []).length === 0) return undefined;
   const readings = (all: boolean) =>
     sounds.flatMap((sound) => {
-      const text = sound.zh_pron?.replace(/\s*\(.*$/u, "").trim() ?? "";
-      return text !== "" &&
-        (all || !earlier.has(sound.zh_pron!)) &&
-        sets.some((set) => sameSet(sound.tags ?? [], set))
+      const text = readingOf(rules, sound);
+      return text !== undefined && (all || !earlier.has(sound.zh_pron!))
         ? [text]
         : [];
     });
@@ -176,6 +189,17 @@ const KANA = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
 const soundsLike = (kana: string): string =>
   hiragana(kana).replaceAll("いう", "ゆう");
 
+/** A kana and the one that makes its vowel long, which pages write `ー`. */
+const LONG_VOWEL =
+  /(?<=[あかさたなはまやらわがざだばぱゃぁ])あ|(?<=[いきしちにひみりぎじびぴぃ])い|(?<=[うくすつぬふむゆるぐずぶぷゅぅゔ])う|(?<=[えけせてねへめれげぜでべぺぇ])[えい]|(?<=[おこそとのほもよろごぞどぼぽょぉ])[おう]/gu;
+
+/** The same for two spellings of one sound: `しょうじ` and `しょーじ`, `づ` and `ず`. */
+const spelledAlike = (kana: string): string =>
+  soundsLike(kana)
+    .replaceAll("づ", "ず")
+    .replaceAll("ぢ", "じ")
+    .replace(LONG_VOWEL, "ー");
+
 /**
  * The IPAs of `reading`, where the page writes after a run of them what each
  * spells, in the same order (Japanese `人力`: `[…ɾʲikʲi]`, `[…ɾʲo̞kɯ̟]`, then
@@ -183,7 +207,7 @@ const soundsLike = (kana: string): string =>
  * with as many vowels (`外`: `[to̞]`, `[so̞to̞]`, then そと). Undefined when none
  * is its.
  */
-const ipaOfReading = (
+const ipaOfKana = (
   sounds: ReadonlyArray<WiktextractSound>,
   reading: string,
 ): ReadonlyArray<string> | undefined => {
@@ -199,16 +223,80 @@ const ipaOfReading = (
       }
     }
   }
-  const own = runs.flatMap(({ ipa, kana }) => {
-    const at = kana.indexOf(soundsLike(reading));
-    if (at < 0) return [];
-    const said =
-      kana.length < ipa.length
-        ? ipa.find((one) => vowelsOf(one) === vowelsOfKana(reading))
-        : (ipa[at] ?? ipa.at(-1));
-    return said === undefined ? [] : [said];
-  });
-  return own.length > 0 ? own : undefined;
+  const ownBy = (spell: (kana: string) => string) =>
+    runs.flatMap(({ ipa, kana }) => {
+      const at = kana.map(spell).indexOf(spell(reading));
+      if (at < 0) return [];
+      const said =
+        kana.length < ipa.length
+          ? ipa.find((one) => vowelsOf(one) === vowelsOfKana(reading))
+          : (ipa[at] ?? ipa.at(-1));
+      return said === undefined ? [] : [said];
+    });
+  // As written first: `せいぎ` is not the `せーぎ` its page lists too.
+  return [soundsLike, spelledAlike].map(ownBy).find((own) => own.length > 0);
+};
+
+/** Readings that only say how another sounds in speech: `suóyǐ` of `所以` suǒyǐ. */
+const SPOKEN_READING: ReadonlyArray<string> = [
+  "phonetic",
+  "toneless-final-syllable-variant",
+];
+
+/**
+ * The IPA of `reading` (`shuō`, or `zhuàn, chuán`: of the first that has one),
+ * where each follows the reading it spells (`readingSounds`: Chinese pinyin):
+ * `傳` "biography" is zhuàn, and its page reads chuán first. A reading whose
+ * tags say more (`Taiwan`, `variant`) has its own IPA too, and of several in a
+ * row each has the IPA in its place (`地質學`: dìzhìxué, dìzhixué, then their
+ * two IPAs). Undefined when none is its.
+ */
+const ipaAfterReading = (
+  rules: LanguageRules,
+  sounds: ReadonlyArray<WiktextractSound>,
+  reading: string,
+  isStandard: (sound: WiktextractSound) => boolean,
+): ReadonlyArray<string> | undefined => {
+  const kinds = new Set([...(rules.readingSounds ?? []).flat(), IPA_TAG]);
+  const required = new Set(rules.standardPronTags);
+  // Where it is said (`Taiwan`), which a reading and its IPA share.
+  const where = ({ tags = [] }: WiktextractSound) =>
+    tags.filter((tag) => required.has(tag) || !kinds.has(tag)).join();
+  const runs: Array<{
+    readings: Array<{ text: string; where: string }>;
+    ipas: Array<WiktextractSound & { readonly ipa: string }>;
+  }> = [];
+  for (const sound of sounds) {
+    const { zh_pron, tags = [], ipa } = sound;
+    const text = withoutNumbers(zh_pron);
+    if (ipa !== undefined) {
+      runs.at(-1)?.ipas.push({ ...sound, ipa });
+    } else if (
+      text !== undefined &&
+      !SPOKEN_READING.some((tag) => tags.includes(tag)) &&
+      rules.readingSounds?.some((set) => set.every((t) => tags.includes(t)))
+    ) {
+      if (runs.at(-1)?.ipas.length !== 0) runs.push({ readings: [], ipas: [] });
+      runs.at(-1)!.readings.push({ text, where: where(sound) });
+    }
+  }
+  const said = runs.flatMap(({ readings, ipas }) =>
+    ipas.map((sound) => {
+      const there = readings.filter((one) => one.where === where(sound));
+      const beside = ipas.filter((one) => where(one) === where(sound));
+      const at = there.length - beside.length + beside.indexOf(sound);
+      const of = there[Math.max(at, 0)] ?? readings.at(-1)!;
+      return { of: of.text, ipa: sound.ipa, standard: isStandard(sound) };
+    }),
+  );
+  const own = reading
+    .split(", ")
+    .flatMap((one) =>
+      said.filter(({ of }) => of.toLowerCase() === one.toLowerCase()),
+    );
+  const first = own.find(({ standard }) => standard);
+  if (first !== undefined) return [first.ipa];
+  return own.length > 0 ? own.map(({ ipa }) => ipa) : undefined;
 };
 
 /** A URL's last part, decoded; undefined when its escapes are malformed. */
@@ -286,7 +374,7 @@ const PART_OF_WORD = /^[/[]-|-[\]/]$/u;
 /**
  * An entry's pronunciations: one IPA (`import.ipaAlsoReplacing`,
  * `import.ipaAccents`), one recording, its `reading`. `shown` is `word` as its
- * entry shows it, with the stress the IPA has then too.
+ * entry shows it, with the stress or the vowels the IPA has then too.
  */
 export const pickPronunciations = (
   rules: LanguageRules,
@@ -305,7 +393,11 @@ export const pickPronunciations = (
       ? hasRequired(s) && !(s.tags ?? []).includes("variant")
       : (s.tags ?? []).every((t) => /^standard$/iu.test(t)));
   const ofReading =
-    reading === undefined ? undefined : ipaOfReading(usable, reading);
+    reading === undefined
+      ? undefined
+      : (rules.readingSounds ?? []).length === 0
+        ? ipaOfKana(usable, reading)
+        : ipaAfterReading(rules, usable, reading, hasRequired);
   const withIpa = usable
     .filter(
       ({ ipa }) =>
@@ -340,7 +432,10 @@ export const pickPronunciations = (
   const ipa =
     accents.length > 0
       ? accentIpa(withIpa, accents)
-      : firstIpa(stressedAs(shown, listed), rules.ipaAlsoReplacing ?? []);
+      : firstIpa(
+          vowelledAs(shown, stressedAs(shown, listed)),
+          rules.ipaAlsoReplacing ?? [],
+        );
   // One recording, the first unless `wordRecordings` says, in each format: lookups send no other
   // (`firstRecording` in the server's `headword.ts`), and `water` has 15.
   const recordings = usable

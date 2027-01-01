@@ -21,6 +21,12 @@ export type FormMarks = {
 /** Marks of a form that is written in full. */
 export const NO_MARKS = "0";
 
+/**
+ * Marks of a form no one says how to say, beside a way of saying it as
+ * another form: `4́ gen sg; ? nom pl`. So neither is certain without the case.
+ */
+export const UNKNOWN_MARKS = "?";
+
 const ACUTE = "\u0301";
 const DIAERESIS = "\u0308";
 /** Dictionaries write a secondary stress too (`самолётострое́ние`), which `marked` leaves out. */
@@ -32,6 +38,14 @@ const lettersOf = (word: string): ReadonlyArray<string> =>
   cleanWord(word).match(LETTER) ?? [];
 
 const VOWEL = /[аеёиоуыэюяіїє]/iu;
+const vowelsOf = (letters: ReadonlyArray<string>): number =>
+  letters.filter((letter) => VOWEL.test(letter)).length;
+
+/** `word` without a stress on its only vowel, which needs none (`кто́` of `кто́-нибудь`). */
+export const withoutLoneStress = (word: string): string =>
+  vowelsOf(lettersOf(word)) < 2
+    ? word.normalize("NFD").replaceAll(ACUTE, "").normalize("NFC")
+    : word;
 
 /**
  * The marks of `spelling`, a form as a dictionary writes it, or undefined
@@ -47,19 +61,16 @@ export const marksOf = (spelling: string): string | undefined => {
     const stresses = word
       .split("-")
       .map((part) => part.normalize("NFD").split(ACUTE).length - 1);
-    const vowels = lettersOf(word).filter((letter) => VOWEL.test(letter));
     if (stresses.some((n) => n > 1)) return undefined;
     if (
       stresses.every((n) => n === 0) &&
-      vowels.length > 1 &&
+      vowelsOf(lettersOf(word)) > 1 &&
       !/ё/iu.test(word)
     ) {
       return undefined;
     }
   }
-  if (letters.filter((letter) => VOWEL.test(letter)).length < 2) {
-    return NO_MARKS;
-  }
+  if (vowelsOf(letters) < 2) return NO_MARKS;
   const marks = letters.flatMap((letter, i) =>
     letter.includes(ACUTE) ? [`${i + 1}${ACUTE}`] : [],
   );
@@ -71,13 +82,13 @@ export const withDots = (marks: string, form: string): string => {
   const dots = lettersOf(form).flatMap((letter, i) =>
     letter === "ё" ? [`${i + 1}${DIAERESIS}`] : [],
   );
-  if (dots.length === 0) return marks;
+  if (dots.length === 0 || marks === UNKNOWN_MARKS) return marks;
   return `${marks === NO_MARKS ? "" : marks}${dots.join("")}`;
 };
 
 /**
- * `word`, as a text writes it, with `marks` on it; undefined when it has a
- * stress they don't (`ру́ки` for `4́`).
+ * `word`, as a text writes it, with `marks` on it, as it is where they are
+ * unknown; undefined when it has a stress they don't (`ру́ки` for `4́`).
  */
 export const withMarks = (word: string, marks: string): string | undefined => {
   const added = new Map<number, string>();
@@ -92,8 +103,11 @@ export const withMarks = (word: string, marks: string): string | undefined => {
   return letters
     .map((letter, i) => {
       const own = letter.normalize("NFD");
-      const missing = [...(added.get(i) ?? "")].filter(
-        (mark) => !own.includes(mark),
+      const marks = added.get(i) ?? "";
+      // A `ё` needs no stress besides its dots.
+      const isYo = /^е/iu.test(own) && (own + marks).includes(DIAERESIS);
+      const missing = [...marks].filter(
+        (mark) => !own.includes(mark) && !(isYo && mark === ACUTE),
       );
       return letter + missing.join("");
     })

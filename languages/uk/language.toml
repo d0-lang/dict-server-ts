@@ -418,9 +418,9 @@ markedAfterPreposition = [
   "всьо́го", "всього́", "всьо́му", "всьому́", "усьо́го", "усього́", "усьо́му", "усьому́",
 ]
 # One spelling of two words the dictionary has one of: `самі́` "alone" and
-# `са́мі` "the very", `батькі́в` "fathers'" and `ба́тьків` "father's",
+# `са́мі` "the very" (`та са́ма книжка`), `батькі́в` "fathers'" and `ба́тьків` "father's",
 # `місця́ми` and `мі́сцями` "in places".
-leftUnmarked = ["самі", "самого", "самому", "батьків", "учителів", "вчителів", "місцями"]
+leftUnmarked = ["сама", "самі", "самого", "самому", "саму", "самих", "самим", "самій", "самою", "самими", "батьків", "учителів", "вчителів", "місцями"]
 # `на цей раз`, `в той час` before the verb say when it is done.
 timeNouns = ["час", "момент", "хвилина", "година", "день", "ранок", "вечір", "ніч", "тиждень", "місяць", "рік", "століття", "раз", "весна", "літо", "осінь", "зима", "секунда", "мить", "вихідні", "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота", "неділя"]
 # Hyphen-joined words (`будь-який`, `по-українськи`, `хто-небудь`): 290 such
@@ -895,8 +895,10 @@ onlyAfterPreposition = ["locative"]
 # Every nominative plural is the vocative too (`брати`): only a vocative of
 # its own is labelled (`брате!`, `мамо!`).
 onlyUnlikeNominative = ["vocative"]
-# The noun after one is a genitive the preposition didn't ask for (`за кілька хвилин`).
+# The noun after one is said as the genitive singular (`дві нові кни́жки`, not
+# `книжки́`), though it is a plural.
 smallNumbers = ["2", "3", "4", "два", "дві", "три", "чотири", "обидва", "обидві", "півтора", "півтори"]
+# The noun after one is a genitive the preposition didn't ask for (`за кілька хвилин`).
 quantifiers = ["кілька", "декілька", "багато", "мало", "скільки", "стільки"]
 
 # A verb's form says who does it and when, and Ukrainian often leaves the

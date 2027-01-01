@@ -31,19 +31,21 @@ export const fittingWays = (
     : ways;
 };
 
-/** `word` with the capitals of its headword: `Ging` at a sentence's start is `ging`, `mütter` `Mütter`. */
+/**
+ * `word` with the first capital of its headword: `Ging` at a sentence's start
+ * is `ging`, `mütter` `Mütter`. A phrase stays as it is: its words have
+ * capitals of their own (`trat in Kraft`).
+ */
 const capitalisedAs = (word: string, lemma: string): string => {
-  const lower = word.toLowerCase();
-  switch (caseClass(lemma)) {
-    case CaseClass.Lower:
-      return lower;
-    case CaseClass.Capitalised:
-      return caseClass(word) === CaseClass.Capitalised
-        ? word
-        : lower.charAt(0).toUpperCase() + lower.slice(1);
-    default:
-      return word;
-  }
+  const of = caseClass(lemma);
+  if (of === CaseClass.AllCaps || /\s/u.test(word)) return word;
+  const rest =
+    caseClass(word) === CaseClass.AllCaps ? word.toLowerCase() : word;
+  const first = rest.charAt(0);
+  return (
+    (of === CaseClass.Lower ? first.toLowerCase() : first.toUpperCase()) +
+    rest.slice(1)
+  );
 };
 
 /** A form of an entry, before its labels are written out. */
@@ -96,9 +98,18 @@ const saidForms = (
     line !== undefined && lookupKey(line.lemma) === lookupKey(word)
       ? line.lemma
       : undefined;
-  const said = ways.map((way) => {
-    const text =
-      (way.marks === undefined ? lineWord : withMarks(word, way.marks)) ?? word;
+  const texts = ways.map(
+    ({ marks }) =>
+      (marks === undefined ? lineWord : withMarks(word, marks)) ?? word,
+  );
+  // A line is about the form stressed as it writes it: `права́` "rights", not
+  // `пра́ва`.
+  const ofLine = texts.includes(lineWord ?? "")
+    ? (text: string) => text === lineWord
+    : () => true;
+  const said = ways.map((way, i) => {
+    const text = texts[i]!;
+    const own = ofLine(text) ? line : undefined;
     // What no way has may be any of them.
     const grammar =
       way.readings.length === 0
@@ -109,8 +120,8 @@ const saidForms = (
       (ways.length === 1
         ? form.sounds.find(({ marks }) => marks === "")
         : undefined);
-    const ipa = sound?.ipa ?? line?.pron?.ipa ?? [];
-    const audio = firstRecording(sound?.audio ?? line?.pron?.audio ?? []);
+    const ipa = sound?.ipa ?? own?.pron?.ipa ?? [];
+    const audio = firstRecording(sound?.audio ?? own?.pron?.audio ?? []);
     return {
       text,
       plain: text === word || text === written,
@@ -122,7 +133,7 @@ const saidForms = (
               ...(ipa.length > 0 ? { ipa } : {}),
               ...(audio.length > 0 ? { audio } : {}),
             },
-      gloss: line?.gloss,
+      gloss: own?.gloss,
     };
   });
   const meant = (written === word ? marked : written)?.toLowerCase();
@@ -150,9 +161,14 @@ export type FoldedResult = {
  * A line of the grammar file that only says what a form is (`ging`: "went",
  * past of `gehen`) is no word of its own: where the result has an entry for
  * each word it names, those take its place, the form's line showing what it
- * said. A line whose word is not there stays an entry.
+ * said. A line whose word is not there stays an entry, and so does one whose
+ * word is two headwords (`headOf`: `pochodzi` "comes from" beside `pochodzić`
+ * "to come from" and `pochodzić` "to walk a bit"), as it doesn't say of which.
  */
-export const foldFormLines = (result: LookupResult): FoldedResult => {
+export const foldFormLines = (
+  result: LookupResult,
+  headOf: (index: number) => string,
+): FoldedResult => {
   const { entries } = result;
   const segmentOf = new Map<number, number>();
   result.segments?.forEach((segment, s) =>
@@ -176,7 +192,10 @@ export const foldFormLines = (result: LookupResult): FoldedResult => {
           : [],
       ),
     }));
-    if (words.length === 0 || words.some(({ found }) => found.length === 0)) {
+    if (
+      words.length === 0 ||
+      words.some(({ found }) => new Set(found.map(headOf)).size !== 1)
+    ) {
       return;
     }
     // `стоит` is "costs, is worth" and "should, it's worth it", both of `сто́ить`.

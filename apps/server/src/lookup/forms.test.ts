@@ -220,6 +220,14 @@ describe("forms of an entry", () => {
       lookup(verb, "de_en", "Ging")[0]!.forms![0]!.text,
       "ging",
     );
+    const phrase = dictionary([
+      ["in Kraft treten", "VERB", ["trat in Kraft"], ["to take effect"]],
+    ]);
+    sounds(phrase, "in Kraft treten", "trat in Kraft", { "": "/tʁaːt/" });
+    assert.strictEqual(
+      lookup(phrase, "de_en", "trat in Kraft")[0]!.forms![0]!.text,
+      "trat in Kraft",
+    );
   });
 });
 
@@ -253,6 +261,63 @@ describe("a grammar-file line that only says what a form is", () => {
     const db = dictionary([ging, ["gehen", "VERB", [], ["to go"]]]);
     line(db, "ging", [["went", "gehen"]]);
     assert.deepStrictEqual(lookup(db, "de_en", "ging"), [{ lemma: "ging" }]);
+  });
+
+  it("stays where its word is two headwords", () => {
+    const db = dictionary([
+      ["pochodzi", "VERB", [], ["comes from"], "grammar"],
+      [
+        "pochodzić",
+        "VERB",
+        ["pochodzi"],
+        ["to walk for some time"],
+        undefined,
+        "Aspect=Perf",
+      ],
+      [
+        "pochodzić",
+        "VERB",
+        ["pochodzi"],
+        ["to come from"],
+        undefined,
+        "Aspect=Imp",
+      ],
+    ]);
+    line(db, "pochodzi", [["comes from", "pochodzić"]]);
+    const entries = lookup(db, "pl_en", "pochodzi");
+    assert.strictEqual(entries.length, 3);
+    assert.deepStrictEqual(entries[0], { lemma: "pochodzi" });
+    assert.isTrue(
+      entries.every(({ forms = [] }) => forms.every(({ gloss }) => !gloss)),
+    );
+  });
+
+  it("gives its gloss to the form stressed as it is", () => {
+    const db = dictionary([
+      ["права́", "ADJ", [], ["right"], "grammar"],
+      ["пра́вый", "ADJ", ["права"], ["right"]],
+    ]);
+    line(db, "права́", [["she's right", "пра́вый"]]);
+    marked(db, "пра́вый", "права", "5́; 3́");
+    assert.deepStrictEqual(lookup(db, "ru_en", "права")[0]!.forms, [
+      { text: "права́", gloss: "she's right" },
+      { text: "пра́ва" },
+    ]);
+  });
+
+  it("is what its word's headword stands for in a `see`", () => {
+    const db = dictionary([
+      ["wcześniej", "ADV", [], ["earlier"], "grammar"],
+      ["wcześnie", "ADV", ["wcześniej"], ["early"]],
+      ["pierw", "ADV", [], ["synonym of wcześniej"]],
+    ]);
+    line(db, "wcześniej", [["earlier", "wcześnie"]]);
+    db.$client.run("UPDATE senses SET see = ? WHERE entry_id = ?", [
+      JSON.stringify(["wcześniej"]),
+      ids(db, "pierw")[0]!,
+    ]);
+    const [first] = lookupWord(db, languageOf("pl_en"), "pierw").entries;
+    assert.deepStrictEqual(first!.senses[0]!.see, ["wcześnie"]);
   });
 
   it("stays when one of its senses says more", () => {

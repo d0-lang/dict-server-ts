@@ -5,6 +5,7 @@ import {
   formatMarks,
   marksOf,
   parseMarks,
+  UNKNOWN_MARKS,
   withDots,
 } from "@dict/core/marks";
 import { FormSource, GRAMMAR_SOURCE_POS } from "@dict/core/schema";
@@ -27,6 +28,10 @@ const add = (ways: Ways, key: string, { marks, reading }: MarkedReading) => {
   ways.set(key, list);
 };
 
+/** The cases in `grammar`, without labels of forms that have none (`=pass ptcp`). */
+const casesOf = (grammar: string | null): ReadonlyArray<string> =>
+  grammar?.split(", ").filter((reading) => !reading.startsWith("=")) ?? [];
+
 /**
  * `forms.marks` (`import.markedForms`): how each form is said, collected from
  * the dump's lines and written once every form is in place, before their
@@ -45,7 +50,9 @@ export const makeFormMarks = (sqlite: Database) => {
     const ways = ofEntries.get(id) ?? new Map();
     for (const one of marked) {
       add(ways, one.form, one);
-      add(ofForms, one.form, { form: one.form, marks: one.marks });
+      if (one.marks !== UNKNOWN_MARKS) {
+        add(ofForms, one.form, { form: one.form, marks: one.marks });
+      }
     }
     ofEntries.set(id, ways);
   };
@@ -67,6 +74,7 @@ export const makeFormMarks = (sqlite: Database) => {
     marked,
   }: NonNullable<TransformResult["linkMarks"]>) => {
     for (const one of marked) {
+      if (one.marks === UNKNOWN_MARKS) continue;
       add(ofLinks, `${one.form}\u0000${sourcePos}`, one);
       add(ofForms, one.form, { form: one.form, marks: one.marks });
     }
@@ -75,9 +83,9 @@ export const makeFormMarks = (sqlite: Database) => {
   /**
    * A form's marks, from the first of these that has them:
    *
-   * 1. for the headword written without its optional letters (`еще` of
+   * 1. the entry's own table, and for its headword that as shown (`рука́`);
+   * 2. for the headword written without its optional letters (`еще` of
    *    `ещё`), the headword;
-   * 2. the entry's own table, and for its headword that as shown (`рука́`);
    * 3. for a form its own page links here, that page, but not where the form
    *    is only a plain spelling of another the entry has (`шел` of `шёл`),
    *    which gives it its marks (`markVariants`);
@@ -108,17 +116,23 @@ export const makeFormMarks = (sqlite: Database) => {
       const headword = marksOf(lemma);
       const shown =
         headword === undefined ? [] : [{ marks: headword, readings: [] }];
+      const own = [
+        ...(ofEntries.get(id)?.get(form) ?? []),
+        ...(key === form ? shown : []),
+      ];
+      const known = own.filter(({ marks }) => marks !== UNKNOWN_MARKS);
+      if (known.length > 0) {
+        // One that names no case is said of them all.
+        return known.some(({ readings }) => readings.length === 0)
+          ? known
+          : own;
+      }
       if (key !== form && plain(key) === form) {
         return shown.map((way) => ({
           ...way,
           marks: withDots(way.marks, key),
         }));
       }
-      const own = [
-        ...(ofEntries.get(id)?.get(form) ?? []),
-        ...(key === form ? shown : []),
-      ];
-      if (own.length > 0) return own;
       const linked = ofLinks.get(`${form}\u0000${sourcePos}`);
       if (source === FormSource.FormOf && linked !== undefined) {
         return plainSpellings.has(`${id}\u0000${form}`) ? [] : linked;
@@ -142,7 +156,8 @@ export const makeFormMarks = (sqlite: Database) => {
 /**
  * The marks of a form written with `plain` for `letter` (`еще` for `ещё`),
  * which has its dots besides. A row that is both (`жены`, `gen sg`, and
- * `жёны`, `nom pl`, of one word) is said in either way.
+ * `жёны`, `nom pl`, of one word) is said in either way, and where the plain
+ * one's stress is unknown, that is one of the ways.
  */
 export const markVariants = (
   sqlite: Database,
@@ -171,7 +186,13 @@ export const markVariants = (
     .all(letter, plain);
   const merged = new Map<
     string,
-    { form: string; id: number; ways: Array<FormMarks> }
+    {
+      form: string;
+      id: number;
+      ways: Array<FormMarks>;
+      /** What the plain form is when its stress is unknown, without what the other is. */
+      unknown: Set<string>;
+    }
   >();
   // Read before the variant takes the other's grammar.
   const waysOf = (text: string, grammar: string | null) =>
@@ -186,7 +207,11 @@ export const markVariants = (
       form,
       id,
       ways: own === null ? [] : waysOf(own, grammar),
+      unknown: new Set(own === null ? casesOf(grammar) : []),
     };
+    for (const reading of casesOf(fullGrammar)) {
+      target.unknown.delete(reading);
+    }
     for (const way of waysOf(marks, fullGrammar)) {
       target.ways.push({ ...way, marks: withDots(way.marks, full) });
     }
@@ -195,7 +220,10 @@ export const markVariants = (
   const update = sqlite.prepare(
     "UPDATE forms SET marks = ?3 WHERE form = ?1 AND entry_id = ?2",
   );
-  for (const { form, id, ways } of merged.values()) {
+  for (const { form, id, ways, unknown } of merged.values()) {
+    if (unknown.size > 0) {
+      ways.push({ marks: UNKNOWN_MARKS, readings: [...unknown] });
+    }
     update.run(form, id, formatMarks(ways));
   }
 };
