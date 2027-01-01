@@ -426,11 +426,17 @@ describe("formGloss", () => {
         loadGrammar(lang),
       )) {
         senses.forEach((sense, i) => {
-          const gloss = formGloss(sense, see?.[i] ?? []);
-          const uses = (text: string) => text.split(";").length;
-          if (gloss === undefined || !/^(?:past|future|form) of /u.test(sense))
-            return;
-          assert.strictEqual(uses(gloss), uses(sense), `${lang} ${lemma}`);
+          const links = see?.[i] ?? [];
+          const said = sense
+            .replace(/^(?:past|future|form|command|plural) of \S+[:,]? ?/u, "")
+            .replace(/; (?:a )?(?:past|form) of \S+$/u, "");
+          // A line with only examples says nothing of its own (`nade`).
+          if (said === sense || said === "" || links.length !== 1) return;
+          assert.strictEqual(
+            formGloss(sense, links)?.replace(/^used /u, ""),
+            said,
+            `${lang} ${lemma}`,
+          );
         });
       }
     }

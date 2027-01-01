@@ -26,6 +26,11 @@ between = [
 maxBetween = 2
 
 [sets]
+# Before `als` it compares: `das gilt länger als erwartet`.
+more = [
+  "mehr", "weniger", "eher", "länger", "kürzer", "strenger", "stärker",
+  "besser", "öfter", "häufiger", "früher", "später", "sowohl", "anders",
+]
 nicht = ["nicht"]
 # Spelled as infinitives, but `er ist am Leben` is alive, not busy living.
 things = [
@@ -65,6 +70,13 @@ giver = [
   "ich", "du", "er", "sie", "man", "wer", "es", "jemand", "niemand", "keiner",
   "jeder",
 ]
+# After `gibt es` it is given to someone, or back: `mein Vater gibt es zurück`.
+given = [
+  "mir", "dir", "ihm", "ihr", "uns", "euch", "ihnen", "dem", "einem",
+  "zurück", "weiter", "bekannt",
+]
+# Before a name `gibt es` may still come after: `in Berlin gibt es`.
+place = ["in", "aus", "bei", "nach", "von", "vor", "mit", "für", "zwischen", "um"]
 # Before a verb at the end: `das hat es gegeben`.
 aux = [
   "hat", "hatte", "habe", "hätte", "wird", "werde", "würde", "soll", "sollte",
@@ -140,29 +152,36 @@ glosses = ["how someone is doing: I'm fine (es geht mir gut), he isn't well (es 
 [[pattern]]
 headword = "es geht um …"
 pattern = [
-  "es gehen* …!VERB um|darum", "gehen* es …!VERB um|darum", "um|darum|worum … gehen* es",
-  "es …!VERB um|darum … gehen*", "worum es … gehen*", "$aux es …!VERB um|darum … gehen*",
+  "es gehen* …!VERB um|ums|darum !NUM|$hour", "gehen* es …!VERB um|ums|darum !NUM|$hour",
+  "es gehen* …!VERB um (NUM|$hour) (NOUN!Uhr)", "gehen* es …!VERB um (NUM|$hour) (NOUN!Uhr)",
+  "um|ums|darum|worum …!NUM|$hour|Uhr gehen* es", "um|ums|darum|worum …!NUM|$hour|Uhr geht's|ging's",
+  "geht's|ging's …!VERB um|ums|darum !NUM|$hour",
+  "es …!VERB um|ums|darum … gehen*", "worum es … gehen*", "$aux es …!VERB um|ums|darum … gehen*",
 ]
 glosses = ["it's about, what matters is: it's about money (es geht um Geld)"]
 
 [[pattern]]
 headword = "es gibt"
 pattern = [
-  "es gibt|gab|gäbe|gebe !$dat", "!$giver gibt|gab|gäbe|gebe es !$dat",
+  "es gibt|gab|gäbe|gebe !$dat", "!$giver|PROPN gibt|gab|gäbe|gebe es !$given",
+  "($place) … (PROPN) gibt|gab|gäbe|gebe es !$given",
   "es …!$dat|es gibt|gab|gäbe|gebe !$dat", "!$giver es $aux …!$dat|es geben|gegeben",
-  "gibt's|gab's", "!$giver $aux es …!$dat geben|gegeben",
-  "!$giver $aux es …!$dat nicht …!$dat geben|gegeben", "!$giver es …!$dat geben|gegeben $aux",
+  "gibt's|gab's !$given", "!$giver|PROPN $aux es …!$given geben|gegeben",
+  "!$giver|PROPN $aux es …!$given nicht …!$given geben|gegeben", "!$giver es …!$dat geben|gegeben $aux",
 ]
 glosses = ["there is, there are: there's no milk (es gibt keine Milch), there were wolves here (hier gab es Wölfe)"]
 
 [[pattern]]
 headword = "gelten als"
-pattern = ["gelten* …!mehr als", "als …!VERB gelten*"]
+pattern = ["gelten* …!$more als !auch", "gelten* $nicht mehr als", "als …!VERB gelten*"]
 glosses = ["to be considered: he's considered an expert (er gilt als Experte)"]
 
 [[pattern]]
 headword = "sprechen für"
-pattern = ["sprechen* … für|dafür", "dafür|wofür … sprechen*", "für …!und|oder|VERB sprechen* !über|mit|von"]
+pattern = [
+  "sprechen* …!VERB|mit|zu für|dafür", "dafür|wofür … sprechen*",
+  "für …!und|oder|VERB sprechen* !über|mit|von|ich|du|er|wir|ihr",
+]
 glosses = ["to be a reason for something, or to speak for someone: that speaks in his favour (das spricht für ihn)"]
 
 [[pattern]]

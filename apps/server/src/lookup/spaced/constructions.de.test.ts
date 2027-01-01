@@ -64,6 +64,12 @@ describe("German constructions of words", () => {
     ] as const) {
       assert.strictEqual(lemma(word, context), "es gibt", context);
     }
+    assert.strictEqual(lemma("ging", "Ihm ging es ums Geld."), "es geht um …");
+    assert.strictEqual(lemma("gibt", "In Berlin gibt es Brot."), "es gibt");
+    // "It leaves at eight", "Peter gave it up", "it gives him"
+    assert.isUndefined(lemma("geht", "Um acht Uhr geht es los."));
+    assert.isUndefined(lemma("geht", "Morgen geht es um acht los."));
+    assert.isUndefined(lemma("gab", "Peter gab es auf."));
     // "He gives it back", "she gave it to her", "it gives me energy"
     assert.isUndefined(lemma("gibt", "Er gibt es zurück."));
     assert.isUndefined(lemma("gegeben", "Sie hat es ihr gegeben."));
@@ -73,7 +79,22 @@ describe("German constructions of words", () => {
 
   it("tell what something is considered from what counts more", () => {
     assert.strictEqual(lemma("gilt", "Er gilt als Experte."), "gelten als");
+    assert.strictEqual(
+      lemma("gilt", "Er gilt nicht mehr als Experte."),
+      "gelten als",
+    );
     assert.isUndefined(lemma("gilt", "Das gilt mehr als früher."));
+    assert.isUndefined(lemma("gilt", "Das gilt länger als früher."));
+  });
+
+  it("tell what speaks for it from who speaks", () => {
+    assert.strictEqual(
+      lemma("spricht", "Das spricht für ihn."),
+      "sprechen für",
+    );
+    assert.isUndefined(
+      lemma("spricht", "Er spricht und dankte allen für Brot."),
+    );
   });
 
   it("read werden with a participle as what is done, not with an infinitive", () => {
