@@ -19,31 +19,31 @@ export const isSmallNumber = (
     !/1\d$/u.test(word.key) &&
     small.includes(word.key.at(-1)!));
 
-/** Words that can stand between a number and the noun it counts, besides the noun's own: `две новые и самые высокие трубы`. */
-const AMONG: ReadonlySet<UdPos> = new Set([
-  ...AGREES,
-  "ADV",
-  "PRON",
-  "CCONJ",
-  "PART",
-]);
-
-/** Most of them that are read. */
+/** Most words between a number and the noun it counts that are read. */
 const MAX_AMONG = 8;
 
+const isNoun = ({ rows }: Word): boolean =>
+  rows.length > 0 && rows.every(({ pos }) => pos === "NOUN" || pos === "PROPN");
+
 /**
- * Whether a small number may count the noun `word`, past commas and all the
- * words that can stand between them.
+ * Whether a small number may count the noun `word`: one stands before it in
+ * its sentence, past commas and any words (`две недавно построенные, самые
+ * высокие трубы`) but another noun, which the number counts then (`две сестры
+ * и грязные руки`). Not that of `две с половиной`.
  */
 const isCounted = (
   { words }: Sentence,
   word: Word,
   small: ReadonlyArray<string>,
 ): boolean => {
-  for (let i = word.index - 1; i >= 0; i--) {
-    const one = words[i]!;
-    if (isSmallNumber(one, small) || word.index - i > MAX_AMONG) return true;
-    if (!one.rows.some((row) => AMONG.has(row.pos))) return false;
+  const isSmall = (i: number) =>
+    words[i] !== undefined && isSmallNumber(words[i], small);
+  for (let i = word.index; !words[i]!.opensSentence; i--) {
+    const before = words[i - 1]!;
+    if (isSmall(i - 1) || word.index - i >= MAX_AMONG) return true;
+    if (isNoun(before)) {
+      return isSmall(i - 3) && words[i - 2]!.canBe("ADP");
+    }
   }
   return false;
 };

@@ -51,6 +51,9 @@ describe("withMarks", () => {
     assert.strictEqual(withMarks("ещё", marks), "ещё");
     const both = withDots("4\u0301", "ночёвывал");
     assert.strictEqual(withMarks("ночевывал", both), "ночёвывал");
+    assert.strictEqual(withMarks("НОЧЕВЫВАЛ", both), "НОЧЁВЫВАЛ");
+    assert.strictEqual(withMarks("ночё\u0301вывал", both), "ночё\u0301вывал");
+    assert.strictEqual(withMarks("їжа", "1\u0301"), "ї\u0301жа");
   });
 });
 
