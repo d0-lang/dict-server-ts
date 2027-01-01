@@ -48,6 +48,73 @@ const LINES = [
   noun("ёлка", "ёлка", "fir tree", [cell("ёлки", "genitive", "singular")]),
   noun("час", "час", "hour", [cell("ча́са", "genitive", "singular")]),
   noun("Иваново", "Иваново", "a city", []),
+  noun("труба", "труба́", "pipe", [
+    cell("трубы́", "genitive", "singular"),
+    cell("тру́бы", "nominative", "plural"),
+  ]),
+  noun("дерево", "де́рево", "tree", [
+    cell("де́рева", "genitive", "singular"),
+    cell("дерева́", "accusative", "plural"),
+  ]),
+  noun("север", "се́вер", "north", [cell("се́вера", "genitive", "singular")]),
+  {
+    ...noun("Север", "Севе́р", "a male given name", [
+      cell("Севе́ра", "genitive", "singular"),
+    ]),
+    pos: "name",
+  },
+  noun("кнут", "кнут", "whip", [cell("кнута́", "genitive", "singular")]),
+  {
+    ...noun("творог", "тво́рог", "curd cheese", []),
+    forms: [
+      { form: "тво́рог", tags: ["canonical", "masculine"] },
+      { form: "творо́г", tags: ["canonical"] },
+    ],
+  },
+  {
+    word: "пожарный",
+    pos: "adj",
+    senses: [{ glosses: ["of a fire"] }],
+    forms: [cell("пожа́рные", "nominative", "plural")],
+  },
+  {
+    word: "какой",
+    pos: "adj",
+    senses: [{ glosses: ["what kind of"] }],
+    forms: [{ form: "како́й", tags: ["canonical"] }],
+  },
+  {
+    word: "какой-то",
+    pos: "adj",
+    senses: [{ glosses: ["some"] }],
+    forms: [{ form: "ка́кой-то", tags: ["canonical"] }],
+  },
+  {
+    word: "хороший",
+    pos: "adj",
+    senses: [{ glosses: ["good"] }],
+    forms: [
+      { form: "хоро́ший", tags: ["canonical"] },
+      cell("лу́чший", "superlative"),
+      cell("лучше", "comparative"),
+    ],
+  },
+  {
+    word: "лучший",
+    pos: "adj",
+    senses: [{ glosses: ["finest, choice"] }],
+    forms: [{ form: "лу́чший", tags: ["canonical"] }],
+  },
+  {
+    word: "лучший",
+    pos: "adj",
+    etymology_number: 2,
+    senses: [{ glosses: ["superlative degree of хороший"] }],
+    forms: [
+      { form: "лу́чший", tags: ["canonical"] },
+      cell("лу́чшему", "dative", "masculine", "singular"),
+    ],
+  },
   { word: "без", pos: "prep", senses: [{ glosses: ["without"] }] },
   { word: "в", pos: "prep", senses: [{ glosses: ["in"] }] },
   {
@@ -132,5 +199,57 @@ describe("how a Russian word is said", () => {
           undefined,
         ]);
       }),
+  );
+
+  it.effect("is left out where its page writes it in two ways", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(yield* marks([["творог"]]), [undefined]);
+    }),
+  );
+
+  it.effect("keeps the stress of forms another entry takes over", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(yield* marks([["лучшему"]]), ["лу́чшему"]);
+    }),
+  );
+
+  it.effect("has every copy of the word in the sentence say how", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(
+        yield* marks([
+          ["какой", "какой-то сад"],
+          ["какой", "какой-то сад, какой сад?"],
+          ["моему", "По-моему, к моему саду."],
+        ]),
+        ["ка́кой", undefined, undefined],
+      );
+    }),
+  );
+
+  it.effect("takes a capital inside a sentence for a name, if it is one", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(
+        yield* marks([
+          ["севера", "без севера"],
+          ["Севера", "без Севера"],
+          ["Кнута", "без Кнута"],
+        ]),
+        ["се́вера", undefined, undefined],
+      );
+    }),
+  );
+
+  it.effect("takes the case a preposition and a number leave open", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(
+        yield* marks([
+          ["дерева", "без дерева"],
+          ["дерева", "из-за дерева"],
+          ["трубы", "пожарные трубы"],
+          ["трубы", "две пожарные трубы"],
+        ]),
+        ["де́рева", "де́рева", "тру́бы", undefined],
+      );
+    }),
   );
 });

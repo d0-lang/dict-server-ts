@@ -248,6 +248,7 @@ export const makeWriter = (
     insertSense: store.insertSense,
     insertForm: store.insertForm,
     addPages: store.addPages,
+    moveMarks: store.marks.move,
     optionalLetters: rules.optionalLetters ?? [],
     joinedLabels: new Set(
       (rules.formGrammar?.tagged ?? []).flatMap(({ joined, tags }) =>

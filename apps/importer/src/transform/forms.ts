@@ -34,7 +34,7 @@ import { participleForms, verbalNounForms } from "./participles.ts";
 
 /** A line's forms from its table and headword line, and the grammar its entry has. */
 
-/** Normalized forms to index for a lemma, declined participles apart, and how many raw forms were dropped. */
+/** Normalized forms to index for a lemma, declined participles apart, the raw forms they are from, and how many were dropped. */
 const collectForms = (
   rules: LanguageRules,
   lemma: string,
@@ -43,6 +43,7 @@ const collectForms = (
 ): {
   readonly forms: ReadonlyArray<string>;
   readonly participles: ReadonlyArray<string>;
+  readonly kept: ReadonlySet<WiktextractForm>;
   readonly dropped: number;
 } => {
   // Tables only of a historical stage (`historicalTables`: Japanese
@@ -61,6 +62,7 @@ const collectForms = (
   const lemmaKey = lookupKey(lemma);
   const forms = new Set<string>();
   const participles = new Set<string>();
+  const kept = new Set<WiktextractForm>();
   let dropped = 0;
   // A table whose every cell is a dash (Ukrainian `монета`), not a missing
   // table: without one, the headword line holds other words too (German `der`
@@ -90,6 +92,7 @@ const collectForms = (
       dropped++;
       continue;
     }
+    kept.add(form);
     const key = lookupKey(form.form);
     const keys =
       rules.unmarkedStressForms && !unmarkedCells.has(cell(form))
@@ -113,6 +116,7 @@ const collectForms = (
     participles: [...participles].filter(
       (form) => !forms.has(form) && form !== lemmaKey,
     ),
+    kept,
     dropped,
   };
 };
@@ -284,6 +288,18 @@ const isUntaggedPlural = (
       ({ tags }) => tags?.includes("form-of") && tags.includes("plural"),
     ) === true);
 
+/**
+ * A row of the headword line that is the headword itself, not a form: how it
+ * is said, one row for each way (`за́вжди`, `завжди́`).
+ */
+const spellsHeadword = (
+  lemmaKey: string,
+  { form, source, tags = [] }: WiktextractForm,
+): boolean =>
+  source === undefined &&
+  tags.some((tag) => tag === "canonical" || tag === "alternative") &&
+  lookupKey(form) === lemmaKey;
+
 /** What `readForms` finds in a line's forms. */
 export type LineForms = {
   /** The table rows read, those that spell the word when something is added to it. */
@@ -418,7 +434,7 @@ export const readForms = (
     rawForms,
     new Set([...forms, lemmaKey]),
     features,
-    keepTableForm,
+    (form) => collected.kept.has(form) || spellsHeadword(lemmaKey, form),
   );
   // A page without a table (`arhitektūra`) gets the forms `declensions`
   // spells, kept, like declined participles, only where no other entry has them.

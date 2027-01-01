@@ -412,10 +412,14 @@ regular = [
 # after them (`до то́го`, `до того́ часу`), so after a preposition they are
 # listed both ways and get no mark.
 markedAfterPreposition = [
-  "ме́не", "те́бе", "се́бе", "ко́го", "чо́го", "ко́гось", "чо́гось",
+  "ме́не", "те́бе", "се́бе", "ко́го", "чо́го", "ко́гось", "чо́гось", "ко́мусь", "чо́мусь",
   "то́го", "того́", "то́му", "тому́", "цьо́го", "цього́", "цьо́му", "цьому́",
   "всьо́го", "всього́", "всьо́му", "всьому́", "усьо́го", "усього́", "усьо́му", "усьому́",
 ]
+# One spelling of two words the dictionary has one of: `самі́` "alone" and
+# `са́мі` "the very", `батькі́в` "fathers'" and `ба́тьків` "father's",
+# `місця́ми` and `мі́сцями` "in places".
+leftUnmarked = ["самі", "самого", "самому", "батьків", "учителів", "вчителів", "місцями"]
 # `на цей раз`, `в той час` before the verb say when it is done.
 timeNouns = ["час", "момент", "хвилина", "година", "день", "ранок", "вечір", "ніч", "тиждень", "місяць", "рік", "століття", "раз", "весна", "літо", "осінь", "зима", "секунда", "мить", "вихідні", "понеділок", "вівторок", "середа", "четвер", "п'ятниця", "субота", "неділя"]
 # Hyphen-joined words (`будь-який`, `по-українськи`, `хто-небудь`): 290 such
@@ -891,6 +895,7 @@ onlyAfterPreposition = ["locative"]
 # its own is labelled (`брате!`, `мамо!`).
 onlyUnlikeNominative = ["vocative"]
 # The noun after one is a genitive the preposition didn't ask for (`за кілька хвилин`).
+smallNumbers = ["2", "3", "4", "два", "дві", "три", "чотири", "обидва", "обидві", "півтора", "півтори"]
 quantifiers = ["кілька", "декілька", "багато", "мало", "скільки", "стільки"]
 
 # A verb's form says who does it and when, and Ukrainian often leaves the

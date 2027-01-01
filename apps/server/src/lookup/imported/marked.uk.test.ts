@@ -17,6 +17,34 @@ const LINES = [
     senses: [{ glosses: ["that"] }],
     forms: [cell("того́", "genitive", "masculine")],
   },
+  {
+    word: "один",
+    pos: "num",
+    senses: [{ glosses: ["one"] }],
+    forms: [
+      { form: "оди́н", tags: ["canonical"] },
+      cell("одного́", "genitive", "masculine"),
+    ],
+  },
+  {
+    word: "завжди",
+    pos: "adv",
+    senses: [{ glosses: ["always"] }],
+    forms: [
+      { form: "за́вжди", tags: ["canonical"] },
+      { form: "завжди́", tags: ["canonical"] },
+    ],
+  },
+  {
+    word: "монета",
+    pos: "noun",
+    senses: [{ glosses: ["coin"] }],
+    forms: [
+      { form: "моне́та", tags: ["canonical", "feminine"] },
+      { form: "моне́ти", tags: ["genitive"] },
+      cell("-", "genitive", "singular"),
+    ],
+  },
   { word: "у", pos: "prep", senses: [{ glosses: ["at"] }] },
   { word: "до", pos: "prep", senses: [{ glosses: ["to"] }] },
   {
@@ -43,6 +71,37 @@ describe("how a Ukrainian word is said", () => {
       assert.isUndefined(marked("тебе"));
       // `до то́го`, but `до того́ часу`.
       assert.isUndefined(marked("того", "до того"));
+    }),
+  );
+
+  it.effect("marks nothing where it is already, or is said in two ways", () =>
+    Effect.gen(function* () {
+      const db = yield* imported("uk", LINES);
+      const marked = (word: string, context?: string) =>
+        lookupWord(db, languageOf("uk_en"), word, context).marked;
+      assert.isUndefined(marked("те́бе", "у те́бе"));
+      assert.strictEqual(marked("Тебе", "У Тебе"), "Те́бе");
+      assert.isUndefined(marked("завжди"));
+    }),
+  );
+
+  it.effect("has a phrase the word is in say how", () =>
+    Effect.gen(function* () {
+      const db = yield* imported("uk", LINES);
+      const marked = (word: string, context?: string) =>
+        lookupWord(db, languageOf("uk_en"), word, context).marked;
+      assert.strictEqual(marked("одного"), "одного́");
+      assert.isUndefined(marked("одного", "бачу один одного"));
+    }),
+  );
+
+  it.effect("marks the forms only a headword line gives", () =>
+    Effect.gen(function* () {
+      const db = yield* imported("uk", LINES);
+      assert.strictEqual(
+        lookupWord(db, languageOf("uk_en"), "монети").marked,
+        "моне́ти",
+      );
     }),
   );
 });

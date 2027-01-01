@@ -23,6 +23,7 @@ import { readPairLanguage } from "@dict/core/language";
 import { marksOf } from "@dict/core/marks";
 import { schema } from "@dict/core/schema";
 import { DATA_DIR } from "../src/config.ts";
+import { copyStart } from "../src/lookup/common/tokenize.ts";
 import { lookupWord } from "../src/lookup/lookup.ts";
 
 const { values } = parseArgs({
@@ -72,6 +73,19 @@ const readSentences = async (): Promise<ReadonlyArray<string>> => {
   return [...found].sort((a, b) => Bun.hash.crc32(a) - Bun.hash.crc32(b));
 };
 
+/** Which copy of `word` in `context` starts at `start` (the protocol's `at`), if one does. */
+const copyAt = (
+  context: string,
+  word: string,
+  start: number,
+): number | undefined => {
+  for (let at = 1; ; at++) {
+    const found = copyStart(context, word, at);
+    if (found === start) return at;
+    if (found < 0 || found > start) return undefined;
+  }
+};
+
 /** The editor's `word` and `marked` are said alike; `ё` needs no accent. */
 const same = (marked: string, word: string): boolean => {
   const bare = (text: string) => text.normalize("NFD").replaceAll(ACUTE, "");
@@ -112,7 +126,8 @@ for (const sentence of read) {
     if (marksOf(gold) === undefined) continue;
     words++;
     const word = plain(gold);
-    const at = plain(sentence.slice(0, match.index)).length;
+    const start = plain(sentence.slice(0, match.index)).length;
+    const at = copyAt(context, word, start);
     const inside = lookupWord(db, language, word, context, at).marked;
     const alone = lookupWord(db, language, word).marked;
     if (inside === undefined) count(unmarked, word.toLowerCase());

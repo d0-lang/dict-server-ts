@@ -50,6 +50,18 @@ export const makeFormMarks = (sqlite: Database) => {
     ofEntries.set(id, ways);
   };
 
+  /** The forms of entry `from` are `to`'s now, with the ways its lines write them. */
+  const move = (from: number, to: number) => {
+    const moved = ofEntries.get(from);
+    if (moved === undefined || from === to) return;
+    const ways = ofEntries.get(to) ?? new Map();
+    for (const [form, list] of moved) {
+      ways.set(form, [...(ways.get(form) ?? []), ...list]);
+    }
+    ofEntries.set(to, ways);
+    ofEntries.delete(from);
+  };
+
   const addToLinks = ({
     sourcePos,
     marked,
@@ -124,7 +136,7 @@ export const makeFormMarks = (sqlite: Database) => {
     }
   };
 
-  return { addToEntry, addToLinks, write };
+  return { addToEntry, addToLinks, move, write };
 };
 
 /**

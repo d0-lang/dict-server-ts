@@ -169,6 +169,23 @@ export class Word {
     return formRows(this.#db, this.key);
   }
 
+  /** The parts of the hyphen-joined word it is in, in order (`из-за`), or it alone. */
+  get hyphenParts(): ReadonlyArray<Word> {
+    let first = this.index;
+    let last = this.index;
+    while (this.#words[first]!.joinedBefore) first--;
+    while (this.#words[last + 1]?.joinedBefore === true) last++;
+    return this.#words.slice(first, last + 1);
+  }
+
+  /** `rows` of the whole hyphen-joined word it is in: `из-за` for its `за`. */
+  get wholeRows(): ReadonlyArray<FormRow> {
+    const parts = this.hyphenParts;
+    return parts.length === 1
+      ? this.rows
+      : formRows(this.#db, parts.map(({ key }) => key).join("-"));
+  }
+
   /** What the likeliest of them is. */
   get firstPos(): UdPos | undefined {
     return this.rows[0]?.pos;

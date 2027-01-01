@@ -1,7 +1,12 @@
 import type { DictionaryDb } from "@dict/core/DictionaryDb";
 import type { Language } from "@dict/core/language";
-import { caseClass, cleanWord, lookupKey } from "@dict/core/lookupKey";
-import { type FormMarks, parseMarks, withMarks } from "@dict/core/marks";
+import { caseClass, lookupKey } from "@dict/core/lookupKey";
+import {
+  type FormMarks,
+  marksOf,
+  parseMarks,
+  withMarks,
+} from "@dict/core/marks";
 import { CaseClass, FormSource } from "@dict/core/schema";
 import {
   isArchaic,
@@ -25,14 +30,19 @@ const markedRows = (db: DictionaryDb, word: string): ReadonlyArray<MarkedRow> =>
     )
     .all(lookupKey(word));
 
-/** The ways of saying the form that fit what `entry` says it is (`gen sg`), or all when none does. */
+/**
+ * The ways of saying the form that fit what `entry` says it is (`gen sg`), or
+ * all when none does. One the dictionary says nothing of may be any.
+ */
 const fitting = (
   ways: ReadonlyArray<FormMarks>,
   entry: LookupEntry,
 ): ReadonlyArray<FormMarks> => {
   const readings = new Set(entry.formGrammar?.split(", "));
-  const fits = ways.filter((way) => way.readings.some((r) => readings.has(r)));
-  return fits.length > 0 ? fits : ways;
+  const fits = (way: FormMarks) => way.readings.some((r) => readings.has(r));
+  return ways.some(fits)
+    ? ways.filter((way) => way.readings.length === 0 || fits(way))
+    : ways;
 };
 
 const isName = (lemma: string): boolean => caseClass(lemma) !== CaseClass.Lower;
@@ -40,8 +50,9 @@ const isName = (lemma: string): boolean => caseClass(lemma) !== CaseClass.Lower;
 /**
  * The entries whose capitals fit the word: a word in lowercase is no name
  * where it is another word too (`или` "or", not the river `Или`), and one
- * with a capital inside its sentence is only a name (`Кнута`, "Knut's", not
- * "of a whip"), which the dictionary may not have.
+ * with a capital inside its sentence is a name (`Кнута`, "Knut's", not "of a
+ * whip"): one the dictionary may not have, and where it has one, the capital
+ * may still be a word's (`на́шего Се́вера`, not the man's name `Севе́р`).
  */
 const asWritten = (
   word: string,
@@ -52,9 +63,20 @@ const asWritten = (
     const words = own.filter(({ lemma }) => !isName(lemma));
     return words.length > 0 ? words : own;
   }
-  return s !== undefined && clickedIs(s, (one) => one.capitalInside)
-    ? own.filter(({ lemma }) => isName(lemma))
+  return s !== undefined &&
+    clickedIs(s, (one) => one.capitalInside) &&
+    !own.some(({ lemma }) => isName(lemma))
+    ? []
     : own;
+};
+
+/**
+ * `word` with the stress of `said`, the same word as a file writes it; undefined
+ * when that has none, or `word` has another.
+ */
+const asMarked = (word: string, said: string): string | undefined => {
+  const marks = marksOf(said);
+  return marks === undefined ? undefined : withMarks(word, marks);
 };
 
 const afterPreposition = (word: Word): boolean =>
@@ -80,7 +102,7 @@ const besidePreposition = (
   return new Set(
     context.markedAfterPreposition
       .filter((one) => lookupKey(one) === key)
-      .map((one) => withCapitalsOf(word, one)),
+      .flatMap((one) => asMarked(word, one) ?? []),
   );
 };
 
@@ -95,44 +117,58 @@ const onlyWay = (
     : undefined;
 };
 
-/** `marked` with the capitals of `word`, the same word without marks. */
-const withCapitalsOf = (word: string, marked: string): string => {
-  const letters = [...cleanWord(word)];
-  let at = 0;
-  return [...marked]
-    .map((letter) => (/\p{M}/u.test(letter) ? letter : letters[at++]!))
-    .join("");
+/** What its hyphen-joined words say of the clicked word (`insideHyphens`). */
+type Joined = {
+  readonly said: ReadonlySet<string>;
+  /** No copy of it stands alone, so they say all. */
+  readonly everywhere: boolean;
 };
 
 /**
  * How the clicked word is said as a part of its hyphen-joined word, where the
  * dictionary has that one: `моему` is `мо́ему` in `по-моему`, `какой` `како́й`
- * in `какой-то`. Undefined for any other word.
+ * in `какой-то`. Undefined where it has one but doesn't say.
  */
-const insideHyphens = (
-  db: DictionaryDb,
-  s: Sentence,
-): ReadonlySet<string> | undefined => {
+const insideHyphens = (db: DictionaryDb, s: Sentence): Joined | undefined => {
   const said = new Set<string>();
+  let everywhere = s.clicked.length > 0;
   for (const clicked of s.clicked) {
-    let first = clicked;
-    let last = clicked;
-    while (s.words[first]!.joinedBefore) first--;
-    while (s.words[last + 1]?.joinedBefore === true) last++;
-    if (first === last) return undefined;
-    const parts = s.words.slice(first, last + 1).map(({ text }) => text);
-    const rows = markedRows(db, parts.join("-"));
-    if (rows.length === 0) return undefined;
+    const parts = s.words[clicked]!.hyphenParts;
+    const whole = parts.map(({ text }) => text).join("-");
+    const rows = parts.length === 1 ? [] : markedRows(db, whole);
+    everywhere &&= rows.length > 0;
     for (const { marks } of rows) {
-      if (marks === null) return new Set();
+      if (marks === null) return undefined;
       for (const way of parseMarks(marks)) {
-        const marked = withMarks(parts.join("-"), way.marks);
-        if (marked !== undefined) said.add(marked.split("-")[clicked - first]!);
+        const marked = withMarks(whole, way.marks);
+        const part = parts.findIndex(({ index }) => index === clicked);
+        if (marked !== undefined) said.add(marked.split("-")[part]!);
       }
     }
   }
-  return said.size === 0 ? undefined : said;
+  return { said, everywhere };
 };
+
+/**
+ * How the phrases the lookup found the word in say it (`один одного`:
+ * `о́дного`, though the word alone is `одного́`): as their entry writes it, or
+ * for a card (`constructions.ts`) the entry it stands for, where that has the
+ * word spelled as the sentence does.
+ */
+const insidePhrases = (
+  db: DictionaryDb,
+  word: string,
+  entries: ReadonlyArray<LookupEntry>,
+): ReadonlyArray<string> =>
+  entries
+    .flatMap(({ lemma, match }) =>
+      match === undefined
+        ? []
+        : [lemma, ...markedRows(db, match.join(" ")).map((row) => row.lemma)],
+    )
+    .flatMap((phrase) => phrase.split(" "))
+    .filter((part) => lookupKey(part) === lookupKey(word))
+    .flatMap((part) => asMarked(word, part) ?? []);
 
 /**
  * The word as it is said where the reader found it (the protocol's `marked`:
@@ -142,8 +178,9 @@ const insideHyphens = (
  * and which comes first is a guess. The sentence chooses only by leaving
  * entries out, by the word's capital (`asWritten`), by the case it narrows a
  * noun to (`prepositionCase.ts`, `agreement.ts`), by a preposition that moves
- * the stress (`besidePreposition`), and by a hyphen (`insideHyphens`). Entries that aren't the word's own,
- * like a phrase it is in, say nothing; an archaic one is too rare to.
+ * the stress (`besidePreposition`), and by a hyphen (`insideHyphens`). A
+ * phrase it is in has a say too (`insidePhrases`); an archaic entry is too
+ * rare to.
  */
 const markedWord = (
   db: DictionaryDb,
@@ -153,14 +190,18 @@ const markedWord = (
   s?: Sentence,
 ): string | undefined => {
   if (!language.import.markedForms || segments !== undefined) return undefined;
+  const joined =
+    s === undefined
+      ? { said: new Set<string>(), everywhere: false }
+      : insideHyphens(db, s);
+  if (joined === undefined) return undefined;
+  if (joined.everywhere) return onlyWay(word, joined.said);
   if (keysOf(language.context.leftUnmarked).has(lookupKey(word))) {
     return undefined;
   }
   const rows = markedRows(db, word);
   const rowsOf = (entry: LookupEntry) =>
     rows.filter(({ lemma, pos }) => lemma === entry.lemma && pos === entry.pos);
-  const joined = s === undefined ? undefined : insideHyphens(db, s);
-  if (joined !== undefined) return onlyWay(word, joined);
   const own = entries.filter(
     (entry) => !isArchaic(entry) && rowsOf(entry).length > 0,
   );
@@ -174,7 +215,17 @@ const markedWord = (
       }
     }
   }
-  return onlyWay(word, besidePreposition(language, word, usual, s) ?? usual);
+  const here = besidePreposition(language, word, usual, s);
+  // Said in two ways there, or not known.
+  if (here?.size === 0) return undefined;
+  return onlyWay(
+    word,
+    new Set([
+      ...joined.said,
+      ...(here ?? usual),
+      ...insidePhrases(db, word, entries),
+    ]),
+  );
 };
 
 /** `result` with how the word is said (`markedWord`), if the lookup knows. */

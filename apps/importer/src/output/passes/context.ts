@@ -36,6 +36,8 @@ export type WriterContext = {
   readonly insertForm: Statement;
   /** Add Wiktionary pages to those an entry credits (`entries.pages`), after its own. */
   readonly addPages: (id: number, pages: Iterable<string>) => void;
+  /** Gives how the forms of one entry are said to another that takes them (`formMarks.ts`). */
+  readonly moveMarks: (from: number, to: number) => void;
   readonly optionalLetters: ReadonlyArray<readonly [string, string]>;
   /** The labels of a `joined` set (`formGrammar.tagged`): who does a verb. */
   readonly joinedLabels: ReadonlySet<string>;

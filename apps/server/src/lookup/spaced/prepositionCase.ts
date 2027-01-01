@@ -65,13 +65,13 @@ export const prepositionBefore = (
   return undefined;
 };
 
-/** The cases a word takes as a preposition (`у`: `gen`). */
+/** The cases a word takes as a preposition (`у`: `gen`; the `за` of `из-за` too, as the whole does). */
 export const takes = (
-  { rows }: Word,
+  { wholeRows }: Word,
   numbers: ReadonlySet<string>,
 ): ReadonlySet<string> =>
   new Set(
-    rows.flatMap((row) =>
+    wholeRows.flatMap((row) =>
       parseReadings(row.grammar, numbers).flatMap((r) =>
         r.takes === undefined ? [] : [r.takes],
       ),

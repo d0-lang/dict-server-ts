@@ -19,6 +19,7 @@ export const settleDegreeEntries = ({
   sqlite,
   counts,
   addPages,
+  moveMarks,
   degreeFormsByEntry,
 }: WriterContext) => {
   // A sense moves whole, its examples and other parts of speech with it.
@@ -124,6 +125,7 @@ export const settleDegreeEntries = ({
         );
       if (plainFormOf !== undefined) {
         moveForms.run(plainFormOf.id, id);
+        moveMarks(id, plainFormOf.id);
         dropForms.run(id);
         counts.degreeDropped++;
         continue;
@@ -151,6 +153,7 @@ export const settleDegreeEntries = ({
       }
       if (head.pages !== null) addPages(other.id, JSON.parse(head.pages));
       moveForms.run(other.id, id);
+      moveMarks(id, other.id);
       dropForms.run(id);
       counts.degreeMerged++;
     }
