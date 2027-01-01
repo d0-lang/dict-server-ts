@@ -43,8 +43,10 @@ export type LanguageRules = {
    * (other notes are regional variants, kept only when nothing else exists).
    */
   readonly standardPronNotes: ReadonlyArray<string>;
-  /** `import.firstIpa`: only the first phonemic pronunciation, and its `alsoReplacing` versions. */
-  readonly firstIpa?: Language["import"]["firstIpa"];
+  /** `import.homePronTags`: the accent taken where every pronunciation names a region. */
+  readonly homePronTags?: ReadonlyArray<string>;
+  /** `import.ipaAlsoReplacing`: what spells a second pronunciation to keep from the first. */
+  readonly ipaAlsoReplacing?: Language["import"]["ipaAlsoReplacing"];
   /** `import.ipaAccents`: the first phonemic pronunciation of each accent, by its tags. */
   readonly ipaAccents?: ReadonlyArray<ReadonlyArray<string>>;
   /** Recordings of the word alone, taken before the others (Lingua Libre's): see `import.wordRecordings`. */

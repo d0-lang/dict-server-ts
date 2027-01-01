@@ -1,3 +1,4 @@
+import { stressedAs } from "./ipaStress.ts";
 import { hiragana } from "@dict/core/kana";
 import { lookupKey } from "@dict/core/lookupKey";
 import { isHistorical, type LanguageRules } from "./languages.ts";
@@ -132,17 +133,16 @@ const soundReading = (
 const STRESS = /[ˈˌ]/gu;
 
 /**
- * The first phonemic pronunciation (`/…/`), or the first when none is, then
+ * The first pronunciation, which is the standard's where others follow
+ * untagged (German `lösen`: `[ˈløːzn̩]`, then the south's `/ˈløːsɛn/`), then
  * the listed one `alsoReplacing` spells from it, stress marks aside
- * (`import.firstIpa`).
+ * (`import.ipaAlsoReplacing`).
  */
 const firstIpa = (
   listed: ReadonlyArray<string>,
   alsoReplacing: ReadonlyArray<readonly [string, string]>,
 ): ReadonlyArray<string> => {
-  const phonemic = listed.filter((ipa) => ipa.startsWith("/"));
-  const pool = phonemic.length > 0 ? phonemic : listed;
-  const first = pool[0];
+  const first = listed[0];
   if (first === undefined || alsoReplacing.length === 0) {
     return first === undefined ? [] : [first];
   }
@@ -155,8 +155,8 @@ const firstIpa = (
   const other =
     same === first
       ? undefined
-      : (pool.find((ipa) => ipa === same) ??
-        pool.find((ipa) => ipa.replace(STRESS, "") === bare));
+      : (listed.find((ipa) => ipa === same) ??
+        listed.find((ipa) => ipa.replace(STRESS, "") === bare));
   return other === undefined ? [first] : [first, other];
 };
 
@@ -232,20 +232,27 @@ const splitForms = (
 /** Only a word's beginning or end, how else it may sound (`[-mn̩]`, `[ˈʃpʁɛ-]`). */
 const PART_OF_WORD = /^[/[]-|-[\]/]$/u;
 
+/**
+ * An entry's pronunciations: one IPA (`import.ipaAlsoReplacing`,
+ * `import.ipaAccents`), one recording, its `reading`. `shown` is `word` as its
+ * entry shows it, with the stress the IPA has then too.
+ */
 export const pickPronunciations = (
   rules: LanguageRules,
   word: string,
   sounds: ReadonlyArray<WiktextractSound>,
   reading?: string,
+  shown = word,
 ): ImportEntry["pronunciations"] => {
   const usable = sounds.filter((s) => !isHistorical(rules, s.tags));
   const required = rules.standardPronTags ?? [];
+  const hasRequired = (s: WiktextractSound) =>
+    required.every((t) => s.tags?.includes(t) === true);
   const isStandard = (s: WiktextractSound) =>
     (s.note === undefined || rules.standardPronNotes.includes(s.note)) &&
     (required.length > 0
-      ? required.every((t) => s.tags?.includes(t) === true) &&
-        !(s.tags ?? []).includes("variant")
-      : s.tags === undefined || s.tags.every((t) => t === "standard"));
+      ? hasRequired(s) && !(s.tags ?? []).includes("variant")
+      : (s.tags ?? []).every((t) => /^standard$/iu.test(t)));
   const withIpa = usable
     .filter((s) => s.ipa !== undefined && s.ipa !== "")
     .flatMap(splitForms)
@@ -257,17 +264,24 @@ export const pickPronunciations = (
         !PART_OF_WORD.test(s.ipa!) ||
         all.every(({ ipa }) => PART_OF_WORD.test(ipa!)),
     );
-  const standardIpa = withIpa.filter(isStandard);
-  const listed = (standardIpa.length > 0 ? standardIpa : withIpa).map(
-    (s) => s.ipa!,
-  );
+  // Else the accent taught, else any of the standard's (Chinese `名字`, all
+  // tagged `variant`: the mainland's comes first), else another's.
+  const listed = (
+    [
+      isStandard,
+      (s: WiktextractSound) =>
+        s.note === undefined &&
+        s.tags?.every((t) => rules.homePronTags?.includes(t)) === true,
+      hasRequired,
+    ]
+      .map((fits) => withIpa.filter(fits))
+      .find((some) => some.length > 0) ?? []
+  ).map((s) => s.ipa!);
   const accents = rules.ipaAccents ?? [];
   const ipa =
     accents.length > 0
       ? accentIpa(withIpa, accents)
-      : rules.firstIpa !== undefined
-        ? firstIpa(listed, rules.firstIpa.alsoReplacing)
-        : listed;
+      : firstIpa(stressedAs(shown, listed), rules.ipaAlsoReplacing ?? []);
   // One recording, the first unless `wordRecordings` says, in each format: lookups send no other
   // (`firstRecording` in the server's `headword.ts`), and `water` has 15.
   const recordings = usable
