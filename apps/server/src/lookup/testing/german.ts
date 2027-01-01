@@ -294,6 +294,7 @@ export const germanCards = withConstructions(
       undefined,
       { bestimmt: "=past ptcp" },
     ],
+    ["im", "ADP"],
     ["Jahrhundert", "NOUN"],
     ["haben", "VERB", ["habe"]],
     ["werden", "VERB", ["wird", "wurde"]],

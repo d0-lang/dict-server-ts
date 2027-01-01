@@ -224,7 +224,8 @@ describe("German constructions of words", () => {
       ["wird", "Er wird bestimmt für uns kaufen."],
       ["wird", "Er wird kaufen, was für uns gebaut ist."],
       ["wird", "Er wird das Haus verlassen."],
-      ["wird", "Er wird 18. Das Haus ist gebaut."],
+      ["wird", "Er wird 18. Für uns gebaut."],
+      ["wird", "Er wird 18. Tag für Tag gebaut."],
       ["wird", "Das Haus wird als „gebaut“ gehen."],
       ["wird", "Er wird für uns kaufen und das Haus ist gebaut."],
     ] as const) {

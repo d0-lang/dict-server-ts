@@ -173,7 +173,7 @@ const QUOTE = /^[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"']+$/u;
 /**
  * Quotes, brackets and the dot of an ordinal are inside a clause: `wird oft als
  * „Gesetz“ bezeichnet`, `wurde im 17. Jahrhundert zerstört`, not `Er wird 18.
- * Das Haus …`.
+ * Gäste kamen …`.
  */
 const isInsideClause = (
   { context }: Sentence,
@@ -187,7 +187,8 @@ const isInsideClause = (
     (key === "." &&
       /^\p{Nd}{1,2}$/u.test(pieces[i - 1]?.key ?? "") &&
       next !== undefined &&
-      (/^(?:NOUN|PROPN)/u.test(next.tag) ||
+      ((/^(?:NOUN|PROPN)/u.test(next.tag) &&
+        /^(?:ADP|DET|CCONJ)/u.test(pieces[i - 2]?.tag ?? "")) ||
         /^\p{Ll}/u.test(context.slice(next.start))))
   );
 };
