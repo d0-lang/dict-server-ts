@@ -66,6 +66,15 @@ describe("German constructions of words", () => {
     }
     assert.strictEqual(lemma("ging", "Ihm ging es ums Geld."), "es geht um …");
     assert.strictEqual(lemma("gibt", "In Berlin gibt es Brot."), "es gibt");
+    for (const [word, context] of [
+      ["gibt", "Im Haus gibt es Brot."],
+      ["gegeben", "In Berlin hat es Brot gegeben."],
+      ["gegeben", "Früher hat es in dem Haus Brot gegeben."],
+    ] as const) {
+      assert.strictEqual(lemma(word, context), "es gibt", context);
+    }
+    assert.isUndefined(lemma("gegeben", "Peter hat es dem Kind gegeben."));
+    assert.isUndefined(lemma("geht", "Morgen geht es um halb acht los."));
     // "It leaves at eight", "Peter gave it up", "it gives him"
     assert.isUndefined(lemma("geht", "Um acht Uhr geht es los."));
     assert.isUndefined(lemma("geht", "Morgen geht es um acht los."));
@@ -83,6 +92,14 @@ describe("German constructions of words", () => {
       lemma("gilt", "Er gilt nicht mehr als Experte."),
       "gelten als",
     );
+    for (const context of [
+      "Er gilt heute nicht mehr als Experte.",
+      "Er gilt nicht länger als Experte.",
+      "Er gilt früher als Experte.",
+    ]) {
+      assert.strictEqual(lemma("gilt", context), "gelten als", context);
+    }
+    assert.isUndefined(lemma("gilt", "Das gilt nicht länger als zwei Jahre."));
     assert.isUndefined(lemma("gilt", "Das gilt mehr als früher."));
     assert.isUndefined(lemma("gilt", "Das gilt länger als früher."));
   });

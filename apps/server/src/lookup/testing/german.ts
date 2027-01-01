@@ -215,6 +215,7 @@ export const germanCards = withConstructions(
     ["gelten", "VERB", ["gilt"]],
     ["sprechen", "VERB", ["spricht"]],
     ["danken", "VERB", ["dankte"]],
+    ["in", "ADP"],
     ["für", "ADP"],
     ["acht", "NUM"],
     ["Uhr", "NOUN"],
