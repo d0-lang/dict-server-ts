@@ -271,7 +271,8 @@ export const pickPronunciations = (
       isStandard,
       (s: WiktextractSound) =>
         s.note === undefined &&
-        s.tags?.every((t) => rules.homePronTags?.includes(t)) === true,
+        (s.tags ?? []).length > 0 &&
+        s.tags!.every((t) => rules.homePronTags?.includes(t)),
       hasRequired,
     ]
       .map((fits) => withIpa.filter(fits))

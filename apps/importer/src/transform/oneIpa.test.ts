@@ -60,5 +60,13 @@ describe("the one IPA of an entry", () => {
       ["/miŋ³⁵ d͡z̥ɹ̩³/"],
     );
     assert.deepStrictEqual(ipaOf("zh", "嘅", [cantonese]), []);
+    // No tags at all are none of the standard's.
+    assert.deepStrictEqual(
+      ipaOf("zh", "名字", [
+        { ipa: "/miŋ³⁵ d͡z̥ɹ̩³/", tags: [...mandarin, "variant"] },
+        { ipa: "/x/", tags: [] },
+      ]),
+      ["/miŋ³⁵ d͡z̥ɹ̩³/"],
+    );
   });
 });
