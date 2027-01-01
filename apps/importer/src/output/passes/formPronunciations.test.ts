@@ -186,6 +186,16 @@ describe("how a form sounds", () => {
         ]),
         ["letta of leggere: /ˈlɛt.ta/"],
       );
+      // The page of `vista` has a line for another verb too.
+      assert.deepStrictEqual(
+        yield* soundsOf("it", [
+          withParticiple("vedere", "/veˈde.re/", "visto", "vista"),
+          withParticiple("vistare", "/visˈta.re/", "vista"),
+          formOf("vista", "verb", "visto", ["/ˈvis.ta/"]),
+          formOf("vista", "verb", "vistare", ["/ˈvis.ta/"]),
+        ]),
+        ["vista of vedere: /ˈvis.ta/", "vista of vistare: /ˈvis.ta/"],
+      );
     }),
   );
 

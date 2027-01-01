@@ -32,20 +32,23 @@ export const fittingWays = (
 };
 
 /**
- * `word` with the first capital of its headword: `Ging` at a sentence's start
+ * `word` with the capitals of its headword: `Ging` at a sentence's start
  * is `ging`, `mütter` `Mütter`. A phrase stays as it is: its words have
  * capitals of their own (`trat in Kraft`).
  */
 const capitalisedAs = (word: string, lemma: string): string => {
-  const of = caseClass(lemma);
-  if (of === CaseClass.AllCaps || /\s/u.test(word)) return word;
-  const rest =
-    caseClass(word) === CaseClass.AllCaps ? word.toLowerCase() : word;
-  const first = rest.charAt(0);
-  return (
-    (of === CaseClass.Lower ? first.toLowerCase() : first.toUpperCase()) +
-    rest.slice(1)
-  );
+  if (/\s/u.test(word)) return word;
+  const lower = word.toLowerCase();
+  switch (caseClass(lemma)) {
+    case CaseClass.Lower:
+      return lower;
+    case CaseClass.Capitalised:
+      return caseClass(word) === CaseClass.Capitalised
+        ? word
+        : lower.charAt(0).toUpperCase() + lower.slice(1);
+    default:
+      return word;
+  }
 };
 
 /** A form of an entry, before its labels are written out. */
